@@ -1,0 +1,96 @@
+# Compila todos los scripts del módulo, falla si alguno no compila, empaqueta el .mod
+# y, en main, lo publica como Release con la versión de Tools/version.txt y el parche aumentado.
+name: Compilar y publicar módulo
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: modulo-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  MODULE_NAME: RDO          # nombre del .mod (sin extensión)
+  MODULE_SRC: src           # carpeta del repo con los archivos sueltos del módulo (.nss, .are, .git, .ifo, ...)
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # La imagen del servidor trae el juego EE completo (nwscript.nss y scripts base), así que se
+    # compila contra la misma versión que corre el servidor, sin copiar includes al repositorio.
+    container:
+      image: urothis/nwserver:8193.37-bookworm
+      options: --user root --entrypoint ""
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Buscar los datos del juego en la imagen
+        run: |
+          KEY=$(find / -name nwn_base.key -path '*/data/*' 2>/dev/null | head -n 1)
+          [ -n "$KEY" ] || { echo "::error::No se encontraron los datos de NWN en la imagen"; exit 1; }
+          echo "NWN_ROOT=$(dirname "$(dirname "$KEY")")" >> "$GITHUB_ENV"
+          echo "Datos del juego: $(dirname "$(dirname "$KEY")")"
+
+      - name: Compilar todos los scripts
+        run: bash Tools/ci/compilar.sh
+
+      - name: Empaquetar el módulo
+        run: bash Tools/ci/empaquetar.sh
+
+      - name: Guardar el .mod para el paso de publicación
+        uses: actions/upload-artifact@v4
+        with:
+          name: modulo
+          path: build/${{ env.MODULE_NAME }}.mod
+          retention-days: 3
+
+      - name: Guardar el log de compilación si falló
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-compilacion
+          path: build/compilacion.log
+          retention-days: 7
+
+  release:
+    needs: build
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: modulo
+          path: dist
+
+      - name: Calcular la versión
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Tools/version.txt tiene la mayor y la menor, por ejemplo: 1.4
+          base=$(tr -d ' \r\n' < Tools/version.txt)
+          # mayor parche ya publicado con esa misma mayor.menor
+          ultimo=$(gh release list --limit 1000 --json tagName --jq '.[].tagName' \
+                   | grep -E "^v${base//./\\.}\.[0-9]+$" \
+                   | sed -E 's/.*\.([0-9]+)$/\1/' | sort -n | tail -n 1 || true)
+          if [ -z "$ultimo" ]; then parche=0; else parche=$((ultimo + 1)); fi
+          tag="v${base}.${parche}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Versión a publicar: $tag"
+
+      - name: Publicar la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            "dist/${MODULE_NAME}.mod" \
+            --target "$GITHUB_SHA" \
+            --title "${MODULE_NAME} ${{ steps.version.outputs.tag }}" \
+            --notes "Compilado desde ${GITHUB_SHA::7}."

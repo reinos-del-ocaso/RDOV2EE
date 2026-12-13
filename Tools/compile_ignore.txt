@@ -1,0 +1,4 @@
+# Scripts que pueden fallar al compilar sin romper la acción (uno por línea; se aceptan patrones).
+# Usalo para los errores conocidos de PRC. Ejemplos:
+# prc_*
+# prc_inc_domain

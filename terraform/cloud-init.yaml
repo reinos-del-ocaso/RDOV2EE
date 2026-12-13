@@ -1,0 +1,66 @@
+#cloud-config
+# Se ejecuta en el primer arranque de la máquina: monta el disco de datos, abre el firewall,
+# instala Docker y levanta el compose del servidor de NWN desde ${punto_montaje}.
+
+write_files:
+  # copias de fábrica del compose; se pasan al disco de datos solo si allí todavía no existen
+  - path: /opt/nwn-inicial/compose.yml
+    encoding: b64
+    content: ${compose_b64}
+  - path: /opt/nwn-inicial/nwsync-script/90-nwsync.sh
+    encoding: b64
+    permissions: "0755"
+    content: ${nwsync_b64}
+
+  - path: /usr/local/sbin/montar-datos.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Espera el disco de datos, le da formato SOLO si está vacío, y lo deja montado en ${punto_montaje}.
+      set -e
+      DISCO=/dev/oracleoci/oraclevdb
+      for i in $(seq 1 120); do [ -e "$DISCO" ] && break; sleep 5; done
+      [ -e "$DISCO" ] || { echo "No apareció el disco de datos"; exit 1; }
+      DISCO=$(readlink -f "$DISCO")
+      if ! blkid "$DISCO" >/dev/null 2>&1; then
+        mkfs.ext4 -L nwn-datos "$DISCO"   # disco nuevo: formatear
+      fi
+      mkdir -p ${punto_montaje}
+      UUID=$(blkid -s UUID -o value "$DISCO")
+      grep -q "$UUID" /etc/fstab || echo "UUID=$UUID ${punto_montaje} ext4 defaults,nofail,noatime 0 2" >> /etc/fstab
+      mount -a
+
+  - path: /usr/local/sbin/levantar-nwn.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Espera internet (la IP pública se asigna unos segundos después de crear la máquina),
+      # instala Docker y levanta el compose. No pisa archivos que ya estén en el disco de datos.
+      set -e
+      for i in $(seq 1 120); do curl -fsS -m 5 https://archive.ubuntu.com >/dev/null 2>&1 && break; sleep 5; done
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update
+      apt-get install -y docker.io docker-compose-v2
+      systemctl enable --now docker
+      cd ${punto_montaje}
+      [ -f compose.yml ] || cp /opt/nwn-inicial/compose.yml compose.yml
+      # IP pública de la máquina (la reservada por Terraform) para la URL de NWSync del compose
+      IP=$(curl -fsS -m 10 https://api.ipify.org || true)
+      if [ -n "$IP" ]; then
+        touch .env
+        grep -v '^IP_PUBLICA=' .env > .env.tmp || true
+        echo "IP_PUBLICA=$IP" >> .env.tmp
+        mv .env.tmp .env
+      fi
+      mkdir -p nwsync-script
+      [ -f nwsync-script/90-nwsync.sh ] || cp /opt/nwn-inicial/nwsync-script/90-nwsync.sh nwsync-script/
+      mkdir -p nwn/modules nwn/hak nwn/tlk nwn/database nwsync herramientas
+      docker compose up -d
+
+runcmd:
+  # El firewall interno de las imágenes de Ubuntu de Oracle bloquea todo salvo SSH: abrir NWN y NWSync.
+  - iptables -I INPUT -p udp --dport ${puerto_nwn} -j ACCEPT
+  - iptables -I INPUT -p tcp --dport ${puerto_nwsync} -j ACCEPT
+  - netfilter-persistent save
+  - /usr/local/sbin/montar-datos.sh
+  - /usr/local/sbin/levantar-nwn.sh

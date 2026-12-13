@@ -1,0 +1,10 @@
+# hak, tlk y binarios grandes: solo en tu PC, se suben al servidor con Terraform
+contenido/
+# Terraform: estado, credenciales y la clave SSH generada
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/terraform.tfvars
+terraform/claves/
+# compilación local
+build/
