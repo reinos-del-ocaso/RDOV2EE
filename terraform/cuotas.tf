@@ -10,10 +10,12 @@ resource "oci_limits_quota" "solo_gratis" {
     # Núcleos: todo en cero salvo las ARM, hasta lo que pide esta máquina.
     "zero compute-core quotas in tenancy",
     "set compute-core quota standard-a1-core-count to ${var.ocpus} in tenancy",
+    "set compute-core quota standard-a1-core-regional-count to ${var.ocpus} in tenancy",
 
     # Memoria: igual, solo ARM.
     "zero compute-memory quotas in tenancy",
     "set compute-memory quota standard-a1-memory-count to ${var.memoria_gb} in tenancy",
+    "set compute-memory quota standard-a1-memory-regional-count to ${var.memoria_gb} in tenancy",
 
     # Discos: el gratis total es 200 GB (arranque + datos).
     "set block-storage quota total-storage-gb to 200 in tenancy",

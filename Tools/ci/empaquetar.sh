@@ -13,8 +13,11 @@ STAGE="$OUT/mod"
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 
-cp "$SRC"/* "$STAGE"/
-cp "$OUT"/ncs/*.ncs "$STAGE"/      # pisa los .ncs viejos del repo (quedan solo si un script no compiló)
+# Todo se copia con el nombre en minúsculas: NWN no distingue mayúsculas y nwn_erf rechaza
+# dos archivos que solo difieren en eso (por ejemplo un .ncs viejo "acp_s35_MA_shoto" y el nuevo).
+for f in "$SRC"/*; do cp "$f" "$STAGE/$(basename "$f" | tr '[:upper:]' '[:lower:]')"; done
+# los .ncs nuevos pisan a los viejos (los viejos quedan solo si un script no compiló)
+for f in "$OUT"/ncs/*.ncs; do cp "$f" "$STAGE/$(basename "$f" | tr '[:upper:]' '[:lower:]')"; done
 
 rm -f "$OUT/$MODULE_NAME.mod"
 # shellcheck disable=SC2086
