@@ -25,6 +25,11 @@ jobs:
       image: urothis/nwserver:8193.37-bookworm
       options: --user root --entrypoint ""
     steps:
+      - name: Dependencias (las herramientas de neverwinter.nim usan libsqlite3)
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends libsqlite3-0 ca-certificates
+
       - uses: actions/checkout@v4
 
       - name: Buscar los datos del juego en la imagen
