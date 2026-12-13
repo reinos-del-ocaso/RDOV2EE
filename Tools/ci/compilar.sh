@@ -46,6 +46,15 @@ for f in "$OUT"/ncs/*.ncs; do
     n=$(basename "$f" .ncs); GENERADOS["${n,,}"]=1
 done
 
+if [ "${#GENERADOS[@]}" -eq 0 ]; then
+    echo "::error::El compilador no generó ningún .ncs"; tail -20 "$LOG"; exit 1
+fi
+
+# scripts que el compilador marcó con error (líneas "E ... src/nombre.nss:").
+# Los que no generan .ncs y no tienen error son includes sin main real (el compilador los saltea).
+declare -A CON_ERROR=()
+while IFS= read -r n; do CON_ERROR["${n,,}"]=1; done < <(grep -E '^E ' "$LOG" | grep -o -E '[^/ ]+\.nss:' | sed 's/\.nss://' || true)
+
 # patrones a ignorar
 IGNORAR=()
 if [ -f "$IGNORE_FILE" ]; then
@@ -59,6 +68,7 @@ FALLARON=(); IGNORADOS=0
 for s in "${SCRIPTS[@]}"; do
     n=$(basename "$s" .nss); n="${n,,}"
     [ -n "${GENERADOS[$n]:-}" ] && continue
+    [ -z "${CON_ERROR[$n]:-}" ] && continue   # salteado: include sin punto de entrada
     ignorado=0
     for p in "${IGNORAR[@]}"; do
         # shellcheck disable=SC2053
