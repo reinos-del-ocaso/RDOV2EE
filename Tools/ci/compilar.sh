@@ -18,11 +18,11 @@ if [ -n "${NWN_ROOT:-}" ] && [ -d "$NWN_ROOT/data" ]; then
     # Con el juego instalado (la imagen del servidor en GitHub): nwscript.nss y los scripts base
     # salen de sus datos.
     echo "Usando los datos del juego en $NWN_ROOT"
-    COMPILER_ARGS="${COMPILER_ARGS:---root $NWN_ROOT --userdirectory $USUARIO_VACIO --dirs ${SRC} -y}"
+    COMPILER_ARGS="${COMPILER_ARGS:---root $NWN_ROOT --userdirectory $USUARIO_VACIO --dirs ${SRC} -y --max-include-depth=32}"
 else
     # Sin el juego: una instalación vacía, con nwscript.nss y los includes base en INCLUDE_DIRS.
     mkdir -p "$USUARIO_VACIO/data" "$USUARIO_VACIO/ovr" "$USUARIO_VACIO/lang/en/data"
-    COMPILER_ARGS="${COMPILER_ARGS:---root $USUARIO_VACIO --userdirectory $USUARIO_VACIO --no-keys --dirs ${SRC},${INCLUDE_DIRS} -y}"
+    COMPILER_ARGS="${COMPILER_ARGS:---root $USUARIO_VACIO --userdirectory $USUARIO_VACIO --no-keys --dirs ${SRC},${INCLUDE_DIRS} -y --max-include-depth=32}"
 fi
 rm -rf "$OUT/ncs"
 mkdir -p "$OUT/ncs"
