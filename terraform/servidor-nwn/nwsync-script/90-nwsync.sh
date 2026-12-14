@@ -9,6 +9,7 @@ SALIDA=/usr/share/nginx/html
 ESTADO="$SALIDA/.huella_haks"
 NWSYNC_WRITE="${NWSYNC_WRITE:-/herramientas/nwn_nwsync_write}"
 INTERVALO="${INTERVALO:-300}"
+DESCRIPCION="${DESCRIPCION:-Reinos del Ocaso}"
 
 (
   while true; do
@@ -16,8 +17,9 @@ INTERVALO="${INTERVALO:-300}"
       HUELLA=$(find $HAK_DIRS -type f -printf '%P %s %T@\n' 2>/dev/null | sort | sha256sum | cut -d' ' -f1)
       if [ "$HUELLA" != "$(cat "$ESTADO" 2>/dev/null)" ]; then
         echo "nwsync: cambiaron los hak o tlk, regenerando"
+        # la descripción va aparte para que sus espacios no partan los argumentos
         # shellcheck disable=SC2086
-        if "$NWSYNC_WRITE" $NWSYNC_ARGS "$SALIDA" "$MODULO"; then
+        if "$NWSYNC_WRITE" --description "$DESCRIPCION" $NWSYNC_ARGS "$SALIDA" "$MODULO"; then
           echo "$HUELLA" > "$ESTADO"
           echo "nwsync: listo, manifiesto $(cat "$SALIDA/latest" 2>/dev/null)"
         else
@@ -25,6 +27,7 @@ INTERVALO="${INTERVALO:-300}"
         fi
       fi
     fi
-    sleep "$INTERVALO"
+    # mientras no haya repositorio generado (todavía no bajó el .mod o falló), revisar seguido
+    if [ -f "$SALIDA/latest" ]; then sleep "$INTERVALO"; else sleep 30; fi
   done
 ) &

@@ -3,9 +3,13 @@
 name: Compilar y publicar módulo
 
 on:
+  # PR: compila siempre, para avisar si algo se rompió (no publica nada)
+  pull_request:
+  # merge a main: compila y, si pasa, publica la Release; solo si cambió el módulo
   push:
     branches: [main]
-  pull_request:
+    paths: ['src/**']
+  # a mano desde la pestaña Actions
   workflow_dispatch:
 
 concurrency:
@@ -62,7 +66,7 @@ jobs:
 
   release:
     needs: build
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

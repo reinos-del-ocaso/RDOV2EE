@@ -25,11 +25,11 @@ variable "nombre" {
 }
 variable "ocpus" {
   type    = number
-  default = 2
+  default = 1
 }
 variable "memoria_gb" {
   type    = number
-  default = 12
+  default = 6
 }
 variable "ubuntu_version" {
   type    = string
@@ -76,3 +76,14 @@ variable "carpeta_contenido" {
   default = "../contenido"
 }
 
+
+# --- Contraseñas del servidor (van al .env del servidor, nunca al repo) ---
+variable "clave_dm" {
+  type      = string
+  sensitive = true
+}
+
+variable "clave_admin" {
+  type      = string
+  sensitive = true
+}

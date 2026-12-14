@@ -8,3 +8,10 @@ compartment_ocid = "ocid1.tenancy.oc1..xxxx"
 
 # Opcional: si lo dejás vacío se usa tu IP pública actual.
 # ssh_allowed_cidr = "203.0.113.25/32"
+
+# Mail para las alertas de gasto (cuotas.tf)
+email_alertas = "tu@mail.com"
+
+# Contraseñas del servidor de NWN (sin comillas simples dentro)
+clave_dm    = "..."
+clave_admin = "..."

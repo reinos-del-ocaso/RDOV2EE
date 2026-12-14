@@ -23,7 +23,7 @@ services:
     environment:
       NWN_PORT: 5121
       NWN_MODULE: RDO                       # nombre del .mod en nwn/modules, sin extensión
-      NWN_SERVERNAME: "Reinos del Ocaso"
+      NWN_SERVERNAME: "ES) Reinos Del Ocaso V2EE"
       NWN_PUBLICSERVER: 1                   # 1 = aparece en la lista pública
       NWN_MAXCLIENTS: 32                    # cantidad máxima de jugadores
       NWN_MINLEVEL: 1
@@ -31,16 +31,16 @@ services:
       NWN_PAUSEANDPLAY: 0                   # 0 = solo el DM puede pausar
       NWN_PVP: 2                            # 0 ninguno, 1 de grupo, 2 total
       NWN_SERVERVAULT: 1                    # personajes guardados en el servidor
-      NWN_ELC: 1                            # enforce legal characters
-      NWN_ILR: 1                            # item level restrictions
+      NWN_ELC: 0                            # enforce legal characters
+      NWN_ILR: 0                            # item level restrictions
       NWN_GAMETYPE: 3                       # tipo de partida en la lista (3 = rol)
       NWN_ONEPARTY: 0                       # 1 = un solo grupo
       NWN_DIFFICULTY: 3                     # 1 fácil ... 4 muy difícil
       NWN_AUTOSAVEINTERVAL: 0
       NWN_RELOADWHENEMPTY: 0
       NWN_PLAYERPASSWORD: ""
-      NWN_DMPASSWORD: "cambiar"
-      NWN_ADMINPASSWORD: "cambiar"
+      NWN_DMPASSWORD: "${CLAVE_DM}"
+      NWN_ADMINPASSWORD: "${CLAVE_ADMIN}"
       NWN_NWSYNCURL: "http://${IP_PUBLICA}" # IP_PUBLICA sale del archivo .env, que arma el arranque de la máquina
       NWN_NWSYNCHASH: ""                    # vacío: el servidor toma el último manifiesto ("latest") de la URL
 
@@ -61,7 +61,8 @@ services:
     environment:
       MODULE_NAME: RDO
       INTERVALO: 300
-      NWSYNC_ARGS: '--description "Reinos del Ocaso" -p /nwn/home/hak -p /nwn/home/tlk'
+      DESCRIPCION: "Reinos del Ocaso V2EE"
+      NWSYNC_ARGS: "-p /nwn/home/hak -p /nwn/home/tlk"
 
   actualizador:
     # Cada INTERVALO segundos revisa la última Release del repo. Si hay una nueva: la descarga al lado,
@@ -74,7 +75,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock   # para detener y arrancar el contenedor nwserver
       - ./nwn:/nwn/home
     environment:
-      REPO: "usuario/repositorio"
+      REPO: "reinos-del-ocaso/RDOV2EE"
       MODULE_NAME: RDO
       GITHUB_TOKEN: ""                 # solo si el repo es privado (permiso de lectura de Contents)
       CONTENEDOR: nwserver
@@ -120,28 +121,3 @@ services:
           sleep "$$INTERVALO"
         done
 
-  ocupar-recursos:
-    # Oracle puede reclamar una máquina Always Free si durante 7 días la CPU (percentil 95), la red
-    # y, en A1, la memoria están TODAS por debajo del 20 %. Este contenedor mantiene dos de ellas
-    # por encima, por las dudas:
-    #   - Memoria: reserva MEMORIA una sola vez y la deja quieta (3 GB sobre 12 GB = 25 %).
-    #   - CPU: usa CPU_CARGA % de cada núcleo, con la prioridad más baja posible (nice 19 y
-    #     cpu_shares mínimo), así el servidor de NWN siempre le gana la CPU cuando la necesita.
-    # Si el sistema se queda sin memoria, este contenedor es el primero que se mata (oom_score_adj).
-    image: alpine:3.20
-    container_name: ocupar-recursos
-    restart: unless-stopped
-    cpu_shares: 2            # el mínimo; nwserver tiene 1024 por defecto
-    oom_score_adj: 1000
-    environment:
-      MEMORIA: 3G
-      CPU_HILOS: 2           # uno por OCPU de la máquina
-      CPU_CARGA: 25          # porcentaje de cada núcleo
-    command:
-      - sh
-      - -c
-      - >-
-        apk add --no-cache stress-ng >/dev/null &&
-        exec nice -n 19 stress-ng
-        --vm 1 --vm-bytes "$$MEMORIA" --vm-keep --vm-hang 0
-        --cpu "$$CPU_HILOS" --cpu-load "$$CPU_CARGA"

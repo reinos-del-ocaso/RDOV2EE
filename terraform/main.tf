@@ -155,22 +155,17 @@ resource "oci_core_instance" "nwn" {
     hostname_label   = var.nombre
   }
 
+  # Solo la clave SSH. Todo lo demás (Docker, disco, compose) lo instala Terraform por SSH,
+  # más abajo, y se puede volver a aplicar sin recrear la máquina.
   metadata = {
     ssh_authorized_keys = tls_private_key.ssh.public_key_openssh
-    user_data = base64encode(templatefile("${path.module}/cloud-init.yaml", {
-      punto_montaje = var.punto_montaje
-      puerto_nwn    = var.puerto_nwn
-      puerto_nwsync = var.puerto_nwsync
-      # archivos del compose, en base64 para que el template no toque sus "$"
-      compose_b64 = base64encode(file("${path.module}/servidor-nwn/compose.yml"))
-      nwsync_b64  = base64encode(file("${path.module}/servidor-nwn/nwsync-script/90-nwsync.sh"))
-    }))
   }
 
-  # Que una imagen nueva de Ubuntu o un cambio del cloud-init no recreen la máquina sola.
-  # (el cloud-init, con el compose, solo corre al crear la máquina; después se edita en el servidor)
+  # Que una imagen nueva de Ubuntu o un cambio de metadata no recreen la máquina sola,
+  # y que Terraform se niegue a destruirla. Para recrearla a propósito, comentá prevent_destroy.
   lifecycle {
-    ignore_changes = [source_details[0].source_id, metadata]
+    prevent_destroy = true
+    ignore_changes  = [source_details[0].source_id, metadata]
   }
 }
 
@@ -213,7 +208,7 @@ resource "oci_core_volume_attachment" "datos" {
   attachment_type = "paravirtualized"
   instance_id     = oci_core_instance.nwn.id
   volume_id       = oci_core_volume.datos.id
-  device          = "/dev/oracleoci/oraclevdb" # ruta fija que usa el cloud-init para montarlo
+  device          = "/dev/oracleoci/oraclevdb" # ruta fija que usa servidor-nwn/instalar.sh para montarlo
   display_name    = "${var.nombre}-datos"
 }
 
@@ -223,31 +218,44 @@ resource "oci_core_volume_attachment" "datos" {
 # falta o es distinto, y borra del servidor lo que ya no está en tu carpeta.
 # Corre con bash en Linux (usa ssh, scp y find de GNU).
 
-# Una sola vez por máquina: esperar a que termine el arranque y dar permisos de escritura.
-resource "terraform_data" "preparar_subida" {
-  triggers_replace = [oci_core_instance.nwn.id]
+# ---------------- Instalación del servidor (por SSH) ----------------
+# Sube servidor-nwn/instalar.sh y lo ejecuta: firewall, disco de datos, Docker y carpetas.
+# Corre al crear la máquina y cada vez que cambia instalar.sh. Es seguro repetirlo.
+locals {
+  conexion_ssh = {
+    host        = oci_core_public_ip.nwn.ip_address
+    private_key = tls_private_key.ssh.private_key_openssh
+  }
+}
+
+resource "terraform_data" "instalar_servidor" {
+  triggers_replace = [oci_core_instance.nwn.id, filemd5("${path.module}/servidor-nwn/instalar.sh")]
   depends_on       = [oci_core_volume_attachment.datos, oci_core_public_ip.nwn, oci_core_security_list.nwn]
 
   connection {
     type        = "ssh"
-    host        = oci_core_public_ip.nwn.ip_address
+    host        = local.conexion_ssh.host
     user        = "ubuntu"
-    private_key = tls_private_key.ssh.private_key_openssh
+    private_key = local.conexion_ssh.private_key
     timeout     = "20m"
+  }
+
+  provisioner "file" {
+    source      = "${path.module}/servidor-nwn/instalar.sh"
+    destination = "/tmp/instalar.sh"
   }
 
   provisioner "remote-exec" {
     inline = [
-      "sudo cloud-init status --wait >/dev/null 2>&1 || true",
-      "sudo mkdir -p ${var.punto_montaje}/nwn/hak ${var.punto_montaje}/nwn/tlk ${var.punto_montaje}/herramientas",
-      "sudo chown -R ubuntu:ubuntu ${var.punto_montaje}",
+      "sudo cloud-init status --wait >/dev/null 2>&1 || true", # que termine el arranque de Ubuntu
+      "sudo bash /tmp/instalar.sh ${var.punto_montaje} ${var.puerto_nwn} ${var.puerto_nwsync}",
     ]
   }
 }
 
 resource "terraform_data" "sincronizar_contenido" {
   triggers_replace = [timestamp()] # revisar en cada apply
-  depends_on       = [terraform_data.preparar_subida, local_sensitive_file.clave_ssh]
+  depends_on       = [terraform_data.instalar_servidor, local_sensitive_file.clave_ssh]
 
   provisioner "local-exec" {
     interpreter = ["bash"]
@@ -258,5 +266,56 @@ resource "terraform_data" "sincronizar_contenido" {
       SYNC_ORIGEN  = abspath(pathexpand(var.carpeta_contenido))
       SYNC_DESTINO = var.punto_montaje
     }
+  }
+}
+
+# ---------------- Compose del servidor ----------------
+# Sube servidor-nwn/compose.yml y el script de NWSync, escribe la IP pública en .env y levanta
+# los contenedores. Corre cada vez que cambian esos archivos: el repo es la fuente de verdad,
+# lo que se edite a mano en el servidor se pisa en el próximo apply.
+resource "terraform_data" "levantar_compose" {
+  triggers_replace = [
+    terraform_data.instalar_servidor.id,
+    oci_core_public_ip.nwn.ip_address,
+    filemd5("${path.module}/servidor-nwn/compose.yml"),
+    filemd5("${path.module}/servidor-nwn/nwsync-script/90-nwsync.sh"),
+    sha256("${var.clave_dm}|${var.clave_admin}"),
+  ]
+  depends_on = [terraform_data.sincronizar_contenido] # primero los hak, así NWSync los encuentra
+
+  connection {
+    type        = "ssh"
+    host        = local.conexion_ssh.host
+    user        = "ubuntu"
+    private_key = local.conexion_ssh.private_key
+    timeout     = "5m"
+  }
+
+  provisioner "file" {
+    source      = "${path.module}/servidor-nwn/compose.yml"
+    destination = "${var.punto_montaje}/compose.yml"
+  }
+
+  provisioner "file" {
+    source      = "${path.module}/servidor-nwn/nwsync-script/90-nwsync.sh"
+    destination = "${var.punto_montaje}/nwsync-script/90-nwsync.sh"
+  }
+
+  # .env aparte: tiene las contraseñas, y Terraform oculta la salida de todo paso que las use
+  provisioner "remote-exec" {
+    inline = [
+      "printf '%s\\n' 'IP_PUBLICA=${oci_core_public_ip.nwn.ip_address}' 'CLAVE_DM=${var.clave_dm}' 'CLAVE_ADMIN=${var.clave_admin}' > ${var.punto_montaje}/.env",
+      "chmod 600 ${var.punto_montaje}/.env",
+    ]
+  }
+
+  provisioner "remote-exec" {
+    inline = [
+      "cd ${var.punto_montaje}",
+      "chmod 755 nwsync-script/90-nwsync.sh",
+      # --remove-orphans: borra contenedores que ya no están en el compose (por ejemplo ocupar-recursos)
+      "sudo docker compose up -d --remove-orphans",
+      "sudo docker ps --format '{{.Names}}: {{.Status}}'",
+    ]
   }
 }
