@@ -342,6 +342,8 @@ void HenchmenCombatRound(object oIntruder)
         float fRango = GetLocalFloat(OBJECT_SELF, "HenchRange");
         if (fRango > 0.0 && iHaveMaster)
             SetAssociateState(NW_ASC_USE_RANGED_WEAPON, fRango >= 100.0 || fEnemigo > fRango);
+        else if (fRango < 0.0 && iHaveMaster)   // "no uses el arco"
+            SetAssociateState(NW_ASC_USE_RANGED_WEAPON, FALSE);
         // "No lances hechizos en cuerpo a cuerpo": solo esta ronda, si hay un enemigo pegado
         int nPararHechizos = GetLocalInt(OBJECT_SELF, "X2_L_STOPCASTING");
         int bSinHechizos = iHaveMaster && GetLocalInt(OBJECT_SELF, "DoNotCastMelee") && fEnemigo <= 3.5 && nPararHechizos != 10;
@@ -969,7 +971,8 @@ int bkCombatAttemptHeal()
 
 
     // *turn into a match function...
-    if (MatchDoIHaveAMindAffectingSpellOnMe(oMaster)) {
+    // (12/2026 RDO) con "no lances hechizos" (X2_L_STOPCASTING = 10) tampoco disipa
+    if (GetLocalInt(OBJECT_SELF, "X2_L_STOPCASTING") != 10 && MatchDoIHaveAMindAffectingSpellOnMe(oMaster)) {
         //int nSpellToUse = -1;
 
         if (GetHasSpell(SPELL_DISPEL_MAGIC, OBJECT_SELF) ) {

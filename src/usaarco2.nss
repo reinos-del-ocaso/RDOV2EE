@@ -2,6 +2,10 @@
 
 void main()
 {
+    // (12/2026 RDO) "Ataca a distancia todo lo que puedas": los mercenarios contratados usan la IA de henchman de Bioware (nw_ch_ac*),
+    // que no lee los flags de Jasperre de abajo. Esta variable la lee x0_inc_henai / nw_i0_generic.
+    SetLocalFloat(OBJECT_SELF, "HenchRange", 100.0); // siempre a distancia
+
 SetAIInteger(AI_RANGED_WEAPON_RANGE, 3);
 SetSpawnInCondition(AI_FLAG_COMBAT_ARCHER_ALWAYS_MOVE_BACK, AI_COMBAT_MASTER);
 object oPC = OBJECT_SELF;

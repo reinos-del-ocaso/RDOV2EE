@@ -2,6 +2,10 @@
 
 void main()
 {
+    // (12/2026 RDO) "No uses el arco": los mercenarios contratados usan la IA de henchman de Bioware (nw_ch_ac*),
+    // que no lee los flags de Jasperre de abajo. Esta variable la lee x0_inc_henai / nw_i0_generic.
+    SetLocalFloat(OBJECT_SELF, "HenchRange", -1.0); // nunca a distancia
+
 SetAIInteger(AI_RANGED_WEAPON_RANGE, 10);
 SetSpawnInCondition(AI_FLAG_COMBAT_BETTER_AT_HAND_TO_HAND, AI_COMBAT_MASTER);
 object oPC = OBJECT_SELF;

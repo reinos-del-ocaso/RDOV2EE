@@ -689,9 +689,11 @@ void DetermineCombatRound(object oIntruder = OBJECT_INVALID, int nAI_Difficulty 
         if (fModo <= -4.0)
             nDiff = 20;                                         // "usa todo lo que puedas"
         else if (fModo < 0.0)
-            nDiff = GetCombatDifficulty(OBJECT_SELF, TRUE) + 6; // moderado / a su criterio
+            nDiff = GetCombatDifficulty(OBJECT_SELF, TRUE) + 2; // moderado / a su criterio
         else
-            nDiff = GetCombatDifficulty(OBJECT_SELF, TRUE);     // conservador (por defecto)
+            // conservador ("con cuidado", por defecto): dos niveles de hechizo menos que lo que pide la amenaza.
+            // Contra enemigos de su nivel casi no lanza; se abre si estan en desventaja o el mercenario esta herido.
+            nDiff = GetCombatDifficulty(OBJECT_SELF, TRUE) - 4;
     }
     SetLocalInt(OBJECT_SELF, "NW_L_COMBATDIFF", nDiff);
 

@@ -2,6 +2,10 @@
 
 void main()
 {
+    // (12/2026 RDO) "Elige a gusto entre arco y cuerpo a cuerpo": los mercenarios contratados usan la IA de henchman de Bioware (nw_ch_ac*),
+    // que no lee los flags de Jasperre de abajo. Esta variable la lee x0_inc_henai / nw_i0_generic.
+    SetLocalFloat(OBJECT_SELF, "HenchRange", 0.0); // a su criterio
+
 SetAIInteger(AI_RANGED_WEAPON_RANGE, 3);
 SetSpawnInCondition(AI_FLAG_COMBAT_ARCHER_ATTACKING, AI_COMBAT_MASTER);
 object oPC = OBJECT_SELF;
