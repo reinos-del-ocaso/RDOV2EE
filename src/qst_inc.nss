@@ -22,7 +22,10 @@ Variables locales (se pierden con el reinicio del modulo, a proposito):
   NPC:  QSTid, QSTestado (1 llamando, 2 ventana abierta, 3 mision activa), QSTpj, QSTdueno,
         QSTarea, QSTjefe, QSTforma, QSTcr, QSTinicio, QSTfin, QSTconvOrig
   Area: QSTid, QSTjefe, QSTcrOrig, QSTpmcrOrig, QSTcN / QSTc<n> (criaturas del encuentro)
-Persistentes (base de campana "rdo_misiones", clave CD key + nombre exacto): fama y reloj.
+Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_misiones.sqlite3),
+  clave = CD key publica + "|" + nombre exacto. Columnas: fama, reloj (segundos acumulados hacia la
+  proxima mision) y visto (hora unix del ultimo guardado). Al entrar, el tiempo desconectado desde
+  "visto" se suma al reloj (100%). Se puede editar a mano con sqlite3.
 *********************************************************************************/
 
 #include "XPW_inc"
@@ -48,8 +51,17 @@ const int    QST_PREMIO_POR_NIVEL   = 200;   // XP al entregar: 20% de un nivel 
 const int    QST_FAMA_NOMBRE        = 5;     // nivel de fama desde el que te llaman por tu nombre
 const int    QST_FAMA_TITULO        = 10;    // nivel de fama desde el que te llaman Lord/Lady + apellido
 const string QST_SONDA              = "rata001";
+// CD keys publicas (separadas por coma) que reciben mensajes de diagnostico cada 30 s. Vacio = nadie.
+const string QST_DEBUG_CDKEYS       = "QRHQNCM7";
 
 /////////////////////////////// utilidades /////////////////////////////////////
+
+void QST_dbg( object pc, string sMsg );
+void QST_dbg( object pc, string sMsg ) {
+    string sKey = GetPCPublicCDKey( pc );
+    if( QST_DEBUG_CDKEYS != "" && sKey != "" && FindSubString( "," + QST_DEBUG_CDKEYS + ",", "," + sKey + "," ) >= 0 )
+        SendMessageToPC( pc, "[QST] " + sMsg );
+}
 
 // Segundos desde 1970 (reloj del servidor).
 int QST_ahora();
@@ -80,14 +92,61 @@ void QST_diario( object pc, int nEstado ) {
     AddJournalQuestEntry( QST_DIARIO, nEstado, pc, FALSE, FALSE, TRUE );
 }
 
+/////////////////////////////// persistencia ////////////////////////////////////
+
+sqlquery QST_sql( string sSql );
+sqlquery QST_sql( string sSql ) {
+    if( !GetLocalInt( GetModule(), "QSTtablaOk" ) ) {
+        SqlStep( SqlPrepareQueryCampaign( QST_DB,
+            "CREATE TABLE IF NOT EXISTS qst_pj(clave TEXT PRIMARY KEY, fama INTEGER NOT NULL DEFAULT 0, " +
+            "reloj INTEGER NOT NULL DEFAULT 0, visto INTEGER NOT NULL DEFAULT 0);" ) );
+        SetLocalInt( GetModule(), "QSTtablaOk", TRUE );
+    }
+    return SqlPrepareQueryCampaign( QST_DB, sSql );
+}
+
+// Lee fama y reloj del PJ una vez por sesion. El tiempo desconectado desde el ultimo guardado se suma al reloj.
+void QST_cargarPj( object pc );
+void QST_cargarPj( object pc ) {
+    // Las variables locales del PJ sobreviven a salir y volver a entrar mientras el modulo no se reinicie,
+    // pero el objeto del PJ es otro: asi se detecta una nueva sesion y se vuelve a leer la base.
+    string sYo = ObjectToString( pc );
+    if( GetLocalString( pc, "QSTcargado" ) == sYo )
+        return;
+    SetLocalString( pc, "QSTcargado", sYo );
+    sqlquery q = QST_sql( "SELECT fama, reloj, visto FROM qst_pj WHERE clave = @c;" );
+    SqlBindString( q, "@c", QST_clave( pc ) );
+    int nFama = 0, nReloj = 0;
+    if( SqlStep( q ) ) {
+        nFama = SqlGetInt( q, 0 );
+        nReloj = SqlGetInt( q, 1 );
+        int nVisto = SqlGetInt( q, 2 );
+        int nAhora = QST_ahora();
+        if( nVisto > 0 && nAhora > nVisto )
+            nReloj += nAhora - nVisto;
+        if( nReloj > QST_ESPERA )
+            nReloj = QST_ESPERA;
+    }
+    SetLocalInt( pc, "QSTfama", nFama );
+    SetLocalInt( pc, "QSTreloj", nReloj );
+}
+
+void QST_guardarPj( object pc );
+void QST_guardarPj( object pc ) {
+    sqlquery q = QST_sql( "INSERT INTO qst_pj(clave, fama, reloj, visto) VALUES(@c, @f, @r, @v) " +
+        "ON CONFLICT(clave) DO UPDATE SET fama = excluded.fama, reloj = excluded.reloj, visto = excluded.visto;" );
+    SqlBindString( q, "@c", QST_clave( pc ) );
+    SqlBindInt( q, "@f", GetLocalInt( pc, "QSTfama" ) );
+    SqlBindInt( q, "@r", GetLocalInt( pc, "QSTreloj" ) );
+    SqlBindInt( q, "@v", QST_ahora() );
+    SqlStep( q );
+}
+
 /////////////////////////////// fama ///////////////////////////////////////////
 
 int QST_getFama( object pc );
 int QST_getFama( object pc ) {
-    if( !GetLocalInt( pc, "QSTfamaOk" ) ) {
-        SetLocalInt( pc, "QSTfama", GetCampaignInt( QST_DB, "fama|" + QST_clave( pc ) ) );
-        SetLocalInt( pc, "QSTfamaOk", TRUE );
-    }
+    QST_cargarPj( pc );
     return GetLocalInt( pc, "QSTfama" );
 }
 
@@ -109,7 +168,7 @@ void QST_sumarFama( object pc, int nDelta ) {
     if( nFama < 0 )
         nFama = 0;
     SetLocalInt( pc, "QSTfama", nFama );
-    SetCampaignInt( QST_DB, "fama|" + QST_clave( pc ), nFama );
+    QST_guardarPj( pc );
     if( nDelta > 0 )
         SendMessageToPC( pc, "Tu fama crece (+" + IntToString( nDelta ) + ")." );
     else
@@ -124,19 +183,16 @@ void QST_sumarFama( object pc, int nDelta ) {
 
 int QST_getReloj( object pc );
 int QST_getReloj( object pc ) {
-    if( !GetLocalInt( pc, "QSTrelojOk" ) ) {
-        SetLocalInt( pc, "QSTreloj", GetCampaignInt( QST_DB, "reloj|" + QST_clave( pc ) ) );
-        SetLocalInt( pc, "QSTrelojOk", TRUE );
-    }
+    QST_cargarPj( pc );
     return GetLocalInt( pc, "QSTreloj" );
 }
 
 void QST_setReloj( object pc, int nSegundos, int bGuardar );
 void QST_setReloj( object pc, int nSegundos, int bGuardar ) {
+    QST_cargarPj( pc );
     SetLocalInt( pc, "QSTreloj", nSegundos );
-    SetLocalInt( pc, "QSTrelojOk", TRUE );
     if( bGuardar )
-        SetCampaignInt( QST_DB, "reloj|" + QST_clave( pc ), nSegundos );
+        QST_guardarPj( pc );
 }
 
 /////////////////////////////// grafo de areas //////////////////////////////////
@@ -576,17 +632,33 @@ void QST_heartbeatPJ( object pc ) {
     int nReloj = QST_getReloj( pc );
     if( !bOcupado && nReloj < QST_ESPERA ) {
         nReloj += 30;
-        QST_setReloj( pc, nReloj, nReloj % 600 == 0 || nReloj >= QST_ESPERA );
+        if( nReloj > QST_ESPERA )
+            nReloj = QST_ESPERA;
+        int nGuardar = GetLocalInt( pc, "QSTguardarN" ) + 1; // guarda cada 10 minutos (20 chequeos)
+        if( nGuardar >= 20 || nReloj >= QST_ESPERA )
+            nGuardar = 0;
+        SetLocalInt( pc, "QSTguardarN", nGuardar );
+        QST_setReloj( pc, nReloj, nGuardar == 0 );
     }
 
     // solo el lider (o el PJ solo) hace los calculos
-    if( bOcupado || GetFactionLeader( pc ) != pc )
+    if( bOcupado ) {
+        QST_dbg( pc, "ocupado (mision u oferta pendiente)" );
         return;
-    if( GetLocalInt( pc, "QSTenfriar" ) > QST_ahora() )
+    }
+    if( GetFactionLeader( pc ) != pc ) {
+        QST_dbg( pc, "no sos el lider del grupo; reloj " + IntToString( nReloj ) + "/" + IntToString( QST_ESPERA ) );
         return;
+    }
+    if( GetLocalInt( pc, "QSTenfriar" ) > QST_ahora() ) {
+        QST_dbg( pc, "enfriamiento tras rechazar o ignorar: " + IntToString( GetLocalInt( pc, "QSTenfriar" ) - QST_ahora() ) + " s" );
+        return;
+    }
     object oArea = GetArea( pc );
-    if( GetLocalInt( oArea, RS_crArea_PN ) != 0 )
+    if( GetLocalInt( oArea, RS_crArea_PN ) != 0 ) {
+        QST_dbg( pc, "area con CR " + IntToString( GetLocalInt( oArea, RS_crArea_PN ) ) + ": solo se ofrecen en areas CR 0; reloj " + IntToString( nReloj ) + "/" + IntToString( QST_ESPERA ) );
         return; // solo en ciudades y lugares seguros
+    }
 
     // promedio del reloj de todo el grupo y nivel del mas alto
     int nSuma = 0, nCant = 0, nNivel = 0;
@@ -602,18 +674,29 @@ void QST_heartbeatPJ( object pc ) {
         }
         m = GetNextFactionMember( pc, TRUE );
     }
-    if( nCant == 0 || nSuma / nCant < QST_ESPERA )
+    if( nCant == 0 || nSuma / nCant < QST_ESPERA ) {
+        QST_dbg( pc, "reloj del grupo " + IntToString( nCant > 0 ? nSuma / nCant : 0 ) + "/" + IntToString( QST_ESPERA ) );
         return;
-    if( Random( 100 ) >= QST_PROB_BUSCAR )
+    }
+    if( Random( 100 ) >= QST_PROB_BUSCAR ) {
+        QST_dbg( pc, "elegible; sorteo sin suerte (" + IntToString( QST_PROB_BUSCAR ) + "% cada 30 s)" );
         return;
-
+    }
     object npc = QST_buscarNpc( pc );
-    if( !GetIsObjectValid( npc ) )
+    if( !GetIsObjectValid( npc ) ) {
+        QST_dbg( pc, "sorteo OK pero no hay NPC apto a menos de " + FloatToString( QST_DIST_NPC, 0, 0 ) + " m" );
         return;
+    }
     object oZona = QST_buscarZona( oArea, nNivel );
-    if( !GetIsObjectValid( oZona ) )
+    if( !GetIsObjectValid( oZona ) ) {
+        QST_dbg( pc, "NPC " + GetName( npc ) + " OK, pero no hay zona libre de CR " + IntToString( nNivel - 1 ) + "-" + IntToString( nNivel + 1 ) +
+            " a " + IntToString( QST_DIST_AREAS ) + " areas o menos de " + GetResRef( oArea ) + ( GetLocalInt( GetModule(), "QSTgrafoListo" ) ? "" : " (grafo sin armar)" ) );
         return;
+    }
+    QST_dbg( pc, "NPC " + GetName( npc ) + ", zona " + GetName( oZona ) + " (" + GetResRef( oZona ) + ")" );
     QST_ofrecer( pc, npc, oZona );
+    if( !GetIsObjectValid( GetLocalObject( pc, "QSTnpcPend" ) ) )
+        QST_dbg( pc, "no se pudo generar el encuentro en la zona (sin SGE, sin lugar para la sonda o sin criaturas)" );
 }
 
 /////////////////////////////// ventanas NUI //////////////////////////////////////
