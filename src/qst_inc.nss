@@ -2,7 +2,7 @@
 Package: Misiones de NPC
 Autor: Claude para Reinos del Ocaso (12/2026). Diseno: documento "RDO - Sistema de misiones de NPC".
 
-Cada 4 horas de juego (tiempo real), un NPC fijo de un area con CR 0 llama al personaje
+Cada 1 a 2 horas de juego (tiempo real), un NPC fijo de un area con CR 0 llama al personaje
 (o al lider del grupo) y le pide matar a un jefe en una zona vacia de su CR, a no mas de
 10 areas de distancia. La zona sube a CR +2 y el encuentro se genera de antemano, sin
 refuerzos. Hay 30 minutos para matarlo y volver. Al entregar se cobra un 20% de un nivel
@@ -25,7 +25,7 @@ Variables locales (se pierden con el reinicio del modulo, a proposito):
 Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_misiones.sqlite3),
   clave = CD key publica + "|" + nombre exacto. Columnas: fama, reloj (segundos acumulados hacia la
   proxima mision) y visto (hora unix del ultimo guardado). Al entrar, el tiempo desconectado desde
-  "visto" se suma al reloj (100%). Se puede editar a mano con sqlite3.
+  "visto" se suma al reloj (1/4). Se puede editar a mano con sqlite3.
 *********************************************************************************/
 
 #include "XPW_inc"
@@ -40,7 +40,10 @@ const string QST_DB                 = "rdo_misiones";
 const string QST_DIARIO             = "rdo_mision";   // diario (module.jrl): "rdo_mision" 2 cumplida / 3 fallida; "rdo_mision1".."rdo_mision10" 1 activa
 const int    QST_MAX_ACTIVAS        = 10;    // misiones (ofertas incluidas) a la vez en todo el modulo; cada una usa una ranura del diario
 const int    QST_TOKEN_BASE         = 61000; // tokens 61000 + ranura*10 + 1..4: NPC, jefe, zona, area del NPC (los usa module.jrl)
-const int    QST_ESPERA             = 14400; // segundos de juego entre misiones (4 horas)
+const int    QST_ESPERA             = 3600;  // reloj necesario para una mision (1 hora); al aceptar el reloj vuelve
+                                             // a un valor entre 0 y -QST_ESPERA_AZAR, asi la espera es de 1 a 2 horas
+const int    QST_ESPERA_AZAR        = 3600;  // segundos extra al azar de espera (0..1 hora)
+const int    QST_DIVISOR_OFFLINE    = 4;     // el tiempo desconectado cuenta 1/4
 const int    QST_PLAZO              = 1800;  // segundos para matar al jefe y volver (30 minutos)
 const int    QST_ESPERA_ATENCION    = 210;   // segundos que el NPC llama antes de rendirse
 const int    QST_ENFRIAMIENTO       = 300;   // segundos sin buscar NPC tras rechazar o ignorar
@@ -48,6 +51,7 @@ const int    QST_PROB_BUSCAR        = 10;    // % por chequeo (cada 30 s) de bus
 const float  QST_DIST_NPC           = 20.0;  // metros maximos al NPC que llama
 const int    QST_DIST_AREAS         = 10;    // areas maximas de distancia a la zona de la mision
 const int    QST_SUBA_CR            = 2;     // CR que sube la zona durante la mision
+const int    QST_DIST_SGE           = 4;     // el encuentro puede venir del SGE de cualquier area a esta distancia de la zona
 const float  QST_FACTOR_PREMIO      = 2.0;   // multiplica la XP y el botin del encuentro de la mision
 const int    QST_PREMIO_POR_NIVEL   = 200;   // XP al entregar: 20% de un nivel (nivel * 1000 * 0.20)
 const int    QST_FAMA_NOMBRE        = 5;     // nivel de fama desde el que te llaman por tu nombre
@@ -157,7 +161,7 @@ void QST_cargarPj( object pc ) {
         int nVisto = SqlGetInt( q, 2 );
         int nAhora = QST_ahora();
         if( nVisto > 0 && nAhora > nVisto )
-            nReloj += nAhora - nVisto;
+            nReloj += ( nAhora - nVisto ) / QST_DIVISOR_OFFLINE;
         if( nReloj > QST_ESPERA )
             nReloj = QST_ESPERA;
     }
@@ -333,6 +337,51 @@ object QST_buscarZona( object origen, int nNivel ) {
     return nSorteo == 0 ? o1 : ( nSorteo == 1 ? o2 : o3 );
 }
 
+// Area de donde "vienen" las criaturas: una al azar, con spawn propio, a QST_DIST_SGE areas o menos de la zona
+// (la zona misma incluida). Su SGE se ejecuta en la zona, con el CR de la zona.
+object QST_elegirFuente( object zona );
+object QST_elegirFuente( object zona ) {
+    object oMod = GetModule();
+    sqlquery q = SqlPrepareQueryObject( oMod,
+        "WITH RECURSIVE r(ref, d) AS (SELECT @z, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
+        "SELECT DISTINCT a.ref FROM r JOIN qst_area a ON a.ref = r.ref WHERE a.sge <> '' AND a.cr > 0 ORDER BY random() LIMIT 1;" );
+    SqlBindString( q, "@z", GetResRef( zona ) );
+    SqlBindInt( q, "@max", QST_DIST_SGE );
+    if( SqlStep( q ) ) {
+        object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( q, 0 ) );
+        if( GetIsObjectValid( a ) )
+            return a;
+    }
+    return zona;
+}
+
+// Camino mas corto de 'origen' a 'destino' por el grafo de areas. Devuelve la cantidad de pasos y deja
+// en la variable local del modulo "QSTcamino" los nombres de las areas (sin el origen), separados por " > ".
+int QST_camino( object origen, object destino );
+int QST_camino( object origen, object destino ) {
+    object oMod = GetModule();
+    string sDest = GetResRef( destino );
+    string sCur = GetResRef( origen );
+    string sCamino = "";
+    int nPasos = 0;
+    while( sCur != sDest && nPasos < QST_DIST_AREAS + 2 ) {
+        sqlquery q = SqlPrepareQueryObject( oMod,
+            "WITH RECURSIVE r(ref, d) AS (SELECT @dest, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
+            "SELECT v.b, MIN(r.d) AS dd FROM qst_vec v JOIN r ON r.ref = v.b WHERE v.a = @cur GROUP BY v.b ORDER BY dd LIMIT 1;" );
+        SqlBindString( q, "@dest", sDest );
+        SqlBindString( q, "@cur", sCur );
+        SqlBindInt( q, "@max", QST_DIST_AREAS + 1 );
+        if( !SqlStep( q ) )
+            break;
+        sCur = SqlGetString( q, 0 );
+        nPasos++;
+        object a = GetLocalObject( oMod, "QSTA_" + sCur );
+        sCamino += ( sCamino == "" ? "" : " > " ) + GetName( a );
+    }
+    SetLocalString( oMod, "QSTcamino", sCamino );
+    return nPasos;
+}
+
 // Un punto caminable al azar del area: se crea una sonda y se toma donde la deja el motor.
 // Devuelve la sonda (la llamadora la destruye) u OBJECT_INVALID.
 object QST_sondaAzar( object area );
@@ -401,9 +450,8 @@ void QST_deshacerZona( object area, int bDestruir ) {
 }
 
 // Sube el CR de la zona, le saca los refuerzos y genera el encuentro. Devuelve el jefe u OBJECT_INVALID.
-object QST_prepararZona( object area, string sId );
-object QST_prepararZona( object area, string sId ) {
-    string sSge = GetLocalString( area, RS_sge_PN );
+object QST_prepararZona( object area, string sId, string sSge );
+object QST_prepararZona( object area, string sId, string sSge ) {
     if( sSge == "" )
         return OBJECT_INVALID;
     object oSonda = QST_sondaAzar( area );
@@ -577,6 +625,9 @@ void QST_liberarNpc( object npc ) {
     DeleteLocalInt( npc, "QSTcr" );
     DeleteLocalInt( npc, "QSTinicio" );
     DeleteLocalInt( npc, "QSTfin" );
+    DeleteLocalInt( npc, "QSTdist" );
+    DeleteLocalString( npc, "QSTcamino" );
+    DeleteLocalString( npc, "QSTfuente" );
 }
 
 void QST_cerrarVentanas( object pc );
@@ -640,9 +691,18 @@ void QST_ofrecer( object pc, object npc, object area ) {
     if( nSlot == 0 )
         return;
     string sId = IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
-    object oJefe = QST_prepararZona( area, sId );
+    object oFuente = QST_elegirFuente( area );
+    object oJefe = QST_prepararZona( area, sId, GetLocalString( oFuente, RS_sge_PN ) );
+    if( !GetIsObjectValid( oJefe ) && oFuente != area ) { // si el SGE de la otra area no genero nada, el de la zona
+        oFuente = area;
+        oJefe = QST_prepararZona( area, sId, GetLocalString( area, RS_sge_PN ) );
+    }
     if( !GetIsObjectValid( oJefe ) )
         return;
+    QST_dbg( pc, "encuentro con el SGE de " + GetName( oFuente ) + " (" + GetResRef( oFuente ) + ")" );
+    SetLocalInt( npc, "QSTdist", QST_camino( GetArea( npc ), area ) );
+    SetLocalString( npc, "QSTcamino", GetLocalString( GetModule(), "QSTcamino" ) );
+    SetLocalString( npc, "QSTfuente", oFuente == area ? "" : GetName( oFuente ) );
     SetLocalString( GetModule(), "QSTslot" + IntToString( nSlot ), sId );
     SetLocalInt( npc, "QSTslot", nSlot );
     int nTok = QST_TOKEN_BASE + nSlot * 10;
@@ -708,22 +768,24 @@ void QST_heartbeatPJ( object pc ) {
         return; // solo en ciudades y lugares seguros
     }
 
-    // promedio del reloj de todo el grupo y nivel del mas alto
-    int nSuma = 0, nCant = 0, nNivel = 0;
+    // reloj del grupo = el menor de todos sus miembros; nivel = el del mas alto
+    int nMin = QST_ESPERA, nCant = 0, nNivel = 0;
     object m = GetFirstFactionMember( pc, TRUE );
     while( GetIsObjectValid( m ) ) {
         if( !GetIsDM( m ) ) {
             if( GetLocalString( m, "QSTid" ) != "" )
                 return; // alguien del grupo ya esta en una mision
-            nSuma += QST_getReloj( m );
+            int nRelojM = QST_getReloj( m );
+            if( nRelojM < nMin )
+                nMin = nRelojM;
             nCant++;
             if( QST_nivelPj( m ) > nNivel )
                 nNivel = QST_nivelPj( m );
         }
         m = GetNextFactionMember( pc, TRUE );
     }
-    if( nCant == 0 || nSuma / nCant < QST_ESPERA ) {
-        QST_dbg( pc, "reloj del grupo " + IntToString( nCant > 0 ? nSuma / nCant : 0 ) + "/" + IntToString( QST_ESPERA ) );
+    if( nCant == 0 || nMin < QST_ESPERA ) {
+        QST_dbg( pc, "reloj del grupo (el menor) " + IntToString( nMin ) + "/" + IntToString( QST_ESPERA ) );
         return;
     }
     if( QST_slotLibre() == 0 ) {
@@ -788,19 +850,30 @@ void QST_abrirOferta( object pc, object npc ) {
     object area = GetLocalObject( npc, "QSTarea" );
     object oJefe = GetLocalObject( npc, "QSTjefe" );
     string sTrato = QST_tratamiento( pc, GetLocalInt( npc, "QSTforma" ) );
+    int nDist = GetLocalInt( npc, "QSTdist" );
+    string sFuente = GetLocalString( npc, "QSTfuente" );
+    string sCamino = GetLocalString( npc, "QSTcamino" );
     string sTexto =
         "Gracias por acercarte, " + sTrato + ". Necesito que alguien se encargue de " + GetName( oJefe ) +
-        ", que anda suelto por " + GetName( area ) + ".\n\n" +
-        "Tienes " + QST_minutos( QST_PLAZO ) + " minutos para acabar con él y volver a contármelo. " +
+        ", que anda suelto por " + GetName( area ) + ".";
+    if( sFuente != "" )
+        sTexto += " Dicen que bajó desde " + sFuente + ".";
+    if( nDist > 0 ) {
+        sTexto += "\n\nQueda a " + IntToString( nDist ) + ( nDist == 1 ? " zona" : " zonas" ) + " de aquí";
+        if( sCamino != "" )
+            sTexto += ": " + sCamino;
+        sTexto += ".";
+    }
+    sTexto += "\n\nTienes " + QST_minutos( QST_PLAZO ) + " minutos para acabar con él y volver a contármelo. " +
         "Si lo logras, sabré recompensarte como mereces.";
 
-    json jFila1 = NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ), QST_texto( sTexto, 330.0, 200.0 ) ) );
+    json jFila1 = NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ), QST_texto( sTexto, 440.0, 280.0 ) ) );
     json jBotones = JsonArray();
     jBotones = JsonArrayInsert( jBotones, NuiSpacer() );
     jBotones = JsonArrayInsert( jBotones, QST_boton( "qst_aceptar", "Aceptar", 120.0 ) );
     jBotones = JsonArrayInsert( jBotones, QST_boton( "qst_rechazar", "Rechazar", 120.0 ) );
     json jRaiz = NuiCol( JsonArrayInsert( JsonArrayInsert( JsonArray(), jFila1 ), NuiRow( jBotones ) ) );
-    json jVentana = NuiWindow( jRaiz, JsonString( GetName( npc ) ), NuiRect( -1.0, -1.0, 500.0, 320.0 ),
+    json jVentana = NuiWindow( jRaiz, JsonString( GetName( npc ) ), NuiRect( -1.0, -1.0, 620.0, 400.0 ),
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
     NuiCreate( pc, jVentana, "qst_oferta" );
     SetLocalObject( pc, "QSTnpcVentana", npc );
@@ -855,7 +928,7 @@ void QST_aceptar( object pc, object npc ) {
             SetLocalInt( m, "QSTest", 1 );
             SetLocalObject( m, "QSTnpc", npc );
             SetLocalInt( m, "QSTslot", GetLocalInt( npc, "QSTslot" ) );
-            QST_setReloj( m, 0, TRUE );
+            QST_setReloj( m, -Random( QST_ESPERA_AZAR + 1 ), TRUE ); // proxima mision en 1 a 2 horas
             QST_diario( m, 1 );
             SendMessageToPC( m, sDetalle );
         }

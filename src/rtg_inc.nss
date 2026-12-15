@@ -8,6 +8,9 @@ Descripcion: funcion que genera un tesoro. Puede ser un item u oro.
 #include "CIB_frente"
 #include "RTG_itf"
 
+// (12/2026) multiplica la chance de que el tesoro traiga un paquete de municion (si no trajo ningun item).
+const float RTG_FACTOR_MUNICION = 0.25;
+
 struct RTG_RacialDistribution {
     float goldFraction;
     float ammoFraction;
@@ -298,6 +301,7 @@ int RTG_determineLoot( object cadaver, float desiredCr, float numberOfTokensEspe
     // esperanzaNumItems = fraccionItems * esperanzaNumTokens * desiredCr * RTG_TOKEN_VALUE_PER_CR / (desiredLevel * IPS_ITEM_VALUE_PER_LEVEL)
     float esperanceOfNumberOfSingularItems = racialDistribution.singularItemFraction * numberOfTokensEsperance * desiredCr * RTG_TOKEN_VALUE_PER_CR / (desiredLevel * IPS_ITEM_VALUE_PER_LEVEL);
     int numberOfSingularItems = RTG_calculateNumberOfSuccesses( esperanceOfNumberOfSingularItems );
+    int huboItemsSingulares = numberOfSingularItems > 0; // (12/2026) la municion solo sale si no salio ningun item
     if( numberOfSingularItems > 0 && GetIsObjectValid( beneficiario ) ) {
         // determinar el cofre donde se dejarían los bienes en caso que se generaran.
         cofre = SPC_Cofre_determinarDestinoTesoro( cadaver );
@@ -326,9 +330,13 @@ int RTG_determineLoot( object cadaver, float desiredCr, float numberOfTokensEspe
     // valorUnAmmoPack = desiredLevel * IPS_ITEM_VALUE_PER_LEVEL * IPS_AMMO_PACK_SIZE / IPS_AMMO_VALUE_DIVISOR
     // esperanzaNumAmmoPacks = fraccionAmmoPacks * esperanzaNumTokens * desiredCr * RTG_TOKEN_VALUE_PER_CR / (desiredLevel * IPS_ITEM_VALUE_PER_LEVEL * IPS_AMMO_PACK_SIZE / IPS_AMMO_VALUE_DIVISOR)
     float esperanceOfNumberOfAmmoPacks = racialDistribution.ammoFraction * numberOfTokensEsperance * desiredCr * RTG_TOKEN_VALUE_PER_CR * IPS_AMMO_VALUE_DIVISOR / ( desiredLevel * IPS_ITEM_VALUE_PER_LEVEL * IPS_AMMO_PACK_SIZE );
-    int numberOfAmmoPacks = RTG_calculateNumberOfSuccesses( esperanceOfNumberOfAmmoPacks );
+    // (12/2026) un cuarto de la chance: antes salia municion tan seguido como bolsas de oro
+    int numberOfAmmoPacks = RTG_calculateNumberOfSuccesses( esperanceOfNumberOfAmmoPacks * RTG_FACTOR_MUNICION );
 //    SendMessageToPC( GetFirstPC(), "esperanceOfNumberOfAmmoPacks="+FloatToString(esperanceOfNumberOfAmmoPacks)+", numberOfAmmoPacks="+IntToString(numberOfAmmoPacks) );
-    while( --numberOfAmmoPacks >= 0 ) {
+    // (12/2026) La municion es de menor prioridad: solo sale cuando el tesoro no tuvo ningun item singular,
+    // y como mucho un paquete (un solo tipo de municion) por tesoro generado. Antes, por lo barato de cada
+    // proyectil, salian en promedio mas paquetes de municion que items.
+    if( numberOfAmmoPacks > 0 && !huboItemsSingulares ) {
         object item = RTG_generateItem( racialDistribution.ammoTypeDistribution, cadaver, desiredLevel );
         reporte |= 1;
     }
