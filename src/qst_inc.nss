@@ -39,7 +39,7 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
 const string QST_DB                 = "rdo_misiones";
 const string QST_DIARIO             = "rdo_mision";   // diario (module.jrl): "rdo_mision" 2 cumplida / 3 fallida; "rdo_mision1".."rdo_mision10" 1 activa
 const int    QST_MAX_ACTIVAS        = 10;    // misiones (ofertas incluidas) a la vez en todo el modulo; cada una usa una ranura del diario
-const int    QST_TOKEN_BASE         = 61000; // tokens 61000 + ranura*10 + 1..4: NPC, jefe, zona, area del NPC (los usa module.jrl)
+const int    QST_TOKEN_BASE         = 61000; // tokens 61000 + ranura*10 + 1..5: NPC, jefe, zona, area del NPC, minutos restantes (los usa module.jrl)
 const int    QST_ESPERA             = 3600;  // reloj necesario para una mision (1 hora); al aceptar el reloj vuelve
                                              // a un valor entre 0 y -QST_ESPERA_AZAR, asi la espera es de 1 a 2 horas
 const int    QST_ESPERA_AZAR        = 3600;  // segundos extra al azar de espera (0..1 hora)
@@ -51,7 +51,14 @@ const int    QST_PROB_BUSCAR        = 10;    // % por chequeo (cada 30 s) de bus
 const float  QST_DIST_NPC           = 20.0;  // metros maximos al NPC que llama
 const int    QST_DIST_AREAS         = 10;    // areas maximas de distancia a la zona de la mision
 const int    QST_SUBA_CR            = 2;     // CR que sube la zona durante la mision
-const int    QST_DIST_SGE           = 4;     // el encuentro puede venir del SGE de cualquier area a esta distancia de la zona
+const int    QST_DIST_SGE           = 4;
+// Mision de caceria: cazar N criaturas en un grupo de areas conectadas (no toca las areas).
+const int    QST_PROB_CAZA          = 30;    // % de las ofertas que son de caceria (el resto, de jefe)
+const int    QST_PLAZO_CAZA         = 3600;  // segundos para cazar y volver (60 minutos)
+const int    QST_CAZA_MIN_AREAS     = 4;     // areas minimas del grupo
+const int    QST_CAZA_MAX_AREAS     = 6;     // areas maximas del grupo
+const int    QST_CAZA_GRUPOS_MIN    = 7;     // N = criaturas promedio por encuentro x grupos sorteados (7 a 10)
+const int    QST_CAZA_GRUPOS_MAX    = 10;     // el encuentro puede venir del SGE de cualquier area a esta distancia de la zona
 const float  QST_FACTOR_PREMIO      = 2.0;   // multiplica la XP y el botin del encuentro de la mision
 const int    QST_PREMIO_POR_NIVEL   = 200;   // XP al entregar: 20% de un nivel (nivel * 1000 * 0.20)
 const int    QST_FAMA_NOMBRE        = 5;     // nivel de fama desde el que te llaman por tu nombre
@@ -107,6 +114,17 @@ void QST_diario( object pc, int nEstado ) {
     AddJournalQuestEntry( QST_DIARIO, nEstado, pc, FALSE, FALSE, TRUE );
 }
 
+// Entrada de la ranura del diario segun la fase (1 en curso, 2 volver a cobrar) y el tipo de mision.
+// Entradas: 1 jefe en curso, 2 jefe cumplido, 3 caceria en curso, 4 caceria cumplida.
+void QST_diarioSlot( object pc, int nFase );
+void QST_diarioSlot( object pc, int nFase ) {
+    int nSlot = GetLocalInt( pc, "QSTslot" );
+    if( nSlot <= 0 )
+        return;
+    int nEntrada = nFase + ( GetLocalInt( pc, "QSTtipo" ) == 2 ? 2 : 0 );
+    AddJournalQuestEntry( QST_DIARIO + IntToString( nSlot ), nEntrada, pc, FALSE, FALSE, TRUE );
+}
+
 // Primera ranura libre (1..QST_MAX_ACTIVAS) o 0 si ya hay el maximo de misiones a la vez.
 int QST_slotLibre();
 int QST_slotLibre() {
@@ -150,6 +168,7 @@ void QST_cargarPj( object pc ) {
             DeleteLocalInt( pc, "QSTest" );
             DeleteLocalObject( pc, "QSTnpc" );
             DeleteLocalInt( pc, "QSTslot" );
+            DeleteLocalInt( pc, "QSTtipo" );
         }
     }
     sqlquery q = QST_sql( "SELECT fama, reloj, visto FROM qst_pj WHERE clave = @c;" );
@@ -324,6 +343,7 @@ object QST_buscarZona( object origen, int nNivel ) {
         if( GetIsObjectValid( a )
             && GetLocalInt( a, RS_estado_VN ) == RS_Estado_PASIVO
             && GetLocalString( a, "QSTid" ) == ""
+            && GetLocalString( a, "QSTcaza" ) == ""
             && !Area_isAPjInside( a ) ) {
             nValidas++;
             if( nValidas == 1 ) o1 = a;
@@ -607,6 +627,19 @@ object QST_buscarNpc( object pc ) {
 // Devuelve el NPC a su estado normal.
 void QST_liberarNpc( object npc );
 void QST_liberarNpc( object npc ) {
+    // caceria: las areas del grupo dejan de estar marcadas
+    int nGrupo = GetLocalInt( npc, "QSTgrupoN" );
+    int g;
+    for( g = 0; g < nGrupo; g++ ) {
+        object oG = GetLocalObject( npc, "QSTgrupo" + IntToString( g ) );
+        if( GetLocalString( oG, "QSTcaza" ) == GetLocalString( npc, "QSTid" ) )
+            DeleteLocalString( oG, "QSTcaza" );
+        DeleteLocalObject( npc, "QSTgrupo" + IntToString( g ) );
+    }
+    DeleteLocalInt( npc, "QSTgrupoN" );
+    DeleteLocalInt( npc, "QSTtipo" );
+    DeleteLocalInt( npc, "QSTcazaN" );
+    DeleteLocalInt( npc, "QSTcuenta" );
     int nSlot = GetLocalInt( npc, "QSTslot" );
     if( nSlot > 0 && GetLocalString( GetModule(), "QSTslot" + IntToString( nSlot ) ) == GetLocalString( npc, "QSTid" ) )
         DeleteLocalString( GetModule(), "QSTslot" + IntToString( nSlot ) );
@@ -673,7 +706,7 @@ void QST_cicloLlamado( string sId ) {
         return;
     }
     // con la ventana abierta, lo que pase en la zona ya no anula la oferta
-    if( nEstado == 1 && ( Area_isAPjInside( area ) || !GetIsObjectValid( oJefe ) || GetIsDead( oJefe ) ) ) {
+    if( nEstado == 1 && GetLocalInt( npc, "QSTtipo" ) != 2 && ( Area_isAPjInside( area ) || !GetIsObjectValid( oJefe ) || GetIsDead( oJefe ) ) ) {
         QST_cancelarOferta( npc, FALSE, TRUE );
         return;
     }
@@ -722,6 +755,166 @@ void QST_ofrecer( object pc, object npc, object area ) {
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_onconv" );
     SetLocalObject( pc, "QSTnpcPend", npc );
     AssignCommand( npc, DelayCommand( 0.5, QST_cicloLlamado( sId ) ) );
+}
+
+/////////////////////////////// caceria //////////////////////////////////////////
+
+// Busca un grupo de QST_CAZA_MIN_AREAS a QST_CAZA_MAX_AREAS areas conectadas entre si, con spawn y CR del
+// nivel (+-1), a no mas de QST_DIST_AREAS de 'origen'. Las deja en las variables del modulo "QSTgrupo<i>"
+// y devuelve cuantas son (0 si no hay grupo). No importa si hay jugadores en ellas.
+int QST_buscarGrupoCaza( object origen, int nNivel );
+int QST_buscarGrupoCaza( object origen, int nNivel ) {
+    object oMod = GetModule();
+    if( !GetLocalInt( oMod, "QSTgrafoListo" ) )
+        return 0;
+    int nLo = nNivel - 1;
+    if( nLo < 1 ) nLo = 1;
+    // semillas al azar, lo bastante cerca para que el grupo entero quede dentro del limite
+    sqlquery q = SqlPrepareQueryObject( oMod,
+        "WITH RECURSIVE r(ref, d) AS (SELECT @o, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
+        "SELECT DISTINCT a.ref FROM r JOIN qst_area a ON a.ref = r.ref WHERE a.sge <> '' AND a.cr BETWEEN @lo AND @hi ORDER BY random() LIMIT 8;" );
+    SqlBindString( q, "@o", GetResRef( origen ) );
+    SqlBindInt( q, "@max", QST_DIST_AREAS - 3 );
+    SqlBindInt( q, "@lo", nLo );
+    SqlBindInt( q, "@hi", nNivel + 1 );
+    int nSemillas = 0;
+    while( SqlStep( q ) ) {
+        SetLocalString( oMod, "QSTsem" + IntToString( nSemillas ), SqlGetString( q, 0 ) );
+        nSemillas++;
+    }
+    int s;
+    for( s = 0; s < nSemillas; s++ ) {
+        sqlquery g = SqlPrepareQueryObject( oMod,
+            "WITH RECURSIVE r(ref, d) AS (SELECT @s, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref " +
+            "JOIN qst_area a ON a.ref = v.b WHERE r.d < 3 AND a.sge <> '' AND a.cr BETWEEN @lo AND @hi) " +
+            "SELECT ref FROM r GROUP BY ref ORDER BY MIN(d) LIMIT @n;" );
+        SqlBindString( g, "@s", GetLocalString( oMod, "QSTsem" + IntToString( s ) ) );
+        SqlBindInt( g, "@lo", nLo );
+        SqlBindInt( g, "@hi", nNivel + 1 );
+        SqlBindInt( g, "@n", QST_CAZA_MAX_AREAS );
+        int nCant = 0;
+        while( SqlStep( g ) ) {
+            object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( g, 0 ) );
+            if( GetIsObjectValid( a ) && GetLocalString( a, "QSTcaza" ) == "" && GetLocalString( a, "QSTid" ) == "" ) {
+                SetLocalObject( oMod, "QSTgrupo" + IntToString( nCant ), a );
+                nCant++;
+            }
+        }
+        if( nCant >= QST_CAZA_MIN_AREAS )
+            return nCant;
+    }
+    return 0;
+}
+
+// Genera un encuentro de prueba en el area (con su SGE y su CR), cuenta las criaturas y las borra.
+// Devuelve la cantidad, o -1 si no se pudo.
+int QST_muestraEncuentro( object area );
+int QST_muestraEncuentro( object area ) {
+    string sSge = GetLocalString( area, RS_sge_PN );
+    if( sSge == "" )
+        return -1;
+    object oSonda = QST_sondaAzar( area );
+    if( !GetIsObjectValid( oSonda ) )
+        return -1;
+    int nNesAntes = GetLocalInt( area, RS_numeroEncuentroSucesivo_VN );
+    object oEpjAntes = GetLocalObject( area, RS_enteringPj_VN );
+    SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, -3 );
+    SetLocalObject( area, RS_enteringPj_VN, oSonda );
+    SetLocalInt( area, "QSTcapt", TRUE );
+    SetLocalInt( area, "QSTcaptN", 0 );
+    ExecuteScript( sSge, area );
+    DeleteLocalInt( area, "QSTcapt" );
+    SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, nNesAntes );
+    SetLocalObject( area, RS_enteringPj_VN, oEpjAntes );
+    DestroyObject( oSonda );
+    int nCapt = GetLocalInt( area, "QSTcaptN" );
+    DeleteLocalInt( area, "QSTcaptN" );
+    int i;
+    for( i = 0; i < nCapt; i++ ) {
+        object c = GetLocalObject( area, "QSTcapt" + IntToString( i ) );
+        DeleteLocalObject( area, "QSTcapt" + IntToString( i ) );
+        if( GetIsObjectValid( c ) ) {
+            SetPlotFlag( c, FALSE );
+            SetImmortal( c, FALSE );
+            AssignCommand( c, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+            DestroyObject( c );
+        }
+    }
+    return nCapt;
+}
+
+// Ofrece una mision de caceria. Devuelve TRUE si quedo ofrecida.
+int QST_ofrecerCaza( object pc, object npc, int nNivel );
+int QST_ofrecerCaza( object pc, object npc, int nNivel ) {
+    int nSlot = QST_slotLibre();
+    if( nSlot == 0 )
+        return FALSE;
+    object oMod = GetModule();
+    int nAreas = QST_buscarGrupoCaza( GetArea( npc ), nNivel );
+    if( nAreas == 0 ) {
+        QST_dbg( pc, "caceria: no hay un grupo de " + IntToString( QST_CAZA_MIN_AREAS ) + " areas conectadas de CR " + IntToString( nNivel - 1 ) + "-" + IntToString( nNivel + 1 ) );
+        return FALSE;
+    }
+    string sId = IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
+
+    // criaturas promedio por encuentro: muestras en hasta dos areas del grupo sin jugadores (para que nadie vea
+    // aparecer y desaparecer criaturas); si no se puede, 4
+    int nSuma = 0, nMuestras = 0, i;
+    for( i = 0; i < nAreas && nMuestras < 2; i++ ) {
+        object a = GetLocalObject( oMod, "QSTgrupo" + IntToString( i ) );
+        if( !Area_isAPjInside( a ) ) {
+            int n = QST_muestraEncuentro( a );
+            if( n > 0 ) {
+                nSuma += n;
+                nMuestras++;
+            }
+        }
+    }
+    int nPromedio100 = nMuestras > 0 ? nSuma * 100 / nMuestras : 400;
+    int nGrupos = QST_CAZA_GRUPOS_MIN + Random( QST_CAZA_GRUPOS_MAX - QST_CAZA_GRUPOS_MIN + 1 );
+    int nObjetivo = ( nPromedio100 * nGrupos + 50 ) / 100;
+    if( nObjetivo < 5 )
+        nObjetivo = 5;
+
+    // marcar las areas y guardar el grupo en el NPC
+    string sNombres = "";
+    for( i = 0; i < nAreas; i++ ) {
+        object a = GetLocalObject( oMod, "QSTgrupo" + IntToString( i ) );
+        SetLocalString( a, "QSTcaza", sId );
+        SetLocalObject( npc, "QSTgrupo" + IntToString( i ), a );
+        sNombres += ( i == 0 ? "" : ( i == nAreas - 1 ? " y " : ", " ) ) + GetName( a );
+        DeleteLocalObject( oMod, "QSTgrupo" + IntToString( i ) );
+    }
+    object oPrimera = GetLocalObject( npc, "QSTgrupo0" );
+    QST_dbg( pc, "caceria: " + IntToString( nAreas ) + " areas desde " + GetResRef( oPrimera ) + ", " + IntToString( nMuestras ) +
+        " muestras, promedio " + IntToString( nPromedio100 / 100 ) + "." + IntToString( nPromedio100 % 100 ) + " x " + IntToString( nGrupos ) + " grupos = " + IntToString( nObjetivo ) );
+    SetLocalInt( npc, "QSTgrupoN", nAreas );
+    SetLocalString( npc, "QSTgrupoNombres", sNombres );
+    SetLocalInt( npc, "QSTtipo", 2 );
+    SetLocalInt( npc, "QSTcazaN", nObjetivo );
+    SetLocalInt( npc, "QSTcuenta", 0 );
+    SetLocalInt( npc, "QSTdist", QST_camino( GetArea( npc ), oPrimera ) );
+    SetLocalString( npc, "QSTcamino", GetLocalString( oMod, "QSTcamino" ) );
+
+    SetLocalString( oMod, "QSTslot" + IntToString( nSlot ), sId );
+    SetLocalInt( npc, "QSTslot", nSlot );
+    int nTok = QST_TOKEN_BASE + nSlot * 10;
+    SetCustomToken( nTok + 1, GetName( npc ) );
+    SetCustomToken( nTok + 2, IntToString( nObjetivo ) );
+    SetCustomToken( nTok + 3, sNombres );
+    SetCustomToken( nTok + 4, GetName( GetArea( npc ) ) );
+    SetCustomToken( nTok + 6, "0" );
+    SetLocalString( npc, "QSTid", sId );
+    SetLocalInt( npc, "QSTestado", 1 );
+    SetLocalObject( npc, "QSTpj", pc );
+    SetLocalInt( npc, "QSTforma", QST_formaDeLlamar( pc, npc ) );
+    SetLocalInt( npc, "QSTcr", nNivel );
+    SetLocalInt( npc, "QSTinicio", QST_ahora() );
+    SetLocalString( npc, "QSTconvOrig", GetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE ) );
+    SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_onconv" );
+    SetLocalObject( pc, "QSTnpcPend", npc );
+    AssignCommand( npc, DelayCommand( 0.5, QST_cicloLlamado( sId ) ) );
+    return TRUE;
 }
 
 /////////////////////////////// heartbeat del PJ //////////////////////////////////
@@ -801,7 +994,13 @@ void QST_heartbeatPJ( object pc ) {
         QST_dbg( pc, "sorteo OK pero no hay NPC apto a menos de " + FloatToString( QST_DIST_NPC, 0, 0 ) + " m" );
         return;
     }
+    // 30 % caceria, 70 % jefe; si la elegida no se puede, se prueba la otra
+    int bCaza = Random( 100 ) < QST_PROB_CAZA;
+    if( bCaza && QST_ofrecerCaza( pc, npc, nNivel ) )
+        return;
     object oZona = QST_buscarZona( oArea, nNivel );
+    if( !GetIsObjectValid( oZona ) && !bCaza && QST_ofrecerCaza( pc, npc, nNivel ) )
+        return;
     if( !GetIsObjectValid( oZona ) ) {
         QST_dbg( pc, "NPC " + GetName( npc ) + " OK, pero no hay zona libre de CR " + IntToString( nNivel - 1 ) + "-" + IntToString( nNivel + 1 ) +
             " a " + IntToString( QST_DIST_AREAS ) + " areas o menos de " + GetResRef( oArea ) + ( GetLocalInt( GetModule(), "QSTgrafoListo" ) ? "" : " (grafo sin armar)" ) );
@@ -866,6 +1065,19 @@ void QST_abrirOferta( object pc, object npc ) {
     }
     sTexto += "\n\nTienes " + QST_minutos( QST_PLAZO ) + " minutos para acabar con él y volver a contármelo. " +
         "Si lo logras, sabré recompensarte como mereces.";
+    if( GetLocalInt( npc, "QSTtipo" ) == 2 ) {
+        sTexto =
+            "Gracias por acercarte, " + sTrato + ". Hay una actividad inusual por " + GetLocalString( npc, "QSTgrupoNombres" ) +
+            ". Necesito que vayas a cazar " + IntToString( GetLocalInt( npc, "QSTcazaN" ) ) + " de las criaturas que andan por ahí.";
+        if( nDist > 0 ) {
+            sTexto += "\n\nQueda a " + IntToString( nDist ) + ( nDist == 1 ? " zona" : " zonas" ) + " de aquí";
+            if( sCamino != "" )
+                sTexto += ": " + sCamino;
+            sTexto += ".";
+        }
+        sTexto += "\n\nTienes " + QST_minutos( QST_PLAZO_CAZA ) + " minutos para hacerlo y volver a contármelo. " +
+            "Si lo logras, sabré recompensarte como mereces.";
+    }
 
     json jFila1 = NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ), QST_texto( sTexto, 440.0, 280.0 ) ) );
     json jBotones = JsonArray();
@@ -906,6 +1118,18 @@ void QST_abrirEntrega( object pc, object npc ) {
 
 void QST_cicloMision( string sId );
 
+// Actualiza el token de los minutos que le quedan a la mision de este NPC (lo muestra el diario).
+void QST_tokenTiempo( object npc );
+void QST_tokenTiempo( object npc ) {
+    int nSlot = GetLocalInt( npc, "QSTslot" );
+    if( nSlot <= 0 )
+        return;
+    int nResta = GetLocalInt( npc, "QSTfin" ) - QST_ahora();
+    if( nResta < 0 )
+        nResta = 0;
+    SetCustomToken( QST_TOKEN_BASE + nSlot * 10 + 5, IntToString( ( nResta + 59 ) / 60 ) );
+}
+
 void QST_aceptar( object pc, object npc );
 void QST_aceptar( object pc, object npc ) {
     string sId = GetLocalString( npc, "QSTid" );
@@ -917,10 +1141,16 @@ void QST_aceptar( object pc, object npc ) {
     object oJefe = GetLocalObject( npc, "QSTjefe" );
     SetLocalInt( npc, "QSTestado", 3 );
     SetLocalObject( npc, "QSTdueno", pc );
-    SetLocalInt( npc, "QSTfin", QST_ahora() + QST_PLAZO );
+    int bCaza = GetLocalInt( npc, "QSTtipo" ) == 2;
+    int nPlazo = bCaza ? QST_PLAZO_CAZA : QST_PLAZO;
+    SetLocalInt( npc, "QSTfin", QST_ahora() + nPlazo );
+    QST_tokenTiempo( npc );
     DeleteLocalObject( pc, "QSTnpcPend" );
-    string sDetalle = "Misión: acaba con " + GetName( oJefe ) + " en " + GetName( area ) +
-        " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( QST_PLAZO ) + " minutos.";
+    string sDetalle = bCaza
+        ? "Misión: caza " + IntToString( GetLocalInt( npc, "QSTcazaN" ) ) + " criaturas por " + GetLocalString( npc, "QSTgrupoNombres" ) +
+          " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( nPlazo ) + " minutos."
+        : "Misión: acaba con " + GetName( oJefe ) + " en " + GetName( area ) +
+          " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( nPlazo ) + " minutos.";
     object m = GetFirstFactionMember( pc, TRUE );
     while( GetIsObjectValid( m ) ) {
         if( !GetIsDM( m ) ) {
@@ -928,8 +1158,9 @@ void QST_aceptar( object pc, object npc ) {
             SetLocalInt( m, "QSTest", 1 );
             SetLocalObject( m, "QSTnpc", npc );
             SetLocalInt( m, "QSTslot", GetLocalInt( npc, "QSTslot" ) );
+            SetLocalInt( m, "QSTtipo", GetLocalInt( npc, "QSTtipo" ) );
             QST_setReloj( m, -Random( QST_ESPERA_AZAR + 1 ), TRUE ); // proxima mision en 1 a 2 horas
-            QST_diario( m, 1 );
+            QST_diarioSlot( m, 1 );
             SendMessageToPC( m, sDetalle );
         }
         m = GetNextFactionMember( pc, TRUE );
@@ -950,6 +1181,7 @@ void QST_salirMiembro( object m, int bFallo ) {
     DeleteLocalInt( m, "QSTest" );
     DeleteLocalObject( m, "QSTnpc" );
     DeleteLocalInt( m, "QSTslot" );
+    DeleteLocalInt( m, "QSTtipo" );
 }
 
 // Termina la mision de este NPC: la zona vuelve a lo normal y el NPC queda libre.
@@ -987,6 +1219,7 @@ void QST_cicloMision( string sId ) {
         QST_fallarMision( npc, "Se acabó el tiempo." );
         return;
     }
+    QST_tokenTiempo( npc );
     DelayCommand( 30.0, QST_cicloMision( sId ) );
 }
 
@@ -1084,6 +1317,52 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
     QST_terminar( npc, FALSE );
 }
 
+// Llamada (via el script qst_muerte) por el reparto de XP del sistema de premios, una vez por cada miembro
+// con mision que recibe XP de la criatura. Jefe: marca "cumplida" al miembro. Caceria: cuenta la criatura una vez.
+void QST_onMuerteCriatura( object criatura, object miembro );
+void QST_onMuerteCriatura( object criatura, object miembro ) {
+    string sId = GetLocalString( miembro, "QSTid" );
+    if( sId == "" )
+        return;
+    // jefe de la mision
+    if( GetLocalString( criatura, "QSTid" ) == sId ) {
+        if( GetLocalInt( miembro, "QSTest" ) == 1 ) {
+            SetLocalInt( miembro, "QSTest", 2 );
+            QST_diarioSlot( miembro, 2 );
+            SendMessageToPC( miembro, "Misión: objetivo cumplido. Vuelve con quien te lo pidió para cobrar." );
+        }
+        return;
+    }
+    // caceria: criaturas del spawn en las areas de la mision, cada una cuenta una sola vez
+    if( GetLocalString( GetArea( criatura ), "QSTcaza" ) != sId || GetTag( criatura ) != RS_CRIATURA_TAG || GetLocalInt( criatura, "QSTcontada" ) )
+        return;
+    object npc = GetLocalObject( miembro, "QSTnpc" );
+    if( !GetIsObjectValid( npc ) || GetLocalString( npc, "QSTid" ) != sId || GetLocalInt( npc, "QSTestado" ) != 3 )
+        return;
+    SetLocalInt( criatura, "QSTcontada", TRUE );
+    int nCuenta = GetLocalInt( npc, "QSTcuenta" ) + 1;
+    int nObjetivo = GetLocalInt( npc, "QSTcazaN" );
+    if( nCuenta > nObjetivo )
+        return;
+    SetLocalInt( npc, "QSTcuenta", nCuenta );
+    SetCustomToken( QST_TOKEN_BASE + GetLocalInt( npc, "QSTslot" ) * 10 + 6, IntToString( nCuenta ) );
+    object m = GetFirstPC();
+    while( GetIsObjectValid( m ) ) {
+        if( GetLocalString( m, "QSTid" ) == sId && GetLocalInt( m, "QSTest" ) == 1 ) {
+            if( nCuenta >= nObjetivo ) {
+                SetLocalInt( m, "QSTest", 2 );
+                QST_diarioSlot( m, 2 );
+                SendMessageToPC( m, "Misión: cazaste las " + IntToString( nObjetivo ) + " criaturas. Vuelve con " + GetName( npc ) + " para cobrar." );
+            }
+            else {
+                QST_diarioSlot( m, 1 ); // vuelve a mostrar la entrada con el progreso
+                FloatingTextStringOnCreature( "Caza: " + IntToString( nCuenta ) + " de " + IntToString( nObjetivo ), m, FALSE );
+            }
+        }
+        m = GetNextPC();
+    }
+}
+
 /////////////////////////////// eventos ////////////////////////////////////////////
 
 // Dialogo temporal del NPC marcado (script qst_onconv). OBJECT_SELF = NPC.
@@ -1108,6 +1387,9 @@ void QST_onConversacion() {
             }
             if( bListo )
                 QST_abrirEntrega( oHablante, npc );
+            else if( GetLocalInt( npc, "QSTtipo" ) == 2 )
+                SpeakString( "Llevas " + IntToString( GetLocalInt( npc, "QSTcuenta" ) ) + " de " + IntToString( GetLocalInt( npc, "QSTcazaN" ) ) +
+                    ". Todavía te quedan " + QST_minutos( GetLocalInt( npc, "QSTfin" ) - QST_ahora() ) + " minutos." );
             else
                 SpeakString( "¿Ya está hecho? Todavía te quedan " + QST_minutos( GetLocalInt( npc, "QSTfin" ) - QST_ahora() ) + " minutos." );
             return;
