@@ -296,7 +296,11 @@ void BatHzTick( object oPJ, float fSegundos ) {
     float fPuntos = GetLocalFloat( oPJ, BAT_HZ_PUNTOS_VN )
         + fDisponible * fSegundos / ( BAT_HZ_MINUTOS_RECUPERACION * 60.0 ) * fMultiplicador;
 
-    // reponer de abajo hacia arriba mientras alcancen los puntos
+    // reponer de abajo hacia arriba mientras alcancen los puntos.
+    // Los mensajes se juntan: uno solo por chequeo aunque se repongan varios hechizos.
+    int nTipoAviso = -1;     // tipo de mensaje de la ultima tirada (arcano, divino, ...)
+    int bAvisoExito = FALSE;
+    int bAvisoCansancio = FALSE;
     int nIntentos = 0;
     while( nIntentos < 40 ) {
         nIntentos++;
@@ -322,23 +326,32 @@ void BatHzTick( object oPJ, float fSegundos ) {
         int nCD = FloatToInt( ( BAT_HZ_CD_BASE + IntToFloat( nNivel ) ) * ( 1.0 + fRecuperado / fLibro ) + 0.5 );
         SetLocalFloat( oPJ, BAT_HZ_RECUPERADO_VN, fRecuperado + fCosto );
 
+        nTipoAviso = nTipo;
         if( d20() + GetSkillRank( SKILL_CONCENTRATION, oPJ ) >= nCD ) {
-            BatHzAvisar( oPJ, BatHzMensaje( nTipo, BAT_HZ_MSG_RECUPERA ) );
+            bAvisoExito = TRUE;
         } else {
             fDesgaste += fCosto;
             SetLocalFloat( oPJ, BAT_HZ_DESGASTE_VN, fDesgaste );
-            BatHzAvisar( oPJ, BatHzMensaje( nTipo, BAT_HZ_MSG_CANSANCIO ) );
+            bAvisoCansancio = TRUE;
             if( fLibro - fDesgaste <= 0.0 ) {
                 if( !GetLocalInt( oPJ, BAT_HZ_AGOTADO_VN ) ) {
                     SetLocalInt( oPJ, BAT_HZ_AGOTADO_VN, TRUE );
                     BatHzAvisar( oPJ, BatHzMensaje( nTipo, BAT_HZ_MSG_AGOTADO ) );
                 }
+                bAvisoCansancio = FALSE; // el aviso de agotado (o el silencio si ya se dio) reemplaza al de cansancio
+                bAvisoExito = FALSE;
                 fPuntos = 0.0;
                 break;
             }
         }
     }
     SetLocalFloat( oPJ, BAT_HZ_PUNTOS_VN, fPuntos );
+
+    // un solo aviso por chequeo: el de cansancio si alguna tirada fallo, si no el de recuperacion
+    if( bAvisoCansancio )
+        BatHzAvisar( oPJ, BatHzMensaje( nTipoAviso, BAT_HZ_MSG_CANSANCIO ) );
+    else if( bAvisoExito )
+        BatHzAvisar( oPJ, BatHzMensaje( nTipoAviso, BAT_HZ_MSG_RECUPERA ) );
 }
 
 //////////////////////////// INTERFAZ //////////////////////////////////////////

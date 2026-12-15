@@ -37,7 +37,9 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
 /////////////////////////////// configuracion ////////////////////////////////////
 
 const string QST_DB                 = "rdo_misiones";
-const string QST_DIARIO             = "rdo_mision";   // categoria del diario (module.jrl): 1 activa, 2 cumplida, 3 fallida
+const string QST_DIARIO             = "rdo_mision";   // diario (module.jrl): "rdo_mision" 2 cumplida / 3 fallida; "rdo_mision1".."rdo_mision10" 1 activa
+const int    QST_MAX_ACTIVAS        = 10;    // misiones (ofertas incluidas) a la vez en todo el modulo; cada una usa una ranura del diario
+const int    QST_TOKEN_BASE         = 61000; // tokens 61000 + ranura*10 + 1..4: NPC, jefe, zona, area del NPC (los usa module.jrl)
 const int    QST_ESPERA             = 14400; // segundos de juego entre misiones (4 horas)
 const int    QST_PLAZO              = 1800;  // segundos para matar al jefe y volver (30 minutos)
 const int    QST_ESPERA_ATENCION    = 210;   // segundos que el NPC llama antes de rendirse
@@ -89,7 +91,26 @@ int QST_premio( object pc ) {
 
 void QST_diario( object pc, int nEstado );
 void QST_diario( object pc, int nEstado ) {
+    int nSlot = GetLocalInt( pc, "QSTslot" );
+    if( nEstado == 1 ) {
+        if( nSlot > 0 )
+            AddJournalQuestEntry( QST_DIARIO + IntToString( nSlot ), 1, pc, FALSE, FALSE, TRUE );
+        return;
+    }
+    // al terminar se saca la entrada de la ranura (que puede reusar otra mision) y queda el resultado generico
+    if( nSlot > 0 )
+        RemoveJournalQuestEntry( QST_DIARIO + IntToString( nSlot ), pc, FALSE, FALSE );
     AddJournalQuestEntry( QST_DIARIO, nEstado, pc, FALSE, FALSE, TRUE );
+}
+
+// Primera ranura libre (1..QST_MAX_ACTIVAS) o 0 si ya hay el maximo de misiones a la vez.
+int QST_slotLibre();
+int QST_slotLibre() {
+    int n;
+    for( n = 1; n <= QST_MAX_ACTIVAS; n++ )
+        if( GetLocalString( GetModule(), "QSTslot" + IntToString( n ) ) == "" )
+            return n;
+    return 0;
 }
 
 /////////////////////////////// persistencia ////////////////////////////////////
@@ -114,6 +135,19 @@ void QST_cargarPj( object pc ) {
     if( GetLocalString( pc, "QSTcargado" ) == sYo )
         return;
     SetLocalString( pc, "QSTcargado", sYo );
+    // si la mision termino mientras estaba desconectado, se limpia (sin premio ni castigo)
+    string sId = GetLocalString( pc, "QSTid" );
+    if( sId != "" ) {
+        object npcMision = GetLocalObject( pc, "QSTnpc" );
+        if( !GetIsObjectValid( npcMision ) || GetLocalString( npcMision, "QSTid" ) != sId ) {
+            QST_diario( pc, 3 );
+            SendMessageToPC( pc, "La misión terminó mientras no estabas." );
+            DeleteLocalString( pc, "QSTid" );
+            DeleteLocalInt( pc, "QSTest" );
+            DeleteLocalObject( pc, "QSTnpc" );
+            DeleteLocalInt( pc, "QSTslot" );
+        }
+    }
     sqlquery q = QST_sql( "SELECT fama, reloj, visto FROM qst_pj WHERE clave = @c;" );
     SqlBindString( q, "@c", QST_clave( pc ) );
     int nFama = 0, nReloj = 0;
@@ -525,6 +559,10 @@ object QST_buscarNpc( object pc ) {
 // Devuelve el NPC a su estado normal.
 void QST_liberarNpc( object npc );
 void QST_liberarNpc( object npc ) {
+    int nSlot = GetLocalInt( npc, "QSTslot" );
+    if( nSlot > 0 && GetLocalString( GetModule(), "QSTslot" + IntToString( nSlot ) ) == GetLocalString( npc, "QSTid" ) )
+        DeleteLocalString( GetModule(), "QSTslot" + IntToString( nSlot ) );
+    DeleteLocalInt( npc, "QSTslot" );
     string sOrig = GetLocalString( npc, "QSTconvOrig" );
     if( GetLocalString( npc, "QSTid" ) != "" )
         SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, sOrig );
@@ -598,10 +636,20 @@ void QST_cicloLlamado( string sId ) {
 
 void QST_ofrecer( object pc, object npc, object area );
 void QST_ofrecer( object pc, object npc, object area ) {
+    int nSlot = QST_slotLibre();
+    if( nSlot == 0 )
+        return;
     string sId = IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
     object oJefe = QST_prepararZona( area, sId );
     if( !GetIsObjectValid( oJefe ) )
         return;
+    SetLocalString( GetModule(), "QSTslot" + IntToString( nSlot ), sId );
+    SetLocalInt( npc, "QSTslot", nSlot );
+    int nTok = QST_TOKEN_BASE + nSlot * 10;
+    SetCustomToken( nTok + 1, GetName( npc ) );
+    SetCustomToken( nTok + 2, GetName( oJefe ) );
+    SetCustomToken( nTok + 3, GetName( area ) );
+    SetCustomToken( nTok + 4, GetName( GetArea( npc ) ) );
     SetLocalString( npc, "QSTid", sId );
     SetLocalInt( npc, "QSTestado", 1 );
     SetLocalObject( npc, "QSTpj", pc );
@@ -676,6 +724,10 @@ void QST_heartbeatPJ( object pc ) {
     }
     if( nCant == 0 || nSuma / nCant < QST_ESPERA ) {
         QST_dbg( pc, "reloj del grupo " + IntToString( nCant > 0 ? nSuma / nCant : 0 ) + "/" + IntToString( QST_ESPERA ) );
+        return;
+    }
+    if( QST_slotLibre() == 0 ) {
+        QST_dbg( pc, "elegible, pero ya hay " + IntToString( QST_MAX_ACTIVAS ) + " misiones activas en el modulo" );
         return;
     }
     if( Random( 100 ) >= QST_PROB_BUSCAR ) {
@@ -802,6 +854,7 @@ void QST_aceptar( object pc, object npc ) {
             SetLocalString( m, "QSTid", sId );
             SetLocalInt( m, "QSTest", 1 );
             SetLocalObject( m, "QSTnpc", npc );
+            SetLocalInt( m, "QSTslot", GetLocalInt( npc, "QSTslot" ) );
             QST_setReloj( m, 0, TRUE );
             QST_diario( m, 1 );
             SendMessageToPC( m, sDetalle );
@@ -815,14 +868,15 @@ void QST_aceptar( object pc, object npc ) {
 // Saca a un PJ de la mision. bFallo: diario "fallida" y pierde fama.
 void QST_salirMiembro( object m, int bFallo );
 void QST_salirMiembro( object m, int bFallo ) {
-    DeleteLocalString( m, "QSTid" );
-    DeleteLocalInt( m, "QSTest" );
-    DeleteLocalObject( m, "QSTnpc" );
     if( bFallo ) {
         QST_diario( m, 3 );
         SendMessageToPC( m, "Misión fallida." );
         QST_sumarFama( m, -QST_premio( m ) );
     }
+    DeleteLocalString( m, "QSTid" );
+    DeleteLocalInt( m, "QSTest" );
+    DeleteLocalObject( m, "QSTnpc" );
+    DeleteLocalInt( m, "QSTslot" );
 }
 
 // Termina la mision de este NPC: la zona vuelve a lo normal y el NPC queda libre.

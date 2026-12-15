@@ -35,6 +35,7 @@ void darVaritas( object oDM );
 void main()
 {
     object oPC  = GetEnteringObject();
+    DeleteLocalString( oPC, "QSTcargado" ); // misiones de NPC (qst_inc): al entrar se vuelven a leer fama y reloj de la base
     string sCDK = GetPCPublicCDKey(oPC);
     string sCd  = GetPCPublicCDKey(oPC);
     string sIP  = GetPCIPAddress(oPC);
