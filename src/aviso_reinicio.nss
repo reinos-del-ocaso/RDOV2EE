@@ -41,6 +41,6 @@ void AvisoReinicio_heartbeatPJ( object oPC ) {
         sMensaje = "El servidor se reiniciará en menos de un minuto para actualizarse.";
     else
         sMensaje = "El servidor se reiniciará en " + IntToString( nMinutos ) + " minutos para actualizarse.";
-    SendMessageToPC( oPC, sMensaje );
+    // solo texto flotante: tambien queda escrito en el chat, asi que con SendMessageToPC salia dos veces
     FloatingTextStringOnCreature( sMensaje, oPC, FALSE );
 }

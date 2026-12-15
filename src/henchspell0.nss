@@ -8,6 +8,6 @@
 void main()
 {
     // Set the variables
-    SetLocalFloat(OBJECT_SELF, "NewHenchChallenge", 0.0);
+    SetLocalFloat(OBJECT_SELF, "NewHenchChallenge", -1.0); // RDO: "a tu criterio" = moderado (0 es el conservador por defecto)
 
 }

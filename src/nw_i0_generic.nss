@@ -464,7 +464,8 @@ int chooseTactics(object oIntruder)
 
     // April 2003
     // If in rage should be almost no chance of doing magic
-    if (GetHasFeatEffect(FEAT_BARBARIAN_RAGE) == TRUE)
+    // (12/2026 RDO) X2_L_STOPCASTING = 10: "no lances hechizos" (dialogo), estaba en la version de Bioware y faltaba aca
+    if (GetHasFeatEffect(FEAT_BARBARIAN_RAGE) == TRUE || GetLocalInt(OBJECT_SELF, "X2_L_STOPCASTING") == 10)
     {
         nMagic = 0;
     }
@@ -680,6 +681,18 @@ void DetermineCombatRound(object oIntruder = OBJECT_INVALID, int nAI_Difficulty 
 
     // ** Store HOw Difficult the combat is for this round
     int nDiff = GetCombatDifficulty();
+    // (12/2026 RDO) Mercenarios de PJs: el nivel maximo de hechizo depende de lo que se les pidio en el dialogo
+    // (NewHenchChallenge, scripts henchspell0-3). Por defecto son conservadores: solo usan hechizos acordes a
+    // la amenaza (dificultad calculada por Bioware, sube si estan en desventaja o por debajo del 50% de vida).
+    if (GetIsPC(GetMaster(OBJECT_SELF))) {
+        float fModo = GetLocalFloat(OBJECT_SELF, "NewHenchChallenge");
+        if (fModo <= -4.0)
+            nDiff = 20;                                         // "usa todo lo que puedas"
+        else if (fModo < 0.0)
+            nDiff = GetCombatDifficulty(OBJECT_SELF, TRUE) + 6; // moderado / a su criterio
+        else
+            nDiff = GetCombatDifficulty(OBJECT_SELF, TRUE);     // conservador (por defecto)
+    }
     SetLocalInt(OBJECT_SELF, "NW_L_COMBATDIFF", nDiff);
 
     MyPrintString("COMBAT: " + IntToString(nDiff));

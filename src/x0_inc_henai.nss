@@ -60,6 +60,8 @@ const int BK_NEVERFIGHT = 30;
 // ~ Distance Constants
 const float BK_HEALTHRESHOLD = 5.0;
 const float BK_FOLLOW_THRESHOLD= 15.0;
+// (12/2026 RDO) en modo "cubrime" vuelve al lado del amo si se aleja mas que esto (en combate tambien)
+const float RDO_DISTANCIA_CUBRIR = 6.0;
 
 // difficulty difference at which familiar will flee
 //int BK_FAMILIAR_COWARD = 7;
@@ -332,7 +334,22 @@ void HenchmenCombatRound(object oIntruder)
     // * feb 26 2003: To prevent henchmen from resuming combat
     if (GetIsObjectValid(oIntruder) || GetIsObjectValid(oNearestTarget))
     {
+        // (12/2026 RDO) Opciones del dialogo de estrategias (scripts henchrange*/henchcastno) traducidas a esta IA.
+        float fEnemigo = 1000.0;
+        if (GetIsObjectValid(oNearestTarget))
+            fEnemigo = GetDistanceToObject(oNearestTarget);
+        // Rango: HenchRange = distancia a la que pasa a cuerpo a cuerpo. 0 = a su criterio, 100 = siempre a distancia.
+        float fRango = GetLocalFloat(OBJECT_SELF, "HenchRange");
+        if (fRango > 0.0 && iHaveMaster)
+            SetAssociateState(NW_ASC_USE_RANGED_WEAPON, fRango >= 100.0 || fEnemigo > fRango);
+        // "No lances hechizos en cuerpo a cuerpo": solo esta ronda, si hay un enemigo pegado
+        int nPararHechizos = GetLocalInt(OBJECT_SELF, "X2_L_STOPCASTING");
+        int bSinHechizos = iHaveMaster && GetLocalInt(OBJECT_SELF, "DoNotCastMelee") && fEnemigo <= 3.5 && nPararHechizos != 10;
+        if (bSinHechizos)
+            SetLocalInt(OBJECT_SELF, "X2_L_STOPCASTING", 10);
         DetermineCombatRound(oIntruder);
+        if (bSinHechizos)
+            SetLocalInt(OBJECT_SELF, "X2_L_STOPCASTING", nPararHechizos);
 		// QUITADO: porque no esta en la version original de bioware
         //ExecuteScript("aihench", OBJECT_SELF);
     }
@@ -920,6 +937,31 @@ void bkRespondToHenchmenShout(object oShouter, int nShoutIndex, object oIntruder
 //:: Created On:
 //:://////////////////////////////////////////////
 
+// (12/2026 RDO) Devuelve el miembro del grupo de oMaster (incluido el amo) con menor porcentaje de vida,
+// si esta por debajo de nPorcentaje, vivo, visible y a menos de fDistancia. OBJECT_INVALID si no hay.
+object RDO_AliadoMasHerido(object oMaster, int nPorcentaje, float fDistancia)
+{
+    object oMejor = OBJECT_INVALID;
+    int nMenor = nPorcentaje;
+    object oMiembro = GetFirstFactionMember(oMaster, FALSE);
+    while (GetIsObjectValid(oMiembro)) {
+        if (oMiembro != OBJECT_SELF && !GetIsDead(oMiembro) && GetArea(oMiembro) == GetArea(OBJECT_SELF)
+            && GetRacialType(oMiembro) != RACIAL_TYPE_UNDEAD
+            && GetDistanceToObject(oMiembro) <= fDistancia && GetObjectSeen(oMiembro)) {
+            int nMax = GetMaxHitPoints(oMiembro);
+            if (nMax > 0) {
+                int nPct = GetCurrentHitPoints(oMiembro) * 100 / nMax;
+                if (nPct < nMenor) {
+                    nMenor = nPct;
+                    oMejor = oMiembro;
+                }
+            }
+        }
+        oMiembro = GetNextFactionMember(oMaster, FALSE);
+    }
+    return oMejor;
+}
+
 int bkCombatAttemptHeal()
 {
     // * if master is disabled then attempt to free master
@@ -937,9 +979,11 @@ int bkCombatAttemptHeal()
         }
     }
 
-    int iHealMelee = TRUE;
-    if (bkGetBehavior(BK_HEALINMELEE) == FALSE)
-        iHealMelee = FALSE;
+    // (12/2026 RDO) Se respeta la opcion del dialogo "curame aunque haya enemigos cerca / no me cures"
+    // (variable DoNotHealMelee de los scripts henchhealyes/henchhealno). Por defecto cura aunque haya enemigos.
+    int iHealMelee = !GetLocalInt(OBJECT_SELF, "DoNotHealMelee");
+    if (bkGetBehavior(BK_HEALINMELEE) == TRUE)
+        iHealMelee = TRUE;
 
 
     object oNearestEnemy = GetNearestSeenEnemy();
@@ -993,6 +1037,14 @@ int bkCombatAttemptHeal()
                 return TRUE;
             else
                 return FALSE;
+        }
+
+        // (12/2026 RDO) Curar al aliado mas herido del grupo del amo (PJs, mercenarios, companeros)
+        // que este por debajo del 50% de vida, a la vista y a menos de 20 m.
+        object oAliado = RDO_AliadoMasHerido(oMaster, 50, 20.0);
+        if (GetIsObjectValid(oAliado)) {
+            if (TalentHeal(TRUE, oAliado))
+                return TRUE;
         }
     }
 
@@ -1054,13 +1106,19 @@ int bkCombatFollowMaster()
         {
             fFollowThreshold = BK_FOLLOW_THRESHOLD * 2.0;
         }
+        // (12/2026 RDO) "Cubrime" (modo defender al amo): se queda cerca, tambien en combate
+        if (GetAssociateState(NW_ASC_MODE_DEFEND_MASTER))
+            fFollowThreshold = RDO_DISTANCIA_CUBRIR;
         if(GetDistanceToObject(oMaster) > fFollowThreshold)
         {
             if(GetCurrentAction(oMaster) != ACTION_FOLLOW)
             {
                 ClearActions(CLEAR_X0_INC_HENAI_CombatFollowMaster1);
                 //MyPrintString("*****EXIT on follow master.*******");
-                ActionForceFollowObject(GetMaster(), GetFollowDistance());
+                if (GetAssociateState(NW_ASC_MODE_DEFEND_MASTER))
+                    ActionForceFollowObject(GetMaster(), 2.0);
+                else
+                    ActionForceFollowObject(GetMaster(), GetFollowDistance());
                 return TRUE;
             }
         }
