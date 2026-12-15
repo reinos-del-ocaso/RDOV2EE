@@ -11,6 +11,7 @@
 #include "Horses_inc"
 #include "inc_bat_hechizos"
 #include "aviso_reinicio"
+#include "qst_inc"
 
 // Esta funcion debe llamarse desde el evento OnClientEnter
 void heartbeat_onClientEnter( object oPC );
@@ -107,5 +108,6 @@ void heartbeat_ejecutar() {
 
         BatHechizosHeartbeatPJ( oPC ); // recuperacion gradual de hechizos (fondo de puntos)
         AvisoReinicio_heartbeatPJ( oPC ); // aviso de reinicio por actualizacion (solo mensajes)
+        QST_heartbeatPJ( oPC ); // misiones de NPC: reloj y busqueda de quien te llame (cada 30 s)
     }
 }

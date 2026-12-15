@@ -87,6 +87,12 @@ float SisPremioCombate_darExperienciaAMiembros( object party, object criatura, i
         ) {
 //            SendMessageToPC( miembro, "factor premio grupal=%" + FloatToString( premioNominal ) );
 
+            // (12/2026) Misiones de NPC (qst_inc): quien recibe XP del jefe de su mision pasa a "completada".
+            string sQstId = GetLocalString( criatura, "QSTid" );
+            if( sQstId != "" && GetLocalString( miembro, "QSTid" ) == sQstId && GetLocalInt( miembro, "QSTest" ) == 1 ) {
+                SetLocalInt( miembro, "QSTest", 2 );
+                SendMessageToPC( miembro, "Mision: objetivo cumplido. Vuelve con quien te lo pidio para cobrar." );
+            }
             float premioIndividual = premioNominal;
             int nivelMiembro = GetHitDice( miembro ) + GetLocalInt( miembro, RDO_modificadorNivelSubraza_PN );
 

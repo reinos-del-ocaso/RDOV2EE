@@ -297,7 +297,9 @@ void RS_marcarCriatura( struct RS_DatosSGE datosSGE, object criatura, float frac
             SetLocalInt( criatura, RS_isCleanExempt_VN, TRUE ); // evita que la criatura sea destruida durante la limpieza del area.
     }
     // si es una criatura miembro de un encuentro del spawn inical
-    if( datosSGE.numeroEncuentroSucesivo == 0 ) {
+    // (12/2026) "else if": antes los encuentros forzados (< 0) caian en el else de los refuerzos y su
+    // temporizador de 120 minutos se pisaba con 10, ademas de recibir el comportamiento de refuerzo.
+    else if( datosSGE.numeroEncuentroSucesivo == 0 ) {
         SetLocalInt( criatura, RS_temporizadorInactividad_LN, 300 );  // 30 minutos
         SetLocalInt( criatura, RS_isInitialSpawn_LN, TRUE );
     }
@@ -309,6 +311,14 @@ void RS_marcarCriatura( struct RS_DatosSGE datosSGE, object criatura, float frac
         if( datosSGE.numeroEncuentroSucesivo == datosSGE.cantidadRefuerzos )
             SetLocalInt( criatura, RS_esUltimoRefuerzo_VN, TRUE );
 
+    }
+
+    // (12/2026) Misiones de NPC (qst_inc): mientras el area tiene "QSTcapt", se anota cada criatura generada
+    // para saber cuales forman el encuentro de la mision.
+    if( GetLocalInt( OBJECT_SELF, "QSTcapt" ) ) {
+        int nCapt = GetLocalInt( OBJECT_SELF, "QSTcaptN" );
+        SetLocalObject( OBJECT_SELF, "QSTcapt" + IntToString( nCapt ), criatura );
+        SetLocalInt( OBJECT_SELF, "QSTcaptN", nCapt + 1 );
     }
 
     // ejecutar todos los handlers que se subscribieron al evento onCreatureGenerated

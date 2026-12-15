@@ -1,0 +1,951 @@
+/************************ Misiones de NPC (qst) ***********************************
+Package: Misiones de NPC
+Autor: Claude para Reinos del Ocaso (12/2026). Diseno: documento "RDO - Sistema de misiones de NPC".
+
+Cada 4 horas de juego (tiempo real), un NPC fijo de un area con CR 0 llama al personaje
+(o al lider del grupo) y le pide matar a un jefe en una zona vacia de su CR, a no mas de
+10 areas de distancia. La zona sube a CR +2 y el encuentro se genera de antemano, sin
+refuerzos. Hay 30 minutos para matarlo y volver. Al entregar se cobra un 20% de un nivel
+en XP (mas oro, como la varita de premios de DM) y se puede regatear. La fama es persistente.
+
+Enganches (todos de una linea):
+  heartbeat_inc     -> QST_heartbeatPJ( oPC )
+  mod_ondeath       -> QST_onMuertePJ( pjMatado )
+  mod_onmoduleload  -> QST_onModuleLoad()
+  spc_inc           -> marca "completada" a quien recibe XP del jefe (variables QSTid / QSTest)
+  rs_sgeinterface   -> captura de las criaturas generadas (variable de area QSTcapt)
+Scripts propios: qst_onconv (dialogo temporal del NPC), qst_nui (evento NUI del modulo).
+
+Variables locales (se pierden con el reinicio del modulo, a proposito):
+  PJ:   QSTid (string), QSTest (1 en mision, 2 completada), QSTnpc (object),
+        QSTnpcPend (oferta pendiente), QSTreloj (segundos acumulados), QSTenfriar
+  NPC:  QSTid, QSTestado (1 llamando, 2 ventana abierta, 3 mision activa), QSTpj, QSTdueno,
+        QSTarea, QSTjefe, QSTforma, QSTcr, QSTinicio, QSTfin, QSTconvOrig
+  Area: QSTid, QSTjefe, QSTcrOrig, QSTpmcrOrig, QSTcN / QSTc<n> (criaturas del encuentro)
+Persistentes (base de campana "rdo_misiones", clave CD key + nombre exacto): fama y reloj.
+*********************************************************************************/
+
+#include "XPW_inc"
+#include "RS_inc"
+#include "Area_generic"
+#include "nw_inc_nui"
+#include "rdo_const_skill"
+
+/////////////////////////////// configuracion ////////////////////////////////////
+
+const string QST_DB                 = "rdo_misiones";
+const string QST_DIARIO             = "rdo_mision";   // categoria del diario (module.jrl): 1 activa, 2 cumplida, 3 fallida
+const int    QST_ESPERA             = 14400; // segundos de juego entre misiones (4 horas)
+const int    QST_PLAZO              = 1800;  // segundos para matar al jefe y volver (30 minutos)
+const int    QST_ESPERA_ATENCION    = 210;   // segundos que el NPC llama antes de rendirse
+const int    QST_ENFRIAMIENTO       = 300;   // segundos sin buscar NPC tras rechazar o ignorar
+const int    QST_PROB_BUSCAR        = 10;    // % por chequeo (cada 30 s) de buscar NPC cuando el reloj llego
+const float  QST_DIST_NPC           = 20.0;  // metros maximos al NPC que llama
+const int    QST_DIST_AREAS         = 10;    // areas maximas de distancia a la zona de la mision
+const int    QST_SUBA_CR            = 2;     // CR que sube la zona durante la mision
+const float  QST_FACTOR_PREMIO      = 2.0;   // multiplica la XP y el botin del encuentro de la mision
+const int    QST_PREMIO_POR_NIVEL   = 200;   // XP al entregar: 20% de un nivel (nivel * 1000 * 0.20)
+const int    QST_FAMA_NOMBRE        = 5;     // nivel de fama desde el que te llaman por tu nombre
+const int    QST_FAMA_TITULO        = 10;    // nivel de fama desde el que te llaman Lord/Lady + apellido
+const string QST_SONDA              = "rata001";
+
+/////////////////////////////// utilidades /////////////////////////////////////
+
+// Segundos desde 1970 (reloj del servidor).
+int QST_ahora();
+int QST_ahora() {
+    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT CAST(strftime('%s','now') AS INTEGER);" );
+    SqlStep( q );
+    return SqlGetInt( q, 0 );
+}
+
+string QST_clave( object pc );
+string QST_clave( object pc ) {
+    return GetPCPublicCDKey( pc ) + "|" + GetName( pc );
+}
+
+int QST_nivelPj( object pc );
+int QST_nivelPj( object pc ) {
+    return GetHitDice( pc ) + GetLocalInt( pc, RDO_modificadorNivelSubraza_PN );
+}
+
+// XP extra que se cobra al entregar (y fama que se gana o pierde): 20% de un nivel.
+int QST_premio( object pc );
+int QST_premio( object pc ) {
+    return GetHitDice( pc ) * QST_PREMIO_POR_NIVEL;
+}
+
+void QST_diario( object pc, int nEstado );
+void QST_diario( object pc, int nEstado ) {
+    AddJournalQuestEntry( QST_DIARIO, nEstado, pc, FALSE, FALSE, TRUE );
+}
+
+/////////////////////////////// fama ///////////////////////////////////////////
+
+int QST_getFama( object pc );
+int QST_getFama( object pc ) {
+    if( !GetLocalInt( pc, "QSTfamaOk" ) ) {
+        SetLocalInt( pc, "QSTfama", GetCampaignInt( QST_DB, "fama|" + QST_clave( pc ) ) );
+        SetLocalInt( pc, "QSTfamaOk", TRUE );
+    }
+    return GetLocalInt( pc, "QSTfama" );
+}
+
+// Nivel de fama con la tabla de XP de D&D: 2 desde 1.000, 3 desde 3.000, 4 desde 6.000...
+int QST_nivelFama( int nFama );
+int QST_nivelFama( int nFama ) {
+    int n = 1;
+    while( n < 40 && ( n * ( n + 1 ) / 2 ) * 1000 <= nFama )
+        n++;
+    return n;
+}
+
+void QST_sumarFama( object pc, int nDelta );
+void QST_sumarFama( object pc, int nDelta ) {
+    if( nDelta == 0 || !GetIsObjectValid( pc ) )
+        return;
+    int nAntes = QST_getFama( pc );
+    int nFama = nAntes + nDelta;
+    if( nFama < 0 )
+        nFama = 0;
+    SetLocalInt( pc, "QSTfama", nFama );
+    SetCampaignInt( QST_DB, "fama|" + QST_clave( pc ), nFama );
+    if( nDelta > 0 )
+        SendMessageToPC( pc, "Tu fama crece (+" + IntToString( nDelta ) + ")." );
+    else
+        SendMessageToPC( pc, "Tu fama se resiente (" + IntToString( nFama - nAntes ) + ")." );
+    int nNivelAntes = QST_nivelFama( nAntes );
+    int nNivel = QST_nivelFama( nFama );
+    if( nNivel != nNivelAntes )
+        SendMessageToPC( pc, "Nivel de fama: " + IntToString( nNivel ) + "." );
+}
+
+/////////////////////////////// reloj //////////////////////////////////////////
+
+int QST_getReloj( object pc );
+int QST_getReloj( object pc ) {
+    if( !GetLocalInt( pc, "QSTrelojOk" ) ) {
+        SetLocalInt( pc, "QSTreloj", GetCampaignInt( QST_DB, "reloj|" + QST_clave( pc ) ) );
+        SetLocalInt( pc, "QSTrelojOk", TRUE );
+    }
+    return GetLocalInt( pc, "QSTreloj" );
+}
+
+void QST_setReloj( object pc, int nSegundos, int bGuardar );
+void QST_setReloj( object pc, int nSegundos, int bGuardar ) {
+    SetLocalInt( pc, "QSTreloj", nSegundos );
+    SetLocalInt( pc, "QSTrelojOk", TRUE );
+    if( bGuardar )
+        SetCampaignInt( QST_DB, "reloj|" + QST_clave( pc ), nSegundos );
+}
+
+/////////////////////////////// grafo de areas //////////////////////////////////
+// Se arma en cada arranque (mod_onmoduleload) en la base SQLite del modulo, en tandas.
+
+void QST_grafoArea( object a );
+void QST_grafoArea( object a ) {
+    object oMod = GetModule();
+    string sRef = GetResRef( a );
+    SetLocalObject( oMod, "QSTA_" + sRef, a );
+    sqlquery q = SqlPrepareQueryObject( oMod, "INSERT OR REPLACE INTO qst_area(ref, cr, sge) VALUES(@r, @c, @s);" );
+    SqlBindString( q, "@r", sRef );
+    SqlBindInt( q, "@c", GetLocalInt( a, RS_crArea_PN ) );
+    SqlBindString( q, "@s", GetLocalString( a, RS_sge_PN ) );
+    SqlStep( q );
+    object o = GetFirstObjectInArea( a );
+    while( GetIsObjectValid( o ) ) {
+        int nTipo = GetObjectType( o );
+        if( nTipo == OBJECT_TYPE_DOOR || nTipo == OBJECT_TYPE_TRIGGER ) {
+            object oDest = GetTransitionTarget( o );
+            if( GetIsObjectValid( oDest ) ) {
+                object b = GetArea( oDest );
+                if( GetIsObjectValid( b ) && b != a ) {
+                    string sRefB = GetResRef( b );
+                    sqlquery v = SqlPrepareQueryObject( oMod, "INSERT OR IGNORE INTO qst_vec(a, b) VALUES(@a, @b), (@b, @a);" );
+                    SqlBindString( v, "@a", sRef );
+                    SqlBindString( v, "@b", sRefB );
+                    SqlStep( v );
+                }
+            }
+        }
+        o = GetNextObjectInArea( a );
+    }
+}
+
+void QST_grafoLote( int nDesde );
+void QST_grafoLote( int nDesde ) {
+    object oMod = GetModule();
+    int nTotal = GetLocalInt( oMod, "QSTALn" );
+    int i;
+    for( i = nDesde; i < nDesde + 8 && i < nTotal; i++ )
+        QST_grafoArea( GetLocalObject( oMod, "QSTAL" + IntToString( i ) ) );
+    if( i < nTotal )
+        DelayCommand( 0.2, QST_grafoLote( i ) );
+    else {
+        sqlquery q = SqlPrepareQueryObject( oMod, "SELECT COUNT(*) FROM qst_vec;" );
+        SqlStep( q );
+        WriteTimestampedLogEntry( "QST: grafo de areas listo: " + IntToString( nTotal ) + " areas, " + IntToString( SqlGetInt( q, 0 ) / 2 ) + " conexiones." );
+        SetLocalInt( oMod, "QSTgrafoListo", TRUE );
+    }
+}
+
+void QST_grafoConstruir();
+void QST_grafoConstruir() {
+    object oMod = GetModule();
+    SqlStep( SqlPrepareQueryObject( oMod, "CREATE TABLE IF NOT EXISTS qst_area(ref TEXT PRIMARY KEY, cr INTEGER, sge TEXT);" ) );
+    SqlStep( SqlPrepareQueryObject( oMod, "CREATE TABLE IF NOT EXISTS qst_vec(a TEXT, b TEXT, PRIMARY KEY(a, b));" ) );
+    int n = 0;
+    object a = GetFirstArea();
+    while( GetIsObjectValid( a ) ) {
+        SetLocalObject( oMod, "QSTAL" + IntToString( n ), a );
+        n++;
+        a = GetNextArea();
+    }
+    SetLocalInt( oMod, "QSTALn", n );
+    DelayCommand( 5.0, QST_grafoLote( 0 ) ); // despues de que termine el resto del arranque
+}
+
+/////////////////////////////// zona de la mision ///////////////////////////////
+
+// Zona vacia del CR del nivel dado (+-1), a 10 areas o menos de 'origen'. Sortea entre las 3 mejores.
+object QST_buscarZona( object origen, int nNivel );
+object QST_buscarZona( object origen, int nNivel ) {
+    object oMod = GetModule();
+    if( !GetLocalInt( oMod, "QSTgrafoListo" ) )
+        return OBJECT_INVALID;
+    sqlquery q = SqlPrepareQueryObject( oMod,
+        "WITH RECURSIVE r(ref, d) AS (SELECT @o, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
+        "SELECT a.ref, MIN(r.d) AS d FROM r JOIN qst_area a ON a.ref = r.ref " +
+        "WHERE a.cr BETWEEN @lo AND @hi AND a.sge <> '' AND a.ref <> @o " +
+        "GROUP BY a.ref ORDER BY MIN(r.d) + 2 * ABS(a.cr - @n) LIMIT 20;" );
+    SqlBindString( q, "@o", GetResRef( origen ) );
+    SqlBindInt( q, "@max", QST_DIST_AREAS );
+    SqlBindInt( q, "@lo", nNivel - 1 );
+    SqlBindInt( q, "@hi", nNivel + 1 );
+    SqlBindInt( q, "@n", nNivel );
+    object o1 = OBJECT_INVALID, o2 = OBJECT_INVALID, o3 = OBJECT_INVALID;
+    int nValidas = 0;
+    while( nValidas < 3 && SqlStep( q ) ) {
+        object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( q, 0 ) );
+        if( GetIsObjectValid( a )
+            && GetLocalInt( a, RS_estado_VN ) == RS_Estado_PASIVO
+            && GetLocalString( a, "QSTid" ) == ""
+            && !Area_isAPjInside( a ) ) {
+            nValidas++;
+            if( nValidas == 1 ) o1 = a;
+            else if( nValidas == 2 ) o2 = a;
+            else o3 = a;
+        }
+    }
+    if( nValidas == 0 )
+        return OBJECT_INVALID;
+    int nSorteo = Random( nValidas );
+    return nSorteo == 0 ? o1 : ( nSorteo == 1 ? o2 : o3 );
+}
+
+// Un punto caminable al azar del area: se crea una sonda y se toma donde la deja el motor.
+// Devuelve la sonda (la llamadora la destruye) u OBJECT_INVALID.
+object QST_sondaAzar( object area );
+object QST_sondaAzar( object area ) {
+    float fAncho = IntToFloat( GetAreaSize( AREA_WIDTH, area ) * 10 );
+    float fAlto  = IntToFloat( GetAreaSize( AREA_HEIGHT, area ) * 10 );
+    int i;
+    for( i = 0; i < 5; i++ ) {
+        float x = fAncho * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 );
+        float y = fAlto  * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 );
+        object oSonda = CreateObject( OBJECT_TYPE_CREATURE, QST_SONDA, Location( area, Vector( x, y, 0.0 ), 0.0 ), FALSE, "QST_sonda" );
+        if( GetIsObjectValid( oSonda ) && GetArea( oSonda ) == area )
+            return oSonda;
+        if( GetIsObjectValid( oSonda ) )
+            DestroyObject( oSonda );
+    }
+    return OBJECT_INVALID;
+}
+
+// Deja el area como estaba. bDestruir: borra las criaturas del encuentro que sigan vivas.
+void QST_deshacerZona( object area, int bDestruir );
+
+// Limpia el area apenas quede vacia (el sistema de spawn no tiene rutina corriendo en ella).
+// Se ejecuta con OBJECT_SELF = area, para que el ciclo no muera si se va el PJ o el NPC que lo inicio.
+void QST_limpiarAlVaciar( object area );
+void QST_limpiarAlVaciar( object area ) {
+    if( GetLocalString( area, "QSTid" ) != "" )
+        return; // empezo otra mision en el area
+    if( Area_isAPjInside( area ) )
+        DelayCommand( 30.0, QST_limpiarAlVaciar( area ) );
+    else if( GetLocalInt( area, RS_estado_VN ) != RS_Estado_PASIVO )
+        RS_Area_clean( area );
+}
+
+void QST_deshacerZona( object area, int bDestruir ) {
+    if( GetLocalString( area, "QSTid" ) == "" )
+        return;
+    int nCant = GetLocalInt( area, "QSTcN" );
+    int i;
+    for( i = 0; i < nCant; i++ ) {
+        object c = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        if( GetIsObjectValid( c ) && !GetIsDead( c ) ) {
+            if( bDestruir ) {
+                SetPlotFlag( c, FALSE );
+                SetImmortal( c, FALSE );
+                AssignCommand( c, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+                DestroyObject( c, 0.2 );
+            }
+            else
+                DeleteLocalInt( c, RS_isCleanExempt_VN ); // que la limpieza normal del area las pueda sacar
+        }
+        DeleteLocalObject( area, "QSTc" + IntToString( i ) );
+    }
+    DeleteLocalInt( area, "QSTcN" );
+    SetLocalInt( area, RS_crArea_PN, GetLocalInt( area, "QSTcrOrig" ) );
+    int nPmcr = GetLocalInt( area, "QSTpmcrOrig" );
+    if( nPmcr == 0 )
+        DeleteLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN );
+    else
+        SetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN, nPmcr );
+    DeleteLocalInt( area, "QSTcrOrig" );
+    DeleteLocalInt( area, "QSTpmcrOrig" );
+    DeleteLocalObject( area, "QSTjefe" );
+    DeleteLocalString( area, "QSTid" );
+    AssignCommand( area, QST_limpiarAlVaciar( area ) );
+}
+
+// Sube el CR de la zona, le saca los refuerzos y genera el encuentro. Devuelve el jefe u OBJECT_INVALID.
+object QST_prepararZona( object area, string sId );
+object QST_prepararZona( object area, string sId ) {
+    string sSge = GetLocalString( area, RS_sge_PN );
+    if( sSge == "" )
+        return OBJECT_INVALID;
+    object oSonda = QST_sondaAzar( area );
+    if( !GetIsObjectValid( oSonda ) )
+        return OBJECT_INVALID;
+
+    // marcar la zona: CR +2, sin refuerzos, activa (asi un PJ que entre no genera el spawn inicial)
+    int nCr = GetLocalInt( area, RS_crArea_PN );
+    SetLocalString( area, "QSTid", sId );
+    SetLocalInt( area, "QSTcrOrig", nCr );
+    SetLocalInt( area, "QSTpmcrOrig", GetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN ) );
+    SetLocalInt( area, RS_crArea_PN, nCr + QST_SUBA_CR );
+    SetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN, -100 );
+    SetLocalInt( area, RS_estado_VN, RS_Estado_ACTIVO );
+
+    // generar un encuentro forzado en la sonda y capturar las criaturas que se crean
+    int nNesAntes = GetLocalInt( area, RS_numeroEncuentroSucesivo_VN );
+    object oEpjAntes = GetLocalObject( area, RS_enteringPj_VN );
+    SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, -3 );
+    SetLocalObject( area, RS_enteringPj_VN, oSonda );
+    SetLocalFloat( area, RS_FACTOR_PREMIO_EXTRA_VN, QST_FACTOR_PREMIO );
+    SetLocalInt( area, "QSTcapt", TRUE );
+    SetLocalInt( area, "QSTcaptN", 0 );
+    ExecuteScript( sSge, area );
+    DeleteLocalInt( area, "QSTcapt" );
+    DeleteLocalFloat( area, RS_FACTOR_PREMIO_EXTRA_VN );
+    SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, nNesAntes );
+    SetLocalObject( area, RS_enteringPj_VN, oEpjAntes );
+    DestroyObject( oSonda );
+
+    // registrar el encuentro y elegir al jefe (el de mayor CR)
+    int nCapt = GetLocalInt( area, "QSTcaptN" );
+    DeleteLocalInt( area, "QSTcaptN" );
+    object oJefe = OBJECT_INVALID;
+    float fCrJefe = -1.0;
+    int nTimer = ( QST_PLAZO + QST_ESPERA_ATENCION ) / 6 + 30; // pulsos de 6 s fuera de combate antes de desaparecer
+    int nCant = 0;
+    int i;
+    for( i = 0; i < nCapt; i++ ) {
+        object c = GetLocalObject( area, "QSTcapt" + IntToString( i ) );
+        DeleteLocalObject( area, "QSTcapt" + IntToString( i ) );
+        if( GetIsObjectValid( c ) ) {
+            SetLocalObject( area, "QSTc" + IntToString( nCant ), c );
+            nCant++;
+            SetLocalInt( c, RS_temporizadorInactividad_LN, nTimer );
+            SetLocalInt( c, RS_isCleanExempt_VN, TRUE );
+            SetLocalString( c, "QSTmiembro", sId );
+            float fCr = GetChallengeRating( c );
+            if( fCr > fCrJefe ) {
+                fCrJefe = fCr;
+                oJefe = c;
+            }
+        }
+    }
+    SetLocalInt( area, "QSTcN", nCant );
+    if( !GetIsObjectValid( oJefe ) ) {
+        QST_deshacerZona( area, TRUE );
+        return OBJECT_INVALID;
+    }
+    // jefe: vida completa (RS_vida_inc lo excluye si "Boss" esta antes de su retardo de 0,5 s), botin x5 y marca de mision
+    SetLocalInt( oJefe, "Boss", 1 );
+    SetLocalInt( oJefe, RS_esUltimoRefuerzo_VN, TRUE );
+    SetLocalString( oJefe, "QSTid", sId );
+    SetLocalObject( area, "QSTjefe", oJefe );
+    return oJefe;
+}
+
+/////////////////////////////// frases ///////////////////////////////////////////
+
+// 0: "aventurero/a", 1: nombre, 2: Lord/Lady + apellido
+string QST_tratamiento( object pc, int nForma );
+string QST_tratamiento( object pc, int nForma ) {
+    int bMujer = GetGender( pc ) == GENDER_FEMALE;
+    string sNombre = GetName( pc );
+    if( nForma == 1 ) {
+        int nEsp = FindSubString( sNombre, " " );
+        return nEsp > 0 ? GetStringLeft( sNombre, nEsp ) : sNombre;
+    }
+    if( nForma == 2 ) {
+        string sApellido = sNombre;
+        int nEsp = FindSubString( sApellido, " " );
+        while( nEsp >= 0 ) {
+            sApellido = GetStringRight( sApellido, GetStringLength( sApellido ) - nEsp - 1 );
+            nEsp = FindSubString( sApellido, " " );
+        }
+        if( sApellido == "" )
+            sApellido = sNombre;
+        return ( bMujer ? "Lady " : "Lord " ) + sApellido;
+    }
+    return bMujer ? "aventurera" : "aventurero";
+}
+
+string QST_fraseLlamado( object pc, int nForma );
+string QST_fraseLlamado( object pc, int nForma ) {
+    string t = QST_tratamiento( pc, nForma );
+    switch( Random( 10 ) ) {
+        case 0: return "¡Eh, " + t + "! ¿Tienes un momento?";
+        case 1: return "¡" + t + "! Por favor, ven un segundo.";
+        case 2: return "Disculpa, " + t + "... necesito tu ayuda.";
+        case 3: return "¡" + t + "! ¡Por aquí!";
+        case 4: return "Psst... " + t + ". Acércate, es importante.";
+        case 5: return "¡" + t + ", espera! Tengo un trabajo para ti.";
+        case 6: return "Perdona que te moleste, " + t + ", pero no sé a quién más recurrir.";
+        case 7: return "¡Que los dioses te guíen, " + t + "! ¿Puedes escucharme?";
+        case 8: return t + "... dicen que sabes manejar un arma. Tengo un problema.";
+    }
+    return "¡Eh, " + t + "! Hay oro de por medio, ¿te interesa?";
+}
+
+// Tirada de reconocimiento, una por mision: d20 + Saber local del NPC + nivel de fama contra 10 + Disfrazarse.
+int QST_formaDeLlamar( object pc, object npc );
+int QST_formaDeLlamar( object pc, object npc ) {
+    int nNivelFama = QST_nivelFama( QST_getFama( pc ) );
+    if( nNivelFama < QST_FAMA_NOMBRE )
+        return 0;
+    int nTirada = d20() + GetSkillRank( SKILL_LORE_LOCAL, npc ) + nNivelFama;
+    int nCd = 10 + GetSkillRank( SKILL_DISGUISE, pc );
+    if( nTirada < nCd )
+        return 0;
+    return nNivelFama >= QST_FAMA_TITULO ? 2 : 1;
+}
+
+/////////////////////////////// NPC que ofrece //////////////////////////////////
+
+int QST_esNpcCandidato( object o, object pc );
+int QST_esNpcCandidato( object o, object pc ) {
+    return GetIsObjectValid( o )
+        && !GetIsPC( o ) && !GetIsDM( o ) && !GetIsDead( o )
+        && !GetIsObjectValid( GetMaster( o ) )
+        && GetAssociateType( o ) == ASSOCIATE_TYPE_NONE
+        && !GetLocalInt( o, "merc" )
+        && GetTag( o ) != Mercenario_ES_DE_TABERNA_TAG
+        && GetTag( o ) != RS_CRIATURA_TAG
+        && GetLocalString( o, "QSTid" ) == ""
+        && !GetIsEnemy( pc, o )
+        && !IsInConversation( o )
+        && GetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DIALOGUE ) != "";
+}
+
+object QST_buscarNpc( object pc );
+object QST_buscarNpc( object pc ) {
+    int n;
+    for( n = 1; n <= 8; n++ ) {
+        object o = GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_NOT_PC, pc, n );
+        if( !GetIsObjectValid( o ) || GetDistanceBetween( o, pc ) > QST_DIST_NPC )
+            break;
+        if( QST_esNpcCandidato( o, pc ) )
+            return o;
+    }
+    return OBJECT_INVALID;
+}
+
+// Devuelve el NPC a su estado normal.
+void QST_liberarNpc( object npc );
+void QST_liberarNpc( object npc ) {
+    string sOrig = GetLocalString( npc, "QSTconvOrig" );
+    if( GetLocalString( npc, "QSTid" ) != "" )
+        SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, sOrig );
+    DeleteLocalString( npc, "QSTid" );
+    DeleteLocalString( npc, "QSTconvOrig" );
+    DeleteLocalInt( npc, "QSTestado" );
+    DeleteLocalObject( npc, "QSTpj" );
+    DeleteLocalObject( npc, "QSTdueno" );
+    DeleteLocalObject( npc, "QSTarea" );
+    DeleteLocalObject( npc, "QSTjefe" );
+    DeleteLocalInt( npc, "QSTforma" );
+    DeleteLocalInt( npc, "QSTcr" );
+    DeleteLocalInt( npc, "QSTinicio" );
+    DeleteLocalInt( npc, "QSTfin" );
+}
+
+void QST_cerrarVentanas( object pc );
+void QST_cerrarVentanas( object pc ) {
+    int nTok = NuiFindWindow( pc, "qst_oferta" );
+    if( nTok != 0 ) NuiDestroy( pc, nTok );
+    nTok = NuiFindWindow( pc, "qst_entrega" );
+    if( nTok != 0 ) NuiDestroy( pc, nTok );
+}
+
+// Cancela una oferta que no se acepto. bDestruir: borra el encuentro. bOlvidalo: el NPC lo dice.
+void QST_cancelarOferta( object npc, int bDestruir, int bOlvidalo );
+void QST_cancelarOferta( object npc, int bDestruir, int bOlvidalo ) {
+    object pc = GetLocalObject( npc, "QSTpj" );
+    object area = GetLocalObject( npc, "QSTarea" );
+    if( GetIsObjectValid( area ) && GetLocalString( area, "QSTid" ) == GetLocalString( npc, "QSTid" ) )
+        QST_deshacerZona( area, bDestruir );
+    if( GetIsObjectValid( pc ) ) {
+        DeleteLocalObject( pc, "QSTnpcPend" );
+        SetLocalInt( pc, "QSTenfriar", QST_ahora() + QST_ENFRIAMIENTO );
+        QST_cerrarVentanas( pc );
+    }
+    if( bOlvidalo )
+        AssignCommand( npc, SpeakString( "Olvídalo... ya no importa." ) );
+    QST_liberarNpc( npc );
+}
+
+// Ciclo del NPC mientras llama (OBJECT_SELF = NPC).
+void QST_cicloLlamado( string sId );
+void QST_cicloLlamado( string sId ) {
+    object npc = OBJECT_SELF;
+    if( GetLocalString( npc, "QSTid" ) != sId )
+        return;
+    int nEstado = GetLocalInt( npc, "QSTestado" );
+    if( nEstado != 1 && nEstado != 2 )
+        return;
+    object pc = GetLocalObject( npc, "QSTpj" );
+    object area = GetLocalObject( npc, "QSTarea" );
+    object oJefe = GetLocalObject( npc, "QSTjefe" );
+    if( !GetIsObjectValid( pc ) || GetArea( pc ) != GetArea( npc ) || GetIsDead( pc )
+        || QST_ahora() - GetLocalInt( npc, "QSTinicio" ) > QST_ESPERA_ATENCION ) {
+        QST_cancelarOferta( npc, TRUE, FALSE );
+        return;
+    }
+    // con la ventana abierta, lo que pase en la zona ya no anula la oferta
+    if( nEstado == 1 && ( Area_isAPjInside( area ) || !GetIsObjectValid( oJefe ) || GetIsDead( oJefe ) ) ) {
+        QST_cancelarOferta( npc, FALSE, TRUE );
+        return;
+    }
+    if( nEstado == 1 && !IsInConversation( npc ) ) {
+        AssignCommand( npc, ClearAllActions() );
+        AssignCommand( npc, SetFacingPoint( GetPosition( pc ) ) );
+        AssignCommand( npc, SpeakString( QST_fraseLlamado( pc, GetLocalInt( npc, "QSTforma" ) ) ) );
+    }
+    DelayCommand( 20.0, QST_cicloLlamado( sId ) );
+}
+
+void QST_ofrecer( object pc, object npc, object area );
+void QST_ofrecer( object pc, object npc, object area ) {
+    string sId = IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
+    object oJefe = QST_prepararZona( area, sId );
+    if( !GetIsObjectValid( oJefe ) )
+        return;
+    SetLocalString( npc, "QSTid", sId );
+    SetLocalInt( npc, "QSTestado", 1 );
+    SetLocalObject( npc, "QSTpj", pc );
+    SetLocalObject( npc, "QSTarea", area );
+    SetLocalObject( npc, "QSTjefe", oJefe );
+    SetLocalInt( npc, "QSTforma", QST_formaDeLlamar( pc, npc ) );
+    SetLocalInt( npc, "QSTcr", GetLocalInt( area, RS_crArea_PN ) );
+    SetLocalInt( npc, "QSTinicio", QST_ahora() );
+    SetLocalString( npc, "QSTconvOrig", GetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE ) );
+    SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_onconv" );
+    SetLocalObject( pc, "QSTnpcPend", npc );
+    AssignCommand( npc, DelayCommand( 0.5, QST_cicloLlamado( sId ) ) );
+}
+
+/////////////////////////////// heartbeat del PJ //////////////////////////////////
+
+void QST_heartbeatPJ( object pc );
+void QST_heartbeatPJ( object pc ) {
+    // cada 5 pulsos (30 s)
+    int nTick = GetLocalInt( pc, "QSTtick" ) + 1;
+    if( nTick >= 5 ) nTick = 0;
+    SetLocalInt( pc, "QSTtick", nTick );
+    if( nTick != 0 || GetIsDM( pc ) || GetIsDead( pc ) )
+        return;
+
+    // el reloj corre solo sin mision activa ni oferta pendiente
+    int bOcupado = GetLocalString( pc, "QSTid" ) != "" || GetIsObjectValid( GetLocalObject( pc, "QSTnpcPend" ) );
+    int nReloj = QST_getReloj( pc );
+    if( !bOcupado && nReloj < QST_ESPERA ) {
+        nReloj += 30;
+        QST_setReloj( pc, nReloj, nReloj % 600 == 0 || nReloj >= QST_ESPERA );
+    }
+
+    // solo el lider (o el PJ solo) hace los calculos
+    if( bOcupado || GetFactionLeader( pc ) != pc )
+        return;
+    if( GetLocalInt( pc, "QSTenfriar" ) > QST_ahora() )
+        return;
+    object oArea = GetArea( pc );
+    if( GetLocalInt( oArea, RS_crArea_PN ) != 0 )
+        return; // solo en ciudades y lugares seguros
+
+    // promedio del reloj de todo el grupo y nivel del mas alto
+    int nSuma = 0, nCant = 0, nNivel = 0;
+    object m = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( m ) ) {
+        if( !GetIsDM( m ) ) {
+            if( GetLocalString( m, "QSTid" ) != "" )
+                return; // alguien del grupo ya esta en una mision
+            nSuma += QST_getReloj( m );
+            nCant++;
+            if( QST_nivelPj( m ) > nNivel )
+                nNivel = QST_nivelPj( m );
+        }
+        m = GetNextFactionMember( pc, TRUE );
+    }
+    if( nCant == 0 || nSuma / nCant < QST_ESPERA )
+        return;
+    if( Random( 100 ) >= QST_PROB_BUSCAR )
+        return;
+
+    object npc = QST_buscarNpc( pc );
+    if( !GetIsObjectValid( npc ) )
+        return;
+    object oZona = QST_buscarZona( oArea, nNivel );
+    if( !GetIsObjectValid( oZona ) )
+        return;
+    QST_ofrecer( pc, npc, oZona );
+}
+
+/////////////////////////////// ventanas NUI //////////////////////////////////////
+
+json QST_retrato( object npc );
+json QST_retrato( object npc ) {
+    string sRetrato = GetPortraitResRef( npc );
+    if( sRetrato == "" )
+        sRetrato = "po_hu_m_99_";
+    json jImg = NuiImage( JsonString( sRetrato + "l" ), JsonInt( NUI_ASPECT_FIT ), JsonInt( NUI_HALIGN_CENTER ), JsonInt( NUI_VALIGN_TOP ) );
+    jImg = NuiWidth( jImg, 128.0 );
+    return NuiHeight( jImg, 200.0 );
+}
+
+json QST_texto( string sTexto, float fAncho, float fAlto );
+json QST_texto( string sTexto, float fAncho, float fAlto ) {
+    json jTxt = NuiText( JsonString( sTexto ), FALSE, NUI_SCROLLBARS_NONE );
+    jTxt = NuiWidth( jTxt, fAncho );
+    return NuiHeight( jTxt, fAlto );
+}
+
+json QST_boton( string sId, string sTexto, float fAncho );
+json QST_boton( string sId, string sTexto, float fAncho ) {
+    json jBtn = NuiId( NuiButton( JsonString( sTexto ) ), sId );
+    jBtn = NuiWidth( jBtn, fAncho );
+    return NuiHeight( jBtn, 34.0 );
+}
+
+string QST_minutos( int nSegundos );
+string QST_minutos( int nSegundos ) {
+    return IntToString( ( nSegundos + 59 ) / 60 );
+}
+
+void QST_abrirOferta( object pc, object npc );
+void QST_abrirOferta( object pc, object npc ) {
+    QST_cerrarVentanas( pc );
+    object area = GetLocalObject( npc, "QSTarea" );
+    object oJefe = GetLocalObject( npc, "QSTjefe" );
+    string sTrato = QST_tratamiento( pc, GetLocalInt( npc, "QSTforma" ) );
+    string sTexto =
+        "Gracias por acercarte, " + sTrato + ". Necesito que alguien se encargue de " + GetName( oJefe ) +
+        ", que anda suelto por " + GetName( area ) + ".\n\n" +
+        "Tienes " + QST_minutos( QST_PLAZO ) + " minutos para acabar con él y volver a contármelo. " +
+        "Si lo logras, sabré recompensarte como mereces.";
+
+    json jFila1 = NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ), QST_texto( sTexto, 330.0, 200.0 ) ) );
+    json jBotones = JsonArray();
+    jBotones = JsonArrayInsert( jBotones, NuiSpacer() );
+    jBotones = JsonArrayInsert( jBotones, QST_boton( "qst_aceptar", "Aceptar", 120.0 ) );
+    jBotones = JsonArrayInsert( jBotones, QST_boton( "qst_rechazar", "Rechazar", 120.0 ) );
+    json jRaiz = NuiCol( JsonArrayInsert( JsonArrayInsert( JsonArray(), jFila1 ), NuiRow( jBotones ) ) );
+    json jVentana = NuiWindow( jRaiz, JsonString( GetName( npc ) ), NuiRect( -1.0, -1.0, 500.0, 320.0 ),
+        JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
+    NuiCreate( pc, jVentana, "qst_oferta" );
+    SetLocalObject( pc, "QSTnpcVentana", npc );
+    SetLocalInt( npc, "QSTestado", 2 );
+}
+
+void QST_abrirEntrega( object pc, object npc );
+void QST_abrirEntrega( object pc, object npc ) {
+    QST_cerrarVentanas( pc );
+    string sTrato = QST_tratamiento( pc, GetLocalInt( npc, "QSTforma" ) );
+    int nCd = 10 + GetLocalInt( npc, "QSTcr" );
+    string sTexto =
+        "¡Lo lograste, " + sTrato + "! Ya corre la voz por todo el lugar.\n\n" +
+        "Aquí tienes lo prometido. Te lo has ganado.";
+
+    json jFila1 = NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ), QST_texto( sTexto, 410.0, 200.0 ) ) );
+    json jCol = JsonArray();
+    jCol = JsonArrayInsert( jCol, jFila1 );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_gracias",   "Gracias, ha sido un placer.", 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_persuadir", "[Persuadir, CD " + IntToString( nCd ) + "] Creo que merezco un poco más.", 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_enganar",   "[Engañar, CD " + IntToString( nCd ) + "] Esto era más difícil de lo que dijiste. Merezco una compensación.", 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_intimidar", "[Intimidar, CD " + IntToString( nCd ) + "] Exijo más.", 550.0 ) );
+    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( GetName( npc ) ), NuiRect( -1.0, -1.0, 580.0, 440.0 ),
+        JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
+    NuiCreate( pc, jVentana, "qst_entrega" );
+    SetLocalObject( pc, "QSTnpcVentana", npc );
+}
+
+/////////////////////////////// aceptar, fallar, entregar //////////////////////////
+
+void QST_cicloMision( string sId );
+
+void QST_aceptar( object pc, object npc );
+void QST_aceptar( object pc, object npc ) {
+    string sId = GetLocalString( npc, "QSTid" );
+    if( sId == "" || GetLocalObject( npc, "QSTpj" ) != pc ) {
+        SendMessageToPC( pc, "Esa oferta ya no está disponible." );
+        return;
+    }
+    object area = GetLocalObject( npc, "QSTarea" );
+    object oJefe = GetLocalObject( npc, "QSTjefe" );
+    SetLocalInt( npc, "QSTestado", 3 );
+    SetLocalObject( npc, "QSTdueno", pc );
+    SetLocalInt( npc, "QSTfin", QST_ahora() + QST_PLAZO );
+    DeleteLocalObject( pc, "QSTnpcPend" );
+    string sDetalle = "Misión: acaba con " + GetName( oJefe ) + " en " + GetName( area ) +
+        " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( QST_PLAZO ) + " minutos.";
+    object m = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( m ) ) {
+        if( !GetIsDM( m ) ) {
+            SetLocalString( m, "QSTid", sId );
+            SetLocalInt( m, "QSTest", 1 );
+            SetLocalObject( m, "QSTnpc", npc );
+            QST_setReloj( m, 0, TRUE );
+            QST_diario( m, 1 );
+            SendMessageToPC( m, sDetalle );
+        }
+        m = GetNextFactionMember( pc, TRUE );
+    }
+    AssignCommand( npc, SpeakString( "¡Gracias! Te estaré esperando aquí." ) );
+    AssignCommand( npc, DelayCommand( 30.0, QST_cicloMision( sId ) ) );
+}
+
+// Saca a un PJ de la mision. bFallo: diario "fallida" y pierde fama.
+void QST_salirMiembro( object m, int bFallo );
+void QST_salirMiembro( object m, int bFallo ) {
+    DeleteLocalString( m, "QSTid" );
+    DeleteLocalInt( m, "QSTest" );
+    DeleteLocalObject( m, "QSTnpc" );
+    if( bFallo ) {
+        QST_diario( m, 3 );
+        SendMessageToPC( m, "Misión fallida." );
+        QST_sumarFama( m, -QST_premio( m ) );
+    }
+}
+
+// Termina la mision de este NPC: la zona vuelve a lo normal y el NPC queda libre.
+void QST_terminar( object npc, int bDestruirEncuentro );
+void QST_terminar( object npc, int bDestruirEncuentro ) {
+    object area = GetLocalObject( npc, "QSTarea" );
+    if( GetIsObjectValid( area ) && GetLocalString( area, "QSTid" ) == GetLocalString( npc, "QSTid" ) )
+        QST_deshacerZona( area, bDestruirEncuentro );
+    QST_liberarNpc( npc );
+}
+
+void QST_fallarMision( object npc, string sMotivo );
+void QST_fallarMision( object npc, string sMotivo ) {
+    string sId = GetLocalString( npc, "QSTid" );
+    if( sId == "" )
+        return;
+    object m = GetFirstPC();
+    while( GetIsObjectValid( m ) ) {
+        if( GetLocalString( m, "QSTid" ) == sId ) {
+            SendMessageToPC( m, sMotivo );
+            QST_salirMiembro( m, TRUE );
+            QST_cerrarVentanas( m );
+        }
+        m = GetNextPC();
+    }
+    QST_terminar( npc, TRUE ); // el jefe desaparece si sigue vivo
+}
+
+// Ciclo del NPC durante la mision (OBJECT_SELF = NPC): vencimiento del plazo.
+void QST_cicloMision( string sId ) {
+    object npc = OBJECT_SELF;
+    if( GetLocalString( npc, "QSTid" ) != sId || GetLocalInt( npc, "QSTestado" ) != 3 )
+        return;
+    if( QST_ahora() > GetLocalInt( npc, "QSTfin" ) ) {
+        QST_fallarMision( npc, "Se acabó el tiempo." );
+        return;
+    }
+    DelayCommand( 30.0, QST_cicloMision( sId ) );
+}
+
+void QST_onMuertePJ( object pc );
+void QST_onMuertePJ( object pc ) {
+    // oferta pendiente: se cancela
+    object npcPend = GetLocalObject( pc, "QSTnpcPend" );
+    if( GetIsObjectValid( npcPend ) && GetLocalObject( npcPend, "QSTpj" ) == pc )
+        QST_cancelarOferta( npcPend, TRUE, FALSE );
+    string sId = GetLocalString( pc, "QSTid" );
+    if( sId == "" )
+        return;
+    object npc = GetLocalObject( pc, "QSTnpc" );
+    // si muere quien acepto, falla para todos; si no, solo para el que murio
+    if( GetIsObjectValid( npc ) && GetLocalObject( npc, "QSTdueno" ) == pc && GetLocalString( npc, "QSTid" ) == sId )
+        QST_fallarMision( npc, "Has caído y la misión se ha perdido." );
+    else {
+        SendMessageToPC( pc, "Has caído y pierdes tu parte de la misión." );
+        QST_salirMiembro( pc, TRUE );
+    }
+}
+
+// Opcion de entrega: 0 gracias, 1 persuadir, 2 enganar, 3 intimidar.
+void QST_entregar( object pc, object npc, int nOpcion );
+void QST_entregar( object pc, object npc, int nOpcion ) {
+    string sId = GetLocalString( npc, "QSTid" );
+    if( sId == "" || GetLocalObject( npc, "QSTdueno" ) != pc || GetLocalInt( npc, "QSTestado" ) != 3 ) {
+        SendMessageToPC( pc, "Esa misión ya no está activa." );
+        return;
+    }
+    // tiene que haber al menos un PJ del grupo con el objetivo cumplido
+    int bHay = FALSE;
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) && !bHay ) {
+        if( GetLocalString( c, "QSTid" ) == sId && GetLocalInt( c, "QSTest" ) == 2 && ( c == pc || GetFactionEqual( c, pc ) ) )
+            bHay = TRUE;
+        c = GetNextPC();
+    }
+    if( !bHay ) {
+        SendMessageToPC( pc, "Todavía no has acabado con el objetivo." );
+        return;
+    }
+    // tirada de regateo (la hace quien entrega)
+    int nBonoOro = 0;
+    int nDeltaFama = 0;
+    int nPremioDueno = QST_premio( pc );
+    string sRespuesta = "Gracias de nuevo. No lo olvidaré.";
+    if( nOpcion > 0 ) {
+        int nSkill = nOpcion == 1 ? SKILL_PERSUADE : ( nOpcion == 2 ? SKILL_BLUFF : SKILL_INTIMIDATE );
+        int nCd = 10 + GetLocalInt( npc, "QSTcr" );
+        int nDado = d20();
+        int nTirada = nDado + GetSkillRank( nSkill, pc );
+        int nMargen = nTirada - nCd;
+        SendMessageToPC( pc, "Tirada: " + IntToString( nDado ) + " + " + IntToString( nTirada - nDado ) + " = " + IntToString( nTirada ) + " contra CD " + IntToString( nCd ) + "." );
+        if( nMargen >= 0 ) {
+            nBonoOro = nMargen >= 10 ? 50 : 25;
+            sRespuesta = nMargen >= 10 ? "Está bien, está bien... tienes toda la razón. Toma, y algo más." : "Supongo que es justo. Toma un poco más.";
+            if( nOpcion == 3 )
+                nDeltaFama = -nPremioDueno / 4;
+        }
+        else {
+            nDeltaFama = nMargen <= -10 ? -( nPremioDueno * 3 ) / 2 : -nPremioDueno;
+            sRespuesta = nMargen <= -10 ? "¿Cómo te atreves? Toma lo acordado y vete. Todos sabrán de esto." : "No. Lo acordado es lo acordado.";
+        }
+    }
+    // pagar a cada PJ del grupo que completo la mision (esten donde esten)
+    int nPagados = 0;
+    object m = GetFirstPC();
+    while( GetIsObjectValid( m ) ) {
+        if( GetLocalString( m, "QSTid" ) == sId ) {
+            if( GetLocalInt( m, "QSTest" ) == 2 && ( m == pc || GetFactionEqual( m, pc ) ) ) {
+                int nXp = QST_premio( m );
+                Experience_dar( m, nXp );
+                int nOro = FloatToInt( IntToFloat( nXp * QST_nivelPj( m ) ) * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL );
+                nOro += nOro * nBonoOro / 100;
+                GiveGoldToCreature( m, nOro );
+                SendMessageToPC( m, "Recompensa de la misión: " + IntToString( nXp ) + " de experiencia y " + IntToString( nOro ) + " de oro." );
+                QST_diario( m, 2 );
+                QST_sumarFama( m, nXp );
+                QST_salirMiembro( m, FALSE );
+                nPagados++;
+            }
+            else {
+                SendMessageToPC( m, GetLocalInt( m, "QSTest" ) == 2
+                    ? "Ya no estás en el grupo de quien entregó la misión: no recibes parte de la recompensa."
+                    : "No participaste en la caza del objetivo: no recibes parte de la recompensa." );
+                QST_diario( m, 3 );
+                QST_salirMiembro( m, FALSE );
+            }
+        }
+        m = GetNextPC();
+    }
+    QST_sumarFama( pc, nDeltaFama );
+    AssignCommand( npc, SpeakString( sRespuesta ) );
+    QST_terminar( npc, FALSE );
+}
+
+/////////////////////////////// eventos ////////////////////////////////////////////
+
+// Dialogo temporal del NPC marcado (script qst_onconv). OBJECT_SELF = NPC.
+void QST_onConversacion();
+void QST_onConversacion() {
+    object npc = OBJECT_SELF;
+    object oHablante = GetLastSpeaker();
+    int nEstado = GetLocalInt( npc, "QSTestado" );
+    if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) ) {
+        if( ( nEstado == 1 || nEstado == 2 ) && oHablante == GetLocalObject( npc, "QSTpj" ) ) {
+            QST_abrirOferta( oHablante, npc );
+            return;
+        }
+        if( nEstado == 3 && oHablante == GetLocalObject( npc, "QSTdueno" ) ) {
+            string sId = GetLocalString( npc, "QSTid" );
+            int bListo = FALSE;
+            object m = GetFirstPC();
+            while( GetIsObjectValid( m ) && !bListo ) {
+                if( GetLocalString( m, "QSTid" ) == sId && GetLocalInt( m, "QSTest" ) == 2 )
+                    bListo = TRUE;
+                m = GetNextPC();
+            }
+            if( bListo )
+                QST_abrirEntrega( oHablante, npc );
+            else
+                SpeakString( "¿Ya está hecho? Todavía te quedan " + QST_minutos( GetLocalInt( npc, "QSTfin" ) - QST_ahora() ) + " minutos." );
+            return;
+        }
+    }
+    string sOrig = GetLocalString( npc, "QSTconvOrig" );
+    if( sOrig != "" )
+        ExecuteScript( sOrig, npc );
+}
+
+// Evento NUI del modulo (script qst_nui).
+void QST_onNui();
+void QST_onNui() {
+    object pc = NuiGetEventPlayer();
+    int nTok = NuiGetEventWindow();
+    string sVentana = NuiGetWindowId( pc, nTok );
+    if( GetStringLeft( sVentana, 4 ) != "qst_" )
+        return;
+    string sTipo = NuiGetEventType();
+    object npc = GetLocalObject( pc, "QSTnpcVentana" );
+    if( sTipo == "close" ) {
+        if( sVentana == "qst_oferta" && GetLocalInt( npc, "QSTestado" ) == 2 )
+            SetLocalInt( npc, "QSTestado", 1 ); // la cerro sin elegir: sigue llamandolo
+        return;
+    }
+    if( sTipo != "click" )
+        return;
+    string sElem = NuiGetEventElement();
+    if( sElem == "qst_aceptar" ) {
+        NuiDestroy( pc, nTok );
+        QST_aceptar( pc, npc );
+    }
+    else if( sElem == "qst_rechazar" ) {
+        NuiDestroy( pc, nTok );
+        if( GetLocalObject( npc, "QSTpj" ) == pc && GetLocalInt( npc, "QSTestado" ) != 3 ) {
+            AssignCommand( npc, SpeakString( "Entiendo... otra vez será." ) );
+            QST_cancelarOferta( npc, TRUE, FALSE );
+        }
+    }
+    else if( sElem == "qst_gracias" || sElem == "qst_persuadir" || sElem == "qst_enganar" || sElem == "qst_intimidar" ) {
+        NuiDestroy( pc, nTok );
+        int nOpcion = sElem == "qst_gracias" ? 0 : ( sElem == "qst_persuadir" ? 1 : ( sElem == "qst_enganar" ? 2 : 3 ) );
+        QST_entregar( pc, npc, nOpcion );
+    }
+}
+
+void QST_onModuleLoad();
+void QST_onModuleLoad() {
+    SetEventScript( GetModule(), EVENT_SCRIPT_MODULE_ON_NUI_EVENT, "qst_nui" );
+    QST_grafoConstruir();
+}

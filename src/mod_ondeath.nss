@@ -3,11 +3,14 @@
 #include "nigromancia_inc"
 #include "Horses_inc"
 #include "arena"
+#include "qst_inc"
 
 void main()
 {
     object pjMatado = GetLastPlayerDied();
     object oPC = pjMatado;
+
+    QST_onMuertePJ( pjMatado ); // misiones de NPC: falla la mision del que murio (o de todos si era quien la acepto)
     int nHD = GetHitDice(oPC);
     int nNewXP = ((nHD+1 * (nHD)) / 2 * 1000);
     int nCurrXP = GetXP(oPC);

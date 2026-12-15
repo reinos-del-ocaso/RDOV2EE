@@ -44,6 +44,7 @@
 #include "RA_inc"
 #include "NWNX_inc"
 #include "Muerte_inc"
+#include "qst_inc"
 
 void main()
 {
@@ -169,4 +170,6 @@ void main()
 
     IPS_onModuleLoad();
     RA_onModuleLoad();
+
+    QST_onModuleLoad(); // misiones de NPC: evento NUI del modulo y grafo de areas
 }
