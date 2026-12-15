@@ -46,6 +46,12 @@ const string RS_estado_VN = "RSe"; // [int]
    const int RS_Estado_PASIVO = 0;
    const int RS_Estado_ACTIVO = 1;
    const int RS_Estado_HOSTIL = 3; //  HOSTIL => ACTIVO
+// [int] (12/2026) TRUE cuando la rutina ya vio al area hostil en un tic. El primer refuerzo sale recien en el tic
+// siguiente, asi nunca aparece en el mismo instante en que muere la primera criatura. Se borra al limpiar el area.
+const string RS_hostilArmado_VN = "RSha";
+// [int] (12/2026) TRUE cuando el ultimo encuentro sucesivo no encontro lugar lejos de los PJs (ver RS_generarUbicacionSGE).
+// La rutina lo lee para no gastar ese refuerzo y reintentarlo en el tic siguiente (30 s).
+const string RS_sinLugar_VN = "RSsl";
 
 //const string RS_tiempoActivo_VN = "RSta"; // [float]
 //const string RS_aumentoDificultadAreaAnteriorReducido_VN = "RSadaar"; // [int]

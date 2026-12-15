@@ -85,6 +85,7 @@ void RS_Area_clean( object area ) {
 
     SetLocalInt( area, RS_estado_VN, RS_Estado_PASIVO );
     DeleteLocalInt( area, RS_numeroEncuentroSucesivo_VN );
+    DeleteLocalInt( area, RS_hostilArmado_VN );
 
 
     // Destruir todas las criaturas generadas por el RandomSpawm que haya en el area, esten vivas o muertas.

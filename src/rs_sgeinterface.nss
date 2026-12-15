@@ -106,6 +106,30 @@ struct RS_DatosSGE RS_getDatosSGE_sinUbicacion( float factorPoderEncuentro=1.0, 
 }
 
 
+// (12/2026) Criatura chica que se crea y destruye al instante para saber donde ubica el motor a un encuentro.
+const string RS_PLANTILLA_SONDA = "rata001";
+const int RS_INTENTOS_UBICACION_SONDA = 3;
+// Fraccion de la distancia minima a la que tiene que quedar la sonda del PJ mas cercano.
+const float RS_FRACCION_DISTANCIA_MINIMA_SONDA = 0.5;
+
+// Distancia desde 'ubicacion' al PJ (no DM) mas cercano en la misma area. 1000 si no hay ninguno.
+float RS_distanciaPjMasCercano( location ubicacion );
+float RS_distanciaPjMasCercano( location ubicacion ) {
+    float minima = 1000.0;
+    object area = GetAreaFromLocation( ubicacion );
+    object pj = GetFirstPC();
+    while( pj != OBJECT_INVALID ) {
+        if( GetArea( pj ) == area && !GetIsDM( pj ) ) {
+            float d = GetDistanceBetweenLocations( GetLocation( pj ), ubicacion );
+            if( d >= 0.0 && d < minima )
+                minima = d;
+        }
+        pj = GetNextPC();
+    }
+    return minima;
+}
+
+
 // Modifica los datos del SGE concernientes a la ubicacion del encuentro con una nueva ubicacin generada al azar.
 struct RS_DatosSGE RS_generarUbicacionSGE( struct RS_DatosSGE datosSGE );
 struct RS_DatosSGE RS_generarUbicacionSGE( struct RS_DatosSGE datosSGE ) {
@@ -127,7 +151,38 @@ struct RS_DatosSGE RS_generarUbicacionSGE( struct RS_DatosSGE datosSGE ) {
         float distanciaMaxima = GetLocalFloat( OBJECT_SELF, RS_distanciaMaxima_PN );
         if( distanciaMaxima == 0.0 )
             distanciaMaxima = distanciaMinima + 15.0;
-        struct Location_CreateRandomAwayFromPjsResult pjSorteadoYUbicacion = Location_createRandomAwayFromPjs( OBJECT_SELF, distanciaMinima, distanciaMaxima );
+        // (12/2026) El punto sorteado respeta la distancia minima, pero si cae fuera de la zona caminable
+        // (pared, roca, desnivel) el motor corre a las criaturas al punto valido mas cercano, que puede quedar
+        // pegado a un PJ. Por eso se crea una criatura sonda en el punto, se mira donde la dejo el motor, y si
+        // quedo demasiado cerca de algun PJ se sortea otro punto. Todo el encuentro se crea donde quedo la sonda.
+        // Si tras varios intentos no hay lugar, la ubicacion queda invalida y el SGE no genera este encuentro.
+        struct Location_CreateRandomAwayFromPjsResult pjSorteadoYUbicacion;
+        int intento = 0;
+        while( TRUE ) {
+            pjSorteadoYUbicacion = Location_createRandomAwayFromPjs( OBJECT_SELF, distanciaMinima, distanciaMaxima );
+            location ubicacion = pjSorteadoYUbicacion.ubicacionGenerada;
+            if( !GetIsObjectValid( GetAreaFromLocation( ubicacion ) ) )
+                break; // no se pudo sortear un punto: lo resuelve el SGE como hasta ahora
+            // ubicacion forzada (por ejemplo una puerta por donde entran los refuerzos): se respeta sin controlar
+            object forzada = GetLocalObject( pjSorteadoYUbicacion.pjSorteado, Location_PJ_punteroUbicacionForzada_VN );
+            if( GetArea( forzada ) == GetArea( pjSorteadoYUbicacion.pjSorteado ) )
+                break;
+            object sonda = CreateObject( OBJECT_TYPE_CREATURE, RS_PLANTILLA_SONDA, ubicacion, FALSE, "RS_sonda" );
+            if( GetIsObjectValid( sonda ) ) {
+                location ubicacionReal = GetLocation( sonda );
+                DestroyObject( sonda );
+                if( RS_distanciaPjMasCercano( ubicacionReal ) >= distanciaMinima * RS_FRACCION_DISTANCIA_MINIMA_SONDA ) {
+                    pjSorteadoYUbicacion.ubicacionGenerada = ubicacionReal;
+                    break;
+                }
+            }
+            if( ++intento >= RS_INTENTOS_UBICACION_SONDA ) {
+                location sinLugar;
+                pjSorteadoYUbicacion.ubicacionGenerada = sinLugar;
+                SetLocalInt( OBJECT_SELF, RS_sinLugar_VN, TRUE ); // la rutina reintenta este refuerzo en 30 s
+                break;
+            }
+        }
         datosSGE.ubicacionEncuentro = pjSorteadoYUbicacion.ubicacionGenerada;
 
     // personaje sorteado como blanco de los ataques de las criaturas del encuentro que le ganan en iniciativa.

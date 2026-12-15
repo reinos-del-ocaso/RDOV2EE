@@ -90,8 +90,18 @@ void RS_routine( int numeroEncuentroSucesivo, int temporizadorLimpieza ) {
         int crArea = GetLocalInt( OBJECT_SELF, RS_crArea_PN );
         if( crArea > 0 ) {
 
+            // (12/2026) Areas sin refuerzos (RSpmcr = -100): no generan refuerzos ni despojos, y se
+            // siguen muestreando cada 30 s, asi cuando se van todos se limpian en unos 2,5 minutos.
+            if( GetLocalInt( OBJECT_SELF, RS_estado_VN ) == RS_Estado_HOSTIL && RS_getCantidadRefuerzos( OBJECT_SELF ) <= 0 )
+                periodo = 30.0;
+            // (12/2026) Primer tic hostil: solo se marca. El primer refuerzo sale en el tic siguiente (30 s despues),
+            // para que no aparezca en el mismo instante en que muere la primera criatura.
+            else if( GetLocalInt( OBJECT_SELF, RS_estado_VN ) == RS_Estado_HOSTIL && !GetLocalInt( OBJECT_SELF, RS_hostilArmado_VN ) ) {
+                SetLocalInt( OBJECT_SELF, RS_hostilArmado_VN, TRUE );
+                periodo = 30.0;
+            }
             // Si el area esta hostil, generar encuentro sucesivo
-            if( GetLocalInt( OBJECT_SELF, RS_estado_VN ) == RS_Estado_HOSTIL  ) {
+            else if( GetLocalInt( OBJECT_SELF, RS_estado_VN ) == RS_Estado_HOSTIL  ) {
                 // incrementar el numero de encuentro sucesivo. Inicialmente es cero, asi que para el primer encuentro sucesivo valdrá uno.
                 numeroEncuentroSucesivo += 1;
 
@@ -101,6 +111,7 @@ void RS_routine( int numeroEncuentroSucesivo, int temporizadorLimpieza ) {
                 // ejecutar el SGE
                 string sge = GetLocalString( OBJECT_SELF, RS_sge_PN );
                 sge = GetStringLeft( sge, 16 ); // agregado porque lobo en algunas áreas se puso la propiedad RS_sge sin recortar el valor. Ejemplo: "sgeBosqueTemplado" en lugar de "sgeBosqueTemplad"
+                DeleteLocalInt( OBJECT_SELF, RS_sinLugar_VN );
                 ExecuteScript( sge, OBJECT_SELF );
 
                 // calcular cuanto tiempo esperar para la generacion del proximo encuentro sucesivo
@@ -109,6 +120,14 @@ void RS_routine( int numeroEncuentroSucesivo, int temporizadorLimpieza ) {
                     periodo *= 0.75;
                 if( numeroEncuentroSucesivo > RS_getCantidadRefuerzos(OBJECT_SELF) )
                     periodo *= 3.0;
+
+                // (12/2026) si el encuentro no encontro lugar lejos de los PJs, no se gasta: se reintenta en 30 s
+                if( GetLocalInt( OBJECT_SELF, RS_sinLugar_VN ) ) {
+                    DeleteLocalInt( OBJECT_SELF, RS_sinLugar_VN );
+                    numeroEncuentroSucesivo -= 1;
+                    SetLocalInt( OBJECT_SELF, RS_numeroEncuentroSucesivo_VN, numeroEncuentroSucesivo );
+                    periodo = 30.0;
+                }
             }
             else // si no esta hostil (esta alerta), seguir tomando muestras a periodo constante.
                 periodo = 30.0; // periodo de muestreo (no se generan encuentros) cuando el area NO esta hostil
@@ -210,7 +229,8 @@ void RS_onPcEntersArea( object pc ) {
                     ) {
                         int numeroEncuentroSucesivoAreaAnterior = GetLocalInt( areaAnterior, RS_numeroEncuentroSucesivo_VN );
                         int cantidadRefuerzosAreaAnterior = RS_getCantidadRefuerzos( areaAnterior );
-                        if( numeroEncuentroSucesivoAreaAnterior <= cantidadRefuerzosAreaAnterior ) {
+                        // (12/2026) cantidadRefuerzosAreaAnterior > 0: las areas sin refuerzos (RSpmcr = -100) daban division por cero
+                        if( cantidadRefuerzosAreaAnterior > 0 && numeroEncuentroSucesivoAreaAnterior <= cantidadRefuerzosAreaAnterior ) {
                             int cantidadRefuerzosAreaActual   = RS_getCantidadRefuerzos( OBJECT_SELF );
                             int numeroEncuentroAreaActualEquivalente = (cantidadRefuerzosAreaActual*numeroEncuentroSucesivoAreaAnterior)/cantidadRefuerzosAreaAnterior;
                             cantRefuerzosSalteadosPorPersecucion = numeroEncuentroAreaActualEquivalente - cantidadRefuerzosAreaActual/2;
@@ -222,6 +242,11 @@ void RS_onPcEntersArea( object pc ) {
                     }
                 }
             }
+
+            // (12/2026) si el area ya arranca hostil (persecucion), el retardo del primer encuentro ya hace de espera:
+            // el primer refuerzo no necesita el tic extra.
+            if( estadoNuevo == RS_Estado_HOSTIL )
+                SetLocalInt( OBJECT_SELF, RS_hostilArmado_VN, TRUE );
 
             // poner en marcha la rutina de muestreo y generaciond del spawn sucesivo
             float retardoPrimerEncuentro = RS_RETARDO_TIPICO_PRIMER_ENCUENTRO*( 1.0 + GetLocalFloat( OBJECT_SELF, RS_modificadorPeriodoSpawn_PN ) );
