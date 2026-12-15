@@ -11,6 +11,7 @@ services:
   nwserver:
     # Imagen comunitaria (la de Beamdog está abandonada). Trae arm64 y amd64.
     image: urothis/nwserver:8193.37-bookworm
+    platform: linux/amd64
     container_name: nwserver
     restart: unless-stopped
     stdin_open: true          # consola del servidor: "docker attach nwserver" (salir con Ctrl+P, Ctrl+Q)

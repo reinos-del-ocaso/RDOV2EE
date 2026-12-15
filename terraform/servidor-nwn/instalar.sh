@@ -43,6 +43,18 @@ fi
 command -v docker >/dev/null || { echo "No se pudo instalar Docker"; exit 1; }
 systemctl enable --now docker
 
+echo "== Emulación amd64 (qemu)"
+# nwserver corre la imagen amd64: en ARM tiene un bug, así que se emula x86-64 con qemu.
+if [ ! -e /proc/sys/fs/binfmt_misc/qemu-x86_64 ]; then
+  APT="apt-get -o DPkg::Lock::Timeout=600"
+  for i in $(seq 1 30); do
+    $APT update && DEBIAN_FRONTEND=noninteractive $APT install -y qemu-user-static binfmt-support && break
+    echo "apt ocupado o con error, reintento en 20 s ($i/30)"; sleep 20
+  done
+  systemctl restart systemd-binfmt 2>/dev/null || update-binfmts --enable 2>/dev/null || true
+fi
+[ -e /proc/sys/fs/binfmt_misc/qemu-x86_64 ] || { echo "No quedó registrada la emulación x86-64"; exit 1; }
+
 echo "== Carpetas"
 mkdir -p "$MONTAJE"/nwn/modules "$MONTAJE"/nwn/hak "$MONTAJE"/nwn/tlk "$MONTAJE"/nwn/database \
          "$MONTAJE"/nwsync "$MONTAJE"/nwsync-script "$MONTAJE"/herramientas
