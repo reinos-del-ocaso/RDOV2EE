@@ -5,8 +5,8 @@ Autor: Claude para Reinos del Ocaso (12/2026). Diseno: documento "RDO - Sistema 
 Cada 1 a 2 horas de juego (tiempo real), un NPC fijo de un area con CR 0 llama al personaje
 (o al lider del grupo) y le pide matar a un jefe en una zona vacia de su CR, a no mas de
 10 areas de distancia. La zona sube a CR +2 y el encuentro se genera de antemano, sin
-refuerzos. Hay 30 minutos para matarlo y volver. Al entregar se cobra un 20% de un nivel
-en XP (mas oro, como la varita de premios de DM) y se puede regatear. La fama es persistente.
+refuerzos. Hay 30 minutos para matarlo y volver. Al entregar se cobran entre 1000 y 1500 de
+XP (la caceria, el doble y un botin) (mas oro, como la varita de premios de DM) y se puede regatear. La fama es persistente.
 
 Enganches (todos de una linea):
   heartbeat_inc     -> QST_heartbeatPJ( oPC )
@@ -33,6 +33,8 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
 #include "Area_generic"
 #include "nw_inc_nui"
 #include "rdo_const_skill"
+#include "RTG_inc"
+#include "Random_inc"
 
 /////////////////////////////// configuracion ////////////////////////////////////
 
@@ -60,19 +62,38 @@ const int    QST_CAZA_MAX_AREAS     = 6;     // areas maximas del grupo
 const int    QST_CAZA_GRUPOS_MIN    = 7;     // N = criaturas promedio por encuentro x grupos sorteados (7 a 10)
 const int    QST_CAZA_GRUPOS_MAX    = 10;     // el encuentro puede venir del SGE de cualquier area a esta distancia de la zona
 const float  QST_FACTOR_PREMIO      = 2.0;   // multiplica la XP y el botin del encuentro de la mision
-const int    QST_PREMIO_POR_NIVEL   = 200;   // XP al entregar: 20% de un nivel (nivel * 1000 * 0.20)
+const int    QST_XP_MIN             = 1000;  // XP al entregar una mision de jefe: al azar entre MIN y MAX (la fama sube lo mismo)
+const int    QST_XP_MAX             = 1500;
+const int    QST_FACTOR_XP_CAZA     = 2;     // la caceria da el doble (2000 a 3000) y ademas botin para quien la acepto
+const float  QST_CAZA_TOKENS_BOTIN  = 5.0;   // botin de la caceria: como el de un ultimo refuerzo (x5), con el CR de la mision
 const int    QST_FAMA_NOMBRE        = 5;     // nivel de fama desde el que te llaman por tu nombre
 const int    QST_FAMA_TITULO        = 10;    // nivel de fama desde el que te llaman Lord/Lady + apellido
 const string QST_SONDA              = "rata001";
-// CD keys publicas (separadas por coma) que reciben mensajes de diagnostico cada 30 s. Vacio = nadie.
-const string QST_DEBUG_CDKEYS       = "QRHQNCM7";
+// Modo depuracion: las CD keys publicas de la tabla qst_debug (base de campana "rdo_misiones") reciben
+// mensajes de diagnostico cada 30 s y saltean el reloj, el enfriamiento y el sorteo. Se lee cada 30 s.
 
 /////////////////////////////// utilidades /////////////////////////////////////
 
 void QST_dbg( object pc, string sMsg );
+int QST_ahora();
+
+// TRUE si la CD key del PJ esta en la tabla qst_debug (modo depuracion). El resultado se guarda 30 s en el PJ.
+int QST_esDebug( object pc );
+int QST_esDebug( object pc ) {
+    int nAhora = QST_ahora();
+    if( GetLocalInt( pc, "QSTdbgHasta" ) > nAhora )
+        return GetLocalInt( pc, "QSTdbg" );
+    SqlStep( SqlPrepareQueryCampaign( QST_DB, "CREATE TABLE IF NOT EXISTS qst_debug(cdkey TEXT PRIMARY KEY);" ) );
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT 1 FROM qst_debug WHERE cdkey = @k;" );
+    SqlBindString( q, "@k", GetPCPublicCDKey( pc ) );
+    int bDebug = SqlStep( q );
+    SetLocalInt( pc, "QSTdbg", bDebug );
+    SetLocalInt( pc, "QSTdbgHasta", nAhora + 30 );
+    return bDebug;
+}
+
 void QST_dbg( object pc, string sMsg ) {
-    string sKey = GetPCPublicCDKey( pc );
-    if( QST_DEBUG_CDKEYS != "" && sKey != "" && FindSubString( "," + QST_DEBUG_CDKEYS + ",", "," + sKey + "," ) >= 0 )
+    if( QST_esDebug( pc ) )
         SendMessageToPC( pc, "[QST] " + sMsg );
 }
 
@@ -94,10 +115,11 @@ int QST_nivelPj( object pc ) {
     return GetHitDice( pc ) + GetLocalInt( pc, RDO_modificadorNivelSubraza_PN );
 }
 
-// XP extra que se cobra al entregar (y fama que se gana o pierde): 20% de un nivel.
+// XP que se cobra al entregar (y fama que se gana o pierde): la sorteada para la mision (1000-1500, caceria x2).
 int QST_premio( object pc );
 int QST_premio( object pc ) {
-    return GetHitDice( pc ) * QST_PREMIO_POR_NIVEL;
+    int nXp = GetLocalInt( GetLocalObject( pc, "QSTnpc" ), "QSTxp" );
+    return nXp > 0 ? nXp : ( QST_XP_MIN + QST_XP_MAX ) / 2;
 }
 
 void QST_diario( object pc, int nEstado );
@@ -502,11 +524,12 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalObject( area, RS_enteringPj_VN, oEpjAntes );
     DestroyObject( oSonda );
 
-    // registrar el encuentro y elegir al jefe (el de mayor CR)
+    // registrar el encuentro y elegir al jefe: el de mayor nivel; entre empatados, uno al azar
     int nCapt = GetLocalInt( area, "QSTcaptN" );
     DeleteLocalInt( area, "QSTcaptN" );
     object oJefe = OBJECT_INVALID;
-    float fCrJefe = -1.0;
+    int nNivelJefe = -1;
+    int nEmpatados = 0;
     int nTimer = ( QST_PLAZO + QST_ESPERA_ATENCION ) / 6 + 30; // pulsos de 6 s fuera de combate antes de desaparecer
     int nCant = 0;
     int i;
@@ -519,10 +542,16 @@ object QST_prepararZona( object area, string sId, string sSge ) {
             SetLocalInt( c, RS_temporizadorInactividad_LN, nTimer );
             SetLocalInt( c, RS_isCleanExempt_VN, TRUE );
             SetLocalString( c, "QSTmiembro", sId );
-            float fCr = GetChallengeRating( c );
-            if( fCr > fCrJefe ) {
-                fCrJefe = fCr;
+            int nNivelC = GetHitDice( c );
+            if( nNivelC > nNivelJefe ) {
+                nNivelJefe = nNivelC;
                 oJefe = c;
+                nEmpatados = 1;
+            }
+            else if( nNivelC == nNivelJefe ) {
+                nEmpatados++;
+                if( Random( nEmpatados ) == 0 ) // cada empatado queda con la misma chance
+                    oJefe = c;
             }
         }
     }
@@ -639,6 +668,7 @@ void QST_liberarNpc( object npc ) {
     DeleteLocalInt( npc, "QSTgrupoN" );
     DeleteLocalInt( npc, "QSTtipo" );
     DeleteLocalInt( npc, "QSTcazaN" );
+    DeleteLocalInt( npc, "QSTxp" );
     DeleteLocalInt( npc, "QSTcuenta" );
     int nSlot = GetLocalInt( npc, "QSTslot" );
     if( nSlot > 0 && GetLocalString( GetModule(), "QSTslot" + IntToString( nSlot ) ) == GetLocalString( npc, "QSTid" ) )
@@ -738,6 +768,7 @@ void QST_ofrecer( object pc, object npc, object area ) {
     SetLocalString( npc, "QSTfuente", oFuente == area ? "" : GetName( oFuente ) );
     SetLocalString( GetModule(), "QSTslot" + IntToString( nSlot ), sId );
     SetLocalInt( npc, "QSTslot", nSlot );
+    SetLocalInt( npc, "QSTxp", QST_XP_MIN + Random( QST_XP_MAX - QST_XP_MIN + 1 ) );
     int nTok = QST_TOKEN_BASE + nSlot * 10;
     SetCustomToken( nTok + 1, GetName( npc ) );
     SetCustomToken( nTok + 2, GetName( oJefe ) );
@@ -891,6 +922,7 @@ int QST_ofrecerCaza( object pc, object npc, int nNivel ) {
     SetLocalInt( npc, "QSTgrupoN", nAreas );
     SetLocalString( npc, "QSTgrupoNombres", sNombres );
     SetLocalInt( npc, "QSTtipo", 2 );
+    SetLocalInt( npc, "QSTxp", QST_FACTOR_XP_CAZA * ( QST_XP_MIN + Random( QST_XP_MAX - QST_XP_MIN + 1 ) ) );
     SetLocalInt( npc, "QSTcazaN", nObjetivo );
     SetLocalInt( npc, "QSTcuenta", 0 );
     SetLocalInt( npc, "QSTdist", QST_camino( GetArea( npc ), oPrimera ) );
@@ -951,7 +983,9 @@ void QST_heartbeatPJ( object pc ) {
         QST_dbg( pc, "no sos el lider del grupo; reloj " + IntToString( nReloj ) + "/" + IntToString( QST_ESPERA ) );
         return;
     }
-    if( GetLocalInt( pc, "QSTenfriar" ) > QST_ahora() ) {
+    // modo depuracion (CD key en la tabla qst_debug): sin reloj, sin enfriamiento y sin sorteo
+    int bDebug = QST_esDebug( pc );
+    if( !bDebug && GetLocalInt( pc, "QSTenfriar" ) > QST_ahora() ) {
         QST_dbg( pc, "enfriamiento tras rechazar o ignorar: " + IntToString( GetLocalInt( pc, "QSTenfriar" ) - QST_ahora() ) + " s" );
         return;
     }
@@ -977,7 +1011,7 @@ void QST_heartbeatPJ( object pc ) {
         }
         m = GetNextFactionMember( pc, TRUE );
     }
-    if( nCant == 0 || nMin < QST_ESPERA ) {
+    if( nCant == 0 || ( nMin < QST_ESPERA && !bDebug ) ) {
         QST_dbg( pc, "reloj del grupo (el menor) " + IntToString( nMin ) + "/" + IntToString( QST_ESPERA ) );
         return;
     }
@@ -985,7 +1019,7 @@ void QST_heartbeatPJ( object pc ) {
         QST_dbg( pc, "elegible, pero ya hay " + IntToString( QST_MAX_ACTIVAS ) + " misiones activas en el modulo" );
         return;
     }
-    if( Random( 100 ) >= QST_PROB_BUSCAR ) {
+    if( !bDebug && Random( 100 ) >= QST_PROB_BUSCAR ) {
         QST_dbg( pc, "elegible; sorteo sin suerte (" + IntToString( QST_PROB_BUSCAR ) + "% cada 30 s)" );
         return;
     }
@@ -1063,12 +1097,12 @@ void QST_abrirOferta( object pc, object npc ) {
             sTexto += ": " + sCamino;
         sTexto += ".";
     }
-    sTexto += "\n\nTienes " + QST_minutos( QST_PLAZO ) + " minutos para acabar con él y volver a contármelo. " +
+    sTexto += "\n\nTienes " + QST_minutos( QST_PLAZO ) + " minutos para encargarte y volver a contármelo. " +
         "Si lo logras, sabré recompensarte como mereces.";
     if( GetLocalInt( npc, "QSTtipo" ) == 2 ) {
         sTexto =
             "Gracias por acercarte, " + sTrato + ". Hay una actividad inusual por " + GetLocalString( npc, "QSTgrupoNombres" ) +
-            ". Necesito que vayas a cazar " + IntToString( GetLocalInt( npc, "QSTcazaN" ) ) + " de las criaturas que andan por ahí.";
+            ". Necesito que vayas a acabar con " + IntToString( GetLocalInt( npc, "QSTcazaN" ) ) + " de los que andan por ahí.";
         if( nDist > 0 ) {
             sTexto += "\n\nQueda a " + IntToString( nDist ) + ( nDist == 1 ? " zona" : " zonas" ) + " de aquí";
             if( sCamino != "" )
@@ -1147,7 +1181,7 @@ void QST_aceptar( object pc, object npc ) {
     QST_tokenTiempo( npc );
     DeleteLocalObject( pc, "QSTnpcPend" );
     string sDetalle = bCaza
-        ? "Misión: caza " + IntToString( GetLocalInt( npc, "QSTcazaN" ) ) + " criaturas por " + GetLocalString( npc, "QSTgrupoNombres" ) +
+        ? "Misión: acaba con " + IntToString( GetLocalInt( npc, "QSTcazaN" ) ) + " de los que rondan por " + GetLocalString( npc, "QSTgrupoNombres" ) +
           " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( nPlazo ) + " minutos."
         : "Misión: acaba con " + GetName( oJefe ) + " en " + GetName( area ) +
           " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( nPlazo ) + " minutos.";
@@ -1312,6 +1346,11 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
         }
         m = GetNextPC();
     }
+    // caceria: ademas un botin (como el de un ultimo refuerzo), solo para quien acepto el encargo
+    if( GetLocalInt( npc, "QSTtipo" ) == 2 ) {
+        RTG_determineLoot( pc, Random_generateLevel( GetLocalInt( npc, "QSTcr" ) ), QST_CAZA_TOKENS_BOTIN, OBJECT_INVALID, 0.0 );
+        SendMessageToPC( pc, "Además recibes un botín por el encargo: revisa tu inventario." );
+    }
     QST_sumarFama( pc, nDeltaFama );
     AssignCommand( npc, SpeakString( sRespuesta ) );
     QST_terminar( npc, FALSE );
@@ -1352,11 +1391,11 @@ void QST_onMuerteCriatura( object criatura, object miembro ) {
             if( nCuenta >= nObjetivo ) {
                 SetLocalInt( m, "QSTest", 2 );
                 QST_diarioSlot( m, 2 );
-                SendMessageToPC( m, "Misión: cazaste las " + IntToString( nObjetivo ) + " criaturas. Vuelve con " + GetName( npc ) + " para cobrar." );
+                SendMessageToPC( m, "Misión: acabaste con los " + IntToString( nObjetivo ) + " que te pidieron. Vuelve con " + GetName( npc ) + " para cobrar." );
             }
             else {
                 QST_diarioSlot( m, 1 ); // vuelve a mostrar la entrada con el progreso
-                FloatingTextStringOnCreature( "Caza: " + IntToString( nCuenta ) + " de " + IntToString( nObjetivo ), m, FALSE );
+                FloatingTextStringOnCreature( "Encargo: " + IntToString( nCuenta ) + " de " + IntToString( nObjetivo ), m, FALSE );
             }
         }
         m = GetNextPC();
