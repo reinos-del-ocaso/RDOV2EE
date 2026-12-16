@@ -1093,7 +1093,7 @@ json QST_retrato( object npc ) {
 
 json QST_texto( string sTexto, float fAncho, float fAlto );
 json QST_texto( string sTexto, float fAncho, float fAlto ) {
-    json jTxt = NuiText( JsonString( sTexto ), FALSE, NUI_SCROLLBARS_NONE );
+    json jTxt = NuiText( JsonString( sTexto ), FALSE, NUI_SCROLLBARS_AUTO ); // barra de desplazamiento solo si el texto no entra
     jTxt = NuiWidth( jTxt, fAncho );
     return NuiHeight( jTxt, fAlto );
 }
