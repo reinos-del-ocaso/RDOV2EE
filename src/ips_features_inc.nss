@@ -95,6 +95,7 @@ const int IPS_FEATURE_ID_CAST_SPELL_CONTINGENCY         = 80;
 const int IPS_FEATURE_ID_ARMOR_FORTIFICATION            = 81;
 const int IPS_FEATURE_ID_CONFUSION_ON_DAMAGE            = 82;
 const int IPS_FEATURE_ID_HOSTILITY_BY_PARTNERS          = 83;
+const int IPS_FEATURE_ID_BLOODLUST                     = 84; // (12/2026) maldicion sed de sangre
 
 const int IPS_FEATURE_ID_BONUS_FEAT_GREATER_CLEAVE      = 90;
 
@@ -605,6 +606,7 @@ float IPS_Feature_Feat_getCost( int baseItemType, int featId ) {
 
 const float IPS_Feature_ConfusionCurse_QUALITY_BONUS = 5.0;
 const float IPS_Feature_HostilityCurse_QUALITY_BONUS = 7.0;
+const float IPS_Feature_BloodlustCurse_QUALITY_BONUS = 6.0;
 
 
 

@@ -222,6 +222,16 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
                 }
             } break;
 
+            case IPS_FEATURE_ID_BLOODLUST: { // (12/2026) agrega la maldicion sed de sangre
+                if( numberOfPropertiesApplied == 0 ) { // solo agregar si hasta el momento no se aplicó ninguna propiead
+                    desiredQuality += IPS_Feature_BloodlustCurse_QUALITY_BONUS;
+                    remainingFeaturePoints += IPS_Feature_BloodlustCurse_QUALITY_BONUS;
+                    curseQualityBonus += IPS_Feature_BloodlustCurse_QUALITY_BONUS;
+                    properties.onEquipDescriptors += IPS_ItemProperty_BloodlustCurse_buildDescriptor();
+                    properties.flags |= IPS_ITEM_FLAG_IS_CURSED;
+                }
+            } break;
+
             case IPS_FEATURE_ID_BONUS_FEAT_GREATER_CLEAVE: { // agrega clava superior
                 if( numberOfPropertiesApplied == 0 ) { // solo agregar si hasta el momento no se aplicó ninguna propiead
                     float cost = IPS_Feature_Feat_getCost( baseItemType, 260  ); //IP_CONST_FEAT_GREATER_CLEAVE

@@ -234,6 +234,7 @@ const int IPS_ItemProperty_Index_UNLIMITED_AMMO             = 18;
 const int IPS_ItemProperty_Index_VAMPIRIC_REGENERATION      = 19;
 const int IPS_ItemProperty_Index_ON_HIT_CAST_SPELL          = 20;
 const int IPS_ItemProperty_Index_ON_HIT_PROPS               = 21;
+const int IPS_ItemProperty_Index_BLOODLUST                  = 22; // (12/2026) maldicion sed de sangre
 
 /////////////////////////// ItemProperty Definitions ///////////////////////////////////////
 //- - - - - - - - - - - - - - AttackBonus - - - - - - - - - - - - - - - - - - //
@@ -865,7 +866,7 @@ void IPS_ItemProperty_HostilityCurse_perform(object item, int willDc) {
                 && GetArea(subject) == GetArea(partyMemberIterator)
                 && GetDistanceToObject(partyMemberIterator) < 50.0  // se eligio 50 porque es la distancia a la que ven los PJs.
                 && Confuse_isCurrentSuperposeable( partyMemberIterator )
-                && WillSave( partyMemberIterator, willDc, SAVING_THROW_TYPE_MIND_SPELLS, item )
+                && !WillSave( partyMemberIterator, willDc, SAVING_THROW_TYPE_MIND_SPELLS, item ) // (12/2026) antes confundia a quien PASABA la salvacion
             ) {
                 AssignCommand( partyMemberIterator, ActionSpeakString( "¡Maldito gusano! ¡Voy a enterrar tu mugrosa bocota! *fuera de si*" ) );
                 Confuse_applyAttackSpecifiedCreature( partyMemberIterator, 8, subject );
@@ -1017,6 +1018,157 @@ void IPS_ItemProperty_HostilityCurse_removeCurse( object item, object subject )
     }
 }
 
+//- - - - - - - - - - - - - - BloodlustCurse - - - - - - - - - - - - - - - - - - //
+// (12/2026) Maldicion "sed de sangre": el portador tiene que matar algo (que de XP, con su propio golpe) cada X
+// minutos. X = 10 - (CR del item - nivel del portador), entre 3 y 10. Pasado X, en cada pulso (6 s) hay una chance
+// de 1 % + 1 % por minuto pasado (tope 20 %) de que ataque 2 rondas a una criatura al azar a menos de 20 m
+// (quien sea: compañeros, NPC, guardias). La primera vez que pasa, el item queda maldito de verdad.
+// El contador "ipsBloodSec" lo pone en cero SisPremioCombate_onDeath (spc_cre_ondeath) al matar.
+const string IPS_ItemProperty_BloodlustCurse_theOnlyItemWithRoutineRuning_VN = "ipsBloodTOIWRR";
+const string IPS_ItemProperty_BloodlustCurse_run_VN = "ipsBloodRun";
+const string IPS_ItemProperty_BloodlustCurse_isRunning_VN = "ipsBloodIsRunning";
+const string IPS_ItemProperty_BloodlustCurse_segundos_VN = "ipsBloodSec"; // en el portador: segundos desde su ultima muerte valida
+const float  IPS_ItemProperty_BloodlustCurse_PULSO = 6.0;
+
+string IPS_ItemProperty_BloodlustCurse_buildDescriptor();
+string IPS_ItemProperty_BloodlustCurse_buildDescriptor() {
+    return IPS_ItemProperty_build( IPS_ItemProperty_Index_BLOODLUST, IPS_ItemProperty_Attribute_BE_AWARE, "" );
+}
+
+// Minutos que el item tolera sin que su portador mate.
+int IPS_ItemProperty_BloodlustCurse_limiteMinutos( object item, object subject );
+int IPS_ItemProperty_BloodlustCurse_limiteMinutos( object item, object subject ) {
+    int nMin = 10 - ( FloatToInt( IPS_Item_getCr( item ) ) - GetHitDice( subject ) );
+    if( nMin > 10 ) nMin = 10;
+    if( nMin < 3 ) nMin = 3;
+    return nMin;
+}
+
+void IPS_ItemProperty_BloodlustCurse_routine( object item );
+void IPS_ItemProperty_BloodlustCurse_routine( object item ) {
+    object subject = OBJECT_SELF;
+    if( !GetLocalInt( item, IPS_ItemProperty_BloodlustCurse_run_VN ) ) {
+        SetLocalInt( item, IPS_ItemProperty_BloodlustCurse_isRunning_VN, FALSE );
+        return;
+    }
+    SetLocalInt( item, IPS_ItemProperty_BloodlustCurse_isRunning_VN, TRUE );
+    if( GetIsObjectValid( GetArea( subject ) ) && !GetIsDead( subject ) ) {
+        int nLimite = 60 * IPS_ItemProperty_BloodlustCurse_limiteMinutos( item, subject );
+        int nSeg = GetLocalInt( subject, IPS_ItemProperty_BloodlustCurse_segundos_VN ) + FloatToInt( IPS_ItemProperty_BloodlustCurse_PULSO );
+        SetLocalInt( subject, IPS_ItemProperty_BloodlustCurse_segundos_VN, nSeg );
+        if( nLimite > 300 && nSeg > nLimite - 300 && nSeg <= nLimite - 294 )
+            SendMessageToPC( subject, "*Sientes una inquietud creciente. Algo que llevas encima pide sangre.*" );
+        else if( nSeg > nLimite && nSeg <= nLimite + 6 )
+            SendMessageToPC( subject, "*La sed de sangre te nubla el juicio. Necesitas matar, pronto.*" );
+        if( nSeg > nLimite && !IsInConversation( subject ) && Confuse_isCurrentSuperposeable( subject ) ) {
+            int nChance = 1 + ( nSeg - nLimite ) / 60;
+            if( nChance > 20 ) nChance = 20;
+            if( Random( 100 ) < nChance ) {
+                // una criatura al azar a menos de 20 m (cada una con la misma chance)
+                object oBlanco = OBJECT_INVALID;
+                int nVistas = 0;
+                location lAqui = GetLocation( subject );
+                object o = GetFirstObjectInShape( SHAPE_SPHERE, 20.0, lAqui, TRUE, OBJECT_TYPE_CREATURE );
+                while( GetIsObjectValid( o ) ) {
+                    if( o != subject && !GetIsDead( o ) && !GetIsDM( o ) && !GetPlotFlag( o ) ) {
+                        nVistas++;
+                        if( Random( nVistas ) == 0 )
+                            oBlanco = o;
+                    }
+                    o = GetNextObjectInShape( SHAPE_SPHERE, 20.0, lAqui, TRUE, OBJECT_TYPE_CREATURE );
+                }
+                if( GetIsObjectValid( oBlanco ) ) {
+                    SetItemCursedFlag( item, TRUE ); // la maldicion se despierta: ya no se lo puede quitar
+                    SendMessageToPC( subject, "*La sed de sangre te domina. Atacas a " + GetName( oBlanco ) + " sin poder evitarlo.*" );
+                    Confuse_applyAttackSpecifiedCreature( subject, 2, oBlanco );
+                }
+            }
+        }
+    }
+    DelayCommand( IPS_ItemProperty_BloodlustCurse_PULSO, IPS_ItemProperty_BloodlustCurse_routine( item ) );
+}
+
+void IPS_ItemProperty_BloodlustCurse_startRuotine( object item, object subject );
+void IPS_ItemProperty_BloodlustCurse_startRuotine( object item, object subject ) {
+    SetLocalInt( item, IPS_ItemProperty_BloodlustCurse_run_VN, TRUE );
+    if( !GetLocalInt( item, IPS_ItemProperty_BloodlustCurse_isRunning_VN ) )
+        DelayCommand( IPS_ItemProperty_BloodlustCurse_PULSO, AssignCommand( subject, IPS_ItemProperty_BloodlustCurse_routine( item ) ) );
+    SetLocalObject( subject, IPS_ItemProperty_BloodlustCurse_theOnlyItemWithRoutineRuning_VN, item );
+}
+
+void IPS_ItemProperty_BloodlustCurse_apply( object item, object subject )
+    // Recordar que, dado que esta es una propiedad AWARE, el IPS llama a esta rutina cuando:
+    //  si 'subject==portador', el item es equipado o el PJ es cargado del vault con el item equipado. Independientemente de si el item estaba identificado o no.
+    //  si 'subject==OBJECT_INVALID', el ítem esta desequipado y es estudiado, o  el ítem esta conocido y es desequipado
+{
+//    SendMessageToPC( GetFirstPC(), "apply begin - item="+GetName(item) );
+    // si el item es equipado o el PJ es cargado del vault con el item equipado (independientemente de si el item estaba identificado o no).
+    if( subject != OBJECT_INVALID ) {
+//        SendMessageToPC( GetFirstPC(), "apply equiped 1- runningRoutine="+GetName(GetLocalObject( subject, IPS_ItemProperty_BloodlustCurse_theOnlyItemWithRoutineRuning_VN ) ) );
+        // si el item es equipado
+        if( Mod_isPcInitialized(subject) ) {
+//            SendMessageToPC( GetFirstPC(), "apply equiped 1-1" );
+            // si el ítem fue reequipado automaticamente por el IPS porque el PJ intentó quitarselo, dañar al PJ
+            if( GetLocalInt( item, IPS_Item_hasBeenTriedToRemove_VN) ) {
+                if( GetIsObjectValid( GetArea( subject ) ) ) // este if evita hacer daño durante las transiciones de área porque oí por ahi que culega el servidor.
+                    AssignCommand( item, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDamage( GetCurrentHitPoints(subject)/2 ), subject ) );
+            }
+            // sino, borrar la marca de que su rutina esta en marcha, que pudo haber quedado de una caida del servidor.
+            else
+                DeleteLocalInt( item, IPS_ItemProperty_BloodlustCurse_isRunning_VN );
+
+            // si no hay otro ítem equipado con una instancia de esta propiedad que tenga su rutina en marcha
+            if( !GetIsObjectValid( GetLocalObject( subject, IPS_ItemProperty_BloodlustCurse_theOnlyItemWithRoutineRuning_VN ) ) )
+                // poner la rutina asociada a esta instancia de Bloodlust en marcha, si es que no lo esta actualmente.
+                IPS_ItemProperty_BloodlustCurse_startRuotine( item, subject );
+        }
+        // si el PJ es cargado del vault con el item equipado
+        else {
+//            SendMessageToPC( GetFirstPC(), "apply equiped 1-2" );
+            // Borrar la marca de que la rutina esta en marcha (ya que no lo esta) para permitir que sea puesta en marcha luego.
+            DeleteLocalInt( item, IPS_ItemProperty_BloodlustCurse_isRunning_VN );
+            DeleteLocalObject( subject, IPS_ItemProperty_BloodlustCurse_theOnlyItemWithRoutineRuning_VN );
+        }
+//        SendMessageToPC( GetFirstPC(), "apply equiped 2- runningRoutine="+GetName(GetLocalObject( subject, IPS_ItemProperty_BloodlustCurse_theOnlyItemWithRoutineRuning_VN ) ) );
+    }
+    // si el item esta conocido y es desequipado
+    else {
+//        SendMessageToPC( GetFirstPC(), "apply not equiped" );
+    }
+    // Notar que no se hace nada cuando el ítem esta desequipado y es estudiado, ni cuando el ítem esta conocido y es desequipado.
+    // Notar tambien que la rutina no se detiene al desequipar el ítem
+//    SendMessageToPC( GetFirstPC(), "apply end - item="+GetName(item) );
+}
+void IPS_ItemProperty_BloodlustCurse_remove( object item, object subject )
+    // Recordar que para una propiedad AWARE como lo es ésta, esta operación es llamada por el IPS cuando:
+    // - el ítem esta desconocido y es desequipado, o esta desequipado y es desestudiado
+    // - el ítem esta conocido y es desequipado. Luego esta propiedad es vuelta a activar con el parametro 'subject' inválido.
+{
+    // dado que esta operación es llamada incluso aunque el ítem tenga alguna propiedad cursed despierta, cosa que obliga al IPS a reequiparlo automáticamente, es mejor realizar el quite del efecto (detener la rutina) en 'IPS_ItemProperty_XXX_removeCurse(..)', ya que esa operación solo es llamada cuando el ítem es desequipado exitosamente.
+}
+void IPS_ItemProperty_BloodlustCurse_removeCurse( object item, object subject )
+    // Esta opearcion es llamada por el IPS cuando 'item' tiene el flag 'IPS_ITEM_FLAG_IS_CURSED' y es desequipado exitosamente, cosa que sucede cuando ninguna de las instancias de propiedades malignas esta despierta o 'subject' tenia la marca 'IPS_Subject_isRemoveCurseInEffect_VN' en TRUE cuando desequipó el ítem.
+{
+    // si el ítem que pudo ser desequipado gracias a un remove curse es el que tiene la rutina en marcha
+    if( item == GetLocalObject( subject, IPS_ItemProperty_BloodlustCurse_theOnlyItemWithRoutineRuning_VN ) ) {
+        // detener su rutina
+        DeleteLocalInt( item, IPS_ItemProperty_BloodlustCurse_run_VN );
+        // averiguar si hay otra intancia de esta propiedad en algún otro ítem de los equipado por 'subject', y de haberla, poner en marcha la rutina de tal instancia cosa que mientras haya una instancia de esta propiead en algún ítem equipado, siempre haya una y solo una rutina en marcha.
+        int slotIterator = NUM_INVENTORY_SLOTS;
+        while( --slotIterator >= 0 ) {
+            object itemIterator = GetItemInSlot( slotIterator, subject );
+            if( GetIsObjectValid(itemIterator) && itemIterator != item && IPS_ItemProperty_getDescriptorAt( IPS_ItemProperty_Index_BLOODLUST, itemIterator ) != "" ) {
+                // poner la rutina asociada a esta instancia de Bloodlust en marcha, si es que no lo esta actualmente.
+                IPS_ItemProperty_BloodlustCurse_startRuotine( itemIterator, subject );
+                return;
+            }
+        }
+        // si además de esta instancia no hay ningúna otra instancia de esta propiedad en alguno de los ítems equipados por 'subject', borrar la referencia al ítem con rutina en marcha.
+        DeleteLocalObject( subject, IPS_ItemProperty_BloodlustCurse_theOnlyItemWithRoutineRuning_VN );
+    }
+}
+
+
 
 //////////////////////////////// ItemProperty Dispatchers //////////////////////////////
 
@@ -1093,6 +1245,9 @@ void IPS_ItemProperty_apply( string itemProperty, object item, object subject ) 
             break;
         case IPS_ItemProperty_Index_HOSTILITY:
                  IPS_ItemProperty_HostilityCurse_apply( item, subject );
+            break;
+        case IPS_ItemProperty_Index_BLOODLUST:
+                 IPS_ItemProperty_BloodlustCurse_apply( item, subject );
             break;
 
         default:
@@ -1173,6 +1328,9 @@ void IPS_ItemProperty_remove( string itemProperty, object item, object subject )
         case IPS_ItemProperty_Index_HOSTILITY:
                  IPS_ItemProperty_HostilityCurse_remove( item, subject );
             break;
+        case IPS_ItemProperty_Index_BLOODLUST:
+                 IPS_ItemProperty_BloodlustCurse_remove( item, subject );
+            break;
         default:
             WriteTimestampedLogEntry( "IPS_ItemProperty_remove: error, invalid ItemProperty index:"+IntToString( propertyIndex ) );
             break;
@@ -1249,6 +1407,9 @@ string IPS_ItemProperty_inspect( string itemProperty, object item, int levelModi
         case IPS_ItemProperty_Index_CONFUSION:
             return inspectSkill > identifyGenuineDC +4 ? "- propiedad MALIGNA detectada: el portador regenera 3/4 del daño fisico que sufre, pero pierde el control de sí mismo cuando sucede" : "";
 
+        case IPS_ItemProperty_Index_BLOODLUST:
+            return inspectSkill > identifyGenuineDC +6 ? "- propiedad MALIGNA detectada: el portador necesita matar seguido o pierde el control y ataca a quien tenga cerca" : "";
+
         case IPS_ItemProperty_Index_HOSTILITY:
             return inspectSkill > identifyGenuineDC +7 ? "- propiedad MALIGNA detectada: al portador le deprime la soledad y es odiosamente exigente con sus compañeros de equipo" : "";
 
@@ -1270,6 +1431,9 @@ void IPS_ItemProperty_removeCurse( string itemProperty, object item, object subj
             break;
         case IPS_ItemProperty_Index_HOSTILITY:
                  IPS_ItemProperty_HostilityCurse_removeCurse( item, subject );
+            break;
+        case IPS_ItemProperty_Index_BLOODLUST:
+                 IPS_ItemProperty_BloodlustCurse_removeCurse( item, subject );
             break;
     }
 }

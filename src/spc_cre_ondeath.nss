@@ -17,6 +17,9 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
     if( nivelPremio <= 0 )
         return;
 
+    // (12/2026) maldicion sed de sangre (ips_property_inc): matar algo que da XP calma al portador
+    SetLocalInt( sujetoAgresor, "ipsBloodSec", 0 );
+
 //    SendMessageToPC( sujetoAgresor, "Premio_onCriaturaAfligida: 1" );
 
     int danioTotalAcumulado = GetMaxHitPoints( criaturaAgredida ); // este es todo el danio que le fue hecho a la criatura (con maximo en MaxHitPoints).
