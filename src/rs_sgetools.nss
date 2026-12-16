@@ -452,6 +452,8 @@ float RS_generarVariado( struct RS_DatosSGE datosSGE, string arregloDVDs, float 
         float fFaeMejor = 0.0;
         int iDvd;
         for( iDvd = 0; iDvd < nDvds; iDvd++ ) {
+            if( GetSubString( arregloDVDs, iDvd*RS_DVD_TOTAL_SIZE + RS_DVD_TIPO_OFFSET, RS_DVD_TIPO_SIZE ) == "L" )
+                continue; // los lideres no salen solos: son para los encuentros con grupo
             int nCrDvd = StringToInt( GetSubString( arregloDVDs, iDvd*RS_DVD_TOTAL_SIZE + RS_DVD_CR_OFFSET, RS_DVD_CR_SIZE ) );
             float fFae = SisPremioCombate_poderRelativoSujeto( nCrDvd, datosSGE.dificultadEncuentro ) / datosSGE.poderRelativoEncuentro;
             float fDif = fabs( fFae - 1.0 );
@@ -482,7 +484,11 @@ float RS_generarVariado( struct RS_DatosSGE datosSGE, string arregloDVDs, float 
         int criaturaPag = FloatToInt( 100.0*criaturaFae/faeBuscado );
         int dvdFiltroPagMin = StringToInt( GetSubString( arregloDVDs, dvdSorteadoIndex*RS_DVD_TOTAL_SIZE + RS_DVD_FILTRO_PAG_MIN_OFFSET, RS_DVD_FILTRO_PAG_MIN_SIZE ) );
         int dvdFiltroPagMax = StringToInt( GetSubString( arregloDVDs, dvdSorteadoIndex*RS_DVD_TOTAL_SIZE + RS_DVD_FILTRO_PAG_MAX_OFFSET, RS_DVD_FILTRO_PAG_MAX_SIZE ) );
-        if( criaturaPag < dvdFiltroPagMin  ||  dvdFiltroPagMax < criaturaPag || criaturaFae > faeMaximo) {
+        // (12/2026) Misiones de NPC: con la marca de area "QSTconLider", hasta que se genere un lider solo son
+        // eligibles los DVD de tipo "L" (el lider sera el jefe de la mision).
+        int bSoloLideres = GetLocalInt( OBJECT_SELF, "QSTconLider" ) && !GetLocalInt( OBJECT_SELF, "QSTliderHecho" );
+        string dvdTipoSorteado = GetSubString( arregloDVDs, dvdSorteadoIndex*RS_DVD_TOTAL_SIZE + RS_DVD_TIPO_OFFSET, RS_DVD_TIPO_SIZE );
+        if( criaturaPag < dvdFiltroPagMin  ||  dvdFiltroPagMax < criaturaPag || criaturaFae > faeMaximo || ( bSoloLideres && dvdTipoSorteado != "L" ) ) {
             arregloDVDs = GetStringLeft( arregloDVDs, dvdSorteadoIndex*RS_DVD_TOTAL_SIZE ) + GetStringRight( arregloDVDs, (cantParaElegir - dvdSorteadoIndex - 1)*RS_DVD_TOTAL_SIZE );
             cantParaElegir -= 1;
         } else {
@@ -506,6 +512,10 @@ float RS_generarVariado( struct RS_DatosSGE datosSGE, string arregloDVDs, float 
                 object criatura = RS_crearCriatura( dvdPlantilla, datosSGE.ubicacionEncuentro );
                 if( GetIsObjectValid( criatura ) ) {
                     RS_marcarCriatura( datosSGE, criatura, criaturaFae );
+                    if( GetLocalInt( OBJECT_SELF, "QSTconLider" ) && !GetLocalInt( OBJECT_SELF, "QSTliderHecho" ) ) {
+                        SetLocalInt( OBJECT_SELF, "QSTliderHecho", TRUE );
+                        SetLocalInt( criatura, "QSTlider", TRUE ); // el jefe de la mision
+                    }
                     string plantillaSeguidores = GetLocalString( criatura, RS_plantillaSeguidores_PN );
                     int crSeguidores = GetLocalInt( criatura, RS_crSeguidor_PN );
                     if( plantillaSeguidores != "" && crSeguidores > 0 )

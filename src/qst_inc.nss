@@ -525,20 +525,32 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     int nCapt = 0;
     int nIntento;
     int i;
+    // Con grupo, el encuentro tiene que traer un lider (DVD tipo "L"), que sera el jefe; si el SGE no tiene
+    // lideres para esa dificultad, el intento falla y el siguiente sale solo.
+    int bForzarSolo = FALSE;
+    int bGrupo = FALSE;
     for( nIntento = 0; nIntento < QST_INTENTOS_ENCUENTRO; nIntento++ ) {
         SetLocalInt( area, "QSTcapt", TRUE );
         SetLocalInt( area, "QSTcaptN", 0 );
         SetLocalFloat( area, "QSTcaptFae", 0.0 );
-        if( Random( 100 ) < QST_PROB_JEFE_SOLO )
+        bGrupo = !bForzarSolo && Random( 100 ) >= QST_PROB_JEFE_SOLO;
+        if( bGrupo )
+            SetLocalInt( area, "QSTconLider", TRUE );
+        else
             SetLocalInt( area, "QSTsolo", TRUE );
         ExecuteScript( sSge, area );
+        int bHuboLider = GetLocalInt( area, "QSTliderHecho" );
         DeleteLocalInt( area, "QSTsolo" );
         DeleteLocalInt( area, "QSTsoloHecho" );
+        DeleteLocalInt( area, "QSTconLider" );
+        DeleteLocalInt( area, "QSTliderHecho" );
         DeleteLocalInt( area, "QSTcapt" );
         nCapt = GetLocalInt( area, "QSTcaptN" );
         float fFae = GetLocalFloat( area, "QSTcaptFae" );
-        if( nCapt > 0 && fFae >= QST_FAE_MIN && fFae <= QST_FAE_MAX )
+        if( nCapt > 0 && fFae >= QST_FAE_MIN && fFae <= QST_FAE_MAX && ( !bGrupo || bHuboLider ) )
             break;
+        if( bGrupo && !bHuboLider )
+            bForzarSolo = TRUE;
         // no acorde: se borran las criaturas de este intento
         for( i = 0; i < nCapt; i++ ) {
             object cDesc = GetLocalObject( area, "QSTcapt" + IntToString( i ) );
@@ -558,7 +570,7 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalObject( area, RS_enteringPj_VN, oEpjAntes );
     DestroyObject( oSonda );
 
-    // registrar el encuentro y elegir al jefe: el de mayor nivel; entre empatados, uno al azar
+    // registrar el encuentro y elegir al jefe: el lider si lo hay; si no, el de mayor nivel (entre empatados, uno al azar)
     DeleteLocalInt( area, "QSTcaptN" );
     object oJefe = OBJECT_INVALID;
     int nNivelJefe = -1;
@@ -576,6 +588,8 @@ object QST_prepararZona( object area, string sId, string sSge ) {
             SetLocalString( c, "QSTmiembro", sId );
             SetLocalInt( c, "Boss", 1 ); // todo el encuentro con la vida completa (RS_vida_inc no la promedia)
             int nNivelC = GetHitDice( c );
+            if( GetLocalInt( c, "QSTlider" ) )
+                nNivelC = 1000; // con grupo, el jefe es el lider
             if( nNivelC > nNivelJefe ) {
                 nNivelJefe = nNivelC;
                 oJefe = c;
