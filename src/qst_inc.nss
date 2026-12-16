@@ -1052,10 +1052,13 @@ void QST_heartbeatPJ( object pc ) {
         QST_dbg( pc, "elegible, pero ya hay " + IntToString( QST_MAX_ACTIVAS ) + " misiones activas en el modulo" );
         return;
     }
-    if( !bDebug && Random( 100 ) >= QST_PROB_BUSCAR ) {
+    // una vez ganado, el sorteo queda ganado (QSTsorteoOk) hasta que se acepte una mision; si se rechaza o se
+    // ignora, solo hace falta esperar el enfriamiento
+    if( !bDebug && !GetLocalInt( pc, "QSTsorteoOk" ) && Random( 100 ) >= QST_PROB_BUSCAR ) {
         QST_dbg( pc, "elegible; sorteo sin suerte (" + IntToString( QST_PROB_BUSCAR ) + "% cada 30 s)" );
         return;
     }
+    SetLocalInt( pc, "QSTsorteoOk", TRUE );
     object npc = QST_buscarNpc( pc );
     if( !GetIsObjectValid( npc ) ) {
         QST_dbg( pc, "sorteo OK pero no hay NPC apto a menos de " + FloatToString( QST_DIST_NPC, 0, 0 ) + " m" );
@@ -1226,6 +1229,7 @@ void QST_aceptar( object pc, object npc ) {
             SetLocalObject( m, "QSTnpc", npc );
             SetLocalInt( m, "QSTslot", GetLocalInt( npc, "QSTslot" ) );
             SetLocalInt( m, "QSTtipo", GetLocalInt( npc, "QSTtipo" ) );
+            DeleteLocalInt( m, "QSTsorteoOk" ); // al aceptar se vuelve a necesitar todo: reloj y sorteo
             QST_setReloj( m, -Random( QST_ESPERA_AZAR + 1 ), TRUE ); // proxima mision en 1 a 2 horas
             QST_diarioSlot( m, 1 );
             SendMessageToPC( m, sDetalle );

@@ -7,11 +7,11 @@ Descripcon: nombres de variables locales usadas por el RandomSpawn
 
 ///////////// constantes ////////////////////////////////////
 
-const float RS_PODER_RELATIVO_TIPICO_ENCUENTROS_INCIALES = 2.0;
+const float RS_PODER_RELATIVO_TIPICO_ENCUENTROS_INCIALES = 1.0; // (12/2026) era 2.0: un encuentro de CR X vale por una criatura de CR X
 const float RS_CANTIDAD_TIPICA_REFUERZOS = 8.0;
-const float RS_PODER_RELATIVO_BASE = 2.0;
+const float RS_PODER_RELATIVO_BASE = 1.0; // (12/2026) era 2.0: un encuentro de CR X vale por una criatura de CR X
 const int RS_PORCENTAJE_TIPICO_AUMENTO_PODER_ULTIMO_REFUERZO = 120; // da el porcentaje típico de aumento de poder entre el último refuerzo y el primero
-const float RS_PODER_RELATIVO_TIPICO_DESPOJOS = 1.0;
+const float RS_PODER_RELATIVO_TIPICO_DESPOJOS = 0.5; // (12/2026) era 1.0: sigue siendo la mitad del poder base
 const float RS_CNE_COEFICIENTE_PODER_RELATIVO = 0.12;
 const int RS_CNE_UMBRAL_DIFICULTAD_ENCUENTRO = 12;
 
