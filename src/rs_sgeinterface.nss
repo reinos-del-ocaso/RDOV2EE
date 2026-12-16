@@ -315,10 +315,13 @@ void RS_marcarCriatura( struct RS_DatosSGE datosSGE, object criatura, float frac
 
     // (12/2026) Misiones de NPC (qst_inc): mientras el area tiene "QSTcapt", se anota cada criatura generada
     // para saber cuales forman el encuentro de la mision.
+    if( GetLocalInt( OBJECT_SELF, "QSTsolo" ) )
+        SetLocalInt( OBJECT_SELF, "QSTsoloHecho", TRUE ); // mision de NPC: ya hay criatura, no se genera nada mas
     if( GetLocalInt( OBJECT_SELF, "QSTcapt" ) ) {
         int nCapt = GetLocalInt( OBJECT_SELF, "QSTcaptN" );
         SetLocalObject( OBJECT_SELF, "QSTcapt" + IntToString( nCapt ), criatura );
         SetLocalInt( OBJECT_SELF, "QSTcaptN", nCapt + 1 );
+        SetLocalFloat( OBJECT_SELF, "QSTcaptFae", GetLocalFloat( OBJECT_SELF, "QSTcaptFae" ) + fraccionAporteEncuentro );
     }
 
     // ejecutar todos los handlers que se subscribieron al evento onCreatureGenerated

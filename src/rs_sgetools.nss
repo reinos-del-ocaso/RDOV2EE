@@ -41,6 +41,10 @@ singergia. O sea que si la sinergia aumenta el poder del encuentro en un 10%, el
 // Devuelve la FAE (fraccion de aporte al encuentro) de la criatura generada.
 float RS_generarCriatura( struct RS_DatosSGE datosSGE, int crCriatura, string nombrePlantilla );
 float RS_generarCriatura( struct RS_DatosSGE datosSGE, int crCriatura, string nombrePlantilla ) {
+    // (12/2026) Misiones de NPC (qst_inc): con la marca de area "QSTsolo" el encuentro es una sola criatura;
+    // "QSTsoloHecho" la pone RS_marcarCriatura al crearla, y desde ahi no se genera nada mas.
+    if( GetLocalInt( OBJECT_SELF, "QSTsoloHecho" ) )
+        return 0.0;
     float poderRelativo = SisPremioCombate_poderRelativoSujeto( crCriatura, datosSGE.dificultadEncuentro );
     float fae = poderRelativo / datosSGE.poderRelativoEncuentro;
 
@@ -68,6 +72,12 @@ float absFloat( float v ) {
 // El valor devuelto será siempre mayor o igual a cero y menor a 'faeGrupoBuscado + toleranciaFaeGrupoBuscado'.
 float RS_generarGrupoHomogeneo( struct RS_DatosSGE datosSGE, int crInstancia, string plantilla, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.17 );
 float RS_generarGrupoHomogeneo( struct RS_DatosSGE datosSGE, int crInstancia, string plantilla, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.17 ) {
+    // (12/2026) Misiones de NPC (qst_inc): con la marca de area "QSTsolo" el encuentro es una sola criatura;
+    // "QSTsoloHecho" la pone RS_marcarCriatura al crearla, y desde ahi no se genera nada mas.
+    if( GetLocalInt( OBJECT_SELF, "QSTsoloHecho" ) )
+        return 0.0;
+    if( GetLocalInt( OBJECT_SELF, "QSTsolo" ) )
+        return RS_generarCriatura( datosSGE, crInstancia, plantilla );
     if( !GetIsObjectValid( GetAreaFromLocation( datosSGE.ubicacionEncuentro ) ) )
         return 0.0;
 
@@ -202,8 +212,15 @@ struct RS_CotasDmdMasCercano RS_acotarDmdMasCercano( int dificultadEncuentro, st
 // La funcion devuelve el factor de aporte al encuentro del grupo generado (faeGrupoGenerado).
 // Tipos de DMD definidos: (por ahora hay uno solo)
 // "A": la plantilla designada debe ser de una criatura cuyo CR real (no necesariamente el indicado en la plantilla de la criatura) sea el especificado en el campo CR del DMD. No usa datos propios, por ende son ignorados. Ejemplo de DMD: "123,045,A,????????????,nombreResRef     " ---> CR=12.3, tope del porcentaje aporte acumulado=45%, nombre de la plantilla de criatur="nombreResRef"
+float RS_generarSolitario( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeSolitarioBuscado=1.0, float toleranciaFaeSolitarioBuscado=0.2 );
 float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriaturaMax=1, float filtroFaeCriaturaMax=0.5, int ignoranFiltroFaeCriaturaMin=0, float filtroFaeCriaturaMin=0.16 );
 float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriaturaMax=1, float filtroFaeCriaturaMax=0.5, int ignoranFiltroFaeCriaturaMin=0, float filtroFaeCriaturaMin=0.16 ) {
+    // (12/2026) Misiones de NPC (qst_inc): con la marca de area "QSTsolo" el encuentro es una sola criatura;
+    // "QSTsoloHecho" la pone RS_marcarCriatura al crearla, y desde ahi no se genera nada mas.
+    if( GetLocalInt( OBJECT_SELF, "QSTsoloHecho" ) )
+        return 0.0;
+    if( GetLocalInt( OBJECT_SELF, "QSTsolo" ) ) // la criatura de la lista mas cercana al poder de todo el encuentro
+        return RS_generarSolitario( datosSGE, arregloDMDs, 1.0, 1.0 );
     if( !GetIsObjectValid( GetAreaFromLocation( datosSGE.ubicacionEncuentro ) ) )
         return 0.0;
 
@@ -316,6 +333,10 @@ string RS_ArregloDMDs_sumar( string arregloA, string arregloB ) {
 // La funcion devuelve el factor de aporte al encuentro del solitario generado (faeSolitarioGenerado).  Se usa un algoritmo de busqueda binaria.
 float RS_generarSolitario( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeSolitarioBuscado=1.0, float toleranciaFaeSolitarioBuscado=0.2 );
 float RS_generarSolitario( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeSolitarioBuscado=1.0, float toleranciaFaeSolitarioBuscado=0.2 ) {
+    // (12/2026) Misiones de NPC (qst_inc): con la marca de area "QSTsolo" el encuentro es una sola criatura;
+    // "QSTsoloHecho" la pone RS_marcarCriatura al crearla, y desde ahi no se genera nada mas.
+    if( GetLocalInt( OBJECT_SELF, "QSTsoloHecho" ) )
+        return 0.0;
     if( !GetIsObjectValid( GetAreaFromLocation( datosSGE.ubicacionEncuentro ) ) )
         return 0.0;
 
@@ -419,6 +440,38 @@ const int RS_DVD_TOTAL_SIZE = 40;
 //
 float RS_generarVariado( struct RS_DatosSGE datosSGE, string arregloDVDs, float faeBuscado, float faeTolerancia, float faeMaximo=1.1 );
 float RS_generarVariado( struct RS_DatosSGE datosSGE, string arregloDVDs, float faeBuscado, float faeTolerancia, float faeMaximo=1.1 ) {
+    // (12/2026) Misiones de NPC (qst_inc): con la marca de area "QSTsolo" el encuentro es una sola criatura;
+    // "QSTsoloHecho" la pone RS_marcarCriatura al crearla, y desde ahi no se genera nada mas.
+    if( GetLocalInt( OBJECT_SELF, "QSTsoloHecho" ) )
+        return 0.0;
+    if( GetLocalInt( OBJECT_SELF, "QSTsolo" ) ) {
+        // una sola criatura: la del DVD (de cualquier tipo, sin filtros) cuyo poder mas se acerca al de todo el encuentro
+        int nDvds = GetStringLength( arregloDVDs )/RS_DVD_TOTAL_SIZE;
+        int iMejor = -1;
+        float fDifMejor = 999999.0;
+        float fFaeMejor = 0.0;
+        int iDvd;
+        for( iDvd = 0; iDvd < nDvds; iDvd++ ) {
+            int nCrDvd = StringToInt( GetSubString( arregloDVDs, iDvd*RS_DVD_TOTAL_SIZE + RS_DVD_CR_OFFSET, RS_DVD_CR_SIZE ) );
+            float fFae = SisPremioCombate_poderRelativoSujeto( nCrDvd, datosSGE.dificultadEncuentro ) / datosSGE.poderRelativoEncuentro;
+            float fDif = fabs( fFae - 1.0 );
+            if( fDif < fDifMejor ) {
+                fDifMejor = fDif;
+                fFaeMejor = fFae;
+                iMejor = iDvd;
+            }
+        }
+        if( iMejor >= 0 ) {
+            string sPlantilla = GetSubString( arregloDVDs, iMejor*RS_DVD_TOTAL_SIZE + RS_DVD_PLANTILLA_OFFSET, RS_DVD_PLANTILLA_SIZE + 1 );
+            sPlantilla = GetStringLeft( sPlantilla, FindSubString( sPlantilla, " " ) );
+            object oSola = RS_crearCriatura( sPlantilla, datosSGE.ubicacionEncuentro );
+            if( GetIsObjectValid( oSola ) ) {
+                RS_marcarCriatura( datosSGE, oSola, fFaeMejor );
+                return fFaeMejor;
+            }
+        }
+        return 0.0;
+    }
 
     int cantParaElegir = GetStringLength( arregloDVDs )/RS_DVD_TOTAL_SIZE;
     while( cantParaElegir > 0 ) {

@@ -53,6 +53,10 @@ const int    QST_PROB_BUSCAR        = 10;    // % por chequeo (cada 30 s) de bus
 const float  QST_DIST_NPC           = 20.0;  // metros maximos al NPC que llama
 const int    QST_DIST_AREAS         = 10;    // areas maximas de distancia a la zona de la mision
 const int    QST_SUBA_CR            = 2;     // CR que sube la zona durante la mision
+const int    QST_INTENTOS_ENCUENTRO = 4;     // intentos de generar un encuentro de jefe acorde (cada uno sortea de nuevo solo o grupo)
+const float  QST_FAE_MIN            = 0.8;   // poder aceptado del encuentro generado, relativo al buscado (1.0)
+const float  QST_FAE_MAX            = 1.25;
+const int    QST_PROB_JEFE_SOLO     = 70;    // % de las misiones de jefe en que el encuentro es una sola criatura (con el poder de todo el encuentro)
 const int    QST_DIST_SGE           = 4;
 // Mision de caceria: cazar N criaturas en un grupo de areas conectadas (no toca las areas).
 const int    QST_PROB_CAZA          = 30;    // % de las ofertas que son de caceria (el resto, de jefe)
@@ -515,24 +519,52 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, -3 );
     SetLocalObject( area, RS_enteringPj_VN, oSonda );
     SetLocalFloat( area, RS_FACTOR_PREMIO_EXTRA_VN, QST_FACTOR_PREMIO );
-    SetLocalInt( area, "QSTcapt", TRUE );
-    SetLocalInt( area, "QSTcaptN", 0 );
-    ExecuteScript( sSge, area );
-    DeleteLocalInt( area, "QSTcapt" );
+    // Hasta QST_INTENTOS_ENCUENTRO intentos: el 70 % de las veces el SGE genera una sola criatura con el poder
+    // de todo el encuentro (ver rs_sgetools); si el poder generado no es acorde (QST_FAE_MIN..QST_FAE_MAX), se
+    // descarta y se vuelve a sortear entre solo y grupo. Si ningun intento sirve, no hay mision en esta zona.
+    int nCapt = 0;
+    int nIntento;
+    int i;
+    for( nIntento = 0; nIntento < QST_INTENTOS_ENCUENTRO; nIntento++ ) {
+        SetLocalInt( area, "QSTcapt", TRUE );
+        SetLocalInt( area, "QSTcaptN", 0 );
+        SetLocalFloat( area, "QSTcaptFae", 0.0 );
+        if( Random( 100 ) < QST_PROB_JEFE_SOLO )
+            SetLocalInt( area, "QSTsolo", TRUE );
+        ExecuteScript( sSge, area );
+        DeleteLocalInt( area, "QSTsolo" );
+        DeleteLocalInt( area, "QSTsoloHecho" );
+        DeleteLocalInt( area, "QSTcapt" );
+        nCapt = GetLocalInt( area, "QSTcaptN" );
+        float fFae = GetLocalFloat( area, "QSTcaptFae" );
+        if( nCapt > 0 && fFae >= QST_FAE_MIN && fFae <= QST_FAE_MAX )
+            break;
+        // no acorde: se borran las criaturas de este intento
+        for( i = 0; i < nCapt; i++ ) {
+            object cDesc = GetLocalObject( area, "QSTcapt" + IntToString( i ) );
+            DeleteLocalObject( area, "QSTcapt" + IntToString( i ) );
+            if( GetIsObjectValid( cDesc ) ) {
+                SetPlotFlag( cDesc, FALSE );
+                SetImmortal( cDesc, FALSE );
+                AssignCommand( cDesc, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+                DestroyObject( cDesc );
+            }
+        }
+        nCapt = 0;
+    }
+    DeleteLocalFloat( area, "QSTcaptFae" );
     DeleteLocalFloat( area, RS_FACTOR_PREMIO_EXTRA_VN );
     SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, nNesAntes );
     SetLocalObject( area, RS_enteringPj_VN, oEpjAntes );
     DestroyObject( oSonda );
 
     // registrar el encuentro y elegir al jefe: el de mayor nivel; entre empatados, uno al azar
-    int nCapt = GetLocalInt( area, "QSTcaptN" );
     DeleteLocalInt( area, "QSTcaptN" );
     object oJefe = OBJECT_INVALID;
     int nNivelJefe = -1;
     int nEmpatados = 0;
     int nTimer = ( QST_PLAZO + QST_ESPERA_ATENCION ) / 6 + 30; // pulsos de 6 s fuera de combate antes de desaparecer
     int nCant = 0;
-    int i;
     for( i = 0; i < nCapt; i++ ) {
         object c = GetLocalObject( area, "QSTcapt" + IntToString( i ) );
         DeleteLocalObject( area, "QSTcapt" + IntToString( i ) );
@@ -542,6 +574,7 @@ object QST_prepararZona( object area, string sId, string sSge ) {
             SetLocalInt( c, RS_temporizadorInactividad_LN, nTimer );
             SetLocalInt( c, RS_isCleanExempt_VN, TRUE );
             SetLocalString( c, "QSTmiembro", sId );
+            SetLocalInt( c, "Boss", 1 ); // todo el encuentro con la vida completa (RS_vida_inc no la promedia)
             int nNivelC = GetHitDice( c );
             if( nNivelC > nNivelJefe ) {
                 nNivelJefe = nNivelC;
