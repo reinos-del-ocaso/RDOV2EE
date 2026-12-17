@@ -25,11 +25,11 @@ variable "nombre" {
 }
 variable "ocpus" {
   type    = number
-  default = 1
+  default = 2
 }
 variable "memoria_gb" {
   type    = number
-  default = 6
+  default = 12
 }
 variable "ubuntu_version" {
   type    = string

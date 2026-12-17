@@ -301,17 +301,21 @@ resource "terraform_data" "levantar_compose" {
     destination = "${var.punto_montaje}/nwsync-script/90-nwsync.sh"
   }
 
-  # .env aparte: tiene las contraseñas, y Terraform oculta la salida de todo paso que las use
-  provisioner "remote-exec" {
-    inline = [
-      "printf '%s\\n' 'IP_PUBLICA=${oci_core_public_ip.nwn.ip_address}' 'CLAVE_DM=${var.clave_dm}' 'CLAVE_ADMIN=${var.clave_admin}' > ${var.punto_montaje}/.env",
-      "chmod 600 ${var.punto_montaje}/.env",
-    ]
+  # .env con la IP y las contraseñas. Los valores van entre comillas simples para que docker compose
+  # no interprete un "$" dentro de una contraseña como variable.
+  provisioner "file" {
+    content     = <<-EOT
+      IP_PUBLICA='${oci_core_public_ip.nwn.ip_address}'
+      CLAVE_DM='${var.clave_dm}'
+      CLAVE_ADMIN='${var.clave_admin}'
+    EOT
+    destination = "${var.punto_montaje}/.env"
   }
 
   provisioner "remote-exec" {
     inline = [
       "cd ${var.punto_montaje}",
+      "chmod 600 .env",
       "chmod 755 nwsync-script/90-nwsync.sh",
       # --remove-orphans: borra contenedores que ya no están en el compose (por ejemplo ocupar-recursos)
       "sudo docker compose up -d --remove-orphans",
