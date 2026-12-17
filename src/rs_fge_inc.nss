@@ -675,6 +675,7 @@ string FGE_PantanoDia_getVariado() {
         +ADE_Animales_SerpentJungle_getVariado()
         +ADE_Cienos_getVariado()
         +ADE_Plantas_getVariado()
+        +ADE_Giant_Troll_getVariado() // (12/2026) trolls como posibles en el pantano
         ;
 }
 
@@ -697,6 +698,7 @@ string FGE_PantanoNoche_getVariado() {
         +ADE_Insects_ScorpionGreen_getVariado()
         +ADE_Cienos_getVariado()
         +ADE_Plantas_getVariado()
+        +ADE_Giant_Troll_getVariado() // (12/2026) trolls como posibles en el pantano
         ;
 }
 
@@ -716,6 +718,7 @@ string FGE_PantanoUnder_getVariado() {
         ADE_Insects_Beetle_getVariado()
         +ADE_Insects_ScorpionGreen_getVariado()
         +ADE_Cienos_getVariado()
+        +ADE_Giant_Troll_getVariado() // (12/2026) trolls como posibles en el pantano
         ;
 }
 
@@ -723,7 +726,7 @@ string FGE_PantanoUnder_getVariado() {
 string FGE_PantanoUnderWild_getVariado();
 string FGE_PantanoUnderWild_getVariado() {
     return
-        FGE_PantanoUnderWild_getVariado()
+        FGE_PantanoUnder_getVariado() // (12/2026) antes se llamaba a si misma (recursion infinita: las grutas no generaban nada)
         +ADE_Bestias_Swamp_getVariado()
         ;
 }

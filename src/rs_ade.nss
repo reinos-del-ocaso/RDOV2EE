@@ -1088,9 +1088,9 @@ string ADE_Humanoid_Kobold_getMelee() {
     string arregloDMDs;
                    //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDMDs +=     "003,M,023,110,????????,kb001            "; // humanoid 4                     "Humanoid / Lizardfolk / Kobold Combatiente D&D"
-    arregloDMDs +=     "004,M,023,110,????????,kb003            "; // humanoid 4 rogue 2             "Humanoid / Lizardfolk / Kobold Sargento D&D"
-    arregloDMDs +=     "005,M,023,110,????????,kb002            "; // humanoid 4 rogue 4             "Humanoid / Lizardfolk / Kobold Teniente D&D"
-    arregloDMDs +=     "006,M,023,110,????????,kb004            "; // humanoid 4 rogue 5 assasin 1   "Humanoid / Lizardfolk / Kobold Capitan D&D"
+    arregloDMDs +=     "004,L,023,110,????????,kb003            "; // humanoid 4 rogue 2             "Humanoid / Lizardfolk / Kobold Sargento D&D" (seguidor: kb001)
+    arregloDMDs +=     "005,L,023,110,????????,kb002            "; // humanoid 4 rogue 4             "Humanoid / Lizardfolk / Kobold Teniente D&D" (seguidor: kb001)
+    arregloDMDs +=     "006,L,023,110,????????,kb004            "; // humanoid 4 rogue 5 assasin 1   "Humanoid / Lizardfolk / Kobold Capitan D&D" (seguidor: kb002)
     return arregloDMDs;
 }
 
@@ -1168,13 +1168,13 @@ string ADE_Humanoid_Lizardmen_getMelee() {
     arregloDMDs += "006,M,023,110,????????,mlizardbarb003   "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 5
     arregloDMDs += "006,M,023,110,????????,mlizardbarb003s  "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 5 (spear)
     arregloDMDs += "007,M,023,110,????????,mlizardbarb004   "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 6
-    arregloDMDs += "007,M,023,110,????????,mlizardsarge     "; //"Sargento Hombre Lagarto D&D" Humanoid 2 Barbarian 2 Fighter 4
+    arregloDMDs += "007,L,023,110,????????,mlizardsarge     "; //"Sargento Hombre Lagarto D&D" Humanoid 2 Barbarian 2 Fighter 4 (seguidor: mlizardbarb001)
     arregloDMDs += "008,M,023,110,????????,mlizardbarb005   "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 7
     arregloDMDs += "008,M,023,110,????????,mlizardbarb005s  "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 7 (Greataxe)
     arregloDMDs += "009,M,023,110,????????,mlizardbarb006   "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 8
     arregloDMDs += "009,M,023,110,????????,mlizardbarb006s  "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 8 (spear)
     arregloDMDs += "010,M,023,110,????????,mlizardbarb007   "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 9
-    arregloDMDs += "010,M,023,110,????????,mlizardlieut     "; //"Teniente Hombre Lagarto D&D" Humanoid 2 Barbarian 5 Fighter 4
+    arregloDMDs += "010,L,023,110,????????,mlizardlieut     "; //"Teniente Hombre Lagarto D&D" Humanoid 2 Barbarian 5 Fighter 4 (seguidor: mlizardbarb004)
     arregloDMDs += "011,M,023,110,????????,mlizardbarb008   "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 11
     arregloDMDs += "012,M,023,110,????????,mlizardbarb009   "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 12
     arregloDMDs += "012,M,023,110,????????,mlizardbarb009s  "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 12 (spear)
@@ -1184,7 +1184,7 @@ string ADE_Humanoid_Lizardmen_getMelee() {
     arregloDMDs += "013,M,023,110,????????,mlizardbarb011   "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 14 (dwaraxe) 13.84             Inqui: Baje el CR desde 14
     arregloDMDs += "014,M,023,110,????????,mlizardbarb012   "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 15 (dwaraxe) 14.64             Inqui: Baje el CR desde 15
     arregloDMDs += "014,M,023,110,????????,mlizardbarb012s  "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 15 (spear) 14.64               Inqui: Baje el CR desde 15
-    arregloDMDs += "014,M,023,110,????????,mlizardgral      "; //"General Hombre Lagarto D&D" Humanoid 2 Barbarian 11 Fighter 4 (GreatAxe) 15.0   Inqui: Baje el CR desde 15
+    arregloDMDs += "014,L,023,110,????????,mlizardgral      "; //"General Hombre Lagarto D&D" Humanoid 2 Barbarian 11 Fighter 4 (GreatAxe) 15.0   Inqui: Baje el CR desde 15 (seguidor: mlizardbarb009)
     arregloDMDs += "015,M,023,110,????????,mlizardbarb013   "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 16 (Greataxe) 15.51            Inqui: Baje el CR desde 16
     arregloDMDs += "015,M,023,110,????????,mlizardbarb013s  "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 16 (Spear)15.61                Inqui: copia de mlizardbarb013 pero con spear
     arregloDMDs += "015,M,023,110,????????,mlizardbarb013w  "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 16 (Warhammer)15.51            Inqui: copia de mlizardbarb013 pero con warhamer
@@ -1192,7 +1192,7 @@ string ADE_Humanoid_Lizardmen_getMelee() {
     arregloDMDs += "016,M,023,110,????????,mlizardbarb014   "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 18 (Battleaxe) 17.73           Inqui: Baje el CR de 17
     arregloDMDs += "016,M,023,110,????????,mlizardbarb014s  "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 18 (Spear) 17.73               Inqui: copia de mlizardbarb014 pero con spear
     arregloDMDs += "016,M,023,110,????????,mlizardbarb014w  "; //"Barbaro Hombre Lagarto D&D" Humanoid 2 Barbarian 18 (Warhammer) 17.73           Inqui: copia de mlizardbarb014 pero con warhammer
-    arregloDMDs += "016,M,023,110,????????,mlizardchief     "; //"Cacique Hombre Lagarto D&D" Humanoid 2 Barbarian14 Fighter 4 (Battleaxe) 17.84  Inqui: Baje el CR desde 18
+    arregloDMDs += "016,L,023,110,????????,mlizardchief     "; //"Cacique Hombre Lagarto D&D" Humanoid 2 Barbarian14 Fighter 4 (Battleaxe) 17.84  Inqui: Baje el CR desde 18 (seguidor: mlizardbarb012)
     return arregloDMDs;
 }
 
@@ -1219,7 +1219,7 @@ string ADE_Humanoid_Minotauro_get() {
     arregloDMDs += "004,M,023,110,????????,minotaur001      "; // Minotauro cr4 Monstrous 11
     arregloDMDs += "007,M,023,110,????????,minotauro001     "; // Monstrous 11
     arregloDMDs += "008,M,023,110,????????,minotauro002     "; // Barbarian 6
-    arregloDMDs += "009,M,023,110,????????,minotauro003     "; // Barbarian 7
+    arregloDMDs += "009,L,023,110,????????,minotauro003     "; // Barbarian 7 (seguidor: minotauro001)
     return arregloDMDs;
 }
 
@@ -1300,9 +1300,9 @@ string ADE_Humanoid_Orco_getMelee() {
     arregloDMDs +=     "006,M,023,110,????????,orca003          "; // Combatiente Orco D&D Fighter 7
     arregloDMDs +=     "007,M,023,110,????????,orcog002         "; // Salvaje Orco D&D Barbarian 8
     arregloDMDs +=     "007,M,023,110,????????,morcscout06      "; // Acechador Orco D&D Barbarian 4 Rogue 4
-    arregloDMDs +=     "008,M,023,110,????????,orca011          "; // Guerrero Orco D&D Fighter 9
-    arregloDMDs +=     "009,M,023,110,????????,orco010          "; // Barbaro Orco D&D Barbarian 11
-    arregloDMDs +=     "010,M,023,110,????????,orco0010         "; // Guerrero Orco D&D Fighter 11
+    arregloDMDs +=     "008,L,023,110,????????,orca011          "; // Guerrero Orco D&D Fighter 9 (seguidor: orca003)
+    arregloDMDs +=     "009,L,023,110,????????,orco010          "; // Barbaro Orco D&D Barbarian 11 (seguidor: orcog002)
+    arregloDMDs +=     "010,L,023,110,????????,orco0010         "; // Guerrero Orco D&D Fighter 11 (seguidor: orcog002)
     arregloDMDs +=     "010,M,023,110,????????,morcscout08      "; // Batidor Orco D&D Barbarian 6 Rogue 6
     arregloDMDs +=     "011,M,023,110,????????,orca002          "; // Barbaro Orco D&D Barbarian 13
 
@@ -1311,10 +1311,10 @@ string ADE_Humanoid_Orco_getMelee() {
     arregloDMDs +=     "013,M,023,110,????????,morcscout15      "; // "Orco Batidor D&D" Barbarian 15 Rogue 4; cr=15.9; Spear
     arregloDMDs +=     "014,M,023,110,????????,orca006          "; // "Orco Gran Guerrero D&D" Fighter 21; cr=17.3; Warhammer
     arregloDMDs +=     "015,M,023,110,????????,orca010          "; // "Orco Berserker D&D" Barbarian 23; cr=18.8; Halbert
-    arregloDMDs +=     "016,M,023,110,????????,orca007          "; // "Orco Teniente D&D" Fighter 25; cr=20.2;  Battleaxe
+    arregloDMDs +=     "016,L,023,110,????????,orca007          "; // "Orco Teniente D&D" Fighter 25; cr=20.2;  Battleaxe (seguidor: orca006)
     arregloDMDs +=     "017,M,023,110,????????,orca013          "; // "Orco Guardia Elite D&D" Barbarian 27; cr=21.6;  Heavy flail
     arregloDMDs +=     "017,M,023,110,????????,morcscout11      "; // "Orco Cazador D&D" Barbarian 20 Rogue 10; cr=21.6;  Spear
-    arregloDMDs +=     "018,S,023,110,????????,orcchief20       "; // "Orco Cacique D&D" Barbarian 10 Warchief 10; cr=23.0; light flail
+    arregloDMDs +=     "018,L,023,110,????????,orcchief20       "; // "Orco Cacique D&D" Barbarian 10 Warchief 10; cr=23.0; light flail (seguidor: orca010)
     arregloDMDs +=     "018,M,023,110,????????,orca005          "; // "Orco Guerrero de Elite D&D" Fighter 32; cr=23.0; Hand axe
     arregloDMDs +=     "019,M,023,110,????????,orca016          "; // "Orco Guardia Elite D&D" Barbarian 34; warhammer          Modificaco por Inquisidor - end
     return arregloDMDs;
@@ -1537,8 +1537,8 @@ string ADE_Humanoid_Saurion_getMelee() {
     string arregloDMDs;
                    //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDMDs +=     "005,M,023,110,????????,troglodita001    "; // Humanoide 3/Guerrero 3       "Humanoid / Lizardfolk / Troglodita Combatiente D&D"
-    arregloDMDs +=     "006,M,023,110,????????,troglodita002    "; // Humanoide 2/Guerrero 5       "Humanoid / Lizardfolk / Troglodita Sargento D&D"
-    arregloDMDs +=     "007,M,023,110,????????,troglodita004    "; // Humanoide 2/Guerrero 6       "Humanoid / Lizardfolk / Troglodita Teniente D&D"
+    arregloDMDs +=     "006,L,023,110,????????,troglodita002    "; // Humanoide 2/Guerrero 5       "Humanoid / Lizardfolk / Troglodita Sargento D&D" (seguidor: troglodita001)
+    arregloDMDs +=     "007,L,023,110,????????,troglodita004    "; // Humanoide 2/Guerrero 6       "Humanoid / Lizardfolk / Troglodita Teniente D&D" (seguidor: troglodita001)
     return arregloDMDs;
 }
 
@@ -2098,7 +2098,7 @@ string ADE_Undead_Momias_get() {
                //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDVDs += "007,M,023,110,????????,mummy001         "; // undead 2 Fighter 7             "Undead / Mummy / Momia"
     arregloDVDs += "010,M,023,110,????????,mummy002         "; // undead 2 Fighter 12            "Undead / Mummy / Momia - Guerrero"
-    arregloDVDs += "012,S,023,110,????????,mummy003         "; // undead 2 Clerigo 10 Fighter 4  "Undead / Mummy / Momia - Señor de las"
+    arregloDVDs += "012,L,023,110,????????,mummy003         "; // undead 2 Clerigo 10 Fighter 4  "Undead / Mummy / Momia - Señor de las" (seguidor: mummy002)
     arregloDVDs += "013,S,023,110,????????,nw_it_crewpb008  "; // undead 25                      "Undead / Mummy / Warrior/Greater Mummy Slam"
     arregloDVDs += "016,L,023,110,????????,mummy004         "; // fighter 10 Clerigo 15          "Undead / Mummy / Momia - Gran Señor"
     return arregloDVDs;
@@ -2321,11 +2321,11 @@ string ADE_Planar_Formicida_getMelee() {
     arregloDMDs += "005,M,023,110,????????,form_warrior002  "; // Formicida Soldado D&D  CR5  (Ajeno 6)
     arregloDMDs += "007,M,023,110,????????,form_warrior003  "; // Formicida Soldado D&D  CR7  (Ajeno 8)
     arregloDMDs += "009,M,023,110,????????,form_warrior004  "; // Formicida Soldado D&D  CR9  (Ajeno 10)
-    arregloDMDs += "010,M,023,110,????????,form_myrmarch001 "; // Formicida Myrmarca D&D CR10 (Ajeno 12)
-    arregloDMDs += "012,M,023,110,????????,form_myrmarch002 "; // Formicida Myrmarca D&D CR12 (Ajeno 14)
-    arregloDMDs += "014,M,023,110,????????,form_myrmarch003 "; // Formicida Myrmarca D&D CR14 (Ajeno 16)
-    arregloDMDs += "015,M,023,110,????????,form_myrmarch004 "; // Formicida Myrmarca D&D CR15 (Ajeno 18)
-    arregloDMDs += "017,M,023,110,????????,form_myrmarch005 "; // Formicida Myrmarca D&D CR17 (Ajeno 20)
+    arregloDMDs += "010,L,023,110,????????,form_myrmarch001 "; // Formicida Myrmarca D&D CR10 (Ajeno 12) (seguidor: form_warrior003)
+    arregloDMDs += "012,L,023,110,????????,form_myrmarch002 "; // Formicida Myrmarca D&D CR12 (Ajeno 14) (seguidor: form_warrior004)
+    arregloDMDs += "014,L,023,110,????????,form_myrmarch003 "; // Formicida Myrmarca D&D CR14 (Ajeno 16) (seguidor: form_warrior004)
+    arregloDMDs += "015,L,023,110,????????,form_myrmarch004 "; // Formicida Myrmarca D&D CR15 (Ajeno 18) (seguidor: form_warrior004)
+    arregloDMDs += "017,L,023,110,????????,form_myrmarch005 "; // Formicida Myrmarca D&D CR17 (Ajeno 20) (seguidor: form_warrior004)
     return arregloDMDs;
 }
 

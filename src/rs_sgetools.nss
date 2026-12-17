@@ -65,6 +65,7 @@ float absFloat( float v ) {
     return v < 0.0 ? -v : v;
 }
 
+
 // Genera una o mas instancias de la plantilla de criatura dada y las registra al sistema de spawn ('RS_marcarCriatura()').
 // La cantidad de criaturas generada es tal que la suma de sus FAE sea lo mas cercana posible a 'faeGrupoBuscado'.
 // La toleracia 'toleranciaFaeGrupoBuscado' determina por cuanto se puede exceder la FAE generada por arriba de la FAE buscada.
@@ -119,6 +120,181 @@ const int RS_DMD_DATA_SIZE = 16;
 const int RS_DMD_TEMPLATE_OFFSET = 23;
 const int RS_DMD_TEMPLATE_SIZE = 16;
 const int RS_DMD_TOTAL_SIZE = 40;
+
+////////////////////////////// lideres y su sequito (12/2026) //////////////////////////////
+// Un lider (DMD/DVD tipo "L") trae seguidores definidos en su plantilla: "RSps"/"RScrs" (principal) y,
+// opcionalmente, "RSps2"/"RScrs2" y "RSps3"/"RScrs3" (tropa mas chica). El sequito mezcla los tres tipos y
+// puede pasarse del encuentro hasta RS_LIDER_EXCESO (120%). Un lider solo se elige si sale con al menos 2
+// seguidores (grupos de 3 o mas).
+// Las variables se leen de la plantilla sin crear la criatura (TemplateToJson) y quedan en cache en el modulo.
+
+string RS_lider_varPlantilla( json jVars, string sNombre );
+string RS_lider_varPlantilla( json jVars, string sNombre ) {
+    int n = JsonGetLength( jVars );
+    int i;
+    for( i = 0; i < n; i++ ) {
+        json jVar = JsonArrayGet( jVars, i );
+        if( JsonGetString( JsonObjectGet( JsonObjectGet( jVar, "Name" ), "value" ) ) == sNombre ) {
+            json jValor = JsonObjectGet( JsonObjectGet( jVar, "Value" ), "value" );
+            if( JsonGetType( jValor ) == JSON_TYPE_STRING )
+                return JsonGetString( jValor );
+            return IntToString( JsonGetInt( jValor ) );
+        }
+    }
+    return "";
+}
+
+// Carga (una sola vez por plantilla) los seguidores del lider en variables del modulo "RSlid<k>_<plantilla>" (resref)
+// y "RSlidCr<k>_<plantilla>" (CR), k = 1..3.
+void RS_lider_cargar( string sPlantilla );
+void RS_lider_cargar( string sPlantilla ) {
+    object oMod = GetModule();
+    if( GetLocalInt( oMod, "RSlidOk_" + sPlantilla ) )
+        return;
+    SetLocalInt( oMod, "RSlidOk_" + sPlantilla, TRUE );
+    json jVars = JsonObjectGet( JsonObjectGet( TemplateToJson( sPlantilla, RESTYPE_UTC ), "VarTable" ), "value" );
+    if( JsonGetType( jVars ) != JSON_TYPE_ARRAY )
+        return;
+    int k;
+    for( k = 1; k <= 3; k++ ) {
+        string sSufijo = k == 1 ? "" : IntToString( k );
+        SetLocalString( oMod, "RSlid" + IntToString( k ) + "_" + sPlantilla, RS_lider_varPlantilla( jVars, RS_plantillaSeguidores_PN + sSufijo ) );
+        SetLocalInt( oMod, "RSlidCr" + IntToString( k ) + "_" + sPlantilla, StringToInt( RS_lider_varPlantilla( jVars, RS_crSeguidor_PN + sSufijo ) ) );
+    }
+}
+
+// Plantilla (resref) del DMD de indice 'i'.
+string RS_DMD_plantilla( string sArreglo, int i );
+string RS_DMD_plantilla( string sArreglo, int i ) {
+    string sPlantilla = GetSubString( sArreglo, i*RS_DMD_TOTAL_SIZE + RS_DMD_TEMPLATE_OFFSET, RS_DMD_TEMPLATE_SIZE + 1 );
+    return GetStringLeft( sPlantilla, FindSubString( sPlantilla, " " ) );
+}
+
+// TRUE si la plantilla del lider define al menos un seguidor. Los "L" viejos sin datos de seguidores se tratan
+// como criaturas comunes (salen solos, como antes).
+int RS_lider_conSequito( string sPlantilla );
+int RS_lider_conSequito( string sPlantilla ) {
+    RS_lider_cargar( sPlantilla );
+    object oMod = GetModule();
+    int k;
+    for( k = 1; k <= 3; k++ )
+        if( GetLocalInt( oMod, "RSlidCr" + IntToString( k ) + "_" + sPlantilla ) > 0 && GetLocalString( oMod, "RSlid" + IntToString( k ) + "_" + sPlantilla ) != "" )
+            return TRUE;
+    return FALSE;
+}
+
+// Exceso permitido al grupo de un lider: 0.2 = el encuentro puede llegar al 120% de su poder (le da variedad al
+// spawn: lideres con su tropa mezclada aunque el encuentro quede justo).
+const float RS_LIDER_EXCESO = 0.2;
+
+// Fae de un seguidor de CR 'nCr' en este encuentro.
+float RS_lider_faeSeguidor( struct RS_DatosSGE datosSGE, int nCr );
+float RS_lider_faeSeguidor( struct RS_DatosSGE datosSGE, int nCr ) {
+    return SisPremioCombate_poderRelativoSujeto( nCr, datosSGE.dificultadEncuentro ) / datosSGE.poderRelativoEncuentro;
+}
+
+// Planea el sequito mezclando los tipos de seguidor del lider (1 = RSps, 2 = RSps2, 3 = RSps3) dentro de
+// 'faeRestante + RS_LIDER_EXCESO': por rondas, uno de cada tipo (del mas fuerte al mas chico) mientras entre.
+// Si asi salen menos de 2, prueba dejando afuera al tipo mas fuerte, y despues al segundo (la tropa mas chica).
+// Deja las cantidades en las variables del modulo "RSlidN1".."RSlidN3" y devuelve el total de seguidores
+// (0 si no se llega a 2: el lider no se elige; los grupos de lider son siempre de 3 o mas).
+int RS_lider_planear( struct RS_DatosSGE datosSGE, string sPlantilla, float faeRestante );
+int RS_lider_planear( struct RS_DatosSGE datosSGE, string sPlantilla, float faeRestante ) {
+    object oMod = GetModule();
+    SetLocalInt( oMod, "RSlidN1", 0 );
+    SetLocalInt( oMod, "RSlidN2", 0 );
+    SetLocalInt( oMod, "RSlidN3", 0 );
+    if( faeRestante <= 0.0 )
+        return 0;
+    RS_lider_cargar( sPlantilla );
+    float fae1 = 0.0; float fae2 = 0.0; float fae3 = 0.0;
+    int k;
+    for( k = 1; k <= 3; k++ ) {
+        int nCr = GetLocalInt( oMod, "RSlidCr" + IntToString( k ) + "_" + sPlantilla );
+        float fae = 0.0;
+        if( nCr > 0 && GetLocalString( oMod, "RSlid" + IntToString( k ) + "_" + sPlantilla ) != "" )
+            fae = RS_lider_faeSeguidor( datosSGE, nCr );
+        if( k == 1 ) fae1 = fae; else if( k == 2 ) fae2 = fae; else fae3 = fae;
+    }
+    int nInicio;
+    for( nInicio = 1; nInicio <= 3; nInicio++ ) {
+        float faeLibre = faeRestante + RS_LIDER_EXCESO;
+        int n1 = 0; int n2 = 0; int n3 = 0;
+        int bAgrego = TRUE;
+        while( bAgrego && n1 + n2 + n3 < 30 ) {
+            bAgrego = FALSE;
+            if( nInicio <= 1 && fae1 > 0.0 && fae1 <= faeLibre ) { faeLibre -= fae1; n1++; bAgrego = TRUE; }
+            if( nInicio <= 2 && fae2 > 0.0 && fae2 <= faeLibre ) { faeLibre -= fae2; n2++; bAgrego = TRUE; }
+            if( fae3 > 0.0 && fae3 <= faeLibre ) { faeLibre -= fae3; n3++; bAgrego = TRUE; }
+        }
+        if( n1 + n2 + n3 >= 2 ) {
+            SetLocalInt( oMod, "RSlidN1", n1 );
+            SetLocalInt( oMod, "RSlidN2", n2 );
+            SetLocalInt( oMod, "RSlidN3", n3 );
+            return n1 + n2 + n3;
+        }
+    }
+    return 0;
+}
+
+// TRUE si el lider puede salir con al menos 2 seguidores en 'faeRestante' (con el exceso permitido).
+int RS_lider_tieneLugar( struct RS_DatosSGE datosSGE, string sPlantilla, float faeRestante );
+int RS_lider_tieneLugar( struct RS_DatosSGE datosSGE, string sPlantilla, float faeRestante ) {
+    return RS_lider_planear( datosSGE, sPlantilla, faeRestante ) > 0;
+}
+
+// Crea el sequito planeado para el lider ya creado. Devuelve la suma de los fae de los seguidores.
+float RS_lider_generarSequito( struct RS_DatosSGE datosSGE, object oLider, float faeBuscado );
+float RS_lider_generarSequito( struct RS_DatosSGE datosSGE, object oLider, float faeBuscado ) {
+    if( RS_lider_planear( datosSGE, GetResRef( oLider ), faeBuscado ) == 0 )
+        return 0.0;
+    object oMod = GetModule();
+    float faeSequito = 0.0;
+    int k;
+    for( k = 1; k <= 3; k++ ) {
+        string sSufijo = k == 1 ? "" : IntToString( k );
+        string sSeguidor = GetLocalString( oLider, RS_plantillaSeguidores_PN + sSufijo );
+        int nCr = GetLocalInt( oLider, RS_crSeguidor_PN + sSufijo );
+        int nSeg = GetLocalInt( oMod, "RSlidN" + IntToString( k ) );
+        int i;
+        for( i = 0; i < nSeg; i++ )
+            faeSequito += RS_generarCriatura( datosSGE, nCr, sSeguidor );
+    }
+    return faeSequito;
+}
+
+// Devuelve solo los DMDs del arreglo que son lideres con sequito.
+string RS_soloLideresConSequito( string sArreglo );
+string RS_soloLideresConSequito( string sArreglo ) {
+    string sRes = "";
+    int n = GetStringLength( sArreglo ) / RS_DMD_TOTAL_SIZE;
+    int i;
+    for( i = 0; i < n; i++ ) {
+        string sDmd = GetSubString( sArreglo, i * RS_DMD_TOTAL_SIZE, RS_DMD_TOTAL_SIZE );
+        if( GetSubString( sDmd, RS_DMD_TYPE_OFFSET, RS_DMD_TYPE_SIZE ) == "L" && RS_lider_conSequito( RS_DMD_plantilla( sDmd, 0 ) ) )
+            sRes += sDmd;
+    }
+    return sRes;
+}
+
+// Devuelve el arreglo de DMDs/DVDs sin los lideres con sequito (los lideres no salen solos).
+string RS_arregloSinLideres( string sArreglo );
+string RS_arregloSinLideres( string sArreglo ) {
+    string sRes = "";
+    int n = GetStringLength( sArreglo ) / RS_DMD_TOTAL_SIZE;
+    int i;
+    for( i = 0; i < n; i++ ) {
+        string sDmd = GetSubString( sArreglo, i * RS_DMD_TOTAL_SIZE, RS_DMD_TOTAL_SIZE );
+        if( GetSubString( sDmd, RS_DMD_TYPE_OFFSET, RS_DMD_TYPE_SIZE ) == "L" ) {
+            string sPlantilla = GetSubString( sDmd, RS_DMD_TEMPLATE_OFFSET, RS_DMD_TEMPLATE_SIZE + 1 );
+            sPlantilla = GetStringLeft( sPlantilla, FindSubString( sPlantilla, " " ) );
+            if( RS_lider_conSequito( sPlantilla ) )
+                continue;
+        }
+        sRes += sDmd;
+    }
+    return sRes;
+}
 
 
 // funcion privada usada exclusivamente por 'RS_generarGrupo(..)'
@@ -244,12 +420,42 @@ float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float fa
         float faeDmd = poderRelativoDmd / datosSGE.poderRelativoEncuentro;
 
 //        SendMessageToPC( GetFirstPC(), "faeDmd="+FloatToString(faeDmd)+", dcdIndex="+IntToString(dcdSorteadoIndex) );
-        if( ( faeDmd > filtroFaeCriaturaMax  &&  dcdSorteadoIndex >= ignoranFiltroFaeCriaturaMax )  ||  faeDmd + faeGrupoGenerado > faeGrupoMax ) {
+        if( faeDmd + faeGrupoGenerado > faeGrupoMax ) {
             cotaSupDmdsEligibles = dcdSorteadoIndex;
+        }
+        else if( faeDmd > filtroFaeCriaturaMax  &&  dcdSorteadoIndex >= ignoranFiltroFaeCriaturaMax ) {
+            // (12/2026) El tope de fae por criatura (filtroFaeCriaturaMax) no aplica a los lideres con sequito: nunca
+            // salen solos y su sequito ya se controla (al menos 2 seguidores, hasta 120%). Se descartan las criaturas
+            // comunes desde este indice hasta la cota superior, pero se conservan los lideres de ese tramo.
+            string sTramoLideres = RS_soloLideresConSequito( GetSubString( arregloDMDs, dcdSorteadoIndex*RS_DMD_TOTAL_SIZE, ( cotaSupDmdsEligibles - dcdSorteadoIndex )*RS_DMD_TOTAL_SIZE ) );
+            int nLideresTramo = GetStringLength( sTramoLideres ) / RS_DMD_TOTAL_SIZE;
+            arregloDMDs = GetStringLeft( arregloDMDs, dcdSorteadoIndex*RS_DMD_TOTAL_SIZE ) + sTramoLideres + GetStringRight( arregloDMDs, ( cantDMDs - cotaSupDmdsEligibles )*RS_DMD_TOTAL_SIZE );
+            cantDMDs -= ( cotaSupDmdsEligibles - dcdSorteadoIndex ) - nLideresTramo;
+            cotaSupDmdsEligibles = dcdSorteadoIndex + nLideresTramo;
         }
         else {
             if( faeDmd < filtroFaeCriaturaMin && dcdSorteadoIndex < cantDMDs - ignoranFiltroFaeCriaturaMin  )
                 cotaInfDmdsEligibles = dcdSorteadoIndex + 1;
+            else if( GetSubString( arregloDMDs, dcdSorteadoIndex*RS_DMD_TOTAL_SIZE + RS_DMD_TYPE_OFFSET, RS_DMD_TYPE_SIZE ) == "L"
+                    && RS_lider_conSequito( RS_DMD_plantilla( arregloDMDs, dcdSorteadoIndex ) ) ) {
+                // (12/2026) Lider: si entran al menos 2 seguidores en lo que falta del grupo, sale el lider y su
+                // sequito completa el grupo (sin mezclar con otras criaturas de la lista). Si no, se descarta.
+                string sPlantillaLider = RS_DMD_plantilla( arregloDMDs, dcdSorteadoIndex );
+                float faeFaltanteLider = faeGrupoBuscado - faeGrupoGenerado - faeDmd;
+                if( RS_lider_tieneLugar( datosSGE, sPlantillaLider, faeFaltanteLider ) ) {
+                    object oLider = RS_crearCriatura( sPlantillaLider, datosSGE.ubicacionEncuentro );
+                    if( GetIsObjectValid( oLider ) ) {
+                        RS_marcarCriatura( datosSGE, oLider, faeDmd );
+                        faeGrupoGenerado += faeDmd + RS_lider_generarSequito( datosSGE, oLider, faeFaltanteLider );
+                        return faeGrupoGenerado;
+                    }
+                    WriteTimestampedLogEntry( "RS_generarGrupo: Error: plantilla de lider invalida en area=["+GetTag(OBJECT_SELF)+"]. plantilla=["+sPlantillaLider+"]" );
+                }
+                // sacar el lider del arreglo (no hay lugar para su sequito)
+                arregloDMDs = GetStringLeft( arregloDMDs, dcdSorteadoIndex*RS_DMD_TOTAL_SIZE ) + GetStringRight( arregloDMDs, ( cantDMDs - dcdSorteadoIndex - 1 )*RS_DMD_TOTAL_SIZE );
+                cantDMDs -= 1;
+                cotaSupDmdsEligibles -= 1;
+            }
             else {
                 faeGrupoGenerado += faeDmd;
                 RS_generarGrupo_instanciarDMD( datosSGE, arregloDMDs, dcdSorteadoIndex, faeDmd );
@@ -261,6 +467,12 @@ float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float fa
 
     // Lo siguiente completa el encuentro usando DMDs con fae menor a filtroFaeCriaturaMin
     float faeFaltante = faeGrupoBuscado - faeGrupoGenerado;
+    // (12/2026) el relleno final no usa lideres (saldrian sin sequito)
+    if( FindSubString( arregloDMDs, ",L," ) >= 0 ) {
+        string sSinLideresHastaCota = RS_arregloSinLideres( GetStringLeft( arregloDMDs, cotaSupDmdsEligibles*RS_DMD_TOTAL_SIZE ) );
+        arregloDMDs = sSinLideresHastaCota;
+        cotaSupDmdsEligibles = GetStringLength( sSinLideresHastaCota ) / RS_DMD_TOTAL_SIZE;
+    }
     if( faeFaltante > toleranciaFaeGrupoBuscado && cotaSupDmdsEligibles > 0 && faeGrupoGenerado > 0.0 ) {
         struct RS_CotasDmdMasCercano cotasDmdMasCercano = RS_acotarDmdMasCercano( datosSGE.dificultadEncuentro, arregloDMDs, faeFaltante, cotaSupDmdsEligibles, datosSGE.poderRelativoEncuentro );
         // si el fae del primer DMD del arreglo es mayor al fae faltante
@@ -340,7 +552,11 @@ float RS_generarSolitario( struct RS_DatosSGE datosSGE, string arregloDMDs, floa
     if( !GetIsObjectValid( GetAreaFromLocation( datosSGE.ubicacionEncuentro ) ) )
         return 0.0;
 
+    // (12/2026) los lideres no salen solos
+    arregloDMDs = RS_arregloSinLideres( arregloDMDs );
     int cantidadDmds = GetStringLength(arregloDMDs)/RS_DMD_TOTAL_SIZE;
+    if( cantidadDmds == 0 )
+        return 0.0;
     struct RS_CotasDmdMasCercano cotasDmdMasCercano = RS_acotarDmdMasCercano( datosSGE.dificultadEncuentro, arregloDMDs, faeSolitarioBuscado, cantidadDmds, datosSGE.poderRelativoEncuentro );
     int indiceSolitarioMasCercano;
     float faeSolitarioMasCercano;
@@ -488,7 +704,14 @@ float RS_generarVariado( struct RS_DatosSGE datosSGE, string arregloDVDs, float 
         // eligibles los DVD de tipo "L" (el lider sera el jefe de la mision).
         int bSoloLideres = GetLocalInt( OBJECT_SELF, "QSTconLider" ) && !GetLocalInt( OBJECT_SELF, "QSTliderHecho" );
         string dvdTipoSorteado = GetSubString( arregloDVDs, dvdSorteadoIndex*RS_DVD_TOTAL_SIZE + RS_DVD_TIPO_OFFSET, RS_DVD_TIPO_SIZE );
-        if( criaturaPag < dvdFiltroPagMin  ||  dvdFiltroPagMax < criaturaPag || criaturaFae > faeMaximo || ( bSoloLideres && dvdTipoSorteado != "L" ) ) {
+        // (12/2026) un lider solo es eligible si salen al menos 2 de sus seguidores en lo que falta del encuentro
+        int bLiderSinLugar = FALSE;
+        if( dvdTipoSorteado == "L" ) {
+            string sPlantillaLider = GetSubString( arregloDVDs, dvdSorteadoIndex*RS_DVD_TOTAL_SIZE + RS_DVD_PLANTILLA_OFFSET, RS_DVD_PLANTILLA_SIZE + 1 );
+            sPlantillaLider = GetStringLeft( sPlantillaLider, FindSubString( sPlantillaLider, " " ) );
+            bLiderSinLugar = RS_lider_conSequito( sPlantillaLider ) && !RS_lider_tieneLugar( datosSGE, sPlantillaLider, faeBuscado - criaturaFae );
+        }
+        if( criaturaPag < dvdFiltroPagMin  ||  dvdFiltroPagMax < criaturaPag || criaturaFae > faeMaximo || ( bSoloLideres && dvdTipoSorteado != "L" ) || bLiderSinLugar ) {
             arregloDVDs = GetStringLeft( arregloDVDs, dvdSorteadoIndex*RS_DVD_TOTAL_SIZE ) + GetStringRight( arregloDVDs, (cantParaElegir - dvdSorteadoIndex - 1)*RS_DVD_TOTAL_SIZE );
             cantParaElegir -= 1;
         } else {
@@ -518,8 +741,13 @@ float RS_generarVariado( struct RS_DatosSGE datosSGE, string arregloDVDs, float 
                     }
                     string plantillaSeguidores = GetLocalString( criatura, RS_plantillaSeguidores_PN );
                     int crSeguidores = GetLocalInt( criatura, RS_crSeguidor_PN );
-                    if( plantillaSeguidores != "" && crSeguidores > 0 )
-                        return criaturaFae + RS_generarGrupoHomogeneo( datosSGE, crSeguidores, plantillaSeguidores, faeBuscado - criaturaFae, faeTolerancia );
+                    if( plantillaSeguidores != "" && crSeguidores > 0 ) {
+                        // (12/2026) Sequito: seguidores principales (RSps/RScrs) y lo que falte con los secundarios
+                        // (RSps2/RScrs2, RSps3/RScrs3). Ya se verifico que entra al menos uno. Marca "RSsubLider" para
+                        // que RS_generarMezclado no mezcle el grupo del lider con otras criaturas de la lista.
+                        SetLocalInt( OBJECT_SELF, "RSsubLider", TRUE );
+                        return criaturaFae + RS_lider_generarSequito( datosSGE, criatura, faeBuscado - criaturaFae );
+                    }
                     else {
                         WriteTimestampedLogEntry( "RS_generarVariado: error, los datos de seguidor en la plantilla de lider son invalidos. area=["+GetTag(OBJECT_SELF)+"]. plantilla=[" + dvdPlantilla + "]" );
                         return criaturaFae;
@@ -549,9 +777,15 @@ float RS_generarVariado( struct RS_DatosSGE datosSGE, string arregloDVDs, float 
 float RS_generarMezclado( struct RS_DatosSGE datosSGE, string arregloDVDs, float faeMaximo=1.1, float faeBuscado=1.0, float faeTolerancia=0.1 );
 float RS_generarMezclado( struct RS_DatosSGE datosSGE, string arregloDVDs, float faeMaximo=1.1, float faeBuscado=1.0, float faeTolerancia=0.1 ) {
     float faeGeneradoAcumulado = 0.0;
+    DeleteLocalInt( OBJECT_SELF, "RSsubLider" );
     do {
         float faeGenerado = RS_generarVariado( datosSGE, arregloDVDs, faeBuscado - faeGeneradoAcumulado, faeTolerancia, faeMaximo );
         faeGeneradoAcumulado += faeGenerado;
+        // (12/2026) si el sub-encuentro fue un lider con su sequito, no se mezcla con otras criaturas
+        if( GetLocalInt( OBJECT_SELF, "RSsubLider" ) ) {
+            DeleteLocalInt( OBJECT_SELF, "RSsubLider" );
+            break;
+        }
         if( faeGeneradoAcumulado > faeBuscado - faeTolerancia || faeGenerado == 0.0 )
             break;
         datosSGE = RS_generarUbicacionSGE( datosSGE );

@@ -54,6 +54,19 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
 
         // Si el equipo no es de PCs, saltear premios.
         if( GetIsPC( liderEquipoAgresor ) ) {
+
+            // (12/2026) Misiones de NPC (qst_inc): jefe cumplido o criatura de una caceria. Solo al morir la
+            // criatura (antes iba en el reparto de XP, que tambien corre al danarla). Se avisa a los miembros del
+            // party que mato que esten en el area y tengan mision, aunque el premio de XP salga en cero.
+            // Va por un script aparte (qst_muerte) porque qst_inc incluye a spc_inc.
+            object miembroQst = GetFirstFactionMember( liderEquipoAgresor, TRUE );
+            while( GetIsObjectValid( miembroQst ) ) {
+                if( GetLocalString( miembroQst, "QSTid" ) != "" && GetArea( miembroQst ) == GetArea( criaturaAgredida ) ) {
+                    SetLocalObject( GetModule(), "QSTmiembro", miembroQst );
+                    ExecuteScript( "qst_muerte", criaturaAgredida );
+                }
+                miembroQst = GetNextFactionMember( liderEquipoAgresor, TRUE );
+            }
 //            SendMessageToPC( sujetoAgresor, "Premio_onCriaturaAfligida: 4" );
 
             // Actualiza el danio realizado a la criatura correspondiente al equipo que hizo el danio que disparo la llamada a este handler

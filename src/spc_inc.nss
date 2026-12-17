@@ -87,12 +87,6 @@ float SisPremioCombate_darExperienciaAMiembros( object party, object criatura, i
         ) {
 //            SendMessageToPC( miembro, "factor premio grupal=%" + FloatToString( premioNominal ) );
 
-            // (12/2026) Misiones de NPC (qst_inc): jefe cumplido o criatura de una caceria. Va por un script
-            // aparte (qst_muerte) porque qst_inc incluye a este archivo.
-            if( GetLocalString( miembro, "QSTid" ) != "" ) {
-                SetLocalObject( GetModule(), "QSTmiembro", miembro );
-                ExecuteScript( "qst_muerte", criatura );
-            }
             float premioIndividual = premioNominal;
             int nivelMiembro = GetHitDice( miembro ) + GetLocalInt( miembro, RDO_modificadorNivelSubraza_PN );
 

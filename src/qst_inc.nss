@@ -1458,6 +1458,19 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
     QST_terminar( npc, FALSE );
 }
 
+// Aviso de progreso o de mision cumplida: va al chat y, un momento despues, como texto flotante sobre el PJ.
+// El texto flotante se demora para que no se pierda entre los numeros de danio y XP de la muerte; el
+// DelayCommand se asigna al PJ porque esto corre en el contexto de la criatura muerta, que se destruye.
+void QST_avisoFlotante( object pc, string sTexto );
+void QST_avisoFlotante( object pc, string sTexto ) {
+    FloatingTextStringOnCreature( sTexto, pc, FALSE );
+}
+void QST_avisar( object pc, string sChat, string sFlotante );
+void QST_avisar( object pc, string sChat, string sFlotante ) {
+    SendMessageToPC( pc, sChat );
+    AssignCommand( pc, DelayCommand( 1.0, QST_avisoFlotante( pc, sFlotante ) ) );
+}
+
 // Llamada (via el script qst_muerte) por el reparto de XP del sistema de premios, una vez por cada miembro
 // con mision que recibe XP de la criatura. Jefe: marca "cumplida" al miembro. Caceria: cuenta la criatura una vez.
 void QST_onMuerteCriatura( object criatura, object miembro );
@@ -1470,7 +1483,7 @@ void QST_onMuerteCriatura( object criatura, object miembro ) {
         if( GetLocalInt( miembro, "QSTest" ) == 1 ) {
             SetLocalInt( miembro, "QSTest", 2 );
             QST_diarioSlot( miembro, 2 );
-            SendMessageToPC( miembro, "Misión: objetivo cumplido. Vuelve con quien te lo pidió para cobrar." );
+            QST_avisar( miembro, "Misión: objetivo cumplido. Vuelve con quien te lo pidió para cobrar.", "Encargo cumplido" );
         }
         return;
     }
@@ -1493,11 +1506,11 @@ void QST_onMuerteCriatura( object criatura, object miembro ) {
             if( nCuenta >= nObjetivo ) {
                 SetLocalInt( m, "QSTest", 2 );
                 QST_diarioSlot( m, 2 );
-                SendMessageToPC( m, "Misión: acabaste con los " + IntToString( nObjetivo ) + " que te pidieron. Vuelve con " + GetName( npc ) + " para cobrar." );
+                QST_avisar( m, "Misión: acabaste con los " + IntToString( nObjetivo ) + " que te pidieron. Vuelve con " + GetName( npc ) + " para cobrar.", "Encargo cumplido" );
             }
             else {
                 QST_diarioSlot( m, 1 ); // vuelve a mostrar la entrada con el progreso
-                FloatingTextStringOnCreature( "Encargo: " + IntToString( nCuenta ) + " de " + IntToString( nObjetivo ), m, FALSE );
+                QST_avisar( m, "Encargo: llevas " + IntToString( nCuenta ) + " de " + IntToString( nObjetivo ) + ".", "Encargo: " + IntToString( nCuenta ) + " de " + IntToString( nObjetivo ) );
             }
         }
         m = GetNextPC();
