@@ -358,7 +358,6 @@ resource "terraform_data" "settings_servidor" {
   provisioner "remote-exec" {
     inline = [
       "sudo docker restart nwserver",
-      "sudo docker exec nwserver sh -c 'grep -A3 \"^\\[ruleset\\]\" /nwn/run/settings.tml'",
     ]
   }
 }
