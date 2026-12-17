@@ -430,6 +430,54 @@ int QST_camino( object origen, object destino ) {
 
 // Un punto caminable al azar del area: se crea una sonda y se toma donde la deja el motor.
 // Devuelve la sonda (la llamadora la destruye) u OBJECT_INVALID.
+// Caster: niveles en una clase lanzadora completa (bardo, clerigo, druida, hechicero, mago, sacerdote de guerra)
+// o la variable int "RScaster" = 1 en la plantilla (casters raciales: ogro mago, capataz formicida, etc.).
+int QST_esCaster( object c );
+int QST_esCaster( object c ) {
+    if( GetLocalInt( c, "RScaster" ) )
+        return TRUE;
+    return GetLevelByClass( CLASS_TYPE_BARD, c ) > 0 || GetLevelByClass( CLASS_TYPE_CLERIC, c ) > 0
+        || GetLevelByClass( CLASS_TYPE_DRUID, c ) > 0 || GetLevelByClass( CLASS_TYPE_SORCERER, c ) > 0
+        || GetLevelByClass( CLASS_TYPE_WIZARD, c ) > 0 || GetLevelByClass( 56, c ) > 0; // 56: Warpriest
+}
+
+// Lider natural: la plantilla tiene la variable int "RSlider" = 1 (sargentos, capitanes, caciques, etc. de las
+// listas que se generan con RS_generarGrupo) o es un lider "L" con seguidores (RSps) creado como criatura suelta.
+int QST_esLiderNatural( object c );
+int QST_esLiderNatural( object c ) {
+    return GetLocalInt( c, "RSlider" ) || GetLocalString( c, "RSps" ) != "";
+}
+
+// Encuentro con grupo sin lider "L" generado por RS_generarVariado: si un lider natural o un caster es el de mayor
+// nivel del grupo (o empata en el mayor nivel), lo marca como lider (QSTlider) y devuelve TRUE. Entre varios
+// candidatos empatados elige uno al azar.
+int QST_marcarLiderGrupo( object area, int nCapt );
+int QST_marcarLiderGrupo( object area, int nCapt ) {
+    if( nCapt < 2 )
+        return FALSE;
+    int nMax = -1;
+    int i;
+    for( i = 0; i < nCapt; i++ ) {
+        object c = GetLocalObject( area, "QSTcapt" + IntToString( i ) );
+        if( GetIsObjectValid( c ) && GetHitDice( c ) > nMax )
+            nMax = GetHitDice( c );
+    }
+    object oLider = OBJECT_INVALID;
+    int nCandidatos = 0;
+    for( i = 0; i < nCapt; i++ ) {
+        object c = GetLocalObject( area, "QSTcapt" + IntToString( i ) );
+        if( GetIsObjectValid( c ) && GetHitDice( c ) == nMax && ( QST_esLiderNatural( c ) || QST_esCaster( c ) ) ) {
+            nCandidatos++;
+            if( Random( nCandidatos ) == 0 )
+                oLider = c;
+        }
+    }
+    if( !GetIsObjectValid( oLider ) )
+        return FALSE;
+    SetLocalInt( oLider, "QSTlider", TRUE );
+    return TRUE;
+}
+
 object QST_sondaAzar( object area );
 object QST_sondaAzar( object area ) {
     float fAncho = IntToFloat( GetAreaSize( AREA_WIDTH, area ) * 10 );
@@ -525,8 +573,9 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     int nCapt = 0;
     int nIntento;
     int i;
-    // Con grupo, el encuentro tiene que traer un lider (DVD tipo "L"), que sera el jefe; si el SGE no tiene
-    // lideres para esa dificultad, el intento falla y el siguiente sale solo.
+    // Con grupo, el encuentro tiene que traer un lider (DVD tipo "L") o, si no, un lider natural (RSlider) o un
+    // caster que sea el de mayor nivel del grupo (SGE de casters + luchadores); ese sera el jefe. Si no hay ninguno de los dos, el intento
+    // falla y el siguiente sale solo.
     int bForzarSolo = FALSE;
     int bGrupo = FALSE;
     for( nIntento = 0; nIntento < QST_INTENTOS_ENCUENTRO; nIntento++ ) {
@@ -547,6 +596,8 @@ object QST_prepararZona( object area, string sId, string sSge ) {
         DeleteLocalInt( area, "QSTcapt" );
         nCapt = GetLocalInt( area, "QSTcaptN" );
         float fFae = GetLocalFloat( area, "QSTcaptFae" );
+        if( bGrupo && !bHuboLider )
+            bHuboLider = QST_marcarLiderGrupo( area, nCapt );
         if( nCapt > 0 && fFae >= QST_FAE_MIN && fFae <= QST_FAE_MAX && ( !bGrupo || bHuboLider ) )
             break;
         if( bGrupo && !bHuboLider )
@@ -570,7 +621,7 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalObject( area, RS_enteringPj_VN, oEpjAntes );
     DestroyObject( oSonda );
 
-    // registrar el encuentro y elegir al jefe: el lider si lo hay; si no, el de mayor nivel (entre empatados, uno al azar)
+    // registrar el encuentro y elegir al jefe: el lider (L, lider natural o caster) si lo hay; si no, el de mayor nivel (entre empatados, uno al azar)
     DeleteLocalInt( area, "QSTcaptN" );
     object oJefe = OBJECT_INVALID;
     int nNivelJefe = -1;

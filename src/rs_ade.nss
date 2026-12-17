@@ -109,8 +109,8 @@ string ADE_Animales_AveDiurna_getVariado() {
     arregloDVDs +=  "003,M,023,110,????????,aguila           "; // animal 3     "Animal / Birds / Aguila D&D" Animales
     arregloDVDs +=  "004,M,023,110,????????,halcon           "; // animal 5 (6hp x HD) "Animals / Birds / Halcon D&D"
     arregloDVDs +=  "007,M,023,110,????????,aguila001        "; // animal 8     "Animal / Birds / Aguila D&D" Animales
-    arregloDVDs +=  "008,M,023,110,????????,vr_eag_cr08      "; //
-    arregloDVDs +=  "009,M,023,110,????????,vr_eag_cr09      "; //
+    //arregloDVDs +=  "008,M,023,110,????????,vr_eag_cr08      "; //
+    //arregloDVDs +=  "009,M,023,110,????????,vr_eag_cr09      "; //
     arregloDVDs +=  "010,M,023,110,????????,vr_eag_cr10      "; //
     arregloDVDs +=  "012,M,030,110,????????,aguila2          "; // animal 12    "Animal / Birds / Aguila LegendariaD&D" Animales
     arregloDVDs +=  "013,M,030,110,????????,vr_lgeag_cr13    "; //
@@ -128,10 +128,10 @@ string ADE_Animales_AveNocturna_getVariado() {
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDVDs +=  "003,M,023,110,????????,am002            "; // animal 5 (3hp x HD) "Animals / Birds / Cuervo D&D"  Nocturno
     arregloDVDs +=  "004,M,023,110,????????,halcon           "; // animal 5 (6hp x HD) "Animals / Birds / Halcon D&D"
-    arregloDVDs +=  "005,M,023,110,????????,vr_rav_cr05      "; //
-    arregloDVDs +=  "006,M,023,110,????????,vr_rav_cr06      "; //
-    arregloDVDs +=  "006,M,023,110,????????,vr_haw_cr06      "; //
-    arregloDVDs +=  "007,M,023,110,????????,vr_haw_cr07      "; //
+    //arregloDVDs +=  "005,M,023,110,????????,vr_rav_cr05      "; //
+    //arregloDVDs +=  "006,M,023,110,????????,vr_rav_cr06      "; //
+    //arregloDVDs +=  "006,M,023,110,????????,vr_haw_cr06      "; //
+    //arregloDVDs +=  "007,M,023,110,????????,vr_haw_cr07      "; //
 return arregloDVDs;
 }
 
@@ -375,7 +375,7 @@ string ADE_Animales_SerpentJungle_getVariado() {
     arregloDVDs +=  "003,S,045,110,????????,as0011           "; // animal 8     "Animals / Snakes / Serpiente venenosa del Bosque D&D" Serpientes
     arregloDVDs +=  "006,S,045,110,????????,diresnake1       "; // animal 11     "Animals / Snakes / Serpiente Venenosa Terrible del bosque  D&D" Serpientes
     arregloDVDs +=  "006,S,045,110,????????,vr_srb_cr06      "; //
-    arregloDVDs +=  "009,S,045,110,????????,vr_srb_cr09      "; //
+    //arregloDVDs +=  "009,S,045,110,????????,vr_srb_cr09      "; //
     arregloDVDs +=  "010,S,045,110,????????,diresnake002     "; // animal 16     "Animals / Snakes / Serpiente Venenosa Terrible del bosque  D&D" 12.04     Serpientes
     arregloDVDs +=  "011,S,045,110,????????,vr_srbtr_cr11    "; //
     arregloDVDs +=  "012,S,045,110,????????,vr_srbtr_cr12    "; //
@@ -1707,14 +1707,14 @@ string ADE_Insects_Beetle_getVariado() {
     arregloDVDs += "011,S,023,110,????????,in019            "; // vermin 14       "Insects / Beetles / Escarabajo Bombardero Enorme D&D" 13.10 (4hd x 6 hp) {cono de acido x 4}     Visto mod
     arregloDVDs += "011,S,023,110,????????,vr_btfe_11       ";
     arregloDVDs += "012,S,023,110,????????,vr_btfe_12       ";
-    arregloDVDs += "012,S,023,110,????????,vr_btaste_cr12   ";
-    arregloDVDs += "013,S,023,110,????????,vr_btaste_cr13   ";
+    //arregloDVDs += "012,S,023,110,????????,vr_btaste_cr12   ";
+    //arregloDVDs += "013,S,023,110,????????,vr_btaste_cr13   ";
     arregloDVDs += "013,M,023,110,????????,vr_btlbomb_cr13  ";
     arregloDVDs += "015,M,023,110,????????,vr_btlbomb_cr15  ";
     arregloDVDs += "015,S,023,110,????????,in020            "; // vermin 20       "Insects / Beetles / Escarabajo Astado D&D" 18.12 Insectos                                        Visto mod
-    arregloDVDs += "017,S,023,110,????????,vr_btaste_cr17   ";
+    //arregloDVDs += "017,S,023,110,????????,vr_btaste_cr17   ";
     arregloDVDs += "017,M,023,110,????????,vr_btlbomb_cr17  ";
-    arregloDVDs += "019,S,023,110,????????,vr_btaste_cr19   ";
+    //arregloDVDs += "019,S,023,110,????????,vr_btaste_cr19   ";
     arregloDVDs += "019,M,023,110,????????,vr_btlbomb_cr19  ";
     return arregloDVDs;
 }
@@ -1782,7 +1782,7 @@ string ADE_Insect_Spider_getVariado() {
     arregloDVDs +=  "011,M,030,110,????????,vr_spe_cr11      "; //
     arregloDVDs +=  "012,L,023,110,????????,vr_trac_cr12     "; //
     arregloDVDs +=  "012,M,030,110,????????,spidphase003     "; // Magical Beast 18     "Insects / Spieders / Araña de Fase D&D" 14.37 Insectos         Visto mod
-    arregloDVDs +=  "013,M,030,110,????????,vr_spg_cr13      "; //
+    //arregloDVDs +=  "013,M,030,110,????????,vr_spg_cr13      "; //
     return arregloDVDs;
 }
 
