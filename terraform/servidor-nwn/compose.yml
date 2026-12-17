@@ -21,6 +21,9 @@ services:
       - "5121:5121/udp"
     volumes:
       - ./nwn:/nwn/home
+      # El servidor corre con /nwn/run como carpeta de usuario (no /nwn/home): su settings.tml se monta ahí.
+      # Lo sube Terraform desde servidor-nwn/settings.tml; solo lectura, así el servidor no lo reescribe al cerrar.
+      - ./config/settings.tml:/nwn/run/settings.tml:ro
     environment:
       NWN_PORT: 5121
       NWN_MODULE: RDO                       # nombre del .mod en nwn/modules, sin extensión

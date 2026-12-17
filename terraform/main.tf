@@ -301,6 +301,16 @@ resource "terraform_data" "levantar_compose" {
     destination = "${var.punto_montaje}/nwsync-script/90-nwsync.sh"
   }
 
+  # settings.tml del servidor (el compose lo monta en /nwn/run, la carpeta de usuario de nwserver)
+  provisioner "remote-exec" {
+    inline = ["mkdir -p ${var.punto_montaje}/config"]
+  }
+
+  provisioner "file" {
+    source      = "${path.module}/servidor-nwn/settings.tml"
+    destination = "${var.punto_montaje}/config/settings.tml"
+  }
+
   # .env con la IP y las contraseñas. Los valores van entre comillas simples para que docker compose
   # no interprete un "$" dentro de una contraseña como variable.
   provisioner "file" {
@@ -320,6 +330,35 @@ resource "terraform_data" "levantar_compose" {
       # --remove-orphans: borra contenedores que ya no están en el compose (por ejemplo ocupar-recursos)
       "sudo docker compose up -d --remove-orphans",
       "sudo docker ps --format '{{.Names}}: {{.Status}}'",
+    ]
+  }
+}
+
+# ---------------- settings.tml del servidor ----------------
+# nwserver solo lee settings.tml al arrancar: si cambia servidor-nwn/settings.tml, lo sube y reinicia el
+# contenedor nwserver (sin aviso a los jugadores; conviene aplicarlo con el servidor vacío). El primer
+# levantar_compose ya lo sube antes de crear el contenedor, para que docker no monte una carpeta en su lugar.
+resource "terraform_data" "settings_servidor" {
+  triggers_replace = [filemd5("${path.module}/servidor-nwn/settings.tml")]
+  depends_on       = [terraform_data.levantar_compose]
+
+  connection {
+    type        = "ssh"
+    host        = local.conexion_ssh.host
+    user        = "ubuntu"
+    private_key = local.conexion_ssh.private_key
+    timeout     = "5m"
+  }
+
+  provisioner "file" {
+    source      = "${path.module}/servidor-nwn/settings.tml"
+    destination = "${var.punto_montaje}/config/settings.tml"
+  }
+
+  provisioner "remote-exec" {
+    inline = [
+      "sudo docker restart nwserver",
+      "sudo docker exec nwserver sh -c 'grep -A3 \"^\\[ruleset\\]\" /nwn/run/settings.tml'",
     ]
   }
 }
