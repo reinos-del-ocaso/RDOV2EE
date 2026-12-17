@@ -1,0 +1,11 @@
+# settings.tml del servidor (Reinos del Ocaso).
+# Terraform lo sube a <punto_montaje>/config/settings.tml y el compose lo monta (solo lectura) en
+# /nwn/run/settings.tml, que es el que lee nwserver: la carpeta de usuario del servidor es /nwn/run, no /nwn/home.
+# Las opciones que no figuran acá quedan en su valor por defecto. Las que también se pasan con variables NWN_*
+# del compose (dificultad, PvP, ELC, ILR, niveles, jugadores...) se toman de esas variables.
+
+[ruleset]
+        # vida máxima del dado al subir de nivel
+        always-roll-max-hitpoints-on-levelup = true
+        # los jugadores no pueden examinar los efectos activos
+        show-active-effects = false
