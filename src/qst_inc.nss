@@ -61,6 +61,8 @@ const int    QST_DIST_SGE           = 4;
 // Mision de caceria: cazar N criaturas en un grupo de areas conectadas (no toca las areas).
 const int    QST_PROB_CAZA          = 30;    // % de las ofertas que son de caceria (el resto, de jefe)
 const int    QST_PLAZO_CAZA         = 3600;  // segundos para cazar y volver (60 minutos)
+const int    QST_CAZA_CR_MAS = 2;   // caceria: el CR de las areas sube 1 a este valor mientras dura
+const int    QST_CAZA_DIST_SGE = 2; // caceria: el SGE "inusual" se toma de areas a hasta estos mapas del grupo
 const int    QST_CAZA_MIN_AREAS     = 4;     // areas minimas del grupo
 const int    QST_CAZA_MAX_AREAS     = 6;     // areas maximas del grupo
 const int    QST_CAZA_GRUPOS_MIN    = 7;     // N = criaturas promedio por encuentro x grupos sorteados (7 a 10)
@@ -369,7 +371,7 @@ object QST_buscarZona( object origen, int nNivel ) {
         if( GetIsObjectValid( a )
             && GetLocalInt( a, RS_estado_VN ) == RS_Estado_PASIVO
             && GetLocalString( a, "QSTid" ) == ""
-            && GetLocalString( a, "QSTcaza" ) == ""
+            && GetLocalString( a, "QSTcaza" ) == "" && !GetLocalInt( a, "QSTcazaAlt" )
             && !Area_isAPjInside( a ) ) {
             nValidas++;
             if( nValidas == 1 ) o1 = a;
@@ -510,9 +512,26 @@ void QST_limpiarAlVaciar( object area ) {
         RS_Area_clean( area );
 }
 
+void QST_deshacerZona( object area, int bDestruir );
+void QST_deshacerZonaReintento( object area, string sId, int bDestruir );
+void QST_deshacerZonaReintento( object area, string sId, int bDestruir ) {
+    DeleteLocalInt( area, "QSTdeshacerPend" );
+    if( GetLocalString( area, "QSTid" ) == sId )
+        QST_deshacerZona( area, bDestruir );
+}
+
+// Deja la zona como estaba. Con PJ adentro no se toca (no se borran criaturas a la vista ni cambia el spawn):
+// se reintenta cada 30 s, desde el area, hasta que quede vacia.
 void QST_deshacerZona( object area, int bDestruir ) {
     if( GetLocalString( area, "QSTid" ) == "" )
         return;
+    if( Area_isAPjInside( area ) ) {
+        if( !GetLocalInt( area, "QSTdeshacerPend" ) ) {
+            SetLocalInt( area, "QSTdeshacerPend", TRUE );
+            AssignCommand( area, DelayCommand( 30.0, QST_deshacerZonaReintento( area, GetLocalString( area, "QSTid" ), bDestruir ) ) );
+        }
+        return;
+    }
     int nCant = GetLocalInt( area, "QSTcN" );
     int i;
     for( i = 0; i < nCant; i++ ) {
@@ -752,6 +771,117 @@ object QST_buscarNpc( object pc ) {
 }
 
 // Devuelve el NPC a su estado normal.
+// "Actividad inusual" de la caceria: mientras dura la mision, las areas del grupo generan con el CR subido
+// (+1 o +2) y/o con el SGE de alguna area a hasta 2 mapas del grupo (por ejemplo, muertos vivientes si hay un
+// cementerio cerca). Los valores originales del area se guardan y se restauran al terminar (QST_liberarNpc).
+void QST_cazaAlterarArea( object a, int nCrMas, string sSge );
+void QST_cazaAlterarArea( object a, int nCrMas, string sSge ) {
+    if( !GetLocalInt( a, "QSTcazaAlt" ) ) {
+        SetLocalInt( a, "QSTcazaAlt", TRUE );
+        SetLocalInt( a, "QSTcazaCrOrig", GetLocalInt( a, RS_crArea_PN ) );
+        SetLocalString( a, "QSTcazaSgeOrig", GetLocalString( a, RS_sge_PN ) );
+    }
+    if( nCrMas > 0 )
+        SetLocalInt( a, RS_crArea_PN, GetLocalInt( a, "QSTcazaCrOrig" ) + nCrMas );
+    if( sSge != "" )
+        SetLocalString( a, RS_sge_PN, sSge );
+}
+void QST_cazaRestaurarArea( object a );
+void QST_cazaRestaurarReintento( object a );
+void QST_cazaRestaurarReintento( object a ) {
+    DeleteLocalInt( a, "QSTcazaReintento" );
+    QST_cazaRestaurarArea( a );
+}
+
+// Con PJ adentro no se toca: se reintenta cada 30 s hasta que el area quede vacia (corre en el area, asi no
+// depende de ningun PJ ni NPC). Si mientras tanto el area vuelve a una caceria, no se restaura.
+void QST_cazaRestaurarArea( object a );
+void QST_cazaRestaurarArea( object a ) {
+    if( !GetLocalInt( a, "QSTcazaAlt" ) || GetLocalString( a, "QSTcaza" ) != "" )
+        return;
+    if( Area_isAPjInside( a ) ) {
+        if( !GetLocalInt( a, "QSTcazaReintento" ) ) {
+            SetLocalInt( a, "QSTcazaReintento", TRUE );
+            AssignCommand( a, DelayCommand( 30.0, QST_cazaRestaurarReintento( a ) ) );
+        }
+        return;
+    }
+    SetLocalInt( a, RS_crArea_PN, GetLocalInt( a, "QSTcazaCrOrig" ) );
+    SetLocalString( a, RS_sge_PN, GetLocalString( a, "QSTcazaSgeOrig" ) );
+    DeleteLocalInt( a, "QSTcazaAlt" );
+    DeleteLocalInt( a, "QSTcazaCrOrig" );
+    DeleteLocalString( a, "QSTcazaSgeOrig" );
+}
+
+/////////////////////////////// salvaguardas ////////////////////////////////////
+// Cada ranura de mision guarda en el modulo su NPC, el tipo y las areas que toco. Si el NPC desaparece (muerto,
+// destruido) sus ciclos se cortan y nada limpiaria; QST_vigilar (desde el heartbeat de cualquier PJ) detecta la
+// ranura huerfana y deja las areas como estaban. Tambien limpia a los PJ que vuelven (relog) con una mision que
+// ya termino mientras estaban desconectados, y las ofertas pendientes que quedaron colgadas.
+
+void QST_slotRegistrar( int nSlot, object npc, int nTipo, object oArea, int nAreasCaza );
+void QST_slotRegistrar( int nSlot, object npc, int nTipo, object oArea, int nAreasCaza ) {
+    object oMod = GetModule();
+    string sN = IntToString( nSlot );
+    SetLocalObject( oMod, "QSTslotNpc" + sN, npc );
+    SetLocalInt( oMod, "QSTslotTipo" + sN, nTipo );
+    if( nTipo == 1 ) {
+        SetLocalObject( oMod, "QSTslotA" + sN + "_0", oArea );
+        SetLocalInt( oMod, "QSTslotAN" + sN, 1 );
+    }
+    else {
+        int i;
+        for( i = 0; i < nAreasCaza; i++ )
+            SetLocalObject( oMod, "QSTslotA" + sN + "_" + IntToString( i ), GetLocalObject( npc, "QSTgrupo" + IntToString( i ) ) );
+        SetLocalInt( oMod, "QSTslotAN" + sN, nAreasCaza );
+    }
+}
+
+void QST_slotBorrarRegistro( int nSlot );
+void QST_slotBorrarRegistro( int nSlot ) {
+    object oMod = GetModule();
+    string sN = IntToString( nSlot );
+    int nAreas = GetLocalInt( oMod, "QSTslotAN" + sN );
+    int i;
+    for( i = 0; i < nAreas; i++ )
+        DeleteLocalObject( oMod, "QSTslotA" + sN + "_" + IntToString( i ) );
+    DeleteLocalInt( oMod, "QSTslotAN" + sN );
+    DeleteLocalInt( oMod, "QSTslotTipo" + sN );
+    DeleteLocalObject( oMod, "QSTslotNpc" + sN );
+}
+
+// SGE al azar de las areas a hasta QST_CAZA_DIST_SGE mapas del grupo (QSTgrupo0..n-1 en el modulo) que no use
+// ninguna area del grupo. "" si no hay.
+string QST_cazaSgeVecino( int nAreas );
+string QST_cazaSgeVecino( int nAreas ) {
+    object oMod = GetModule();
+    string sRefs = "";
+    string sSges = "";
+    int i;
+    for( i = 0; i < nAreas; i++ ) {
+        object a = GetLocalObject( oMod, "QSTgrupo" + IntToString( i ) );
+        string sRef = GetResRef( a );
+        string sSge = GetLocalString( a, RS_sge_PN );
+        if( FindSubString( sRef, "'" ) < 0 )
+            sRefs += ( sRefs == "" ? "" : "," ) + "'" + sRef + "'";
+        if( sSge != "" && FindSubString( sSge, "'" ) < 0 )
+            sSges += ( sSges == "" ? "" : "," ) + "'" + sSge + "'";
+    }
+    if( sRefs == "" )
+        return "";
+    if( sSges == "" )
+        sSges = "''";
+    sqlquery q = SqlPrepareQueryObject( oMod,
+        "WITH RECURSIVE r(ref, d) AS (SELECT ref, 0 FROM qst_area WHERE ref IN (" + sRefs + ") " +
+        "UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
+        "SELECT DISTINCT a.sge FROM r JOIN qst_area a ON a.ref = r.ref WHERE a.sge <> '' AND a.cr > 0 " +
+        "AND a.sge NOT IN (" + sSges + ") ORDER BY random() LIMIT 1;" );
+    SqlBindInt( q, "@max", QST_CAZA_DIST_SGE );
+    if( SqlStep( q ) )
+        return SqlGetString( q, 0 );
+    return "";
+}
+
 void QST_liberarNpc( object npc );
 void QST_liberarNpc( object npc ) {
     // caceria: las areas del grupo dejan de estar marcadas
@@ -759,8 +889,10 @@ void QST_liberarNpc( object npc ) {
     int g;
     for( g = 0; g < nGrupo; g++ ) {
         object oG = GetLocalObject( npc, "QSTgrupo" + IntToString( g ) );
-        if( GetLocalString( oG, "QSTcaza" ) == GetLocalString( npc, "QSTid" ) )
+        if( GetLocalString( oG, "QSTcaza" ) == GetLocalString( npc, "QSTid" ) ) {
             DeleteLocalString( oG, "QSTcaza" );
+            QST_cazaRestaurarArea( oG ); // vuelve el CR y el SGE originales
+        }
         DeleteLocalObject( npc, "QSTgrupo" + IntToString( g ) );
     }
     DeleteLocalInt( npc, "QSTgrupoN" );
@@ -769,8 +901,10 @@ void QST_liberarNpc( object npc ) {
     DeleteLocalInt( npc, "QSTxp" );
     DeleteLocalInt( npc, "QSTcuenta" );
     int nSlot = GetLocalInt( npc, "QSTslot" );
-    if( nSlot > 0 && GetLocalString( GetModule(), "QSTslot" + IntToString( nSlot ) ) == GetLocalString( npc, "QSTid" ) )
+    if( nSlot > 0 && GetLocalString( GetModule(), "QSTslot" + IntToString( nSlot ) ) == GetLocalString( npc, "QSTid" ) ) {
         DeleteLocalString( GetModule(), "QSTslot" + IntToString( nSlot ) );
+        QST_slotBorrarRegistro( nSlot );
+    }
     DeleteLocalInt( npc, "QSTslot" );
     string sOrig = GetLocalString( npc, "QSTconvOrig" );
     if( GetLocalString( npc, "QSTid" ) != "" )
@@ -865,6 +999,7 @@ void QST_ofrecer( object pc, object npc, object area ) {
     SetLocalString( npc, "QSTcamino", GetLocalString( GetModule(), "QSTcamino" ) );
     SetLocalString( npc, "QSTfuente", oFuente == area ? "" : GetName( oFuente ) );
     SetLocalString( GetModule(), "QSTslot" + IntToString( nSlot ), sId );
+    QST_slotRegistrar( nSlot, npc, 1, area, 0 );
     SetLocalInt( npc, "QSTslot", nSlot );
     SetLocalInt( npc, "QSTxp", QST_XP_MIN + Random( QST_XP_MAX - QST_XP_MIN + 1 ) );
     int nTok = QST_TOKEN_BASE + nSlot * 10;
@@ -924,7 +1059,7 @@ int QST_buscarGrupoCaza( object origen, int nNivel ) {
         int nCant = 0;
         while( SqlStep( g ) ) {
             object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( g, 0 ) );
-            if( GetIsObjectValid( a ) && GetLocalString( a, "QSTcaza" ) == "" && GetLocalString( a, "QSTid" ) == "" ) {
+            if( GetIsObjectValid( a ) && GetLocalString( a, "QSTcaza" ) == "" && !GetLocalInt( a, "QSTcazaAlt" ) && GetLocalString( a, "QSTid" ) == "" ) {
                 SetLocalObject( oMod, "QSTgrupo" + IntToString( nCant ), a );
                 nCant++;
             }
@@ -986,9 +1121,19 @@ int QST_ofrecerCaza( object pc, object npc, int nNivel ) {
     }
     string sId = IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
 
+    int i;
+    // actividad inusual: CR +1/+2, SGE de un area cercana, o ambas (al azar); se aplica antes de las muestras
+    int nModo = Random( 3 ); // 0 = CR, 1 = SGE vecino, 2 = ambos
+    int nCrMas = nModo != 1 ? 1 + Random( QST_CAZA_CR_MAS ) : 0;
+    string sSgeVecino = nModo != 0 ? QST_cazaSgeVecino( nAreas ) : "";
+    if( nCrMas == 0 && sSgeVecino == "" )
+        nCrMas = 1 + Random( QST_CAZA_CR_MAS );
+    for( i = 0; i < nAreas; i++ )
+        QST_cazaAlterarArea( GetLocalObject( oMod, "QSTgrupo" + IntToString( i ) ), nCrMas, sSgeVecino );
+
     // criaturas promedio por encuentro: muestras en hasta dos areas del grupo sin jugadores (para que nadie vea
     // aparecer y desaparecer criaturas); si no se puede, 4
-    int nSuma = 0, nMuestras = 0, i;
+    int nSuma = 0, nMuestras = 0;
     for( i = 0; i < nAreas && nMuestras < 2; i++ ) {
         object a = GetLocalObject( oMod, "QSTgrupo" + IntToString( i ) );
         if( !Area_isAPjInside( a ) ) {
@@ -1015,6 +1160,7 @@ int QST_ofrecerCaza( object pc, object npc, int nNivel ) {
         DeleteLocalObject( oMod, "QSTgrupo" + IntToString( i ) );
     }
     object oPrimera = GetLocalObject( npc, "QSTgrupo0" );
+    QST_dbg( pc, "caceria: actividad inusual CR+" + IntToString( nCrMas ) + ( sSgeVecino != "" ? ", sge " + sSgeVecino : "" ) );
     QST_dbg( pc, "caceria: " + IntToString( nAreas ) + " areas desde " + GetResRef( oPrimera ) + ", " + IntToString( nMuestras ) +
         " muestras, promedio " + IntToString( nPromedio100 / 100 ) + "." + IntToString( nPromedio100 % 100 ) + " x " + IntToString( nGrupos ) + " grupos = " + IntToString( nObjetivo ) );
     SetLocalInt( npc, "QSTgrupoN", nAreas );
@@ -1027,6 +1173,7 @@ int QST_ofrecerCaza( object pc, object npc, int nNivel ) {
     SetLocalString( npc, "QSTcamino", GetLocalString( oMod, "QSTcamino" ) );
 
     SetLocalString( oMod, "QSTslot" + IntToString( nSlot ), sId );
+    QST_slotRegistrar( nSlot, npc, 2, OBJECT_INVALID, nAreas );
     SetLocalInt( npc, "QSTslot", nSlot );
     int nTok = QST_TOKEN_BASE + nSlot * 10;
     SetCustomToken( nTok + 1, GetName( npc ) );
@@ -1050,12 +1197,75 @@ int QST_ofrecerCaza( object pc, object npc, int nNivel ) {
 /////////////////////////////// heartbeat del PJ //////////////////////////////////
 
 void QST_heartbeatPJ( object pc );
+void QST_salirMiembro( object m, int bFallo );
+
+// Ranuras huerfanas (el NPC ya no existe o tiene otra mision): las areas vuelven a su estado original.
+void QST_vigilarSlots();
+void QST_vigilarSlots() {
+    object oMod = GetModule();
+    int nAhora = QST_ahora();
+    if( GetLocalInt( oMod, "QSTvigilado" ) > nAhora - 25 )
+        return; // una vez cada 30 s para todo el modulo
+    SetLocalInt( oMod, "QSTvigilado", nAhora );
+    int n;
+    for( n = 1; n <= QST_MAX_ACTIVAS; n++ ) {
+        string sN = IntToString( n );
+        string sId = GetLocalString( oMod, "QSTslot" + sN );
+        if( sId == "" )
+            continue;
+        object npc = GetLocalObject( oMod, "QSTslotNpc" + sN );
+        if( GetIsObjectValid( npc ) && GetLocalString( npc, "QSTid" ) == sId )
+            continue;
+        int nTipo = GetLocalInt( oMod, "QSTslotTipo" + sN );
+        int nAreas = GetLocalInt( oMod, "QSTslotAN" + sN );
+        int i;
+        for( i = 0; i < nAreas; i++ ) {
+            object a = GetLocalObject( oMod, "QSTslotA" + sN + "_" + IntToString( i ) );
+            if( !GetIsObjectValid( a ) )
+                continue;
+            if( nTipo == 1 && GetLocalString( a, "QSTid" ) == sId )
+                QST_deshacerZona( a, TRUE );
+            else if( nTipo == 2 && GetLocalString( a, "QSTcaza" ) == sId ) {
+                DeleteLocalString( a, "QSTcaza" );
+                QST_cazaRestaurarArea( a );
+            }
+        }
+        WriteTimestampedLogEntry( "QST: ranura " + sN + " huerfana (mision " + sId + "), areas restauradas." );
+        DeleteLocalString( oMod, "QSTslot" + sN );
+        QST_slotBorrarRegistro( n );
+    }
+}
+
+// PJ con una mision u oferta que ya no existe (por ejemplo, termino mientras estaba desconectado).
+void QST_vigilarPJ( object pc );
+void QST_vigilarPJ( object pc ) {
+    string sId = GetLocalString( pc, "QSTid" );
+    if( sId != "" ) {
+        object npc = GetLocalObject( pc, "QSTnpc" );
+        if( !GetIsObjectValid( npc ) || GetLocalString( npc, "QSTid" ) != sId ) {
+            int nSlot = GetLocalInt( pc, "QSTslot" );
+            if( nSlot > 0 )
+                RemoveJournalQuestEntry( QST_DIARIO + IntToString( nSlot ), pc, FALSE, FALSE );
+            QST_salirMiembro( pc, FALSE );
+            SendMessageToPC( pc, "Tu encargo ya no está vigente." );
+        }
+    }
+    object npcPend = GetLocalObject( pc, "QSTnpcPend" );
+    if( GetLocalObject( pc, "QSTnpcPend" ) != OBJECT_INVALID
+        && ( !GetIsObjectValid( npcPend ) || GetLocalObject( npcPend, "QSTpj" ) != pc ) )
+        DeleteLocalObject( pc, "QSTnpcPend" );
+}
+
 void QST_heartbeatPJ( object pc ) {
     // cada 5 pulsos (30 s)
     int nTick = GetLocalInt( pc, "QSTtick" ) + 1;
     if( nTick >= 5 ) nTick = 0;
     SetLocalInt( pc, "QSTtick", nTick );
-    if( nTick != 0 || GetIsDM( pc ) || GetIsDead( pc ) )
+    if( nTick != 0 || GetIsDM( pc ) )
+        return;
+    QST_vigilarSlots();
+    QST_vigilarPJ( pc );
+    if( GetIsDead( pc ) )
         return;
 
     // el reloj corre solo sin mision activa ni oferta pendiente
