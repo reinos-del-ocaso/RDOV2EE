@@ -153,6 +153,8 @@ const int SPC_LUGARES_PARTY = 4;
 
 // Los fantasmas son de este numero de niveles por debajo del miembro de mayor nivel.
 const int SPC_FANTASMA_NIVELES_ABAJO = 5;
+// Nivel minimo de un fantasma (12/2026), sin pasar el nivel del miembro de mayor nivel.
+const int SPC_FANTASMA_NIVEL_MIN = 3;
 
 // Pena por brecha: sin pena hasta BRECHA_SIN_PENA niveles por debajo del nivel del party; cero desde BRECHA_CERO.
 const float SPC_BRECHA_SIN_PENA = 5.0;
@@ -162,7 +164,7 @@ const float SPC_BRECHA_CERO = 11.0;
 // escala = ( SOBRENIVEL_CR_REF / CR )^SOBRENIVEL_EXP debajo de CR_REF (1 desde ahi). Curva suave, sin cortes a 0.
 const float SPC_SOBRENIVEL_COEF = 0.0387;
 const float SPC_SOBRENIVEL_CR_REF = 13.0;
-const float SPC_SOBRENIVEL_EXP = 1.27;
+const float SPC_SOBRENIVEL_EXP = 0.65;
 
 
 // Poder de un sujeto de nivel X respecto al nivel de referencia Y, con la curva de jugadores.
@@ -228,6 +230,10 @@ struct SPC_ResultadoParty SPC_calcularParty( object party, int nivelReferencia, 
 
     if( resultado.cantMiembros > 0 && resultado.cantMiembros < SPC_LUGARES_PARTY ) {
         int nivelFantasma = resultado.nivelMayor - SPC_FANTASMA_NIVELES_ABAJO;
+        if( nivelFantasma < SPC_FANTASMA_NIVEL_MIN )
+            nivelFantasma = SPC_FANTASMA_NIVEL_MIN;
+        if( nivelFantasma > resultado.nivelMayor )
+            nivelFantasma = resultado.nivelMayor;
         if( nivelFantasma < 1 )
             nivelFantasma = 1;
         float poderFantasma = SPC_poderRelativoJugador( IntToFloat( nivelFantasma ), referencia );
@@ -258,11 +264,11 @@ float SPC_factorBrecha( float diferencia ) {
 // Factor por sobrenivel: 'diferencia' = nivel del party - CR del encuentro.
 // Premio que queda segun la diferencia (d) y el CR:
 //   CR 13+:  d1 96%, d2 86%, d3 71%, d4 54%, d5 38%, d6 25%, d7 15%
-//   CR 10:   d1 95%, d2 81%, d3 62%, d4 42%, d5 26%, d6 14%, d7  7%
-//   CR 8:    d1 93%, d2 75%, d3 52%, d4 32%, d5 17%, d6  8%, d7  3%
-//   CR 6:    d1 90%, d2 66%, d3 39%, d4 19%, d5  8%, d6  2%
-//   CR 4:    d1 84%, d2 50%, d3 21%, d4  6%, d5  1%
-//   CR 2:    d1 66%, d2 19%, d3  2%
+//   CR 10:   d1 96%, d2 83%, d3 66%, d4 48%, d5 32%, d6 19%, d7 11%
+//   CR 8:    d1 95%, d2 81%, d3 62%, d4 43%, d5 27%, d6 15%, d7  7%
+//   CR 6:    d1 94%, d2 77%, d3 56%, d4 36%, d5 20%, d6 10%, d7  4%
+//   CR 4:    d1 92%, d2 72%, d3 47%, d4 26%, d5 12%, d6  5%, d7  2%
+//   CR 2:    d1 88%, d2 59%, d3 31%, d4 12%, d5  4%, d6  1%
 float SPC_factorSobrenivel( float diferencia, int nCr );
 float SPC_factorSobrenivel( float diferencia, int nCr ) {
     if( diferencia <= 0.0 )
