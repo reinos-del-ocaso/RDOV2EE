@@ -158,10 +158,11 @@ const int SPC_FANTASMA_NIVELES_ABAJO = 5;
 const float SPC_BRECHA_SIN_PENA = 5.0;
 const float SPC_BRECHA_CERO = 11.0;
 
-// Pena por sobrenivel: se pierde SOBRENIVEL_COEF * d^2 (d = nivel del party - CR).
-const float SPC_SOBRENIVEL_COEF = 0.025;
-// Debajo de este CR la pena por sobrenivel crece en proporcion CR_REF / CR (12/2026).
+// Pena por sobrenivel (12/2026): factor = e^( -SOBRENIVEL_COEF * escala * d^2 ), d = nivel del party - CR,
+// escala = ( SOBRENIVEL_CR_REF / CR )^SOBRENIVEL_EXP debajo de CR_REF (1 desde ahi). Curva suave, sin cortes a 0.
+const float SPC_SOBRENIVEL_COEF = 0.0387;
 const float SPC_SOBRENIVEL_CR_REF = 13.0;
+const float SPC_SOBRENIVEL_EXP = 1.27;
 
 
 // Poder de un sujeto de nivel X respecto al nivel de referencia Y, con la curva de jugadores.
@@ -255,19 +256,19 @@ float SPC_factorBrecha( float diferencia ) {
 }
 
 // Factor por sobrenivel: 'diferencia' = nivel del party - CR del encuentro.
-// Se pierde SPC_SOBRENIVEL_COEF * d^2, multiplicado por SPC_SOBRENIVEL_CR_REF / CR cuando el CR es menor que
-// SPC_SOBRENIVEL_CR_REF (12/2026): a CR bajo unos pocos niveles de mas son una diferencia de poder mucho mayor.
-// Desde CR 13: +1: -3 %, +2: -10 %, +3: -22 %, +4: -40 %, +5: -62 %, +6: -90 %, +7 o mas: 0.
-// A CR 4 (x3.25): +1: -8 %, +2: -33 %, +3: -73 %, +3.5 o mas: 0.
+// Premio que queda segun la diferencia (d) y el CR:
+//   CR 13+:  d1 96%, d2 86%, d3 71%, d4 54%, d5 38%, d6 25%, d7 15%
+//   CR 10:   d1 95%, d2 81%, d3 62%, d4 42%, d5 26%, d6 14%, d7  7%
+//   CR 8:    d1 93%, d2 75%, d3 52%, d4 32%, d5 17%, d6  8%, d7  3%
+//   CR 6:    d1 90%, d2 66%, d3 39%, d4 19%, d5  8%, d6  2%
+//   CR 4:    d1 84%, d2 50%, d3 21%, d4  6%, d5  1%
+//   CR 2:    d1 66%, d2 19%, d3  2%
 float SPC_factorSobrenivel( float diferencia, int nCr );
 float SPC_factorSobrenivel( float diferencia, int nCr ) {
     if( diferencia <= 0.0 )
         return 1.0;
     float fEscala = 1.0;
     if( nCr > 0 && IntToFloat( nCr ) < SPC_SOBRENIVEL_CR_REF )
-        fEscala = SPC_SOBRENIVEL_CR_REF / IntToFloat( nCr );
-    float factor = 1.0 - SPC_SOBRENIVEL_COEF * fEscala * diferencia * diferencia;
-    if( factor < 0.0 )
-        factor = 0.0;
-    return factor;
+        fEscala = pow( SPC_SOBRENIVEL_CR_REF / IntToFloat( nCr ), SPC_SOBRENIVEL_EXP );
+    return pow( 2.718281828, -SPC_SOBRENIVEL_COEF * fEscala * diferencia * diferencia );
 }
