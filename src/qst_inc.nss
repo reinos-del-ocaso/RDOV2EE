@@ -21,7 +21,7 @@ Variables locales (se pierden con el reinicio del modulo, a proposito):
         QSTnpcPend (oferta pendiente), QSTreloj (segundos acumulados), QSTenfriar
   NPC:  QSTid, QSTestado (1 llamando, 2 ventana abierta, 3 mision activa), QSTpj, QSTdueno,
         QSTarea, QSTjefe, QSTforma, QSTcr, QSTinicio, QSTfin, QSTconvOrig
-  Area: QSTid, QSTjefe, QSTcrOrig, QSTpmcrOrig, QSTcN / QSTc<n> (criaturas del encuentro)
+  Area: QSTid, QSTjefe, QSTcrOrig, QSTftaOrig, QSTpmcrOrig, QSTcN / QSTc<n> (criaturas del encuentro)
 Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_misiones.sqlite3),
   clave = CD key publica + "|" + nombre exacto. Columnas: fama, reloj (segundos acumulados hacia la
   proxima mision) y visto (hora unix del ultimo guardado). Al entrar, el tiempo desconectado desde
@@ -283,6 +283,18 @@ void QST_setReloj( object pc, int nSegundos, int bGuardar ) {
 /////////////////////////////// grafo de areas //////////////////////////////////
 // Se arma en cada arranque (mod_onmoduleload) en la base SQLite del modulo, en tandas.
 
+// CR efectivo de los encuentros del area: el CR del area con el factor de transito (fta) aplicado, con la misma
+// cuenta que RS_getDatosSGE. Las areas CR 0 (seguras) quedan en 0.
+int QST_crEfectivo( object a );
+int QST_crEfectivo( object a ) {
+    int nCr = GetLocalInt( a, RS_crArea_PN );
+    int nFta = GetLocalInt( a, RS_factorTransitoArea_PN );
+    if( nCr <= 0 || nFta == 0 )
+        return nCr;
+    int nEf = FloatToInt( IntToFloat( nCr * ( 100 + nFta ) ) / 100.0 + 0.5 );
+    return nEf < 1 ? 1 : nEf;
+}
+
 void QST_grafoArea( object a );
 void QST_grafoArea( object a ) {
     object oMod = GetModule();
@@ -290,7 +302,7 @@ void QST_grafoArea( object a ) {
     SetLocalObject( oMod, "QSTA_" + sRef, a );
     sqlquery q = SqlPrepareQueryObject( oMod, "INSERT OR REPLACE INTO qst_area(ref, cr, sge) VALUES(@r, @c, @s);" );
     SqlBindString( q, "@r", sRef );
-    SqlBindInt( q, "@c", GetLocalInt( a, RS_crArea_PN ) );
+    SqlBindInt( q, "@c", QST_crEfectivo( a ) ); // CR real de sus encuentros (con el fta)
     SqlBindString( q, "@s", GetLocalString( a, RS_sge_PN ) );
     SqlStep( q );
     object o = GetFirstObjectInArea( a );
@@ -550,6 +562,8 @@ void QST_deshacerZona( object area, int bDestruir ) {
     }
     DeleteLocalInt( area, "QSTcN" );
     SetLocalInt( area, RS_crArea_PN, GetLocalInt( area, "QSTcrOrig" ) );
+    SetLocalInt( area, RS_factorTransitoArea_PN, GetLocalInt( area, "QSTftaOrig" ) );
+    DeleteLocalInt( area, "QSTftaOrig" );
     int nPmcr = GetLocalInt( area, "QSTpmcrOrig" );
     if( nPmcr == 0 )
         DeleteLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN );
@@ -571,10 +585,13 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     if( !GetIsObjectValid( oSonda ) )
         return OBJECT_INVALID;
 
-    // marcar la zona: CR +2, sin refuerzos, activa (asi un PJ que entre no genera el spawn inicial)
-    int nCr = GetLocalInt( area, RS_crArea_PN );
+    // marcar la zona: CR efectivo (con el fta) +2 y fta en 0 mientras dura, sin refuerzos, activa (asi un PJ
+    // que entre no genera el spawn inicial)
+    int nCr = QST_crEfectivo( area );
     SetLocalString( area, "QSTid", sId );
-    SetLocalInt( area, "QSTcrOrig", nCr );
+    SetLocalInt( area, "QSTcrOrig", GetLocalInt( area, RS_crArea_PN ) );
+    SetLocalInt( area, "QSTftaOrig", GetLocalInt( area, RS_factorTransitoArea_PN ) );
+    SetLocalInt( area, RS_factorTransitoArea_PN, 0 );
     SetLocalInt( area, "QSTpmcrOrig", GetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN ) );
     SetLocalInt( area, RS_crArea_PN, nCr + QST_SUBA_CR );
     SetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN, -100 );
@@ -779,10 +796,15 @@ void QST_cazaAlterarArea( object a, int nCrMas, string sSge ) {
     if( !GetLocalInt( a, "QSTcazaAlt" ) ) {
         SetLocalInt( a, "QSTcazaAlt", TRUE );
         SetLocalInt( a, "QSTcazaCrOrig", GetLocalInt( a, RS_crArea_PN ) );
+        SetLocalInt( a, "QSTcazaFtaOrig", GetLocalInt( a, RS_factorTransitoArea_PN ) );
+        SetLocalInt( a, "QSTcazaCrEf", QST_crEfectivo( a ) );
         SetLocalString( a, "QSTcazaSgeOrig", GetLocalString( a, RS_sge_PN ) );
+        // mientras dura la caceria el area genera con su CR efectivo (fta ya aplicado) y fta en 0
+        SetLocalInt( a, RS_crArea_PN, GetLocalInt( a, "QSTcazaCrEf" ) );
+        SetLocalInt( a, RS_factorTransitoArea_PN, 0 );
     }
     if( nCrMas > 0 )
-        SetLocalInt( a, RS_crArea_PN, GetLocalInt( a, "QSTcazaCrOrig" ) + nCrMas );
+        SetLocalInt( a, RS_crArea_PN, GetLocalInt( a, "QSTcazaCrEf" ) + nCrMas );
     if( sSge != "" )
         SetLocalString( a, RS_sge_PN, sSge );
 }
@@ -807,9 +829,12 @@ void QST_cazaRestaurarArea( object a ) {
         return;
     }
     SetLocalInt( a, RS_crArea_PN, GetLocalInt( a, "QSTcazaCrOrig" ) );
+    SetLocalInt( a, RS_factorTransitoArea_PN, GetLocalInt( a, "QSTcazaFtaOrig" ) );
     SetLocalString( a, RS_sge_PN, GetLocalString( a, "QSTcazaSgeOrig" ) );
     DeleteLocalInt( a, "QSTcazaAlt" );
     DeleteLocalInt( a, "QSTcazaCrOrig" );
+    DeleteLocalInt( a, "QSTcazaFtaOrig" );
+    DeleteLocalInt( a, "QSTcazaCrEf" );
     DeleteLocalString( a, "QSTcazaSgeOrig" );
 }
 
