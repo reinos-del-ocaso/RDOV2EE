@@ -160,6 +160,8 @@ const float SPC_BRECHA_CERO = 11.0;
 
 // Pena por sobrenivel: se pierde SOBRENIVEL_COEF * d^2 (d = nivel del party - CR).
 const float SPC_SOBRENIVEL_COEF = 0.025;
+// Debajo de este CR la pena por sobrenivel crece en proporcion CR_REF / CR (12/2026).
+const float SPC_SOBRENIVEL_CR_REF = 13.0;
 
 
 // Poder de un sujeto de nivel X respecto al nivel de referencia Y, con la curva de jugadores.
@@ -253,12 +255,18 @@ float SPC_factorBrecha( float diferencia ) {
 }
 
 // Factor por sobrenivel: 'diferencia' = nivel del party - CR del encuentro.
-// +1: -3 %, +2: -10 %, +3: -22 %, +4: -40 %, +5: -62 %, +6: -90 %, +7 o mas: 0.
-float SPC_factorSobrenivel( float diferencia );
-float SPC_factorSobrenivel( float diferencia ) {
+// Se pierde SPC_SOBRENIVEL_COEF * d^2, multiplicado por SPC_SOBRENIVEL_CR_REF / CR cuando el CR es menor que
+// SPC_SOBRENIVEL_CR_REF (12/2026): a CR bajo unos pocos niveles de mas son una diferencia de poder mucho mayor.
+// Desde CR 13: +1: -3 %, +2: -10 %, +3: -22 %, +4: -40 %, +5: -62 %, +6: -90 %, +7 o mas: 0.
+// A CR 4 (x3.25): +1: -8 %, +2: -33 %, +3: -73 %, +3.5 o mas: 0.
+float SPC_factorSobrenivel( float diferencia, int nCr );
+float SPC_factorSobrenivel( float diferencia, int nCr ) {
     if( diferencia <= 0.0 )
         return 1.0;
-    float factor = 1.0 - SPC_SOBRENIVEL_COEF * diferencia * diferencia;
+    float fEscala = 1.0;
+    if( nCr > 0 && IntToFloat( nCr ) < SPC_SOBRENIVEL_CR_REF )
+        fEscala = SPC_SOBRENIVEL_CR_REF / IntToFloat( nCr );
+    float factor = 1.0 - SPC_SOBRENIVEL_COEF * fEscala * diferencia * diferencia;
     if( factor < 0.0 )
         factor = 0.0;
     return factor;

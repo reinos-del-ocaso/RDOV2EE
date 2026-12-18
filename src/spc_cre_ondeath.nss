@@ -101,7 +101,7 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
                 }
 
                 // REWORK XP: pena por sobrenivel, medida con el nivel del party.
-                factorPremioEncuentro *= SPC_factorSobrenivel( resultadoParty.nivelParty - IntToFloat( nivelPremio ) );
+                factorPremioEncuentro *= SPC_factorSobrenivel( resultadoParty.nivelParty - IntToFloat( nivelPremio ), nivelPremio );
 
                 // El premio que recibe el party es proporcional a la dificultadRelativa, afectado por los bonos y penas.
                 float premioNominal = dificultadRelativa * factorPremioEncuentro;
