@@ -13,16 +13,27 @@
 
 const int   TROLL_REGEN_POR_RONDA = 5;   // HP por heartbeat
 const int   TROLL_PAUSA_HEARTBEATS = 2;  // al recibir acido/fuego: el que corre y uno completo mas
+const int   TROLL_RONDAS_CAIDO = 2;      // heartbeats que pasa tirado (derribo + paralisis) antes de levantarse
+
+// Tirado: derribo (EffectKnockdown, una ronda) y, ya en el piso, paralisis de escena hasta que se levanta. La
+// paralisis congela la pose de caido y frena tambien las acciones que fuerza el motor (ataques de oportunidad).
+void Troll_paralizarCaido( object oTroll );
+void Troll_paralizarCaido( object oTroll ) {
+    if( !GetLocalInt( oTroll, "trollCaido" ) || GetIsDead( oTroll ) )
+        return;
+    effect eCaido = TagEffect( SupernaturalEffect( EffectCutsceneParalyze() ), "TrollCaido" );
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, eCaido, oTroll );
+}
 
 void Troll_levantar() {
     object oSelf = OBJECT_SELF;
+    DeleteLocalInt( oSelf, "trollCaido" );
     effect e = GetFirstEffect( oSelf );
     while( GetIsEffectValid( e ) ) {
         if( GetEffectTag( e ) == "TrollCaido" )
             RemoveEffect( oSelf, e );
         e = GetNextEffect( oSelf );
     }
-    DeleteLocalInt( oSelf, "trollCaido" );
     FloatingTextStringOnCreature( "*" + GetName( oSelf ) + " se levanta con las heridas cerradas*", oSelf, FALSE );
 }
 
@@ -30,11 +41,10 @@ void Troll_caer() {
     object oSelf = OBJECT_SELF;
     if( GetLocalInt( oSelf, "trollCaido" ) )
         return;
-    SetLocalInt( oSelf, "trollCaido", TRUE );
+    SetLocalInt( oSelf, "trollCaido", TROLL_RONDAS_CAIDO );
     AssignCommand( oSelf, ClearAllActions( TRUE ) );
-    AssignCommand( oSelf, PlayAnimation( ANIMATION_LOOPING_DEAD_FRONT, 1.0, 60.0 ) );
-    effect eCaido = TagEffect( SupernaturalEffect( EffectCutsceneParalyze() ), "TrollCaido" );
-    ApplyEffectToObject( DURATION_TYPE_PERMANENT, eCaido, oSelf );
+    ApplyEffectToObject( DURATION_TYPE_TEMPORARY, SupernaturalEffect( EffectKnockdown() ), oSelf, 6.0 );
+    DelayCommand( 1.5, Troll_paralizarCaido( oSelf ) ); // ya en el piso
     FloatingTextStringOnCreature( "*" + GetName( oSelf ) + " cae, pero sus heridas empiezan a cerrarse*", oSelf, FALSE );
 }
 
@@ -121,6 +131,11 @@ void Troll_onHeartbeat() {
             nCura = nMax - nActual;
         ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectHeal( nCura ), oSelf );
     }
-    if( GetLocalInt( oSelf, "trollCaido" ) )
-        Troll_levantar();
+    int nCaido = GetLocalInt( oSelf, "trollCaido" );
+    if( nCaido > 0 ) {
+        if( nCaido <= 1 )
+            Troll_levantar();
+        else
+            SetLocalInt( oSelf, "trollCaido", nCaido - 1 );
+    }
 }

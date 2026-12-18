@@ -107,16 +107,16 @@ string ADE_Animales_AveDiurna_getVariado() {
     string arregloDVDs;
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDVDs +=  "003,M,023,110,????????,aguila           "; // animal 3     "Animal / Birds / Aguila D&D" Animales
-    arregloDVDs +=  "004,M,023,110,????????,halcon           "; // animal 5 (6hp x HD) "Animals / Birds / Halcon D&D"
-    arregloDVDs +=  "007,M,023,110,????????,aguila001        "; // animal 8     "Animal / Birds / Aguila D&D" Animales
+//    arregloDVDs +=  "004,M,023,110,????????,halcon           "; // animal 5 (6hp x HD) "Animals / Birds / Halcon D&D"
+//    arregloDVDs +=  "007,M,023,110,????????,aguila001        "; // animal 8     "Animal / Birds / Aguila D&D" Animales
     //arregloDVDs +=  "008,M,023,110,????????,vr_eag_cr08      "; //
     //arregloDVDs +=  "009,M,023,110,????????,vr_eag_cr09      "; //
-    arregloDVDs +=  "010,M,023,110,????????,vr_eag_cr10      "; //
+//    arregloDVDs +=  "010,M,023,110,????????,vr_eag_cr10      "; //
     arregloDVDs +=  "012,M,030,110,????????,aguila2          "; // animal 12    "Animal / Birds / Aguila LegendariaD&D" Animales
-    arregloDVDs +=  "013,M,030,110,????????,vr_lgeag_cr13    "; //
-    arregloDVDs +=  "014,M,030,110,????????,vr_lgeag_cr14    "; // animal 17
-    arregloDVDs +=  "016,M,030,110,????????,vr_lgeag_cr16    "; // animal 22
-    arregloDVDs +=  "018,M,030,110,????????,vr_lgeag_cr18    "; // animal 27
+//   arregloDVDs +=  "013,M,030,110,????????,vr_lgeag_cr13    "; //
+//    arregloDVDs +=  "014,M,030,110,????????,vr_lgeag_cr14    "; // animal 17
+//    arregloDVDs +=  "016,M,030,110,????????,vr_lgeag_cr16    "; // animal 22
+//    arregloDVDs +=  "018,M,030,110,????????,vr_lgeag_cr18    "; // animal 27
 return arregloDVDs;
 }
 
@@ -127,7 +127,7 @@ string ADE_Animales_AveNocturna_getVariado() {
     string arregloDVDs;
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDVDs +=  "003,M,023,110,????????,am002            "; // animal 5 (3hp x HD) "Animals / Birds / Cuervo D&D"  Nocturno
-    arregloDVDs +=  "004,M,023,110,????????,halcon           "; // animal 5 (6hp x HD) "Animals / Birds / Halcon D&D"
+//    arregloDVDs +=  "004,M,023,110,????????,halcon           "; // animal 5 (6hp x HD) "Animals / Birds / Halcon D&D"
     //arregloDVDs +=  "005,M,023,110,????????,vr_rav_cr05      "; //
     //arregloDVDs +=  "006,M,023,110,????????,vr_rav_cr06      "; //
     //arregloDVDs +=  "006,M,023,110,????????,vr_haw_cr06      "; //
@@ -149,14 +149,14 @@ string ADE_Animales_Campo_getVariado() {
     arregloDVDs +=  "006,M,045,110,????????,as0017           "; // animal 6        "Animals / Other / Gloton Terrible D&D"
     arregloDVDs +=  "007,M,030,110,????????,zep_bison001     "; // animal 9        "Animals / Other / Bisonte D&D"
     arregloDVDs +=  "008,S,045,110,????????,as0016           "; // animal 10       "Animals / Ohter / Jabalí terrible D&D" 8.93 Animales        visto mod
-    arregloDVDs +=  "009,S,045,110,????????,vr_trjab_cr09    "; //
+//    arregloDVDs +=  "009,S,045,110,????????,vr_trjab_cr09    "; //
     arregloDVDs +=  "011,S,045,110,????????,as017            "; // animal 15       "Animals / Ohter / Jabalí terrible D&D" 13.13                visto mod
     arregloDVDs +=  "013,S,045,110,????????,bisonlegend      "; // animal 24       "Animals / Ohter / Bisonte Legendario D&D" 15.9                 visto mod (marcos)
-    arregloDVDs +=  "013,S,045,110,????????,vr_trjab_cr13    "; //
-    arregloDVDs +=  "015,S,045,110,????????,vr_trjab_cr15    "; //
+//    arregloDVDs +=  "013,S,045,110,????????,vr_trjab_cr13    "; //
+//    arregloDVDs +=  "015,S,045,110,????????,vr_trjab_cr15    "; //
     arregloDVDs +=  "015,S,045,110,????????,jabalilegend     "; // animal 25       "Animals / Ohter / Jabalí Legendario D&D" 21.3                  visto mod (marcos)
-    arregloDVDs +=  "016,S,045,110,????????,vr_lgjab_cr16    "; //
-    arregloDVDs +=  "016,S,045,110,????????,vr_lgbis_cr16    "; //
+//    arregloDVDs +=  "016,S,045,110,????????,vr_lgjab_cr16    "; //
+//    arregloDVDs +=  "016,S,045,110,????????,vr_lgbis_cr16    "; //
 
 return arregloDVDs;
 }
@@ -168,18 +168,18 @@ string ADE_Animales_Lobos_getVariado() {
     string arregloDVDs;
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDVDs +=  "004,M,023,110,????????,am003            "; // animal 3        "Animals / Canine / Lobo D&D" 3.47 Animales                  visto mod
-    arregloDVDs +=  "005,M,023,110,????????,vr_wlf_cr05      "; //
-    arregloDVDs +=  "006,M,023,110,????????,vr_wlf_cr06      "; //
+//    arregloDVDs +=  "005,M,023,110,????????,vr_wlf_cr05      "; //
+//    arregloDVDs +=  "006,M,023,110,????????,vr_wlf_cr06      "; //
     arregloDVDs +=  "007,M,023,110,????????,am003a           "; // animal 8        "Animals / Canine / Lobo Terrible D&D" 6.97 Animales         visto paso
     arregloDVDs +=  "010,M,023,110,????????,am003a001        "; // animal 13       "Animals / Canine / Lobo Terrible D&D" 11.8 Animales         visto mod
-    arregloDVDs +=  "011,M,023,110,????????,vr_trwlf_cr11    "; //
-    arregloDVDs +=  "012,M,023,110,????????,vr_trwlf_cr12    "; //
-    arregloDVDs +=  "013,M,023,110,????????,vr_trwlf_cr13    "; //
-    arregloDVDs +=  "017,M,050,110,????????,vr_lgwlf_cr17    "; // Lobo Legendario
-    arregloDVDs +=  "019,M,050,110,????????,vr_lgwlf_cr19    "; // Lobo Legendario
-    arregloDVDs +=  "021,M,050,110,????????,vr_lgwlf_cr21    "; // Lobo Legendario
-    arregloDVDs +=  "023,M,050,110,????????,vr_lgwlf_cr23    "; // Lobo Aullador
-    arregloDVDs +=  "025,M,050,110,????????,vr_lgwlf_cr25    "; // Lobo Aullador
+//    arregloDVDs +=  "011,M,023,110,????????,vr_trwlf_cr11    "; //
+//    arregloDVDs +=  "012,M,023,110,????????,vr_trwlf_cr12    "; //
+//    arregloDVDs +=  "013,M,023,110,????????,vr_trwlf_cr13    "; //
+//    arregloDVDs +=  "017,M,050,110,????????,vr_lgwlf_cr17    "; // Lobo Legendario
+//    arregloDVDs +=  "019,M,050,110,????????,vr_lgwlf_cr19    "; // Lobo Legendario
+//    arregloDVDs +=  "021,M,050,110,????????,vr_lgwlf_cr21    "; // Lobo Legendario
+//    arregloDVDs +=  "023,M,050,110,????????,vr_lgwlf_cr23    "; // Lobo Aullador
+//    arregloDVDs +=  "025,M,050,110,????????,vr_lgwlf_cr25    "; // Lobo Aullador
     return arregloDVDs;
 }
 
@@ -231,10 +231,10 @@ string ADE_Animales_FelinoNocturno_getVariado() {
     arregloDVDs +=  "009,S,045,120,????????,as013            "; // animal 12       "Animals / Feline / Puma D&D"
     arregloDVDs +=  "010,S,045,110,????????,as0015           "; // animal 14       "Animals / Feline / Tigre D&D" 11.48
     arregloDVDs +=  "014,S,045,110,????????,as0019           "; // animal 20       "Animals / Feline / Tigre terrible D&D"
-    arregloDVDs +=  "020,S,050,110,????????,vr_tiglg_cr20    "; // animal 26       "Animals / Feline / Tigre Legendario D&D"
-    arregloDVDs +=  "022,S,050,110,????????,vr_tiglg_cr22    "; // animal 29       "Animals / Feline / Tigre Legendario D&D" 25.81 felinos      visto mod
-    arregloDVDs +=  "024,S,050,110,????????,vr_tiglg_cr24    "; // animal 38        Tigre Aterrador
-    arregloDVDs +=  "025,S,050,110,????????,vr_tiglg_cr25    "; // animal 40        Tigre Aterrador
+//    arregloDVDs +=  "020,S,050,110,????????,vr_tiglg_cr20    "; // animal 26       "Animals / Feline / Tigre Legendario D&D"
+//    arregloDVDs +=  "022,S,050,110,????????,vr_tiglg_cr22    "; // animal 29       "Animals / Feline / Tigre Legendario D&D" 25.81 felinos      visto mod
+//    arregloDVDs +=  "024,S,050,110,????????,vr_tiglg_cr24    "; // animal 38        Tigre Aterrador
+//    arregloDVDs +=  "025,S,050,110,????????,vr_tiglg_cr25    "; // animal 40        Tigre Aterrador
     return arregloDVDs;
 }
 
@@ -247,22 +247,22 @@ string ADE_Animales_FelinoCalido_getVariado() {
     arregloDVDs +=  "003,S,045,120,????????,leopardomoribund "; // animal 3        "Animals / Feline / Leopardo moribundo D&D" 2.48
     arregloDVDs +=  "004,S,045,120,????????,as005            "; // animal 5        "Animals / Feline / Leopardo D&D" 4.09
     arregloDVDs +=  "005,S,045,120,????????,as011            "; // animal 6        "Animals / Feline / Puma moribundo D&D" 5.29
-    arregloDVDs +=  "006,S,045,120,????????,vr_puma_cr06     "; //
-    arregloDVDs +=  "007,S,045,120,????????,vr_puma_cr07     "; //
+//    arregloDVDs +=  "006,S,045,120,????????,vr_puma_cr06     "; //
+//    arregloDVDs +=  "007,S,045,120,????????,vr_puma_cr07     "; //
     arregloDVDs +=  "007,S,045,110,????????,tigremoribundo   "; // animal 8        "Animals / Feline / Tigre moribundo D&D" 7.49
-    arregloDVDs +=  "008,S,045,120,????????,vr_puma_cr08     "; //
+//    arregloDVDs +=  "008,S,045,120,????????,vr_puma_cr08     "; //
     arregloDVDs +=  "009,S,045,120,????????,as013            "; // animal 12       "Animals / Feline / Puma D&D" 10.62                          visto mod
     arregloDVDs +=  "010,S,045,110,????????,as0015           "; // animal 14       "Animals / Feline / Tigre D&D" 11.72                         visto mod
-    arregloDVDs +=  "011,S,045,110,????????,vr_tig_cr11      "; //
-    arregloDVDs +=  "012,S,045,110,????????,vr_tig_cr12      "; //
-    arregloDVDs +=  "013,S,045,110,????????,vr_trtig_cr13    "; //
+//    arregloDVDs +=  "011,S,045,110,????????,vr_tig_cr11      "; //
+//    arregloDVDs +=  "012,S,045,110,????????,vr_tig_cr12      "; //
+//    arregloDVDs +=  "013,S,045,110,????????,vr_trtig_cr13    "; //
     arregloDVDs +=  "014,S,045,110,????????,as0019           "; // animal 20       "Animals / Feline / Tigre terrible D&D" 17.52                visto paso
-    arregloDVDs +=  "015,S,045,110,????????,vr_trtig_cr15    "; //
-    arregloDVDs +=  "016,S,045,110,????????,vr_trtig_cr16    "; //
-    arregloDVDs +=  "020,S,050,110,????????,vr_tiglg_cr20    "; // animal 29       "Animals / Feline / Tigre Legendario D&D" 25.81 felinos      visto mod
-    arregloDVDs +=  "022,S,050,110,????????,vr_tiglg_cr22    "; // animal 29       "Animals / Feline / Tigre Legendario D&D" 25.81 felinos      visto mod
-    arregloDVDs +=  "024,S,050,110,????????,vr_tiglg_cr24    "; // animal 38        Tigre Aterrador
-    arregloDVDs +=  "025,S,050,110,????????,vr_tiglg_cr25    "; // animal 40        Tigre Aterrador
+//    arregloDVDs +=  "015,S,045,110,????????,vr_trtig_cr15    "; //
+//    arregloDVDs +=  "016,S,045,110,????????,vr_trtig_cr16    "; //
+//    arregloDVDs +=  "020,S,050,110,????????,vr_tiglg_cr20    "; // animal 29       "Animals / Feline / Tigre Legendario D&D" 25.81 felinos      visto mod
+//    arregloDVDs +=  "022,S,050,110,????????,vr_tiglg_cr22    "; // animal 29       "Animals / Feline / Tigre Legendario D&D" 25.81 felinos      visto mod
+//    arregloDVDs +=  "024,S,050,110,????????,vr_tiglg_cr24    "; // animal 38        Tigre Aterrador
+//    arregloDVDs +=  "025,S,050,110,????????,vr_tiglg_cr25    "; // animal 40        Tigre Aterrador
     return arregloDVDs;
 }
 
@@ -275,16 +275,16 @@ string ADE_Animales_FelinoTemplado_getVariado() {
     arregloDVDs +=  "003,S,045,120,????????,pumamoribundo    "; // animal 2        "Animals / Feline / Puma moribundo D&D"
     arregloDVDs +=  "005,M,023,110,????????,leonmoribundo    "; // animal 5        "Animals / Feline / León moribundo D&D"
     arregloDVDs +=  "006,S,045,120,????????,as007            "; // animal 7        "Animals / Feline / Puma D&D"
-    arregloDVDs +=  "007,M,023,110,????????,vr_leo_cr07      "; //
+//    arregloDVDs +=  "007,M,023,110,????????,vr_leo_cr07      "; //
     arregloDVDs +=  "008,M,023,110,????????,am005            "; // animal 11       "Animals / Feline / León D&D" 9.26
     arregloDVDs +=  "010,S,045,120,????????,as004            "; // animal 15       "Animals / Feline / Cheetah D&D" 11.46
-    arregloDVDs +=  "010,M,023,110,????????,vr_leo_cr10      "; //
+//    arregloDVDs +=  "010,M,023,110,????????,vr_leo_cr10      "; //
     arregloDVDs +=  "011,S,023,110,????????,leonfornido      "; // animal 15       "Animals / Feline / León fornido D&D" 13:31
-    arregloDVDs +=  "012,S,045,120,????????,vr_chee_cr12     "; //
-    arregloDVDs +=  "012,S,023,110,????????,vr_liotr_cr12    "; //
+//    arregloDVDs +=  "012,S,045,120,????????,vr_chee_cr12     "; //
+//    arregloDVDs +=  "012,S,023,110,????????,vr_liotr_cr12    "; //
     arregloDVDs +=  "014,S,023,110,????????,am005a           "; // animal 20       "Animals / Feline / León terrible D&D" 17.15
-    arregloDVDs +=  "016,S,023,110,????????,vr_liotr_cr16    "; //
-    arregloDVDs +=  "018,S,023,110,????????,vr_liotr_cr18    "; //
+//    arregloDVDs +=  "016,S,023,110,????????,vr_liotr_cr16    "; //
+//    arregloDVDs +=  "018,S,023,110,????????,vr_liotr_cr18    "; //
     return arregloDVDs;
 }
 
@@ -319,18 +319,18 @@ string ADE_Animales_Osos_getVariado() {
     arregloDVDs +=  "004,S,045,130,????????,as003            "; // animal 6       "Animals / Bear / Oso negro D&D"
     arregloDVDs +=  "007,S,050,120,????????,as0014           "; // animal 10      "Animals / Bear / Oso pardo D&D"
 //    arregloDVDs +=  "005,S,050,120,????????,bearbrwn002      "; // animal 6         "Animals / Bear / Oso panda D&D" 5.39 Es igual al pardo excepto por el skin
-    arregloDVDs +=  "005,S,045,130,????????,vr_osob_cr05     "; //
+//    arregloDVDs +=  "005,S,045,130,????????,vr_osob_cr05     "; //
     arregloDVDs +=  "009,S,050,120,????????,as015            "; // animal 12      "Animals / Bear / Oso pardo D&D" 10.58
-    arregloDVDs +=  "010,S,050,107,????????,vr_osotr_cr10    "; //
-    arregloDVDs +=  "011,S,050,120,????????,vr_oso_cr11      "; //
+//    arregloDVDs +=  "010,S,050,107,????????,vr_osotr_cr10    "; //
+//    arregloDVDs +=  "011,S,050,120,????????,vr_oso_cr11      "; //
     arregloDVDs +=  "011,S,050,107,????????,as0018           "; // animal 15      "Animals / Bear / Oso terrible D&D" 13.82
-    arregloDVDs +=  "012,S,050,107,????????,vr_osotr_cr12    "; //
+//    arregloDVDs +=  "012,S,050,107,????????,vr_osotr_cr12    "; //
     arregloDVDs +=  "014,S,050,107,????????,as019            "; // animal 20      "Animals / Bear / Oso terrible D&D" 17.3 Osos
-    arregloDVDs +=  "016,S,050,107,????????,vr_osotr_cr16    "; //
+//    arregloDVDs +=  "016,S,050,107,????????,vr_osotr_cr16    "; //
     arregloDVDs +=  "017,S,030,110,????????,osolegendario1   "; // animal 26      "Animals / Bear / Oso Legendario D&D" 21.6 Osos
-    arregloDVDs +=  "018,S,050,107,????????,vr_osotr_cr18    "; //
-    arregloDVDs +=  "023,S,030,110,????????,vr_osolg_cr23    "; //
-    arregloDVDs +=  "025,S,030,110,????????,vr_osolg_cr25    "; //
+//    arregloDVDs +=  "018,S,050,107,????????,vr_osotr_cr18    "; //
+//    arregloDVDs +=  "023,S,030,110,????????,vr_osolg_cr23    "; //
+//    arregloDVDs +=  "025,S,030,110,????????,vr_osolg_cr25    "; //
     return arregloDVDs;
 }
 
@@ -353,17 +353,17 @@ string ADE_Animales_SerpentDesert_getVariado() {
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDVDs +=  "003,S,045,110,????????,as115            "; // animal 8     "Animals / Snakes / Serpiente del desierto D&D" Serpientes
     arregloDVDs +=  "008,S,045,110,????????,diresnake004     "; // animal 15    "Animals / Snakes / Serpiente del desierto grande D&D" Serpientes
-    arregloDVDs +=  "009,S,045,110,????????,vr_serds_cr09    "; //
-    arregloDVDs +=  "010,S,045,110,????????,vr_serds_cr10    "; //
-    arregloDVDs +=  "011,S,045,110,????????,vr_serds_cr11    "; //
+//    arregloDVDs +=  "009,S,045,110,????????,vr_serds_cr09    "; //
+//    arregloDVDs +=  "010,S,045,110,????????,vr_serds_cr10    "; //
+//    arregloDVDs +=  "011,S,045,110,????????,vr_serds_cr11    "; //
     arregloDVDs +=  "011,S,045,110,????????,diresnake003     "; // animal 17    "Animals / Snakes / Serpiente del desierto Terrible D&D" Serpientes
-    arregloDVDs +=  "013,S,045,110,????????,vr_serdstr_cr13  "; //
-    arregloDVDs +=  "015,S,045,110,????????,vr_serdstr_cr15  "; //
+//    arregloDVDs +=  "013,S,045,110,????????,vr_serdstr_cr13  "; //
+//    arregloDVDs +=  "015,S,045,110,????????,vr_serdstr_cr15  "; //
     arregloDVDs +=  "016,S,045,110,????????,legendsnake002   "; // animal 24    "Animals / Snakes / Serpiente del desierto Legendaria D&D" Serpientes
-    arregloDVDs +=  "017,S,045,110,????????,vr_serdstr_cr17  "; //
-    arregloDVDs +=  "023,S,045,110,????????,vr_serdslg_cr23  "; //
-    arregloDVDs +=  "024,S,045,110,????????,vr_serdslg_cr24  "; //
-    arregloDVDs +=  "025,S,045,110,????????,vr_serdslg_cr25  "; //
+//    arregloDVDs +=  "017,S,045,110,????????,vr_serdstr_cr17  "; //
+ //   arregloDVDs +=  "023,S,045,110,????????,vr_serdslg_cr23  "; //
+ //   arregloDVDs +=  "024,S,045,110,????????,vr_serdslg_cr24  "; //
+ //   arregloDVDs +=  "025,S,045,110,????????,vr_serdslg_cr25  "; //
     return arregloDVDs;
 }
 
@@ -374,19 +374,19 @@ string ADE_Animales_SerpentJungle_getVariado() {
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDVDs +=  "003,S,045,110,????????,as0011           "; // animal 8     "Animals / Snakes / Serpiente venenosa del Bosque D&D" Serpientes
     arregloDVDs +=  "006,S,045,110,????????,diresnake1       "; // animal 11     "Animals / Snakes / Serpiente Venenosa Terrible del bosque  D&D" Serpientes
-    arregloDVDs +=  "006,S,045,110,????????,vr_srb_cr06      "; //
+   // arregloDVDs +=  "006,S,045,110,????????,vr_srb_cr06      "; //
     //arregloDVDs +=  "009,S,045,110,????????,vr_srb_cr09      "; //
     arregloDVDs +=  "010,S,045,110,????????,diresnake002     "; // animal 16     "Animals / Snakes / Serpiente Venenosa Terrible del bosque  D&D" 12.04     Serpientes
-    arregloDVDs +=  "011,S,045,110,????????,vr_srbtr_cr11    "; //
-    arregloDVDs +=  "012,S,045,110,????????,vr_srbtr_cr12    "; //
-    arregloDVDs +=  "013,S,045,110,????????,vr_srbtr_cr13    "; //
+    //arregloDVDs +=  "011,S,045,110,????????,vr_srbtr_cr11    "; //
+    //arregloDVDs +=  "012,S,045,110,????????,vr_srbtr_cr12    "; //
+    //arregloDVDs +=  "013,S,045,110,????????,vr_srbtr_cr13    "; //
     arregloDVDs +=  "014,S,045,110,????????,legendsnake1     "; // animal 22    "Animals / Snakes / Serpiente Venenosa Legendaria del bosque  D&D" 17.3     Serpientes
-    arregloDVDs +=  "016,S,045,110,????????,vr_srblg_cr16    "; //
-    arregloDVDs +=  "018,S,045,110,????????,vr_srblg_cr18    "; //
-    arregloDVDs +=  "020,S,045,110,????????,vr_srblg_cr20    "; //
-    arregloDVDs +=  "022,S,045,110,????????,vr_srblg_cr22    "; //
-    arregloDVDs +=  "024,S,045,110,????????,vr_srblg_cr24    "; //
-    arregloDVDs +=  "025,S,045,110,????????,vr_srblg_cr25    "; //
+    //arregloDVDs +=  "016,S,045,110,????????,vr_srblg_cr16    "; //
+    //arregloDVDs +=  "018,S,045,110,????????,vr_srblg_cr18    "; //
+    //arregloDVDs +=  "020,S,045,110,????????,vr_srblg_cr20    "; //
+    //arregloDVDs +=  "022,S,045,110,????????,vr_srblg_cr22    "; //
+    //arregloDVDs +=  "024,S,045,110,????????,vr_srblg_cr24    "; //
+    //arregloDVDs +=  "025,S,045,110,????????,vr_srblg_cr25    "; //
     return arregloDVDs;
 }
 
@@ -397,14 +397,14 @@ string ADE_Animales_SerpentSwamp_getVariado() {
     string arregloDVDs;
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDVDs +=  "008,S,045,110,????????,ps002            "; // animal 15    "Animals / Snakes / Serpiente Constrictora D&D" Serpientes
-    arregloDVDs +=  "011,S,045,110,????????,vr_cn_cr11       "; //
+    //arregloDVDs +=  "011,S,045,110,????????,vr_cn_cr11       "; //
     arregloDVDs +=  "012,S,045,110,????????,ps015            "; // animal 17    "Animals / Snakes / Serpiente Constrictora D&D" Serpientes
-    arregloDVDs +=  "013,S,045,110,????????,vr_cn_cr13       "; //
-    arregloDVDs +=  "015,S,045,110,????????,vr_cn_cr15       "; //
+    //arregloDVDs +=  "013,S,045,110,????????,vr_cn_cr13       "; //
+    //arregloDVDs +=  "015,S,045,110,????????,vr_cn_cr15       "; //
     arregloDVDs +=  "016,S,045,110,????????,ps016            "; // animal 19    "Animals / Snakes / Serpiente Constrictora Legendaria D&D" Serpientes
-    arregloDVDs +=  "018,S,045,110,????????,vr_cnlg_cr18     "; //
-    arregloDVDs +=  "020,S,045,110,????????,vr_cnlg_cr20     "; //
-    arregloDVDs +=  "022,S,045,110,????????,vr_cnlg_cr22     "; //
+    //arregloDVDs +=  "018,S,045,110,????????,vr_cnlg_cr18     "; //
+    //arregloDVDs +=  "020,S,045,110,????????,vr_cnlg_cr20     "; //
+    //arregloDVDs +=  "022,S,045,110,????????,vr_cnlg_cr22     "; //
 
     return arregloDVDs;
 }
@@ -440,26 +440,26 @@ string ADE_Bestias_ForestS_getVariado() {
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDVDs +=  "003,M,023,110,????????,am004            "; // Magical Beast 4 (F: Animal)  "Magical Beasts / Perro Intermitente D&D"
     arregloDVDs +=  "004,M,070,130,????????,as001            "; // Magical Beast 4 (F: Hostil)  "Magical Beast / Krenshar D&D"
-    arregloDVDs +=  "005,M,023,110,????????,vr_dint_cr05     "; //
+    //arregloDVDs +=  "005,M,023,110,????????,vr_dint_cr05     "; //
     arregloDVDs +=  "006,M,030,110,????????,pm004            "; // magical beast 6 (F: Hostil)  "Magical Beast / Bestia Tremula D&D"
-    arregloDVDs +=  "006,M,070,130,????????,vr_kr_cr06       "; //
+    //arregloDVDs +=  "006,M,070,130,????????,vr_kr_cr06       "; //
     arregloDVDs +=  "007,M,022,110,????????,huargo001        "; // Magical Beast 8 (F: Goblins) "Huargo D&D"
-    arregloDVDs +=  "007,M,023,110,????????,vr_dint_cr07     "; //
+    //arregloDVDs +=  "007,M,023,110,????????,vr_dint_cr07     "; //
     arregloDVDs +=  "008,S,045,110,????????,as0013           "; // Magical Beast 10 (F: Osos)   "Magical Beast / Oso Lechuza D&D" 8.97          Visto Mod
-    arregloDVDs +=  "008,M,070,130,????????,vr_kr_cr08       "; //
+    //arregloDVDs +=  "008,M,070,130,????????,vr_kr_cr08       "; //
     arregloDVDs +=  "011,M,022,110,????????,huargo002        "; // Magical Beast 16 (F: Animales)"Magical Beast / Huargo D&D" 12.7              Visto Mod
-    arregloDVDs +=  "012,M,022,110,????????,vr_huarg_cr12    "; //
+    //arregloDVDs +=  "012,M,022,110,????????,vr_huarg_cr12    "; //
     arregloDVDs +=  "012,M,030,110,????????,pm006            "; // magical beast 15 (F: Hostil) "Magical Beast / Bestia Tremula D&D" 14.55      Visto Mod
-    arregloDVDs +=  "013,M,022,110,????????,vr_huarg_cr13    "; //
+    //arregloDVDs +=  "013,M,022,110,????????,vr_huarg_cr13    "; //
     arregloDVDs +=  "014,S,045,110,????????,as014            "; // Magical Beast 19 (F: Osos)   "Magical Beasts / Oso Lechuza D&D" 17.34
-    arregloDVDs +=  "014,M,022,110,????????,vr_huarg_cr14    "; //
-    arregloDVDs +=  "016,M,022,110,????????,vr_huarg_cr16    "; //
-    arregloDVDs +=  "016,S,045,110,????????,vr_oslech_cr16   "; //
-    arregloDVDs +=  "018,S,045,110,????????,vr_oslech_cr18   "; //
-    arregloDVDs +=  "018,M,022,110,????????,vr_huarg_cr18    "; //
-    arregloDVDs +=  "020,S,045,110,????????,vr_oslech_cr20   "; //
-    arregloDVDs +=  "022,S,045,110,????????,vr_oslech_cr22   "; //
-    arregloDVDs +=  "024,S,045,110,????????,vr_oslech_cr24   "; //
+    //arregloDVDs +=  "014,M,022,110,????????,vr_huarg_cr14    "; //
+    //arregloDVDs +=  "016,M,022,110,????????,vr_huarg_cr16    "; //
+    //arregloDVDs +=  "016,S,045,110,????????,vr_oslech_cr16   "; //
+    //arregloDVDs +=  "018,S,045,110,????????,vr_oslech_cr18   "; //
+    //arregloDVDs +=  "018,M,022,110,????????,vr_huarg_cr18    "; //
+    //arregloDVDs +=  "020,S,045,110,????????,vr_oslech_cr20   "; //
+    //arregloDVDs +=  "022,S,045,110,????????,vr_oslech_cr22   "; //
+    //arregloDVDs +=  "024,S,045,110,????????,vr_oslech_cr24   "; //
     return arregloDVDs;
 }
 
@@ -487,28 +487,28 @@ string ADE_Bestias_Hills_getVariado() {
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDVDs +=  "003,M,023,110,????????,am004            "; // Magical Beast 4 (F: Animal) "Magical Beasts / Perro Intermitente D&D"
 //    arregloDVDs +=  "005,S,070,109,????????,ps005            "; // magical beast 6  "Magical Beasts / Manticora D&D" [5 x Manticore Spikes] NO PERTENECE AL AMBIENTE
-    arregloDVDs +=  "005,M,023,110,????????,vr_dint_cr05     "; //
+    //arregloDVDs +=  "005,M,023,110,????????,vr_dint_cr05     "; //
     arregloDVDs +=  "006,M,030,110,????????,pm004            "; // magical beast 6 (F: Hostil) "Magical Beast / Bestia Tremula D&D"
     arregloDVDs +=  "007,M,022,110,????????,huargo001        "; // Magical Beast 8 (F: Goblins)"Huargo D&D"
-    arregloDVDs +=  "007,M,023,110,????????,vr_dint_cr07     "; //
+    //arregloDVDs +=  "007,M,023,110,????????,vr_dint_cr07     "; //
     arregloDVDs +=  "008,S,050,109,????????,ps006            "; // magical beast 9 (F: Hostil) "Magical Beasts / Quimera D&D" [15 x Cone of Fire] //
 //    arregloDVDs +=  "008,S,033,106,????????,ps008            "; // beast 10         "Magical Beasts / Desgarrador Gris D&D" NO PERTENECE AL AMBIENTE
     arregloDVDs +=  "010,S,050,107,????????,ps007            "; // Magical Beast 12(F: Hostil) "Magical Beasts / Terraron D&D" [nada]
     arregloDVDs +=  "011,M,022,110,????????,huargo002        "; // Magical Beast 13 (F: Goblins)    "Huargo D&D"
-    arregloDVDs +=  "012,M,022,110,????????,vr_huarg_cr12    "; //
-    arregloDVDs +=  "012,S,050,107,????????,vr_terra_cr12    "; //
+    //arregloDVDs +=  "012,M,022,110,????????,vr_huarg_cr12    "; //
+    //arregloDVDs +=  "012,S,050,107,????????,vr_terra_cr12    "; //
     arregloDVDs +=  "012,M,030,110,????????,pm006            "; // magical beast 12 (F: Hostil) "Magical Beast / Bestia Tremula D&D"
-    arregloDVDs +=  "013,S,050,109,????????,vr_qui_cr13      "; //
-    arregloDVDs +=  "013,M,022,110,????????,vr_huarg_cr13    "; //
-    arregloDVDs +=  "014,S,050,107,????????,vr_terra_cr14    "; //
-    arregloDVDs +=  "014,M,022,110,????????,vr_huarg_cr14    "; //
+    //arregloDVDs +=  "013,S,050,109,????????,vr_qui_cr13      "; //
+    //arregloDVDs +=  "013,M,022,110,????????,vr_huarg_cr13    "; //
+    //arregloDVDs +=  "014,S,050,107,????????,vr_terra_cr14    "; //
+    //arregloDVDs +=  "014,M,022,110,????????,vr_huarg_cr14    "; //
     arregloDVDs +=  "015,S,050,109,????????,ps011            "; // magical beast 18 (F: Hostil) "Magical Beasts / Quimera D&D" [15 x Cone of Fire] //
-    arregloDVDs +=  "016,M,022,110,????????,vr_huarg_cr16    "; //
-    arregloDVDs +=  "016,S,050,107,????????,vr_terra_cr16    "; //
-    arregloDVDs +=  "017,S,050,109,????????,vr_qui_cr17      "; //
+    //arregloDVDs +=  "016,M,022,110,????????,vr_huarg_cr16    "; //
+    //arregloDVDs +=  "016,S,050,107,????????,vr_terra_cr16    "; //
+    //arregloDVDs +=  "017,S,050,109,????????,vr_qui_cr17      "; //
     arregloDVDs +=  "018,S,050,107,????????,ps012            "; // Magical Beast 21(F: Hostil) "Magical Beasts / Terraron D&D" [nada]
-    arregloDVDs +=  "018,M,022,110,????????,vr_huarg_cr18    "; //
-    arregloDVDs +=  "019,S,050,109,????????,vr_qui_cr19      "; //
+    //arregloDVDs +=  "018,M,022,110,????????,vr_huarg_cr18    "; //
+    //arregloDVDs +=  "019,S,050,109,????????,vr_qui_cr19      "; //
 
     return arregloDVDs;
 }
@@ -524,11 +524,11 @@ string ADE_Bestias_Swamp_getVariado() {
     arregloDVDs += "008,S,033,106,????????,ps008            "; // MAgical Beast 10 "Magical Beasts / Desgarrador Gris D&D"
     arregloDVDs += "012,S,033,106,????????,ps013            "; // MAgical Beast 15 "Magical Beasts / Desgarrador Gris D&D"
     arregloDVDs += "015,S,070,109,????????,ps010            "; // Magical Beast 16 "Magical Beasts / Manticora D&D" [5 x Manticore Spikes]
-    arregloDVDs += "015,S,070,109,????????,vr_mant_cr10     "; //
+    //arregloDVDs += "015,S,070,109,????????,vr_mant_cr10     "; //
     arregloDVDs += "017,S,033,106,????????,ps014            "; // MAgical Beast 21 "Magical Beasts / Desgarrador Gris D&D"
-    arregloDVDs += "017,S,070,109,????????,vr_mant_cr17     "; //
-    arregloDVDs += "019,S,033,106,????????,vr_des_cr19      "; //
-    arregloDVDs += "019,S,070,109,????????,vr_mant_cr19     "; //
+    //arregloDVDs += "017,S,070,109,????????,vr_mant_cr17     "; //
+    //arregloDVDs += "019,S,033,106,????????,vr_des_cr19      "; //
+    //arregloDVDs += "019,S,070,109,????????,vr_mant_cr19     "; //
 
     return arregloDVDs;
 }
@@ -585,13 +585,13 @@ string ADE_Cienos_getVariado() {
     string arregloDVDs;
                // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDVDs +="004,S,030,110,????????,cubo             "; // ooze 5  "Oozes / Cubo Gelatinoso"      3.40
-    arregloDVDs +="004,M,030,110,????????,vr_cie_cr04      "; //
+   // arregloDVDs +="004,M,030,110,????????,vr_cie_cr04      "; //
     arregloDVDs +="005,M,030,110,????????,cieno001         "; // ooze 4  "Oozes / Cieno"                4.35 Hostil { 10 x Bolt, Acid }
     arregloDVDs +="006,M,023,110,????????,pm005            "; // ooze 6  "Oozes / Gelatina Ocre D&D"    4.43 Hostil { 5 x Bolt Acid }
 //    arregloDVDs +="005,M,023,110,????????,pm005b            "; // ooze 6  "Oozes / Gelatina Ocre D&D" 4.43 Hostil { 5 x Bolt Acid }  QUITADA porque es igual a la pm005
-    arregloDVDs +="006,S,030,110,????????,vr_cubo_cr06     "; //
-    arregloDVDs +="006,M,030,110,????????,vr_cie_cr06      "; //
-    arregloDVDs +="008,M,023,110,????????,vr_jelly_cr08    "; //
+    //arregloDVDs +="006,S,030,110,????????,vr_cubo_cr06     "; //
+   // arregloDVDs +="006,M,030,110,????????,vr_cie_cr06      "; //
+   // arregloDVDs +="008,M,023,110,????????,vr_jelly_cr08    "; //
     return arregloDVDs;
 }
 
