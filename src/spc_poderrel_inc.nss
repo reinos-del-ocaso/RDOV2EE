@@ -153,7 +153,8 @@ const int SPC_LUGARES_PARTY = 4;
 
 // Los fantasmas son de este numero de niveles por debajo del miembro de mayor nivel.
 const int SPC_FANTASMA_NIVELES_ABAJO = 5;
-// Nivel minimo de un fantasma (12/2026), sin pasar el nivel del miembro de mayor nivel.
+// Nivel minimo de un fantasma (12/2026), solo contra encuentros de CR menor que el nivel del miembro de mayor
+// nivel (no cambia las peleas parejas ni las dificiles), y sin pasar ese nivel.
 const int SPC_FANTASMA_NIVEL_MIN = 3;
 
 // Pena por brecha: sin pena hasta BRECHA_SIN_PENA niveles por debajo del nivel del party; cero desde BRECHA_CERO.
@@ -230,7 +231,7 @@ struct SPC_ResultadoParty SPC_calcularParty( object party, int nivelReferencia, 
 
     if( resultado.cantMiembros > 0 && resultado.cantMiembros < SPC_LUGARES_PARTY ) {
         int nivelFantasma = resultado.nivelMayor - SPC_FANTASMA_NIVELES_ABAJO;
-        if( nivelFantasma < SPC_FANTASMA_NIVEL_MIN )
+        if( nivelFantasma < SPC_FANTASMA_NIVEL_MIN && nivelReferencia < resultado.nivelMayor )
             nivelFantasma = SPC_FANTASMA_NIVEL_MIN;
         if( nivelFantasma > resultado.nivelMayor )
             nivelFantasma = resultado.nivelMayor;
