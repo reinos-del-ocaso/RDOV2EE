@@ -73,7 +73,7 @@
         allow-player-pausing = false
         disallow-shouting = false
         one-party-only = true
-        player-party-control = false
+        player-party-control = true
         pvp-mode = 1
         reload-when-empty = false
         restore-spell-uses-on-login = true
