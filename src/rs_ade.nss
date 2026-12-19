@@ -2865,6 +2865,30 @@ string ADE_Iglesia_Bane_get() {
     return arregloDMDs;
 }
 
+//____________________________ Iglesia / Bane (solo clerigos) _______________________________
+// CRs: 4-18        Factions: ?
+// Solo los Sacerdotes de Perdicion (sin Guardias Negros). Los usa el SGE de no-muertos con nigromante.
+string ADE_Iglesia_Bane_getCaster();
+string ADE_Iglesia_Bane_getCaster() {
+    string arregloDMDs;
+               //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
+    arregloDMDs += "004,M,023,110,????????,mbanecleric04    "; // Sacerdote de Perdicion, Cleric 4
+    arregloDMDs += "004,M,023,110,????????,mbanecleric04f   "; // Sacerdotisa de Perdicion, Cleric 4
+    arregloDMDs += "006,M,023,110,????????,mbanecleric06    "; // Sacerdote de Perdicion, Cleric 6
+    arregloDMDs += "006,M,023,110,????????,mbanecleric06f   "; // Sacerdotisa de Perdicion, Cleric 6
+    arregloDMDs += "007,M,023,110,????????,mbanecleric08    "; // Sacerdote de Perdicion, Cleric 8
+    arregloDMDs += "007,M,023,110,????????,mbanecleric08f   "; // Sacerdotisa de Perdicion, Cleric 8
+    arregloDMDs += "010,M,023,110,????????,mbanecleric11    "; // Sacerdote de Perdicion, Cleric 11
+    arregloDMDs += "010,M,023,110,????????,mbanecleric11f   "; // Sacerdotisa de Perdicion, Cleric 11
+    arregloDMDs += "013,M,023,110,????????,mbanecleric14    "; // Sacerdote de Perdicion, Cleric 14
+    arregloDMDs += "013,M,023,110,????????,mbanecleric14f   "; // Sacerdotisa de Perdicion, Cleric 14
+    arregloDMDs += "015,M,023,110,????????,mbanecleric17    "; // Sacerdote de Perdicion, Cleric 17
+    arregloDMDs += "015,M,023,110,????????,mbanecleric17f   "; // Sacerdotisa de Perdicion, Cleric 17
+    arregloDMDs += "018,M,023,110,????????,mbanecleric20    "; // Sacerdote de Perdicion, Cleric 20
+    arregloDMDs += "018,M,023,110,????????,mbanecleric20f   "; // Sacerdotisa de Perdicion, Cleric 20
+    return arregloDMDs;
+}
+
 //____________________________ Iglesia / Corelion _______________________________
 // CRs: 4-18        Factions: ?
 string ADE_Iglesia_Corelion_get();
@@ -2992,5 +3016,77 @@ string ADE_Iglesia_Yondalla_get() {
     arregloDMDs += "015,M,023,110,????????,myondcleric17m   "; // Clerigo de Yondalla D&D, Cleric 17
     arregloDMDs += "018,M,023,110,????????,myondcleric20f   "; // Cleriga de Yondalla D&D, Cleric 20
     arregloDMDs += "018,M,023,110,????????,myondcleric20m   "; // Clerigo de Yondalla D&D, Cleric 20
+    return arregloDMDs;
+}
+
+//____________________________ Dragon / Cromaticos y de Sombras _______________________________
+// CRs: 3-24        Factions: Dragones (los blueprints se pasaron a la faccion Dragones, ver Repute.fac)
+// Negro, azul, verde, rojo, blanco y de sombras. Sin metalicos (facciones buenas) ni medio-dragones.
+// T: 'M' hasta CR 9 (pueden salir crias en grupo), 'S' desde CR 10 (un dragon adulto sale solo).
+string ADE_Dragon_Cromatico_get();
+string ADE_Dragon_Cromatico_get() {
+    string arregloDMDs;
+               //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
+    arregloDMDs += "002,M,023,110,????????,wyrmling_wht001  "; // Dragón blanco Cría D&D
+    arregloDMDs += "003,M,023,110,????????,drgblue005       "; // Dragón azul muy joven D&D
+    arregloDMDs += "003,M,023,110,????????,wyrmling_blk001  "; // Dragón negro Cría D&D
+    arregloDMDs += "003,M,023,110,????????,wyrmling_blu001  "; // Dragón azul Cría D&D
+    arregloDMDs += "003,M,023,110,????????,wyrmling_grn001  "; // Dragón verde Cría D&D
+    arregloDMDs += "003,M,023,110,????????,wyrmling_wht002  "; // Dragón blanco muy joven D&D
+    arregloDMDs += "004,M,023,110,????????,drggreen002      "; // Dragón verde Muy Joven D&D
+    arregloDMDs += "004,M,023,110,????????,wyrmling_blk002  "; // Dragón negro Muy Joven D&D
+    arregloDMDs += "004,M,023,110,????????,wyrmling_red001  "; // Dragón rojo Cría D&D
+    arregloDMDs += "005,M,023,110,????????,drggreen003      "; // Dragón verde Joven D&D
+    arregloDMDs += "005,M,023,110,????????,drgwhite002      "; // Dragón blanco Joven D&D
+    arregloDMDs += "005,M,023,110,????????,wyrmling_blk003  "; // Dragón negro Joven D&D
+    arregloDMDs += "006,M,023,110,????????,drgred002        "; // Dragón rojo Muy Joven D&D
+    arregloDMDs += "006,M,023,110,????????,drgwhite003      "; // Dragón blanco Juvenil D&D
+    arregloDMDs += "007,M,023,110,????????,drgblue006       "; // Dragón azul Joven D&D
+    arregloDMDs += "007,M,023,110,????????,drgred005        "; // Dragón rojo Joven D&D
+    arregloDMDs += "007,M,023,110,????????,wyrmling_blk004  "; // Dragón negro Juvenil D&D
+    arregloDMDs += "008,M,023,110,????????,drgblue007       "; // Dragón azul Juvenil D&D
+    arregloDMDs += "008,M,023,110,????????,drggreen004      "; // Dragón verde Juvenil D&D
+    arregloDMDs += "008,M,023,110,????????,drgwhite004      "; // Dragón blanco Joven adulto D&D
+    arregloDMDs += "009,M,023,110,????????,drgblack002      "; // Dragón negro Joven adulto D&D
+    arregloDMDs += "010,S,023,110,????????,drgred006        "; // Dragón rojo Juvenil D&D
+    arregloDMDs += "010,S,023,110,????????,drgwhite005      "; // Dragón blanco Adulto D&D
+    arregloDMDs += "011,S,023,110,????????,drgblack003      "; // Dragón negro Adulto D&D
+    arregloDMDs += "011,S,023,110,????????,drgblue008       "; // Dragón azul Joven adulto D&D
+    arregloDMDs += "011,S,023,110,????????,drggreen005      "; // Dragón verde Joven Adulto D&D
+    arregloDMDs += "012,S,023,110,????????,drgwhite012      "; // Dragón blanco Adulto Maduro D&D
+    arregloDMDs += "013,S,023,110,????????,drggreen006      "; // Dragón verde Adulto D&D
+    arregloDMDs += "013,S,023,110,????????,drgred007        "; // Dragón rojo Joven adulto D&D
+    arregloDMDs += "014,S,023,110,????????,drgblack004      "; // Dragón negro Adulto Maduro D&D
+    arregloDMDs += "014,S,023,110,????????,drgblue002       "; // Dragón azul adulto D&D
+    arregloDMDs += "015,S,023,110,????????,drgred008        "; // Dragón rojo Adulto D&D
+    arregloDMDs += "016,S,023,110,????????,drgblack005      "; // Dragón negro Viejo D&D
+    arregloDMDs += "016,S,023,110,????????,drgblue009       "; // Dragón azul adulto Maduro D&D
+    arregloDMDs += "016,S,023,110,????????,drggreen007      "; // Dragón verde Adulto Maduro D&D
+    arregloDMDs += "017,S,023,110,????????,drgwhite008      "; // Dragón blanco Muy viejo D&D
+    arregloDMDs += "017,S,023,110,????????,sdragon1         "; // Dragon de Sombras Viejo D&D
+    arregloDMDs += "017,S,023,110,????????,sdragon2         "; // Dragon de Sombras Muy Viejo D&D
+    arregloDMDs += "018,S,023,110,????????,drgblack006      "; // Dragón negro Muy Viejo D&D
+    arregloDMDs += "018,S,023,110,????????,drgblack008      "; // Dragón negro Sierpe D&D
+    arregloDMDs += "018,S,023,110,????????,drgblue003       "; // Dragón azul viejo D&D
+    arregloDMDs += "018,S,023,110,????????,drggreen008      "; // Dragón verde Viejo D&D
+    arregloDMDs += "018,S,023,110,????????,drgred009        "; // Dragón rojo Adulto Maduro D&D
+    arregloDMDs += "018,S,023,110,????????,drgred010        "; // Dragón rojo Viejo D&D
+    arregloDMDs += "018,S,023,110,????????,drgwhite009      "; // Dragón blanco venerable D&D
+    arregloDMDs += "018,S,023,110,????????,drgwhite011      "; // Dragón blanco Gran Sierpe D&D
+    arregloDMDs += "019,S,023,110,????????,drgblack007      "; // Dragón negro Venerable D&D
+    arregloDMDs += "019,S,023,110,????????,drgblue004       "; // Dragón azul venerable D&D
+    arregloDMDs += "019,S,023,110,????????,drgblue010       "; // Dragón azul muy viejo D&D
+    arregloDMDs += "019,S,023,110,????????,drggreen009      "; // Dragón verde Muy Viejo D&D
+    arregloDMDs += "019,S,023,110,????????,drggreen010      "; // Dragón verde Venerable D&D
+    arregloDMDs += "019,S,023,110,????????,drgred011        "; // Dragón rojo Muy Viejo D&D
+    arregloDMDs += "019,S,023,110,????????,drgwhite010      "; // Dragón blanco Sierpe D&D
+    arregloDMDs += "020,S,023,110,????????,drgblack009      "; // Dragón negro Gran Sierpe D&D
+    arregloDMDs += "020,S,023,110,????????,drggreen011      "; // Dragón verde Sierpe D&D
+    arregloDMDs += "020,S,023,110,????????,sdragon3         "; // Dragon de Sombras Venerable D&D
+    arregloDMDs += "021,S,023,110,????????,drgblue011       "; // Dragón azul Sierpe D&D
+    arregloDMDs += "021,S,023,110,????????,drggreen012      "; // Dragón verde Gran Sierpe D&D
+    arregloDMDs += "021,S,023,110,????????,drgred012        "; // Dragón rojo Venerable D&D
+    arregloDMDs += "022,S,023,110,????????,drgred013        "; // Dragón rojo Sierpe D&D
+    arregloDMDs += "023,S,023,110,????????,drgblue012       "; // Dragón azul Gran Sierpe D&D
     return arregloDMDs;
 }
