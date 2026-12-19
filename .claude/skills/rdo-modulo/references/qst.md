@@ -1,0 +1,43 @@
+# QST - Misiones de NPC
+
+Archivos: `qst_inc.nss` (1832 lineas, todo el sistema) + wrappers de 6 lineas: `qst_onconv.nss` (dialogo), `qst_nui.nss` (evento NUI), `qst_muerte.nss`.
+Autor: "Claude para Reinos del Ocaso (12/2026)". Indice con las ~90 funciones: `indice/qst.md`.
+
+## Que hace
+
+Cada 1 a 2 horas reales, un NPC fijo de un area con `Cr` 0 llama a un PJ (o al lider del grupo) y le pide matar a un **jefe** en una zona vacia de su CR,
+a no mas de 10 areas. La zona sube a CR +2 y el encuentro se **genera de antemano, sin refuerzos**. Hay 30 minutos para matarlo y volver.
+Al entregar: 1000-1500 XP (la caceria, el doble y un botin), oro como la varita de premios del DM; se puede regatear. La fama es persistente.
+Variante **caceria** (`QST_ofrecerCaza`, `QST_buscarGrupoCaza`): 70/30 con jefe, SGE vecino (`QST_cazaSgeVecino`).
+
+## Enganches (una linea cada uno)
+
+| desde | llama a |
+|---|---|
+| `heartbeat_inc` | `QST_heartbeatPJ(oPC)` |
+| `mod_ondeath` | `QST_onMuertePJ(pjMatado)` |
+| `mod_onmoduleload` | `QST_onModuleLoad()` |
+| `spc_inc` | marca "completada" a quien recibe XP del jefe (variables `QSTid`/`QSTest`) |
+| `rs_sgeinterface` | captura las criaturas generadas (variable de area `QSTcapt`) |
+| `rs_sgetools`, `rs_sgeinterface` | leen las marcas de area `QSTsolo` (una sola criatura; la pone `QST_prepararZona`, `qst_inc` L625) y `QSTsoloHecho` (ya creada: no generar mas; la pone `RS_marcarCriatura`) |
+
+## Variables y persistencia
+
+- Locales (se pierden al reiniciar el modulo, a proposito): PJ `QSTid, QSTest(1 en mision, 2 completada), QSTnpc, QSTnpcPend, QSTreloj, QSTenfriar`;
+  NPC `QSTid, QSTestado(1 llamando, 2 ventana abierta, 3 mision activa), QSTpj, QSTdueno, QSTarea, QSTjefe, QSTforma, QSTcr, QSTinicio, QSTfin, QSTconvOrig`;
+  Area `QSTid, QSTjefe, QSTcrOrig, QSTftaOrig, QSTpmcrOrig, QSTcN/QSTc<n>`.
+- Persistente: campana `rdo_misiones` (`database/rdo_misiones.sqlite3`), tabla `qst_pj` (clave = CD key publica + "|" + nombre exacto; columnas `fama`, `reloj`, `visto`).
+  El tiempo desconectado se suma al reloj a 1/4 (`QST_DIVISOR_OFFLINE`). Modo debug por CD key y tabla `qst_debug`. Editable con `sqlite3`.
+
+## Puntos delicados
+
+- **CR efectivo**: `QST_crEfectivo(area)` (L289) usa el CR del area **con el factor de transito**, igual que el RS (PR #3 `qst-cr-efectivo`, commit `ef1177e6`).
+  Si cambia como el RS calcula `dificultadEncuentro`, hay que cambiar tambien aqui.
+- `QST_prepararZona` / `QST_deshacerZona(Reintento)` **modifican variables del area** (`Cr`, factor de transito, `QSTcrOrig/QSTftaOrig/QSTpmcrOrig` guardan los originales).
+  Cualquier camino de error que no llame a `QST_deshacerZona*` deja el area con CR +2.
+- La XP de mision **no pasa por el SPC ni por la curva de sobrenivel**: `QST_entregar` la da directo con `Experience_dar(m, QST_premio(m))`. `QST_premio` (L126) es la variable `QSTxp` del NPC o,
+  si no existe, el promedio de `QST_XP_MIN`/`QST_XP_MAX`. El oro sale de `XP * nivel * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL`.
+- `QST_onModuleLoad` registra `qst_nui` y llama a `QST_grafoConstruir()` (grafo de areas, armado por lotes con `QST_grafoLote`); `QST_camino` mide la distancia en areas.
+- La interfaz es NUI (`QST_abrirOferta`, `QST_abrirEntrega`, `json`): los textos estan en el propio `qst_inc` (textos neutros, `QST_tratamiento`, `QST_fraseLlamado`).
+
+Para entender un tramo: `rdo.py leer qst_inc --funcion <nombre>` (cada funcion es corta; el archivo entero no vale la pena cargarlo).

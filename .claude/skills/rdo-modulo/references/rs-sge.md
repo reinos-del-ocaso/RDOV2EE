@@ -1,0 +1,74 @@
+# RandomSpawn (RS), SGE y tablas de criaturas (ADE)
+
+Archivos: `rs_*.nss` (77), `sge*.nss` (189 zonas), todo en `src/`. Autores originales: Inquisidor y Lobofiel.
+Indices: `indice/rs.md`, `indice/sge.md` (zona -> areas -> tablas ADE usadas), `indice/ade.md` (cada tabla: CRs, cantidad, quien la usa).
+
+## Flujo de un encuentro
+
+1. El **area** tiene variables locales (`rs_itf.nss`): `Cr` (grado de desafio), `RSmcrsi` (modificador del CR del spawn inicial), `RSmps` (modificador del periodo), `RSspa` (script de preparacion).
+2. El motor llama al **SGE** de la zona (`sge<zona>.nss`, ~10 lineas): `RS_getDatosSGE()` -> elige una tabla `ADE_*_get()` -> llama a un generador.
+3. `RS_getDatosSGE_sinUbicacion` (`rs_sgeinterface.nss`) arma `struct RS_DatosSGE`:
+   - `dificultadEncuentro` = `Cr` del area (+ `RSmcrsi` en el spawn inicial; se ajusta por el factor de transito del area).
+   - `poderRelativoEncuentro`: 1.0 en el spawn inicial y en el primer refuerzo (`RS_PODER_RELATIVO_*` = 1.0, cambiado de 2.0 en 12/2026); despojos 0.5; crece con el numero de refuerzo; si la dificultad pasa de 12 se multiplica por `1 + 0.12*(dif-12)`.
+4. El generador (`rs_sgetools.nss`) crea criaturas hasta acumular **FAE ~ 1.0** y las marca con `RS_marcarCriatura`.
+5. La criatura muerta entra al **SPC** (ver `spc-xp.md`), que usa el FAE guardado para repartir el premio.
+
+## Generadores (`rs_sgetools.nss`)
+
+| funcion | usa tabla | que hace |
+|---|---|---|
+| `RS_generarGrupo(datos, arregloDMDs, faeBuscado=1.0, tol=0.08, ignoranMax=1, filtroFaeMax=0.5, ignoranMin=0, filtroFaeMin=0.16)` | DMD (ordenada por CR) | sortea criaturas elegibles hasta llegar a `faeBuscado`; completa con la mas cercana |
+| `RS_generarSolitario(datos, arreglo, fae=1.0, tol=0.2)` | DMD | una sola criatura, la mas cercana al FAE pedido (busqueda binaria) |
+| `RS_generarMezclado(datos, arregloDVDs, faeMaximo=1.1, faeBuscado=1.0, tol=0.1)` | DVD ("Variado") | mezcla grupos de distinto tipo; no exige orden |
+| `RS_generarGrupoHomogeneo`, `RS_generarCriatura` | - | una plantilla, N copias |
+| `RS_ArregloDMDs_sumar(a, b)` | - | une dos tablas manteniendo el orden por CR |
+
+**FAE** de una criatura = `SisPremioCombate_poderRelativoSujeto(crDmd, dificultadEncuentro) / poderRelativoEncuentro`
+(`spc_poderrel_inc.nss`, constantes K1=-0.0798878, K2=23). Calcularlo: `rdo.py fae <crCriatura> <crEncuentro>`.
+Ejemplo verificado: hormiga trabajadora `in001` (CR 3) en un encuentro CR 9 -> FAE 0.192 (~5 hormigas llenan el encuentro).
+
+Filtros de `RS_generarGrupo` (por criatura, sobre su FAE):
+- `filtroFaeCriaturaMin` = 0.16: se descartan criaturas con FAE menor. **0.192 > 0.16 -> la hormiga CR3 SI es elegible en un area CR 9.** Subir el minimo reduce cuantas criaturas debiles pueden salir.
+- `filtroFaeCriaturaMax` = 0.5: se descartan las de FAE mayor (las `ignoranFiltroFaeCriaturaMax` primeras lo ignoran; los lideres con sequito tambien).
+- Lideres (`L`): salen solo si entran al menos 2 seguidores en el FAE que falta; el sequito completa el grupo. El relleno final no usa lideres.
+
+## Formato de descriptor (40 caracteres fijos, ver `rs_sgetools.nss` ~L380 y ~L607)
+
+```
+"CCC,T,DDD,EEE,????????,resref16          "
+ 0  3 5 6  10      19    23              39
+```
+- `CCC` CR **declarado** (con ceros a la izquierda). Es el que usa el generador, no el del blueprint. `rdo.py ade-validar` compara ambos.
+- `T`: `M` grupo homogeneo, `S` solitario, `L` lider con sequito (el seguidor se define con variables locales en el blueprint del lider, ver `rs_itf.nss`).
+- Tablas **Variado** (`*_getVariado`, para `RS_generarMezclado`): `DDD`,`EEE` = porcentaje de aporte al grupo minimo y maximo (PAG = 100*FAE/faeBuscado); la criatura solo es elegible si su PAG esta en ese rango. Sin orden requerido.
+- Tablas no-Variado (`*_get`, `*_getMelee`, `*_getCaster`, para `RS_generarGrupo`/`Solitario`): `DDD`,`EEE` no se leen; **deben ir en orden de CR creciente** (el algoritmo usa cotas y busqueda binaria).
+- `????????` reservado. El resref ocupa 16 caracteres + 1 espacio. **Cada descriptor mide exactamente 40**; el parser lee con `i*40`, asi que uno mas corto o largo corre todos los siguientes de esa tabla.
+- Lineas con `//` o dentro de `/* ... */` no existen para el motor (varias tablas viejas estan "FUERA DE USO" asi).
+
+## Convenciones de rs_ade.nss
+
+- Una funcion por familia: `string ADE_<Raza>_<Subtipo>_get[Melee|Caster|Variado]()` que concatena `arregloDMDs += "..."` y devuelve el string.
+- Nombres de criatura: `in001` (insecto), `am*`/`as*` (animales), `ps*`/`pm*` (bestias), `zep_*` (constructos/elementales), `vr_*` (variantes por CR, parcialmente retiradas el 18/12 en `085c562f`), `rc_*`, `m*` (humanoides por clase+nivel).
+- El comentario de cada linea trae la raza/clase y a veces el CR real (`// vermin 3 ...`, `4.67`, `visto mod`). Puede diferir del CR declarado a proposito: el CR efectivo depende de vida y equipo.
+- Cualquier tabla nueva: crear la funcion, **mantener el orden por CR**, 40 caracteres por linea, y usarla desde un `sge*.nss` (`#include "RS_ade"`).
+
+## Plantilla de SGE (`sgesaltyrats.nss`)
+
+```c
+#include "RS_sgeTools"
+#include "RS_ade"
+void main() {
+    struct RS_DatosSGE datosSGE = RS_getDatosSGE();
+    string arregloDMDs = ADE_Animales_Ratas_getVariado();
+    RS_generarGrupo( datosSGE, arregloDMDs );
+}
+```
+Los `rs_dmc_*` son la varita de control del DM (cambiar CR, periodo, forzar spawn de un SGE: `rs_dmc_sge_<zona>`).
+
+## Problemas conocidos (via `rdo.py ade-validar`, a fecha del indice)
+
+- Descriptores de 36/37/41 caracteres (corren la tabla): `ADE_Elemental_Water/Cyclone`, `ADE_Humanoid_YuanTis_*`, `ADE_Giant_Ogro_getCaster`, `ADE_Undead_EsqueletoH_*`, `ADE_Iglesia_Malar_get`. Existen desde el commit inicial.
+- Resrefs de 17 caracteres en `ADE_Humanoid_Trasgo_getMelee` (`mhobgoblinFight07/10/13/16/20`): no pueden existir como blueprint.
+- `vr_btfe_*`, `vr_sp_*` siguen activos sin blueprint en `src/`.
+- `ADE_Giant_Hill_get` declara CR 15 para cuatro gigantes cuyos blueprints son CR 15-18; `ADE_Elemental_Water` repite los `md_cyclonic*` de `ADE_Elemental_Cyclone`.
+Antes de tocar una tabla, correr el validador y comparar contra esta lista.

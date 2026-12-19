@@ -1,0 +1,198 @@
+[
+ {
+  "name": "rdo_sistema",
+  "description": "Lista los archivos de un sistema del modulo (rs, sge, spc, ips, qst, rw, otros) con su descripcion y funciones.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "nombre": {
+     "type": "string",
+     "enum": [
+      "rs",
+      "sge",
+      "spc",
+      "ips",
+      "qst",
+      "rw",
+      "otros"
+     ]
+    }
+   },
+   "required": [
+    "nombre"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "rdo_buscar",
+  "description": "Busca un simbolo o texto en los scripts de los sistemas del modulo. Devuelve definiciones (archivo:linea) y usos. Preferir antes que leer archivos enteros.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "texto": {
+     "type": "string",
+     "description": "simbolo o texto literal"
+    },
+    "sistema": {
+     "type": "string",
+     "enum": [
+      "rs",
+      "sge",
+      "spc",
+      "ips",
+      "qst",
+      "rw",
+      "otros"
+     ]
+    },
+    "solo_def": {
+     "type": "boolean"
+    },
+    "max": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 80
+    }
+   },
+   "required": [
+    "texto"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "rdo_leer",
+  "description": "Lee codigo de un .nss de src/ ya en UTF-8: una funcion completa (funcion) o un rango (desde/hasta). Maximo 250 lineas por llamada.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "archivo": {
+     "type": "string",
+     "description": "nombre sin ruta, p. ej. rs_sgetools"
+    },
+    "funcion": {
+     "type": "string"
+    },
+    "desde": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "hasta": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "required": [
+    "archivo"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "rdo_incluye",
+  "description": "Que archivos incluyen a un archivo (directo y transitivo): alcance de un cambio.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "archivo": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "archivo"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "rdo_ade_validar",
+  "description": "Valida rs_ade.nss: descriptores de 40 caracteres, resref <=16, orden de CR, blueprint existente, CR declarado vs blueprint. Devuelve errores, avisos e info.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "umbral": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10
+    }
+   },
+   "required": [],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "rdo_utc",
+  "description": "CR real, dados de golpe y tag de un blueprint de criatura (src/<resref>.utc).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "resref": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "resref"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "rdo_fae",
+  "description": "Factor de aporte al encuentro (FAE) de una criatura de cierto CR en un encuentro de cierto CR, y cuantas llenan el encuentro.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "cr_criatura": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 40
+    },
+    "cr_encuentro": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 40
+    },
+    "poder_encuentro": {
+     "type": "number",
+     "minimum": 0.05,
+     "maximum": 10
+    },
+    "fae_min": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    }
+   },
+   "required": [
+    "cr_criatura",
+    "cr_encuentro"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "rdo_sobrenivel",
+  "description": "Factor de sobrenivel del premio de combate para un party de cierto nivel contra un CR (solo ese factor, no el XP final).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "nivel_party": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 40
+    },
+    "cr": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 40
+    }
+   },
+   "required": [
+    "nivel_party",
+    "cr"
+   ],
+   "additionalProperties": false
+  }
+ }
+]
