@@ -373,9 +373,9 @@ object QST_buscarZona( object origen, int nNivel ) {
         "GROUP BY a.ref ORDER BY MIN(r.d) + 2 * ABS(a.cr - @n) LIMIT 20;" );
     SqlBindString( q, "@o", GetResRef( origen ) );
     SqlBindInt( q, "@max", QST_DIST_AREAS );
-    SqlBindInt( q, "@lo", nNivel - 1 );
-    SqlBindInt( q, "@hi", nNivel + 1 );
-    SqlBindInt( q, "@n", nNivel );
+    SqlBindInt( q, "@lo", nNivel );
+    SqlBindInt( q, "@hi", nNivel + 2 );
+    SqlBindInt( q, "@n", nNivel + 1 ); // prefiere el centro del rango
     object o1 = OBJECT_INVALID, o2 = OBJECT_INVALID, o3 = OBJECT_INVALID;
     int nValidas = 0;
     while( nValidas < 3 && SqlStep( q ) ) {
@@ -1056,7 +1056,7 @@ int QST_buscarGrupoCaza( object origen, int nNivel ) {
     object oMod = GetModule();
     if( !GetLocalInt( oMod, "QSTgrafoListo" ) )
         return 0;
-    int nLo = nNivel - 1;
+    int nLo = nNivel; // zonas de CR nivel a nivel + 2
     if( nLo < 1 ) nLo = 1;
     // semillas al azar, lo bastante cerca para que el grupo entero quede dentro del limite
     sqlquery q = SqlPrepareQueryObject( oMod,
@@ -1065,7 +1065,7 @@ int QST_buscarGrupoCaza( object origen, int nNivel ) {
     SqlBindString( q, "@o", GetResRef( origen ) );
     SqlBindInt( q, "@max", QST_DIST_AREAS - 3 );
     SqlBindInt( q, "@lo", nLo );
-    SqlBindInt( q, "@hi", nNivel + 1 );
+    SqlBindInt( q, "@hi", nNivel + 2 );
     int nSemillas = 0;
     while( SqlStep( q ) ) {
         SetLocalString( oMod, "QSTsem" + IntToString( nSemillas ), SqlGetString( q, 0 ) );
@@ -1079,7 +1079,7 @@ int QST_buscarGrupoCaza( object origen, int nNivel ) {
             "SELECT ref FROM r GROUP BY ref ORDER BY MIN(d) LIMIT @n;" );
         SqlBindString( g, "@s", GetLocalString( oMod, "QSTsem" + IntToString( s ) ) );
         SqlBindInt( g, "@lo", nLo );
-        SqlBindInt( g, "@hi", nNivel + 1 );
+        SqlBindInt( g, "@hi", nNivel + 2 );
         SqlBindInt( g, "@n", QST_CAZA_MAX_AREAS );
         int nCant = 0;
         while( SqlStep( g ) ) {
@@ -1141,7 +1141,7 @@ int QST_ofrecerCaza( object pc, object npc, int nNivel ) {
     object oMod = GetModule();
     int nAreas = QST_buscarGrupoCaza( GetArea( npc ), nNivel );
     if( nAreas == 0 ) {
-        QST_dbg( pc, "caceria: no hay un grupo de " + IntToString( QST_CAZA_MIN_AREAS ) + " areas conectadas de CR " + IntToString( nNivel - 1 ) + "-" + IntToString( nNivel + 1 ) );
+        QST_dbg( pc, "caceria: no hay un grupo de " + IntToString( QST_CAZA_MIN_AREAS ) + " areas conectadas de CR " + IntToString( nNivel ) + "-" + IntToString( nNivel + 2 ) );
         return FALSE;
     }
     string sId = IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
@@ -1372,7 +1372,7 @@ void QST_heartbeatPJ( object pc ) {
     if( !GetIsObjectValid( oZona ) && !bCaza && QST_ofrecerCaza( pc, npc, nNivel ) )
         return;
     if( !GetIsObjectValid( oZona ) ) {
-        QST_dbg( pc, "NPC " + GetName( npc ) + " OK, pero no hay zona libre de CR " + IntToString( nNivel - 1 ) + "-" + IntToString( nNivel + 1 ) +
+        QST_dbg( pc, "NPC " + GetName( npc ) + " OK, pero no hay zona libre de CR " + IntToString( nNivel ) + "-" + IntToString( nNivel + 2 ) +
             " a " + IntToString( QST_DIST_AREAS ) + " areas o menos de " + GetResRef( oArea ) + ( GetLocalInt( GetModule(), "QSTgrafoListo" ) ? "" : " (grafo sin armar)" ) );
         return;
     }
@@ -1663,7 +1663,7 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
         if( GetLocalString( m, "QSTid" ) == sId ) {
             if( GetLocalInt( m, "QSTest" ) == 2 && ( m == pc || GetFactionEqual( m, pc ) ) ) {
                 int nXp = QST_premio( m );
-                Experience_dar( m, nXp );
+                Experience_darSinCompensadores( m, nXp ); // todos cobran lo mismo: sin penas de subraza ni de multiclase
                 int nOro = FloatToInt( IntToFloat( nXp * QST_nivelPj( m ) ) * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL );
                 nOro += nOro * nBonoOro / 100;
                 GiveGoldToCreature( m, nOro );
