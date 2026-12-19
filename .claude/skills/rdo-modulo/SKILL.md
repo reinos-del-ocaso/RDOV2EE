@@ -1,0 +1,65 @@
+---
+name: rdo-modulo
+description: Trabajar en el modulo Reinos del Ocaso (RDOV2EE, NWN:EE) sin cargar archivos enteros. Cubre RandomSpawn (rs_*, sge*, tablas rs_ade), Sistema Premio Combate/XP (spc_*), IPS (items) y misiones QST. Usalo al tocar spawns, CR, FAE, XP, items, quests o rs_ade.nss.
+---
+
+# Reinos del Ocaso - skill del modulo
+
+Repositorio con ~16.000 archivos en `src/`. Los `.nss` pesan hasta 3.000 lineas; **no los leas enteros**. Este skill trae un indice, referencias por
+sistema y una herramienta de solo lectura (`scripts/rdo.py`) para ubicar y leer solo lo necesario.
+
+## Flujo de trabajo (en este orden)
+
+1. **Orientate** con la referencia del sistema (abajo). Responde la mayoria de las preguntas de diseno sin abrir codigo.
+2. **Ubica** con el indice: `indice/<sistema>.md` (firmas por archivo) o `rdo.py buscar <simbolo>`.
+3. **Lee solo lo que hace falta**: `rdo.py leer <archivo> --funcion <nombre>` o `--desde N --hasta M` (UTF-8, tope 250 lineas).
+4. **Mide el alcance** antes de cambiar algo compartido: `rdo.py incluye <archivo>` (quien lo incluye, directo y transitivo).
+5. **Verifica** con las calculadoras y el validador (abajo). Si cambias firmas, regenera el indice: `rdo.py indice`.
+
+## Sistemas
+
+| sistema | archivos | referencia | indice |
+|---|---|---|---|
+| **RS** RandomSpawn: motor, DMC (varita DM), tablas de criaturas | `rs_*.nss` (77), `rs_ade.nss` | `references/rs-sge.md` | `indice/rs.md`, `indice/ade.md` |
+| **SGE** scripts generadores de encuentros (uno por zona) | `sge*.nss` (189) | `references/rs-sge.md` | `indice/sge.md` |
+| **SPC** premio de combate: XP, loot, cofres | `spc_*.nss`, `experience_inc.nss` | `references/spc-xp.md` | `indice/spc.md` |
+| **IPS** propiedades de items, RPG/RTG | `ips_*.nss` (10) | `references/ips.md` | `indice/ips.md` |
+| **QST** misiones de NPC | `qst_*.nss` (4) | `references/qst.md` | `indice/qst.md` |
+| RW (RandomWay), muerte, mercenarios, mod_* | `rw_*`, `muerte*`, `mercenario*`... | - | `indice/rw.md`, `indice/otros.md` |
+
+Como se conectan: el **SGE** de una zona elige una tabla de `rs_ade` y llama a un generador de `rs_sgetools`; cada criatura queda marcada con su **FAE**;
+al morir, el **SPC** reparte XP segun ese FAE, el CR y el nivel del party; **QST** reutiliza el RS (area `QSTsolo`, CR efectivo) y paga XP por su cuenta;
+**IPS** aporta nivel/CR de items al RS (`ips_basic_inc`) y las maldiciones se acoplan al SPC.
+
+## Comandos (`python3 -I .claude/skills/rdo-modulo/scripts/rdo.py <cmd>`; todos aceptan `--json`)
+
+| comando | para que |
+|---|---|
+| `sistema rs\|sge\|spc\|ips\|qst\|rw\|otros` | archivos del sistema con su descripcion |
+| `buscar <texto> [--sistema S] [--solo-def] [--regex]` | definicion y usos de un simbolo |
+| `leer <archivo> --funcion F` / `--desde N --hasta M` | codigo exacto, ya en UTF-8 |
+| `incluye <archivo>` | impacto de cambiar un include |
+| `ade-validar [--info] [--umbral 2]` | revisa `rs_ade.nss`: 40 caracteres por descriptor, resref <=16, orden de CR, blueprint existente, CR declarado vs blueprint |
+| `utc <resref>` | CR real, HD, tag de un blueprint de criatura |
+| `fae <crCriatura> <crEncuentro>` | FAE y cuantas criaturas llenan el encuentro; si pasa el filtro minimo (0.16) |
+| `sobrenivel <nivelParty> <CR>` | factor de sobrenivel del premio de combate (solo ese factor) |
+| `indice` | regenera `indice/` (hacerlo tras cambiar firmas o agregar archivos) |
+
+## Reglas de oro
+
+1. **Codificacion**: los `.nss` son Windows-1252 + CRLF. No los edites con herramientas UTF-8 ni los conviertas; ver `references/convenciones.md`. Leer: `rdo.py leer`.
+2. Los `.ncs` de `src/` son compilados: no se editan. El CI (`modulo.yml`) compila todo en cada PR.
+3. En `rs_ade.nss` cada descriptor mide **40 caracteres exactos** y las tablas no-Variado van **ordenadas por CR**; el CR que importa es el **declarado**, no el del blueprint.
+4. La curva de poder del SGE (`SisPremioCombate_poderRelativoSujeto`) la usan RS, RandomWay, subrazas y perdida de items: no la cambies para ajustar solo la XP (para eso esta `SPC_*`).
+5. Cambios a variables de area (`Cr`, factor de transito) deben deshacerse en todos los caminos (ver QST).
+6. Los cambios se marcan `// (12/2026) razon`. Rama por tema y PR a `main`.
+
+## Que NO hace este skill
+
+No ejecuta el juego ni compila (eso lo hace el CI). Las calculadoras `fae` y `sobrenivel` replican el codigo NWScript a la fecha del indice: si cambian las constantes,
+actualiza `scripts/rdo.py` (constantes `K1`, `K2`, `COEF`, `REF`, `EXP`). La cadena completa del XP final (`SisPremioCombate_darExperienciaAMiembros`) **no esta trazada**:
+leela con `rdo.py leer` antes de afirmar cuanta XP da un encuentro.
+
+## Uso por API
+
+`api/agente_rdo.py` expone estas herramientas a un modelo de Claude con tool use y cachea este skill como prompt de sistema (ver `api/README.md`).

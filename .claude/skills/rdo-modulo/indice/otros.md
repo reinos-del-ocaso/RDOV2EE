@@ -1,0 +1,198 @@
+# Indice de `otros` (generado de f8458998; regenerar: `python3 -I scripts/rdo.py indice`)
+
+## heartbeat_inc.nss (114 lineas)
+_Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
+incluye: pct_obj_inc, horses_inc, inc_bat_hechizos, aviso_reinicio, qst_inc
+- L20 `void heartbeat_controlVida(object oPC, string sID)`
+- L27 `void heartbeat_controlLugar(object oPC, string sID)`
+- L39 `void heartbeat_aplicarEfectos(object oPC)`
+- L57 `void heartbeat_sangrado(object oPC)`
+- L69 `void heartbeat_controlAlineamientos(object oPC, string sID)`
+- L82 `void heartbeat_adminPcExportation()`
+- L89 `void heartbeat_ejecutar()`
+
+## mercenario_inc.nss (437 lineas)
+_Mercenario include | Package: Generador de mercenarios - include | Autor: Inquisidor | Descripcion: Generacion de mercenarios contratables por PJs._
+incluye: mercenario_itf, area_generic, npc_inc, vnnpc_inc, vendas_inc, resourceslist
+- L21 `void Mercenario_caminar(int tiempo, object camino)`
+- L49 `object Mercenario_crear(string sMerc, location ubicacion)`
+- L133 `void MercSpawn_onMercContracted(object cliente, object mercenario)`
+- L165 `struct MercSpawn_Censo MercSpawn_censarYRetomar(object camino)`
+- L192 `void MercSpawn_generarCr4(location ubicacion, object camino)`
+- L197 `void MercSpawn_generarCr6(location ubicacion, object camino)`
+- L202 `void MercSpawn_generarCr8(location ubicacion, object camino)`
+- L207 `void MercSpawn_generarCr11(location ubicacion, object camino)`
+- L212 `void MercSpawn_generarCr14(location ubicacion, object camino)`
+- L218 `void MercSpawn_generarCrMasCercano(location ubicacion, object camino, int cr)`
+- L250 `void Mercenario_prepararInventario()`
+- L257 `void MercSpawn_rutina(object camino)`
+- L278 `void Mercenario_onPjEntersTavern(object pj)`
+- L311 `void Mercenario_onDeath()`
+- L328 `void Mercenario_destruirse()`
+- L336 `void Mercenario_onPcAcquiresItem(object pj, object item, object sourceContainer)`
+- L349 `void Mercenario_matarMercenarioMuerto(object itemCuerpo)`
+- L357 `void Mercenario_convertirItemEnCriatura()`
+- L379 `void Mercenario_onPcUnacquiresItem(object unacquirer, object item)`
+- L389 `void Mercenario_onPcSuccessfullyRest(object pc)`
+- L158 struct `MercSpawn_Censo`
+consts: MercSpawn_ENTRADA_WAYPOINT_TAG, MercSpawn_WALK_WAYPOINT_TAG, MercSpawn_WALK_WAYPOINT_RANGE
+
+## mercenario_itf.nss (50 lineas)
+_Mercenario interface | Package: Generador de mercenarios - interface | Autores: Inquisidor | Descripcion: constantes, setter y getters de los mercenarios de taberna._
+- L36 `int Mercenario_getCantidad(object pc)`
+consts: Mercenario_ES_DE_TABERNA_TAG, MercSpawn_PC_PERSISTENT_VARIABLES_HOLDER_ITEM_TAG, Mercenario_itemCuerpo_TAG, Mercenario_resRef_VN, Mercenario_criaturaCuerpo_VN, Mercenario_masterName_VN, Mercenario_itemCuerpo_VN, MercSpawn_isActive_VN, MercSpawn_estaGeneracionActiva_VN, Mercenario_estaCaminando_VN, MercSpawn_exclusionList_VN, MercSpawn_colaAcomodados_VN, MercSpawn_mercsPreferidos_VN
+
+## mod_inc.nss (67 lineas)
+incluye: experience_inc, item_inc
+- L25 `int Mod_isPcInitialized(object pc)`
+- L35 `void Mod_onPcEntersArea(object pc)`
+- L46 `int Mod_esItemHabilitadoEquipar(object item)`
+consts: Mod_IS_PC_INITIALIZED_REF_PREFIX, Mod_GATE_WAYPOINT_TAG, Mod_WAS_FIRST_PC_INITIALIZATION_AFTER_MODULE_RESET_DONE, Mod_ON_PC_ENTERS_WORLD_LATCH, Mod_isResting_VN
+
+## mod_onacquire.nss (89 lineas)
+_onItemAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScrptName: x2_mod_def_aqu_
+incluye: x2_inc_switches, cib_frente, invred_inc, muerte_inc, ips_pj_inc, store_inc, inventario_inc, mercenario_inc
+
+## mod_onactivate.nss (338 lineas)
+_Put into: OnItemActivate Event_
+incluye: x2_inc_switches, vendas_inc, rs_dmc_onactivat, cib_oro, ips_inc, vnnpc_inc, scanner, deity_onload, drogas_inc, horses_inc, fuw_inc, rcw_inc, xpw_inc, deadmagic_inc, clericctrl_inc, carpas_inc, mensajeria_inc, dmspy_inc, volumectrl_inc, torreorvin_inc, seguridad_inc
+- L37 `void main()`
+
+## mod_ondeath.nss (80 lineas)
+_Zero, te voy a ser sincero. Aun sigue andando mal y estando muy | desordenado el codigo. Tenes que dividir la funcionalidad en partes tales que | la interaccion entre ellas sea minima. | Para este caso hay que separar el sistema de PvP, el sistema de manejo de_
+incluye: matasumon, sacahench, nigromancia_inc, horses_inc, arena, qst_inc
+- L8 `void main()`
+
+## mod_ondying.nss (107 lineas)
+_This script handles the default behavior | that occurs when a player is dying. | DEFAULT CAMPAIGN: player dies automatically_
+incluye: prc_feat_const, prc_spell_const, prc_class_const, nw_i0_generic, domains_inc
+- L22 `void main()`
+
+## mod_onenter.nss (485 lineas)
+incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, domains_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc
+- L35 `void main()`
+- L226 `void prepararPersonajeNivel1(object oPC)`
+- L411 `void darVaritas(object oPC)`
+
+## mod_onequip.nss (79 lineas)
+incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc
+- L19 `int tieneEfectoPolymorph(object creature)`
+- L29 `void main()`
+
+## mod_onheartbeat.nss (9 lineas)
+- L5 `void main()`
+
+## mod_onleave.nss (54 lineas)
+incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc
+- L6 `void main()`
+
+## mod_onlevelup.nss (30 lineas)
+incluye: deity_eventonlvl, reglasdelacasa, dmfi_voice_inc, rdo_clases_inc
+- L12 `void main()`
+
+## mod_onmoduleload.nss (180 lineas)
+_Put into: OnModuleLoad Event | This example script demonstrates how to tweak the | behavior of several subsystems in your module. | For more information, please check x2_inc_switches_
+incluye: x2_inc_switches, deity_onload, reglasdelacasa, item_inc, inventario_inc, ips_inc, ra_inc, nwnx_inc, muerte_inc, qst_inc
+- L49 `void main()`
+
+## mod_onplayerchat.nss (108 lineas)
+_Notas sobre este evento - by dragoncin | La idea de este evento es poder modificar el volumen y el texto de los mensajes | que escriban los jugadores. | Por ende, toda funcion que se ejecute y haga cambios sobre el mensaje debe_
+incluye: colors_inc, dmfi_voice_inc, volumectrl_inc, dmspy_inc, listener_inc
+- L38 `void main()`
+- L73 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
+- L98 `int GetIsOutOfCharacter(struct ChatMessage message)`
+- L103 `struct ChatMessage ColorOOC(struct ChatMessage message)`
+consts: SILENCED_MESSAGE, ASLEEP_MESSAGE, OUT_OF_CHARACTER_TAG
+
+## mod_onrespawn.nss (97 lineas)
+_June 1: moved RestoreEffects into plot include_
+- L16 `void ApplyPenalty(object oDead)`
+- L45 `void ClearArena(object oPC,string sArena)`
+- L82 `void main()`
+
+## mod_onrest.nss (276 lineas)
+incluye: matasumon, vendas_inc, rs_inc, spc_inc, mod_inc, experience_inc, domains_inc, reglasdelacasa, time_inc, speed_inc, skills_sinergy, horses_inc, clericctrl_inc, mercenario_inc, inc_bat_hechizos
+- L20 `void RestMeUp(int initialDamage)`
+- L101 `void doRestingStuff_removePositiveEffects(object creature, object effectCreator)`
+- L138 `int doRestingStuff_isAnyCreatureRestingInArea(object area)`
+- L152 `void doRestingStuff_enterDream()`
+- L167 `void doRestingStuff_monitorCheck(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
+- L178 `void doRestingStuff_monitorSetUp(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
+- L183 `void doRestingStuff_main()`
+- L233 `void main()`
+consts: doRestingStuff_REST_TIME_PARTITION
+
+## mod_onunacquire.nss (78 lineas)
+_onItemUnAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScripName: x2_mod_def_unaqu_
+incluye: x2_inc_switches, cib_frente, ips_pj_inc, invred_inc, inventario_inc, muerte_inc, mercenario_inc
+
+## mod_onunequip.nss (74 lineas)
+_Put into: OnUnEquip Event_
+incluye: x2_inc_switches, inventario_inc, ips_inc, speed_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa
+- L23 `void main()`
+
+## mod_onworldenter.nss (20 lineas)
+incluye: entradas, ips_pj_inc, location_tools, competencias_inc
+- L11 `void main()`
+
+## muerte_chktime.nss (10 lineas)
+incluye: muerte_inc, time_inc
+- L4 `int StartingConditional()`
+
+## muerte_conv_fixd.nss (17 lineas)
+- L8 `void main()`
+
+## muerte_dstrcuerp.nss (23 lineas)
+incluye: muerte_inc
+- L9 `void main()`
+
+## muerte_goodslost.nss (117 lineas)
+_Muerte - perdida de items | package: Muerte - perdida de items - include | Author: Inquisidor | Descripcion: perdida de items al morir_
+incluye: cib_frente, spc_inc, ips_basic_inc
+- L18 `int Muerte_determinarSiSePierdeItem(object item, int nivelPj)`
+- L40 `void Muerte_perdidaDeBienes(object cueporPjMatado, int oroQueCargaba, object matador)`
+consts: Muerte_RELACION_PERDIDAS_SOBRE_CONCERVAS_POR_UNIDAD_DE_DESAFIO
+
+## muerte_inc.nss (624 lineas)
+incluye: matasumon, sacahench, location_tools, cib_oro, muerte_goodslost, rdo_spinc, penaporperdon
+- L66 `void Muerte_asociarCadaverConPj(object pjMuerto, object cuerpoItem, object cadaver)`
+- L78 `object Muerte_getCadaverItem(object pjMuerto)`
+- L90 `object Muerte_getPjDadoCadaver(object cadaver)`
+- L117 `void destruirContenido(object container)`
+- L127 `void matarCuerpoSoltado(string indiceTablaCadaveres, int watchdog=5)`
+- L146 `void soltarCuerposCargados(object cargador)`
+- L171 `int Muerte_TablaCadaveres_agregarCadaver(object pjMatado, object cadaver)`
+- L192 `void viajarAlFugue_paso3()`
+- L202 `void viajarAlFugue_paso2(object matador, object cuerpoPjMatado, int oroCargado, int hayQueAgregarATablaCadaveres)`
+- L224 `void viajarAlFugue_paso1(object matador, int crearCadaver = TRUE)`
+- L278 `void Raise(object oPlayer)`
+- L317 `void consumirTodosLosConjuros(int distribucionTemporal=9)`
+- L329 `void Muerte_esperarEncarcelado(object areaJaulas, int minutosRestantes, int consumirHechizos)`
+- L358 `void Muerte_onPjEntersJailsArea(object pj)`
+- L380 `void viajarALaCarcel()`
+- L391 `void ExecDeathActions(object matador, object pjMatado)`
+- L460 `void Muerte_onAcquire_step2(object oUser)`
+- L470 `void Muerte_onAcquire(object oUser, object itemCadaver)`
+- L489 `void Muerte_onUnacquire(object cargador, object item)`
+- L520 `void Muerte_destruirCuerposCargados(object cargador)`
+- L531 `void destruirse()`
+- L539 `void Muerte_onPjEntersArea(object pj)`
+- L580 `void Muerte_resucitar(int cantIntentosPrevios=0, int volverAltar = FALSE)`
+consts: WAYPOINT_FUGUE, Muerte_condicionResurreccion_VN, Muerte_REVIVIDO_CON_RAISE_DEAD, Muerte_REVIVIDO_CON_RESURRECTION, Muerte_REVIVIDO_CON_TRUERESURRECTION, Muerte_altarActivo_VN, Muerte_Penitencia_fechaFin_MVP, Muerte_IndicesCadaveres_FILE_NAME, Muerte_IndicesCadaveres_ESTA_INICIALIZADO, Muerte_IndicesCadaveres_INDICE_TABLA_CADAVERES, Muerte_ULTIMO_NUMERO_DE_SERIE, Muerte_CadaveresCriatura_FILE_NAME, Muerte_CadaveresLoc_FILE_NAME, Muerte_CadaveresLoc_PREFIJO_INDICE_AREA, Muerte_CadaveresLoc_PREFIJO_INDICE_POSICION, Muerte_CadaveresLoc_PREFIJO_INDICE_DIRECCION, Muerte_PREFIJO_CADAVER_ITEM, Muerte_PREFIJO_CADAVER_ITEM_LENGTH, Muerte_CADAVER_RELACIONADO, Muerte_ITEMCADAVER_RELACIONADO, Muerte_PJ_RELACIONADO, Muerte_PJ_RELACIONADO_NOMBRE
+
+## muerte_statu_use.nss (14 lineas)
+incluye: muerte_inc
+- L9 `void main()`
+
+## troll_inc.nss (142 lineas)
+- L21 `void Troll_paralizarCaido(object oTroll)`
+- L28 `void Troll_levantar()`
+- L40 `void Troll_caer()`
+- L51 `void Troll_onSpawn()`
+- L58 `int Troll_esHechizoDeMuerte(int nSpell)`
+- L67 `void Troll_abrirMuerte(object oTroll)`
+- L75 `void Troll_onSpellHook()`
+- L91 `void Troll_onDamaged()`
+- L110 `void Troll_onHeartbeat()`
+consts: TROLL_REGEN_POR_RONDA, TROLL_PAUSA_HEARTBEATS, TROLL_RONDAS_CAIDO
+

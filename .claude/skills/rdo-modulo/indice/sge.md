@@ -1,0 +1,193 @@
+# Indice de `sge` (generado de f8458998; regenerar: `python3 -I scripts/rdo.py indice`)
+
+Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados | lineas
+
+- `sgebanshee`: Author: Inquisidor | Descripcion: genera un encuentro tal que el 80% del poder es una bans | Undead_Banshees_get, Undead_EsqueletoH_getCaster | 16l
+- `sgebeholderlair`: Enclaves Beholder (exclusivos) | - | 19l
+- `sgebencem`: Benzor - Cementerio | - | 42l
+- `sgebencemroad`: Benzor - Camino del Cementerio | - | 34l
+- `sgebencostabeach`: Costa de Benzor, Playas del Este (territorio trasgo) | - | 34l
+- `sgebencostafaro`: Costa de Benzor, Ruinas del Viejo Faro (ext, territorio trasgo) | - | 39l
+- `sgebencostaumber`: Costa de Benzor, Altar de Umberli (ext, territorio trasgo) | - | 34l
+- `sgebeneplainroad`: Planicie de Benzor, Llanura Oriental, Ruta del Este (1) | - | 40l
+- `sgebenhechi`: Ruinas de la Torre de Hechiceria de Benzor | Animated_Mixed1_getVariado | 25l
+- `sgebenhilloccn`: Planicie de Benzor, colinas Occ. (Norte) - Trasgos de la Calavera | - | 33l
+- `sgebenhilloccs`: Planicie de Benzor, colinas Occ. (Sur) - Trasgos de la Calavera | - | 33l
+- `sgebenkoboldlair`: Benzor - Enclave Kobold (x2) | - | 22l
+- `sgebenmineroad`: Benzor Mine Road (1) | - | 33l
+- `sgebenoutercave`: Benzor Outer Cave (3) | Insect_Spider_getVariado, Insects_Beetle_getVariado | 20l
+- `sgebenriverboca`: Rio Benzor, Desembocadura | - | 33l
+- `sgebenrivercr`: Rio Benzor - Puente del Camino del Este | - | 44l
+- `sgebenriverhigh`: Rio Benzor, Entrando al Canion | - | 33l
+- `sgebensewer`: Script Generador de Encuentros - Grupales simples | template author: Inquisidor | script n | Animales_Alimanias_getVariado, Cienos_getVariado, Humanoid_Lizardmen_getMelee, Insect_Spider_getVariado, Insects_Ants_get, Insects_Beetle_getVariado, NPC_Bandits_get | 37l
+- `sgebenshills1`: Benzor South Hills 1 | - | 19l
+- `sgebenshills2`: Benzor South Hills 2 | - | 34l
+- `sgebenshillsman`: Benzor South Hills Manantial Cave (1) | Elemental_Water_getVariado, Humanoid_Minotauro_get, Insects_Ants_get, Pantas_VPygmy_get, Planar_MefitW_getVariado | 36l
+- `sgebenshillsog`: Benzor South Hills - Ogre Lair | Giant_Ogro_getCaster, Giant_Ogro_getMelee | 19l
+- `sgebentowerhechi`: Benzor Outer Cave (3) | Insect_Spider_getVariado, Insects_Beetle_getVariado | 43l
+- `sgebenzorcanyon1`: Canyon del Rio Benzor 1 | - | 22l
+- `sgebenzorcanyon2`: Canyon del Rio Benzor 2 (Orcos del Punyo de Hierro) | - | 34l
+- `sgebenzorcaves`: Script Generador de Encuentros - Variado | template author: Inquisidor | script name: sgeB | Insects_Beetle_getVariado, NPC_Bandits_get | 23l
+- `sgebenzorcript`: Benzor - Cementerio - Criptas (x6); Rio Benzor - Criptas (x4) | Undead_EsqueletoH_getMelee | 23l
+- `sgebenzorfarms`: Granjas de Benzor (3) | NPC_Bandits_get | 23l
+- `sgebenzorkobl`: Enclaves Kobolds cercanos a Benzor | Humanoid_Kobold_getCaster, Humanoid_Kobold_getMelee | 21l
+- `sgebenzormine`: Minas de Benzor | Aberrations_Underground_getVariado, Insect_Spider_getVariado, Insects_Beetle_getVariado | 26l
+- `sgebenzorosgo`: Planicie de Benzor - Colinas del Oeste: Cueva del Osgo | Humanoid_Trasgo_getCaster, Humanoid_Trasgo_getMelee | 21l
+- `sgebenzorwood4y8`: Bosque de Benzor 4 y 8 | - | 35l
+- `sgebosquebenzor`: Script Generador de Encuentros - Variado | template author: Inquisidor | script name: sgeB | - | 21l
+- `sgebosquecalido`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
+- `sgebosquefrio`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
+- `sgebosquetemp`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
+- `sgebosquetemplad`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 11l
+- `sgebriacem`: Benzor - Cementerio | - | 42l
+- `sgebriamount`: Bria Montes Gemelos 1-2-3; Trondor Montes 6-7-8-9-11-12 | Bestias_Hills_getVariado | 57l
+- `sgebriapeaksc`: Picos Gemelos de Bria, Centro | - | 40l
+- `sgebriapeaksn`: Picos Gemelos de Bria, Norte | - | 46l
+- `sgebriapeakss`: Picos Gemelos de Bria, Sur | - | 46l
+- `sgebriaundead`: Bosque de Bria Norte 3; Bosque de Bria Este 5 | - | 49l
+- `sgebriawestwood3`: Bosques de Bria, Bosques del Oeste 3 | - | 33l
+- `sgebriawestwood4`: Bosques de Bria, Bosques del Oeste 4 | - | 34l
+- `sgebriawestwood5`: Bosques de Bria, Bosques del Oeste 5 | - | 33l
+- `sgebrosnagiant`: Planicie de Sholo (general) | - | 55l
+- `sgebrosnaruin`: Planicie de Sholo - Fuerte Perdido exterior | - | 59l
+- `sgebrosnawood`: Brosna, bosque y rural | - | 54l
+- `sgecienagas`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | - | 16l
+- `sgecolinas`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: SG | - | 15l
+- `sgecostabenzor`: Costa de Benzor x4; Costa de Ornal x3 | - | 40l
+- `sgecriptas`: Criptas | Demon_Abisai_get, NPC_Bandits_get, NPC_Gypsy_get, Undead_Bodak_getVariado, Undead_Momias_get, Undead_Tumulo_getMelee, Undead_Zombi_getMelee | 57l
+- `sgecryptboss`: Script Generador de Encuentros | template author: Inquisidor | script name: sgeCryptBoss | | Planar_Demon_get, Planar_Devil_get | 18l
+- `sgedesierto`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
+- `sgedesoswam11`: Pantanos de la Desolacion 11, Territorio Lizardfolk | - | 33l
+- `sgedesoswam12`: Pantanos de la Desolacion 12, Territorio Lizardfolk | - | 33l
+- `sgedesoswam2`: Pantanos de la Desolacion 2, Territorio Lizardfolk | - | 33l
+- `sgedesoswam3`: Pantanos de la Desolacion 3, Territorio Lizardfolk | - | 33l
+- `sgedesoswam4`: Pantanos de la Desolacion 4, Territorio Lizardfolk | - | 33l
+- `sgedesoswam5y8`: Pantanos de la Desolacion 5 y 8, Territorio Lizardfolk | - | 33l
+- `sgedesoswam7y10`: Pantanos de la Desolacion 7 y 10, Territorio Lizardfolk | - | 33l
+- `sgedeswamp`: Desolation Swamp (10) | - | 42l
+- `sgedeswamptt`: Desolation Swamp, Ten Taulil Ruins (2) | Animales_SerpentSwamp_getVariado, Giant_Troll_getVariado, Humanoid_Lizardmen_getCaster, Humanoid_Lizardmen_getMelee, Insects_Beetle_getVariado, Insects_ScorpionGreen_getVariado | 79l
+- `sgedungeoncity`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
+- `sgedungeonwild`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | Humanoid_Lizardmen_getMelee, Insects_Ants_get, Planar_Formicida_getMelee | 24l
+- `sgeelementalmix1`:  | - | 6l
+- `sgeemeralwood7y8`: Bosques de Bria, Bosque Esmeralda 7 y 8 | - | 34l
+- `sgeesqueleto1`: Script Generador de Encuentros - Grupales simples | template author: Inquisidor | script n | - | 14l
+- `sgeesteroscent`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | EsterosCentrales_Camino_getVariado | 18l
+- `sgeettin1`:  | - | 6l
+- `sgefantasma1`: bosque sombrio | - | 18l
+- `sgefarobenzor`: Ruinas del Faro de Benzor (Guarida de Trasgos); Guaridas de Trasgos cercanas a Benzor | Humanoid_Trasgo_getCaster, Humanoid_Trasgo_getMelee | 24l
+- `sgeformicida1`:  | - | 6l
+- `sgegnoll1`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | - | 13l
+- `sgegnolllair`: Enclaves Gnoll (exclusivos) | - | 19l
+- `sgegnollqueb1`: Quebradas del Gnoll Ladrador 1 | - | 35l
+- `sgegnollqueb2`: Quebradas del Gnoll Ladrador 2 (Gnolls de Crinoscura) | - | 34l
+- `sgegnollqueb5y10`: Quebradas del Gnoll Ladrador 5 y 10 | - | 34l
+- `sgegnollqueb6`: Quebradas del Gnoll Ladrador 6 | - | 22l
+- `sgegnollqueb7`: Quebradas del Gnoll Ladrador 7  (Gnolls de la Garra de Yinoghu) | - | 34l
+- `sgegnollqueb8`: Quebradas del Gnoll Ladrador 8 | - | 40l
+- `sgegnollqueb9`: Quebradas del Gnoll Ladrador 9 | - | 46l
+- `sgegoblinlair`: Goblin Lairs exclusivamente | - | 18l
+- `sgegolemmix1`:  | - | 6l
+- `sgegoradabys4`: Desierto del Sur, Goradra Abyss 4 | - | 34l
+- `sgegoradabys6`: Desierto del Sur, Goradra Abyss 6 | - | 33l
+- `sgegreywood1`: Bosques de Bria, Bosque Gris 1 | - | 34l
+- `sgegreywood2`: Bosques de Bria, Bosque Gris 2 | - | 19l
+- `sgegreywood4y5`: Bosques de Bria, Bosque Gris 4 y 5 | - | 34l
+- `sgeguardbenzor`:  | - | 6l
+- `sgeguardmror`:  | - | 6l
+- `sgehensemiorcos`:  | - | 6l
+- `sgehillgiant1`:  | - | 6l
+- `sgehorcbandit`: Half-Orcs Bandit Lairs exclusivamente | - | 18l
+- `sgehubarbtribe`: Human Barbarian Tribes exclusivamente | - | 18l
+- `sgehumanbandit`: Human Bandit Lairs exclusivamente | - | 18l
+- `sgeiglesiamalar`:  | - | 6l
+- `sgekobold1`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | - | 19l
+- `sgekoboldlair`: Encalves Kobold Exclusivamente | - | 22l
+- `sgekorrandunes1`: Desierto del Sur, Korran Dunes 1 | - | 33l
+- `sgekorrandunes2`: Desierto del Sur, Korran Dunes 2 | - | 40l
+- `sgekorrandunes3`: Desierto del Sur, Korran Dunes 3 | - | 46l
+- `sgekorrandunes4`: Desierto del Sur, Dunas de Korran 4  (Aguijoneadores de las Ruinas del Reino Antiguo) | - | 50l
+- `sgekorrandunes5`: Desierto del Sur, Korran Dunes 5 | - | 33l
+- `sgekoruncape1`: Desierto del Sur, Korunda Cape 1 | - | 46l
+- `sgekoruncape2`: Desierto del Sur, Korunda Cape 2 | - | 46l
+- `sgekoruncape3`: Desierto del Sur, Korunda Cape 3 | - | 33l
+- `sgekoruncape4`: Desierto del Sur, Korunda Cape 4 (Fortaleza) | - | 34l
+- `sgekorundunes2`: Desierto del Sur, Korunda Dunes 4 | - | 46l
+- `sgekorundunes4`: Desierto del Sur, Korunda Dunes 4 | - | 33l
+- `sgekorundunes6`: Desierto del Sur, Korunda Dunes 6 | - | 34l
+- `sgelizardlair`: Enclaves Lizardfolk (exclusivos) | - | 19l
+- `sgelizardmen1`:  | - | 6l
+- `sgelizarlair`: Enclaves Lizardfolk (exclusivos) | - | 19l
+- `sgemontanas`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
+- `sgemrordock`: Pantanos de la Desolacion 5 y 8, Territorio Lizardfolk | - | 23l
+- `sgemrordunes3`: Desierto del Sur, Mror Dunes 3 | - | 33l
+- `sgemrordunes4`: Desierto del Sur, Mror Dunes 4 | - | 34l
+- `sgemrortemple`: MROR, Barrio del Palacio | - | 22l
+- `sgemtescristal`: Montes Cristal | - | 73l
+- `sgemtescristalow`: Montes Cristal (noreste junto a Colinas del Sur de Brosna) | - | 69l
+- `sgeoasiskorran`: Desierto del Sur, Oasis de Korran  (Tribu de la Bestia de Trueno) | - | 50l
+- `sgeogro1`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | - | 15l
+- `sgeorcishlair`: Enclaves Orcos (exclusivos) | - | 19l
+- `sgeorco1`: Script Generador de Encuentros - Grupales simples | template author: Inquisidor | script n | - | 17l
+- `sgeoristmo`: Ornal Istmo (1) | Animales_Alimanias_getVariado, Animales_AveDiurna_getVariado, Animales_Campo_getVariado, Animales_Lobos_getVariado | 28l
+- `sgeornalcoast2`: Costa de Ornal 2, (Territorio Trasgos del Garrote Sangriento) | - | 34l
+- `sgeornalcoast3`: Costa de Ornal 3, (Territorio Trasgos del Garrote Sangriento) | - | 34l
+- `sgeornalformibri`: Costa de Bria 1 , Territorio Formicida | - | 21l
+- `sgeornalformiin`: Cavernas del Macizo Ornal , Colonia Formicida (interiores) | - | 16l
+- `sgeornalformimid`: Cavernas del Macizo Ornal - Colonia Formicida (caverna de entrada) | - | 34l
+- `sgeornalformiout`: Macizo Ornal , Territorio Formicida | - | 21l
+- `sgeornalmaca`: Macizo Ornal A, (Territorio Orcos del Ojo Ciego) | - | 37l
+- `sgeornalmacb`: Macizo Ornal B,; (Territorio Trasgos del Garrote Sangriento); (Territorio Orcos del Ojo Ciego) | - | 48l
+- `sgeornalmacc`: Macizo Ornal C, (Territorio Trasgos del Garrote Sangriento y Bandidos Semiorcos) | - | 41l
+- `sgeornalmacd`: Macizo Ornal D, (Territorio Orcos del Ojo Ciego) | - | 24l
+- `sgeornalmace`: Macizo Ornal D, (Territorio Orcos del Ojo Ciego) | - | 37l
+- `sgeornalruins1`: Macizo Ornal, Ruinas (zona de cavernas) | - | 33l
+- `sgeornalruins2`: Macizo Ornal, Ruinas (interior) | Undead_Bodak_getVariado | 20l
+- `sgeozgo1`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | Humanoid_Trasgo_getCaster, Humanoid_Trasgo_getMelee | 20l
+- `sgepantano`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
+- `sgepradera`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 23l
+- `sgequebradas`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
+- `sgerutarashemi`: CaminoRamshei 1-5 | - | 31l
+- `sgesaltyrats`: Benzor - El Perro Salado - Sotano; --- Solo mediante quest de limpieza ---; Puede ser rehusado en alguna otra posada/granero | Animales_Ratas_getVariado | 22l
+- `sgesholoceme`: Cementerio Aldea Sholo | - | 70l
+- `sgesholofort`: Planicie de Sholo - Fuerte Perdido exterior | - | 69l
+- `sgeshologiant`: Planicie de Sholo (general) | - | 62l
+- `sgesholostd`: Planicie de Sholo | - | 62l
+- `sgestingerlair`: Enclaves Stinger (exclusivos) | - | 19l
+- `sgesusurros`: Bosque de los Susurros, NE1, NE3 y NE4 | - | 23l
+- `sgetobplains`: Llanos de Tobaro S | - | 34l
+- `sgetobplainsw`: Llanos de Tobaro (SW) | - | 34l
+- `sgetrasgo1`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | - | 17l
+- `sgetrasgocaverna`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | - | 16l
+- `sgetrollforest`: Bosque del Troll | - | 22l
+- `sgetrollswamp12`: Pantano del Troll 12 | - | 34l
+- `sgetrollswamp13`: Pantano del Troll 13 | - | 34l
+- `sgetrollswamp14`: Pantano del Troll 14 (Ruinas del Templo de Ilmater) | - | 46l
+- `sgetrollswamp15`: Pantano del Troll 15 (Torre en Ruinas) | - | 41l
+- `sgetrollswamp16`: Pantano del Troll 16 (Aldea de la Tribu de la Sierpe Negra) | - | 35l
+- `sgetrollswamp17`: Pantano del Troll 17 (Torreon Perdido) | - | 34l
+- `sgetrollway1`: Ruta del Troll 1 | - | 40l
+- `sgetrollway2`: Ruta del Troll 2 | - | 34l
+- `sgetromcane`: Paso de Trommel, Canones Occ. | - | 22l
+- `sgetromcanw`: Paso de Trommel, Canones Occ., Tribu del Oso Azul | - | 34l
+- `sgetrommbru`: Tromel Woods, Bosque de la Bruma | Animales_AveDiurna_getVariado, Animales_Lobos_getVariado, Animales_Osos_getVariado, Animales_SerpentJungle_getVariado, Bestias_ForestS_getVariado, Giant_Ettin_getVariado, Insect_Spider_getVariado, Insects_Avispa_getVariado | 145l
+- `sgetrommel`: ? | Benzor_Trommel_getVariado | 35l
+- `sgetrommfhe`: Tromel Woods, Forgotten Heros | Animales_AveDiurna_getVariado, Animales_Lobos_getVariado, Animales_Osos_getVariado, Animales_SerpentJungle_getVariado, Bestias_ForestS_getVariado, Giant_Ogro_getMelee, Insect_Spider_getVariado, Insects_Avispa_getVariado, Undead_EsqueletoH_getMelee | 157l
+- `sgetrommhif`: Tromel Woods, High Forest | Animales_AveDiurna_getVariado, Animales_Lobos_getVariado, Animales_Osos_getVariado, Animales_SerpentJungle_getVariado, Bestias_ForestS_getVariado, Giant_Ettin_getVariado, Insect_Spider_getVariado, Insects_Avispa_getVariado | 148l
+- `sgetrompasnwsw`: Paso de Trommel, Rio Trommel | - | 34l
+- `sgetroncoast1`: Trondor Coast 1 | - | 19l
+- `sgetroncoast2`: Trondor Coast 2 | - | 33l
+- `sgetronplain1`: Trondor Plains 1 | - | 34l
+- `sgetronplain2`: Trondor Plains 2 | - | 34l
+- `sgetronplain5`: Trondor Plains 5 | - | 19l
+- `sgetronplain6`: Trondor Plains 6 | - | 34l
+- `sgetronwood1y2`: Trondor Woods 1 y 2 | - | 34l
+- `sgetronwood3`: Trondor Woods 3 | - | 19l
+- `sgetronwood4`: Trondor Woods 4, Cementery | - | 42l
+- `sgetundra`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
+- `sgeundead1`:  | - | 6l
+- `sgeunderdark`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
+- `sgevalleabandon`: Montes Cristal - Valle de los Abandonados | - | 33l
+- `sgevonlabitzext`: Planicie de Benzor, Llanura Oriental, Mansion Von Labitz (ext); (Saltea el Area de la Mansion) | - | 50l
+- `sgewelfbarbtribe`: Wild Elf Barbarian Tribes exclusivamente | - | 18l
+- `sgeyuanti`:  | Humanoid_YuanTis_getCaster, Humanoid_YuanTis_getMelee | 10l
+- `sgezombi1`: Script Generador de Encuentros - Grupales simples | template author: Inquisidor | script n | Undead_Zombi_getMelee | 14l
