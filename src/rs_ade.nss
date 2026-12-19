@@ -1703,10 +1703,10 @@ string ADE_Insects_Beetle_getVariado() {
     arregloDVDs += "004,M,023,110,????????,in006            "; // vermin 4        "Insects / Beetles / Escarabajo Bombardero D&D" (4hd x 6 hp) {cono de acido x 4}
     arregloDVDs += "006,M,023,110,????????,in010            "; // vermin 5        "Insects / Beetles / Escarabajo Astado D&D" 6.04 Insectos                                         Visto mod
     arregloDVDs += "009,S,023,110,????????,in018            "; // vermin 9        "Insects / Beetles / Escarabajo de Fuego Enorme D&D" 10.3 Insectos {Cono de fuego 3 x dia}        Visto mod
-    arregloDVDs += "010,S,023,110,????????,vr_btfe_10       "; //
+    //arregloDVDs += "010,S,023,110,????????,vr_btfe_10       "; //
     arregloDVDs += "011,S,023,110,????????,in019            "; // vermin 14       "Insects / Beetles / Escarabajo Bombardero Enorme D&D" 13.10 (4hd x 6 hp) {cono de acido x 4}     Visto mod
-    arregloDVDs += "011,S,023,110,????????,vr_btfe_11       ";
-    arregloDVDs += "012,S,023,110,????????,vr_btfe_12       ";
+    //arregloDVDs += "011,S,023,110,????????,vr_btfe_11       ";
+    //arregloDVDs += "012,S,023,110,????????,vr_btfe_12       ";
     //arregloDVDs += "012,S,023,110,????????,vr_btaste_cr12   ";
     //arregloDVDs += "013,S,023,110,????????,vr_btaste_cr13   ";
     arregloDVDs += "013,M,023,110,????????,vr_btlbomb_cr13  ";
@@ -1770,10 +1770,10 @@ string ADE_Insect_Spider_getVariado() {
 //    arregloDVDs +=  "009,M,030,110,????????,pseudospiddire   "; // Araña Terrible CR9
     arregloDVDs +=  "003,M,030,110,????????,spid001          "; // Araña D&D (Vermin 3)
     arregloDVDs +=  "005,M,030,110,????????,pm002b           "; // Araña Gigante D&D (Vermin 6)
-    arregloDVDs +=  "005,M,030,110,????????,vr_sp_cr05       "; //
+    //arregloDVDs +=  "005,M,030,110,????????,vr_sp_cr05       "; //
     arregloDVDs +=  "006,M,030,110,????????,espada1          "; // Araña Espada D&D (Vermin 6)
     arregloDVDs +=  "007,L,023,110,????????,pm002            "; // aberration 5         "Tracnido D&D" seguidor=pm002a
-    arregloDVDs +=  "007,M,030,110,????????,vr_sp_cr07       "; //
+    //arregloDVDs +=  "007,M,030,110,????????,vr_sp_cr07       "; //
     arregloDVDs +=  "008,M,030,110,????????,spidphase001     "; // Magical Beast 11     "Insects / Spieders / Araña de Fase D&D" 9.39 Insectos          Visto mod
     arregloDVDs +=  "008,M,030,110,????????,vr_spe_cr08      "; //
     arregloDVDs +=  "009,L,023,110,????????,vr_trac_cr09     "; //
