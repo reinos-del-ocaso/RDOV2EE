@@ -784,11 +784,11 @@ string ADE_Elemental_Water_getVariado() {
     arregloDMDs += "007,M,022,110,????????,zep_elemwater008 "; // Elemental de Agua CR7
     arregloDMDs += "009,M,022,110,????????,zep_elemwater011 "; // Elemental de Agua CR9
     arregloDMDs += "011,M,022,110,????????,zep_elemwater006 "; // Elemental de Agua CR11
-    arregloDMDs += "020,M,022,110,????????,md_cyclonic01 "; // Elemental de Aire 20 (Cr 20)
-    arregloDMDs += "022,M,022,110,????????,md_cyclonic02 "; // Elemental de Aire 22 (Cr 22)
-    arregloDMDs += "023,M,022,110,????????,md_cyclonic03 "; // Elemental de Aire 25 (Cr 23)
-    arregloDMDs += "024,M,022,110,????????,md_cyclonic04 "; // Elemental de Aire 26 (Cr 24)
-    arregloDMDs += "025,M,022,110,????????,md_cyclonic05 "; // Elemental de Aire 28 (Cr 25)
+    arregloDMDs += "020,M,022,110,????????,md_cyclonic01    "; // Elemental de Aire 20 (Cr 20)
+    arregloDMDs += "022,M,022,110,????????,md_cyclonic02    "; // Elemental de Aire 22 (Cr 22)
+    arregloDMDs += "023,M,022,110,????????,md_cyclonic03    "; // Elemental de Aire 25 (Cr 23)
+    arregloDMDs += "024,M,022,110,????????,md_cyclonic04    "; // Elemental de Aire 26 (Cr 24)
+    arregloDMDs += "025,M,022,110,????????,md_cyclonic05    "; // Elemental de Aire 28 (Cr 25)
     return arregloDMDs;
 }
 
@@ -798,11 +798,11 @@ string ADE_Elemental_Cyclone_getVariado();
 string ADE_Elemental_Cyclone_getVariado() {
     string arregloDMDs;
                 // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
-    arregloDMDs += "020,M,022,110,????????,md_cyclonic01 "; // Elemental de Aire 20 (Cr 20)
-    arregloDMDs += "022,M,022,110,????????,md_cyclonic02 "; // Elemental de Aire 22 (Cr 22)
-    arregloDMDs += "023,M,022,110,????????,md_cyclonic03 "; // Elemental de Aire 25 (Cr 23)
-    arregloDMDs += "024,M,022,110,????????,md_cyclonic04 "; // Elemental de Aire 26 (Cr 24)
-    arregloDMDs += "025,M,022,110,????????,md_cyclonic05 "; // Elemental de Aire 28 (Cr 25)
+    arregloDMDs += "020,M,022,110,????????,md_cyclonic01    "; // Elemental de Aire 20 (Cr 20)
+    arregloDMDs += "022,M,022,110,????????,md_cyclonic02    "; // Elemental de Aire 22 (Cr 22)
+    arregloDMDs += "023,M,022,110,????????,md_cyclonic03    "; // Elemental de Aire 25 (Cr 23)
+    arregloDMDs += "024,M,022,110,????????,md_cyclonic04    "; // Elemental de Aire 26 (Cr 24)
+    arregloDMDs += "025,M,022,110,????????,md_cyclonic05    "; // Elemental de Aire 28 (Cr 25)
     return arregloDMDs;
 }
 
@@ -958,7 +958,7 @@ string ADE_Giant_Ogro_getCaster();
 string ADE_Giant_Ogro_getCaster() {
     string arregloDMDs;
                 //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
-    arregloDMDs +=  "008,L,023,110,????????,ogremage003       "; // giant 5                "Ogro Hechicero D&D"
+    arregloDMDs +=  "008,L,023,110,????????,ogremage003      "; // giant 5                "Ogro Hechicero D&D"
     return arregloDMDs;
 }
 
@@ -1471,28 +1471,28 @@ string ADE_Humanoid_Trasgo_getMelee() {
     arregloDMDs +=     "006,M,023,110,????????,mGoblinThug07    "; // humanoid 1 Rogue 7  - Cr6    - Maton Trasgo D&D
     arregloDMDs +=     "006,M,023,110,????????,mGoblinFighter06 "; // humanoid 1 Fight 6  - Cr6    - Combatiente Trasgo D&D
     arregloDMDs +=     "007,M,023,110,????????,mGoblinRogue08   "; // humanoid 1 Rogue 8  - Cr7    - Acechador Trasgo D&D
-    arregloDMDs +=     "007,M,023,110,????????,mhobgoblinFight07"; // humanoid 1 Fight 7  - Cr7    - Guerrero Gran Trasgo D&D
+    arregloDMDs +=     "007,M,023,110,????????,mhobgobfight07   "; // humanoid 1 Fight 7  - Cr7    - Guerrero Gran Trasgo D&D
     arregloDMDs +=     "008,M,023,110,????????,mGoblinThug09    "; // humanoid 1 Rogue 9  - Cr8    - Maton Trasgo D&D
     arregloDMDs +=     "008,M,023,110,????????,mGoblinFighter08 "; // humanoid 1 Fight 8  - Cr8    - Combatiente Trasgo D&D
     arregloDMDs +=     "009,M,023,110,????????,mGoblinRogue11   "; // humanoid 1 Rogue 11 - Cr9    - Acechador Trasgo D&D
     arregloDMDs +=     "009,M,023,110,????????,mOsgoRogue08     "; // humanoid 3 Rogue 8  - Cr9    - Acechador Osgo D&D
     arregloDMDs +=     "010,M,023,110,????????,mGoblinThug11    "; // humanoid 1 Rogue 11 - Cr10   - Maton Trasgo D&D
     arregloDMDs +=     "010,M,023,110,????????,mGoblinFighter10 "; // humanoid 1 Fight 10 - Cr10   - Combatiente Trasgo D&D
-    arregloDMDs +=     "010,M,023,110,????????,mhobgoblinFight10"; // humanoid 1 Fight 10 - Cr10   - Guerrero Gran Trasgo D&D
+    arregloDMDs +=     "010,M,023,110,????????,mhobgobfight10   "; // humanoid 1 Fight 10 - Cr10   - Guerrero Gran Trasgo D&D
     arregloDMDs +=     "010,M,023,110,????????,mOsgoFigh08      "; // humanoid 3 Fight 8  - Cr10   - Guerrero Osgo D&D
     arregloDMDs +=     "010,M,023,110,????????,mOsgoBarb08      "; // humanoid 3 Barba 8  - Cr10   - Barbaro Osgo D&D
     arregloDMDs +=     "012,M,023,110,????????,mOsgoRogue11     "; // humanoid 3 Rogue 11 - Cr12   - Acechador Osgo D&D
     arregloDMDs +=     "012,M,023,110,????????,mOsgoBarb11      "; // humanoid 3 Barba 11 - Cr12   - Barbaro Osgo D&D
     arregloDMDs +=     "013,M,023,110,????????,mOsgoFigh11      "; // humanoid 3 Fight 11 - Cr13   - Guerrero Osgo D&D
-    arregloDMDs +=     "013,M,023,110,????????,mhobgoblinFight13"; // humanoid 1 Fight 13 - Cr13   - Guerrero Gran Trasgo D&D
+    arregloDMDs +=     "013,M,023,110,????????,mhobgobfight13   "; // humanoid 1 Fight 13 - Cr13   - Guerrero Gran Trasgo D&D
     arregloDMDs +=     "014,M,023,110,????????,mOsgoRogue14     "; // humanoid 3 Rogue 14 - Cr14   - Acechador Osgo D&D
     arregloDMDs +=     "015,M,023,110,????????,mOsgoBarb14      "; // humanoid 3 Barba 14 - Cr15   - Barbaro Osgo D&D
     arregloDMDs +=     "015,M,023,110,????????,mOsgoFigh14      "; // humanoid 3 Fight 14 - Cr15   - Guerrero Osgo D&D
-    arregloDMDs +=     "015,M,023,110,????????,mhobgoblinFight16"; // humanoid 1 Fight 16 - Cr15   - Guerrero Gran Trasgo D&D
+    arregloDMDs +=     "015,M,023,110,????????,mhobgobfight16   "; // humanoid 1 Fight 16 - Cr15   - Guerrero Gran Trasgo D&D
     arregloDMDs +=     "017,M,023,110,????????,mOsgoRogue17     "; // humanoid 3 Rogue 17 - Cr17   - Acechador Osgo D&D
     arregloDMDs +=     "017,M,023,110,????????,mOsgoBarb17      "; // humanoid 3 Barba 17 - Cr17   - Barbaro Osgo D&D
     arregloDMDs +=     "018,M,023,110,????????,mOsgoFigh17      "; // humanoid 3 Fight 17 - Cr18   - Guerrero Osgo D&D
-    arregloDMDs +=     "018,M,023,110,????????,mhobgoblinFight20"; // humanoid 1 Fight 20 - Cr18   - Guerrero Gran Trasgo D&D
+    arregloDMDs +=     "018,M,023,110,????????,mhobgobfight20   "; // humanoid 1 Fight 20 - Cr18   - Guerrero Gran Trasgo D&D
     return arregloDMDs;
 }
 
@@ -1596,24 +1596,24 @@ string ADE_Humanoid_YuanTis_getCaster();
 string ADE_Humanoid_YuanTis_getCaster() {
     string arregloDVDs;
                // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
-    arregloDVDs +="017,M,020,110,????????,vr_yuantin01 "; //Yuanti Puracasta Nigromante cr 17
-    arregloDVDs +="017,M,020,110,????????,vr_yuantis01 "; //Yuan-ti Puracasta Sacerdote cr 17
-    arregloDVDs +="018,M,020,110,????????,vr_yuantin02 "; //Yuanti Puracasta Nigromante cr 18
-    arregloDVDs +="018,M,020,110,????????,vr_yuantis02 "; //Yuan-ti Puracasta Sacerdote cr 18
-    arregloDVDs +="019,M,020,110,????????,vr_yuantin03 "; //Yuanti Puracasta Nigromante cr 19
-    arregloDVDs +="019,M,020,110,????????,vr_yuantis03 "; //Yuan-ti Puracasta Sacerdote cr 19
-    arregloDVDs +="020,M,020,110,????????,vr_yuantin04 "; //Yuanti Puracasta Nigromante cr 20
-    arregloDVDs +="020,M,020,110,????????,vr_yuantis04 "; //Yuan-ti Puracasta Sacerdote cr 20
-    arregloDVDs +="021,M,020,110,????????,vr_yuantin05 "; //Yuanti Puracasta Nigromante cr 21
-    arregloDVDs +="021,M,020,110,????????,vr_yuantis05 "; //Yuan-ti Puracasta Sacerdote cr 21
-    arregloDVDs +="022,M,020,110,????????,vr_yuantin06 "; //Yuanti Puracasta Nigromante cr 22
-    arregloDVDs +="022,M,020,110,????????,vr_yuantis06 "; //Yuan-ti Puracasta Sacerdote cr 22
-    arregloDVDs +="023,M,020,110,????????,vr_yuantin07 "; //Yuanti Puracasta Nigromante cr 23
-    arregloDVDs +="023,M,020,110,????????,vr_yuantis07 "; //Yuan-ti Puracasta Sacerdote cr 23
-    arregloDVDs +="024,M,020,110,????????,vr_yuantin08 "; //Yuanti Puracasta Nigromante cr 24
-    arregloDVDs +="024,M,020,110,????????,vr_yuantis08 "; //Yuan-ti Puracasta Sacerdote cr 24
-    arregloDVDs +="025,M,020,110,????????,vr_yuantin09 "; //Yuanti Puracasta Nigromante cr 25
-    arregloDVDs +="025,M,020,110,????????,vr_yuantis09 "; //Yuan-ti Puracasta Sacerdote cr 25
+    arregloDVDs +="017,M,020,110,????????,vr_yuantin01     "; //Yuanti Puracasta Nigromante cr 17
+    arregloDVDs +="017,M,020,110,????????,vr_yuantis01     "; //Yuan-ti Puracasta Sacerdote cr 17
+    arregloDVDs +="018,M,020,110,????????,vr_yuantin02     "; //Yuanti Puracasta Nigromante cr 18
+    arregloDVDs +="018,M,020,110,????????,vr_yuantis02     "; //Yuan-ti Puracasta Sacerdote cr 18
+    arregloDVDs +="019,M,020,110,????????,vr_yuantin03     "; //Yuanti Puracasta Nigromante cr 19
+    arregloDVDs +="019,M,020,110,????????,vr_yuantis03     "; //Yuan-ti Puracasta Sacerdote cr 19
+    arregloDVDs +="020,M,020,110,????????,vr_yuantin04     "; //Yuanti Puracasta Nigromante cr 20
+    arregloDVDs +="020,M,020,110,????????,vr_yuantis04     "; //Yuan-ti Puracasta Sacerdote cr 20
+    arregloDVDs +="021,M,020,110,????????,vr_yuantin05     "; //Yuanti Puracasta Nigromante cr 21
+    arregloDVDs +="021,M,020,110,????????,vr_yuantis05     "; //Yuan-ti Puracasta Sacerdote cr 21
+    arregloDVDs +="022,M,020,110,????????,vr_yuantin06     "; //Yuanti Puracasta Nigromante cr 22
+    arregloDVDs +="022,M,020,110,????????,vr_yuantis06     "; //Yuan-ti Puracasta Sacerdote cr 22
+    arregloDVDs +="023,M,020,110,????????,vr_yuantin07     "; //Yuanti Puracasta Nigromante cr 23
+    arregloDVDs +="023,M,020,110,????????,vr_yuantis07     "; //Yuan-ti Puracasta Sacerdote cr 23
+    arregloDVDs +="024,M,020,110,????????,vr_yuantin08     "; //Yuanti Puracasta Nigromante cr 24
+    arregloDVDs +="024,M,020,110,????????,vr_yuantis08     "; //Yuan-ti Puracasta Sacerdote cr 24
+    arregloDVDs +="025,M,020,110,????????,vr_yuantin09     "; //Yuanti Puracasta Nigromante cr 25
+    arregloDVDs +="025,M,020,110,????????,vr_yuantis09     "; //Yuan-ti Puracasta Sacerdote cr 25
     return arregloDVDs;
 }
 
@@ -1625,33 +1625,33 @@ string ADE_Humanoid_YuanTis_getMelee();
 string ADE_Humanoid_YuanTis_getMelee() {
     string arregloDVDs;
                // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
-    arregloDVDs +="017,M,030,110,????????,vr_yuantif01 "; //Yuan-ti Abominacion Guerrero Cr 17
-    arregloDVDs +="017,M,030,110,????????,vr_yuantie01 "; //Yuan-ti Hibrido Explorador Cr 17
-    arregloDVDs +="017,M,030,110,????????,vr_yuantir01 "; //Yuan ti Puracasta Rogue Cr 17
-    arregloDVDs +="018,M,030,110,????????,vr_yuantif02 "; //Yuan-ti Abominacion Guerrero Cr 18
-    arregloDVDs +="018,M,030,110,????????,vr_yuantie02 "; //Yuan-ti Hibrido Explorador Cr 18
-    arregloDVDs +="018,M,030,110,????????,vr_yuantir02 "; //Yuan ti Puracasta Rogue Cr 18
-    arregloDVDs +="019,M,030,110,????????,vr_yuantif03 "; //Yuan-ti Abominacion Guerrero Cr 19
-    arregloDVDs +="019,M,030,110,????????,vr_yuantie03 "; //Yuan-ti Hibrido Explorador Cr 19
-    arregloDVDs +="019,M,030,110,????????,vr_yuantir03 "; //Yuan ti Puracasta Rogue Cr 19
-    arregloDVDs +="020,M,030,110,????????,vr_yuantif04 "; //Yuan-ti Abominacion Guerrero Cr 20
-    arregloDVDs +="020,M,030,110,????????,vr_yuantie04 "; //Yuan-ti Hibrido Explorador Cr 20
-    arregloDVDs +="020,M,030,110,????????,vr_yuantir04 "; //Yuan ti Puracasta Rogue Cr 20
-    arregloDVDs +="021,M,030,110,????????,vr_yuantif05 "; //Yuan-ti Abominacion Guerrero Cr 21
-    arregloDVDs +="021,M,030,110,????????,vr_yuantie05 "; //Yuan-ti Hibrido Explorador Cr 21
-    arregloDVDs +="021,M,030,110,????????,vr_yuantir05 "; //Yuan ti Puracasta Rogue Cr 21
-    arregloDVDs +="022,M,030,110,????????,vr_yuantif06 "; //Yuan-ti Abominacion Guerrero Cr 22
-    arregloDVDs +="022,M,030,110,????????,vr_yuantie06 "; //Yuan-ti Hibrido Explorador Cr 22
-    arregloDVDs +="022,M,030,110,????????,vr_yuantir06 "; //Yuan ti Puracasta Rogue Cr 22
-    arregloDVDs +="023,M,030,110,????????,vr_yuantif07 "; //Yuan-ti Abominacion Guerrero Cr 23
-    arregloDVDs +="023,M,030,110,????????,vr_yuantie07 "; //Yuan-ti Hibrido Explorador Cr 23
-    arregloDVDs +="023,M,030,110,????????,vr_yuantir07 "; //Yuan ti Puracasta Rogue Cr 23
-    arregloDVDs +="024,M,030,110,????????,vr_yuantif08 "; //Yuan-ti Abominacion Guerrero Cr 24
-    arregloDVDs +="024,M,030,110,????????,vr_yuantie08 "; //Yuan-ti Hibrido Explorador Cr 24
-    arregloDVDs +="024,M,030,110,????????,vr_yuantir08 "; //Yuan ti Puracasta Rogue Cr 24
-    arregloDVDs +="025,M,030,110,????????,vr_yuantif09 "; //Yuan-ti Abominacion Guerrero Cr 25
-    arregloDVDs +="025,M,030,110,????????,vr_yuantie09 "; //Yuan-ti Hibrido Explorador Cr 25
-    arregloDVDs +="025,M,030,110,????????,vr_yuantir09 "; //Yuan ti Puracasta Rogue Cr 25
+    arregloDVDs +="017,M,030,110,????????,vr_yuantif01     "; //Yuan-ti Abominacion Guerrero Cr 17
+    arregloDVDs +="017,M,030,110,????????,vr_yuantie01     "; //Yuan-ti Hibrido Explorador Cr 17
+    arregloDVDs +="017,M,030,110,????????,vr_yuantir01     "; //Yuan ti Puracasta Rogue Cr 17
+    arregloDVDs +="018,M,030,110,????????,vr_yuantif02     "; //Yuan-ti Abominacion Guerrero Cr 18
+    arregloDVDs +="018,M,030,110,????????,vr_yuantie02     "; //Yuan-ti Hibrido Explorador Cr 18
+    arregloDVDs +="018,M,030,110,????????,vr_yuantir02     "; //Yuan ti Puracasta Rogue Cr 18
+    arregloDVDs +="019,M,030,110,????????,vr_yuantif03     "; //Yuan-ti Abominacion Guerrero Cr 19
+    arregloDVDs +="019,M,030,110,????????,vr_yuantie03     "; //Yuan-ti Hibrido Explorador Cr 19
+    arregloDVDs +="019,M,030,110,????????,vr_yuantir03     "; //Yuan ti Puracasta Rogue Cr 19
+    arregloDVDs +="020,M,030,110,????????,vr_yuantif04     "; //Yuan-ti Abominacion Guerrero Cr 20
+    arregloDVDs +="020,M,030,110,????????,vr_yuantie04     "; //Yuan-ti Hibrido Explorador Cr 20
+    arregloDVDs +="020,M,030,110,????????,vr_yuantir04     "; //Yuan ti Puracasta Rogue Cr 20
+    arregloDVDs +="021,M,030,110,????????,vr_yuantif05     "; //Yuan-ti Abominacion Guerrero Cr 21
+    arregloDVDs +="021,M,030,110,????????,vr_yuantie05     "; //Yuan-ti Hibrido Explorador Cr 21
+    arregloDVDs +="021,M,030,110,????????,vr_yuantir05     "; //Yuan ti Puracasta Rogue Cr 21
+    arregloDVDs +="022,M,030,110,????????,vr_yuantif06     "; //Yuan-ti Abominacion Guerrero Cr 22
+    arregloDVDs +="022,M,030,110,????????,vr_yuantie06     "; //Yuan-ti Hibrido Explorador Cr 22
+    arregloDVDs +="022,M,030,110,????????,vr_yuantir06     "; //Yuan ti Puracasta Rogue Cr 22
+    arregloDVDs +="023,M,030,110,????????,vr_yuantif07     "; //Yuan-ti Abominacion Guerrero Cr 23
+    arregloDVDs +="023,M,030,110,????????,vr_yuantie07     "; //Yuan-ti Hibrido Explorador Cr 23
+    arregloDVDs +="023,M,030,110,????????,vr_yuantir07     "; //Yuan ti Puracasta Rogue Cr 23
+    arregloDVDs +="024,M,030,110,????????,vr_yuantif08     "; //Yuan-ti Abominacion Guerrero Cr 24
+    arregloDVDs +="024,M,030,110,????????,vr_yuantie08     "; //Yuan-ti Hibrido Explorador Cr 24
+    arregloDVDs +="024,M,030,110,????????,vr_yuantir08     "; //Yuan ti Puracasta Rogue Cr 24
+    arregloDVDs +="025,M,030,110,????????,vr_yuantif09     "; //Yuan-ti Abominacion Guerrero Cr 25
+    arregloDVDs +="025,M,030,110,????????,vr_yuantie09     "; //Yuan-ti Hibrido Explorador Cr 25
+    arregloDVDs +="025,M,030,110,????????,vr_yuantir09     "; //Yuan ti Puracasta Rogue Cr 25
     return arregloDVDs;
 }
 
@@ -1923,7 +1923,7 @@ string ADE_Undead_EsqueletoH_getMelee() {
     arregloDVDs += "005,M,023,110,????????,skele0010        "; // undead 9  "Undead / Skeleton / Esqueleto (Gran Guerrero)"
     arregloDVDs += "007,L,023,110,????????,skele0011        "; // undead 11 "Undead / Skeleton / Esqueleto (Jefe)" Seguidor skele0010
     arregloDVDs += "020,L,023,110,????????,rc_esqgullv_cr20 "; // undead 1  fighter 28 / "Esqueleto Guerrero en Llamas"
-    arregloDVDs += "022,L,023,110,????????,rc_esqguell_cr22  "; // undead 1  fighter 28 / "Esqueleto Guerrero en Llamas"
+    arregloDVDs += "022,L,023,110,????????,rc_esqguell_cr22 "; // undead 1  fighter 28 / "Esqueleto Guerrero en Llamas"
     arregloDVDs += "023,L,023,110,????????,rc_esqguedp_cr23 "; // undead 1  fighter 28 / "Esqueleto de Guerrero"
     return arregloDVDs;
 }
@@ -1949,7 +1949,7 @@ string ADE_Undead_EsqueletoH_getCaster();
 string ADE_Undead_EsqueletoH_getCaster() {
     string arregloDVDs;
                //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
-    arregloDVDs +="023,M,020,110,????????,rc_esqhech_cr23   "; // Undead 1 Sorcerer 23 "Esqueleto Hechicero"
+    arregloDVDs +="023,M,020,110,????????,rc_esqhech_cr23  "; // Undead 1 Sorcerer 23 "Esqueleto Hechicero"
     return arregloDVDs;
 }
 
@@ -2969,20 +2969,20 @@ string ADE_Iglesia_Malar_get();
 string ADE_Iglesia_Malar_get() {
     string arregloDMDs;
                //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
-    arregloDMDs += "004,M,023,110,????????,mhomalarcleri04m  "; // Malarita Semiorco D&D, Cleric 4
-    arregloDMDs += "004,M,023,110,????????,mhomalardruid04m  "; // Druida Malarita Semiorco D&D, Druid 4
-    arregloDMDs += "006,M,023,110,????????,mhomalarcleri06m  "; // Malarita Semiorco D&D, Cleric 6
-    arregloDMDs += "006,M,023,110,????????,mhomalardruid06m  "; // Druida Malarita Semiorco D&D, Druid 6
-    arregloDMDs += "008,M,023,110,????????,mhomalarcleri08m  "; // Malarita Semiorco D&D, Cleric 8
-    arregloDMDs += "008,M,023,110,????????,mhomalardruid08m  "; // Druida Malarita Semiorco D&D, Druid 8
-    arregloDMDs += "010,M,023,110,????????,mhomalarcleri11m  "; // Malarita Semiorco D&D, Cleric 11
-    arregloDMDs += "010,M,023,110,????????,mhomalardruid11m  "; // Druida Malarita Semiorco D&D, Druid 11
-    arregloDMDs += "013,M,023,110,????????,mhomalarcleri14m  "; // Malarita Semiorco D&D, Cleric 14
-    arregloDMDs += "013,M,023,110,????????,mhomalardruid14m  "; // Druida Malarita Semiorco D&D, Druid 14
-    arregloDMDs += "016,M,023,110,????????,mhomalarcleri17m  "; // Malarita Semiorco D&D, Cleric 17
-    arregloDMDs += "016,M,023,110,????????,mhomalardruid17m  "; // Druida Malarita Semiorco D&D, Druid 17
-    arregloDMDs += "018,M,023,110,????????,mhomalarcleri20m  "; // Malarita Semiorco D&D, Cleric 20
-    arregloDMDs += "018,M,023,110,????????,mhomalardruid20m  "; // Druida Malarita Semiorco D&D, Druid 20
+    arregloDMDs += "004,M,023,110,????????,mhomalarcleri04m "; // Malarita Semiorco D&D, Cleric 4
+    arregloDMDs += "004,M,023,110,????????,mhomalardruid04m "; // Druida Malarita Semiorco D&D, Druid 4
+    arregloDMDs += "006,M,023,110,????????,mhomalarcleri06m "; // Malarita Semiorco D&D, Cleric 6
+    arregloDMDs += "006,M,023,110,????????,mhomalardruid06m "; // Druida Malarita Semiorco D&D, Druid 6
+    arregloDMDs += "008,M,023,110,????????,mhomalarcleri08m "; // Malarita Semiorco D&D, Cleric 8
+    arregloDMDs += "008,M,023,110,????????,mhomalardruid08m "; // Druida Malarita Semiorco D&D, Druid 8
+    arregloDMDs += "010,M,023,110,????????,mhomalarcleri11m "; // Malarita Semiorco D&D, Cleric 11
+    arregloDMDs += "010,M,023,110,????????,mhomalardruid11m "; // Druida Malarita Semiorco D&D, Druid 11
+    arregloDMDs += "013,M,023,110,????????,mhomalarcleri14m "; // Malarita Semiorco D&D, Cleric 14
+    arregloDMDs += "013,M,023,110,????????,mhomalardruid14m "; // Druida Malarita Semiorco D&D, Druid 14
+    arregloDMDs += "016,M,023,110,????????,mhomalarcleri17m "; // Malarita Semiorco D&D, Cleric 17
+    arregloDMDs += "016,M,023,110,????????,mhomalardruid17m "; // Druida Malarita Semiorco D&D, Druid 17
+    arregloDMDs += "018,M,023,110,????????,mhomalarcleri20m "; // Malarita Semiorco D&D, Cleric 20
+    arregloDMDs += "018,M,023,110,????????,mhomalardruid20m "; // Druida Malarita Semiorco D&D, Druid 20
     return arregloDMDs;
 }
 
