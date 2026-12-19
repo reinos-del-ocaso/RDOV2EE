@@ -153,6 +153,37 @@ void QST_diarioSlot( object pc, int nFase ) {
     AddJournalQuestEntry( QST_DIARIO + IntToString( nSlot ), nEntrada, pc, FALSE, FALSE, TRUE );
 }
 
+// Grupo de la oferta: al ofrecer la mision el NPC guarda quienes estaban en el grupo de quien la recibe en ese momento
+// (si estaba solo, solo el). Al aceptar, la mision se reparte unicamente entre ellos: quien se une al grupo despues no la
+// recibe, y quien recibio la oferta estando solo y luego se une a un grupo no la comparte (ni se salta el reloj de ese grupo).
+void QST_guardarGrupoOferta( object npc, object pc );
+void QST_guardarGrupoOferta( object npc, object pc ) {
+    int n = 0;
+    object m = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( m ) ) {
+        if( !GetIsDM( m ) ) {
+            SetLocalObject( npc, "QSTgrp" + IntToString( n ), m );
+            n++;
+        }
+        m = GetNextFactionMember( pc, TRUE );
+    }
+    if( n == 0 ) { // no deberia pasar (pc es PJ), pero la oferta siempre incluye a quien la recibe
+        SetLocalObject( npc, "QSTgrp0", pc );
+        n = 1;
+    }
+    SetLocalInt( npc, "QSTgrpN", n );
+}
+
+int QST_estaEnGrupoOferta( object npc, object m );
+int QST_estaEnGrupoOferta( object npc, object m ) {
+    int n = GetLocalInt( npc, "QSTgrpN" );
+    int i;
+    for( i = 0; i < n; i++ )
+        if( GetLocalObject( npc, "QSTgrp" + IntToString( i ) ) == m )
+            return TRUE;
+    return FALSE;
+}
+
 // Primera ranura libre (1..QST_MAX_ACTIVAS) o 0 si ya hay el maximo de misiones a la vez.
 int QST_slotLibre();
 int QST_slotLibre() {
@@ -957,6 +988,7 @@ void QST_liberarNpc( object npc ) {
     DeleteLocalInt( npc, "QSTfin" );
     DeleteLocalInt( npc, "QSTdist" );
     DeleteLocalString( npc, "QSTcamino" );
+    DeleteLocalInt( npc, "QSTgrpN" ); // grupo de la oferta (QST_guardarGrupoOferta)
     DeleteLocalString( npc, "QSTfuente" );
 }
 
@@ -1045,6 +1077,7 @@ void QST_ofrecer( object pc, object npc, object area ) {
     SetLocalString( npc, "QSTid", sId );
     SetLocalInt( npc, "QSTestado", 1 );
     SetLocalObject( npc, "QSTpj", pc );
+    QST_guardarGrupoOferta( npc, pc );
     SetLocalObject( npc, "QSTarea", area );
     SetLocalObject( npc, "QSTjefe", oJefe );
     SetLocalInt( npc, "QSTforma", QST_formaDeLlamar( pc, npc ) );
@@ -1219,6 +1252,7 @@ int QST_ofrecerCaza( object pc, object npc, int nNivel ) {
     SetLocalString( npc, "QSTid", sId );
     SetLocalInt( npc, "QSTestado", 1 );
     SetLocalObject( npc, "QSTpj", pc );
+    QST_guardarGrupoOferta( npc, pc );
     SetLocalInt( npc, "QSTforma", QST_formaDeLlamar( pc, npc ) );
     SetLocalInt( npc, "QSTcr", nNivel );
     SetLocalInt( npc, "QSTinicio", QST_ahora() );
@@ -1558,7 +1592,9 @@ void QST_aceptar( object pc, object npc ) {
           " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( nPlazo ) + " minutos.";
     object m = GetFirstFactionMember( pc, TRUE );
     while( GetIsObjectValid( m ) ) {
-        if( !GetIsDM( m ) ) {
+        if( !GetIsDM( m ) && !QST_estaEnGrupoOferta( npc, m ) )
+            SendMessageToPC( pc, GetName( m ) + " no estaba en tu grupo cuando te ofrecieron el encargo, asi que no lo recibe." );
+        else if( !GetIsDM( m ) ) {
             SetLocalString( m, "QSTid", sId );
             SetLocalInt( m, "QSTest", 1 );
             SetLocalObject( m, "QSTnpc", npc );
