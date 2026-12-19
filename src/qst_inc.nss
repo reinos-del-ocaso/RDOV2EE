@@ -442,6 +442,16 @@ int QST_camino( object origen, object destino ) {
     return nPasos;
 }
 
+// Ruta hasta el objetivo para el diario y el chat: " (ruta desde <area del NPC>: A > B > C)", o "" si no hay camino.
+// Sale de la variable "QSTcamino" del NPC, que se guarda al ofrecer la mision (QST_camino).
+string QST_rutaDiario( object npc );
+string QST_rutaDiario( object npc ) {
+    string sCamino = GetLocalString( npc, "QSTcamino" );
+    if( sCamino == "" )
+        return "";
+    return " (ruta desde " + GetName( GetArea( npc ) ) + ": " + sCamino + ")";
+}
+
 // Un punto caminable al azar del area: se crea una sonda y se toma donde la deja el motor.
 // Devuelve la sonda (la llamadora la destruye) u OBJECT_INVALID.
 // Caster: niveles en una clase lanzadora completa (bardo, clerigo, druida, hechicero, mago, sacerdote de guerra)
@@ -1030,7 +1040,7 @@ void QST_ofrecer( object pc, object npc, object area ) {
     int nTok = QST_TOKEN_BASE + nSlot * 10;
     SetCustomToken( nTok + 1, GetName( npc ) );
     SetCustomToken( nTok + 2, GetName( oJefe ) );
-    SetCustomToken( nTok + 3, GetName( area ) );
+    SetCustomToken( nTok + 3, GetName( area ) + QST_rutaDiario( npc ) ); // el diario dice "anda suelto por <zona> (ruta ...)"
     SetCustomToken( nTok + 4, GetName( GetArea( npc ) ) );
     SetLocalString( npc, "QSTid", sId );
     SetLocalInt( npc, "QSTestado", 1 );
@@ -1203,7 +1213,7 @@ int QST_ofrecerCaza( object pc, object npc, int nNivel ) {
     int nTok = QST_TOKEN_BASE + nSlot * 10;
     SetCustomToken( nTok + 1, GetName( npc ) );
     SetCustomToken( nTok + 2, IntToString( nObjetivo ) );
-    SetCustomToken( nTok + 3, sNombres );
+    SetCustomToken( nTok + 3, sNombres + QST_rutaDiario( npc ) ); // el diario dice "rondan por <zonas> (ruta ...)"
     SetCustomToken( nTok + 4, GetName( GetArea( npc ) ) );
     SetCustomToken( nTok + 6, "0" );
     SetLocalString( npc, "QSTid", sId );
@@ -1281,6 +1291,30 @@ void QST_vigilarPJ( object pc ) {
         DeleteLocalObject( pc, "QSTnpcPend" );
 }
 
+// Vuelve a mostrar la entrada del diario cuando cambia el minuto que se muestra, para que "Te quedan N minutos"
+// avance con el reloj y no solo al matar criaturas. El texto del diario se arma al agregar la entrada, por eso
+// hay que agregarla de nuevo. Se llama desde el heartbeat del PJ (cada 30 s), asi que como mucho una vez por minuto.
+void QST_tokenTiempo( object npc );
+void QST_refrescarDiario( object pc );
+void QST_refrescarDiario( object pc ) {
+    if( GetLocalString( pc, "QSTid" ) == "" )
+        return;
+    object npc = GetLocalObject( pc, "QSTnpc" );
+    if( !GetIsObjectValid( npc ) || GetLocalString( npc, "QSTid" ) != GetLocalString( pc, "QSTid" ) || GetLocalInt( npc, "QSTestado" ) != 3 )
+        return;
+    int nResta = GetLocalInt( npc, "QSTfin" ) - QST_ahora();
+    if( nResta < 0 )
+        nResta = 0;
+    int nMinutos = ( nResta + 59 ) / 60; // el mismo redondeo que muestra QST_tokenTiempo
+    if( GetLocalInt( pc, "QSTdiarioMin" ) == nMinutos + 1 ) // se guarda +1: 0 significa "nunca mostrado"
+        return;
+    SetLocalInt( pc, "QSTdiarioMin", nMinutos + 1 );
+    QST_tokenTiempo( npc );
+    int nFase = GetLocalInt( pc, "QSTest" );
+    if( nFase == 1 || nFase == 2 )
+        QST_diarioSlot( pc, nFase );
+}
+
 void QST_heartbeatPJ( object pc ) {
     // cada 5 pulsos (30 s)
     int nTick = GetLocalInt( pc, "QSTtick" ) + 1;
@@ -1292,6 +1326,7 @@ void QST_heartbeatPJ( object pc ) {
     QST_vigilarPJ( pc );
     if( GetIsDead( pc ) )
         return;
+    QST_refrescarDiario( pc );
 
     // el reloj corre solo sin mision activa ni oferta pendiente
     int bOcupado = GetLocalString( pc, "QSTid" ) != "" || GetIsObjectValid( GetLocalObject( pc, "QSTnpcPend" ) );
@@ -1517,9 +1552,9 @@ void QST_aceptar( object pc, object npc ) {
     QST_tokenTiempo( npc );
     DeleteLocalObject( pc, "QSTnpcPend" );
     string sDetalle = bCaza
-        ? "Misión: acaba con " + IntToString( GetLocalInt( npc, "QSTcazaN" ) ) + " de los que rondan por " + GetLocalString( npc, "QSTgrupoNombres" ) +
+        ? "Misión: acaba con " + IntToString( GetLocalInt( npc, "QSTcazaN" ) ) + " de los que rondan por " + GetLocalString( npc, "QSTgrupoNombres" ) + QST_rutaDiario( npc ) +
           " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( nPlazo ) + " minutos."
-        : "Misión: acaba con " + GetName( oJefe ) + " en " + GetName( area ) +
+        : "Misión: acaba con " + GetName( oJefe ) + " en " + GetName( area ) + QST_rutaDiario( npc ) +
           " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( nPlazo ) + " minutos.";
     object m = GetFirstFactionMember( pc, TRUE );
     while( GetIsObjectValid( m ) ) {
@@ -1532,6 +1567,7 @@ void QST_aceptar( object pc, object npc ) {
             DeleteLocalInt( m, "QSTsorteoOk" ); // al aceptar se vuelve a necesitar todo: reloj y sorteo
             QST_setReloj( m, -Random( QST_ESPERA_AZAR + 1 ), TRUE ); // proxima mision en 1 a 2 horas
             QST_diarioSlot( m, 1 );
+            SetLocalInt( m, "QSTdiarioMin", ( nPlazo + 59 ) / 60 + 1 ); // el diario ya muestra el plazo completo
             SendMessageToPC( m, sDetalle );
         }
         m = GetNextFactionMember( pc, TRUE );
@@ -1553,6 +1589,7 @@ void QST_salirMiembro( object m, int bFallo ) {
     DeleteLocalObject( m, "QSTnpc" );
     DeleteLocalInt( m, "QSTslot" );
     DeleteLocalInt( m, "QSTtipo" );
+    DeleteLocalInt( m, "QSTdiarioMin" );
 }
 
 // Termina la mision de este NPC: la zona vuelve a lo normal y el NPC queda libre.
