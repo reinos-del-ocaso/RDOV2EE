@@ -144,14 +144,21 @@ int Experience_pasaControlYAjuste( object oPC ) {
 }
 
 
-// Igual que Experience_dar, pero da exactamente 'xpADar': sin el compenzador por modificador de nivel de subraza ni el de
-// clase favorecida (multiclase). Sigue aplicando el tope de XP (el exceso se convierte en oro) y registra la XP de forma persistente.
-// La usa el sistema de misiones (QST) para que todos los miembros del grupo cobren lo mismo.
-void Experience_darSinCompensadores( object sujeto, int xpADar );
-void Experience_darSinCompensadores( object sujeto, int xpADar ) {
+// Da experiencia a una criatura y lo registra en la base de datos
+// Esta funcion tiene en cuenta penas subraza y por multiclase (concidera clases favorecidas, incluso de las subrazas)
+// Si la XP dada fuera a superar el tope, el exceso se convierte en oro.
+// Soporta valores negativos de 'xpADar'.
+void Experience_dar( object sujeto, int xpADar );
+void Experience_dar( object sujeto, int xpADar ) {
     int nivelSujeto = GetHitDice(sujeto);
     int xpSujeto = GetXP(sujeto);
     int modificadorNivelSubraza = GetLocalInt( sujeto, RDO_modificadorNivelSubraza_PN );
+    // aplicar compenzador por modificador de nivel debido a subraza
+    xpADar = ( xpADar * nivelSujeto ) / ( nivelSujeto + modificadorNivelSubraza );
+
+    // aplicar compenzador por clase favorecida
+    xpADar = Races_GetFavouredClassAdjustedXP( xpADar, sujeto );
+
     if( xpADar > 0 ) {
         // convertir exceso de XP a oro
         int modMaxCr = MODULE_MAX_CR - modificadorNivelSubraza;
@@ -176,24 +183,6 @@ void Experience_darSinCompensadores( object sujeto, int xpADar ) {
         }
         SetCampaignInt( XP_DATABASE, XPVAR_XP_DATABASE, GetXP(sujeto), sujeto );
     }
-}
-
-
-// Da experiencia a una criatura y lo registra en la base de datos
-// Esta funcion tiene en cuenta penas subraza y por multiclase (concidera clases favorecidas, incluso de las subrazas)
-// Si la XP dada fuera a superar el tope, el exceso se convierte en oro.
-// Soporta valores negativos de 'xpADar'.
-void Experience_dar( object sujeto, int xpADar );
-void Experience_dar( object sujeto, int xpADar ) {
-    int nivelSujeto = GetHitDice(sujeto);
-    int modificadorNivelSubraza = GetLocalInt( sujeto, RDO_modificadorNivelSubraza_PN );
-    // aplicar compenzador por modificador de nivel debido a subraza
-    xpADar = ( xpADar * nivelSujeto ) / ( nivelSujeto + modificadorNivelSubraza );
-
-    // aplicar compenzador por clase favorecida
-    xpADar = Races_GetFavouredClassAdjustedXP( xpADar, sujeto );
-
-    Experience_darSinCompensadores( sujeto, xpADar );
 }
 
 

@@ -1663,7 +1663,7 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
         if( GetLocalString( m, "QSTid" ) == sId ) {
             if( GetLocalInt( m, "QSTest" ) == 2 && ( m == pc || GetFactionEqual( m, pc ) ) ) {
                 int nXp = QST_premio( m );
-                Experience_darSinCompensadores( m, nXp ); // todos cobran lo mismo: sin penas de subraza ni de multiclase
+                Experience_dar( m, nXp );
                 int nOro = FloatToInt( IntToFloat( nXp * QST_nivelPj( m ) ) * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL );
                 nOro += nOro * nBonoOro / 100;
                 GiveGoldToCreature( m, nOro );
