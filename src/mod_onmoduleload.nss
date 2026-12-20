@@ -136,7 +136,6 @@ void main()
     NWNX_Init();
     ExecuteScript( "rdo_nom_load", oMod ); // (12/2026) nombres de jugadores (NWNX Rename)
     ExecuteScript( "rdo_chat_load", oMod ); // (12/2026) radio de voz e idiomas (NWNX Chat)
-    DelayCommand( 5.0, ExecuteScript( "store_load", oMod ) ); // (12/2026) oro de los comerciantes ya cargado al abrirse (ver store_load)
     ExecuteScript( "rdo_ev_init", oMod ); // (12/2026) suscribe eventos de NWNX Events (sonda de oro)
 
     ExecuteScript("prc_onmodload", oMod);

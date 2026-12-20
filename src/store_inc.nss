@@ -82,6 +82,28 @@ void Store_ingresoPasivo( object this ) {
     }
 }
 
+// (12/2026) Prepara el oro de la tienda ANTES de mostrarla: lee el oro guardado (solo la primera vez que se abre desde el arranque), aplica el oro pasivo
+// y lo guarda. Hay que llamarla justo antes de OpenStore (ver Store_abrir): el oro que se cambia en el OnOpen llega tarde, la ventana ya se mostro con
+// el valor anterior (por eso hacia falta abrir la tienda dos veces despues de un reinicio).
+void Store_prepararApertura( object oStore );
+void Store_prepararApertura( object oStore ) {
+    if( GetObjectType( oStore ) != OBJECT_TYPE_STORE || GetStoreGold( oStore ) < 0 )
+        return;
+    if( !GetLocalInt( oStore, "RDOtiendaCargada" ) ) {
+        SetLocalInt( oStore, "RDOtiendaCargada", TRUE );
+        Store_initialize( oStore );
+    }
+    Store_ingresoPasivo( oStore );
+    Store_actualizePersistence( oStore );
+}
+
+// Abre la tienda con el oro ya al dia. Usarla en lugar de OpenStore en los dialogos de los comerciantes.
+void Store_abrir( object oStore, object oPC );
+void Store_abrir( object oStore, object oPC ) {
+    Store_prepararApertura( oStore );
+    OpenStore( oStore, oPC );
+}
+
 /////////////////////////// FUNCIONES DE CLASE /////////////////////////////////
 
 // Debe ser llamada desde el handler del evento onItemAcquire si se pretende que
