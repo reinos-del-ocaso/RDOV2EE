@@ -1,9 +1,10 @@
+#include "store_inc"
 void main()
 {
     object oStore = GetNearestObjectByTag("VendedordeTintes");
     if (GetObjectType(oStore) == OBJECT_TYPE_STORE)
     {
-        OpenStore(oStore, GetPCSpeaker());
+        Store_abrir( oStore, GetPCSpeaker() );
     }
     else
     {

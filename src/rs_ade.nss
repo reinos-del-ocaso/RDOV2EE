@@ -2247,7 +2247,6 @@ string ADE_Planar_Demon_get() {
     arregloDVDs +="005,M,030,110,????????,shmastif002      "; // "Mastin Sombrio D&D" outsider 8; ab=8,ac=11,hp=20 {1x howl fear}
     arregloDVDs +="006,M,030,110,????????,durzagon1        "; // "Half-Fiend Durzagon" outsider 10, ab=10,ac=14,hp=20; {3x darkness, 1x invisibility}
     arregloDVDs +="006,S,030,110,????????,zep_succubus     "; // "Succubus" outsider 6; ab=7,ac=20,hp=27 {3x charm monster, ...; cl=12; 1x summon Tanarri}
-    arregloDVDs +="007,S,030,110,????????,zep_nighthag     "; // "Night Hag" outsider 8; ab=12,ac=20,hp=36; {6 x magic Missile, 6 x ray of enfeeblement, 6 x sleep; cl=8}
     arregloDVDs +="008,M,030,110,????????,zep_vrock        "; // "Vroc" ousider  8; ab=12,ac=25,hp=60; {?}
     arregloDVDs +="009,M,030,110,????????,shmastif001      "; // Perro de Guerra Nessiano D&D cr10
     arregloDVDs +="010,S,030,110,????????,spiderdemo002    "; // Bebilith D&D cr10

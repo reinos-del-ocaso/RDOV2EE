@@ -1,3 +1,4 @@
+#include "store_inc"
 //::///////////////////////////////////////////////
 //:: FileName s_openarmor abre la tienda armaduras
 //:://////////////////////////////////////////////
@@ -11,7 +12,7 @@ void main()
 // Either open the store with that tag or let the user know that no store exists.
     object oStore = GetNearestObjectByTag("ironwood");
     if(GetObjectType(oStore) == OBJECT_TYPE_STORE)
-    OpenStore(oStore, GetPCSpeaker());
+    Store_abrir( oStore, GetPCSpeaker() );
     else
     ActionSpeakStringByStrRef(53090, TALKVOLUME_TALK);
 }

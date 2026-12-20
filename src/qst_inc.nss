@@ -451,6 +451,18 @@ void QST_grafoConstruir() {
 
 /////////////////////////////// zona de la mision ///////////////////////////////
 
+// (12/2026) Registro unico de areas ocupadas: un area que ya es parte de una mision (jefe QSTid, caceria QSTcaza/QSTcazaAlt, destino de escolta
+// QSTescDest/QSTescApag) o de un evento de tablon (TABid) no puede ser elegida por otra mision ni por otro evento. Todo selector de areas debe usar
+// esta funcion (QST_buscarZona, QST_buscarGrupoCaza, QST_escBuscarDestino y TAB_libre). bVacia: ademas sin PJ adentro.
+int QST_areaLibre( object a, int bVacia = FALSE );
+int QST_areaLibre( object a, int bVacia = FALSE ) {
+    return GetIsObjectValid( a )
+        && GetLocalString( a, "QSTid" ) == "" && GetLocalString( a, "TABid" ) == ""
+        && GetLocalString( a, "QSTcaza" ) == "" && !GetLocalInt( a, "QSTcazaAlt" )
+        && GetLocalString( a, "QSTescDest" ) == "" && !GetLocalInt( a, "QSTescApag" )
+        && ( !bVacia || !Area_isAPjInside( a ) );
+}
+
 // Zona vacia del CR del nivel dado (+-1), a 10 areas o menos de 'origen'. Sortea entre las 3 mejores.
 object QST_buscarZona( object origen, int nNivel );
 object QST_buscarZona( object origen, int nNivel ) {
@@ -473,9 +485,7 @@ object QST_buscarZona( object origen, int nNivel ) {
         object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( q, 0 ) );
         if( GetIsObjectValid( a )
             && GetLocalInt( a, RS_estado_VN ) == RS_Estado_PASIVO
-            && GetLocalString( a, "QSTid" ) == ""
-            && GetLocalString( a, "QSTcaza" ) == "" && !GetLocalInt( a, "QSTcazaAlt" ) && GetLocalString( a, "TABid" ) == ""
-            && GetLocalString( a, "QSTescDest" ) == "" && !Area_isAPjInside( a ) ) {
+            && QST_areaLibre( a, TRUE ) ) {
             nValidas++;
             if( nValidas == 1 ) o1 = a;
             else if( nValidas == 2 ) o2 = a;
@@ -1029,6 +1039,15 @@ int QST_formaDeLlamar( object pc, object npc ) {
 /////////////////////////////// NPC que ofrece //////////////////////////////////
 
 // (12/2026) NPC que podria dar una mision (sin mirar si ya tiene una en curso).
+// (12/2026) El NPC va corriendo hacia oDest (guardias que vienen a avisar, NPC que interrumpen el descanso). Se le quitan los modos de deteccion y sigilo,
+// que lo vuelven lento, y se usa un movimiento forzado para que no lo interrumpa ninguna rutina propia.
+void QST_correrHacia( object oNpc, object oDest, float fDist = 2.0 );
+void QST_correrHacia( object oNpc, object oDest, float fDist = 2.0 ) {
+    SetActionMode( oNpc, ACTION_MODE_DETECT, FALSE );
+    SetActionMode( oNpc, ACTION_MODE_STEALTH, FALSE );
+    AssignCommand( oNpc, ActionForceMoveToObject( oDest, TRUE, fDist, 20.0 ) );
+}
+
 int QST_esNpcDador( object o, object pc );
 int QST_esNpcDador( object o, object pc ) {
     return GetIsObjectValid( o )
@@ -1388,7 +1407,7 @@ int QST_buscarGrupoCaza( object origen, int nNivel ) {
         int nCant = 0;
         while( SqlStep( g ) ) {
             object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( g, 0 ) );
-            if( GetIsObjectValid( a ) && GetLocalString( a, "QSTcaza" ) == "" && !GetLocalInt( a, "QSTcazaAlt" ) && GetLocalString( a, "QSTid" ) == "" && GetLocalString( a, "TABid" ) == "" ) {
+            if( QST_areaLibre( a ) ) {
                 SetLocalObject( oMod, "QSTgrupo" + IntToString( nCant ), a );
                 nCant++;
             }
@@ -2352,6 +2371,40 @@ void QST_escDespedir( object o ) {
     DestroyObject( o, 25.0 );
 }
 
+// (12/2026) Spawn apagado en el destino de la escolta A (CR 0 = no se genera nada, ver RS_crArea_PN) mientras los dos plebeyos estan ahi.
+// Se reactiva cuando termina la escolta y no queda ningun PJ en el area, o 5 minutos despues de terminarla como maximo. No se toca si el area ya esta
+// alterada por una mision de jefe o de caceria.
+const int QST_ESC_SPAWN_SALVA = 300;
+void QST_escApagarSpawn( object area );
+void QST_escApagarSpawn( object area ) {
+    if( !GetIsObjectValid( area ) || GetLocalInt( area, "QSTescApag" ) || GetLocalString( area, "QSTid" ) != "" || GetLocalInt( area, "QSTcazaAlt" ) )
+        return;
+    SetLocalInt( area, "QSTescApag", TRUE );
+    SetLocalInt( area, "QSTescCrOrig", GetLocalInt( area, RS_crArea_PN ) );
+    SetLocalInt( area, RS_crArea_PN, 0 );
+}
+
+void QST_escRestaurarSpawn( object area );
+void QST_escRestaurarSpawn( object area ) {
+    if( !GetLocalInt( area, "QSTescApag" ) )
+        return;
+    SetLocalInt( area, RS_crArea_PN, GetLocalInt( area, "QSTescCrOrig" ) );
+    DeleteLocalInt( area, "QSTescApag" );
+    DeleteLocalInt( area, "QSTescCrOrig" );
+    DeleteLocalInt( area, "QSTescRest" );
+}
+
+void QST_escRestaurarCiclo( object area, int nFin );
+void QST_escRestaurarCiclo( object area, int nFin ) {
+    if( !GetLocalInt( area, "QSTescApag" ) )
+        return;
+    if( !Area_isAPjInside( area ) || QST_ahora() >= nFin ) {
+        QST_escRestaurarSpawn( area );
+        return;
+    }
+    AssignCommand( area, DelayCommand( 10.0, QST_escRestaurarCiclo( area, nFin ) ) );
+}
+
 // Corta todo lo de una escolta: asociado, destino reservado y los dos NPC. Lo llama QST_liberarNpc.
 void QST_escLimpiar( object npc );
 void QST_escLimpiar( object npc ) {
@@ -2362,13 +2415,38 @@ void QST_escLimpiar( object npc ) {
     if( GetIsObjectValid( area ) && GetLocalString( area, "QSTescDest" ) == GetLocalString( npc, "QSTid" ) )
         DeleteLocalString( area, "QSTescDest" );
     object otro = GetLocalObject( npc, "QSTotro" );
+    string sIdEsc = GetLocalString( npc, "QSTid" );
     QST_escDespedir( npc );
     QST_escDespedir( otro );
+    // (12/2026) los dos plebeyos se van: ademas de la referencia, se busca en el destino y donde esta el escoltado a todo NPC marcado con esta escolta
+    // (QSTescDe), por si el segundo se hubiera quedado sin referencia
+    object aDest = GetLocalObject( npc, "QSTarea" );
+    object aNpc = GetArea( npc );
+    int nArea;
+    for( nArea = 0; nArea < 2 && sIdEsc != ""; nArea++ ) {
+        object oA = nArea == 0 ? aDest : aNpc;
+        if( !GetIsObjectValid( oA ) || ( nArea == 1 && oA == aDest ) )
+            continue;
+        object oC = GetFirstObjectInArea( oA );
+        while( GetIsObjectValid( oC ) ) {
+            if( GetObjectType( oC ) == OBJECT_TYPE_CREATURE && oC != npc && oC != otro && GetLocalString( oC, "QSTescDe" ) == sIdEsc ) {
+                DeleteLocalString( oC, "QSTescDe" );
+                QST_escDespedir( oC );
+            }
+            oC = GetNextObjectInArea( oA );
+        }
+    }
+    // el spawn del destino vuelve cuando no quede ningun PJ en el area (o a los 5 minutos)
+    if( GetIsObjectValid( aDest ) && GetLocalInt( aDest, "QSTescApag" ) && !GetLocalInt( aDest, "QSTescRest" ) ) {
+        SetLocalInt( aDest, "QSTescRest", TRUE );
+        AssignCommand( aDest, DelayCommand( 2.0, QST_escRestaurarCiclo( aDest, QST_ahora() + QST_ESC_SPAWN_SALVA ) ) );
+    }
     DeleteLocalInt( npc, "QSTvar" );
     DeleteLocalInt( npc, "QSTescFase" );
     DeleteLocalInt( npc, "QSTescFin" );
     DeleteLocalInt( npc, "QSTescJunto" );
     DeleteLocalInt( npc, "QSTescN" );
+    DeleteLocalInt( npc, "QSTescVisto" );
     DeleteLocalInt( npc, "QSTescLejos" );
     DeleteLocalInt( npc, "QSTrescate" );
 }
@@ -2408,9 +2486,7 @@ object QST_escBuscarDestino( object origen, int nNivel ) {
     SqlBindInt( q, "@min", QST_ESC_DIST_MIN );
     while( SqlStep( q ) ) {
         object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( q, 0 ) );
-        if( GetIsObjectValid( a ) && !GetLocalInt( a, "QSTciudad" ) && !GetIsAreaInterior( a )
-            && GetLocalString( a, "QSTid" ) == "" && GetLocalString( a, "QSTescDest" ) == ""
-            && GetLocalString( a, "TABid" ) == "" && !Area_isAPjInside( a ) )
+        if( GetIsObjectValid( a ) && !GetLocalInt( a, "QSTciudad" ) && !GetIsAreaInterior( a ) && QST_areaLibre( a, TRUE ) )
             return a;
     }
     return OBJECT_INVALID;
@@ -2438,6 +2514,7 @@ int QST_ofrecerEscolta( object pc, int nNivel ) {
         nVar = GetLocalInt( pc, "QSTdbgSub" ); // modo depuracion: variante forzada
     QST_dbg( pc, "escolta: destino " + GetName( dest ) + " (" + GetResRef( dest ) + "), variante " + IntToString( nVar ) );
     SetLocalString( dest, "QSTescDest", sId );
+    QST_escApagarSpawn( dest ); // (12/2026) sin spawn desde el principio: al llegar se genera el otro plebeyo y, en B y C, la emboscada
     SetLocalInt( npc, "QSTvar", nVar );
     SetLocalInt( npc, "QSTtipo", 3 );
     SetLocalInt( npc, "QSTxp", nVar == 1 ? QST_ESC_XP_A_MIN + Random( QST_ESC_XP_A_MAX - QST_ESC_XP_A_MIN + 1 )
@@ -2769,6 +2846,7 @@ void QST_escLlegada( object npc, object pc ) {
     int nCr = GetLocalInt( npc, "QSTcr" );
     object oLider = OBJECT_INVALID;
     if( nVar != 1 ) {
+        QST_escRestaurarSpawn( area ); // la emboscada prepara el area con su propio CR; si falla y pasa a A, mas abajo se vuelve a apagar
         oLider = QST_escEmboscada( npc, area, nVar );
         if( !GetIsObjectValid( oLider ) ) { // no se pudo armar: pasa a la variante A
             nVar = 1;
@@ -2794,9 +2872,14 @@ void QST_escLlegada( object npc, object pc ) {
         return;
     }
     SetLocalObject( otro, "QSTprincipal", npc );
+    SetLocalString( otro, "QSTescDe", GetLocalString( npc, "QSTid" ) );
     SetLocalObject( npc, "QSTotro", otro );
     SetLocalInt( npc, "QSTescN", 0 );
+    // (12/2026) aviso de llegada en las tres variantes
+    AssignCommand( npc, SpeakString( "Llegamos... ahora debemos encontrar a " + GetName( otro ) + "." ) );
+    SendMessageToPC( pc, GetName( npc ) + ": Llegamos... ahora debemos encontrar a " + GetName( otro ) + "." );
     if( nVar == 1 ) {
+        QST_escApagarSpawn( area ); // (12/2026) por si la emboscada fallo y paso a A (ya estaba apagado desde que se reservo el destino)
         object oMaestro = GetMaster( npc );
         if( GetIsObjectValid( oMaestro ) )
             RemoveHenchman( oMaestro, npc ); // deja de estar bajo su control
@@ -2804,8 +2887,6 @@ void QST_escLlegada( object npc, object pc ) {
         SetLocalInt( npc, "QSTescFin", QST_ahora() + QST_ESC_PLAZO_ENCUENTRO );
         DeleteLocalInt( npc, "QSTescJunto" );
         AssignCommand( npc, ClearAllActions( TRUE ) );
-        AssignCommand( npc, SpeakString( "¡Allí está! ¡Es él!" ) );
-        AssignCommand( otro, SpeakString( "¡Por fin! ¡Aquí!" ) );
     }
     else {
         SetLocalInt( npc, "QSTrescate", QST_escOro( pc, QST_ESC_XP_A_MIN + Random( QST_ESC_XP_A_MAX - QST_ESC_XP_A_MIN + 1 ) ) );
@@ -2821,6 +2902,11 @@ void QST_escPulsoA( object npc, object pc, object otro ) {
     if( !GetIsObjectValid( otro ) )
         return;
     int nAhora = QST_ahora();
+    if( !GetLocalInt( npc, "QSTescVisto" ) && GetArea( npc ) == GetArea( otro ) && GetDistanceBetween( npc, otro ) < 15.0 ) {
+        SetLocalInt( npc, "QSTescVisto", TRUE ); // (12/2026) se ven: ahi se reconocen
+        AssignCommand( npc, SpeakString( "¡Allí está! ¡Es él!" ) );
+        AssignCommand( otro, SpeakString( "¡Por fin! ¡Aquí!" ) );
+    }
     int bJuntos = GetArea( npc ) == GetArea( otro ) && GetDistanceBetween( npc, otro ) < 3.0;
     if( bJuntos && GetLocalInt( npc, "QSTescJunto" ) == 0 )
         SetLocalInt( npc, "QSTescJunto", nAhora );

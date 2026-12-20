@@ -167,7 +167,7 @@ string GRD_texto( object oPC ) {
     s += "\n\nEsto es una multa de " + IntToString( nMulta ) + " monedas de oro. Llevas " + IntToString( GetLocalInt( oPC, "GRDofensas" ) )
       + " ofensa(s) en " + sCiudad + " en el último mes.";
     if( GetLocalInt( oPC, "GRDultima" ) )
-        s += "\n\nEs la última vez: paga o te atacamos.";
+        s += "\n\nEs la última vez: paga o me veré obligado a cobrarlo por la fuerza.";
     else
         s += "\n\nPuedes pagar, o intentar convencerme (la dificultad es " + IntToString( GetLocalInt( oPC, "GRDcd" ) ) + ").";
     return s;
@@ -239,6 +239,9 @@ void GRD_resolverEnPaz( object oPC, string sDicho ) {
     SetLocalInt( oPC, "GRDgraciaHasta", GRD_ahora() + GRD_GRACIA_SEG );
     GRD_cerrarVentana( oPC );
     GRD_decir( oGuardia, sDicho );
+    // (12/2026) al resolverse el incidente se desequipa el arma que lo causo
+    if( GetLocalInt( oPC, "GRDmodo" ) == 0 && GRD_armaDesenvainada( oPC ) )
+        AssignCommand( oPC, ActionUnequipItem( GetItemInSlot( INVENTORY_SLOT_RIGHTHAND, oPC ) ) );
     GRD_liberar( oPC );
 }
 
@@ -356,7 +359,7 @@ void GRD_iniciar( object oGuardia, object oPC, int nModo, string sCiudad, int nA
     DeleteLocalInt( oPC, "GRDcarcel" );
     DeleteLocalInt( oPC, "GRDcerro" );
     AssignCommand( oGuardia, ClearAllActions() );
-    AssignCommand( oGuardia, ActionMoveToObject( oPC, TRUE, 3.0 ) );
+    QST_correrHacia( oGuardia, oPC, 3.0 );
     AssignCommand( oGuardia, ActionDoCommand( GRD_llegada( oPC, oGuardia, nToken ) ) );
     DelayCommand( 15.0, GRD_llegada( oPC, oGuardia, nToken ) ); // por si no llega (camino bloqueado)
 }
@@ -434,7 +437,7 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
     }
     if( nAviso == 2 ) {
         GRD_decir( oGuardia, GRD_AVISO3 );
-        AssignCommand( oGuardia, ActionMoveToObject( oPC, TRUE, 3.0 ) );
+        QST_correrHacia( oGuardia, oPC, 3.0 );
         return;
     }
     if( !bLibre )
@@ -506,7 +509,7 @@ void GRD_tirada( object oPC, int nHabilidad, string sNombre ) {
         SetLocalString( oPC, "GRDmsg", "No me convences. Entrégate en paz, es tu última oportunidad." );
     } else if( nMargen >= 5 || nFallos >= 2 ) {
         SetLocalInt( oPC, "GRDultima", TRUE );
-        SetLocalString( oPC, "GRDmsg", "No me convences. Te lo digo por última vez: paga o te atacan." );
+        SetLocalString( oPC, "GRDmsg", "No me convences. Te lo digo por última vez: paga o me veré obligado a cobrarlo por la fuerza." );
     } else
         SetLocalString( oPC, "GRDmsg", "No me convences. Lo más sencillo es que pagues la multa." );
     GRD_decir( oGuardia, GetLocalString( oPC, "GRDmsg" ) );
@@ -536,7 +539,7 @@ void GRD_onNui() {
             return;
         }
         SetLocalInt( oPC, "GRDultima", TRUE );
-        SetLocalString( oPC, "GRDmsg", GetLocalInt( oPC, "GRDmodo" ) == 1 ? "No me ignores. Entrégate en paz, es tu última oportunidad." : "No me ignores. Te lo digo por última vez: paga o te atacan." );
+        SetLocalString( oPC, "GRDmsg", GetLocalInt( oPC, "GRDmodo" ) == 1 ? "No me ignores. Entrégate en paz, es tu última oportunidad." : "No me ignores. Paga o me veré obligado a cobrarlo por la fuerza." );
         GRD_decir( oG, GetLocalString( oPC, "GRDmsg" ) );
         DelayCommand( 1.0, GRD_ventana( oPC ) );
         return;

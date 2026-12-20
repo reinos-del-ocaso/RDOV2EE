@@ -250,7 +250,7 @@ int RDO_dormirInterrumpido( object oPC ) {
         if( !QST_esNpcDador( oNpc, oPC ) || GetIsInCombat( oNpc ) || !LineOfSightObject( oNpc, oPC ) )
             continue;
         AssignCommand( oNpc, ClearAllActions( TRUE ) );
-        AssignCommand( oNpc, ActionMoveToObject( oPC, TRUE, 2.0 ) );
+        QST_correrHacia( oNpc, oPC, 2.0 );
         AssignCommand( oNpc, ActionDoCommand( SetFacingPoint( GetPosition( oPC ) ) ) );
         AssignCommand( oNpc, ActionSpeakString( "¡Eh, tú! Este no es lugar para dormir. Busca una posada." ) );
         AssignCommand( oNpc, ActionWait( 4.0 ) );
