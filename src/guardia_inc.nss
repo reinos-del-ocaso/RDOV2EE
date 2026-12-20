@@ -29,7 +29,7 @@ const int   GRD_CD_BASE         = 5;
 const int   GRD_CD_POR_OFENSA   = 2;
 const int   GRD_CARCEL_MINUTOS  = 3;
 const int   GRD_GRACIA_SEG      = 60;
-const int   GRD_CASO_SEG        = 180;
+const int   GRD_CASO_SEG        = 30;  // reserva del guardia que lleva el caso mientras avisa o camina; la renueva cada aviso. Sin ventana abierta no hay otro tiempo de espera
 const int   GRD_MES_SEG         = 2592000; // 30 dias
 const int   GRD_PERDONES_MES    = 3;
 const int   GRD_FAMA_RECONOCE   = 5;
@@ -40,6 +40,11 @@ const int   GRD_INF_CD_BASE     = 15;
 const int   GRD_INF_TIRADA_SEG  = 300; // cada guardia tira como mucho una vez cada 5 minutos
 const float GRD_CUERPO_DIST     = 5.0;
 const float GRD_DOBLE_SEG       = 900.0;
+// Avisos por el arma (12/2026): el guardia avisa dos veces en su latido (cada ~6 s) y solo si se lo ignora una tercera vez se acerca y abre la ventana.
+// El caso (un solo guardia por jugador, GRD_CASO_SEG) corre desde el primer aviso.
+const string GRD_AVISO1         = "Por favor, baje su arma.";
+const string GRD_AVISO2         = "Dije que bajara su arma.";
+const string GRD_AVISO3         = "¡NO LO REPETIRÉ! ¡BAJE SU ARMA!";
 
 // Segundos reales (reloj de SQLite).
 int GRD_ahora();
@@ -341,6 +346,8 @@ void GRD_iniciar( object oGuardia, object oPC, int nModo, string sCiudad, int nA
     SetLocalObject( oPC, "GRDguardia", oGuardia );
     SetLocalString( oPC, "GRDciudad", sCiudad );
     SetLocalInt( oPC, "GRDmodo", nModo );
+    DeleteLocalInt( oPC, "GRDavisos" );
+    DeleteLocalObject( oPC, "GRDavisador" );
     DeleteLocalInt( oPC, "GRDresuelto" );
     DeleteLocalInt( oPC, "GRDabierta" );
     DeleteLocalInt( oPC, "GRDfallos" );
@@ -361,8 +368,18 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
         || !GetObjectSeen( oPC, oGuardia ) || GetIsEnemy( oPC, oGuardia ) )
         return;
     int nAhora = GRD_ahora();
-    if( GetLocalInt( oPC, "GRDcasoHasta" ) > nAhora || GetLocalInt( oPC, "GRDgraciaHasta" ) > nAhora )
-        return; // ya hay un guardia con el caso, o lo perdonaron hace poco
+    if( GetLocalInt( oPC, "GRDgraciaHasta" ) > nAhora )
+        return; // lo perdonaron o resolvio un caso hace poco (la gracia solo empieza al resolver con la ventana)
+    if( GetLocalInt( oPC, "GRDabierta" ) ) {
+        if( NuiFindWindow( oPC, GRD_VENTANA ) != 0 )
+            return; // la ventana esta abierta: el caso sigue su curso
+        GRD_liberar( oPC ); // la ventana ya no existe: caso huerfano
+    }
+    // este guardia ya le dio avisos por el arma y sigue con el caso (aun sin ventana)
+    int bAvisando = GetLocalInt( oPC, "GRDavisos" ) > 0 && GetLocalObject( oPC, "GRDavisador" ) == oGuardia
+        && GetLocalInt( oPC, "GRDtoken" ) == 0 && GetLocalInt( oPC, "GRDcasoHasta" ) > nAhora;
+    if( GetLocalInt( oPC, "GRDcasoHasta" ) > nAhora && !bAvisando )
+        return; // ya hay un guardia con el caso
     string sCiudad = GRD_ciudad( GetArea( oGuardia ) );
 
     // 1) lleva el cuerpo de un buscado: ofrecer entregarlo
@@ -392,11 +409,29 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
     }
 
     // 3) arma desenvainada
-    if( !GRD_armaDesenvainada( oPC ) )
+    if( !GRD_armaDesenvainada( oPC ) ) {
+        if( bAvisando ) { // la guardo a tiempo
+            GRD_decir( oGuardia, "Gracias." );
+            DeleteLocalInt( oPC, "GRDavisos" );
+            DeleteLocalInt( oPC, "GRDcasoHasta" );
+            DeleteLocalObject( oPC, "GRDavisador" );
+        }
         return;
+    }
     int nNivelFama = QST_nivelFama( QST_getFama( oPC ) );
     if( nNivelFama >= GRD_FAMA_RESPETO )
         return; // te tienen mas miedo que otra cosa
+
+    // dos avisos hablados antes de acercarse; el caso (y su tiempo) empieza con el primero
+    int nAvisos = bAvisando ? GetLocalInt( oPC, "GRDavisos" ) : 0;
+    if( nAvisos < 2 ) {
+        GRD_decir( oGuardia, nAvisos == 0 ? GRD_AVISO1 : GRD_AVISO2 );
+        SetLocalInt( oPC, "GRDavisos", nAvisos + 1 );
+        SetLocalObject( oPC, "GRDavisador", oGuardia );
+        SetLocalInt( oPC, "GRDcasoHasta", nAhora + GRD_CASO_SEG );
+        return;
+    }
+    GRD_decir( oGuardia, GRD_AVISO3 );
 
     int nOfensas = GRD_contar( oPC, sCiudad, 0 );
     SetLocalInt( oPC, "GRDofensas", nOfensas );
