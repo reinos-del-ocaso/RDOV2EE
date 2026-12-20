@@ -66,3 +66,4 @@ leela con `rdo.py leer` antes de afirmar cuanta XP da un encuentro.
 
 `api/agente_rdo.py` expone estas herramientas a un modelo de Claude con tool use y cachea este skill como prompt de sistema (ver `api/README.md`).
 9. **Infra** (`terraform/servidor-nwn/`): nginx solo sirve rutas NWSync (`nginx/default.conf`); lo demas se corta (444), se anota en `nginx-logs/bloqueados.log` y fail2ban (instalado por `instalar.sh`) banea la IP en la cadena DOCKER-USER (3 intentos/10 min = baneo permanente; se quita a mano).
+10. **Git antes de pushear**: siempre `git fetch` + `git pull` (traer `main` y la rama) y mirar si el PR sigue abierto (`gh api repos/<repo>/pulls/<n> --jq '{state,merged}'`) antes de cada push. Si el PR ya se mergeo o cerro y no hay otro abierto, abrir un PR nuevo (nunca push directo a `main`); si hay uno abierto, seguir en ese.

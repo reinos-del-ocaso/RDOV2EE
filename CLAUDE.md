@@ -8,5 +8,6 @@ Lo imprescindible:
 - No leas `rs_ade.nss` (3.000 lineas), `qst_inc.nss`, `ips_property_inc.nss` enteros: usa `indice/<sistema>.md` y `rdo.py buscar`.
 - **Actualiza el skill (`.claude/skills/rdo-modulo`) en el mismo PR cada vez que aportes a un sistema**, para que la proxima sesion no relea el codigo.
 - El servidor usa NWNX:EE (solo plugin Creature); usa `rdo_nwnx_inc.nss` y mantene siempre el metodo de respaldo.
+- Antes de cada push: `git fetch` + `git pull` y verificar si el PR sigue abierto (si ya se mergeo y no hay otro, abrir uno nuevo; nunca a `main` directo).
 - Los `.ncs` son compilados; el CI (`.github/workflows/modulo.yml`) compila todo en cada PR. Ramas por tema y PR a `main`.
 - Cada descriptor de `rs_ade.nss` mide 40 caracteres y las tablas no-Variado van ordenadas por CR: valida con `rdo.py ade-validar`.
