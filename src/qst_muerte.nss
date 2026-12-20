@@ -1,5 +1,7 @@
-// Muerte de una criatura que da XP a un PJ con mision de NPC (la llama spc_inc; ver qst_inc).
-#include "qst_inc"
+// Muerte de una criatura que da XP a un PJ con mision de NPC o es el jefe de un evento de tablon (la llama spc_cre_ondeath; ver qst_inc y tablon_inc).
+#include "tablon_inc"
 void main() {
-    QST_onMuerteCriatura( OBJECT_SELF, GetLocalObject( GetModule(), "QSTmiembro" ) );
+    object miembro = GetLocalObject( GetModule(), "QSTmiembro" );
+    QST_onMuerteCriatura( OBJECT_SELF, miembro );
+    TAB_onMuerteCriatura( OBJECT_SELF, miembro );
 }

@@ -1432,6 +1432,7 @@ void QST_heartbeatPJ( object pc ) {
     if( GetIsDead( pc ) )
         return;
     QST_refrescarDiario( pc );
+    ExecuteScript( "tab_hb", pc ); // journal de los eventos de tablon (tablon_inc)
 
     // el reloj corre solo sin mision activa ni oferta pendiente
     int bOcupado = GetLocalString( pc, "QSTid" ) != "" || GetIsObjectValid( GetLocalObject( pc, "QSTnpcPend" ) );
@@ -2661,4 +2662,5 @@ void QST_onModuleLoad();
 void QST_onModuleLoad() {
     SetEventScript( GetModule(), EVENT_SCRIPT_MODULE_ON_NUI_EVENT, "qst_nui" );
     QST_grafoConstruir();
+    ExecuteScript( "tab_ciclo", GetModule() ); // eventos de tablon (tablon_inc)
 }
