@@ -61,7 +61,7 @@ mkdir -p "$MONTAJE"/nwn/modules "$MONTAJE"/nwn/hak "$MONTAJE"/nwn/tlk "$MONTAJE"
 chown -R ubuntu:ubuntu "$MONTAJE"
 
 echo "== fail2ban (baneo de IP que escanean nginx)"
-# nginx corta (444) y anota en nginx-logs/bloqueados.log toda URL que no sea de NWSync (ver nginx/default.conf).
+# nginx responde 403 y anota en nginx-logs/bloqueados.log toda URL que no sea de NWSync (ver nginx/default.conf).
 # 3 intentos en 10 minutos = baneo permanente (bantime = -1; se quita a mano con fail2ban-client). El baneo va en la cadena DOCKER-USER porque el puerto lo publica Docker.
 if ! command -v fail2ban-client >/dev/null; then
   APT="apt-get -o DPkg::Lock::Timeout=600"

@@ -67,7 +67,7 @@ services:
       - ./nwn:/nwn/home:ro                                      # hak, tlk y el .mod del servidor
       - ./herramientas:/herramientas:ro                         # nwn_nwsync_write para linux arm64
       - ./nwsync-script/90-nwsync.sh:/docker-entrypoint.d/90-nwsync.sh:ro
-      # Solo se sirven las rutas de NWSync; el resto se corta y se anota en nginx-logs/bloqueados.log (fail2ban banea esas IP)
+      # Solo se sirven las rutas de NWSync; el resto responde 403 y se anota en nginx-logs/bloqueados.log (fail2ban banea esas IP)
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./nginx-logs:/var/log/rdo
     environment:
