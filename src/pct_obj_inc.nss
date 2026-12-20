@@ -14,6 +14,11 @@ difusas.
 
 const float squareOfReferenceDistance = 36.0; // cuadrado de la distancia de referencia 6
 
+// (12/2026) Bono relativo, en puntos de medida de skill, que dan al hide la invisibilidad (normal y mejorada) y se aplica
+// al spot de quien no tiene vision especial. Antes: 20.4 (mejorada) y 17.7 (normal), ahora 40 para ambas: solo el spot mas
+// alto puede verlo. Cada punto de medida multiplica 1.21 la relacion exitos/fallas (ver SkillSys_opositesCheckSuccessesPerFailsEsperance).
+const float PerceptionSys_BONO_INVISIBILIDAD = 40.0;
+
 
 /////////////////////// local variable names ///////////////////////////////
 
@@ -214,20 +219,19 @@ void PerceptionSys_playerHandler() {
                     detectableHideMeasure
                 );
 
-                // si detectable esta magicamente invisible y detector no puede ver lo invisible, reducir la relacion entre exitos y fallas del spot contra hide
-                if( detectableHasImprovedInvisibilityEffect ) {  // si detectable esta afectado por "improved invisibility", reducir la relacion entre exitos y fallas
+                // si detectable esta magicamente invisible (normal o mejorada) y detector no puede ver lo invisible, reducir la relacion
+                // entre exitos y fallas del spot contra hide. (12/2026) Bono de 40 puntos para ambas (antes 20.4 y 17.7): solo el spot mas alto lo ve.
+                if( detectableHasImprovedInvisibilityEffect || detectableHasInvisibilityEffect ) {
                     if( !GetHasSpellEffect( SPELL_SEE_INVISIBILITY, detector ) && !GetHasSpellEffect( SPELL_TRUE_SEEING, detector ) )
-                        spotSuccessesPerFailsEsperance /= 49.0;  // calculado para que, con todos los modificadores nulos, el detector gane una tirada cada cinco minutos (equivale a 20.4 skill points de bonus para el hide)
-
-                } else if( detectableHasInvisibilityEffect ) {
-                    if( !GetHasSpellEffect( SPELL_SEE_INVISIBILITY, detector ) && !GetHasSpellEffect( SPELL_TRUE_SEEING, detector ) )
-                        spotSuccessesPerFailsEsperance /= 29.0;  // calculado para que, con todos los modificadores nulos, el detector gane una tirada cada tres minutos (equivale a 17.7 skill points de bonus para el hide)
+                        spotSuccessesPerFailsEsperance /= pow( 1.21, PerceptionSys_BONO_INVISIBILIDAD );
                 }
 
-                // si detectable esta en oscuridad magica y el detector no tiene ultravision, reducir la relacion entre exitos y fallas del spot vs hide
+                // si detectable esta en oscuridad magica y el detector no tiene ultravision: (12/2026) no puede verlo en absoluto,
+                // solo oirlo (se saltea la tirada de spot y se resuelve el listen).
+                int detectorSinVista = FALSE;
                 if( detectableHasDarknessEffect ) {
                     if( !GetHasSpellEffect( SPELL_DARKVISION, detector ) && !GetHasSpellEffect( SPELL_TRUE_SEEING, detector ) )
-                        spotSuccessesPerFailsEsperance /= 19.0; // calculado para que, con todos los modificadores nulos, el detector gane una tirada cada dos minutos (equivale a 15.4 skill points de bonus para el hide)
+                        detectorSinVista = TRUE;
                 }
 
     //            SendMessageToPC( detector, "spotSuccessesPerFailsEsperance="+FloatToString( spotSuccessesPerFailsEsperance ) );
@@ -236,7 +240,7 @@ void PerceptionSys_playerHandler() {
                 float spotSuccessProbability = spotSuccessesPerFailsEsperance / ( 1.0 + spotSuccessesPerFailsEsperance );
 
                 // tirar dado para determinar si detector detectaria a detectable si nada bloqueara su vision
-                if( Random(10001) <= FloatToInt( 10000.0 * spotSuccessProbability ) ) {
+                if( !detectorSinVista && Random(10001) <= FloatToInt( 10000.0 * spotSuccessProbability ) ) {
 
                     struct RelativePosition relativePosition = PerceptionSys_getRelativePosition( GetLocation( detector ), GetPosition( detectable ) );
 
