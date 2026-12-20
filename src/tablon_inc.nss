@@ -398,6 +398,29 @@ void TAB_ciclo() {
     DelayCommand( 60.0, TAB_ciclo() );
 }
 
+// (12/2026) Ruta del tablon dado hasta el area central del evento k. "" si no llega (a mas de TAB_DIST_MAX areas).
+// El tablon con el que se armo el evento usa la ruta guardada; los demas la calculan: un evento se anuncia en todos los tablones desde
+// los que se puede llegar al area afectada (a TAB_DIST_MAX areas o menos).
+string TAB_rutaDesde( int k, object tablon );
+string TAB_rutaDesde( int k, object tablon ) {
+    object oMod = GetModule();
+    string sK = IntToString( k );
+    if( tablon == GetLocalObject( oMod, "TABtablon" + sK ) )
+        return GetLocalString( oMod, "TABruta" + sK );
+    return TAB_ruta( GetArea( tablon ), GetLocalObject( oMod, "TABcentro" + sK ) );
+}
+
+// TRUE si el evento k se anuncia en este tablon (el de origen, o uno desde el que se llega al area central).
+int TAB_alcanza( int k, object tablon );
+int TAB_alcanza( int k, object tablon ) {
+    object oMod = GetModule();
+    string sK = IntToString( k );
+    if( GetLocalString( oMod, "TABid" + sK ) == "" )
+        return FALSE;
+    object centro = GetLocalObject( oMod, "TABcentro" + sK );
+    return tablon == GetLocalObject( oMod, "TABtablon" + sK ) || GetArea( tablon ) == centro || TAB_rutaDesde( k, tablon ) != "";
+}
+
 /////////////////////////////// cobro //////////////////////////////////////////////
 
 void TAB_pagarReclamo( object pc, int i );
@@ -423,7 +446,7 @@ int TAB_cobrar( object pc, object tablon ) {
     int i;
     for( i = 0; i < n; i++ ) {
         string sId = GetLocalString( pc, "TABc" + IntToString( i ) + "_id" );
-        if( sId == "" || GetLocalObject( pc, "TABc" + IntToString( i ) + "_tab" ) != tablon )
+        if( sId == "" ) // (12/2026) se cobra en cualquier tablon (el evento se anuncia en todos los que llegan al area)
             continue;
         bHubo = TRUE;
         TAB_pagarReclamo( pc, i );
@@ -501,7 +524,8 @@ void TAB_abrirAnuncio( object pc, int k ) {
     else
         sTexto = "Se ha detectado " + GetLocalString( oMod, "TABfrase" + sK ) + " en " + GetName( centro ) + " y sus alrededores. " +
             "Se busca gente que pueda con ellos: acabad con el jefe que los lidera.";
-    string sRutaK = GetLocalString( oMod, "TABruta" + sK );
+    object tabV = GetLocalObject( pc, "TABverTablon" );
+    string sRutaK = GetIsObjectValid( tabV ) ? TAB_rutaDesde( k, tabV ) : GetLocalString( oMod, "TABruta" + sK );
     if( sRutaK != "" )
         sTexto += "\n\nRuta desde este tablón: " + sRutaK + ".";
     sTexto += "\n\nRecompensa: " + IntToString( GetLocalInt( oMod, "TABoro" + sK ) ) + " de oro para cada uno de los presentes al derrotarlo, " +
@@ -533,7 +557,8 @@ void TAB_usar( object pc, object tablon ) {
     object oMod = GetModule();
     int k;
     for( k = 1; k <= TAB_MAX_EVENTOS; k++ ) {
-        if( GetLocalString( oMod, "TABid" + IntToString( k ) ) != "" && GetLocalObject( oMod, "TABtablon" + IntToString( k ) ) == tablon ) {
+        if( TAB_alcanza( k, tablon ) ) {
+            SetLocalObject( pc, "TABverTablon", tablon );
             TAB_abrirAnuncio( pc, k );
             return;
         }
@@ -556,9 +581,14 @@ void TAB_aceptar( object pc, int k ) {
     // (12/2026) el token de minutos solo valia el maximo (se fijaba al armar): ponerlo al valor actual antes de escribir el diario
     SetCustomToken( TAB_TOKEN_BASE + nCat * 10 + 2, IntToString( TAB_minutos( k ) ) );
     AddJournalQuestEntry( TAB_DIARIO + IntToString( nCat ), 1, pc, FALSE, FALSE, TRUE );
-    string sRuta = GetLocalString( oMod, "TABruta" + sK );
+    object tabA = GetLocalObject( pc, "TABverTablon" );
+    if( !GetIsObjectValid( tabA ) )
+        tabA = GetLocalObject( oMod, "TABtablon" + sK );
+    string sRuta = TAB_rutaDesde( k, tabA );
+    // la ruta del diario depende del tablon desde el que se acepta (igual que los minutos, el token es global: vale el ultimo en aceptar)
+    SetCustomToken( TAB_TOKEN_BASE + nCat * 10 + 4, sRuta == "" ? "" : " Ruta desde " + GetName( GetArea( tabA ) ) + ": " + sRuta + "." );
     SendMessageToPC( pc, "Anuncio aceptado: acaba con el jefe en " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) ) + " antes de que se acabe el tiempo." +
-        ( sRuta == "" ? "" : " Ruta desde " + GetName( GetArea( GetLocalObject( oMod, "TABtablon" + sK ) ) ) + ": " + sRuta + "." ) );
+        ( sRuta == "" ? "" : " Ruta desde " + GetName( GetArea( tabA ) ) + ": " + sRuta + "." ) );
 }
 
 // Heartbeat del PJ (script tab_hb, cada 30 s): refresca los minutos del journal.
