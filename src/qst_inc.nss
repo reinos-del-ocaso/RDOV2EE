@@ -2361,6 +2361,40 @@ void QST_escDespedir( object o ) {
     DestroyObject( o, 25.0 );
 }
 
+// (12/2026) Spawn apagado en el destino de la escolta A (CR 0 = no se genera nada, ver RS_crArea_PN) mientras los dos plebeyos estan ahi.
+// Se reactiva cuando termina la escolta y no queda ningun PJ en el area, o 5 minutos despues de terminarla como maximo. No se toca si el area ya esta
+// alterada por una mision de jefe o de caceria.
+const int QST_ESC_SPAWN_SALVA = 300;
+void QST_escApagarSpawn( object area );
+void QST_escApagarSpawn( object area ) {
+    if( !GetIsObjectValid( area ) || GetLocalInt( area, "QSTescApag" ) || GetLocalString( area, "QSTid" ) != "" || GetLocalInt( area, "QSTcazaAlt" ) )
+        return;
+    SetLocalInt( area, "QSTescApag", TRUE );
+    SetLocalInt( area, "QSTescCrOrig", GetLocalInt( area, RS_crArea_PN ) );
+    SetLocalInt( area, RS_crArea_PN, 0 );
+}
+
+void QST_escRestaurarSpawn( object area );
+void QST_escRestaurarSpawn( object area ) {
+    if( !GetLocalInt( area, "QSTescApag" ) )
+        return;
+    SetLocalInt( area, RS_crArea_PN, GetLocalInt( area, "QSTescCrOrig" ) );
+    DeleteLocalInt( area, "QSTescApag" );
+    DeleteLocalInt( area, "QSTescCrOrig" );
+    DeleteLocalInt( area, "QSTescRest" );
+}
+
+void QST_escRestaurarCiclo( object area, int nFin );
+void QST_escRestaurarCiclo( object area, int nFin ) {
+    if( !GetLocalInt( area, "QSTescApag" ) )
+        return;
+    if( !Area_isAPjInside( area ) || QST_ahora() >= nFin ) {
+        QST_escRestaurarSpawn( area );
+        return;
+    }
+    AssignCommand( area, DelayCommand( 10.0, QST_escRestaurarCiclo( area, nFin ) ) );
+}
+
 // Corta todo lo de una escolta: asociado, destino reservado y los dos NPC. Lo llama QST_liberarNpc.
 void QST_escLimpiar( object npc );
 void QST_escLimpiar( object npc ) {
@@ -2371,13 +2405,38 @@ void QST_escLimpiar( object npc ) {
     if( GetIsObjectValid( area ) && GetLocalString( area, "QSTescDest" ) == GetLocalString( npc, "QSTid" ) )
         DeleteLocalString( area, "QSTescDest" );
     object otro = GetLocalObject( npc, "QSTotro" );
+    string sIdEsc = GetLocalString( npc, "QSTid" );
     QST_escDespedir( npc );
     QST_escDespedir( otro );
+    // (12/2026) los dos plebeyos se van: ademas de la referencia, se busca en el destino y donde esta el escoltado a todo NPC marcado con esta escolta
+    // (QSTescDe), por si el segundo se hubiera quedado sin referencia
+    object aDest = GetLocalObject( npc, "QSTarea" );
+    object aNpc = GetArea( npc );
+    int nArea;
+    for( nArea = 0; nArea < 2 && sIdEsc != ""; nArea++ ) {
+        object oA = nArea == 0 ? aDest : aNpc;
+        if( !GetIsObjectValid( oA ) || ( nArea == 1 && oA == aDest ) )
+            continue;
+        object oC = GetFirstObjectInArea( oA );
+        while( GetIsObjectValid( oC ) ) {
+            if( GetObjectType( oC ) == OBJECT_TYPE_CREATURE && oC != npc && oC != otro && GetLocalString( oC, "QSTescDe" ) == sIdEsc ) {
+                DeleteLocalString( oC, "QSTescDe" );
+                QST_escDespedir( oC );
+            }
+            oC = GetNextObjectInArea( oA );
+        }
+    }
+    // el spawn del destino vuelve cuando no quede ningun PJ en el area (o a los 5 minutos)
+    if( GetIsObjectValid( aDest ) && GetLocalInt( aDest, "QSTescApag" ) && !GetLocalInt( aDest, "QSTescRest" ) ) {
+        SetLocalInt( aDest, "QSTescRest", TRUE );
+        AssignCommand( aDest, DelayCommand( 2.0, QST_escRestaurarCiclo( aDest, QST_ahora() + QST_ESC_SPAWN_SALVA ) ) );
+    }
     DeleteLocalInt( npc, "QSTvar" );
     DeleteLocalInt( npc, "QSTescFase" );
     DeleteLocalInt( npc, "QSTescFin" );
     DeleteLocalInt( npc, "QSTescJunto" );
     DeleteLocalInt( npc, "QSTescN" );
+    DeleteLocalInt( npc, "QSTescVisto" );
     DeleteLocalInt( npc, "QSTescLejos" );
     DeleteLocalInt( npc, "QSTrescate" );
 }
@@ -2803,9 +2862,11 @@ void QST_escLlegada( object npc, object pc ) {
         return;
     }
     SetLocalObject( otro, "QSTprincipal", npc );
+    SetLocalString( otro, "QSTescDe", GetLocalString( npc, "QSTid" ) );
     SetLocalObject( npc, "QSTotro", otro );
     SetLocalInt( npc, "QSTescN", 0 );
     if( nVar == 1 ) {
+        QST_escApagarSpawn( area ); // (12/2026) mientras los dos plebeyos estan en el destino no sale nada
         object oMaestro = GetMaster( npc );
         if( GetIsObjectValid( oMaestro ) )
             RemoveHenchman( oMaestro, npc ); // deja de estar bajo su control
@@ -2813,8 +2874,8 @@ void QST_escLlegada( object npc, object pc ) {
         SetLocalInt( npc, "QSTescFin", QST_ahora() + QST_ESC_PLAZO_ENCUENTRO );
         DeleteLocalInt( npc, "QSTescJunto" );
         AssignCommand( npc, ClearAllActions( TRUE ) );
-        AssignCommand( npc, SpeakString( "¡Allí está! ¡Es él!" ) );
-        AssignCommand( otro, SpeakString( "¡Por fin! ¡Aquí!" ) );
+        AssignCommand( npc, SpeakString( "Llegamos... ahora debemos encontrar a " + GetName( otro ) + "." ) );
+        SendMessageToPC( pc, GetName( npc ) + ": Llegamos... ahora debemos encontrar a " + GetName( otro ) + "." );
     }
     else {
         SetLocalInt( npc, "QSTrescate", QST_escOro( pc, QST_ESC_XP_A_MIN + Random( QST_ESC_XP_A_MAX - QST_ESC_XP_A_MIN + 1 ) ) );
@@ -2830,6 +2891,11 @@ void QST_escPulsoA( object npc, object pc, object otro ) {
     if( !GetIsObjectValid( otro ) )
         return;
     int nAhora = QST_ahora();
+    if( !GetLocalInt( npc, "QSTescVisto" ) && GetArea( npc ) == GetArea( otro ) && GetDistanceBetween( npc, otro ) < 15.0 ) {
+        SetLocalInt( npc, "QSTescVisto", TRUE ); // (12/2026) se ven: ahi se reconocen
+        AssignCommand( npc, SpeakString( "¡Allí está! ¡Es él!" ) );
+        AssignCommand( otro, SpeakString( "¡Por fin! ¡Aquí!" ) );
+    }
     int bJuntos = GetArea( npc ) == GetArea( otro ) && GetDistanceBetween( npc, otro ) < 3.0;
     if( bJuntos && GetLocalInt( npc, "QSTescJunto" ) == 0 )
         SetLocalInt( npc, "QSTescJunto", nAhora );

@@ -88,3 +88,8 @@ Un evento se arma con un tablon de origen (a TAB_DIST_MIN..TAB_DIST_MAX areas de
 
 ### Rumores de taberna (12/2026)
 `TAB_rumores` (`tablon_inc`, desde `TAB_heartbeatPJ`, cada 30 s): en areas con `MercSpawn_isActive_VN` (tabernas con mercenarios) el PJ tira d20 + Reunir informacion (`SKILL_GATHER_INF`) contra 5 + CR efectivo del evento (`TABoro`/300, o sea el CR previo a la suba) por cada evento activo que aun no conoce (`TABrumor<k>` = id del evento); una tirada cada 60 s por jugador. Si sale, recibe un mensaje (`TAB_rumorTexto`, 3 frases por tipo: no-muertos, diablos, demonios y dragon, segun `TABtema<k>`) con el epicentro y hasta 3 tablones donde esta publicado (`TAB_tablonesDe`, via `TAB_alcanza`). Sin probar en el juego.
+
+### Escolta A: spawn del destino y salida de los dos plebeyos (12/2026)
+- Al llegar al destino (variante A), `QST_escApagarSpawn(area)` pone el CR del area en 0 (sin spawn) y guarda el original en `QSTescCrOrig`; no lo hace si el area ya tiene una mision de jefe (`QSTid`) o de caceria (`QSTcazaAlt`). El escoltado dice "Llegamos... ahora debemos encontrar a <nombre del otro>."; las exclamaciones de reconocimiento salen cuando se ven a menos de 15 m (`QSTescVisto`).
+- Al terminar la escolta (`QST_escLimpiar`) se despiden los DOS plebeyos: ademas de las referencias (`QSTotro`) se busca en el destino y en el area del escoltado a todo NPC con `QSTescDe` = id de la mision. El spawn vuelve (`QST_escRestaurarSpawn`) cuando no queda ningun PJ en el area, o a los 5 minutos (`QST_ESC_SPAWN_SALVA`) como maximo.
+
