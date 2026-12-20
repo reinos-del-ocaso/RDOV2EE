@@ -63,7 +63,7 @@ const int    QST_DIST_SGE           = 4;
 const int    QST_PROB_CAZA          = 20;    // % de las ofertas que son de caceria
 const int    QST_PROB_ESCOLTA       = 20;    // % de las ofertas que son de escolta (el resto, 60 %, de jefe)
 // Escolta (QSTtipo 3): ver la seccion "escolta".
-const int    QST_PLAZO_ESCOLTA      = 3600;  // segundos para llegar, resolver y volver a cobrar
+const int    QST_PLAZO_ESCOLTA      = 900;   // segundos para llegar y resolver el encargo (15 minutos)
 const int    QST_ESC_DIST_MIN       = 4;     // el destino esta a 4 areas o mas del punto de partida
 const int    QST_ESC_PROB_A         = 70;    // % variante A (reencuentro)
 const int    QST_ESC_PROB_B         = 25;    // % variante B (rescate); el resto (5 %), variante C (traicion)
@@ -1700,7 +1700,7 @@ void QST_abrirOferta( object pc, object npc ) {
                 sTexto += ": " + sCamino;
             sTexto += ".";
         }
-        sTexto += "\n\nTienes " + QST_minutos( QST_PLAZO_ESCOLTA ) + " minutos para llegar y volver a hablar conmigo. " +
+        sTexto += "\n\nTienes " + QST_minutos( QST_PLAZO_ESCOLTA ) + " minutos para llegar. " +
             "Si me proteges, sabré recompensarte como mereces.";
     }
     json jFila1 = NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ), QST_texto( sTexto, 440.0, 280.0 ) ) );
@@ -2072,7 +2072,7 @@ location QST_ubicCerca( location l, float fDist, float fAng ) {
 
 /////////////////////////////// escolta ///////////////////////////////////////////
 // (12/2026) Mision de escolta (QSTtipo 3). Un plebeyo al azar (de los que sc_onspawnmercr renombra al aparecer) se
-// crea cerca del PJ, se le acerca y le pide que lo acompane a un area CR 0 sin ciudad, a QST_ESC_DIST_MIN areas o mas.
+// crea cerca del PJ, se le acerca y le pide que lo acompane a un area sin ciudad de CR efectivo = nivel maximo del grupo (+-1), a QST_ESC_DIST_MIN areas o mas.
 // Pasa a ser su asociado (HP = 6 x CR). Al llegar, segun la variante (QSTvar):
 //   1 (A, 70 %): aparece otro plebeyo, el primero se suelta, caminan uno hacia el otro y, al encontrarse, ambos
 //                aparecen junto al PJ para cobrar. XP 500-750.
@@ -2093,9 +2093,40 @@ void QST_escVidaVerificar( object o, int nHp ) {
     if( !GetIsObjectValid( o ) || GetIsDead( o ) )
         return;
     int nExtra = nHp - GetMaxHitPoints( o );
-    if( nExtra > 0 )
+    if( nExtra > 0 ) // NWNX no hizo efecto: respaldo con puntos temporales
         ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectTemporaryHitpoints( nExtra ) ), o );
-    ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectHeal( nHp ), o );
+    // (12/2026) solo se cura lo que falta (con la vida completa EffectHeal registraba "healed 0 hitpoints" en el log)
+    int nFalta = GetMaxHitPoints( o ) - GetCurrentHitPoints( o );
+    if( nFalta > 0 )
+        ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectHeal( nFalta ), o );
+}
+
+// (12/2026) Modelos para copiar: los plebeyos (blueprint plebeyo / plebeyo001) que ya andan vestidos por las ciudades (Benzor, Brosna, Tobaro...),
+// sea cual sea su tag. Se buscan una vez recorriendo las areas y la lista queda en el modulo (QSTpleb0..N-1).
+void QST_plebeyosModelo();
+void QST_plebeyosModelo() {
+    object oMod = GetModule();
+    if( GetLocalInt( oMod, "QSTplebListo" ) )
+        return;
+    SetLocalInt( oMod, "QSTplebListo", TRUE );
+    int n = 0;
+    object oArea = GetFirstArea();
+    while( GetIsObjectValid( oArea ) ) {
+        object o = GetFirstObjectInArea( oArea );
+        while( GetIsObjectValid( o ) ) {
+            if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && !GetIsPC( o ) ) {
+                string sRes = GetResRef( o );
+                if( ( sRes == "plebeyo" || sRes == "plebeyo001" ) && GetIsObjectValid( GetItemInSlot( INVENTORY_SLOT_CHEST, o ) ) && n < 200 ) {
+                    SetLocalObject( oMod, "QSTpleb" + IntToString( n ), o );
+                    n++;
+                }
+            }
+            o = GetNextObjectInArea( oArea );
+        }
+        oArea = GetNextArea();
+    }
+    SetLocalInt( oMod, "QSTplebN", n );
+    WriteTimestampedLogEntry( "QST: " + IntToString( n ) + " plebeyos vestidos para copiar en la escolta." );
 }
 
 object QST_escCrearPlebeyo( location lUbic, int nCr );
@@ -2105,10 +2136,12 @@ object QST_escCrearPlebeyo( location lUbic, int nCr ) {
     object oModelo = OBJECT_INVALID;
     int nVistos = 0;
     int nIdx;
-    for( nIdx = 0; nIdx < 80; nIdx++ ) {
-        object oCand = GetObjectByTag( "Plebeyo", nIdx );
+    QST_plebeyosModelo();
+    int nModelos = GetLocalInt( GetModule(), "QSTplebN" );
+    for( nIdx = 0; nIdx < nModelos; nIdx++ ) {
+        object oCand = GetLocalObject( GetModule(), "QSTpleb" + IntToString( nIdx ) );
         if( !GetIsObjectValid( oCand ) )
-            break;
+            continue;
         if( GetObjectType( oCand ) == OBJECT_TYPE_CREATURE && !GetIsDead( oCand ) && !GetLocalInt( oCand, "QSTescNpc" )
             && GetAssociateType( oCand ) == ASSOCIATE_TYPE_NONE && GetLocalString( oCand, "QSTid" ) == ""
             && GetCurrentAction( oCand ) != ACTION_SIT ) { // (12/2026) no copiar a uno sentado: la copia aparecia sentada y no caminaba
@@ -2124,6 +2157,14 @@ object QST_escCrearPlebeyo( location lUbic, int nCr ) {
         o = CreateObject( OBJECT_TYPE_CREATURE, Random( 2 ) == 0 ? "plebeyo" : "plebeyo001", lUbic, FALSE );
     if( !GetIsObjectValid( o ) )
         return OBJECT_INVALID;
+    // (12/2026) los blueprints plebeyo/plebeyo001 no traen ropa (y solo hay 2 plebeyos colocados para copiar): si sale desnudo, se viste
+    if( !GetIsObjectValid( GetItemInSlot( INVENTORY_SLOT_CHEST, o ) ) ) {
+        object oRopa = CreateItemOnObject( "nw_cloth001", o );
+        if( GetIsObjectValid( oRopa ) ) {
+            SetDroppableFlag( oRopa, FALSE );
+            AssignCommand( o, ActionEquipItem( oRopa, INVENTORY_SLOT_CHEST ) );
+        }
+    }
     if( GetLocalInt( o, "TieneNombrePropio" ) == 0 ) {
         if( GetGender( o ) == GENDER_MALE )
             SetName( o, RandomName( NAME_FIRST_GENERIC_MALE ) + " " + RandomName( NAME_LAST_HUMAN ) );
@@ -2225,17 +2266,21 @@ int QST_escOro( object pc, int nXp ) {
     return FloatToInt( IntToFloat( nXp * QST_nivelPj( pc ) ) * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL );
 }
 
-// Destino: area CR 0 sin SGE, exterior, sin ciudad, a QST_ESC_DIST_MIN areas o mas (y QST_DIST_AREAS o menos) de 'origen'.
-object QST_escBuscarDestino( object origen );
-object QST_escBuscarDestino( object origen ) {
+// Destino: area exterior sin ciudad, con CR efectivo del nivel maximo del grupo (nNivel; se acepta +-1 y se prefiere el exacto),
+// a QST_ESC_DIST_MIN areas o mas (y QST_DIST_AREAS o menos) de 'origen'. (12/2026) Antes era CR 0 sin SGE.
+object QST_escBuscarDestino( object origen, int nNivel );
+object QST_escBuscarDestino( object origen, int nNivel ) {
     object oMod = GetModule();
     if( !GetLocalInt( oMod, "QSTgrafoListo" ) )
         return OBJECT_INVALID;
     sqlquery q = SqlPrepareQueryObject( oMod,
         "WITH RECURSIVE r(ref, d) AS (SELECT @o, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
-        "SELECT a.ref FROM r JOIN qst_area a ON a.ref = r.ref WHERE a.cr = 0 AND a.sge = '' " +
-        "GROUP BY a.ref HAVING MIN(r.d) >= @min ORDER BY random() LIMIT 20;" );
+        "SELECT a.ref FROM r JOIN qst_area a ON a.ref = r.ref WHERE a.cr BETWEEN @lo AND @hi " +
+        "GROUP BY a.ref HAVING MIN(r.d) >= @min ORDER BY abs(a.cr - @n), random() LIMIT 20;" );
     SqlBindString( q, "@o", GetResRef( origen ) );
+    SqlBindInt( q, "@lo", nNivel - 1 > 1 ? nNivel - 1 : 1 );
+    SqlBindInt( q, "@hi", nNivel + 1 );
+    SqlBindInt( q, "@n", nNivel );
     SqlBindInt( q, "@max", QST_DIST_AREAS );
     SqlBindInt( q, "@min", QST_ESC_DIST_MIN );
     while( SqlStep( q ) ) {
@@ -2254,9 +2299,9 @@ int QST_ofrecerEscolta( object pc, int nNivel ) {
     int nSlot = QST_slotLibre();
     if( nSlot == 0 )
         return FALSE;
-    object dest = QST_escBuscarDestino( GetArea( pc ) );
+    object dest = QST_escBuscarDestino( GetArea( pc ), nNivel );
     if( !GetIsObjectValid( dest ) ) {
-        QST_dbg( pc, "escolta: no hay un area CR 0 sin ciudad a " + IntToString( QST_ESC_DIST_MIN ) + " a " + IntToString( QST_DIST_AREAS ) + " areas" );
+        QST_dbg( pc, "escolta: no hay un area de CR " + IntToString( nNivel ) + " (+-1) sin ciudad a " + IntToString( QST_ESC_DIST_MIN ) + " a " + IntToString( QST_DIST_AREAS ) + " areas" );
         return FALSE;
     }
     float fAng = IntToFloat( Random( 360 ) );

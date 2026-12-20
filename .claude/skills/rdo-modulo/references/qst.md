@@ -44,7 +44,7 @@ Variante **caceria** (`QST_ofrecerCaza`, `QST_buscarGrupoCaza`): 70/30 con jefe,
 
 - Tipos de oferta: 60 % jefe, 20 % caceria (`QST_PROB_CAZA`), 20 % escolta (`QST_PROB_ESCOLTA`). `QSTtipo` del NPC: 0 jefe, 2 caceria, 3 escolta. Diario: entradas 5/6 de `rdo_misionN`.
 - **Escolta** (seccion "escolta" de `qst_inc`): un plebeyo (`plebeyo`/`plebeyo001`, el script de aparicion le pone nombre) se crea junto al PJ, sin scripts salvo
-  `qst_onconv`, `qst_escmuerte`, `qst_escblock`; pasa a ser asociado (`AddHenchman`), HP = 6 x CR. Destino: area CR 0, sin SGE, exterior, sin ciudad (`QSTciudad`, se marca al armar el grafo con las
+  `qst_onconv`, `qst_escmuerte`, `qst_escblock`; pasa a ser asociado (`AddHenchman`), HP = 6 x CR. Destino: area exterior sin ciudad con CR efectivo = nivel maximo del grupo (+-1, se prefiere el exacto; antes era CR 0 sin SGE) (`QSTciudad`, se marca al armar el grafo con las
   puertas `puertaciudad*`/`puertasur*`), a 4 areas o mas. Variante (`QSTvar`): 1 A (70 %, XP 500-750), 2 B rescate (25 %), 3 C traicion (5 %); B y C pagan 1500-2250. Fases en `QSTescFase`
   (1 viaje, 2 reencuentro, 3 cumplida, 4 lider llama, 5/7 bandidos hostiles). Bandidos: SGE `sgehumanbandit` via `QST_prepararZona` con `QSTcrForzado`/`QSTforzarGrupo` (minimo 4, tipo jefe).
 - **Debug**: ademas de `qst_debug`, la tabla `qst_debug_forzar(cdkey, tipo, sub)` de la misma base fuerza el tipo (1 jefe, 2 caceria, 3 escolta) y el subtipo (jefe: 1 solo, 2 grupo; escolta: 1 A, 2 B, 3 C).
@@ -74,3 +74,5 @@ El jefe del evento puede ser solo o grupo con lider (como la mision de BOSS, `QS
 
 ### NPC que reclama al PJ con la mision cumplida (12/2026)
 `QST_cicloReclamo` (lo arranca `QST_aceptar`, salvo escolta; pulso `QST_LLAMADO_PULSO`): si un PJ del grupo con `QSTest == 2` esta en la misma area a <= `QST_RECLAMO_DIST` (25 m) y el NPC lo ve (o esta a <= 8 m), lo llama (`SpeakString`) y corre hacia el. Guarda su puesto en `QSTcasa` y `QST_liberarNpc` lo devuelve ahi al terminar. El saludo usa `QSTforma` (reconocimiento tirado al ofrecer, segun la fama del dueno de la mision): solo para el `QSTdueno`; a los demas del grupo los trata como desconocidos (forma 0).
+
+Escolta (12/2026): plazo `QST_PLAZO_ESCOLTA` = 900 s (15 min); el dialogo y el diario ya no dicen "volver a hablar". Los blueprints `plebeyo`/`plebeyo001` NO traen ropa; las ~98 instancias colocadas en las ciudades (Benzor, Brosna...) si, pero con tags distintos (PleBen*, plebeyobrosna*...). `QST_plebeyosModelo` las recorre una vez (por resref, no por tag) y guarda la lista (`QSTpleb<i>`, `QSTplebN`); `QST_escCrearPlebeyo` copia una al azar (no sentada). Si igual sale sin pechera se le equipa `nw_cloth001`. `QST_escVidaVerificar` solo cura lo que falta (antes EffectHeal con vida llena dejaba 'healed 0 hitpoints' en el log).

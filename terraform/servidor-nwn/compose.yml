@@ -31,6 +31,7 @@ services:
       - ./config/settings.tml:/nwn/run/settings.tml:ro
     environment:
       NWNX_CREATURE_SKIP: "n"               # activa el plugin Creature (NWNX_<PLUGIN>_SKIP=n)
+      NWNX_EVENTS_SKIP: "n"                 # plugin Events: sonda temporal de oro (src/rdo_ev_sonda.nss)
       NWNX_REVEAL_SKIP: "n"                 # plugin Reveal: muestra criaturas en sigilo a quien las detecta (src/rdo_reveal_inc.nss)
       # Plugin Optimizations (https://nwnxee.github.io/unified/group__optimizations.html): todo activo salvo
       # ALTERNATE_GAME_OBJECT_UPDATE, que es experimental y rompe NWNX_Appearance, varias funciones de NWNX_Player
