@@ -80,6 +80,9 @@ Plugin Rename activo (`NWNX_RENAME_SKIP: "n"`, `ON_MODULE_CHAR_LIST` y `ON_PLAYE
 - Limpieza: 90 dias sin conectarse borra sus nombres; un disfraz dura 30 dias. Interruptor `RDO_RENAME_ACTIVO` (poner en FALSE si se apaga el plugin).
 - Limitacion: el plugin reemplaza el nombre del personaje en la lista de jugadores, no la oculta; la lista muestra "Desconocido (cuenta)". Sin probar en el juego.
 
+### Conocimiento del terreno (mapas, 12/2026)
+`PCT_conocimientoDelTerreno` (`pct_area_inc`, dentro de `PerceptionSys_onPjEnterArea`, sin tocar el mensaje de "percepcion de explorador"): al entrar a cualquier area, como mucho cada 10 min reales por jugador (variable local `PCTmapaProx`, hora real de SQLite), tira d20 + mejor rango entre Saber local, geografia y naturaleza (esta solo en areas exteriores) contra 5 + CR efectivo del area (CR 0 incluido). Si sale, se guarda en la tabla `mapa_conocido(clave, area)` de la base de campana `rdo_mapas` (clave = CD key publica + "|" + nombre del PJ, como `QST_clave`) y desde entonces `ExploreAreaForPlayer` se llama en silencio 2 s despues de cada entrada. No hay herramienta para olvidar mapas (se borra a mano con sqlite3). Sin probar en el juego.
+
 ### Dormir en la ciudad (12/2026)
 `RDO_dormirInterrumpido` (`mod_onrest`): al intentar descansar (y estar lo bastante cansado) en un area de CR 0, el NPC mas cercano con linea de vision a menos de 30 m que pueda dar una mision (`QST_esNpcDador`: no enemigo, con dialogo, no asociado ni mercenario; aunque ya tenga una mision en curso; ademas no en combate) camina hasta el PJ y le dice que no es lugar para dormir; el descanso no empieza. Sin enfriamiento ni excepciones: cada intento se interrumpe otra vez (las posadas tienen cuartos, donde se rompe la linea de vision). Se evalua solo en el evento de descanso (ningun NPC vigila). Sin probar en el juego.
 
