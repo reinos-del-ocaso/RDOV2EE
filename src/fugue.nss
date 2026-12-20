@@ -96,6 +96,9 @@ void main() {
             DelayCommand( IntToFloat(duracionPenitencia), finalizarPenitencia(oPC) );
         }
 
+        // (12/2026) si los guardias recibieron su cuerpo mientras estaba desconectado, revive en la carcel
+        DelayCommand( 5.0, Muerte_aplicarEntregaPendiente( oPC ) );
+
         //Exporta el personaje
         SetLocalInt( oPC, "isExportPending", TRUE ); // Hace que se exporte el PJ en el proximo heartbeat.
 

@@ -97,6 +97,55 @@ void INF_restar( object oPC, int nDelta ) {
         SendMessageToPC( oPC, "Nivel de infamia: " + IntToString( INF_nivel( nDespues ) ) + "." );
 }
 
+// Nivel de infamia de un jugador que puede no estar conectado, por su clave (CDKey|nombre).
+int INF_nivelPorClave( string sClave );
+int INF_nivelPorClave( string sClave ) {
+    INF_crearTabla();
+    sqlquery q = SqlPrepareQueryCampaign( "rdo_guardia", "SELECT puntos FROM infamia WHERE clave=@c;" );
+    SqlBindString( q, "@c", sClave );
+    return INF_nivel( SqlStep( q ) ? SqlGetInt( q, 0 ) : 0 );
+}
+
+// Clave de un jugador con infamia buscandolo por nombre (cuerpos viejos sin la clave guardada). "" si no hay.
+string INF_clavePorNombre( string sNombre );
+string INF_clavePorNombre( string sNombre ) {
+    if( sNombre == "" )
+        return "";
+    INF_crearTabla();
+    sqlquery q = SqlPrepareQueryCampaign( "rdo_guardia", "SELECT clave FROM infamia WHERE clave LIKE @n LIMIT 1;" );
+    SqlBindString( q, "@n", "%|" + sNombre );
+    return SqlStep( q ) ? SqlGetString( q, 0 ) : "";
+}
+
+// Entrega de cuerpos pendiente (dueño desconectado): se aplica cuando entra al plano de la fuga. Tabla infamia_pena(clave, minutos).
+void INF_guardarPena( string sClave, int nMinutos );
+void INF_guardarPena( string sClave, int nMinutos ) {
+    INF_crearTabla();
+    sqlquery q = SqlPrepareQueryCampaign( "rdo_guardia", "CREATE TABLE IF NOT EXISTS infamia_pena(clave TEXT PRIMARY KEY, minutos INTEGER);" );
+    SqlStep( q );
+    q = SqlPrepareQueryCampaign( "rdo_guardia", "INSERT INTO infamia_pena(clave, minutos) VALUES(@c, @m) ON CONFLICT(clave) DO UPDATE SET minutos = excluded.minutos;" );
+    SqlBindString( q, "@c", sClave );
+    SqlBindInt( q, "@m", nMinutos );
+    SqlStep( q );
+}
+
+// Devuelve los minutos pendientes (0 si no hay) y los borra.
+int INF_tomarPena( string sClave );
+int INF_tomarPena( string sClave ) {
+    INF_crearTabla();
+    sqlquery q = SqlPrepareQueryCampaign( "rdo_guardia", "CREATE TABLE IF NOT EXISTS infamia_pena(clave TEXT PRIMARY KEY, minutos INTEGER);" );
+    SqlStep( q );
+    q = SqlPrepareQueryCampaign( "rdo_guardia", "SELECT minutos FROM infamia_pena WHERE clave=@c;" );
+    SqlBindString( q, "@c", sClave );
+    int nMin = SqlStep( q ) ? SqlGetInt( q, 0 ) : 0;
+    if( nMin > 0 ) {
+        q = SqlPrepareQueryCampaign( "rdo_guardia", "DELETE FROM infamia_pena WHERE clave=@c;" );
+        SqlBindString( q, "@c", sClave );
+        SqlStep( q );
+    }
+    return nMin;
+}
+
 // Baja un nivel de infamia (al salir de la carcel): resta el ancho del nivel actual.
 void INF_bajarNivel( object oPC );
 void INF_bajarNivel( object oPC ) {

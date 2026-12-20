@@ -289,14 +289,41 @@ string GRD_fraseReconoce( string sNombre, int nVez ) {
     return "Eh, " + sNombre + ", sabes de sobra que aquí no se desenvaina. No me obligues.";
 }
 
-// Cuerpo (item "Cuerpo...") de un jugador buscado (infamia 3+) que este en el plano de la fuga y que oPC lleve encima. OBJECT_INVALID si no hay.
+// Clave (CDKey|nombre) del dueño de un cuerpo: la guardada en el item o, en cuerpos viejos, la buscada por nombre en la tabla de infamia.
+string GRD_claveCuerpo( object oItem );
+string GRD_claveCuerpo( object oItem ) {
+    string sClave = GetLocalString( oItem, "INFclave" );
+    if( sClave == "" )
+        sClave = INF_clavePorNombre( GetLocalString( oItem, Muerte_PJ_RELACIONADO_NOMBRE ) );
+    return sClave;
+}
+
+// Dueño conectado de un cuerpo (OBJECT_INVALID si esta desconectado).
+object GRD_duenoConectado( object oItem );
+object GRD_duenoConectado( object oItem ) {
+    object oPj = GetLocalObject( oItem, Muerte_PJ_RELACIONADO );
+    if( GetIsObjectValid( oPj ) )
+        return oPj;
+    string sNombre = GetLocalString( oItem, Muerte_PJ_RELACIONADO_NOMBRE );
+    object oP = GetFirstPC();
+    while( GetIsObjectValid( oP ) ) {
+        if( GetName( oP ) == sNombre )
+            return oP;
+        oP = GetNextPC();
+    }
+    return OBJECT_INVALID;
+}
+
+// Cuerpo (item "Cuerpo...") de un jugador buscado (infamia 3+) que oPC lleve encima. Si el dueño esta conectado debe estar en el plano de la fuga;
+// si esta desconectado tambien vale (la pena queda pendiente). OBJECT_INVALID si no hay.
 object GRD_cuerpoBuscado( object oPC );
 object GRD_cuerpoBuscado( object oPC ) {
     object oItem = GetFirstItemInInventory( oPC );
     while( GetIsObjectValid( oItem ) ) {
         if( GetStringLeft( GetTag( oItem ), Muerte_PREFIJO_CADAVER_ITEM_LENGTH ) == Muerte_PREFIJO_CADAVER_ITEM ) {
-            object oPj = GetLocalObject( oItem, Muerte_PJ_RELACIONADO );
-            if( GetIsObjectValid( oPj ) && GetIsPC( oPj ) && GetTag( GetArea( oPj ) ) == "fugue" && INF_nivel( INF_get( oPj ) ) >= INF_NIVEL_BUSCADO )
+            string sClave = GRD_claveCuerpo( oItem );
+            object oPj = GRD_duenoConectado( oItem );
+            if( sClave != "" && ( !GetIsObjectValid( oPj ) || GetTag( GetArea( oPj ) ) == "fugue" ) && INF_nivelPorClave( sClave ) >= INF_NIVEL_BUSCADO )
                 return oItem;
         }
         oItem = GetNextItemInInventory( oPC );
@@ -389,8 +416,8 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
     GRD_iniciar( oGuardia, oPC, 0, sCiudad, nAhora );
 }
 
-// Entrega del cuerpo de un buscado al guardia: el dueño (en el plano de la fuga) revive en la cárcel y cumple el doble de la pena de su infamia.
-// Nadie cobra por entregarlo. Si el dueño ya no esta en la fuga o no es buscado, no pasa nada.
+// Entrega del cuerpo de un buscado al guardia: el dueño revive en la carcel y cumple el doble de la pena de su infamia (si esta desconectado, al entrar al fugue).
+// Nadie cobra por entregarlo.
 void GRD_entregarCuerpo( object oPC, object oGuardia );
 void GRD_entregarCuerpo( object oPC, object oGuardia ) {
     object oItem = GetLocalObject( oPC, "GRDcuerpo" );
@@ -398,17 +425,16 @@ void GRD_entregarCuerpo( object oPC, object oGuardia ) {
         GRD_decir( oGuardia, "¿Qué cuerpo? No veo nada." );
         return;
     }
-    object oPj = GetLocalObject( oItem, Muerte_PJ_RELACIONADO );
-    if( !GetIsObjectValid( oPj ) || !GetIsPC( oPj ) || GetTag( GetArea( oPj ) ) != "fugue" || INF_nivel( INF_get( oPj ) ) < INF_NIVEL_BUSCADO ) {
+    string sClave = GRD_claveCuerpo( oItem );
+    object oPj = GRD_duenoConectado( oItem );
+    if( sClave == "" || INF_nivelPorClave( sClave ) < INF_NIVEL_BUSCADO || ( GetIsObjectValid( oPj ) && GetTag( GetArea( oPj ) ) != "fugue" ) ) {
         GRD_decir( oGuardia, "Ese cuerpo ya no nos sirve. Quédatelo." );
         return;
     }
-    int nPena = 2 * INF_nivel( INF_get( oPj ) );
-    DeleteLocalObject( oPj, Muerte_ITEMCADAVER_RELACIONADO );
+    INF_guardarPena( sClave, 2 * INF_nivelPorClave( sClave ) );
     DestroyObject( oItem );
-    SetLocalInt( oPj, Muerte_condicionResurreccion_VN, Muerte_REVIVIDO_CON_TRUERESURRECTION ); // revive entero: la cárcel ya consume los conjuros
-    SendMessageToPC( oPj, "Los guardias han recibido tu cuerpo. Despiertas en la cárcel y cumplirás " + IntToString( nPena ) + " minutos." );
-    Muerte_encarcelarPorInfamia( oPj, nPena );
+    if( GetIsObjectValid( oPj ) )
+        Muerte_aplicarEntregaPendiente( oPj ); // conectado: revive ya en la carcel
     GRD_decir( oGuardia, "Buen trabajo. De aquí nos encargamos nosotros." );
 }
 

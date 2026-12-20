@@ -70,6 +70,8 @@ void Muerte_asociarCadaverConPj( object pjMuerto, object cuerpoItem, object cada
     SetLocalObject( cuerpoItem, Muerte_PJ_RELACIONADO, pjMuerto );
     SetLocalObject( pjMuerto, Muerte_ITEMCADAVER_RELACIONADO, cuerpoItem);
     SetLocalString( cuerpoItem, Muerte_PJ_RELACIONADO_NOMBRE, GetName( pjMuerto ) );
+    if( GetIsObjectValid( pjMuerto ) )
+        SetLocalString( cuerpoItem, "INFclave", INF_clave( pjMuerto ) ); // (12/2026) para poder entregar el cuerpo aunque el dueño este desconectado
 }
 
 
@@ -400,6 +402,23 @@ void Muerte_encarcelarPorMulta( object pjAtrapado, int minutos ) {
 void Muerte_encarcelarPorInfamia( object pjAtrapado, int minutos ) {
     SetCampaignInt( "PVP", "INFcarcel", TRUE, pjAtrapado );
     Muerte_encarcelarPorMulta( pjAtrapado, minutos );
+}
+
+// (12/2026) Entrega de un cuerpo de buscado a los guardias: si el dueño esta en el plano de la fuga revive ya en la carcel; si estaba desconectado, la pena
+// queda pendiente (INF_guardarPena) y se aplica cuando entra al fugue (fugue.nss). Se asume que OBJECT_SELF no importa.
+void Muerte_aplicarEntregaPendiente( object pj ) {
+    if( !GetIsObjectValid( pj ) || GetTag( GetArea( pj ) ) != "fugue" )
+        return;
+    int nMin = INF_tomarPena( INF_clave( pj ) );
+    if( nMin <= 0 )
+        return;
+    object cuerpoItem = Muerte_getCadaverItem( pj );
+    if( GetIsObjectValid( cuerpoItem ) )
+        DestroyObject( cuerpoItem );
+    DeleteLocalObject( pj, Muerte_ITEMCADAVER_RELACIONADO );
+    SetLocalInt( pj, Muerte_condicionResurreccion_VN, Muerte_REVIVIDO_CON_TRUERESURRECTION ); // revive entero: la carcel ya consume los conjuros
+    SendMessageToPC( pj, "Los guardias han recibido tu cuerpo. Despiertas en la cárcel y cumplirás " + IntToString( nMin ) + " minutos." );
+    Muerte_encarcelarPorInfamia( pj, nMin );
 }
 
 // funcion privada usada solo por 'ExecDeathActions(..)'
