@@ -230,6 +230,40 @@ void doRestingStuff_main() {
 ///////////////////////////////// RESTING STUFF - end ////////////////////////
 
 
+// (12/2026) Dormir en una ciudad: el primer NPC pacifico con linea de vision a menos de 30 m viene y te interrumpe.
+// Se evalua solo al intentar descansar (no hay NPC vigilando todo el tiempo). Aplica a areas exteriores de CR 0 (ciudades y lugares seguros);
+// las interiores (posadas, casas) permiten dormir. Un area puede quedar exenta con la variable entera "RDOdormirLibre" = 1.
+const float RDO_DORMIR_DISTANCIA = 30.0;
+const float RDO_DORMIR_ESPERA_NPC = 60.0; // segundos antes de que el mismo NPC vuelva a interrumpir
+
+// TRUE si algun NPC interrumpio el descanso de oPC.
+int RDO_dormirInterrumpido( object oPC );
+int RDO_dormirInterrumpido( object oPC ) {
+    object oArea = GetArea( oPC );
+    if( GetIsDM( oPC ) || GetIsDMPossessed( oPC ) || GetLocalInt( oArea, "RDOdormirLibre" )
+        || GetLocalInt( oArea, RS_crArea_PN ) != 0 || GetIsAreaInterior( oArea ) )
+        return FALSE;
+    int n;
+    for( n = 1; n <= 40; n++ ) {
+        object oNpc = GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_NOT_PC, oPC, n );
+        if( !GetIsObjectValid( oNpc ) || GetDistanceBetween( oNpc, oPC ) > RDO_DORMIR_DISTANCIA )
+            return FALSE; // vienen ordenados por distancia: ya no hay mas cerca
+        if( GetIsDead( oNpc ) || GetIsEnemy( oNpc, oPC ) || GetIsInCombat( oNpc ) || GetIsObjectValid( GetMaster( oNpc ) )
+            || GetLocalInt( oNpc, "RDOdormirEspera" ) > Time_secondsSince1300() || !LineOfSightObject( oNpc, oPC ) )
+            continue;
+        SetLocalInt( oNpc, "RDOdormirEspera", Time_secondsSince1300() + FloatToInt( RDO_DORMIR_ESPERA_NPC ) );
+        AssignCommand( oNpc, ClearAllActions( TRUE ) );
+        AssignCommand( oNpc, ActionMoveToObject( oPC, TRUE, 2.0 ) );
+        AssignCommand( oNpc, ActionDoCommand( SetFacingPoint( GetPosition( oPC ) ) ) );
+        AssignCommand( oNpc, ActionSpeakString( "¡Eh, tú! Este no es lugar para dormir. Busca una posada." ) );
+        AssignCommand( oNpc, ActionWait( 4.0 ) );
+        FloatingTextStringOnCreature( "*" + GetName( oNpc ) + " te interrumpe: aqui no se puede dormir*", oPC, FALSE );
+        return TRUE;
+    }
+    return FALSE;
+}
+
+
 void main() {
     object oPC = GetLastPCRested();
 
@@ -262,7 +296,8 @@ void main() {
 
         int secondsSinceLastRest = Time_getSecondsSinceLastRest( oPC );
         if( secondsSinceLastRest > Time_SECONDS_BETWEEN_RESTS ) {
-            AssignCommand( oPC, doRestingStuff_main() );
+            if( !RDO_dormirInterrumpido( oPC ) )
+                AssignCommand( oPC, doRestingStuff_main() );
         } else {
             FloatingTextStringOnCreature( "No estas lo suficientemente cansado. Intenta otra vez en menos de " + IntToString(1+(Time_SECONDS_BETWEEN_RESTS - secondsSinceLastRest)/(60*Time_MINUTES_IN_AN_HOUR)) + " horas.", oPC, FALSE );
         }

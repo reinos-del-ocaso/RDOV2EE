@@ -80,6 +80,9 @@ Plugin Rename activo (`NWNX_RENAME_SKIP: "n"`, `ON_MODULE_CHAR_LIST` y `ON_PLAYE
 - Limpieza: 90 dias sin conectarse borra sus nombres; un disfraz dura 30 dias. Interruptor `RDO_RENAME_ACTIVO` (poner en FALSE si se apaga el plugin).
 - Limitacion: el plugin reemplaza el nombre del personaje en la lista de jugadores, no la oculta; la lista muestra "Desconocido (cuenta)". Sin probar en el juego.
 
+### Dormir en la ciudad (12/2026)
+`RDO_dormirInterrumpido` (`mod_onrest`): al intentar descansar (y estar lo bastante cansado) en un area EXTERIOR de CR 0, el NPC pacifico mas cercano con linea de vision a menos de 30 m (no enemigo, no en combate, no asociado) camina hasta el PJ y le dice que no es lugar para dormir; el descanso no empieza. Se evalua solo en el evento de descanso (ningun NPC vigila). Cada NPC espera 60 s antes de volver a interrumpir (`RDOdormirEspera`). Areas interiores (posadas, casas) permiten dormir; un area exterior se exime con la variable `RDOdormirLibre` = 1. Sin probar en el juego.
+
 ### Racionador de oro eliminado (12/2026)
 Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `CIB_Oro_onActivate`, el dialogo `cib_oro_conversa` y sus scripts (`cib_oro_conv*`, `cib_oro_sum*`). Se perdieron sus dos usos secundarios (ver el % de balanza sobre uno mismo y el valor aparente de un item). Se conserva el blueprint `cib_oro_racionad.uti` porque `mercenario_itf` (`MercSpawn_PC_PERSISTENT_VARIABLES_HOLDER_ITEM_TAG`) lo usa de portador de la lista de mercenarios preferidos de los PJ que ya lo tienen; los PJ nuevos no lo tienen y simplemente no guardan esa lista (el codigo ya lo tolera).
 
