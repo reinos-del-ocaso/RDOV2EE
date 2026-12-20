@@ -1,6 +1,6 @@
 /************************ NWNX en Reinos del Ocaso ***********************************
 Autor: Claude para Reinos del Ocaso (12/2026).
-El servidor corre nwnxee/unified con solo el plugin Creature activo (terraform/servidor-nwn/compose.yml), emulando x86-64 con box64
+El servidor corre nwnxee/unified con solo el plugin Creature activo (terraform/servidor-nwn/compose.yml), emulando x86-64 con FEX-Emu
 (terraform/servidor-nwn/instalar.sh). Si NWNX no cargo, estas funciones lo detectan y quien las llama usa su metodo anterior
 (RS_vida: Constitucion en la piel; QST: puntos de golpe temporales).
 INTERRUPTOR: RDO_NWNX_ACTIVO. Ponerlo en FALSE si NWNX se apaga en el servidor (compose.yml): asi no se llama a NWNXCall.

@@ -43,55 +43,59 @@ fi
 command -v docker >/dev/null || { echo "No se pudo instalar Docker"; exit 1; }
 systemctl enable --now docker
 
-echo "== Emulación amd64 (box64)"
-# nwserver y NWNX corren la imagen amd64: en ARM se emula x86-64. Antes con qemu-user-static; NWNX crasheaba ahí
-# (SIGSEGV de qemu al arrancar), así que ahora es box64, compilado ESTÁTICO y registrado en binfmt_misc con el flag F
-# (el núcleo lo carga al registrarlo, así funciona dentro de cualquier contenedor, igual que qemu-user-static).
-# Seguro: se prueba con un contenedor amd64 antes de quitar qemu; si la prueba falla, qemu queda como estaba.
-BOX64=/usr/local/bin/box64
-APT="apt-get -o DPkg::Lock::Timeout=600"
-if [ ! -x "$BOX64" ] || ! file "$BOX64" | grep -q "statically linked"; then
-  for i in $(seq 1 30); do
-    $APT update && DEBIAN_FRONTEND=noninteractive $APT install -y git cmake build-essential python3 file && break
-    echo "apt ocupado o con error, reintento en 20 s ($i/30)"; sleep 20
+echo "== Emulación amd64 (FEX)"
+# nwserver y NWNX corren la imagen amd64: en ARM se emula x86-64. Antes con qemu-user-static (NWNX crasheaba al arrancar) y
+# luego box64 (la prueba se colgaba). Ahora FEX-Emu en su versión ESTÁTICA (https://github.com/PeronGH/FEX-static, fork de
+# FEX-Emu/FEX hecho como reemplazo de qemu-user-static): un solo binario, sin RootFS, registrado en binfmt_misc con el flag F
+# (el núcleo lo carga al registrarlo, así funciona dentro de cualquier contenedor). Ejecuta el cargador del propio binario
+# x86, así que el LD_PRELOAD de NWNX funciona sin ajustes.
+# Seguro: se prueba con un contenedor amd64 (con límite de tiempo) antes de quitar qemu; si falla, qemu queda como estaba.
+FEX=/usr/local/bin/FEX
+# variante según la CPU: cortex-a76 (ARMv8.2: Neoverse N1 de Ampere/Graviton2, Pi 5) o cortex-a72 (base, cualquier ARMv8.0)
+VARIANTE=FEX-cortex-a72
+grep -qE 'CPU part\s*:\s*0x(d0c|d0b|d40|d4f)' /proc/cpuinfo && VARIANTE=FEX-cortex-a76
+if [ ! -x "$FEX" ]; then
+  for i in $(seq 1 10); do
+    curl -fsSL "https://github.com/PeronGH/FEX-static/releases/latest/download/$VARIANTE" -o "$FEX.nuevo" && break
+    echo "descarga de FEX fallida, reintento en 15 s ($i/10)"; sleep 15
   done
-  SRC=/usr/local/src/box64
-  [ -d "$SRC/.git" ] || git clone https://github.com/ptitSeb/box64 "$SRC"
-  git -C "$SRC" fetch --tags -q
-  TAG=$(git -C "$SRC" tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
-  echo "box64 $TAG"
-  git -C "$SRC" checkout -q "$TAG"
-  rm -rf "$SRC/build"; mkdir -p "$SRC/build"
-  (cd "$SRC/build" && cmake .. -DARM_DYNAREC=ON -DSTATICBUILD=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo && make -j"$(nproc)")
-  install -m 755 "$SRC/build/box64" "$BOX64"
+  [ -s "$FEX.nuevo" ] || { echo "No se pudo descargar FEX: no se cambia el emulador"; exit 1; }
+  chmod 755 "$FEX.nuevo"; mv -f "$FEX.nuevo" "$FEX"
 fi
-file "$BOX64" | grep -q "statically linked" || { echo "box64 no quedó estático: no se cambia el emulador (sigue qemu si estaba)"; exit 1; }
+file "$FEX" 2>/dev/null | grep -q "ARM aarch64" || { echo "FEX no es un binario aarch64: no se cambia el emulador"; exit 1; }
 
 BINFMT=/proc/sys/fs/binfmt_misc
 mountpoint -q "$BINFMT" || mount binfmt_misc -t binfmt_misc "$BINFMT"
 MAGIC='\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x3e\x00'
 MASK='\xff\xff\xff\xff\xff\xfe\xfe\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff'
-REGISTRO=":box64:M::${MAGIC}:${MASK}:${BOX64}:OCF"
-# el núcleo solo deja un emulador por formato: se desactivan los actuales (qemu) y se registra box64
-for e in qemu-x86_64 box64; do
+REGISTRO=":FEX-x86_64:M::${MAGIC}:${MASK}:${FEX}:POCF"
+# el núcleo solo deja un emulador por formato: se desactivan los actuales (qemu, box64) y se registra FEX
+for e in qemu-x86_64 box64 FEX-x86_64; do
   if [ -e "$BINFMT/$e" ]; then echo -1 > "$BINFMT/$e"; fi
 done
 printf '%s' "$REGISTRO" > "$BINFMT/register"
 
-if docker run --rm --platform linux/amd64 debian:bookworm-slim uname -m 2>/dev/null | grep -q x86_64; then
-  echo "box64 funciona con un contenedor amd64"
-  # persistente: systemd-binfmt registra box64 en cada arranque y se quita qemu
+# la prueba lleva límite de tiempo: si el emulador se cuelga, el contenedor se borra y se vuelve a qemu
+docker rm -f rdo-fex-test >/dev/null 2>&1 || true
+PRUEBA=$(timeout 180 docker run --rm --name rdo-fex-test --platform linux/amd64 debian:bookworm-slim uname -m 2>&1 || true)
+docker rm -f rdo-fex-test >/dev/null 2>&1 || true
+if echo "$PRUEBA" | grep -qx x86_64; then
+  echo "FEX funciona con un contenedor amd64"
+  # persistente: systemd-binfmt registra FEX en cada arranque y se quita qemu
   mkdir -p /etc/binfmt.d
-  printf '%s\n' "$REGISTRO" > /etc/binfmt.d/box64.conf
+  rm -f /etc/binfmt.d/box64.conf
+  printf '%s\n' "$REGISTRO" > /etc/binfmt.d/fex.conf
+  APT="apt-get -o DPkg::Lock::Timeout=600"
   DEBIAN_FRONTEND=noninteractive $APT purge -y qemu-user-static >/dev/null 2>&1 || true
   rm -f /usr/lib/binfmt.d/qemu-x86_64.conf
 else
-  echo "box64 NO pudo ejecutar un contenedor amd64: se vuelve a qemu"
-  echo -1 > "$BINFMT/box64"
-  if [ ! -e "$BINFMT/qemu-x86_64" ]; then
-    systemctl restart systemd-binfmt 2>/dev/null || update-binfmts --enable 2>/dev/null || true
-  else
+  echo "FEX NO pudo ejecutar un contenedor amd64: se vuelve a qemu"
+  echo "--- salida de la prueba ---"; echo "$PRUEBA" | tail -30; echo "---"
+  echo -1 > "$BINFMT/FEX-x86_64"
+  if [ -e "$BINFMT/qemu-x86_64" ]; then
     echo 1 > "$BINFMT/qemu-x86_64"
+  else
+    systemctl restart systemd-binfmt 2>/dev/null || update-binfmts --enable 2>/dev/null || true
   fi
   exit 1
 fi
