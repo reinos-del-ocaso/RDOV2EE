@@ -10,6 +10,7 @@ difusas.
 *******************************************************************************/
 #include "SkillSys"
 #include "rdo_reveal_inc"
+#include "rdo_nom_inc"
 
 /////////////////////// class constants ///////////////////////////////////////
 
@@ -173,6 +174,7 @@ void PerceptionSys_playerHandler();
 void PerceptionSys_playerHandler() {
 
     object detectable = OBJECT_SELF;
+    RDO_nomPercibir( detectable ); // (12/2026) nombres de jugadores: contratirada de disfraz y aviso de /nombre
 //    SendMessageToPC( GetFirstPC(), "detectable="+GetName(detectable) );
 
     // si detectable es invalido, o no esta oculto ni invisible, los notificado de deteccion no son necesarios, asi que saltearlo.

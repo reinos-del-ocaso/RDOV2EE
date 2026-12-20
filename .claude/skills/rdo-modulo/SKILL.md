@@ -74,3 +74,12 @@ Plugin Events activo (`NWNX_EVENTS_SKIP: "n"` en compose). `rdo_ev_init` (desde 
 
 ### Oro tirado por jugadores (12/2026)
 La interfaz del juego al tirar oro al suelo o a un contenedor dispara `REMOVE_GOLD_BEFORE` (igual que tiendas, racionador y el descarte de `CIB_onAcquire`: no se puede distinguir por el evento; `INPUT_DROP_ITEM` no se dispara con oro) y crea un objeto `Gold Piece` (`BASE_ITEM_GOLD`). `rdo_ev_oro` + `rdo_oro_inc` anotan los `Gold Piece` cercanos, esperan 0,3 s y reemplazan el nuevo (o la pila que crecio) por una bolsa `CIB_Oro_Estado_POSEIDO` a nombre del que tiro; si no aparece (compra, etc.) no hacen nada. Lineas de log `ORO-TIRADO`. `rdo_ev_sonda` queda solo para ADD_GOLD (temporal).
+
+### Nombres de jugadores con NWNX Rename (12/2026)
+Plugin Rename activo (`NWNX_RENAME_SKIP: "n"`, `ON_MODULE_CHAR_LIST` y `ON_PLAYER_LIST` en true, `OVERWRITE_DISPLAY_NAME` false: `GetName` sigue dando el nombre real). Cada jugador ve a los demas como "Desconocido" en gris hasta ponerles nombre con `/nombre` (cursor -> ventana NUI). `rdo_nom_inc` (nucleo, base de campana `rdo_nombres`: `nom_jugador`, `nom_nombre`, `nom_disfraz`, `nom_vencido`), `rdo_nom_ui` (chat, cursor, NUI; `rdo_nom_tgt` es el OnPlayerTarget del modulo, `qst_nui` despacha la ventana), `rdo_nom_load` (arranque).
+- Cada PJ lleva un override global "Desconocido" (al entrar, `RDO_nomEntrar` en `mod_onenter`); se ve a si mismo con su nombre. Por cada par observador/objeto se aplica el nombre que puso (`RDO_nomAplicar`; cache `RDOn_<uuid>` en el observador). Los PJ se identifican por `GetObjectUUID`.
+- Disfraz: `RDO_nomDisfrazActivar/Quitar(PJ)` (el objeto "Kit de disfraz" que las llama no esta hecho). Si el objeto tiene disfraz y el observador no lo vencio, ve su apodo (atado al token del disfraz, se borra al terminar) o "Desconocido". Contratirada Spot (observador) vs Bluff (`RDO_NOM_SKILL_DISFRAZ`), una vez por disfraz y observador, a 20 m, desde `RDO_nomPercibir` (llamada en `PerceptionSys_playerHandler`); si el observador gana, se guarda el nombre base (no el apodo).
+- Aviso de `/nombre`: una vez por hora real como maximo por jugador, al ver a un Desconocido a 20 m.
+- Limpieza: 90 dias sin conectarse borra sus nombres; un disfraz dura 30 dias. Interruptor `RDO_RENAME_ACTIVO` (poner en FALSE si se apaga el plugin).
+- Limitacion: el plugin reemplaza el nombre del personaje en la lista de jugadores, no la oculta; la lista muestra "Desconocido (cuenta)". Sin probar en el juego.
+

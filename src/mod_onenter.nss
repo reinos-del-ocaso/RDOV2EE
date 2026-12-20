@@ -25,6 +25,7 @@
 #include "Competencias_inc"
 #include "Fly_inc"
 #include "Seguridad_inc"
+#include "rdo_nom_inc"
 
 // Prepara un personaje recien creado
 void prepararPersonajeNivel1(object oPC);
@@ -53,6 +54,7 @@ void main()
     CIB_onClientEnter( oPC );
 
     if( GetIsPC(oPC) && !GetIsDM(oPC) ) {
+        RDO_nomEntrar( oPC ); // (12/2026) nombres de jugadores (NWNX Rename)
 
         WriteTimestampedLogEntry(sIP);
         WriteTimestampedLogEntry(GetPCPlayerName(oPC));
