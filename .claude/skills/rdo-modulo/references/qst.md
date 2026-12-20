@@ -59,3 +59,6 @@ Para entender un tramo: `rdo.py leer qst_inc --funcion <nombre>` (cada funcion e
 
 ### Ruta del tablón (12/2026)
 `TAB_ruta(areaTablon, centro)` (alcance `TAB_DIST_MAX`) se calcula al armar el evento y se guarda en `TABruta<k>`; sale en el chat al aceptar, en el NUI del anuncio y en el diario (token `62000+cat*10+4`, entrada 1 de `rdo_tablonN`).
+
+### Un solo tipo de invasion por evento (12/2026)
+`TAB_armar` elige el SGE UNA vez (`sTema`) y lo usa en el area central y en todas las vecinas (no llamar `TAB_temaSge()` dos veces). La frase (`TAB_frasePorSge`) va en `TABfrase<k>`, en el NUI y en el token `62000+cat*10+5` del diario. `TAB_aceptar` fija el token de minutos (`+2`) al valor actual antes de escribir la entrada 1.
