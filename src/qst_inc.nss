@@ -2514,6 +2514,7 @@ int QST_ofrecerEscolta( object pc, int nNivel ) {
         nVar = GetLocalInt( pc, "QSTdbgSub" ); // modo depuracion: variante forzada
     QST_dbg( pc, "escolta: destino " + GetName( dest ) + " (" + GetResRef( dest ) + "), variante " + IntToString( nVar ) );
     SetLocalString( dest, "QSTescDest", sId );
+    QST_escApagarSpawn( dest ); // (12/2026) sin spawn desde el principio: al llegar se genera el otro plebeyo y, en B y C, la emboscada
     SetLocalInt( npc, "QSTvar", nVar );
     SetLocalInt( npc, "QSTtipo", 3 );
     SetLocalInt( npc, "QSTxp", nVar == 1 ? QST_ESC_XP_A_MIN + Random( QST_ESC_XP_A_MAX - QST_ESC_XP_A_MIN + 1 )
@@ -2845,6 +2846,7 @@ void QST_escLlegada( object npc, object pc ) {
     int nCr = GetLocalInt( npc, "QSTcr" );
     object oLider = OBJECT_INVALID;
     if( nVar != 1 ) {
+        QST_escRestaurarSpawn( area ); // la emboscada prepara el area con su propio CR; si falla y pasa a A, mas abajo se vuelve a apagar
         oLider = QST_escEmboscada( npc, area, nVar );
         if( !GetIsObjectValid( oLider ) ) { // no se pudo armar: pasa a la variante A
             nVar = 1;
@@ -2874,7 +2876,7 @@ void QST_escLlegada( object npc, object pc ) {
     SetLocalObject( npc, "QSTotro", otro );
     SetLocalInt( npc, "QSTescN", 0 );
     if( nVar == 1 ) {
-        QST_escApagarSpawn( area ); // (12/2026) mientras los dos plebeyos estan en el destino no sale nada
+        QST_escApagarSpawn( area ); // (12/2026) por si la emboscada fallo y paso a A (ya estaba apagado desde que se reservo el destino)
         object oMaestro = GetMaster( npc );
         if( GetIsObjectValid( oMaestro ) )
             RemoveHenchman( oMaestro, npc ); // deja de estar bajo su control
