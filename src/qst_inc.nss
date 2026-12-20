@@ -2093,9 +2093,40 @@ void QST_escVidaVerificar( object o, int nHp ) {
     if( !GetIsObjectValid( o ) || GetIsDead( o ) )
         return;
     int nExtra = nHp - GetMaxHitPoints( o );
-    if( nExtra > 0 )
+    if( nExtra > 0 ) // NWNX no hizo efecto: respaldo con puntos temporales
         ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectTemporaryHitpoints( nExtra ) ), o );
-    ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectHeal( nHp ), o );
+    // (12/2026) solo se cura lo que falta (con la vida completa EffectHeal registraba "healed 0 hitpoints" en el log)
+    int nFalta = GetMaxHitPoints( o ) - GetCurrentHitPoints( o );
+    if( nFalta > 0 )
+        ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectHeal( nFalta ), o );
+}
+
+// (12/2026) Modelos para copiar: los plebeyos (blueprint plebeyo / plebeyo001) que ya andan vestidos por las ciudades (Benzor, Brosna, Tobaro...),
+// sea cual sea su tag. Se buscan una vez recorriendo las areas y la lista queda en el modulo (QSTpleb0..N-1).
+void QST_plebeyosModelo();
+void QST_plebeyosModelo() {
+    object oMod = GetModule();
+    if( GetLocalInt( oMod, "QSTplebListo" ) )
+        return;
+    SetLocalInt( oMod, "QSTplebListo", TRUE );
+    int n = 0;
+    object oArea = GetFirstArea();
+    while( GetIsObjectValid( oArea ) ) {
+        object o = GetFirstObjectInArea( oArea );
+        while( GetIsObjectValid( o ) ) {
+            if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && !GetIsPC( o ) ) {
+                string sRes = GetResRef( o );
+                if( ( sRes == "plebeyo" || sRes == "plebeyo001" ) && GetIsObjectValid( GetItemInSlot( INVENTORY_SLOT_CHEST, o ) ) && n < 200 ) {
+                    SetLocalObject( oMod, "QSTpleb" + IntToString( n ), o );
+                    n++;
+                }
+            }
+            o = GetNextObjectInArea( oArea );
+        }
+        oArea = GetNextArea();
+    }
+    SetLocalInt( oMod, "QSTplebN", n );
+    WriteTimestampedLogEntry( "QST: " + IntToString( n ) + " plebeyos vestidos para copiar en la escolta." );
 }
 
 object QST_escCrearPlebeyo( location lUbic, int nCr );
@@ -2105,10 +2136,12 @@ object QST_escCrearPlebeyo( location lUbic, int nCr ) {
     object oModelo = OBJECT_INVALID;
     int nVistos = 0;
     int nIdx;
-    for( nIdx = 0; nIdx < 80; nIdx++ ) {
-        object oCand = GetObjectByTag( "Plebeyo", nIdx );
+    QST_plebeyosModelo();
+    int nModelos = GetLocalInt( GetModule(), "QSTplebN" );
+    for( nIdx = 0; nIdx < nModelos; nIdx++ ) {
+        object oCand = GetLocalObject( GetModule(), "QSTpleb" + IntToString( nIdx ) );
         if( !GetIsObjectValid( oCand ) )
-            break;
+            continue;
         if( GetObjectType( oCand ) == OBJECT_TYPE_CREATURE && !GetIsDead( oCand ) && !GetLocalInt( oCand, "QSTescNpc" )
             && GetAssociateType( oCand ) == ASSOCIATE_TYPE_NONE && GetLocalString( oCand, "QSTid" ) == ""
             && GetCurrentAction( oCand ) != ACTION_SIT ) { // (12/2026) no copiar a uno sentado: la copia aparecia sentada y no caminaba
