@@ -104,3 +104,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Mercenarios: `persistentVariablesHolder` ahora es el propio PJ; `mod_onenter` destruye el racionador de oro sin migrar `MSmp` (solo sirve entre reconexiones, los mercenarios no sobreviven a un reinicio).
 - Avisos del reparto de botin (`cib_frente`): `CIB_avisarEquipo` manda a cada miembro del party el nombre que ESE miembro ve del jugador (`CIB_nombreVisto`, sistema de nombres/"Desconocido"). No usar `FloatingTextStringOnCreature(..., TRUE)` con `GetName` de un jugador: difunde el nombre real.
 
+## Examinar items vírgenes (reemplaza a la lupa) (12/2026)
+
+`ips_examen_inc.nss` + `rdo_ev_exam` (suscrito en `rdo_ev_init` a `NWNX_ON_EXAMINE_OBJECT_BEFORE`). Si el item es de adepto IPS y el jugador no lo conoce: se cancela la ventana normal (`NWNX_Events_SkipEvent`), se estudia como la lupa (`IPS_Item_inspect`, DC 75 %) y el resultado se muestra en una ventana NUI sin scroll (`ips_examen`, eventos en `qst_nui`). Botones: **Cerrar** (despues ya no se puede ocultar), **Ocultar lo que sé** (solo si el estudio fue completo) e **Identificar (X oro)** (estudio parcial + tienda que identifica + item en el inventario; mismo precio que la lupa). Con estudio parcial el texto sugiere ir con un mercader. Items ya conocidos o que no son de adepto: ventana normal. La lupa (`IPS_Subject_onInspectItem`) sigue existiendo pero ya no hace falta. No existe evento de cierre de la ventana nativa de examinar; por eso se usa una ventana propia.
+
