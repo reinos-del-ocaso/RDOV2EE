@@ -1710,6 +1710,11 @@ void QST_heartbeatPJ( object pc ) {
             QST_dbg( pc, "tipo forzado " + IntToString( nForzado ) + ", subtipo " + IntToString( GetLocalInt( pc, "QSTdbgSub" ) ) );
         }
     }
+    // (12/2026) la escolta solo se ofrece donde tambien podria ofrecerse otro tipo (jefe o caceria): evita que aparezca en zonas CR 0 donde no hay nada
+    if( bEscolta && !bForzado && !GetIsObjectValid( QST_buscarZona( oArea, nNivel ) ) && QST_buscarGrupoCaza( GetArea( npc ), nNivel ) == 0 ) {
+        QST_dbg( pc, "escolta descartada: tampoco habria zona de jefe ni grupo de caceria desde aqui" );
+        bEscolta = FALSE;
+    }
     if( bEscolta && QST_ofrecerEscolta( pc, nNivel ) )
         return;
     if( bCaza && QST_ofrecerCaza( pc, npc, nNivel ) )
