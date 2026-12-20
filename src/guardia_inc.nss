@@ -29,7 +29,7 @@ const int   GRD_CD_BASE         = 5;
 const int   GRD_CD_POR_OFENSA   = 2;
 const int   GRD_CARCEL_MINUTOS  = 3;
 const int   GRD_GRACIA_SEG      = 60;
-const int   GRD_CASO_SEG        = 180;
+const int   GRD_CASO_SEG        = 5;   // el guardia que lleva el caso (despues del "no lo repetire") lo reserva mientras camina hacia el jugador; si en 5 s no abre la ventana, otro puede tomarlo (en su siguiente latido)
 const int   GRD_MES_SEG         = 2592000; // 30 dias
 const int   GRD_PERDONES_MES    = 3;
 const int   GRD_FAMA_RECONOCE   = 5;
@@ -40,6 +40,12 @@ const int   GRD_INF_CD_BASE     = 15;
 const int   GRD_INF_TIRADA_SEG  = 300; // cada guardia tira como mucho una vez cada 5 minutos
 const float GRD_CUERPO_DIST     = 5.0;
 const float GRD_DOBLE_SEG       = 900.0;
+// Avisos por el arma (12/2026): como antes, cada guardia avisa en sus latidos (cada ~6 s): "baje su arma", "dije que bajara", "no lo repetire" (y camina hacia el jugador).
+// Solo despues del "no lo repetire" actua UN guardia por jugador (el caso, GRD_CASO_SEG) y abre la ventana. Tras resolver, nadie lo molesta un rato (GRD_GRACIA_SEG).
+const int    GRD_AVISO_VIGENCIA_SEG = 20; // si pasa mas de esto entre dos avisos del mismo guardia, vuelve a empezar
+const string GRD_AVISO1         = "Por favor, baje su arma.";
+const string GRD_AVISO2         = "Dije que bajara su arma.";
+const string GRD_AVISO3         = "¡NO LO REPETIRÉ! ¡BAJE SU ARMA!";
 
 // Segundos reales (reloj de SQLite).
 int GRD_ahora();
@@ -361,12 +367,18 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
         || !GetObjectSeen( oPC, oGuardia ) || GetIsEnemy( oPC, oGuardia ) )
         return;
     int nAhora = GRD_ahora();
-    if( GetLocalInt( oPC, "GRDcasoHasta" ) > nAhora || GetLocalInt( oPC, "GRDgraciaHasta" ) > nAhora )
-        return; // ya hay un guardia con el caso, o lo perdonaron hace poco
+    if( GetLocalInt( oPC, "GRDgraciaHasta" ) > nAhora )
+        return; // resolvio un caso hace poco: ningun guardia lo molesta (la gracia solo empieza al resolver con la ventana)
+    if( GetLocalInt( oPC, "GRDabierta" ) ) {
+        if( NuiFindWindow( oPC, GRD_VENTANA ) != 0 )
+            return; // la ventana esta abierta: el caso sigue su curso
+        GRD_liberar( oPC ); // la ventana ya no existe: caso huerfano
+    }
+    int bLibre = GetLocalInt( oPC, "GRDcasoHasta" ) <= nAhora; // FALSE si otro guardia ya lleva el caso (solo uno actua despues del "no lo repetire")
     string sCiudad = GRD_ciudad( GetArea( oGuardia ) );
 
     // 1) lleva el cuerpo de un buscado: ofrecer entregarlo
-    if( GetDistanceBetween( oGuardia, oPC ) <= GRD_CUERPO_DIST ) {
+    if( bLibre && GetDistanceBetween( oGuardia, oPC ) <= GRD_CUERPO_DIST ) {
         object oCuerpo = GRD_cuerpoBuscado( oPC );
         if( GetIsObjectValid( oCuerpo ) ) {
             SetLocalObject( oPC, "GRDcuerpo", oCuerpo );
@@ -378,7 +390,7 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
 
     // 2) infamia nivel 3+: el guardia tira Saber local contra 20 - nivel de infamia (cada guardia, como mucho una vez cada 5 minutos)
     int nInf = INF_nivel( INF_get( oPC ) );
-    if( nInf >= INF_NIVEL_BUSCADO && GetLocalInt( oGuardia, "INFtiradaHasta" ) <= nAhora ) {
+    if( bLibre && nInf >= INF_NIVEL_BUSCADO && GetLocalInt( oGuardia, "INFtiradaHasta" ) <= nAhora ) {
         SetLocalInt( oGuardia, "INFtiradaHasta", nAhora + GRD_INF_TIRADA_SEG );
         if( d20() + GetSkillRank( SKILL_LORE_LOCAL, oGuardia ) >= 20 - nInf ) {
             SetLocalInt( oPC, "GRDmulta", 0 );
@@ -391,12 +403,41 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
         }
     }
 
-    // 3) arma desenvainada
-    if( !GRD_armaDesenvainada( oPC ) )
+    // 3) arma desenvainada: como antes, cada guardia por su cuenta avisa en sus latidos (1 "baje su arma", 2 "dije que bajara", 3 "no lo repetire" y camina hacia
+    // el jugador). Solo despues del "no lo repetire" actua UN guardia: el que primero llega al 4o latido abre la ventana; los demas esperan.
+    if( !GRD_armaDesenvainada( oPC ) ) {
+        if( GetLocalObject( oGuardia, "LastOffender" ) == oPC )
+            GRD_decir( oGuardia, "Gracias." );
+        DeleteLocalObject( oGuardia, "LastOffender" );
+        DeleteLocalInt( oGuardia, "OffenseCount" );
         return;
+    }
     int nNivelFama = QST_nivelFama( QST_getFama( oPC ) );
     if( nNivelFama >= GRD_FAMA_RESPETO )
         return; // te tienen mas miedo que otra cosa
+
+    int nAviso = 0;
+    if( GetLocalObject( oGuardia, "LastOffender" ) == oPC && nAhora - GetLocalInt( oGuardia, "GRDavisoTs" ) <= GRD_AVISO_VIGENCIA_SEG )
+        nAviso = GetLocalInt( oGuardia, "OffenseCount" ) + 1;
+    SetLocalObject( oGuardia, "LastOffender", oPC );
+    SetLocalInt( oGuardia, "OffenseCount", nAviso );
+    SetLocalInt( oGuardia, "GRDavisoTs", nAhora );
+    if( nAviso == 0 ) {
+        GRD_decir( oGuardia, GRD_AVISO1 );
+        return;
+    }
+    if( nAviso == 1 ) {
+        GRD_decir( oGuardia, GRD_AVISO2 );
+        return;
+    }
+    if( nAviso == 2 ) {
+        GRD_decir( oGuardia, GRD_AVISO3 );
+        AssignCommand( oGuardia, ActionMoveToObject( oPC, TRUE, 3.0 ) );
+        return;
+    }
+    if( !bLibre )
+        return; // otro guardia ya lleva el caso
+    SetLocalInt( oGuardia, "OffenseCount", 3 );
 
     int nOfensas = GRD_contar( oPC, sCiudad, 0 );
     SetLocalInt( oPC, "GRDofensas", nOfensas );

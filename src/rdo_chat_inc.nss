@@ -128,6 +128,9 @@ void RCH_repartir( object oHablante, int nCanal, string sMsg, string sOrig, int 
     float fLim = RCH_alcance( nCanal );
     string sIdioma = RCH_idiomaNombre( nIdi );
     object oArea = GetArea( oHablante );
+    // (12/2026) quien habla en un idioma tambien recibe la traduccion, como los demas oyentes que lo conocen
+    if( nIdi > 0 && GetIsPC( oHablante ) )
+        SendMessageToPC( oHablante, "Dices en " + sIdioma + ": " + sOrig );
     object oP = GetFirstPC();
     while( GetIsObjectValid( oP ) ) {
         if( oP != oHablante ) {
