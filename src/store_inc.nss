@@ -44,7 +44,7 @@ int Store_ahoraReal() {
 }
 
 // (12/2026) Oro pasivo: desde la ultima vez que se abrio la tienda gana Store_ORO_PASIVO_MAXIMO por dia real, sin pasar de ese
-// tope. Con mas oro (porque le compraron cosas) no gana nada. Se llama cada vez que un PJ abre la tienda; 'this' es la tienda.
+// tope. Con mas oro (porque le compraron cosas) no gana nada. La primera vez cuenta como un dia entero. Se llama cada vez que un PJ abre la tienda; 'this' es la tienda.
 void Store_ingresoPasivo( object this );
 void Store_ingresoPasivo( object this ) {
     if( GetObjectType( this ) != OBJECT_TYPE_STORE )
@@ -57,7 +57,9 @@ void Store_ingresoPasivo( object this ) {
     if( ahora <= 0 )
         return;
     int ultima = GetCampaignInt( Store_GOLD_TIME_DATABASE_FILE_NAME, id );
-    if( ultima <= 0 || ultima > ahora || oro >= Store_ORO_PASIVO_MAXIMO ) {
+    if( ultima <= 0 ) // nunca se abrio con este sistema: se cuenta como si hubiera pasado un dia entero
+        ultima = ahora - Store_ORO_PASIVO_PERIODO;
+    if( ultima > ahora || oro >= Store_ORO_PASIVO_MAXIMO ) {
         SetCampaignInt( Store_GOLD_TIME_DATABASE_FILE_NAME, id, ahora );
         return;
     }
