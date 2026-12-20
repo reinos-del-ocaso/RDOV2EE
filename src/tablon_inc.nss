@@ -596,7 +596,7 @@ void TAB_aceptar( object pc, int k ) {
 // Heartbeat del PJ (script tab_hb, cada 30 s): refresca los minutos del journal.
 /////////////////////////////// rumores de taberna ///////////////////////////////
 
-const int TAB_RUMOR_ESPERA = 300; // segundos entre tiradas de Reunir informacion por jugador
+const int TAB_RUMOR_ESPERA = 60;  // segundos entre tiradas de Reunir informacion por jugador
 
 // Nombres (sin repetir, hasta 3) de las areas de los tablones donde se anuncia el evento k.
 string TAB_tablonesDe( int k );
