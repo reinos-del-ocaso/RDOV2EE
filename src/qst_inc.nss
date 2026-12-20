@@ -670,6 +670,61 @@ void QST_deshacerZona( object area, int bDestruir ) {
     AssignCommand( area, QST_limpiarAlVaciar( area ) );
 }
 
+// (12/2026) Grupos extra en la zona del jefe (mision de BOSS y eventos de tablon): encuentros comunes del SGE con el CR
+// subido de la zona, sin marca de jefe, sin refuerzo de botin y sin captura, separados del jefe y entre si.
+// Se llama con la zona ya preparada (CR subido, refuerzos en -100). No se usa con jefe forzado solo (dragon), escolta ni debug solo.
+const int    QST_GRUPOS_EXTRA_MAX = 2;      // de 1 a 2 grupos
+const float  QST_GRUPOS_SEPARACION = 25.0;  // metros minimos entre encuentros (en lo posible)
+
+void QST_gruposExtra( object area, string sSge, location lJefe );
+void QST_gruposExtra( object area, string sSge, location lJefe ) {
+    if( GetLocalInt( area, "QSTforzarSolo" ) || GetLocalInt( area, "QSTforzarGrupo" ) || GetLocalInt( area, "QSTdbgSolo" )
+        || GetLocalInt( area, "QSTcrForzado" ) > 0 )
+        return;
+    float fAncho = IntToFloat( GetAreaSize( AREA_WIDTH, area ) * 10 );
+    float fAlto  = IntToFloat( GetAreaSize( AREA_HEIGHT, area ) * 10 );
+    int nNesAntes = GetLocalInt( area, RS_numeroEncuentroSucesivo_VN );
+    object oEpjAntes = GetLocalObject( area, RS_enteringPj_VN );
+    vector vPrev0 = GetPositionFromLocation( lJefe );
+    vector vPrev1 = vPrev0; // hasta 3 puntos ocupados: jefe + 2 grupos
+    int nGrupos = 1 + Random( QST_GRUPOS_EXTRA_MAX );
+    int g;
+    for( g = 0; g < nGrupos; g++ ) {
+        // de 8 puntos al azar, el que mas se aleja del jefe y de los grupos ya puestos
+        vector vMejor = vPrev0;
+        float fMejor = -1.0;
+        int c;
+        for( c = 0; c < 8; c++ ) {
+            vector v = Vector( fAncho * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 ),
+                               fAlto  * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 ), 0.0 );
+            float fD = GetDistanceBetweenLocations( Location( area, v, 0.0 ), lJefe );
+            if( g >= 1 ) {
+                float fD1 = GetDistanceBetweenLocations( Location( area, v, 0.0 ), Location( area, vPrev1, 0.0 ) );
+                if( fD1 < fD )
+                    fD = fD1;
+            }
+            if( fD > fMejor ) {
+                fMejor = fD;
+                vMejor = v;
+            }
+        }
+        object oSonda = CreateObject( OBJECT_TYPE_CREATURE, QST_SONDA, Location( area, vMejor, 0.0 ), FALSE, "QST_sonda" );
+        if( !GetIsObjectValid( oSonda ) )
+            continue;
+        if( GetArea( oSonda ) != area ) {
+            DestroyObject( oSonda );
+            continue;
+        }
+        vPrev1 = vMejor;
+        SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, -3 );
+        SetLocalObject( area, RS_enteringPj_VN, oSonda );
+        ExecuteScript( sSge, area ); // sin QSTcapt: criaturas comunes del RS (sin Boss, sin RS_FACTOR_PREMIO_EXTRA)
+        DestroyObject( oSonda );
+    }
+    SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, nNesAntes );
+    SetLocalObject( area, RS_enteringPj_VN, oEpjAntes );
+}
+
 // Sube el CR de la zona, le saca los refuerzos y genera el encuentro. Devuelve el jefe u OBJECT_INVALID.
 object QST_prepararZona( object area, string sId, string sSge );
 object QST_prepararZona( object area, string sId, string sSge ) {
@@ -691,6 +746,7 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalInt( area, RS_crArea_PN, nForz > 0 ? nForz : nCr + QST_SUBA_CR );
     SetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN, -100 );
     SetLocalInt( area, RS_estado_VN, RS_Estado_ACTIVO );
+    location lSondaJefe = GetLocation( oSonda );
 
     // generar un encuentro forzado en la sonda y capturar las criaturas que se crean
     int nNesAntes = GetLocalInt( area, RS_numeroEncuentroSucesivo_VN );
@@ -798,6 +854,7 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalInt( oJefe, RS_esUltimoRefuerzo_VN, TRUE );
     SetLocalString( oJefe, "QSTid", sId );
     SetLocalObject( area, "QSTjefe", oJefe );
+    QST_gruposExtra( area, sSge, lSondaJefe ); // (12/2026) otros grupos comunes en la zona, separados del jefe
     return oJefe;
 }
 
