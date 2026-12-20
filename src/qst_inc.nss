@@ -1778,7 +1778,9 @@ void QST_cicloReclamo( string sId ) {
             else if( GetCurrentAction( npc ) == ACTION_INVALID )
                 SetFacingPoint( GetPosition( oMejor ) );
             if( nPulso % QST_LLAMADO_FRASE_CADA == 0 )
-                SpeakString( "¡" + QST_tratamiento( oMejor, GetLocalInt( npc, "QSTforma" ) ) + "! ¡Por aquí! ¿Cómo te fue con lo que te pedí?" );
+                // el reconocimiento se tiro una vez al ofrecer (QSTforma, segun la fama del que recibio la oferta): solo
+                // vale para ese PJ; a los demas del grupo los trata como a desconocidos
+                SpeakString( "¡" + QST_tratamiento( oMejor, oMejor == GetLocalObject( npc, "QSTdueno" ) ? GetLocalInt( npc, "QSTforma" ) : 0 ) + "! ¡Por aquí! ¿Cómo te fue con lo que te pedí?" );
         }
     }
     DelayCommand( QST_LLAMADO_PULSO, QST_cicloReclamo( sId ) );
