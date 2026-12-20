@@ -38,7 +38,9 @@ void RDO_nomVentana( object oPJ, object oObj ) {
     jBtns = JsonArrayInsert( jBtns, NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "Olvidar" ) ), "nom_olvidar" ), 100.0 ), 34.0 ) );
     jBtns = JsonArrayInsert( jBtns, NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "Cerrar" ) ), "nom_cerrar" ), 100.0 ), 34.0 ) );
     json jRaiz = NuiCol( JsonArrayInsert( JsonArrayInsert( JsonArrayInsert( JsonArray(), jTitulo ), jTxt ), NuiRow( jBtns ) ) );
-    json jVentana = NuiWindow( jRaiz, JsonString( "Ponerle nombre" ), NuiRect( -1.0, -1.0, 400.0, 150.0 ),
+    // sin barra de desplazamiento: el contenido va en un grupo sin scroll y la ventana es algo mas alta que lo que mide
+    jRaiz = NuiGroup( jRaiz, FALSE, NUI_SCROLLBARS_NONE );
+    json jVentana = NuiWindow( jRaiz, JsonString( "Ponerle nombre" ), NuiRect( -1.0, -1.0, 400.0, 175.0 ),
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
     int nTok = NuiCreate( oPJ, jVentana, "nom_ventana" );
     NuiSetBind( oPJ, nTok, "nom_txt", JsonString( sActual ) );
