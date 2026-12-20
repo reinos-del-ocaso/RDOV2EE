@@ -171,7 +171,7 @@ void GRD_ventana( object oPC ) {
         NuiDestroy( oPC, nViejo );
     }
     DeleteLocalInt( oPC, "GRDresuelto" );
-    json jTxt = NuiHeight( NuiText( NuiBind( "g_txt" ), TRUE, NUI_SCROLLBARS_Y ), 190.0 );
+    json jTxt = NuiHeight( NuiText( NuiBind( "g_txt" ), TRUE, NUI_SCROLLBARS_NONE ), 230.0 );
     json jFila1 = JsonArray();
     jFila1 = JsonArrayInsert( jFila1, NuiVisible( NuiHeight( NuiWidth( NuiId( NuiButton( NuiBind( "g_pagar_t" ) ), "g_pagar" ), 200.0 ), 34.0 ), NuiBind( "g_pagar_v" ) ) );
     jFila1 = JsonArrayInsert( jFila1, NuiVisible( NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "No tengo dinero" ) ), "g_sinoro" ), 150.0 ), 34.0 ), NuiBind( "g_sinoro_v" ) ) );
@@ -189,7 +189,7 @@ void GRD_ventana( object oPC ) {
     jCol = JsonArrayInsert( jCol, NuiVisible( NuiRow( jHab ), NuiBind( "g_hab_v" ) ) );
     jCol = JsonArrayInsert( jCol, NuiVisible( NuiRow( jCar ), NuiBind( "g_carcel_v" ) ) );
     json jRaiz = NuiGroup( NuiCol( jCol ), FALSE, NUI_SCROLLBARS_NONE );
-    json jVentana = NuiWindow( jRaiz, JsonString( "Guardia de " + GetLocalString( oPC, "GRDciudad" ) ), NuiRect( -1.0, -1.0, 560.0, 340.0 ),
+    json jVentana = NuiWindow( jRaiz, JsonString( "Guardia de " + GetLocalString( oPC, "GRDciudad" ) ), NuiRect( -1.0, -1.0, 580.0, 450.0 ),
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
     NuiCreate( oPC, jVentana, GRD_VENTANA );
     GRD_refrescar( oPC );
