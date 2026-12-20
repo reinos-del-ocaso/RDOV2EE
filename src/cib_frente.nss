@@ -10,6 +10,7 @@ Descripcion: Este sistema hace dos cosas diferentes pero que trabajan en conjunt
 #include "CIB_registro"
 #include "Store_basic"
 #include "Item_inc"
+#include "rdo_nom_inc"
 #include "Mod_inc"
 #include "RS_itf"
 #include "Ctnr_VectorObj"
@@ -394,12 +395,36 @@ void CIB_registrarBotinAdquirido( object pj, object item ) {
     CIB_registrarAdquiridoFueraDeTrueque( GetName( pj, TRUE ), CIB_getItemGenuineGoldValue( item ) );
 }
 
+// (12/2026) Nombre con el que oObservador ve a oQuien (sistema de nombres: puede ser "Desconocido").
+string CIB_nombreVisto( object oQuien, object oObservador );
+string CIB_nombreVisto( object oQuien, object oObservador ) {
+    if( oQuien == oObservador || !GetIsPC( oQuien ) || GetIsDM( oObservador ) || !RDO_nomActivo() )
+        return GetName( oQuien );
+    string s = RDO_nomNombreVisible( oQuien, oObservador );
+    return s == "" ? RDO_NOM_DESCONOCIDO : s;
+}
+
+// (12/2026) Aviso flotante para todo el equipo de oRef (incluido el), con el nombre de oNombrado tal como lo ve cada miembro.
+// Reemplaza a FloatingTextStringOnCreature(..., TRUE), que difundia el nombre real y rompia lo de "Desconocido".
+void CIB_avisarEquipo( object oRef, string sAntes, object oNombrado, string sDespues );
+void CIB_avisarEquipo( object oRef, string sAntes, object oNombrado, string sDespues ) {
+    int bHubo = FALSE;
+    object oM = GetFirstFactionMember( oRef, TRUE );
+    while( GetIsObjectValid( oM ) ) {
+        bHubo = TRUE;
+        FloatingTextStringOnCreature( sAntes + CIB_nombreVisto( oNombrado, oM ) + sDespues, oM, FALSE );
+        oM = GetNextFactionMember( oRef, TRUE );
+    }
+    if( !bHubo )
+        FloatingTextStringOnCreature( sAntes + GetName( oNombrado ) + sDespues, oRef, FALSE );
+}
+
 void CIB_ponerMarcaPropietarioYMostrarMensajeAdquisicion( object acquiredBy, object acquiredItem );
 void CIB_ponerMarcaPropietarioYMostrarMensajeAdquisicion( object acquiredBy, object acquiredItem ) {
     SetLocalInt( acquiredItem, CIB_estado_VN, CIB_estado_POSEIDO );
     SetLocalString( acquiredItem, CIB_nombrePropietario_VN, GetName(acquiredBy, TRUE) );
     SetLocalObject( acquiredItem, CIB_refPropietario_VN, acquiredBy );
-    FloatingTextStringOnCreature( GetName(acquiredBy)+" toma un/a "+GetName(acquiredItem), acquiredBy, TRUE );
+    CIB_avisarEquipo( acquiredBy, "", acquiredBy, " toma un/a "+GetName(acquiredItem) );
 }
 
 // funcion privada
@@ -525,7 +550,7 @@ void CIB_adquirirItem( object acquiredItem, object acquiredFrom, object acquired
                 if( pjAsignado != OBJECT_INVALID ) {
                     SetLocalInt( acquiredItem, CIB_estado_VN, CIB_estado_ESTA_RESERVADO_Y_ASIGNADO );
                     SetLocalObject( acquiredItem, CIB_pjAsignado_VN, pjAsignado );
-                    FloatingTextStringOnCreature( "Este/a "+GetName(acquiredItem)+" le corresponde a "+GetName(pjAsignado), acquiredBy, TRUE );
+                    CIB_avisarEquipo( acquiredBy, "Este/a "+GetName(acquiredItem)+" le corresponde a ", pjAsignado, "" );
                 }
                 // si no se determinó al beneficiado es porque el ítem esta reservado y fue tomado por un PJ que no es miembro del equipo que lo ganó
                 else {
@@ -550,7 +575,7 @@ void CIB_adquirirItem( object acquiredItem, object acquiredFrom, object acquired
             }
             // sino, regresar el ítem a su origen
             else {
-                FloatingTextStringOnCreature( "Este/a "+GetName(acquiredItem)+" le corresponde a "+GetName(pjAsignado), acquiredBy, TRUE );
+                CIB_avisarEquipo( acquiredBy, "Este/a "+GetName(acquiredItem)+" le corresponde a ", pjAsignado, "" );
                 CIB_regresarItemAOrigen( acquiredFrom, acquiredBy, acquiredItem );
                 // el estado del ítem permanece como estaba (en estado CIB_estado_ESTA_RESERVADO_Y_ASIGNADO)
             }
@@ -582,14 +607,14 @@ void CIB_adquirirItem( object acquiredItem, object acquiredFrom, object acquired
             SetLocalObject( acquiredItem, CIB_refPropietario_VN, acquiredBy );
             estadoNuevo = CIB_estado_POSEIDO;
             if( estadoViejo != CIB_estado_LIBRE )
-                FloatingTextStringOnCreature( GetName(acquiredBy)+" toma un/a "+GetName(acquiredItem), acquiredBy, TRUE );
+                CIB_avisarEquipo( acquiredBy, "", acquiredBy, " toma un/a "+GetName(acquiredItem) );
         }
         else if( estadoNuevo == CIB_estado_TRANSICION_PROPIETARIO )
             FloatingTextStringOnCreature( "Este/a "+GetName(acquiredItem)+" no te pertenecía.\nSi lo conservas por un minuto, serás su nuevo propietario.\nTu balanza de intercambio aumentó al "+IntToString(balanzaIntercambioPorcentual)+"%", acquiredBy, FALSE );
 
         // si el item esta recervado, regresarlo al sitio de donde fue adquirido
         else if( estadoNuevo == CIB_estado_ESTA_RESERVADO_Y_ASIGNADO ) {
-            FloatingTextStringOnCreature( "Este/a "+GetName(acquiredItem)+" le corresponde a "+GetName(pjAsignado), acquiredBy, TRUE );
+            CIB_avisarEquipo( acquiredBy, "Este/a "+GetName(acquiredItem)+" le corresponde a ", pjAsignado, "" );
             if( GetHasInventory( acquiredFrom ) )
                 AssignCommand( acquiredBy, ActionGiveItem( acquiredItem, acquiredFrom ) );
             else
