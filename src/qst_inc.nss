@@ -1090,8 +1090,14 @@ void QST_liberarNpc( object npc ) {
     }
     DeleteLocalInt( npc, "QSTgrupoN" );
     DeleteLocalInt( npc, "QSTpulso" );
-    if( GetLocalInt( npc, "QSTtipo" ) != 3 )
+    DeleteLocalInt( npc, "QSTpulsoRec" );
+    if( GetLocalInt( npc, "QSTtipo" ) != 3 ) {
         AssignCommand( npc, ClearAllActions( TRUE ) ); // (12/2026) si se rechaza o se rinde, deja de perseguir al PJ
+        if( GetLocalInt( npc, "QSTcasaGuardada" ) )
+            AssignCommand( npc, ActionMoveToLocation( GetLocalLocation( npc, "QSTcasa" ) ) ); // vuelve a su puesto
+    }
+    DeleteLocalInt( npc, "QSTcasaGuardada" );
+    DeleteLocalLocation( npc, "QSTcasa" );
     DeleteLocalInt( npc, "QSTtipo" );
     DeleteLocalInt( npc, "QSTcazaN" );
     DeleteLocalInt( npc, "QSTxp" );
@@ -1736,6 +1742,48 @@ void QST_abrirEntrega( object pc, object npc ) {
 
 void QST_cicloMision( string sId );
 
+// (12/2026) Con el objetivo cumplido (pc "QSTest" == 2), si el NPC de la mision ve a un PJ del grupo, lo llama y va hacia el
+// (hay NPC iguales, p. ej. guardias, y a veces no se recuerda cual fue). Corre en el NPC cada QST_LLAMADO_PULSO.
+const float  QST_RECLAMO_DIST = 25.0;  // metros a los que puede verlo
+void QST_cicloReclamo( string sId );
+void QST_cicloReclamo( string sId ) {
+    object npc = OBJECT_SELF;
+    if( GetLocalString( npc, "QSTid" ) != sId || GetLocalInt( npc, "QSTestado" ) != 3 )
+        return;
+    if( !IsInConversation( npc ) && !GetIsInCombat( npc ) ) {
+        object oMejor = OBJECT_INVALID;
+        float fMejor = 9999.0;
+        object c = GetFirstPC();
+        while( GetIsObjectValid( c ) ) {
+            if( !GetIsDM( c ) && GetLocalString( c, "QSTid" ) == sId && GetLocalInt( c, "QSTest" ) == 2 && GetArea( c ) == GetArea( npc ) && !GetIsDead( c ) ) {
+                float fD = GetDistanceBetween( npc, c );
+                if( fD <= QST_RECLAMO_DIST && ( fD <= 8.0 || GetObjectSeen( c, npc ) ) && fD < fMejor ) {
+                    fMejor = fD;
+                    oMejor = c;
+                }
+            }
+            c = GetNextPC();
+        }
+        if( GetIsObjectValid( oMejor ) ) {
+            int nPulso = GetLocalInt( npc, "QSTpulsoRec" );
+            SetLocalInt( npc, "QSTpulsoRec", nPulso + 1 );
+            if( fMejor > 4.0 ) {
+                if( !GetLocalInt( npc, "QSTcasaGuardada" ) ) {
+                    SetLocalLocation( npc, "QSTcasa", GetLocation( npc ) ); // para volver a su puesto al terminar
+                    SetLocalInt( npc, "QSTcasaGuardada", TRUE );
+                }
+                ClearAllActions( TRUE );
+                ActionMoveToObject( oMejor, TRUE, 3.0 );
+            }
+            else if( GetCurrentAction( npc ) == ACTION_INVALID )
+                SetFacingPoint( GetPosition( oMejor ) );
+            if( nPulso % QST_LLAMADO_FRASE_CADA == 0 )
+                SpeakString( "¡" + QST_tratamiento( oMejor, GetLocalInt( npc, "QSTforma" ) ) + "! ¡Por aquí! ¿Cómo te fue con lo que te pedí?" );
+        }
+    }
+    DelayCommand( QST_LLAMADO_PULSO, QST_cicloReclamo( sId ) );
+}
+
 // Actualiza el token de los minutos que le quedan a la mision de este NPC (lo muestra el diario).
 void QST_tokenTiempo( object npc );
 void QST_tokenTiempo( object npc ) {
@@ -1792,6 +1840,8 @@ void QST_aceptar( object pc, object npc ) {
     }
     AssignCommand( npc, SpeakString( bEsc ? "¡Gracias! Vamos, no perdamos tiempo." : "¡Gracias! Te estaré esperando aquí." ) );
     AssignCommand( npc, DelayCommand( 30.0, QST_cicloMision( sId ) ) );
+    if( !bEsc )
+        AssignCommand( npc, DelayCommand( QST_LLAMADO_PULSO, QST_cicloReclamo( sId ) ) );
     if( bEsc )
         QST_escIniciar( npc, pc );
 }
