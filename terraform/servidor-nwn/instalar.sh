@@ -78,7 +78,11 @@ for e in qemu-x86_64 box64; do
 done
 printf '%s' "$REGISTRO" > "$BINFMT/register"
 
-if docker run --rm --platform linux/amd64 debian:bookworm-slim uname -m 2>/dev/null | grep -q x86_64; then
+# la prueba lleva limite de tiempo: si box64 se cuelga, el contenedor se borra y se vuelve a qemu
+docker rm -f rdo-box64-test >/dev/null 2>&1 || true
+PRUEBA=$(timeout 120 docker run --rm --name rdo-box64-test --platform linux/amd64 -e BOX64_LOG=1 debian:bookworm-slim uname -m 2>&1 || true)
+docker rm -f rdo-box64-test >/dev/null 2>&1 || true
+if echo "$PRUEBA" | grep -qx x86_64; then
   echo "box64 funciona con un contenedor amd64"
   # persistente: systemd-binfmt registra box64 en cada arranque y se quita qemu
   mkdir -p /etc/binfmt.d
@@ -87,6 +91,7 @@ if docker run --rm --platform linux/amd64 debian:bookworm-slim uname -m 2>/dev/n
   rm -f /usr/lib/binfmt.d/qemu-x86_64.conf
 else
   echo "box64 NO pudo ejecutar un contenedor amd64: se vuelve a qemu"
+  echo "--- salida de la prueba (BOX64_LOG=1) ---"; echo "$PRUEBA" | tail -30; echo "---"
   echo -1 > "$BINFMT/box64"
   if [ ! -e "$BINFMT/qemu-x86_64" ]; then
     systemctl restart systemd-binfmt 2>/dev/null || update-binfmts --enable 2>/dev/null || true
