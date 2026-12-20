@@ -23,11 +23,6 @@ void main()
     int cuanto = GetModuleItemAcquiredStackSize();
     string tagItem = GetTag(oItem);
 
-    // (12/2026) SONDA TEMPORAL (oro): ver que llega cuando un PJ recibe oro nativo (ver mod_onunacquire).
-    if( !GetIsObjectValid( oItem ) && GetIsPC( oUser ) && !GetIsDM( oUser ) )
-        WriteTimestampedLogEntry( "ORO-SONDA acquire: pj=" + GetName( oUser, TRUE ) + ", monto=" + IntToString( cuanto ) + ", de=" +
-            ( GetIsObjectValid( giver ) ? GetName( giver, TRUE ) + "(" + GetTag( giver ) + ")" : "ninguno" ) + ", oro ahora=" + IntToString( GetGold( oUser ) ) );
-
     // marcar los ítems tomados del módulo (para diferenciarlos de los ítems traidos del vault del cliente DM)
     if ( GetIsDM(oUser) ) {
         if( Mod_isPcInitialized( oUser ) )

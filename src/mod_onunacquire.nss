@@ -19,12 +19,6 @@ void main()
     object oItem = GetModuleItemLost();
     object oUser = GetModuleItemLostBy();
 
-    // (12/2026) SONDA TEMPORAL (oro): registrar cuando un PJ pierde oro (item invalido) para ver que eventos dispara cada via
-    // (boton de dar/tirar oro, tienda, banco, racionador). Se quita cuando se defina como interceptar el oro dado por los jugadores.
-    if( !GetIsObjectValid( oItem ) && GetIsPC( oUser ) && !GetIsDM( oUser ) )
-        WriteTimestampedLogEntry( "ORO-SONDA unacquire: pj=" + GetName( oUser, TRUE ) + ", oro ahora=" + IntToString( GetGold( oUser ) ) +
-            ", area=" + GetTag( GetArea( oUser ) ) );
-
     if( GetIsDM(oUser) )
     {
         if (!Inventario_esObjetoTomadoDelModulo(oItem)) {

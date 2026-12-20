@@ -176,8 +176,6 @@ void main()
             CreateItemOnObject("summon", oPC);
         if(!GetIsObjectValid(GetItemPossessedBy(oPC,"meditar")))
             CreateItemOnObject("meditar", oPC);
-        if(!GetIsObjectValid(GetItemPossessedBy(oPC,CIB_Oro_racionador_RR)))
-            CreateItemOnObject(CIB_Oro_racionador_RR, oPC);
         string languageTag = "hlslang_"+IntToString(GetDefaultRacialLanguage(oPC, FALSE));
         if(!GetIsObjectValid(GetItemPossessedBy(oPC, languageTag)))
             CreateItemOnObject(languageTag, oPC);

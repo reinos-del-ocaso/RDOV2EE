@@ -167,6 +167,7 @@ void Store_onCloseForEachItemOfTheClient( object item, object cliente, int isEqu
 void Store_actualizarPrecioItemsArrivoCliente( object cliente );
 void Store_actualizarPrecioItemsArrivoCliente( object cliente ) {
     Store_ingresoPasivo( OBJECT_SELF ); // (12/2026) oro pasivo del comerciante (OBJECT_SELF es la tienda)
+    SetLocalInt( cliente, CIB_enTienda_VN, TRUE ); // (12/2026) para contar las ventas en el tope de la balanza (ver CIB_onUnaquire)
 
     // A todo item equipado: hacerlo vendible si no tiene ninguna prohibicion de venta
     int slotIdIterator = NUM_INVENTORY_SLOTS;
@@ -190,6 +191,7 @@ void Store_actualizarPrecioItemsArrivoCliente( object cliente ) {
 // Llama a 'Store_onOpenForEachItemOfTheClient(..)' para cada item que posea el cliente.
 void Store_actualizarPrecioItemsPartidaCliente( object cliente );
 void Store_actualizarPrecioItemsPartidaCliente( object cliente ) {
+    DeleteLocalInt( cliente, CIB_enTienda_VN ); // (12/2026)
 
     // A todo item equipado: hacerlo vendible si no tiene ninguna prohibicion de venta
     int slotIdIterator = NUM_INVENTORY_SLOTS;

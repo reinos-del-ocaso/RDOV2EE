@@ -57,9 +57,6 @@ void main()
     else if(activatedItemTag == "meditar")
         ExecuteScript("meditar", itemActivator);
 
-    else if( activatedItemResRef == CIB_Oro_racionador_RR )
-        CIB_Oro_onActivate();
-
     else if(
            GetStringLeft(activatedItemTag, 5) == "dmfi_"
         || GetStringLeft(activatedItemTag, 8) == "hlslang_"

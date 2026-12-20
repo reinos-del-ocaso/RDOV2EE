@@ -75,6 +75,14 @@ const int CIB_TRANSICION_PROPIETARIO_CANTIDAD_MUESTREOS = 6;
 const float CIB_CORREGIDOR_BURLA_BALANCE_PERIODO_MUESTREO_INICIAL = 5.0;
 const string CIB_cheatHandler = "CIB_cheatHandler";
 
+// (12/2026) Marcas para el tope de la balanza (ver CIB_getDesbalanceMaximo en cib_registro).
+// Item recibido por trueque: su venta a un comerciante NO sube el tope (si no, se lavarian los trueques vendiendo).
+const string CIB_deTrueque_VN = "CIBdeTrueque";
+// Local del PJ: tiene una tienda abierta (lo ponen Store_actualizarPrecioItemsArrivoCliente/PartidaCliente).
+const string CIB_enTienda_VN = "CIBenTienda";
+// Lo que paga el comerciante por un item, en porcentaje del valor (para contar la venta en el tope).
+const int CIB_VENTA_PORCENTAJE = 50;
+
 
 ///////////////////////// VARIABLE NAMES //////////////////////////////////////
 
@@ -296,6 +304,7 @@ void CIB_completarTransicionPropietario( object item, object receptor, int hayQu
     SetLocalString( item, CIB_nombrePropietario_VN, GetName( receptor, TRUE ) );
     SetLocalObject( item, CIB_refPropietario_VN, receptor );
     SetLocalInt( item, CIB_estado_VN, CIB_estado_POSEIDO );
+    SetLocalInt( item, CIB_deTrueque_VN, TRUE ); // (12/2026) recibido por trueque: su venta no sube el tope
 
     // guardar los personajes involucrados en el trueque
     if( hayQueExportarPjs ) {
@@ -379,6 +388,12 @@ void CIB_regresarItemAOrigen( object acquiredFrom, object acquiredBy, object acq
 
 
 // funcion privada
+// (12/2026) funcion privada. Anota el valor de un item de botin (criaturas, cofres, cadaveres, bolsas libres o repartidas, misiones) en el total adquirido fuera de trueque de 'pj', que define su tope.
+void CIB_registrarBotinAdquirido( object pj, object item );
+void CIB_registrarBotinAdquirido( object pj, object item ) {
+    CIB_registrarAdquiridoFueraDeTrueque( GetName( pj, TRUE ), CIB_getItemGenuineGoldValue( item ) );
+}
+
 void CIB_ponerMarcaPropietarioYMostrarMensajeAdquisicion( object acquiredBy, object acquiredItem );
 void CIB_ponerMarcaPropietarioYMostrarMensajeAdquisicion( object acquiredBy, object acquiredItem ) {
     SetLocalInt( acquiredItem, CIB_estado_VN, CIB_estado_POSEIDO );
@@ -394,12 +409,12 @@ void CIB_intentarAdquirirItemAjeno( object acquiredBy, object acquiredItem, obje
     struct CIB_Balance balanceReceptor = CIB_getBalance( GetName( acquiredBy, TRUE ) );
     int itemValue = CIB_getItemGenuineGoldValue( acquiredItem );
     int nivelAcquiredBy = GetHitDice( acquiredBy );
-    if( CIB_examinarPosibilidadAdquirir( balanceReceptor, itemValue, nivelAcquiredBy ) ) {
+    if( CIB_examinarPosibilidadAdquirir( balanceReceptor, itemValue ) ) {
         // registrar la adquisicion en el balance de quien adquiere el item
         int balanceAbsoluto = CIB_registrarAdquisicion( balanceReceptor, itemValue );
 
         // calcular el balance porcentual actual
-        balancePorcentualReceptor = CIB_getBalancePorcentual( balanceAbsoluto, nivelAcquiredBy );
+        balancePorcentualReceptor = CIB_getBalancePorcentual( balanceAbsoluto, balanceReceptor );
 
         // si el ítem es consumible, quien lo recibe pasa a ser el propietario inmediatamente
         if( CIB_esItemConsumible( acquiredItem ) ) {
@@ -409,6 +424,7 @@ void CIB_intentarAdquirirItemAjeno( object acquiredBy, object acquiredItem, obje
 
             // dejar que lo tome libremente
             CIB_ponerMarcaPropietarioYMostrarMensajeAdquisicion( acquiredBy, acquiredItem );
+            SetLocalInt( acquiredItem, CIB_deTrueque_VN, TRUE ); // (12/2026) recibido por trueque: su venta no sube el tope
 
             // guardar los personajes involucrados en el trueque
             SetLocalInt( acquiredBy, "isExportPending", TRUE ); // Hace que se exporte el PJ receptor en el proximo heartbeat.
@@ -439,7 +455,7 @@ void CIB_intentarAdquirirItemAjeno( object acquiredBy, object acquiredItem, obje
         CIB_regresarItemAOrigen( acquiredFrom, acquiredBy, acquiredItem );
 
         // mostrar mensaje
-        balancePorcentualReceptor = CIB_getBalancePorcentual( balanceReceptor.recibido - balanceReceptor.dado, nivelAcquiredBy );
+        balancePorcentualReceptor = CIB_getBalancePorcentual( balanceReceptor.recibido - balanceReceptor.dado, balanceReceptor );
         FloatingTextStringOnCreature( "Tu balanza intercambio esta muy elevada para recibir este ítem.\nValor actual: "+IntToString(balancePorcentualReceptor)+"%", acquiredBy, FALSE );
     }
     return;
@@ -449,12 +465,15 @@ void CIB_intentarAdquirirItemAjeno( object acquiredBy, object acquiredItem, obje
 // funcion privada de CIB_onAcquire(...), llamada cuando un PC o DM adquiere un item
 void CIB_adquirirItem( object acquiredItem, object acquiredFrom, object acquiredBy ) {
     int estadoViejo = GetLocalInt( acquiredItem, CIB_estado_VN );
+    int bDeTienda = FALSE;
 
     // si el item se obtiene de una tienda, resetear las variables que quedan en el item cuando tuvo un propietario PJ. Esto se hace aqui porque las tiendas no disparan evento cuando compran un item.
     if( GetObjectType( acquiredFrom ) == OBJECT_TYPE_STORE ) {
         DeleteLocalString( acquiredItem, CIB_nombrePropietario_VN );
         DeleteLocalObject( acquiredItem, CIB_refPropietario_VN );
+        DeleteLocalInt( acquiredItem, CIB_deTrueque_VN ); // (12/2026)
         estadoViejo = CIB_estado_LIBRE;
+        bDeTienda = TRUE; // comprar no es adquirir oro: no suma al tope
     }
 
     // si quien toma el item es un DM
@@ -478,6 +497,8 @@ void CIB_adquirirItem( object acquiredItem, object acquiredFrom, object acquired
 
         // si el ítem no esta recervado ni tiene propietario, hacer a 'acquiredBy' su propietario de forma inmediata.
         if( estadoViejo == CIB_estado_LIBRE ) {
+            if( !bDeTienda )
+                CIB_registrarBotinAdquirido( acquiredBy, acquiredItem ); // (12/2026) botin: sube el tope
             CIB_ponerMarcaPropietarioYMostrarMensajeAdquisicion( acquiredBy, acquiredItem );
         }
         // si el item esta reservado pero aun no fue asignado el beneficiario (es la primera vez que es un PJ intenta adquirirlo)
@@ -494,6 +515,7 @@ void CIB_adquirirItem( object acquiredItem, object acquiredFrom, object acquired
 
             // si el PJ al que le toca el item adquirido es el mismo PJ que lo esta adquiriendo, cambiar el estado del ítem a poseido por 'acquiredBy' y mostrar mensaje de acquisición
             if( pjAsignado == acquiredBy ) {
+                CIB_registrarBotinAdquirido( acquiredBy, acquiredItem ); // (12/2026) botin repartido: sube el tope
                 CIB_ponerMarcaPropietarioYMostrarMensajeAdquisicion( acquiredBy, acquiredItem );
             }
             // si el PJ al que le toca el item adquirido NO es el mismo PJ que lo esta adquiriendo,
@@ -523,6 +545,7 @@ void CIB_adquirirItem( object acquiredItem, object acquiredFrom, object acquired
             // si el PJ que intenta adquirir el item SI es el PJ al que le fue asignada la reserva, quitarle el estado de reservado y dejar que el PJ adquiera el item.
             if( pjAsignado == acquiredBy ) {
                 DeleteLocalObject( acquiredItem, CIB_pjAsignado_VN );
+                CIB_registrarBotinAdquirido( acquiredBy, acquiredItem ); // (12/2026) botin repartido: sube el tope
                 CIB_ponerMarcaPropietarioYMostrarMensajeAdquisicion( acquiredBy, acquiredItem );
             }
             // sino, regresar el ítem a su origen
@@ -647,6 +670,16 @@ void CIB_onUnaquire( object lostItem, object lostBy ) {
     if( GetIsPC(lostBy) && !GetIsDM(lostBy) && !GetIsDMPossessed(lostBy) && GetIsObjectValid(lostItem) ) {
 
         int estado = GetLocalInt( lostItem, CIB_estado_VN );
+
+        // (12/2026) venta a un comerciante: item propio (no recibido por trueque) que sale del inventario con una tienda abierta. Lo cobrado sube el tope.
+        if(
+            GetLocalInt( lostBy, CIB_enTienda_VN )
+            && estado == CIB_estado_POSEIDO
+            && !GetLocalInt( lostItem, CIB_deTrueque_VN )
+            && GetResRef( lostItem ) != CIB_Oro_item_RR
+            && GetLocalString( lostItem, CIB_nombrePropietario_VN ) == GetName( lostBy, TRUE )
+        )
+            CIB_registrarAdquiridoFueraDeTrueque( GetName( lostBy, TRUE ), CIB_getItemGenuineGoldValue( lostItem ) * CIB_VENTA_PORCENTAJE / 100 );
 //        SendMessageToPC( GetFirstPC(), "CIB_onUnaquire: estado="+IntToString( estado ) );
         if( estado == CIB_estado_TRANSICION_PROPIETARIO ) {
             // volver el estado del item al que tenia antes de haber sido tomado
@@ -657,7 +690,7 @@ void CIB_onUnaquire( object lostItem, object lostBy ) {
             int balanceAbsoluto = CIB_registrarAdquisicion( balance, -CIB_getItemGenuineGoldValue( lostItem ) );
 
             // mostrar mensaje informando el estado de la balanza de intercambio actual al PJ que cancelo la adquisicion
-            int balanzaIntercambioPorcentual = CIB_getBalancePorcentual( balanceAbsoluto, GetHitDice( lostBy ) );
+            int balanzaIntercambioPorcentual = CIB_getBalancePorcentual( balanceAbsoluto, balance );
             AssignCommand( lostBy, FloatingTextStringOnCreature( "Has abandonado el ítem antes de transcurrido el lapso para convertirte en su propietario.\nTu balanza de intercambio regresa al valor anterior a tomar el ítem.\nValor actual: "+IntToString(balanzaIntercambioPorcentual), OBJECT_SELF, FALSE ) );
 
             // si el ítem se deposito en la ventana de trade, o esta dentro de un contenedor, programar correccion a posible burla del balance
@@ -809,6 +842,7 @@ void CIB_asignarPropietario( object item, object nuevoPropietario ) {
 
             struct CIB_Balance antiguoPropietarioBalance = CIB_getBalance( antiguoPropietarioNombre );
             CIB_registrarPerdida( antiguoPropietarioBalance, itemValor );
+            SetLocalInt( item, CIB_deTrueque_VN, TRUE ); // (12/2026) cambio de duenio: su venta no sube el tope
         }
     }
     SetLocalInt( item, CIB_estado_VN, CIB_estado_POSEIDO );
