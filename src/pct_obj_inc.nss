@@ -9,6 +9,7 @@ la ubicacion se da en cordenadas cartecianas, y si se lo percibio auditivamente
 difusas.
 *******************************************************************************/
 #include "SkillSys"
+#include "rdo_reveal_inc"
 
 /////////////////////// class constants ///////////////////////////////////////
 
@@ -248,6 +249,9 @@ void PerceptionSys_playerHandler() {
                     if( relativePosition.longitudinal >= 0.0 && LineOfSightObject( detector, detectable ) ) {
                         string positionDescription = PerceptionSys_relativePositionToText( PerceptionSys_getRelativePosition( GetLocation( detector ), GetPosition( detectable ) ) );
                         SendMessageToPC( detector, "Notas una imagen " + positionDescription );
+                        // (12/2026) NWNX Reveal: ademas del mensaje, la criatura en sigilo se muestra de verdad al detector (solo funciona con sigilo)
+                        if( detectableIsInStealthMode )
+                            RDO_revelar( detectable, detector, TRUE );
 
                         // continuar con siguiente detector. Notar que solo resuelve listen vs move silently si detector NO logra ver a detectable
                         detector = GetNextPC();
@@ -282,6 +286,9 @@ void PerceptionSys_playerHandler() {
                         float relativeAngle = PerceptionSys_getRelativeAngle( GetLocation(detector), GetPosition(detectable) );
                         string directionDescription = PerceptionSys_relativeAngleToText( FloatToInt( relativeAngle ) );
                         string fuzzyDistanceDescription = PerceptionSys_fuzzyDistanceToText( GetDistanceBetween( detectable, detector ) );
+                        // (12/2026) NWNX Reveal: se la oye (sin verla) ademas del mensaje. Solo funciona con sigilo.
+                        if( detectableIsInStealthMode )
+                            RDO_revelar( detectable, detector, FALSE );
                         SendMessageToPC( detector, "Escuchas algo " + fuzzyDistanceDescription + " de " + directionDescription );
 
                     }
