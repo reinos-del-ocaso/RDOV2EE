@@ -1,3 +1,4 @@
+#include "rdo_idioma_inc"
 void dmw_CleanUp(object oMySpeaker)
 {
    int nCount;
@@ -235,40 +236,13 @@ void main()
 
     if (GetStringLeft(sItemTag,8) == "hlslang_")
     {
-            //Destroy any existing Voice attached to the user
-            if (GetIsObjectValid(GetLocalObject(oUser, "dmfi_MyVoice")))
-            {
-                DestroyObject(GetLocalObject(oUser, "dmfi_MyVoice"));
-                FloatingTextStringOnCreature("Has destruido tu voz anterior", oUser, FALSE);
-            }
-
-            //Set the Voice to interpret language of the appropriate widget
-            string ssLanguage = GetStringRight(sItemTag, 2);
-            if (GetStringLeft(ssLanguage, 1) == "_")
-                ssLanguage = GetStringRight(sItemTag, 1);
-            SetLocalInt(oUser, "hls_MyLanguage", StringToInt(ssLanguage));
-            SetLocalString(oUser, "hls_MyLanguageName", GetName(oItem));
-            DelayCommand(1.0f, FloatingTextStringOnCreature("Estas hablando " + GetName(oItem) + ". Escribe /dm [(lo que quieras decir entre corchetes)]", oUser, FALSE));
-            object oArea = GetFirstObjectInArea(GetArea(oUser));
-            while (GetIsObjectValid(oArea))
-            {
-                if (GetObjectType(oArea) == OBJECT_TYPE_CREATURE &&
-                    !GetIsDead(oArea) &&
-                    GetLocalInt(oArea, "hls_Listening") &&
-                    GetDistanceBetween(oUser, oArea) < 20.0f &&
-                    oArea != GetLocalObject(oUser, "dmfi_MyVoice"))
-                    {
-                        DeleteLocalObject(oUser, "dmfi_MyVoice");
-                        return;
-                    }
-                oArea = GetNextObjectInArea(GetArea(oUser));
-            }
-        //Create the Voice
-        object oVoice = CreateObject(OBJECT_TYPE_CREATURE, "dmfi_voice", GetLocation(oUser));
-        //Set the Voice to Autofollow the User
-        AssignCommand(oVoice, ActionForceFollowObject(oUser, 3.0f));
-        //Set Ownership of the Voice to the User
-        SetLocalObject(oUser, "dmfi_MyVoice", oVoice);
+        // (12/2026) Idiomas sin voz ni canal DM: el item solo avisa como hablar (comandos /elfico, /comun... en rdo_chat_inc).
+        if (GetIsObjectValid(GetLocalObject(oUser, "dmfi_MyVoice")))
+        {
+            DestroyObject(GetLocalObject(oUser, "dmfi_MyVoice"));
+            DeleteLocalObject(oUser, "dmfi_MyVoice");
+        }
+        FloatingTextStringOnCreature(RCH_avisoItem(StringToInt(GetStringRight(sItemTag, GetStringLength(sItemTag) - 8))), oUser, FALSE);
         return;
     }
 

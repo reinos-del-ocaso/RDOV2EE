@@ -1,8 +1,12 @@
 // Evento NUI del modulo: ventanas de las misiones de NPC (qst_inc) y de los eventos de tablon (tablon_inc).
 #include "tablon_inc"
 #include "rdo_nom_ui"
+#include "ips_examen_inc"
+#include "guardia_inc"
 void main() {
     QST_onNui();
     TAB_onNui();
     RDO_nomOnNui();
+    IPS_examenOnNui();
+    GRD_onNui();
 }

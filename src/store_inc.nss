@@ -69,6 +69,8 @@ void Store_ingresoPasivo( object this ) {
     int ganado = FloatToInt( IntToFloat( Store_ORO_PASIVO_MAXIMO ) * IntToFloat( transcurrido ) / IntToFloat( Store_ORO_PASIVO_PERIODO ) );
     if( ganado <= 0 )
         return; // todavia no llega a 1 de oro: se conserva la hora para no perder lo acumulado
+    // (12/2026) diagnostico temporal: ver si el oro cambia en la primera apertura despues de un reinicio
+    WriteTimestampedLogEntry( "TIENDA-PASIVO: " + id + ", oro antes=" + IntToString( oro ) + ", ganado=" + IntToString( ganado ) + ", segundos=" + IntToString( transcurrido ) );
     if( oro + ganado >= Store_ORO_PASIVO_MAXIMO ) {
         SetStoreGold( this, Store_ORO_PASIVO_MAXIMO );
         SetCampaignInt( Store_GOLD_TIME_DATABASE_FILE_NAME, id, ahora );

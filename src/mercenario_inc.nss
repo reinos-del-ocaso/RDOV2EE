@@ -137,7 +137,7 @@ void MercSpawn_onMercContracted( object cliente, object mercenario ) {
         string mercenarioResRef = GetResRef(mercenario);
 
         // agregar el mercenario contratado a la lista persistente de mercenarios preferidos por el cliente
-        object persistentVariablesHolder = GetItemPossessedBy( cliente, MercSpawn_PC_PERSISTENT_VARIABLES_HOLDER_ITEM_TAG );
+        object persistentVariablesHolder = cliente; // (12/2026) las variables persistentes van en el propio PJ (antes en el racionador de oro, ya eliminado)
         if( persistentVariablesHolder != OBJECT_INVALID ) {
             string mercsPreferidos = GetLocalString( persistentVariablesHolder, MercSpawn_mercsPreferidos_VN );
             if( !RL_isContained( mercsPreferidos, mercenarioResRef ) ) {
@@ -281,7 +281,7 @@ void Mercenario_onPjEntersTavern( object pj ) {
         DeleteLocalString( OBJECT_SELF, MercSpawn_exclusionList_VN );
 
         //agregar los mercenarios preferidos del 'pj' a la cola de mercenarios acomodados
-        object persistentVariablesHolder = GetItemPossessedBy( pj, MercSpawn_PC_PERSISTENT_VARIABLES_HOLDER_ITEM_TAG );
+        object persistentVariablesHolder = pj; // (12/2026) idem
         if( persistentVariablesHolder != OBJECT_INVALID ) {
             string mercsPreferidos = GetLocalString( persistentVariablesHolder, MercSpawn_mercsPreferidos_VN );
             string colaAcomodados = GetLocalString( OBJECT_SELF, MercSpawn_colaAcomodados_VN );

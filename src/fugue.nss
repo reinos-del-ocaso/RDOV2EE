@@ -92,8 +92,12 @@ void main() {
         else {
             int duracionPenitencia = getPenaEspera( pcId, oPC );
             SetLocalInt( GetModule(), penitenciaFechaFinRef, duracionPenitencia + Time_secondsSince1300() );
+            SetLocalInt( GetModule(), "MPdesde" + pcId, Time_secondsSince1300() ); // (12/2026) instante de la muerte: el cuerpo cargado impide revivir 5 minutos
             DelayCommand( IntToFloat(duracionPenitencia), finalizarPenitencia(oPC) );
         }
+
+        // (12/2026) si los guardias recibieron su cuerpo mientras estaba desconectado, revive en la carcel
+        DelayCommand( 5.0, Muerte_aplicarEntregaPendiente( oPC ) );
 
         //Exporta el personaje
         SetLocalInt( oPC, "isExportPending", TRUE ); // Hace que se exporte el PJ en el proximo heartbeat.

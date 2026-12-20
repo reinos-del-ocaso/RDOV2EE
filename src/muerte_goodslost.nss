@@ -7,6 +7,7 @@ Descripcion: perdida de items al morir
 #include "CIB_frente"
 #include "SPC_inc"
 #include "IPS_basic_inc"
+#include "infamia_inc"
 
 
 // constante de proporcionalidad usada por determinarSiSePierdeItem
@@ -68,6 +69,9 @@ void Muerte_perdidaDeBienes( object cueporPjMatado, int oroQueCargaba, object ma
             else
                 bolsaOro = CIB_Oro_generarEnContenedor( cueporPjMatado, oroGanado, TRUE );
             SetDroppableFlag( bolsaOro, TRUE );
+            // (12/2026) infamia: el asesino suma tambien el oro que suelta el cuerpo (solo si esta muerte da infamia)
+            if( GetLocalInt( pjMatado, "INFok" ) && GetIsPC( matador ) )
+                INF_sumar( matador, oroGanado );
         }
     }
     RegGan_reset( pjMatado );

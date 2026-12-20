@@ -9,6 +9,7 @@ INTERRUPTOR: RDO_NWNX_ACTIVO. Ponerlo en FALSE si NWNX se apaga en el servidor (
 #include "nwnx_core"
 #include "nwnx_creature"
 #include "nwnx_object"
+#include "nwnx_chat"
 
 // Interruptor general (ver arriba). TRUE = el servidor corre con NWNX Creature.
 const int RDO_NWNX_ACTIVO = TRUE;
@@ -71,6 +72,21 @@ int RDO_vidaFijarMaxima( object oCriatura, int nHp ) {
         NWNX_Object_SetMaxHitPoints( oCriatura, nHp + nDif );
     NWNX_Object_SetCurrentHitPoints( oCriatura, GetMaxHitPoints( oCriatura ) );
     return TRUE;
+}
+
+// TRUE si esta cargado el plugin Chat (radio de voz e idiomas, rdo_chat_inc). Se pregunta una vez. (12/2026)
+int RDO_nwnxChat();
+int RDO_nwnxChat() {
+    if( !RDO_NWNX_ACTIVO )
+        return FALSE;
+    object oMod = GetModule();
+    int n = GetLocalInt( oMod, "RDOnwnxChat" );
+    if( n == 0 ) {
+        n = NWNX_Core_PluginExists( "NWNX_Chat" ) ? 1 : 2;
+        SetLocalInt( oMod, "RDOnwnxChat", n );
+        WriteTimestampedLogEntry( n == 1 ? "RDO: NWNX Chat disponible." : "RDO: NWNX Chat NO disponible; no hay radio de voz y la traduccion de idiomas se hace al hablar." );
+    }
+    return n == 1;
 }
 
 // Cambia la vida maxima en nDelta (positivo o negativo) moviendo la vida de los niveles; cada nivel conserva al menos 1.

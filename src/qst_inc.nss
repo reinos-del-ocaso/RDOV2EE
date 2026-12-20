@@ -36,6 +36,7 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
 #include "RTG_inc"
 #include "Random_inc"
 #include "rdo_nwnx_inc"
+#include "infamia_inc"
 #include "cib_registro" // (12/2026) el oro de misiones cuenta para el tope de la balanza de intercambio
 
 /////////////////////////////// configuracion ////////////////////////////////////
@@ -331,6 +332,8 @@ void QST_sumarFama( object pc, int nDelta ) {
         nFama = 0;
     SetLocalInt( pc, "QSTfama", nFama );
     QST_guardarPj( pc );
+    if( nDelta > 0 )
+        INF_restar( pc, nDelta ); // (12/2026) ganar fama resta infamia punto por punto
     if( nDelta > 0 )
         SendMessageToPC( pc, "Tu fama crece (+" + IntToString( nDelta ) + ")." );
     else
@@ -1025,8 +1028,9 @@ int QST_formaDeLlamar( object pc, object npc ) {
 
 /////////////////////////////// NPC que ofrece //////////////////////////////////
 
-int QST_esNpcCandidato( object o, object pc );
-int QST_esNpcCandidato( object o, object pc ) {
+// (12/2026) NPC que podria dar una mision (sin mirar si ya tiene una en curso).
+int QST_esNpcDador( object o, object pc );
+int QST_esNpcDador( object o, object pc ) {
     return GetIsObjectValid( o )
         && !GetIsPC( o ) && !GetIsDM( o ) && !GetIsDead( o )
         && !GetIsObjectValid( GetMaster( o ) )
@@ -1034,10 +1038,14 @@ int QST_esNpcCandidato( object o, object pc ) {
         && !GetLocalInt( o, "merc" )
         && GetTag( o ) != Mercenario_ES_DE_TABERNA_TAG
         && GetTag( o ) != RS_CRIATURA_TAG
-        && GetLocalString( o, "QSTid" ) == ""
         && !GetIsEnemy( pc, o )
         && !IsInConversation( o )
         && GetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DIALOGUE ) != "";
+}
+
+int QST_esNpcCandidato( object o, object pc );
+int QST_esNpcCandidato( object o, object pc ) {
+    return QST_esNpcDador( o, pc ) && GetLocalString( o, "QSTid" ) == "";
 }
 
 object QST_buscarNpc( object pc );

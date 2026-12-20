@@ -81,3 +81,9 @@ Jefe animal/vermin (12/2026): `QST_prepararZona` descarta el intento si el jefe 
 
 ### Zona del evento/mision de BOSS: limpieza y SGE (12/2026)
 `QST_prepararZona` borra antes el spawn normal que ya anda por el area (`QST_limpiarSpawnPrevio`: criaturas RS no exentas ni de otra mision) y pone el SGE del encuentro (el del evento, p. ej. `sgedemonios`) como `RS_sge_PN` del area mientras dura, para que lo que genere el RS (entradas, refuerzos) sea del mismo tipo; `QST_deshacerZona` devuelve el SGE propio (`QSTsgeOrig`). Los grupos extra (`QST_gruposExtra`) se comprueban tras generarse: el RS decide donde caen, asi que si algun miembro queda a menos de `QST_GRUPOS_SEPARACION` (25 m) del jefe o de otro grupo se borra el grupo y se reintenta (hasta `QST_GRUPOS_INTENTOS`; si no, se omite).
+
+### Tablones: un evento se anuncia en todos los que llegan (12/2026)
+Un evento se arma con un tablon de origen (a TAB_DIST_MIN..TAB_DIST_MAX areas del area central), pero se anuncia en TODOS los tablones desde los que se llega al area central (`TAB_alcanza`, a TAB_DIST_MAX areas o menos, incluidos los mas cercanos). Cada tablon muestra su propia ruta (`TAB_rutaDesde`, tambien en el chat y el diario al aceptar) y el cobro se hace en cualquier tablon.
+
+### Rumores de taberna (12/2026)
+`TAB_rumores` (`tablon_inc`, desde `TAB_heartbeatPJ`, cada 30 s): en areas con `MercSpawn_isActive_VN` (tabernas con mercenarios) el PJ tira d20 + Reunir informacion (`SKILL_GATHER_INF`) contra 5 + CR efectivo del evento (`TABoro`/300, o sea el CR previo a la suba) por cada evento activo que aun no conoce (`TABrumor<k>` = id del evento); una tirada cada 60 s por jugador. Si sale, recibe un mensaje (`TAB_rumorTexto`, 3 frases por tipo: no-muertos, diablos, demonios y dragon, segun `TABtema<k>`) con el epicentro y hasta 3 tablones donde esta publicado (`TAB_tablonesDe`, via `TAB_alcanza`). Sin probar en el juego.

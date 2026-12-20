@@ -239,6 +239,7 @@ int TAB_armar( int k, object tablon, int nCrLo, int nCrHi ) {
         SetCustomToken( nTok + 3, GetName( centro ) );
         SetCustomToken( nTok + 5, TAB_frasePorSge( sTema ) ); // "una invasion de diablos", etc. (diario)
         SetLocalString( oMod, "TABfrase" + sK, TAB_frasePorSge( sTema ) );
+        SetLocalString( oMod, "TABtema" + sK, sTema ); // para los rumores de taberna
         // (12/2026) ruta desde el tablon hasta el area central, para el diario (token 4) y el chat al aceptar
         string sRuta = TAB_ruta( GetArea( tablon ), centro );
         SetLocalString( oMod, "TABruta" + sK, sRuta );
@@ -296,6 +297,7 @@ void TAB_terminar( int k, int bDestruirJefe ) {
     DeleteLocalInt( oMod, "TABcat" + sK );
     DeleteLocalInt( oMod, "TABdragon" + sK );
     DeleteLocalInt( oMod, "TABoro" + sK );
+    DeleteLocalString( oMod, "TABtema" + sK );
     int nProx = QST_ahora() + TAB_ESPERA_MIN + Random( TAB_ESPERA_AZAR + 1 );
     if( nProx > GetLocalInt( oMod, "TABproximo" ) )
         SetLocalInt( oMod, "TABproximo", nProx );
@@ -398,6 +400,29 @@ void TAB_ciclo() {
     DelayCommand( 60.0, TAB_ciclo() );
 }
 
+// (12/2026) Ruta del tablon dado hasta el area central del evento k. "" si no llega (a mas de TAB_DIST_MAX areas).
+// El tablon con el que se armo el evento usa la ruta guardada; los demas la calculan: un evento se anuncia en todos los tablones desde
+// los que se puede llegar al area afectada (a TAB_DIST_MAX areas o menos).
+string TAB_rutaDesde( int k, object tablon );
+string TAB_rutaDesde( int k, object tablon ) {
+    object oMod = GetModule();
+    string sK = IntToString( k );
+    if( tablon == GetLocalObject( oMod, "TABtablon" + sK ) )
+        return GetLocalString( oMod, "TABruta" + sK );
+    return TAB_ruta( GetArea( tablon ), GetLocalObject( oMod, "TABcentro" + sK ) );
+}
+
+// TRUE si el evento k se anuncia en este tablon (el de origen, o uno desde el que se llega al area central).
+int TAB_alcanza( int k, object tablon );
+int TAB_alcanza( int k, object tablon ) {
+    object oMod = GetModule();
+    string sK = IntToString( k );
+    if( GetLocalString( oMod, "TABid" + sK ) == "" )
+        return FALSE;
+    object centro = GetLocalObject( oMod, "TABcentro" + sK );
+    return tablon == GetLocalObject( oMod, "TABtablon" + sK ) || GetArea( tablon ) == centro || TAB_rutaDesde( k, tablon ) != "";
+}
+
 /////////////////////////////// cobro //////////////////////////////////////////////
 
 void TAB_pagarReclamo( object pc, int i );
@@ -423,7 +448,7 @@ int TAB_cobrar( object pc, object tablon ) {
     int i;
     for( i = 0; i < n; i++ ) {
         string sId = GetLocalString( pc, "TABc" + IntToString( i ) + "_id" );
-        if( sId == "" || GetLocalObject( pc, "TABc" + IntToString( i ) + "_tab" ) != tablon )
+        if( sId == "" ) // (12/2026) se cobra en cualquier tablon (el evento se anuncia en todos los que llegan al area)
             continue;
         bHubo = TRUE;
         TAB_pagarReclamo( pc, i );
@@ -501,7 +526,8 @@ void TAB_abrirAnuncio( object pc, int k ) {
     else
         sTexto = "Se ha detectado " + GetLocalString( oMod, "TABfrase" + sK ) + " en " + GetName( centro ) + " y sus alrededores. " +
             "Se busca gente que pueda con ellos: acabad con el jefe que los lidera.";
-    string sRutaK = GetLocalString( oMod, "TABruta" + sK );
+    object tabV = GetLocalObject( pc, "TABverTablon" );
+    string sRutaK = GetIsObjectValid( tabV ) ? TAB_rutaDesde( k, tabV ) : GetLocalString( oMod, "TABruta" + sK );
     if( sRutaK != "" )
         sTexto += "\n\nRuta desde este tablón: " + sRutaK + ".";
     sTexto += "\n\nRecompensa: " + IntToString( GetLocalInt( oMod, "TABoro" + sK ) ) + " de oro para cada uno de los presentes al derrotarlo, " +
@@ -533,7 +559,8 @@ void TAB_usar( object pc, object tablon ) {
     object oMod = GetModule();
     int k;
     for( k = 1; k <= TAB_MAX_EVENTOS; k++ ) {
-        if( GetLocalString( oMod, "TABid" + IntToString( k ) ) != "" && GetLocalObject( oMod, "TABtablon" + IntToString( k ) ) == tablon ) {
+        if( TAB_alcanza( k, tablon ) ) {
+            SetLocalObject( pc, "TABverTablon", tablon );
             TAB_abrirAnuncio( pc, k );
             return;
         }
@@ -556,14 +583,120 @@ void TAB_aceptar( object pc, int k ) {
     // (12/2026) el token de minutos solo valia el maximo (se fijaba al armar): ponerlo al valor actual antes de escribir el diario
     SetCustomToken( TAB_TOKEN_BASE + nCat * 10 + 2, IntToString( TAB_minutos( k ) ) );
     AddJournalQuestEntry( TAB_DIARIO + IntToString( nCat ), 1, pc, FALSE, FALSE, TRUE );
-    string sRuta = GetLocalString( oMod, "TABruta" + sK );
+    object tabA = GetLocalObject( pc, "TABverTablon" );
+    if( !GetIsObjectValid( tabA ) )
+        tabA = GetLocalObject( oMod, "TABtablon" + sK );
+    string sRuta = TAB_rutaDesde( k, tabA );
+    // la ruta del diario depende del tablon desde el que se acepta (igual que los minutos, el token es global: vale el ultimo en aceptar)
+    SetCustomToken( TAB_TOKEN_BASE + nCat * 10 + 4, sRuta == "" ? "" : " Ruta desde " + GetName( GetArea( tabA ) ) + ": " + sRuta + "." );
     SendMessageToPC( pc, "Anuncio aceptado: acaba con el jefe en " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) ) + " antes de que se acabe el tiempo." +
-        ( sRuta == "" ? "" : " Ruta desde " + GetName( GetArea( GetLocalObject( oMod, "TABtablon" + sK ) ) ) + ": " + sRuta + "." ) );
+        ( sRuta == "" ? "" : " Ruta desde " + GetName( GetArea( tabA ) ) + ": " + sRuta + "." ) );
 }
 
 // Heartbeat del PJ (script tab_hb, cada 30 s): refresca los minutos del journal.
+/////////////////////////////// rumores de taberna ///////////////////////////////
+
+const int TAB_RUMOR_ESPERA = 60;  // segundos entre tiradas de Reunir informacion por jugador
+
+// Nombres (sin repetir, hasta 3) de las areas de los tablones donde se anuncia el evento k.
+string TAB_tablonesDe( int k );
+string TAB_tablonesDe( int k ) {
+    object oMod = GetModule();
+    int nTabs = GetLocalInt( oMod, "TABn" );
+    string sLista = "";
+    int nUsados = 0;
+    int i;
+    for( i = 0; i < nTabs && nUsados < 3; i++ ) {
+        object t = GetLocalObject( oMod, "TAB" + IntToString( i ) );
+        if( !GetIsObjectValid( t ) || !TAB_alcanza( k, t ) )
+            continue;
+        string sNom = GetName( GetArea( t ) );
+        if( FindSubString( "|" + sLista + "|", "|" + sNom + "|" ) >= 0 )
+            continue;
+        sLista += ( sLista == "" ? "" : "|" ) + sNom;
+        nUsados++;
+    }
+    // "A", "A y B", "A, B y C"
+    int nBarra = FindSubString( sLista, "|" );
+    if( nBarra < 0 )
+        return sLista;
+    string sPrim = GetStringLeft( sLista, nBarra );
+    string sResto = GetSubString( sLista, nBarra + 1, GetStringLength( sLista ) );
+    int nBarra2 = FindSubString( sResto, "|" );
+    if( nBarra2 < 0 )
+        return sPrim + " y " + sResto;
+    return sPrim + ", " + GetStringLeft( sResto, nBarra2 ) + " y " + GetSubString( sResto, nBarra2 + 1, GetStringLength( sResto ) );
+}
+
+// Frase del rumor segun el tipo de evento. %A = epicentro, %T = tablones donde esta publicado.
+string TAB_rumorTexto( string sTema, string sArea, string sTablones );
+string TAB_rumorTexto( string sTema, string sArea, string sTablones ) {
+    string s;
+    int n = Random( 3 );
+    if( sTema == "sgedragones" ) {
+        if( n == 0 ) s = "Un buhonero tiembla sobre su jarra: dicen que algo con alas y fuego fue visto sobre %A, y que ya no queda un alma por los alrededores. En los tablones de %T piden gente capaz de enfrentarlo.";
+        else if( n == 1 ) s = "Un cazador, con la voz rota: «Una sombra enorme cruzó el cielo hacia %A. Los rebaños huyeron». Dicen que en los tablones de %T se ofrece buen oro a quien lo derribe.";
+        else s = "Un viejo soldado se persigna: «Lo de %A no es un lobo ni un trasgo; es un dragón». Los avisos están colgados en %T.";
+    }
+    else if( sTema == "sgediablos" ) {
+        if( n == 0 ) s = "Entre risas y jarras, un viajero baja la voz: dicen que huele a azufre y que hay pactos rotos por %A. En los tablones de %T ya cuelgan avisos.";
+        else if( n == 1 ) s = "Una clériga aparta su jarra: «Hay cuernos y contratos firmados con sangre en %A». Quien quiera saber más, que mire en %T.";
+        else s = "Un mercader nervioso te susurra: los infernales han abierto una grieta cerca de %A. En %T se paga bien por cerrarla.";
+    }
+    else if( sTema == "sgedemonios" ) {
+        if( n == 0 ) s = "Un mercenario escupe al suelo: «Algo del abismo anda suelto por %A; las bestias huyen de allí». Los tablones de %T piden valientes.";
+        else if( n == 1 ) s = "Alguien murmura en una esquina que se oyen alaridos desde %A y que la tierra ha empezado a quemarse. Pregunta en %T si buscas trabajo.";
+        else s = "Un bardo, sin ganas de cantar: «Mejor no pasar por %A esta noche. Lo que anda allí no es de este mundo». Hay avisos en %T.";
+    }
+    else {
+        if( n == 0 ) s = "Un enterrador apura su copa: «Los muertos no se quedan quietos en %A». Los tablones de %T buscan a alguien que ponga fin a eso.";
+        else if( n == 1 ) s = "Una viajera pálida cuenta que vio sombras con armadura oxidada vagando por %A. En %T hay avisos pidiendo ayuda.";
+        else s = "Un viejo soldado, mirando su jarra: «Lo que se levanta en %A no descansa; ni los huesos ni quien los manda». Pregunta en %T.";
+    }
+    int p = FindSubString( s, "%A" );
+    while( p >= 0 ) {
+        s = GetStringLeft( s, p ) + sArea + GetSubString( s, p + 2, GetStringLength( s ) );
+        p = FindSubString( s, "%A" );
+    }
+    p = FindSubString( s, "%T" );
+    while( p >= 0 ) {
+        s = GetStringLeft( s, p ) + sTablones + GetSubString( s, p + 2, GetStringLength( s ) );
+        p = FindSubString( s, "%T" );
+    }
+    return s;
+}
+
+// En las areas donde aparecen mercenarios (tabernas): cada TAB_RUMOR_ESPERA segundos, el PJ tira d20 + Reunir informacion contra
+// 5 + el CR efectivo (previo a la suba) de cada evento activo que aun no conoce; si sale, se entera del epicentro y de los tablones.
+void TAB_rumores( object pc );
+void TAB_rumores( object pc ) {
+    if( !GetLocalInt( GetArea( pc ), MercSpawn_isActive_VN ) )
+        return;
+    int nAhora = QST_ahora();
+    if( GetLocalInt( pc, "TABrumorProx" ) > nAhora )
+        return;
+    object oMod = GetModule();
+    int k;
+    int bTiro = FALSE;
+    for( k = 1; k <= TAB_MAX_EVENTOS; k++ ) {
+        string sK = IntToString( k );
+        string sId = GetLocalString( oMod, "TABid" + sK );
+        if( sId == "" || GetLocalString( pc, "TABrumor" + sK ) == sId )
+            continue;
+        bTiro = TRUE;
+        int nDc = 5 + GetLocalInt( oMod, "TABoro" + sK ) / TAB_ORO_POR_CR;
+        if( d20() + GetSkillRank( SKILL_GATHER_INF, pc ) < nDc )
+            continue;
+        SetLocalString( pc, "TABrumor" + sK, sId );
+        SendMessageToPC( pc, TAB_rumorTexto( GetLocalString( oMod, "TABtema" + sK ), GetName( GetLocalObject( oMod, "TABcentro" + sK ) ), TAB_tablonesDe( k ) ) );
+    }
+    if( bTiro )
+        SetLocalInt( pc, "TABrumorProx", nAhora + TAB_RUMOR_ESPERA );
+}
+
 void TAB_heartbeatPJ( object pc );
 void TAB_heartbeatPJ( object pc ) {
+    TAB_rumores( pc );
     int nCat;
     for( nCat = 1; nCat <= TAB_CATS; nCat++ ) {
         string sId = GetLocalString( pc, "TABacepto" + IntToString( nCat ) );
