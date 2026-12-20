@@ -25,6 +25,7 @@ sistema y una herramienta de solo lectura (`scripts/rdo.py`) para ubicar y leer 
 | **SPC** premio de combate: XP, loot, cofres | `spc_*.nss`, `experience_inc.nss` | `references/spc-xp.md` | `indice/spc.md` |
 | **IPS** propiedades de items, RPG/RTG | `ips_*.nss` (10) | `references/ips.md` | `indice/ips.md` |
 | **QST** misiones de NPC | `qst_*.nss` (4) | `references/qst.md` | `indice/qst.md` |
+| **Habilidades** (skills, renombres, Sujetar automatica, deshabilitadas, sinergias) | `rdo_const_skill`, `skills_*`, `reglasdelacasa`, `dmfi_execute` | `references/habilidades.md` | - |
 | RW (RandomWay), muerte, mercenarios, mod_* | `rw_*`, `muerte*`, `mercenario*`... | - | `indice/rw.md`, `indice/otros.md` |
 
 Como se conectan: el **SGE** de una zona elige una tabla de `rs_ade` y llama a un generador de `rs_sgetools`; cada criatura queda marcada con su **FAE**;
