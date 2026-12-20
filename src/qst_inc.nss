@@ -1029,6 +1029,15 @@ int QST_formaDeLlamar( object pc, object npc ) {
 /////////////////////////////// NPC que ofrece //////////////////////////////////
 
 // (12/2026) NPC que podria dar una mision (sin mirar si ya tiene una en curso).
+// (12/2026) El NPC va corriendo hacia oDest (guardias que vienen a avisar, NPC que interrumpen el descanso). Se le quitan los modos de deteccion y sigilo,
+// que lo vuelven lento, y se usa un movimiento forzado para que no lo interrumpa ninguna rutina propia.
+void QST_correrHacia( object oNpc, object oDest, float fDist = 2.0 );
+void QST_correrHacia( object oNpc, object oDest, float fDist = 2.0 ) {
+    SetActionMode( oNpc, ACTION_MODE_DETECT, FALSE );
+    SetActionMode( oNpc, ACTION_MODE_STEALTH, FALSE );
+    AssignCommand( oNpc, ActionForceMoveToObject( oDest, TRUE, fDist, 20.0 ) );
+}
+
 int QST_esNpcDador( object o, object pc );
 int QST_esNpcDador( object o, object pc ) {
     return GetIsObjectValid( o )
