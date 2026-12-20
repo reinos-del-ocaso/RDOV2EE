@@ -2,6 +2,7 @@
 #include "salida_inc"
 #include "CIB_frente"
 #include "LetoScript_inc"
+#include "rdo_nom_inc"
 
 void main()
 {
@@ -12,6 +13,7 @@ void main()
 
     if(!(GetIsDM(oPC)))
     {
+        RDO_nomSalir( oPC ); // (12/2026) nombres de jugadores: ultima conexion
         Leto_onExit( oPC );
 
         // Persistencia de puntos de vida

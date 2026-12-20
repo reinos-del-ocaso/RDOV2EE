@@ -34,6 +34,52 @@ void Store_actualizePersistence( object this ) {
 }
 
 
+// (12/2026) Segundos reales (epoch) segun SQLite.
+int Store_ahoraReal();
+int Store_ahoraReal() {
+    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT CAST(strftime('%s','now') AS INTEGER);" );
+    if( SqlStep( q ) )
+        return SqlGetInt( q, 0 );
+    return 0;
+}
+
+// (12/2026) Oro pasivo: desde la ultima vez que se abrio la tienda gana Store_ORO_PASIVO_MAXIMO por dia real, sin pasar de ese
+// tope. Con mas oro (porque le compraron cosas) no gana nada. La primera vez cuenta como un dia entero. Se llama cada vez que un PJ abre la tienda; 'this' es la tienda.
+void Store_ingresoPasivo( object this );
+void Store_ingresoPasivo( object this ) {
+    if( GetObjectType( this ) != OBJECT_TYPE_STORE )
+        return;
+    int oro = GetStoreGold( this );
+    if( oro < 0 ) // tienda con oro ilimitado
+        return;
+    string id = Store_getGoldDatabaseId( this );
+    int ahora = Store_ahoraReal();
+    if( ahora <= 0 )
+        return;
+    int ultima = GetCampaignInt( Store_GOLD_TIME_DATABASE_FILE_NAME, id );
+    if( ultima <= 0 ) // nunca se abrio con este sistema: se cuenta como si hubiera pasado un dia entero
+        ultima = ahora - Store_ORO_PASIVO_PERIODO;
+    if( ultima > ahora || oro >= Store_ORO_PASIVO_MAXIMO ) {
+        SetCampaignInt( Store_GOLD_TIME_DATABASE_FILE_NAME, id, ahora );
+        return;
+    }
+    int transcurrido = ahora - ultima;
+    if( transcurrido > Store_ORO_PASIVO_PERIODO )
+        transcurrido = Store_ORO_PASIVO_PERIODO;
+    int ganado = FloatToInt( IntToFloat( Store_ORO_PASIVO_MAXIMO ) * IntToFloat( transcurrido ) / IntToFloat( Store_ORO_PASIVO_PERIODO ) );
+    if( ganado <= 0 )
+        return; // todavia no llega a 1 de oro: se conserva la hora para no perder lo acumulado
+    if( oro + ganado >= Store_ORO_PASIVO_MAXIMO ) {
+        SetStoreGold( this, Store_ORO_PASIVO_MAXIMO );
+        SetCampaignInt( Store_GOLD_TIME_DATABASE_FILE_NAME, id, ahora );
+    }
+    else {
+        SetStoreGold( this, oro + ganado );
+        // se avanza solo el tiempo que ya se pago, para no perder las fracciones
+        SetCampaignInt( Store_GOLD_TIME_DATABASE_FILE_NAME, id, ultima + FloatToInt( IntToFloat( ganado ) * IntToFloat( Store_ORO_PASIVO_PERIODO ) / IntToFloat( Store_ORO_PASIVO_MAXIMO ) ) );
+    }
+}
+
 /////////////////////////// FUNCIONES DE CLASE /////////////////////////////////
 
 // Debe ser llamada desde el handler del evento onItemAcquire si se pretende que
@@ -120,6 +166,7 @@ void Store_onCloseForEachItemOfTheClient( object item, object cliente, int isEqu
 // Llama a 'Store_onOpenForEachItemOfTheClient(..)' para cada item que posea el cliente.
 void Store_actualizarPrecioItemsArrivoCliente( object cliente );
 void Store_actualizarPrecioItemsArrivoCliente( object cliente ) {
+    Store_ingresoPasivo( OBJECT_SELF ); // (12/2026) oro pasivo del comerciante (OBJECT_SELF es la tienda)
 
     // A todo item equipado: hacerlo vendible si no tiene ninguna prohibicion de venta
     int slotIdIterator = NUM_INVENTORY_SLOTS;

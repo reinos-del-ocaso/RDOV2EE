@@ -1,0 +1,325 @@
+/************************ Nombres de jugadores (NWNX Rename) en Reinos del Ocaso ****************************
+Autor: Claude para Reinos del Ocaso (12/2026).
+Cada jugador ve a los demas como "Desconocido" (gris) hasta que les pone nombre con /nombre (ver rdo_nom_ui).
+- Base de campana "rdo_nombres": nom_jugador (ultima conexion), nom_nombre (nombres puestos), nom_disfraz (disfraces activos),
+  nom_vencido (quien ya tiro Spot contra ese disfraz y si gano).
+- Regla: al observar a X, si X tiene disfraz y el observador NO lo vencio, ve el apodo del disfraz (si lo puso) o "Desconocido";
+  si no, ve el nombre base que puso o "Desconocido". El apodo de un disfraz se borra cuando termina el disfraz.
+- Limpieza: jugadores sin conectarse en RDO_NOM_DIAS_INACTIVO dias pierden sus nombres; los disfraces duran RDO_NOM_DIAS_DISFRAZ dias.
+- Disfrazarse: RDO_nomDisfrazActivar / RDO_nomDisfrazQuitar (el objeto que las llama se define aparte).
+- Percepcion: RDO_nomPercibir(PJ) se llama desde PerceptionSys_playerHandler (pct_obj_inc).
+INTERRUPTOR: RDO_RENAME_ACTIVO. Ponerlo en FALSE si se desactiva NWNX_RENAME en el servidor (compose.yml).
+Los nombres reales NO cambian para los scripts (NWNX_RENAME_OVERWRITE_DISPLAY_NAME=false): GetName sigue dando el real.
+*********************************************************************************/
+
+#include "nwnx_core"
+#include "nwnx_rename"
+
+const int RDO_RENAME_ACTIVO = TRUE;
+const string RDO_NOM_DB = "rdo_nombres";
+const int RDO_NOM_DIAS_INACTIVO = 90;        // sin conectarse: se olvidan sus nombres
+const int RDO_NOM_DIAS_DISFRAZ = 30;         // un disfraz activo se descarta pasado este tiempo
+const float RDO_NOM_DISTANCIA = 20.0;        // 60 pies: distancia maxima para la tirada y para el aviso
+const float RDO_NOM_AVISO_ESPERA = 3600.0;   // el aviso de /nombre se da como mucho una vez por hora real
+const int RDO_NOM_SKILL_DISFRAZ = SKILL_BLUFF; // skill del disfrazado en la contratirada contra el Spot del observador
+const string RDO_NOM_DESCONOCIDO = "Desconocido";
+const string RDO_NOM_GRIS = "<c~~~>";
+
+// TRUE si NWNX y su plugin Rename estan cargados. Se pregunta una vez y se guarda en el modulo.
+int RDO_nomActivo();
+int RDO_nomActivo() {
+    if( !RDO_RENAME_ACTIVO )
+        return FALSE;
+    object oMod = GetModule();
+    int n = GetLocalInt( oMod, "RDOnwnxRen" );
+    if( n == 0 ) {
+        n = NWNX_Core_PluginExists( "NWNX_Rename" ) ? 1 : 2;
+        SetLocalInt( oMod, "RDOnwnxRen", n );
+        WriteTimestampedLogEntry( n == 1 ? "RDO: NWNX Rename disponible." : "RDO: NWNX Rename NO disponible; los jugadores se ven con su nombre real." );
+    }
+    return n == 1;
+}
+
+// Crea las tablas una vez por arranque.
+void RDO_nomTablas();
+void RDO_nomTablas() {
+    object oMod = GetModule();
+    if( GetLocalInt( oMod, "RDOnomTab" ) )
+        return;
+    SetLocalInt( oMod, "RDOnomTab", TRUE );
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_jugador(pj TEXT PRIMARY KEY, ultima INTEGER NOT NULL);" ) );
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_nombre(obs TEXT NOT NULL, obj TEXT NOT NULL, disfraz TEXT NOT NULL DEFAULT '', nombre TEXT NOT NULL, PRIMARY KEY(obs, obj, disfraz));" ) );
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_disfraz(pj TEXT PRIMARY KEY, desde INTEGER NOT NULL, token TEXT NOT NULL);" ) );
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_vencido(pj TEXT NOT NULL, obs TEXT NOT NULL, gano INTEGER NOT NULL, PRIMARY KEY(pj, obs));" ) );
+}
+
+// Identificador persistente de un PJ (UUID del personaje).
+string RDO_nomId( object oPJ );
+string RDO_nomId( object oPJ ) {
+    return GetObjectUUID( oPJ );
+}
+
+// Limpieza al arrancar el modulo.
+void RDO_nomPurgarCarga();
+void RDO_nomPurgarCarga() {
+    string sInact = "(SELECT pj FROM nom_jugador WHERE ultima < CAST(strftime('%s','now') AS INTEGER) - " + IntToString( RDO_NOM_DIAS_INACTIVO * 86400 ) + ")";
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_nombre WHERE obs IN " + sInact + " OR obj IN " + sInact + ";" ) );
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_disfraz WHERE pj IN " + sInact + ";" ) );
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_vencido WHERE pj IN " + sInact + " OR obs IN " + sInact + ";" ) );
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_jugador WHERE ultima < CAST(strftime('%s','now') AS INTEGER) - " + IntToString( RDO_NOM_DIAS_INACTIVO * 86400 ) + ";" ) );
+    // disfraces viejos y todo lo que dependia de ellos (apodos y tiradas)
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_disfraz WHERE desde < CAST(strftime('%s','now') AS INTEGER) - " + IntToString( RDO_NOM_DIAS_DISFRAZ * 86400 ) + ";" ) );
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_vencido WHERE pj NOT IN (SELECT pj FROM nom_disfraz);" ) );
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_nombre WHERE disfraz <> '' AND disfraz NOT IN (SELECT token FROM nom_disfraz);" ) );
+}
+
+// Si oObs ya tiro contra el disfraz actual de sPj: -1 = no tiro, 0 = tiro y perdio, 1 = tiro y gano.
+int RDO_nomTirada( string sPj, string sObs );
+int RDO_nomTirada( string sPj, string sObs ) {
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "SELECT gano FROM nom_vencido WHERE pj = @p AND obs = @o;" );
+    SqlBindString( q, "@p", sPj );
+    SqlBindString( q, "@o", sObs );
+    if( SqlStep( q ) )
+        return SqlGetInt( q, 0 );
+    return -1;
+}
+
+// Token del disfraz bajo el cual oObs ve a oObj ("" si lo ve sin disfraz: nunca tiene disfraz o lo desenmascaro).
+string RDO_nomDisfrazVisto( object oObj, object oObs );
+string RDO_nomDisfrazVisto( object oObj, object oObs ) {
+    string sTok = GetLocalString( oObj, "RDOdisfTok" );
+    if( sTok == "" )
+        return "";
+    if( RDO_nomTirada( RDO_nomId( oObj ), RDO_nomId( oObs ) ) == 1 )
+        return "";
+    return sTok;
+}
+
+// Nombre con el que oObs ve a oObj ("" = Desconocido).
+string RDO_nomNombreVisible( object oObj, object oObs );
+string RDO_nomNombreVisible( object oObj, object oObs ) {
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "SELECT nombre FROM nom_nombre WHERE obs = @o AND obj = @t AND disfraz = @d;" );
+    SqlBindString( q, "@o", RDO_nomId( oObs ) );
+    SqlBindString( q, "@t", RDO_nomId( oObj ) );
+    SqlBindString( q, "@d", RDO_nomDisfrazVisto( oObj, oObs ) );
+    if( SqlStep( q ) )
+        return SqlGetString( q, 0 );
+    return "";
+}
+
+// Aplica en el plugin lo que oObs debe ver de oObj y lo recuerda en oObs (RDOn_<uuid>) para el aviso.
+void RDO_nomAplicar( object oObj, object oObs );
+void RDO_nomAplicar( object oObj, object oObs ) {
+    if( !RDO_nomActivo() || oObj == oObs || !GetIsObjectValid( oObj ) || !GetIsObjectValid( oObs ) )
+        return;
+    string sNombre = RDO_nomNombreVisible( oObj, oObs );
+    SetLocalString( oObs, "RDOn_" + RDO_nomId( oObj ), sNombre );
+    if( sNombre == "" )
+        NWNX_Rename_ClearPCNameOverride( oObj, oObs ); // vuelve a regir el "Desconocido" global
+    else
+        NWNX_Rename_SetPCNameOverride( oObj, sNombre, "", "", NWNX_RENAME_PLAYERNAME_DEFAULT, oObs );
+}
+
+// Re-aplica lo que ven todos los demas jugadores de oPJ.
+void RDO_nomReaplicarA( object oPJ );
+void RDO_nomReaplicarA( object oPJ ) {
+    object o = GetFirstPC();
+    while( GetIsObjectValid( o ) ) {
+        if( o != oPJ && !GetIsDM( o ) )
+            RDO_nomAplicar( oPJ, o );
+        o = GetNextPC();
+    }
+}
+
+// Al conectarse un jugador: se registra, se limpian los nombres de jugadores que ya no estan activos y se aplica todo.
+void RDO_nomEntrar( object oPJ );
+void RDO_nomEntrar( object oPJ ) {
+    if( !RDO_nomActivo() || GetIsDM( oPJ ) )
+        return;
+    RDO_nomTablas();
+    string sId = RDO_nomId( oPJ );
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "INSERT OR REPLACE INTO nom_jugador(pj, ultima) VALUES(@p, CAST(strftime('%s','now') AS INTEGER));" );
+    SqlBindString( q, "@p", sId );
+    SqlStep( q );
+    // nombres que este jugador puso a gente que ya no esta activa
+    q = SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_nombre WHERE obs = @p AND obj NOT IN (SELECT pj FROM nom_jugador WHERE ultima >= CAST(strftime('%s','now') AS INTEGER) - " + IntToString( RDO_NOM_DIAS_INACTIVO * 86400 ) + ");" );
+    SqlBindString( q, "@p", sId );
+    SqlStep( q );
+    // disfraz vigente (persiste entre sesiones)
+    q = SqlPrepareQueryCampaign( RDO_NOM_DB, "SELECT token FROM nom_disfraz WHERE pj = @p;" );
+    SqlBindString( q, "@p", sId );
+    if( SqlStep( q ) )
+        SetLocalString( oPJ, "RDOdisfTok", SqlGetString( q, 0 ) );
+    else
+        DeleteLocalString( oPJ, "RDOdisfTok" );
+    // todos lo ven "Desconocido" salvo el mismo
+    NWNX_Rename_SetPCNameOverride( oPJ, RDO_NOM_DESCONOCIDO, RDO_NOM_GRIS, "</c>", NWNX_RENAME_PLAYERNAME_DEFAULT );
+    NWNX_Rename_SetPCNameOverride( oPJ, GetName( oPJ, TRUE ), "", "", NWNX_RENAME_PLAYERNAME_DEFAULT, oPJ );
+    object o = GetFirstPC();
+    while( GetIsObjectValid( o ) ) {
+        if( o != oPJ && !GetIsDM( o ) ) {
+            RDO_nomAplicar( o, oPJ );
+            RDO_nomAplicar( oPJ, o );
+        }
+        o = GetNextPC();
+    }
+}
+
+// Al salir: se anota la ultima conexion.
+void RDO_nomSalir( object oPJ );
+void RDO_nomSalir( object oPJ ) {
+    if( !RDO_nomActivo() || GetIsDM( oPJ ) )
+        return;
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "INSERT OR REPLACE INTO nom_jugador(pj, ultima) VALUES(@p, CAST(strftime('%s','now') AS INTEGER));" );
+    SqlBindString( q, "@p", RDO_nomId( oPJ ) );
+    SqlStep( q );
+}
+
+// Quita todos los caracteres que no sirven en un nombre ('<' y '>' por los codigos de color, controles) y recorta a 30.
+string RDO_nomLimpiar( string sNombre );
+string RDO_nomLimpiar( string sNombre ) {
+    string sOut = "";
+    int n = GetStringLength( sNombre );
+    int i;
+    for( i = 0; i < n && GetStringLength( sOut ) < 30; i++ ) {
+        string c = GetSubString( sNombre, i, 1 );
+        if( c == "<" || c == ">" || c == "\n" || c == "\r" || c == "\t" )
+            continue;
+        sOut += c;
+    }
+    while( GetStringLeft( sOut, 1 ) == " " )
+        sOut = GetStringRight( sOut, GetStringLength( sOut ) - 1 );
+    while( GetStringRight( sOut, 1 ) == " " )
+        sOut = GetStringLeft( sOut, GetStringLength( sOut ) - 1 );
+    if( GetStringLength( sOut ) < 2 )
+        return "";
+    return sOut;
+}
+
+// oObs le pone (o quita, con "") nombre a oObj. Si lo ve disfrazado y no lo desenmascaro, es un apodo atado al disfraz.
+void RDO_nomGuardar( object oObs, object oObj, string sNombre );
+void RDO_nomGuardar( object oObs, object oObj, string sNombre ) {
+    if( !RDO_nomActivo() )
+        return;
+    string sLimpio = RDO_nomLimpiar( sNombre );
+    string sDisf = RDO_nomDisfrazVisto( oObj, oObs );
+    sqlquery q;
+    if( sLimpio == "" ) {
+        q = SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_nombre WHERE obs = @o AND obj = @t AND disfraz = @d;" );
+        SqlBindString( q, "@o", RDO_nomId( oObs ) );
+        SqlBindString( q, "@t", RDO_nomId( oObj ) );
+        SqlBindString( q, "@d", sDisf );
+    }
+    else {
+        q = SqlPrepareQueryCampaign( RDO_NOM_DB, "INSERT OR REPLACE INTO nom_nombre(obs, obj, disfraz, nombre) VALUES(@o, @t, @d, @n);" );
+        SqlBindString( q, "@o", RDO_nomId( oObs ) );
+        SqlBindString( q, "@t", RDO_nomId( oObj ) );
+        SqlBindString( q, "@d", sDisf );
+        SqlBindString( q, "@n", sLimpio );
+    }
+    SqlStep( q );
+    RDO_nomAplicar( oObj, oObs );
+}
+
+// Un PJ se pone un disfraz nuevo: todos pasan a verlo "Desconocido" (o con su apodo, que se reinicia) y vuelven a tirar.
+void RDO_nomDisfrazActivar( object oPJ );
+void RDO_nomDisfrazActivar( object oPJ ) {
+    if( !RDO_nomActivo() || GetIsDM( oPJ ) )
+        return;
+    RDO_nomTablas();
+    string sId = RDO_nomId( oPJ );
+    string sTok = "d" + IntToString( Random( 2000000000 ) );
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "INSERT OR REPLACE INTO nom_disfraz(pj, desde, token) VALUES(@p, CAST(strftime('%s','now') AS INTEGER), @t);" );
+    SqlBindString( q, "@p", sId );
+    SqlBindString( q, "@t", sTok );
+    SqlStep( q );
+    q = SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_vencido WHERE pj = @p;" );
+    SqlBindString( q, "@p", sId );
+    SqlStep( q );
+    q = SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_nombre WHERE obj = @p AND disfraz <> '';" );
+    SqlBindString( q, "@p", sId );
+    SqlStep( q );
+    SetLocalString( oPJ, "RDOdisfTok", sTok );
+    object o = GetFirstPC();
+    while( GetIsObjectValid( o ) ) {
+        DeleteLocalString( o, "RDOt_" + sId );
+        o = GetNextPC();
+    }
+    RDO_nomReaplicarA( oPJ );
+}
+
+// El PJ se quita el disfraz: se borran sus apodos y las tiradas; cada uno vuelve a ver el nombre base (o Desconocido).
+void RDO_nomDisfrazQuitar( object oPJ );
+void RDO_nomDisfrazQuitar( object oPJ ) {
+    if( !RDO_nomActivo() || GetIsDM( oPJ ) )
+        return;
+    RDO_nomTablas();
+    string sId = RDO_nomId( oPJ );
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_disfraz WHERE pj = @p;" );
+    SqlBindString( q, "@p", sId );
+    SqlStep( q );
+    q = SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_vencido WHERE pj = @p;" );
+    SqlBindString( q, "@p", sId );
+    SqlStep( q );
+    q = SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_nombre WHERE obj = @p AND disfraz <> '';" );
+    SqlBindString( q, "@p", sId );
+    SqlStep( q );
+    DeleteLocalString( oPJ, "RDOdisfTok" );
+    object o = GetFirstPC();
+    while( GetIsObjectValid( o ) ) {
+        DeleteLocalString( o, "RDOt_" + sId );
+        o = GetNextPC();
+    }
+    RDO_nomReaplicarA( oPJ );
+}
+
+// Arranque del modulo: tablas y limpieza.
+void RDO_nomCargaModulo();
+void RDO_nomCargaModulo() {
+    if( !RDO_nomActivo() )
+        return;
+    RDO_nomTablas();
+    RDO_nomPurgarCarga();
+    SetEventScript( GetModule(), EVENT_SCRIPT_MODULE_ON_PLAYER_TARGET, "rdo_nom_tgt" ); // elegir jugador con el cursor (/nombre)
+}
+
+// Percepcion (heartbeat de oPJ): los demas jugadores que ven a oPJ dentro de 60 ft tiran Spot contra su disfraz (una sola vez por
+// disfraz) y reciben el aviso de /nombre (una vez por hora) si le ven como Desconocido.
+void RDO_nomPercibir( object oPJ );
+void RDO_nomPercibir( object oPJ ) {
+    if( !RDO_nomActivo() || GetIsDM( oPJ ) )
+        return;
+    string sTok = GetLocalString( oPJ, "RDOdisfTok" );
+    string sId = RDO_nomId( oPJ );
+    object oArea = GetArea( oPJ );
+    object d = GetFirstPC();
+    while( GetIsObjectValid( d ) ) {
+        if( d != oPJ && !GetIsDM( d ) && GetArea( d ) == oArea && GetDistanceBetween( d, oPJ ) <= RDO_NOM_DISTANCIA && GetObjectSeen( oPJ, d ) ) {
+            if( sTok != "" && GetLocalString( d, "RDOt_" + sId ) != sTok ) {
+                SetLocalString( d, "RDOt_" + sId, sTok );
+                if( RDO_nomTirada( sId, RDO_nomId( d ) ) == -1 ) {
+                    int bGano = d20() + GetSkillRank( SKILL_SPOT, d ) >= d20() + GetSkillRank( RDO_NOM_SKILL_DISFRAZ, oPJ );
+                    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "INSERT OR REPLACE INTO nom_vencido(pj, obs, gano) VALUES(@p, @o, @g);" );
+                    SqlBindString( q, "@p", sId );
+                    SqlBindString( q, "@o", RDO_nomId( d ) );
+                    SqlBindInt( q, "@g", bGano );
+                    SqlStep( q );
+                    if( bGano ) {
+                        RDO_nomAplicar( oPJ, d );
+                        if( GetLocalString( d, "RDOn_" + sId ) == "" )
+                            SendMessageToPC( d, "Notas que alguien lleva un disfraz, pero no sabes quien es." );
+                        else
+                            SendMessageToPC( d, "Ves a traves de un disfraz: reconoces a " + GetLocalString( d, "RDOn_" + sId ) + "." );
+                    }
+                }
+            }
+            // aviso de /nombre si lo ve como Desconocido
+            if( GetLocalString( d, "RDOn_" + sId ) == "" && !GetLocalInt( d, "RDOnomAviso" ) ) {
+                SendMessageToPC( d, "Ves a alguien que no conoces. Para ponerle un nombre, escribe /nombre y elige al jugador con el cursor." );
+                SetLocalInt( d, "RDOnomAviso", TRUE );
+                DelayCommand( RDO_NOM_AVISO_ESPERA, DeleteLocalInt( d, "RDOnomAviso" ) );
+            }
+        }
+        d = GetNextPC();
+    }
+}

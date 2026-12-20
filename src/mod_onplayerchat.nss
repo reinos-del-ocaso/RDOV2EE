@@ -17,6 +17,7 @@ cada cosa.
 #include "VolumeCtrl_inc"
 #include "DMSpy_inc"
 #include "Listener_inc"
+#include "rdo_nom_ui"
 
 const string SILENCED_MESSAGE   = "...";
 const string ASLEEP_MESSAGE     = "zzz";
@@ -42,6 +43,12 @@ void main()
     message.speaker     = GetPCChatSpeaker();
     message.volume      = GetPCChatVolume();
     message.content     = GetPCChatMessage();
+
+    // (12/2026) /nombre: ponerle nombre a otro jugador (NWNX Rename). El comando no se muestra en el chat.
+    if( RDO_nomChat( message.speaker, message.content ) ) {
+        SetPCChatMessage( "" );
+        return;
+    }
 
     //Herramientas de testeo varias (es mas comodo meter cosas aca que andar creando varitas)
     //Tester_onPlayerChat( message.content, message.speaker );

@@ -33,6 +33,11 @@ services:
       NWNX_CREATURE_SKIP: "n"               # activa el plugin Creature (NWNX_<PLUGIN>_SKIP=n)
       NWNX_EVENTS_SKIP: "n"                 # plugin Events: sonda temporal de oro (src/rdo_ev_sonda.nss)
       NWNX_REVEAL_SKIP: "n"                 # plugin Reveal: muestra criaturas en sigilo a quien las detecta (src/rdo_reveal_inc.nss)
+      # Plugin Rename: cada jugador ve a los demas como "Desconocido" hasta ponerles nombre con /nombre (src/rdo_nom_inc.nss)
+      NWNX_RENAME_SKIP: "n"
+      NWNX_RENAME_ON_MODULE_CHAR_LIST: "true"   # la lista de personajes al conectarse tambien muestra los nombres reemplazados
+      NWNX_RENAME_ON_PLAYER_LIST: "true"        # lista de jugadores: nombre reemplazado + nombre de cuenta
+      NWNX_RENAME_OVERWRITE_DISPLAY_NAME: "false" # los scripts y DMs siguen viendo el nombre real
       # Plugin Optimizations (https://nwnxee.github.io/unified/group__optimizations.html): todo activo salvo
       # ALTERNATE_GAME_OBJECT_UPDATE, que es experimental y rompe NWNX_Appearance, varias funciones de NWNX_Player
       # (nombres, resaltado, cursor, transformaciones visuales) y NWNX_Visibility ALWAYS_VISIBLE.
