@@ -1960,9 +1960,35 @@ void QST_escPulso( string sId );
 
 object QST_escCrearPlebeyo( location lUbic, int nCr );
 object QST_escCrearPlebeyo( location lUbic, int nCr ) {
-    object o = CreateObject( OBJECT_TYPE_CREATURE, Random( 2 ) == 0 ? "plebeyo" : "plebeyo001", lUbic, FALSE );
+    // copia de un plebeyo que ya anda por el modulo (asi trae su propia cara, ropa, etc., sin un randomizador); si no hay
+    // ninguno, se crea desde el blueprint. El nombre se vuelve a sortear como hace sc_onspawnmercr.
+    object oModelo = OBJECT_INVALID;
+    int nVistos = 0;
+    int nIdx;
+    for( nIdx = 0; nIdx < 80; nIdx++ ) {
+        object oCand = GetObjectByTag( "Plebeyo", nIdx );
+        if( !GetIsObjectValid( oCand ) )
+            break;
+        if( GetObjectType( oCand ) == OBJECT_TYPE_CREATURE && !GetIsDead( oCand ) && !GetLocalInt( oCand, "QSTescNpc" )
+            && GetAssociateType( oCand ) == ASSOCIATE_TYPE_NONE && GetLocalString( oCand, "QSTid" ) == "" ) {
+            nVistos++;
+            if( Random( nVistos ) == 0 )
+                oModelo = oCand;
+        }
+    }
+    object o = OBJECT_INVALID;
+    if( GetIsObjectValid( oModelo ) )
+        o = CopyObject( oModelo, lUbic, OBJECT_INVALID, "" );
+    if( !GetIsObjectValid( o ) )
+        o = CreateObject( OBJECT_TYPE_CREATURE, Random( 2 ) == 0 ? "plebeyo" : "plebeyo001", lUbic, FALSE );
     if( !GetIsObjectValid( o ) )
         return OBJECT_INVALID;
+    if( GetLocalInt( o, "TieneNombrePropio" ) == 0 ) {
+        if( GetGender( o ) == GENDER_MALE )
+            SetName( o, RandomName( NAME_FIRST_GENERIC_MALE ) + " " + RandomName( NAME_LAST_HUMAN ) );
+        else if( GetGender( o ) == GENDER_FEMALE )
+            SetName( o, RandomName( NAME_FIRST_HUMAN_FEMALE ) + " " + RandomName( NAME_LAST_HUMAN ) );
+    }
     // sin IA: solo queda el script de aparicion (que ya corrio y le puso nombre); los eventos que hacen falta son propios
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_HEARTBEAT, "" );
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_NOTICE, "" );
