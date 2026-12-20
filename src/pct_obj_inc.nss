@@ -293,9 +293,9 @@ void PerceptionSys_playerHandler() {
                         float relativeAngle = PerceptionSys_getRelativeAngle( GetLocation(detector), GetPosition(detectable) );
                         string directionDescription = PerceptionSys_relativeAngleToText( FloatToInt( relativeAngle ) );
                         string fuzzyDistanceDescription = PerceptionSys_fuzzyDistanceToText( GetDistanceBetween( detectable, detector ) );
-                        // (12/2026) NWNX Reveal: se la oye (sin verla) ademas del mensaje. Solo funciona con sigilo.
-                        if( detectableIsInStealthMode )
-                            RDO_revelar( detectable, detector, FALSE );
+                        // (12/2026) NWNX Reveal: se la oye (sin verla) ademas del mensaje. Pensado para sigilo; tambien se prueba con
+                        // invisibilidad/oscuridad (si el plugin no lo respeta no pasa nada y queda solo el mensaje).
+                        RDO_revelar( detectable, detector, FALSE );
                         SendMessageToPC( detector, "Escuchas algo " + fuzzyDistanceDescription + " de " + directionDescription );
 
                     }
