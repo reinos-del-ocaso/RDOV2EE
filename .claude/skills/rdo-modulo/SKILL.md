@@ -125,3 +125,9 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Cuerpo cargado y revivir (`muerte_dstrcuerp`, `MPdesde` en `fugue`): un jugador conectado que carga el cuerpo impide revivir solo los primeros 5 minutos desde la muerte; despues se puede revivir aunque lo tengan. Quien muere con cuerpos cargados los suelta (`soltarCuerposCargados`) y en el fugue no se puede tener cuerpos (`Muerte_destruirCuerposCargados`).
 - La condena de carcel propia (`RDOcondenaMin`) no lleva el tope de 8 minutos de la condena clasica (tope de seguridad 240).
 - Quitado el contador antiguo de carcel por PvP (+12/+6 minutos en `PVP/Carcel` y marca `PVP/Assasin` al matar jugadores): lo reemplaza la infamia. Siguen vivos el robo (`mod_onacquire`, +3) y quienes leen la marca `Assasin` (puertas del gremio, `mod_onunacquire`).
+
+## Orfebres (comerciante de nombres) y edicion de areas (12/2026)
+
+- El "orfebre" es el comerciante que renombra items: criatura `namingmerchant_9` (tag `NamingMerchant`) + cofre `chestofnames` (tag `ChestofNames`, los scripts `nmr_*`/`namer_*` buscan el cofre mas cercano por tag). Las areas `orfebre001` (Benzor), `orfebre002` (Brosna), `orfebre003` (Tobaro) y `kkorfebre` (Karak Kadrim) comparten tileset; solo Benzor los tenia: se copiaron a las demas rotando posicion y orientacion segun el giro de cada area (Brosna -90 grados, Karak Kadrim 180, Tobaro igual).
+- Para editar `.git`/`.are` desde Python: `scripts/gff_rw.py` (parse/write de GFF, ver su cabecera).
+
