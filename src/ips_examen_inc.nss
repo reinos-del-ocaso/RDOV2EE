@@ -186,13 +186,21 @@ void IPS_examenOnNui() {
     if( sElem == "ex_pagar" ) {
         if( IPS_Item_getIsKnown( oItem ) || !IPS_examenPuedePagar( oPJ, oItem ) ) {
             NuiDestroy( oPJ, nTok );
+            SendMessageToPC( oPJ, "Ya no puedes pagar la identificación: el ítem no está en tu mochila o cerraste la tienda. Vuelve a examinarlo." );
             return;
         }
         int nCosto = IPS_examenCosto( oItem );
         if( nCosto < 1 )
             nCosto = 1;
-        if( GetGold( oPJ ) < nCosto ) {
-            SendMessageToPC( oPJ, "¡No tienes suficiente dinero!" );
+        // el oro se vuelve a comprobar ahora (pudo haberlo dejado en el suelo o gastado con la ventana abierta) y se cobra ANTES de identificar
+        int nOroAntes = GetGold( oPJ );
+        if( nOroAntes < nCosto ) {
+            SendMessageToPC( oPJ, "No tenías suficiente oro (" + IntToString( nCosto ) + "). Inténtalo de nuevo cuando lo tengas." );
+            return;
+        }
+        AssignCommand( oPJ, TakeGoldFromCreature( nCosto, oPJ, TRUE ) );
+        if( GetGold( oPJ ) > nOroAntes - nCosto ) {
+            SendMessageToPC( oPJ, "No se pudo cobrar el oro. Inténtalo de nuevo." );
             return;
         }
         int bMaldito = ( IPS_Item_getFlags( oItem ) & IPS_ITEM_FLAG_IS_CURSED ) != 0;
@@ -201,7 +209,6 @@ void IPS_examenOnNui() {
         IPS_examenMarcarMaldito( oItem, sMaldiciones );
         IPS_Item_setAsKnown( oItem, bEquipado ? oPJ : OBJECT_INVALID );
         IPS_Item_adjustGoldValue( oItem, oPJ );
-        AssignCommand( oPJ, TakeGoldFromCreature( nCosto, oPJ, TRUE ) );
         string sTxt;
         if( bMaldito )
             sTxt = "*El mercader estudia el objeto un momento, y luego de revisar en algunos libros se dirige hacia ti para enumerarte sus cualidades mágicas:*" + report.message + "\n\n¿Entendió bien lo que le dije? ¡Está maldito! Yo que usted me quito eso de encima." + ( sMaldiciones != "" ? IPS_examenTextoMaldito( sMaldiciones ) : "" );
