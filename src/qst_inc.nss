@@ -451,6 +451,18 @@ void QST_grafoConstruir() {
 
 /////////////////////////////// zona de la mision ///////////////////////////////
 
+// (12/2026) Registro unico de areas ocupadas: un area que ya es parte de una mision (jefe QSTid, caceria QSTcaza/QSTcazaAlt, destino de escolta
+// QSTescDest/QSTescApag) o de un evento de tablon (TABid) no puede ser elegida por otra mision ni por otro evento. Todo selector de areas debe usar
+// esta funcion (QST_buscarZona, QST_buscarGrupoCaza, QST_escBuscarDestino y TAB_libre). bVacia: ademas sin PJ adentro.
+int QST_areaLibre( object a, int bVacia = FALSE );
+int QST_areaLibre( object a, int bVacia = FALSE ) {
+    return GetIsObjectValid( a )
+        && GetLocalString( a, "QSTid" ) == "" && GetLocalString( a, "TABid" ) == ""
+        && GetLocalString( a, "QSTcaza" ) == "" && !GetLocalInt( a, "QSTcazaAlt" )
+        && GetLocalString( a, "QSTescDest" ) == "" && !GetLocalInt( a, "QSTescApag" )
+        && ( !bVacia || !Area_isAPjInside( a ) );
+}
+
 // Zona vacia del CR del nivel dado (+-1), a 10 areas o menos de 'origen'. Sortea entre las 3 mejores.
 object QST_buscarZona( object origen, int nNivel );
 object QST_buscarZona( object origen, int nNivel ) {
@@ -473,9 +485,7 @@ object QST_buscarZona( object origen, int nNivel ) {
         object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( q, 0 ) );
         if( GetIsObjectValid( a )
             && GetLocalInt( a, RS_estado_VN ) == RS_Estado_PASIVO
-            && GetLocalString( a, "QSTid" ) == ""
-            && GetLocalString( a, "QSTcaza" ) == "" && !GetLocalInt( a, "QSTcazaAlt" ) && GetLocalString( a, "TABid" ) == ""
-            && GetLocalString( a, "QSTescDest" ) == "" && !Area_isAPjInside( a ) ) {
+            && QST_areaLibre( a, TRUE ) ) {
             nValidas++;
             if( nValidas == 1 ) o1 = a;
             else if( nValidas == 2 ) o2 = a;
@@ -1397,7 +1407,7 @@ int QST_buscarGrupoCaza( object origen, int nNivel ) {
         int nCant = 0;
         while( SqlStep( g ) ) {
             object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( g, 0 ) );
-            if( GetIsObjectValid( a ) && GetLocalString( a, "QSTcaza" ) == "" && !GetLocalInt( a, "QSTcazaAlt" ) && GetLocalString( a, "QSTid" ) == "" && GetLocalString( a, "TABid" ) == "" ) {
+            if( QST_areaLibre( a ) ) {
                 SetLocalObject( oMod, "QSTgrupo" + IntToString( nCant ), a );
                 nCant++;
             }
@@ -2476,9 +2486,7 @@ object QST_escBuscarDestino( object origen, int nNivel ) {
     SqlBindInt( q, "@min", QST_ESC_DIST_MIN );
     while( SqlStep( q ) ) {
         object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( q, 0 ) );
-        if( GetIsObjectValid( a ) && !GetLocalInt( a, "QSTciudad" ) && !GetIsAreaInterior( a )
-            && GetLocalString( a, "QSTid" ) == "" && GetLocalString( a, "QSTescDest" ) == ""
-            && GetLocalString( a, "TABid" ) == "" && !Area_isAPjInside( a ) )
+        if( GetIsObjectValid( a ) && !GetLocalInt( a, "QSTciudad" ) && !GetIsAreaInterior( a ) && QST_areaLibre( a, TRUE ) )
             return a;
     }
     return OBJECT_INVALID;

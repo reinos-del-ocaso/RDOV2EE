@@ -92,9 +92,7 @@ int TAB_minutos( int k ) {
 // Area sin nada de misiones ni otro evento encima. bVacia: ademas sin PJ adentro.
 int TAB_libre( object a, int bVacia );
 int TAB_libre( object a, int bVacia ) {
-    return GetIsObjectValid( a ) && GetLocalString( a, "QSTid" ) == "" && GetLocalString( a, "TABid" ) == ""
-        && GetLocalString( a, "QSTcaza" ) == "" && !GetLocalInt( a, "QSTcazaAlt" ) && GetLocalString( a, "QSTescDest" ) == ""
-        && ( !bVacia || !Area_isAPjInside( a ) );
+    return QST_areaLibre( a, bVacia ); // (12/2026) registro unico de areas ocupadas (qst_inc)
 }
 
 // Deja las areas vecinas libres de la central en TABvtmp0..n-1 (4 al azar). Devuelve cuantas.
