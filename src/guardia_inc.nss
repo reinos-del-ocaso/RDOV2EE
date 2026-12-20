@@ -113,7 +113,9 @@ int GRD_armaDesenvainada( object oPC ) {
     object oArma = GetItemInSlot( INVENTORY_SLOT_RIGHTHAND, oPC );
     if( !GetIsObjectValid( oArma ) || GetBaseItemType( oArma ) == BASE_ITEM_MAGICSTAFF || GetStringLeft( GetTag( oArma ), 4 ) == "ZEP_" )
         return FALSE;
-    return Item_GetIsMeleeWeapon( oArma ) || Item_GetIsRangedWeapon( oArma );
+    // (12/2026) Item_GetIsMeleeWeapon no incluye la guadana ni el tridente: eran armas que los guardias ignoraban
+    int nBase = GetBaseItemType( oArma );
+    return Item_GetIsMeleeWeapon( oArma ) || Item_GetIsRangedWeapon( oArma ) || nBase == BASE_ITEM_SCYTHE || nBase == BASE_ITEM_TRIDENT;
 }
 
 void GRD_decir( object oGuardia, string sTexto );
@@ -554,11 +556,7 @@ void GRD_onNui() {
             return;
         }
         AssignCommand( oPC, TakeGoldFromCreature( nMulta, oPC, TRUE ) );
-        if( GetGold( oPC ) > nOro - nMulta ) {
-            SetLocalString( oPC, "GRDmsg", "No se pudo cobrar la multa. Inténtalo de nuevo." );
-            GRD_refrescar( oPC );
-            return;
-        }
+        // (12/2026) sin segunda comprobacion: el oro ya se verifico arriba y GetGold puede seguir mostrando el valor anterior justo despues de cobrar
         GRD_resolverEnPaz( oPC, "Gracias. Y la próxima vez, el arma envainada." );
     }
     else if( sElem == "g_sinoro" ) {
