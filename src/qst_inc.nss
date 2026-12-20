@@ -2875,6 +2875,9 @@ void QST_escLlegada( object npc, object pc ) {
     SetLocalString( otro, "QSTescDe", GetLocalString( npc, "QSTid" ) );
     SetLocalObject( npc, "QSTotro", otro );
     SetLocalInt( npc, "QSTescN", 0 );
+    // (12/2026) aviso de llegada en las tres variantes
+    AssignCommand( npc, SpeakString( "Llegamos... ahora debemos encontrar a " + GetName( otro ) + "." ) );
+    SendMessageToPC( pc, GetName( npc ) + ": Llegamos... ahora debemos encontrar a " + GetName( otro ) + "." );
     if( nVar == 1 ) {
         QST_escApagarSpawn( area ); // (12/2026) por si la emboscada fallo y paso a A (ya estaba apagado desde que se reservo el destino)
         object oMaestro = GetMaster( npc );
@@ -2884,8 +2887,6 @@ void QST_escLlegada( object npc, object pc ) {
         SetLocalInt( npc, "QSTescFin", QST_ahora() + QST_ESC_PLAZO_ENCUENTRO );
         DeleteLocalInt( npc, "QSTescJunto" );
         AssignCommand( npc, ClearAllActions( TRUE ) );
-        AssignCommand( npc, SpeakString( "Llegamos... ahora debemos encontrar a " + GetName( otro ) + "." ) );
-        SendMessageToPC( pc, GetName( npc ) + ": Llegamos... ahora debemos encontrar a " + GetName( otro ) + "." );
     }
     else {
         SetLocalInt( npc, "QSTrescate", QST_escOro( pc, QST_ESC_XP_A_MIN + Random( QST_ESC_XP_A_MAX - QST_ESC_XP_A_MIN + 1 ) ) );
