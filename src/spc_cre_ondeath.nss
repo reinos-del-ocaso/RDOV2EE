@@ -61,7 +61,7 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
             // Va por un script aparte (qst_muerte) porque qst_inc incluye a spc_inc.
             object miembroQst = GetFirstFactionMember( liderEquipoAgresor, TRUE );
             while( GetIsObjectValid( miembroQst ) ) {
-                if( GetLocalString( miembroQst, "QSTid" ) != "" && GetArea( miembroQst ) == GetArea( criaturaAgredida ) ) {
+                if( ( GetLocalString( miembroQst, "QSTid" ) != "" || GetLocalString( criaturaAgredida, "TABid" ) != "" ) && GetArea( miembroQst ) == GetArea( criaturaAgredida ) ) {
                     SetLocalObject( GetModule(), "QSTmiembro", miembroQst );
                     ExecuteScript( "qst_muerte", criaturaAgredida );
                 }

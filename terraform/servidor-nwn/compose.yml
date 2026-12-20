@@ -9,8 +9,12 @@
 services:
 
   nwserver:
-    # Imagen comunitaria (la de Beamdog está abandonada). Trae arm64 y amd64.
-    image: urothis/nwserver:8193.37-bookworm
+    # NWNX:EE (nwnxee/unified), construida sobre la imagen comunitaria urothis/nwserver (la de Beamdog está abandonada).
+    # El tag es el de la compilación de nwserver (8193.37.17); si se actualiza el servidor hay que subir también este tag.
+    # Solo se activa el plugin Creature (vida máxima por nivel); los demás plugins vienen apagados por defecto.
+    # Si NWNX no carga, el módulo sigue funcionando con sus métodos de respaldo (ver src/rdo_nwnx_inc.nss).
+    # Es solo amd64: en ARM corre con qemu-user (ver instalar.sh).
+    image: nwnxee/unified:build8193.37.17
     platform: linux/amd64
     container_name: nwserver
     restart: unless-stopped
@@ -25,6 +29,7 @@ services:
       # Lo sube Terraform desde servidor-nwn/settings.tml; solo lectura, así el servidor no lo reescribe al cerrar.
       - ./config/settings.tml:/nwn/run/settings.tml:ro
     environment:
+      NWNX_CREATURE_SKIP: "n"               # activa el plugin Creature (NWNX_<PLUGIN>_SKIP=n)
       NWN_PORT: 5121
       NWN_MODULE: RDO                       # nombre del .mod en nwn/modules, sin extensión
       NWN_SERVERNAME: "ES) Reinos Del Ocaso V2EE"
