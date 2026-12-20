@@ -83,3 +83,6 @@ Plugin Rename activo (`NWNX_RENAME_SKIP: "n"`, `ON_MODULE_CHAR_LIST` y `ON_PLAYE
 - Limpieza: 90 dias sin conectarse borra sus nombres; un disfraz dura 30 dias. Interruptor `RDO_RENAME_ACTIVO` (poner en FALSE si se apaga el plugin).
 - Limitacion: el plugin reemplaza el nombre del personaje en la lista de jugadores, no la oculta; la lista muestra "Desconocido (cuenta)". Sin probar en el juego.
 
+### Oro pasivo de los comerciantes (12/2026)
+`Store_ingresoPasivo` (`store_inc`, llamada desde `Store_actualizarPrecioItemsArrivoCliente`, o sea cada vez que un PJ abre una tienda adepta a Store; OBJECT_SELF es la tienda): desde la ultima apertura gana `Store_ORO_PASIVO_MAXIMO` (10.000) por dia real, hasta ese tope; con mas oro (porque le compraron cosas) no gana. La hora de la ultima apertura se guarda en la base de campana `StoreGoldT` con la misma clave que `StoreGold` (`Store_getGoldDatabaseId`); la primera vez solo se anota la hora. Solo avanza el tiempo ya pagado para no perder fracciones. Las tiendas con oro ilimitado (-1) no se tocan. Ojo: solo `store_def_onclos` guarda el oro al cerrar (`Store_actualizePersistence`); en las demas el oro vuelve al del blueprint al reiniciar el servidor, y el pasivo lo recompone. `Store_initialize` se ejecuta en cada apertura porque nadie pone `Store_wasOpenedBefore_VN`.
+

@@ -6,6 +6,11 @@
 
 //////////////////////////// CONSTANTES /////////////////////////////
 const string Store_GOLD_DATABASE_FILE_NAME = "StoreGold";
+// (12/2026) Oro pasivo de los comerciantes: ganan Store_ORO_PASIVO_MAXIMO por dia real, hasta ese tope. Se calcula al abrir la tienda
+// segun la ultima vez que se abrio (base "StoreGoldT", misma clave que "StoreGold"). Si tienen mas del tope no ganan nada.
+const string Store_GOLD_TIME_DATABASE_FILE_NAME = "StoreGoldT";
+const int Store_ORO_PASIVO_MAXIMO = 10000;
+const int Store_ORO_PASIVO_PERIODO = 86400; // segundos reales de un dia
 const int Store_GOLD_DATABASE_ID_MAX_LENGTH = 32;
 
 const int Store_MAXIMUM_ITEMS_TO_GENERATE_IN_ONE_STEP = 12;
