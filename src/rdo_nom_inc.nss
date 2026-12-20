@@ -14,6 +14,7 @@ Los nombres reales NO cambian para los scripts (NWNX_RENAME_OVERWRITE_DISPLAY_NA
 
 #include "nwnx_core"
 #include "nwnx_rename"
+#include "rdo_const_skill"
 
 const int RDO_RENAME_ACTIVO = TRUE;
 const string RDO_NOM_DB = "rdo_nombres";
@@ -21,7 +22,7 @@ const int RDO_NOM_DIAS_INACTIVO = 90;        // sin conectarse: se olvidan sus n
 const int RDO_NOM_DIAS_DISFRAZ = 30;         // un disfraz activo se descarta pasado este tiempo
 const float RDO_NOM_DISTANCIA = 20.0;        // 60 pies: distancia maxima para la tirada y para el aviso
 const float RDO_NOM_AVISO_ESPERA = 3600.0;   // el aviso de /nombre se da como mucho una vez por hora real
-const int RDO_NOM_SKILL_DISFRAZ = SKILL_BLUFF; // skill del disfrazado en la contratirada contra el Spot del observador
+const int RDO_NOM_SKILL_DISFRAZ = SKILL_DISGUISE; // skill del disfrazado en la contratirada contra el Spot del observador
 const string RDO_NOM_DESCONOCIDO = "Desconocido";
 const string RDO_NOM_GRIS = "<c~~~>";
 
