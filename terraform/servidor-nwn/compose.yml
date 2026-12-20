@@ -9,11 +9,13 @@
 services:
 
   nwserver:
-    # Imagen comunitaria (la de Beamdog está abandonada). Trae arm64 y amd64.
-    # (12/2026) NWNX:EE desactivado: con nwnxee/unified:build8193.37.17 bajo qemu el servidor levantaba pero no se publicaba
-    # y los clientes no conectaban (causa sin confirmar). Para volver a probarlo: image nwnxee/unified:build8193.37.17 y NWNX_CREATURE_SKIP: "n".
-    # El módulo detecta solo si NWNX está cargado (src/rdo_nwnx_inc.nss) y usa sus métodos de respaldo.
-    image: urothis/nwserver:8193.37-bookworm
+    # NWNX:EE (nwnxee/unified), construida sobre la imagen comunitaria urothis/nwserver (la de Beamdog está abandonada).
+    # El tag es el de la compilación de nwserver (8193.37.17); si se actualiza el servidor hay que subir también este tag.
+    # Solo se activa el plugin Creature (vida máxima por nivel); los demás plugins vienen apagados por defecto.
+    # Es solo amd64: en ARM corre emulado con box64 (ver instalar.sh). Con qemu NWNX crasheaba al arrancar (SIGSEGV de qemu).
+    # Si NWNX da problemas: image urothis/nwserver:8193.37-bookworm, quitar NWNX_CREATURE_SKIP y BOX64_LD_PRELOAD, y poner
+    # RDO_NWNX_ACTIVO = FALSE en src/rdo_nwnx_inc.nss (el módulo usa sus métodos de respaldo).
+    image: nwnxee/unified:build8193.37.17
     platform: linux/amd64
     container_name: nwserver
     restart: unless-stopped
@@ -28,6 +30,8 @@ services:
       # Lo sube Terraform desde servidor-nwn/settings.tml; solo lectura, así el servidor no lo reescribe al cerrar.
       - ./config/settings.tml:/nwn/run/settings.tml:ro
     environment:
+      NWNX_CREATURE_SKIP: "n"               # activa el plugin Creature (NWNX_<PLUGIN>_SKIP=n)
+      BOX64_LD_PRELOAD: /nwn/nwnx/NWNX_Core.so  # box64 no toma el LD_PRELOAD del binario x86: se le indica la biblioteca de NWNX
       NWN_PORT: 5121
       NWN_MODULE: RDO                       # nombre del .mod en nwn/modules, sin extensión
       NWN_SERVERNAME: "ES) Reinos Del Ocaso V2EE"
