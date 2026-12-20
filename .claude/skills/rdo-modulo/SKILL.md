@@ -65,3 +65,4 @@ leela con `rdo.py leer` antes de afirmar cuanta XP da un encuentro.
 ## Uso por API
 
 `api/agente_rdo.py` expone estas herramientas a un modelo de Claude con tool use y cachea este skill como prompt de sistema (ver `api/README.md`).
+9. **Infra** (`terraform/servidor-nwn/`): nginx solo sirve rutas NWSync (`nginx/default.conf`); lo demas se corta (444), se anota en `nginx-logs/bloqueados.log` y fail2ban (instalado por `instalar.sh`) banea la IP en la cadena DOCKER-USER (3 intentos/10 min = 24 h).

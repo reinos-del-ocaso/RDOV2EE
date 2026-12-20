@@ -279,6 +279,7 @@ resource "terraform_data" "levantar_compose" {
     oci_core_public_ip.nwn.ip_address,
     filemd5("${path.module}/servidor-nwn/compose.yml"),
     filemd5("${path.module}/servidor-nwn/nwsync-script/90-nwsync.sh"),
+    filemd5("${path.module}/servidor-nwn/nginx/default.conf"),
     sha256("${var.clave_dm}|${var.clave_admin}"),
   ]
   depends_on = [terraform_data.sincronizar_contenido] # primero los hak, así NWSync los encuentra
@@ -299,6 +300,16 @@ resource "terraform_data" "levantar_compose" {
   provisioner "file" {
     source      = "${path.module}/servidor-nwn/nwsync-script/90-nwsync.sh"
     destination = "${var.punto_montaje}/nwsync-script/90-nwsync.sh"
+  }
+
+  # nginx: solo rutas de NWSync (ver servidor-nwn/nginx/default.conf); el resto se anota para fail2ban
+  provisioner "remote-exec" {
+    inline = ["mkdir -p ${var.punto_montaje}/nginx ${var.punto_montaje}/nginx-logs"]
+  }
+
+  provisioner "file" {
+    source      = "${path.module}/servidor-nwn/nginx/default.conf"
+    destination = "${var.punto_montaje}/nginx/default.conf"
   }
 
   # settings.tml del servidor (el compose lo monta en /nwn/run, la carpeta de usuario de nwserver)
