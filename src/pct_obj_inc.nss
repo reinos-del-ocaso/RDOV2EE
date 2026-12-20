@@ -20,6 +20,10 @@ const float squareOfReferenceDistance = 36.0; // cuadrado de la distancia de ref
 // alto puede verlo. Cada punto de medida multiplica 1.21 la relacion exitos/fallas (ver SkillSys_opositesCheckSuccessesPerFailsEsperance).
 const float PerceptionSys_BONO_INVISIBILIDAD = 40.0;
 
+// (12/2026) Distancia maxima de deteccion: 60 pies = 20 metros (en NWN 1 metro = 3 pies, ver RADIUS_SIZE_*). Mas lejos no se tira
+// ni vista ni oido.
+const float PerceptionSys_DISTANCIA_MAXIMA = 20.0;
+
 
 /////////////////////// local variable names ///////////////////////////////
 
@@ -209,6 +213,7 @@ void PerceptionSys_playerHandler() {
                 !GetIsDM( detector ) &&
                 GetArea( detector ) == GetArea( detectable ) &&
                 GetFactionLeader( detector ) != detectableParty
+                && GetDistanceBetween( detector, detectable ) <= PerceptionSys_DISTANCIA_MAXIMA
                 && !GetObjectSeen( detectable, detector ) //<----------  comentado para testeo, luego descomentar
             ) {
 
