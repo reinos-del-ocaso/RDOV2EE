@@ -10,7 +10,6 @@ encarga del intercambio de oro.
 #include "RegGan_inc"
 
 
-const string CIB_Oro_bolsaDentroContenedor_VN = "OroB"; // cuando la bolsa de oro se genera dentro de un contenedor, esta variable se guarda en el PJ haciendo referencia a la ultima bolsa generada para posterior uso durante el dialogo.
 const string CIB_Oro_monto_VN = "OroM";         // monto que representa la bolsa de oro
 const string CIB_Oro_nombrePropietario_VN = "OroNP";   // nombre del PJ que genero la bolsa de oro usando el racionador. Solo valido si el CIB_Oro_estado_VN == CIB_Oro_Estado_POSEIDO.
 const string CIB_Oro_refPropietario_VN = "OroRP";   // referencia al PJ que genero la bolsa de oro usando el racionador. Solo valido si el CIB_Oro_estado_VN == CIB_Oro_Estado_POSEIDO.
@@ -22,8 +21,8 @@ const string CIB_Oro_estado_VN = "OroE";        // estado de la bolsa de oro
 
 const string CIB_Oro_item_RR = "cib_oro_item";              // ResRef de la bolsa que representa el monto de oro cuando esta dentro de un contenedor
 const string CIB_Oro_placeable_RR = "cib_oro_placeabl";     // ResRef de la bolsa que bolsa que representa el monto de oro cuando esta en el suelo. La razon de porque hay dos objetos distinto para representar el monto de oro, es que se necesita sea un item cuando esta dentro de un contenedor; y que sea un placeable cuando se raciona oro al suelo dado que los items no soportan dialogos.
-const string CIB_Oro_conversation_RR = "cib_oro_conversa";  // ResRef del dialogo entre el PJ y la bolsa de oro creada por el racionador
-const string CIB_Oro_racionador_RR = "cib_oro_racionad";    // ResRef de la herramienta racionadora de oro
+// (12/2026) El racionador de oro ya no existe (el oro tirado se reemplaza por la bolsa, ver rdo_oro_inc). Solo queda el blueprint "cib_oro_racionad",
+// que el sistema de mercenarios usa como portador de variables persistentes de los PJs que ya lo tienen (ver mercenario_itf). Ya no se entrega.
 
 
 // Genera una bolsa con 'monto' monedas de oro en 'sitio'.
@@ -75,83 +74,6 @@ object CIB_Oro_generarEnContenedor( object contenedor, int monto, int esRepartid
     }
     return oro;
 }
-
-
-void CIB_Oro_onActivate();
-void CIB_Oro_onActivate() {
-
-    object item = GetItemActivated();
-    object pjFuente = GetItemActivator();
-    object targetObj = GetItemActivatedTarget();
-    location targetLoc = GetItemActivatedTargetLocation();
-    object oro;
-
-    if( GetObjectType( targetObj )==OBJECT_TYPE_PLACEABLE && GetHasInventory( targetObj ) && !GetLocked( targetObj ) ) {
-        oro = CreateItemOnObject( CIB_Oro_item_RR, targetObj );
-    }
-    else if( !GetIsObjectValid( targetObj ) && GetAreaFromLocation(targetLoc)!=OBJECT_INVALID ) {
-        oro = CreateObject( OBJECT_TYPE_PLACEABLE, CIB_Oro_placeable_RR, targetLoc );
-        targetObj = oro;
-    }
-    else if( targetObj == pjFuente ) {
-        struct CIB_Balance balance = CIB_getBalance( GetName(pjFuente, TRUE) );
-        SendMessageToPC( pjFuente, "Tu balanza de intercambio esta en " + IntToString( CIB_getBalancePorcentual( balance.recibido - balance.dado, balance ) ) + "%" );
-        oro = OBJECT_INVALID;
-    }
-    else if( GetObjectType(targetObj)==OBJECT_TYPE_ITEM && pjFuente == GetItemPossessor(targetObj) ) {
-        int valorAparente = CIB_getItemApparentGoldValue( targetObj, pjFuente );
-        SendMessageToPC( pjFuente, "El ítem (" + GetName(targetObj) + ") aparenta valer " + IntToString( valorAparente ) + " monedas de oro." );
-        oro = OBJECT_INVALID;
-    }
-    else
-        return;
-
-    if( GetIsObjectValid( oro ) ) {
-        SetLocalObject( pjFuente, CIB_Oro_bolsaDentroContenedor_VN, oro );
-        SetName( oro, "bolsa vacia" );
-        SetLocalInt( oro, CIB_Oro_estado_VN, CIB_Oro_Estado_POSEIDO );
-        SetLocalString( oro, CIB_Oro_nombrePropietario_VN, GetName(pjFuente, TRUE) );
-        SetLocalObject( oro, CIB_Oro_refPropietario_VN, pjFuente );
-        AssignCommand( pjFuente, ActionStartConversation( targetObj, CIB_Oro_conversation_RR, TRUE ) );
-    }
-}
-
-
-int CIB_Oro_getMonto( object pjFuente );
-int CIB_Oro_getMonto( object pjFuente ) {
-    object oro = GetLocalObject( pjFuente, CIB_Oro_bolsaDentroContenedor_VN );
-    return GetLocalInt( oro, CIB_Oro_monto_VN );
-}
-
-
-int CIB_Oro_incrementarMonto( object pjFuente, int cantidad );
-int CIB_Oro_incrementarMonto( object pjFuente, int cantidad ) {
-    int monto = 0;
-    if( GetGold(pjFuente) >= cantidad ) {
-
-        object oro = GetLocalObject( pjFuente, CIB_Oro_bolsaDentroContenedor_VN );
-
-        if( GetIsObjectValid( oro ) ) {
-            TakeGoldFromCreature( cantidad, pjFuente, TRUE );
-            monto = GetLocalInt( oro, CIB_Oro_monto_VN ) + cantidad;
-            SetLocalInt( oro, CIB_Oro_monto_VN, monto );
-            if( monto == 1 )
-                SetName( oro, "bolsa con una moneda" );
-            else
-                SetName( oro, "bolsa con "+IntToString( monto )+" monedas" );
-        }
-    }
-    return monto;
-}
-
-
-void CIB_Oro_cancelarMonto( object pjFuente );
-void CIB_Oro_cancelarMonto( object pjFuente ) {
-    object oro = GetLocalObject( pjFuente, CIB_Oro_bolsaDentroContenedor_VN );
-    GiveGoldToCreature( pjFuente, GetLocalInt( oro, CIB_Oro_monto_VN ) );
-    DestroyObject( oro );
-}
-
 
 
 void CIB_Oro_adquirir( object oro, object receptor );
