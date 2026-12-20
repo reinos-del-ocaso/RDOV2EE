@@ -92,6 +92,7 @@ void main() {
         else {
             int duracionPenitencia = getPenaEspera( pcId, oPC );
             SetLocalInt( GetModule(), penitenciaFechaFinRef, duracionPenitencia + Time_secondsSince1300() );
+            SetLocalInt( GetModule(), "MPdesde" + pcId, Time_secondsSince1300() ); // (12/2026) instante de la muerte: el cuerpo cargado impide revivir 5 minutos
             DelayCommand( IntToFloat(duracionPenitencia), finalizarPenitencia(oPC) );
         }
 

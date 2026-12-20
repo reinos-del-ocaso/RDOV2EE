@@ -5,6 +5,7 @@
 #include "Muerte_goodslost"
 #include "RDO_spinc"
 #include "PenaPorPerdon"
+#include "infamia_inc"
 
 ///////////////////////////// CONSTANTES //////////////////////////////////////
 const string WAYPOINT_FUGUE = "FugueMarker";
@@ -335,6 +336,10 @@ void Muerte_esperarEncarcelado( object areaJaulas, int minutosRestantes, int con
             SendMessageToPC( OBJECT_SELF, "Te faltan "+IntToString( minutosRestantes )+" minutos para quedar en libertad." );
         else {
             SendMessageToPC( OBJECT_SELF, "Has cumplido con tu condena. ¡Estás en libertad!" );
+            if( GetCampaignInt( "PVP", "INFcarcel", OBJECT_SELF ) ) { // (12/2026) condena por infamia: baja un nivel al salir
+                SetCampaignInt( "PVP", "INFcarcel", FALSE, OBJECT_SELF );
+                INF_bajarNivel( OBJECT_SELF );
+            }
 
             // Saltar al waypoint de salida del area.
             // este waypoint "salidaDelArea" debe estar sobre la transicion de salida del área cosa que si la marca persistente "estaEncarcelado" esta en TRUE cuando no debe y el PJ entra al área de las jaulas por sus propios medios, no sea teleportado lejos del punto donde le deja la puerta por la que entró.
@@ -366,29 +371,20 @@ void Muerte_onPjEntersJailsArea( object pj ) {
         // resetea la reputacoin de los guardias hacia el PJ. Ojo, esto no quita la reputacion personal que puedieran tener algunos guardias.
         SetStandardFactionReputation( STANDARD_FACTION_DEFENDER, 50, pj );
 
-        int minutosPenitencia = GetLocalInt( pj, "RDOcondenaMin" ); // (12/2026) condena por multa de guardia
-        if( minutosPenitencia > 0 )
+        int minutosPenitencia = GetLocalInt( pj, "RDOcondenaMin" ); // (12/2026) condena por multa o infamia de guardia: no lleva el tope de 8
+        if( minutosPenitencia > 0 ) {
             DeleteLocalInt( pj, "RDOcondenaMin" );
-        else
+            if( minutosPenitencia > 240 )
+                minutosPenitencia = 240;
+        } else {
             minutosPenitencia = GetCampaignInt( "PVP", "Carcel", pj ); // no se como calcula este tiempo ni si anda bien, asi que por las dudas le pongo un máximo
-        if( minutosPenitencia <= 0 )
-            minutosPenitencia = 1;
-        if( minutosPenitencia > 8 )
-            minutosPenitencia = 8;
+            if( minutosPenitencia <= 0 )
+                minutosPenitencia = 1;
+            if( minutosPenitencia > 8 )
+                minutosPenitencia = 8;
+        }
         AssignCommand( pj, Muerte_esperarEncarcelado( GetArea(pj), minutosPenitencia, TRUE ) );
     }
-}
-
-
-// funcion privada usada solo por 'ExecDeathActions(..)'
-void viajarALaCarcel() {
-    object pjAtrapado = OBJECT_SELF;
-
-    SisPremioCombate_quitarPorcentajeXpTransitoria( pjAtrapado, 20 );
-
-    SetCampaignInt("PVP", "estaEncarcelado", TRUE, pjAtrapado );
-    object carcelWaypoint = GetWaypointByTag("Carcel"+IntToString(d4(1)));
-    Location_forcedJump( GetLocation(carcelWaypoint) );
 }
 
 
@@ -398,6 +394,33 @@ void Muerte_encarcelarPorMulta( object pjAtrapado, int minutos ) {
     SetCampaignInt( "PVP", "estaEncarcelado", TRUE, pjAtrapado );
     object carcelWaypoint = GetWaypointByTag( "Carcel" + IntToString( d4(1) ) );
     AssignCommand( pjAtrapado, Location_forcedJump( GetLocation( carcelWaypoint ) ) );
+}
+
+// (12/2026) Carcel por infamia: igual que la multa pero al salir baja un nivel de infamia (ver Muerte_esperarEncarcelado).
+void Muerte_encarcelarPorInfamia( object pjAtrapado, int minutos ) {
+    SetCampaignInt( "PVP", "INFcarcel", TRUE, pjAtrapado );
+    Muerte_encarcelarPorMulta( pjAtrapado, minutos );
+}
+
+// funcion privada usada solo por 'ExecDeathActions(..)'
+void viajarALaCarcel() {
+    object pjAtrapado = OBJECT_SELF;
+
+    SisPremioCombate_quitarPorcentajeXpTransitoria( pjAtrapado, 20 );
+
+    // (12/2026) si se resistio al arresto por infamia, la pena es el doble
+    if( GetLocalInt( pjAtrapado, "INFdoble" ) ) {
+        DeleteLocalInt( pjAtrapado, "INFdoble" );
+        int nNivelInf = INF_nivel( INF_get( pjAtrapado ) );
+        if( nNivelInf >= INF_NIVEL_BUSCADO ) {
+            Muerte_encarcelarPorInfamia( pjAtrapado, 2 * nNivelInf );
+            return;
+        }
+    }
+
+    SetCampaignInt("PVP", "estaEncarcelado", TRUE, pjAtrapado );
+    object carcelWaypoint = GetWaypointByTag("Carcel"+IntToString(d4(1)));
+    Location_forcedJump( GetLocation(carcelWaypoint) );
 }
 
 
@@ -446,6 +469,16 @@ void ExecDeathActions(object matador, object pjMatado)
                SetCampaignInt("PVP", "Assasin", 1, matador);
             }
        }
+    }
+
+    // (12/2026) Infamia: matar a otro jugador da 1000-1500 (mas el oro del cuerpo, ver Muerte_perdidaDeBienes). Matar a un buscado (infamia 3+) no da infamia.
+    DeleteLocalInt( pjMatado, "INFok" );
+    if( GetIsPC( matador ) && GetIsPC( pjMatado ) && matador != pjMatado && !GetIsDM( matador ) && !GetIsDM( pjMatado ) ) {
+        if( INF_nivel( INF_get( pjMatado ) ) < INF_NIVEL_BUSCADO ) {
+            SetLocalInt( pjMatado, "INFok", TRUE );
+            INF_sumar( matador, INF_PVP_MIN + Random( INF_PVP_VAR + 1 ) );
+        } else
+            SendMessageToPC( matador, "Tu víctima era un criminal buscado: matarlo no mancha tu nombre." );
     }
 
     Raise(pjMatado);

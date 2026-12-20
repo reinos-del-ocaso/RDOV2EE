@@ -36,6 +36,7 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
 #include "RTG_inc"
 #include "Random_inc"
 #include "rdo_nwnx_inc"
+#include "infamia_inc"
 #include "cib_registro" // (12/2026) el oro de misiones cuenta para el tope de la balanza de intercambio
 
 /////////////////////////////// configuracion ////////////////////////////////////
@@ -331,6 +332,8 @@ void QST_sumarFama( object pc, int nDelta ) {
         nFama = 0;
     SetLocalInt( pc, "QSTfama", nFama );
     QST_guardarPj( pc );
+    if( nDelta > 0 )
+        INF_restar( pc, nDelta ); // (12/2026) ganar fama resta infamia punto por punto
     if( nDelta > 0 )
         SendMessageToPC( pc, "Tu fama crece (+" + IntToString( nDelta ) + ")." );
     else
