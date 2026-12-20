@@ -49,7 +49,7 @@ Variante **caceria** (`QST_ofrecerCaza`, `QST_buscarGrupoCaza`): 70/30 con jefe,
   (1 viaje, 2 reencuentro, 3 cumplida, 4 lider llama, 5/7 bandidos hostiles). Bandidos: SGE `sgehumanbandit` via `QST_prepararZona` con `QSTcrForzado`/`QSTforzarGrupo` (minimo 4, tipo jefe).
 - **Debug**: ademas de `qst_debug`, la tabla `qst_debug_forzar(cdkey, tipo, sub)` de la misma base fuerza el tipo (1 jefe, 2 caceria, 3 escolta) y el subtipo (jefe: 1 solo, 2 grupo; escolta: 1 A, 2 B, 3 C).
 - **Eventos de tablon** (`tablon_inc`, scripts `tab_*`): hasta 2 a la vez, 1 hora; `TAB_crear` elige tablon y cruz de areas, con sesgo hacia el nivel de un PJ conectado. Boss de `QST_prepararZona`
-  con `QSTforzarSolo`; vecinas con `QST_cazaAlterarArea`. Cobro por variables del PJ (`TABc<i>_*`) en el tablon; journal `rdo_tablon1..4`. Los tablones (`TABLON_*`) se vuelven usables al armar el grafo.
+  con `QSTforzarSolo`; vecinas con `QST_cazaAlterarArea`. Cobro por variables del PJ (`TABc<i>_*`) en el tablon; journal `rdo_tablon1..4`. Los tablones (`TABLON_*`) se vuelven usables al armar el grafo. En Brosna se reusa el letrero que ya existia en `bropuertaocc` (solo se le cambio el tag a `TABLON_BROSNA`; conserva nombre y descripcion): antes de agregar un tablon a una ciudad, buscar si ya tiene un `zep_noticebrd001`.
 - `druida_inc` (`Druida_ajustarAnimales`): reputacion de los animales segun sea druida o no; la usan `gatein`/`gateout` (area de inicio).
 
 Para entender un tramo: `rdo.py leer qst_inc --funcion <nombre>` (cada funcion es corta; el archivo entero no vale la pena cargarlo).
