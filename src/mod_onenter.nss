@@ -36,13 +36,10 @@ void darVaritas( object oDM );
 void main()
 {
     object oPC  = GetEnteringObject();
-    // (12/2026) Racionador de oro eliminado: se destruye el que ya tengan los jugadores. Antes copia al PJ la lista de mercenarios preferidos
-    // que mercenario_inc guardaba en el (clave "MSmp", ver mercenario_itf), que ahora vive en el propio PJ.
+    // (12/2026) Racionador de oro eliminado: se destruye el que ya tengan los jugadores. La lista de mercenarios preferidos que guardaba
+    // (clave "MSmp") no se migra: los mercenarios desaparecen al reiniciar, solo sirve para reconexiones y ahora vive en el propio PJ.
     object oRacionador = GetItemPossessedBy( oPC, "cib_oro_racionad" );
     if( GetIsObjectValid( oRacionador ) ) {
-        string sMercs = GetLocalString( oRacionador, "MSmp" );
-        if( sMercs != "" && GetLocalString( oPC, "MSmp" ) == "" )
-            SetLocalString( oPC, "MSmp", sMercs );
         SetPlotFlag( oRacionador, FALSE );
         SetItemCursedFlag( oRacionador, FALSE );
         DestroyObject( oRacionador );
