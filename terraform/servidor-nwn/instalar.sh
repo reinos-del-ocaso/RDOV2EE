@@ -62,7 +62,7 @@ chown -R ubuntu:ubuntu "$MONTAJE"
 
 echo "== fail2ban (baneo de IP que escanean nginx)"
 # nginx corta (444) y anota en nginx-logs/bloqueados.log toda URL que no sea de NWSync (ver nginx/default.conf).
-# 3 intentos en 10 minutos = baneo de 24 h (crece si reincide). El baneo va en la cadena DOCKER-USER porque el puerto lo publica Docker.
+# 3 intentos en 10 minutos = baneo permanente (bantime = -1; se quita a mano con fail2ban-client). El baneo va en la cadena DOCKER-USER porque el puerto lo publica Docker.
 if ! command -v fail2ban-client >/dev/null; then
   APT="apt-get -o DPkg::Lock::Timeout=600"
   for i in $(seq 1 30); do
@@ -86,9 +86,7 @@ logpath = $MONTAJE/nginx-logs/bloqueados.log
 backend = polling
 maxretry = 3
 findtime = 600
-bantime = 86400
-bantime.increment = true
-bantime.maxtime = 4w
+bantime = -1
 ignoreip = 127.0.0.1/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
 banaction = iptables-multiport
 chain = DOCKER-USER
