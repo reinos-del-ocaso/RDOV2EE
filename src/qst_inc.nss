@@ -2124,6 +2124,14 @@ object QST_escCrearPlebeyo( location lUbic, int nCr ) {
         o = CreateObject( OBJECT_TYPE_CREATURE, Random( 2 ) == 0 ? "plebeyo" : "plebeyo001", lUbic, FALSE );
     if( !GetIsObjectValid( o ) )
         return OBJECT_INVALID;
+    // (12/2026) los blueprints plebeyo/plebeyo001 no traen ropa (y solo hay 2 plebeyos colocados para copiar): si sale desnudo, se viste
+    if( !GetIsObjectValid( GetItemInSlot( INVENTORY_SLOT_CHEST, o ) ) ) {
+        object oRopa = CreateItemOnObject( "nw_cloth001", o );
+        if( GetIsObjectValid( oRopa ) ) {
+            SetDroppableFlag( oRopa, FALSE );
+            AssignCommand( o, ActionEquipItem( oRopa, INVENTORY_SLOT_CHEST ) );
+        }
+    }
     if( GetLocalInt( o, "TieneNombrePropio" ) == 0 ) {
         if( GetGender( o ) == GENDER_MALE )
             SetName( o, RandomName( NAME_FIRST_GENERIC_MALE ) + " " + RandomName( NAME_LAST_HUMAN ) );

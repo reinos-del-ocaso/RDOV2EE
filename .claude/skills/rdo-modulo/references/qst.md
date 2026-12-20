@@ -74,3 +74,5 @@ El jefe del evento puede ser solo o grupo con lider (como la mision de BOSS, `QS
 
 ### NPC que reclama al PJ con la mision cumplida (12/2026)
 `QST_cicloReclamo` (lo arranca `QST_aceptar`, salvo escolta; pulso `QST_LLAMADO_PULSO`): si un PJ del grupo con `QSTest == 2` esta en la misma area a <= `QST_RECLAMO_DIST` (25 m) y el NPC lo ve (o esta a <= 8 m), lo llama (`SpeakString`) y corre hacia el. Guarda su puesto en `QSTcasa` y `QST_liberarNpc` lo devuelve ahi al terminar. El saludo usa `QSTforma` (reconocimiento tirado al ofrecer, segun la fama del dueno de la mision): solo para el `QSTdueno`; a los demas del grupo los trata como desconocidos (forma 0).
+
+Escolta (12/2026): plazo `QST_PLAZO_ESCOLTA` = 900 s (15 min); el dialogo y el diario ya no dicen "volver a hablar". Los blueprints `plebeyo`/`plebeyo001` NO traen ropa y solo hay 2 plebeyos colocados en el modulo para copiar (`QST_escCrearPlebeyo`): si el plebeyo sale sin pechera se le equipa `nw_cloth001`.
