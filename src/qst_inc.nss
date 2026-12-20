@@ -54,7 +54,7 @@ const int    QST_PROB_BUSCAR        = 10;    // % por chequeo (cada 30 s) de bus
 const float  QST_DIST_NPC           = 20.0;  // metros maximos al NPC que llama
 const int    QST_DIST_AREAS         = 10;    // areas maximas de distancia a la zona de la mision
 const int    QST_SUBA_CR            = 2;     // CR que sube la zona durante la mision
-const int    QST_INTENTOS_ENCUENTRO = 4;     // intentos de generar un encuentro de jefe acorde (cada uno sortea de nuevo solo o grupo)
+const int    QST_INTENTOS_ENCUENTRO = 6;     // intentos de generar un encuentro de jefe acorde (cada uno sortea de nuevo solo o grupo); (12/2026) 4 -> 6 porque tambien se descartan los jefes animal/vermin
 const float  QST_FAE_MIN            = 0.8;   // poder aceptado del encuentro generado, relativo al buscado (1.0)
 const float  QST_FAE_MAX            = 1.25;
 const int    QST_PROB_JEFE_SOLO     = 70;    // % de las misiones de jefe en que el encuentro es una sola criatura (con el poder de todo el encuentro)
@@ -737,6 +737,29 @@ void QST_gruposExtra( object area, string sSge, location lJefe ) {
 
 // Sube el CR de la zona, le saca los refuerzos y genera el encuentro. Devuelve el jefe u OBJECT_INVALID.
 object QST_prepararZona( object area, string sId, string sSge );
+// (12/2026) TRUE si el jefe de las nCapt criaturas capturadas (el lider o, si no hay, la de mayor nivel) es un animal o un vermin:
+// esos encuentros se descartan para que el jefe sea algo mas interesante.
+int QST_jefeEsBestia( object area, int nCapt );
+int QST_jefeEsBestia( object area, int nCapt ) {
+    object oJ = OBJECT_INVALID;
+    int nMax = -1;
+    int i;
+    for( i = 0; i < nCapt; i++ ) {
+        object c = GetLocalObject( area, "QSTcapt" + IntToString( i ) );
+        if( !GetIsObjectValid( c ) )
+            continue;
+        int n = GetLocalInt( c, "QSTlider" ) ? 1000 : GetHitDice( c );
+        if( n > nMax ) {
+            nMax = n;
+            oJ = c;
+        }
+    }
+    if( !GetIsObjectValid( oJ ) )
+        return FALSE;
+    int nRaza = GetRacialType( oJ );
+    return nRaza == RACIAL_TYPE_ANIMAL || nRaza == RACIAL_TYPE_VERMIN;
+}
+
 object QST_prepararZona( object area, string sId, string sSge ) {
     if( sSge == "" )
         return OBJECT_INVALID;
@@ -798,7 +821,7 @@ object QST_prepararZona( object area, string sId, string sSge ) {
         float fFae = GetLocalFloat( area, "QSTcaptFae" );
         if( bGrupo && !bHuboLider )
             bHuboLider = QST_marcarLiderGrupo( area, nCapt );
-        if( nCapt > 0 && fFae >= QST_FAE_MIN && fFae <= QST_FAE_MAX && ( !bGrupo || bHuboLider || bForzG )
+        if( nCapt > 0 && fFae >= QST_FAE_MIN && fFae <= QST_FAE_MAX && ( !bGrupo || bHuboLider || bForzG ) && ( bForzG || !QST_jefeEsBestia( area, nCapt ) )
             && ( !bForzG || nCapt >= QST_ESC_BANDIDOS_MIN || nIntento == nIntentos - 1 ) )
             break;
         if( bGrupo && !bHuboLider && !bForzG )
