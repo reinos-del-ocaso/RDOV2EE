@@ -1103,7 +1103,7 @@ void QST_cicloLlamado( string sId ) {
         return;
     }
     if( nEstado == 1 && !IsInConversation( npc ) ) {
-        AssignCommand( npc, ClearAllActions() );
+        AssignCommand( npc, ClearAllActions( TRUE ) );
         if( nTipoLl == 3 && GetDistanceBetween( npc, pc ) > 4.0 )
             AssignCommand( npc, ActionMoveToObject( pc, TRUE, 3.0 ) ); // el plebeyo se acerca
         else
@@ -1983,7 +1983,8 @@ object QST_escCrearPlebeyo( location lUbic, int nCr ) {
         if( !GetIsObjectValid( oCand ) )
             break;
         if( GetObjectType( oCand ) == OBJECT_TYPE_CREATURE && !GetIsDead( oCand ) && !GetLocalInt( oCand, "QSTescNpc" )
-            && GetAssociateType( oCand ) == ASSOCIATE_TYPE_NONE && GetLocalString( oCand, "QSTid" ) == "" ) {
+            && GetAssociateType( oCand ) == ASSOCIATE_TYPE_NONE && GetLocalString( oCand, "QSTid" ) == ""
+            && GetCurrentAction( oCand ) != ACTION_SIT ) { // (12/2026) no copiar a uno sentado: la copia aparecia sentada y no caminaba
             nVistos++;
             if( Random( nVistos ) == 0 )
                 oModelo = oCand;
@@ -2016,6 +2017,9 @@ object QST_escCrearPlebeyo( location lUbic, int nCr ) {
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DEATH, "qst_escmuerte" );
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_escblock" );
     SetLocalInt( o, "QSTescNpc", TRUE );
+    // (12/2026) por si la copia trae pose o accion de sentado/animacion: parada y sin acciones pendientes
+    AssignCommand( o, ClearAllActions( TRUE ) );
+    AssignCommand( o, ActionPlayAnimation( ANIMATION_LOOPING_PAUSE, 1.0, 0.1 ) );
     // vida = 6 x CR de la mision
     int nHp = 6 * nCr;
     if( nHp > 9999 )
@@ -2162,6 +2166,7 @@ int QST_ofrecerEscolta( object pc, int nNivel ) {
     SetLocalInt( npc, "QSTcr", nNivel );
     SetLocalInt( npc, "QSTinicio", QST_ahora() );
     SetLocalObject( pc, "QSTnpcPend", npc );
+    AssignCommand( npc, ClearAllActions( TRUE ) ); // (12/2026) por si aparecio sentado
     AssignCommand( npc, ActionMoveToObject( pc, TRUE, 3.0 ) );
     AssignCommand( npc, DelayCommand( 0.5, QST_cicloLlamado( sId ) ) );
     return TRUE;
