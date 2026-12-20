@@ -5,6 +5,7 @@ Descripcion: constantes, setter y getters de los mercenarios de taberna.
 *****************************************************************************/
 
 const string Mercenario_ES_DE_TABERNA_TAG = "MSedt"; // Tag que tienene los mercenarios creados con 'Mercenario_crear(..)', que es la funcion usada para crear los mercenarios en las tabernas, y revivir los de taberna que murieron.
+// (12/2026) ya no se usa: las variables persistentes van en el propio PJ (mod_onenter migra y destruye el racionador). Se deja la constante por compatibilidad.
 const string MercSpawn_PC_PERSISTENT_VARIABLES_HOLDER_ITEM_TAG = "cib_oro_racionad"; // tag de algun item no dropeable ni destruible que tengan todos los PJs. Tal item sera usado para guardar de forma persistente las variables que aplican al PJ.
 
 // item constants

@@ -18,6 +18,7 @@ cada cosa.
 #include "DMSpy_inc"
 #include "Listener_inc"
 #include "rdo_nom_ui"
+#include "rdo_chat_inc"
 
 const string SILENCED_MESSAGE   = "...";
 const string ASLEEP_MESSAGE     = "zzz";
@@ -50,6 +51,12 @@ void main()
         return;
     }
 
+    // (12/2026) /elfico, /enano... /comun: idioma que habla el jugador (ver rdo_chat_inc). El comando no se muestra en el chat.
+    if( RCH_comando( message.speaker, message.content ) ) {
+        SetPCChatMessage( "" );
+        return;
+    }
+
     //Herramientas de testeo varias (es mas comodo meter cosas aca que andar creando varitas)
     //Tester_onPlayerChat( message.content, message.speaker );
 
@@ -61,8 +68,6 @@ void main()
         //reacciona frente a emoticons pero no modifica el mensaje
         ParseEmote( message.content, message.speaker );
 
-        // traduce el mensaje a otro idioma
-        //message = Idiomas_traducir( message );
     }
 
     // copia mensajes y los envia a los dms
@@ -72,6 +77,14 @@ void main()
     message = VolumeControl_execute( message );
 
     Listener_onPlayerChat( message );
+
+    // (12/2026) idioma activo: el mensaje sale en jerga y los que lo entienden reciben la traduccion (rdo_chat_inc). Va al final, con el volumen ya definitivo.
+    if( !GetIsOutOfCharacter( message ) && message.content != SILENCED_MESSAGE && message.content != ASLEEP_MESSAGE )
+        message = RCH_aplicar( message );
+    else {
+        DeleteLocalString( message.speaker, RCH_ORIG_VN );
+        DeleteLocalInt( message.speaker, RCH_IDIMSG_VN );
+    }
 
     SetPCChatMessage( message.content );
     SetPCChatVolume( message.volume );

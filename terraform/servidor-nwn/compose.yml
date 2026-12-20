@@ -35,6 +35,7 @@ services:
       NWNX_EVENTS_SKIP: "n"                 # plugin Events: reemplazo del oro tirado por la bolsa (src/rdo_ev_oro.nss)
       NWNX_REVEAL_SKIP: "n"                 # plugin Reveal: muestra criaturas en sigilo a quien las detecta (src/rdo_reveal_inc.nss)
       # Plugin Rename: cada jugador ve a los demas como "Desconocido" hasta ponerles nombre con /nombre (src/rdo_nom_inc.nss)
+      NWNX_CHAT_SKIP: "n"                   # plugin Chat: radio de voz e idiomas (src/rdo_chat_inc.nss; el script de chat se registra desde el modulo)
       NWNX_RENAME_SKIP: "n"
       NWNX_RENAME_ON_MODULE_CHAR_LIST: "true"   # la lista de personajes al conectarse tambien muestra los nombres reemplazados
       NWNX_RENAME_ON_PLAYER_LIST: "true"        # lista de jugadores: nombre reemplazado + nombre de cuenta

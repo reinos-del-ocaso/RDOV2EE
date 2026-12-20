@@ -36,6 +36,18 @@ void darVaritas( object oDM );
 void main()
 {
     object oPC  = GetEnteringObject();
+    // (12/2026) Racionador de oro eliminado: se destruye el que ya tengan los jugadores. Antes copia al PJ la lista de mercenarios preferidos
+    // que mercenario_inc guardaba en el (clave "MSmp", ver mercenario_itf), que ahora vive en el propio PJ.
+    object oRacionador = GetItemPossessedBy( oPC, "cib_oro_racionad" );
+    if( GetIsObjectValid( oRacionador ) ) {
+        string sMercs = GetLocalString( oRacionador, "MSmp" );
+        if( sMercs != "" && GetLocalString( oPC, "MSmp" ) == "" )
+            SetLocalString( oPC, "MSmp", sMercs );
+        SetPlotFlag( oRacionador, FALSE );
+        SetItemCursedFlag( oRacionador, FALSE );
+        DestroyObject( oRacionador );
+    }
+    DeleteLocalInt( oPC, "RDOidioma" ); // idioma activo (rdo_chat_inc): al entrar se habla en comun
     DeleteLocalString( oPC, "QSTcargado" ); // misiones de NPC (qst_inc): al entrar se vuelven a leer fama y reloj de la base
     string sCDK = GetPCPublicCDKey(oPC);
     string sCd  = GetPCPublicCDKey(oPC);
