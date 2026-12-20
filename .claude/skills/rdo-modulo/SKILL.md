@@ -71,3 +71,6 @@ leela con `rdo.py leer` antes de afirmar cuanta XP da un encuentro.
 
 ### Sonda de oro con NWNX Events (12/2026, temporal)
 Plugin Events activo (`NWNX_EVENTS_SKIP: "n"` en compose). `rdo_ev_init` (desde `mod_onmoduleload`) suscribe `INVENTORY_REMOVE/ADD_GOLD_BEFORE` e `INPUT_DROP_ITEM_BEFORE` a `rdo_ev_sonda`, que solo escribe `ORO-EV ...` en el log (las lineas `ORO-SONDA` de mod_onacquire/mod_onunacquire no ven el oro tirado con la interfaz). Objetivo: interceptar dar/tirar oro y reemplazarlo por una bolsa POSEIDO. Quitar la sonda al implementarlo.
+
+### Oro tirado por jugadores (12/2026)
+La interfaz del juego al tirar oro al suelo o a un contenedor dispara `REMOVE_GOLD_BEFORE` (igual que tiendas, racionador y el descarte de `CIB_onAcquire`: no se puede distinguir por el evento; `INPUT_DROP_ITEM` no se dispara con oro) y crea un objeto `Gold Piece` (`BASE_ITEM_GOLD`). `rdo_ev_oro` + `rdo_oro_inc` anotan los `Gold Piece` cercanos, esperan 0,3 s y reemplazan el nuevo (o la pila que crecio) por una bolsa `CIB_Oro_Estado_POSEIDO` a nombre del que tiro; si no aparece (compra, etc.) no hacen nada. Lineas de log `ORO-TIRADO`. `rdo_ev_sonda` queda solo para ADD_GOLD (temporal).

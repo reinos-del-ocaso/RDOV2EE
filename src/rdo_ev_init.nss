@@ -6,7 +6,6 @@
 void main() {
     if( !RDO_nwnxEventos() )
         return;
-    NWNX_Events_SubscribeEvent( "NWNX_ON_INVENTORY_REMOVE_GOLD_BEFORE", "rdo_ev_sonda" );
+    NWNX_Events_SubscribeEvent( "NWNX_ON_INVENTORY_REMOVE_GOLD_BEFORE", "rdo_ev_oro" ); // oro tirado -> bolsa del sistema
     NWNX_Events_SubscribeEvent( "NWNX_ON_INVENTORY_ADD_GOLD_BEFORE", "rdo_ev_sonda" );
-    NWNX_Events_SubscribeEvent( "NWNX_ON_INPUT_DROP_ITEM_BEFORE", "rdo_ev_sonda" );
 }
