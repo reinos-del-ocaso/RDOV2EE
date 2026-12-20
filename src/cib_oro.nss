@@ -95,7 +95,7 @@ void CIB_Oro_onActivate() {
     }
     else if( targetObj == pjFuente ) {
         struct CIB_Balance balance = CIB_getBalance( GetName(pjFuente, TRUE) );
-        SendMessageToPC( pjFuente, "Tu balanza de intercambio esta en " + IntToString( CIB_getBalancePorcentual( balance.recibido - balance.dado, GetHitDice(pjFuente) ) ) + "%" );
+        SendMessageToPC( pjFuente, "Tu balanza de intercambio esta en " + IntToString( CIB_getBalancePorcentual( balance.recibido - balance.dado, balance ) ) + "%" );
         oro = OBJECT_INVALID;
     }
     else if( GetObjectType(targetObj)==OBJECT_TYPE_ITEM && pjFuente == GetItemPossessor(targetObj) ) {
@@ -183,6 +183,7 @@ void CIB_Oro_adquirir( object oro, object receptor ) {
                     int porcionMasResto = porcion + (resto>0?1:0);
                     GiveGoldToCreature( pjMiembroIterator, porcionMasResto );
                     RegGan_registrarOro( pjMiembroIterator, porcionMasResto );
+                    CIB_registrarAdquiridoFueraDeTrueque( GetName( pjMiembroIterator, TRUE ), porcionMasResto ); // (12/2026) cuenta para el tope
                     resto -= 1;
                 }
                 pjMiembroIterator = GetNextFactionMember( receptor, TRUE );
@@ -203,7 +204,7 @@ void CIB_Oro_adquirir( object oro, object receptor ) {
 
                 struct CIB_Balance balanceReceptor = CIB_getBalance( GetName(receptor, TRUE) );
                 int balanceAbsolutoReceptor = monto + balanceReceptor.recibido - balanceReceptor.dado;
-                int desbalanceMaximo = CIB_getDesbalanceMaximo( GetHitDice(receptor) );
+                int desbalanceMaximo = CIB_getDesbalanceMaximo( balanceReceptor );
 
                 int sobra = balanceAbsolutoReceptor - desbalanceMaximo;
                 if( sobra > 0) {
@@ -225,7 +226,7 @@ void CIB_Oro_adquirir( object oro, object receptor ) {
                     RegGan_registrarOro( receptor, monto );
                     CIB_registrarAdquisicion( balanceReceptor, monto );
                     CIB_registrarPerdida( balanceDador, monto );
-                    FloatingTextStringOnCreature( "Has tomado " + IntToString(monto) + " monedas de oro ajeno. Tu balance de intercambio sube a " + IntToString( CIB_getBalancePorcentual( balanceAbsolutoReceptor, GetHitDice(receptor) ) ) + "%", receptor, FALSE );
+                    FloatingTextStringOnCreature( "Has tomado " + IntToString(monto) + " monedas de oro ajeno. Tu balance de intercambio sube a " + IntToString( CIB_getBalancePorcentual( balanceAbsolutoReceptor, balanceReceptor ) ) + "%", receptor, FALSE );
 
                     SetLocalInt( receptor, "isExportPending", TRUE ); // Hace que se exporte el PJ en el proximo heartbeat.
                     if( GetIsObjectValid( dador ) )
@@ -238,6 +239,7 @@ void CIB_Oro_adquirir( object oro, object receptor ) {
         else if( estado == CIB_Oro_Estado_LIBRE ) {
             GiveGoldToCreature( receptor, monto );
             RegGan_registrarOro( receptor, monto );
+            CIB_registrarAdquiridoFueraDeTrueque( GetName( receptor, TRUE ), monto ); // (12/2026) cuenta para el tope
         }
         else
             WriteTimestampedLogEntry( "CIB_Oro_adquirir: error, unreachable reached. receptor="+GetName(receptor, TRUE)+", dador="+GetLocalString( oro, CIB_Oro_nombrePropietario_VN )+", monto="+IntToString(monto)+", area="+GetTag(GetArea(receptor)) );

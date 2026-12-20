@@ -20,7 +20,7 @@ void ReconstruccionTemplo_donar( object oPC, object clerigo, int donacion )
 
         CIB_registrarPerdida( balanceDonante, donacion );
 
-        int balancePorcentual = CIB_getBalancePorcentual( balanceDonante.recibido - balanceDonante.dado, GetHitDice(oPC) );
+        int balancePorcentual = CIB_getBalancePorcentual( balanceDonante.recibido - balanceDonante.dado, balanceDonante );
         SendMessageToPC( oPC, "Tu balanza de intercambio baja a " + IntToString(balancePorcentual) + "%" );
 
         if (donacion >= 50000) {

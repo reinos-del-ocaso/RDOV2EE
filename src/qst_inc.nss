@@ -36,6 +36,7 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
 #include "RTG_inc"
 #include "Random_inc"
 #include "rdo_nwnx_inc"
+#include "cib_registro" // (12/2026) el oro de misiones cuenta para el tope de la balanza de intercambio
 
 /////////////////////////////// configuracion ////////////////////////////////////
 
@@ -64,6 +65,7 @@ const int    QST_PROB_CAZA          = 20;    // % de las ofertas que son de cace
 const int    QST_PROB_ESCOLTA       = 20;    // % de las ofertas que son de escolta (el resto, 60 %, de jefe)
 // Escolta (QSTtipo 3): ver la seccion "escolta".
 const int    QST_PLAZO_ESCOLTA      = 900;   // segundos para llegar y resolver el encargo (15 minutos)
+const int    QST_ESC_PLAZO_EXTRA    = 120;   // (12/2026) segundos extra por cada area por encima de QST_ESC_DIST_MIN
 const int    QST_ESC_DIST_MIN       = 4;     // el destino esta a 4 areas o mas del punto de partida
 const int    QST_ESC_PROB_A         = 70;    // % variante A (reencuentro)
 const int    QST_ESC_PROB_B         = 25;    // % variante B (rescate); el resto (5 %), variante C (traicion)
@@ -667,6 +669,10 @@ void QST_deshacerZona( object area, int bDestruir ) {
         SetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN, nPmcr );
     DeleteLocalInt( area, "QSTcrOrig" );
     DeleteLocalInt( area, "QSTpmcrOrig" );
+    if( GetLocalString( area, "QSTsgeOrig" ) != "" || GetLocalString( area, RS_sge_PN ) != "" ) {
+        SetLocalString( area, RS_sge_PN, GetLocalString( area, "QSTsgeOrig" ) ); // (12/2026) vuelve el SGE propio del mapa
+        DeleteLocalString( area, "QSTsgeOrig" );
+    }
     DeleteLocalObject( area, "QSTjefe" );
     DeleteLocalString( area, "QSTid" );
     AssignCommand( area, QST_limpiarAlVaciar( area ) );
@@ -677,7 +683,8 @@ void QST_deshacerZona( object area, int bDestruir ) {
 // Se llama con la zona ya preparada (CR subido, refuerzos en -100). No se usa con jefe forzado solo (dragon), escolta ni debug solo.
 const int    QST_GRUPOS_EXTRA_MIN = 2;      // de 2 a 3 grupos
 const int    QST_GRUPOS_EXTRA_MAX = 3;
-const float  QST_GRUPOS_SEPARACION = 25.0;  // metros minimos entre encuentros (en lo posible)
+const float  QST_GRUPOS_SEPARACION = 25.0;  // metros minimos entre encuentros (del jefe y entre si)
+const int    QST_GRUPOS_INTENTOS = 4;       // si el RS deja un grupo muy cerca, se borra y se sortea de nuevo (hasta 4 veces; si no, ese grupo se omite)
 
 void QST_gruposExtra( object area, string sSge, location lJefe );
 void QST_gruposExtra( object area, string sSge, location lJefe ) {
@@ -693,43 +700,94 @@ void QST_gruposExtra( object area, string sSge, location lJefe ) {
     vector vPrev2 = vPrev0;
     int nGrupos = QST_GRUPOS_EXTRA_MIN + Random( QST_GRUPOS_EXTRA_MAX - QST_GRUPOS_EXTRA_MIN + 1 );
     int g;
+    object oJefe = GetLocalObject( area, "QSTjefe" );
+    location lBoss = GetIsObjectValid( oJefe ) ? GetLocation( oJefe ) : lJefe;
     for( g = 0; g < nGrupos; g++ ) {
-        // de 8 puntos al azar, el que mas se aleja del jefe y de los grupos ya puestos
-        vector vMejor = vPrev0;
-        float fMejor = -1.0;
-        int c;
-        for( c = 0; c < 8; c++ ) {
-            vector v = Vector( fAncho * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 ),
-                               fAlto  * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 ), 0.0 );
-            float fD = GetDistanceBetweenLocations( Location( area, v, 0.0 ), lJefe );
-            if( g >= 1 ) {
-                float fD1 = GetDistanceBetweenLocations( Location( area, v, 0.0 ), Location( area, vPrev1, 0.0 ) );
-                if( fD1 < fD )
-                    fD = fD1;
+        int nIntento;
+        for( nIntento = 0; nIntento < QST_GRUPOS_INTENTOS; nIntento++ ) {
+            // de 8 puntos al azar, el que mas se aleja del jefe y de los grupos ya puestos
+            vector vMejor = vPrev0;
+            float fMejor = -1.0;
+            int c;
+            for( c = 0; c < 8; c++ ) {
+                vector v = Vector( fAncho * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 ),
+                                   fAlto  * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 ), 0.0 );
+                float fD = GetDistanceBetweenLocations( Location( area, v, 0.0 ), lBoss );
+                if( g >= 1 ) {
+                    float fD1 = GetDistanceBetweenLocations( Location( area, v, 0.0 ), Location( area, vPrev1, 0.0 ) );
+                    if( fD1 < fD )
+                        fD = fD1;
+                }
+                if( g >= 2 ) {
+                    float fD2 = GetDistanceBetweenLocations( Location( area, v, 0.0 ), Location( area, vPrev2, 0.0 ) );
+                    if( fD2 < fD )
+                        fD = fD2;
+                }
+                if( fD > fMejor ) {
+                    fMejor = fD;
+                    vMejor = v;
+                }
             }
-            if( g >= 2 ) {
-                float fD2 = GetDistanceBetweenLocations( Location( area, v, 0.0 ), Location( area, vPrev2, 0.0 ) );
-                if( fD2 < fD )
-                    fD = fD2;
+            object oSonda = CreateObject( OBJECT_TYPE_CREATURE, QST_SONDA, Location( area, vMejor, 0.0 ), FALSE, "QST_sonda" );
+            if( !GetIsObjectValid( oSonda ) )
+                continue;
+            if( GetArea( oSonda ) != area ) {
+                DestroyObject( oSonda );
+                continue;
             }
-            if( fD > fMejor ) {
-                fMejor = fD;
-                vMejor = v;
-            }
-        }
-        object oSonda = CreateObject( OBJECT_TYPE_CREATURE, QST_SONDA, Location( area, vMejor, 0.0 ), FALSE, "QST_sonda" );
-        if( !GetIsObjectValid( oSonda ) )
-            continue;
-        if( GetArea( oSonda ) != area ) {
+            SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, -3 );
+            SetLocalObject( area, RS_enteringPj_VN, oSonda );
+            ExecuteScript( sSge, area ); // sin QSTcapt: criaturas comunes del RS (sin Boss, sin RS_FACTOR_PREMIO_EXTRA)
             DestroyObject( oSonda );
-            continue;
+            // (12/2026) el RS decide donde cae el grupo: se comprueba que quede lejos del jefe y de los otros grupos; si no, se borra y se reintenta
+            float fMinDist = 1000.0;
+            int nNuevos = 0;
+            vector vCentro = Vector( 0.0, 0.0, 0.0 );
+            object o = GetFirstObjectInArea( area );
+            while( GetIsObjectValid( o ) ) {
+                if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && !GetIsPC( o ) && !GetIsDead( o ) && GetTag( o ) == RS_CRIATURA_TAG
+                    && !GetLocalInt( o, "QSTextra" ) && GetLocalString( o, "QSTmiembro" ) == "" && !GetLocalInt( o, RS_isCleanExempt_VN ) ) {
+                    SetLocalInt( o, "QSTextraNuevo", TRUE );
+                    nNuevos++;
+                    vector vo = GetPosition( o );
+                    vCentro = Vector( vCentro.x + vo.x, vCentro.y + vo.y, 0.0 );
+                    float fDb = GetDistanceBetweenLocations( GetLocation( o ), lBoss );
+                    if( fDb < fMinDist )
+                        fMinDist = fDb;
+                    if( g >= 1 ) {
+                        float fD1 = GetDistanceBetweenLocations( GetLocation( o ), Location( area, vPrev1, 0.0 ) );
+                        if( fD1 < fMinDist )
+                            fMinDist = fD1;
+                    }
+                    if( g >= 2 ) {
+                        float fD2 = GetDistanceBetweenLocations( GetLocation( o ), Location( area, vPrev2, 0.0 ) );
+                        if( fD2 < fMinDist )
+                            fMinDist = fD2;
+                    }
+                }
+                o = GetNextObjectInArea( area );
+            }
+            int bBien = nNuevos > 0 && fMinDist >= QST_GRUPOS_SEPARACION;
+            o = GetFirstObjectInArea( area );
+            while( GetIsObjectValid( o ) ) {
+                if( GetLocalInt( o, "QSTextraNuevo" ) ) {
+                    DeleteLocalInt( o, "QSTextraNuevo" );
+                    if( bBien )
+                        SetLocalInt( o, "QSTextra", TRUE );
+                    else {
+                        SetLootable( o, FALSE );
+                        SetPlotFlag( o, FALSE );
+                        AssignCommand( o, NPC_destruirse() );
+                    }
+                }
+                o = GetNextObjectInArea( area );
+            }
+            if( bBien ) {
+                vPrev2 = vPrev1;
+                vPrev1 = Vector( vCentro.x / IntToFloat( nNuevos ), vCentro.y / IntToFloat( nNuevos ), 0.0 );
+                break;
+            }
         }
-        vPrev2 = vPrev1;
-        vPrev1 = vMejor;
-        SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, -3 );
-        SetLocalObject( area, RS_enteringPj_VN, oSonda );
-        ExecuteScript( sSge, area ); // sin QSTcapt: criaturas comunes del RS (sin Boss, sin RS_FACTOR_PREMIO_EXTRA)
-        DestroyObject( oSonda );
     }
     SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, nNesAntes );
     SetLocalObject( area, RS_enteringPj_VN, oEpjAntes );
@@ -760,12 +818,28 @@ int QST_jefeEsBestia( object area, int nCapt ) {
     return nRaza == RACIAL_TYPE_ANIMAL || nRaza == RACIAL_TYPE_VERMIN;
 }
 
+// (12/2026) Borra las criaturas del spawn normal que ya andan por el area (las del RandomSpawn que no son de una mision), para que
+// el encuentro de la mision/evento no se sume a lo que habia. Las de otra mision o evento (exentas de limpieza) no se tocan.
+void QST_limpiarSpawnPrevio( object area );
+void QST_limpiarSpawnPrevio( object area ) {
+    object c = GetFirstObjectInArea( area );
+    while( GetIsObjectValid( c ) ) {
+        if( GetObjectType( c ) == OBJECT_TYPE_CREATURE && !GetIsPC( c ) && !GetIsDead( c ) && GetTag( c ) == RS_CRIATURA_TAG
+            && !GetLocalInt( c, RS_isCleanExempt_VN ) && GetLocalString( c, "QSTmiembro" ) == "" ) {
+            SetLootable( c, FALSE );
+            AssignCommand( c, NPC_destruirse() );
+        }
+        c = GetNextObjectInArea( area );
+    }
+}
+
 object QST_prepararZona( object area, string sId, string sSge ) {
     if( sSge == "" )
         return OBJECT_INVALID;
     object oSonda = QST_sondaAzar( area );
     if( !GetIsObjectValid( oSonda ) )
         return OBJECT_INVALID;
+    QST_limpiarSpawnPrevio( area ); // (12/2026) nada del spawn anterior queda sumado al encuentro
 
     // marcar la zona: CR efectivo (con el fta) +2 y fta en 0 mientras dura, sin refuerzos, activa (asi un PJ
     // que entre no genera el spawn inicial)
@@ -779,6 +853,9 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalInt( area, RS_crArea_PN, nForz > 0 ? nForz : nCr + QST_SUBA_CR );
     SetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN, -100 );
     SetLocalInt( area, RS_estado_VN, RS_Estado_ACTIVO );
+    // (12/2026) mientras dura, todo lo que genere el RandomSpawn en la zona (entradas, refuerzos) sale del SGE del encuentro, no del propio del mapa
+    SetLocalString( area, "QSTsgeOrig", GetLocalString( area, RS_sge_PN ) );
+    SetLocalString( area, RS_sge_PN, sSge );
     location lSondaJefe = GetLocation( oSonda );
 
     // generar un encuentro forzado en la sonda y capturar las criaturas que se crean
@@ -1673,6 +1750,13 @@ json QST_boton( string sId, string sTexto, float fAncho ) {
     return NuiHeight( jBtn, 34.0 );
 }
 
+// (12/2026) Plazo de la escolta: base + 2 minutos por cada area por encima de QST_ESC_DIST_MIN.
+int QST_plazoEscolta( object npc );
+int QST_plazoEscolta( object npc ) {
+    int nExtra = GetLocalInt( npc, "QSTdist" ) - QST_ESC_DIST_MIN;
+    return QST_PLAZO_ESCOLTA + ( nExtra > 0 ? nExtra * QST_ESC_PLAZO_EXTRA : 0 );
+}
+
 string QST_minutos( int nSegundos );
 string QST_minutos( int nSegundos ) {
     return IntToString( ( nSegundos + 59 ) / 60 );
@@ -1723,7 +1807,7 @@ void QST_abrirOferta( object pc, object npc ) {
                 sTexto += ": " + sCamino;
             sTexto += ".";
         }
-        sTexto += "\n\nTienes " + QST_minutos( QST_PLAZO_ESCOLTA ) + " minutos para llegar. " +
+        sTexto += "\n\nTienes " + QST_minutos( QST_plazoEscolta( npc ) ) + " minutos para llegar. " +
             "Si me proteges, sabré recompensarte como mereces.";
     }
     json jFila1 = NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ), QST_texto( sTexto, 440.0, 280.0 ) ) );
@@ -1834,7 +1918,7 @@ void QST_aceptar( object pc, object npc ) {
     SetLocalObject( npc, "QSTdueno", pc );
     int bCaza = GetLocalInt( npc, "QSTtipo" ) == 2;
     int bEsc = GetLocalInt( npc, "QSTtipo" ) == 3;
-    int nPlazo = bEsc ? QST_PLAZO_ESCOLTA : ( bCaza ? QST_PLAZO_CAZA : QST_PLAZO );
+    int nPlazo = bEsc ? QST_plazoEscolta( npc ) : ( bCaza ? QST_PLAZO_CAZA : QST_PLAZO );
     SetLocalInt( npc, "QSTfin", QST_ahora() + nPlazo );
     QST_tokenTiempo( npc );
     DeleteLocalObject( pc, "QSTnpcPend" );
@@ -1999,6 +2083,7 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
                 int nOro = FloatToInt( IntToFloat( nXp * QST_nivelPj( m ) ) * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL );
                 nOro += nOro * nBonoOro / 100;
                 GiveGoldToCreature( m, nOro );
+                CIB_registrarAdquiridoFueraDeTrueque( GetName( m, TRUE ), nOro );
                 SendMessageToPC( m, "Recompensa de la misión: " + IntToString( nXp ) + " de experiencia y " + IntToString( nOro ) + " de oro." );
                 QST_diario( m, 2 );
                 QST_sumarFama( m, nXp );
@@ -2116,6 +2201,8 @@ void QST_escVidaVerificar( object o, int nHp ) {
     if( !GetIsObjectValid( o ) || GetIsDead( o ) )
         return;
     int nExtra = nHp - GetMaxHitPoints( o );
+    if( nExtra > 0 && RDO_vidaFijarMaxima( o, nHp ) ) // la vida por nivel no alcanzo: se fija la vida maxima real (NWNX Object)
+        nExtra = nHp - GetMaxHitPoints( o );
     if( nExtra > 0 ) // NWNX no hizo efecto: respaldo con puntos temporales
         ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectTemporaryHitpoints( nExtra ) ), o );
     // (12/2026) solo se cura lo que falta (con la vida completa EffectHeal registraba "healed 0 hitpoints" en el log)
@@ -2419,6 +2506,7 @@ void QST_escPagarDirecto( object npc ) {
                 Experience_dar( m, nXp );
                 int nOro = QST_escOro( m, nXp );
                 GiveGoldToCreature( m, nOro );
+                CIB_registrarAdquiridoFueraDeTrueque( GetName( m, TRUE ), nOro );
                 SendMessageToPC( m, "Recompensa de la misión: " + IntToString( nXp ) + " de experiencia y " + IntToString( nOro ) + " de oro." );
                 QST_diario( m, 2 );
                 QST_sumarFama( m, nXp );
@@ -2481,6 +2569,7 @@ void QST_escLiberar( object npc, object pc, int bCritico ) {
     if( bCritico ) {
         int nOro = GetLocalInt( npc, "QSTrescate" );
         GiveGoldToCreature( pc, nOro );
+        CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nOro );
         SendMessageToPC( pc, "Los bandidos, intimidados, te devuelven el rescate completo: " + IntToString( nOro ) + " de oro." );
     }
     QST_escJuntoA( GetLocalObject( npc, "QSTotro" ), pc );

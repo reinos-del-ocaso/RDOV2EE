@@ -11,6 +11,7 @@ Author: Inquisidor
 #include "Random_inc"
 #include "RTG_itf"
 #include "RegGan_inc"
+#include "cib_registro"
 
 const string SPC_Cofre_contenedorReceptorTesoro_VN = "SPCcrt"; // contenedor asociado al waypoint receptor de tesoro
 
@@ -251,6 +252,7 @@ void SPC_Placeable_onTrapDisarmed( object placeable ) {
             int oroADar = FloatToInt( premioNominal * crTrampa * RTG_TOKEN_VALUE_PER_CR );
             GiveGoldToCreature( desarmador, oroADar );
             RegGan_registrarOro( desarmador, oroADar );
+            CIB_registrarAdquiridoFueraDeTrueque( GetName( desarmador, TRUE ), oroADar ); // (12/2026) cuenta para el tope de la balanza
         }
     }
 }
