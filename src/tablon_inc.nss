@@ -102,6 +102,33 @@ int TAB_vecinas( object centro ) {
     return n;
 }
 
+// Ruta mas corta de origen a destino por el grafo de areas: nombres de las areas (sin el origen) separados por " > ".
+// Como QST_camino, pero con el alcance de los tablones (TAB_DIST_MAX). "" si no hay camino.
+string TAB_ruta( object origen, object destino );
+string TAB_ruta( object origen, object destino ) {
+    object oMod = GetModule();
+    string sDest = GetResRef( destino );
+    string sCur = GetResRef( origen );
+    string sCamino = "";
+    int nPasos = 0;
+    while( sCur != sDest && nPasos < TAB_DIST_MAX + 2 ) {
+        sqlquery q = SqlPrepareQueryObject( oMod,
+            "WITH RECURSIVE r(ref, d) AS (SELECT @dest, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
+            "SELECT v.b, MIN(r.d) AS dd FROM qst_vec v JOIN r ON r.ref = v.b WHERE v.a = @cur GROUP BY v.b ORDER BY dd LIMIT 1;" );
+        SqlBindString( q, "@dest", sDest );
+        SqlBindString( q, "@cur", sCur );
+        SqlBindInt( q, "@max", TAB_DIST_MAX + 1 );
+        if( !SqlStep( q ) )
+            return "";
+        sCur = SqlGetString( q, 0 );
+        nPasos++;
+        sCamino += ( sCamino == "" ? "" : " > " ) + GetName( GetLocalObject( oMod, "QSTA_" + sCur ) );
+    }
+    if( sCur != sDest )
+        return "";
+    return sCamino;
+}
+
 // Arma el evento k con ese tablon. nCrLo..nCrHi: rango de CR efectivo del area central. TRUE si quedo armado.
 int TAB_armar( int k, object tablon, int nCrLo, int nCrHi );
 int TAB_armar( int k, object tablon, int nCrLo, int nCrHi ) {
@@ -186,6 +213,10 @@ int TAB_armar( int k, object tablon, int nCrLo, int nCrHi ) {
         SetCustomToken( nTok + 1, GetName( GetArea( tablon ) ) );
         SetCustomToken( nTok + 2, IntToString( TAB_DURACION / 60 ) );
         SetCustomToken( nTok + 3, GetName( centro ) );
+        // (12/2026) ruta desde el tablon hasta el area central, para el diario (token 4) y el chat al aceptar
+        string sRuta = TAB_ruta( GetArea( tablon ), centro );
+        SetLocalString( oMod, "TABruta" + sK, sRuta );
+        SetCustomToken( nTok + 4, sRuta == "" ? "" : " Ruta desde " + GetName( GetArea( tablon ) ) + ": " + sRuta + "." );
         WriteTimestampedLogEntry( "TABLON: evento " + sId + " (tablon " + GetName( GetArea( tablon ) ) + ", centro " + GetResRef( centro ) +
             ", CR " + IntToString( nCrEf ) + ( bDragon ? ", dragon" : "" ) + ")" );
         return TRUE;
@@ -444,6 +475,9 @@ void TAB_abrirAnuncio( object pc, int k ) {
     else
         sTexto = "Se han detectado diablos, demonios y no-muertos en " + GetName( centro ) + " y sus alrededores. " +
             "Se busca gente que pueda con ellos: acabad con el jefe que los lidera.";
+    string sRutaK = GetLocalString( oMod, "TABruta" + sK );
+    if( sRutaK != "" )
+        sTexto += "\n\nRuta desde este tablón: " + sRutaK + ".";
     sTexto += "\n\nRecompensa: " + IntToString( GetLocalInt( oMod, "TABoro" + sK ) ) + " de oro para cada uno de los presentes al derrotarlo, " +
         "que se cobra aquí, en este tablón.\nTiempo restante: " + IntToString( TAB_minutos( k ) ) + " minutos.";
     json jTxt = NuiText( JsonString( sTexto ), FALSE, NUI_SCROLLBARS_AUTO );
@@ -494,7 +528,9 @@ void TAB_aceptar( object pc, int k ) {
     SetLocalString( pc, "TABacepto" + IntToString( nCat ), sId );
     SetLocalInt( pc, "TABmin" + IntToString( nCat ), TAB_minutos( k ) + 1 );
     AddJournalQuestEntry( TAB_DIARIO + IntToString( nCat ), 1, pc, FALSE, FALSE, TRUE );
-    SendMessageToPC( pc, "Anuncio aceptado: acaba con el jefe en " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) ) + " antes de que se acabe el tiempo." );
+    string sRuta = GetLocalString( oMod, "TABruta" + sK );
+    SendMessageToPC( pc, "Anuncio aceptado: acaba con el jefe en " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) ) + " antes de que se acabe el tiempo." +
+        ( sRuta == "" ? "" : " Ruta desde " + GetName( GetArea( GetLocalObject( oMod, "TABtablon" + sK ) ) ) + ": " + sRuta + "." ) );
 }
 
 // Heartbeat del PJ (script tab_hb, cada 30 s): refresca los minutos del journal.
