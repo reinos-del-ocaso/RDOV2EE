@@ -116,7 +116,7 @@ string BatHzMensaje( int nTipo, int nSituacion ) {
         return "Las musas guardan silencio. Necesitas descansar.";
     }
     if( nSituacion == BAT_HZ_MSG_RECUPERA )  return "Sientes que la energía arcana vuelve a ti.";
-    if( nSituacion == BAT_HZ_MSG_CANSANCIO ) return "La energía arcana vuelve a ti, pero tu mente empieza a resentirlo.";
+    if( nSituacion == BAT_HZ_MSG_CANSANCIO ) return "La energía arcana vuelve a ti, pero tu mente empieza a resentir el esfuerzo.";
     return "La energía arcana ya no responde a tu llamado. Necesitas descansar.";
 }
 
