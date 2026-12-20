@@ -673,7 +673,8 @@ void QST_deshacerZona( object area, int bDestruir ) {
 // (12/2026) Grupos extra en la zona del jefe (mision de BOSS y eventos de tablon): encuentros comunes del SGE con el CR
 // subido de la zona, sin marca de jefe, sin refuerzo de botin y sin captura, separados del jefe y entre si.
 // Se llama con la zona ya preparada (CR subido, refuerzos en -100). No se usa con jefe forzado solo (dragon), escolta ni debug solo.
-const int    QST_GRUPOS_EXTRA_MAX = 2;      // de 1 a 2 grupos
+const int    QST_GRUPOS_EXTRA_MIN = 2;      // de 2 a 3 grupos
+const int    QST_GRUPOS_EXTRA_MAX = 3;
 const float  QST_GRUPOS_SEPARACION = 25.0;  // metros minimos entre encuentros (en lo posible)
 
 void QST_gruposExtra( object area, string sSge, location lJefe );
@@ -686,8 +687,9 @@ void QST_gruposExtra( object area, string sSge, location lJefe ) {
     int nNesAntes = GetLocalInt( area, RS_numeroEncuentroSucesivo_VN );
     object oEpjAntes = GetLocalObject( area, RS_enteringPj_VN );
     vector vPrev0 = GetPositionFromLocation( lJefe );
-    vector vPrev1 = vPrev0; // hasta 3 puntos ocupados: jefe + 2 grupos
-    int nGrupos = 1 + Random( QST_GRUPOS_EXTRA_MAX );
+    vector vPrev1 = vPrev0; // puntos ya ocupados ademas del jefe (los 2 ultimos grupos)
+    vector vPrev2 = vPrev0;
+    int nGrupos = QST_GRUPOS_EXTRA_MIN + Random( QST_GRUPOS_EXTRA_MAX - QST_GRUPOS_EXTRA_MIN + 1 );
     int g;
     for( g = 0; g < nGrupos; g++ ) {
         // de 8 puntos al azar, el que mas se aleja del jefe y de los grupos ya puestos
@@ -703,6 +705,11 @@ void QST_gruposExtra( object area, string sSge, location lJefe ) {
                 if( fD1 < fD )
                     fD = fD1;
             }
+            if( g >= 2 ) {
+                float fD2 = GetDistanceBetweenLocations( Location( area, v, 0.0 ), Location( area, vPrev2, 0.0 ) );
+                if( fD2 < fD )
+                    fD = fD2;
+            }
             if( fD > fMejor ) {
                 fMejor = fD;
                 vMejor = v;
@@ -715,6 +722,7 @@ void QST_gruposExtra( object area, string sSge, location lJefe ) {
             DestroyObject( oSonda );
             continue;
         }
+        vPrev2 = vPrev1;
         vPrev1 = vMejor;
         SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, -3 );
         SetLocalObject( area, RS_enteringPj_VN, oSonda );
