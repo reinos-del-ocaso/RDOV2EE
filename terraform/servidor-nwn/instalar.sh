@@ -43,17 +43,58 @@ fi
 command -v docker >/dev/null || { echo "No se pudo instalar Docker"; exit 1; }
 systemctl enable --now docker
 
-echo "== Emulación amd64 (qemu)"
-# nwserver corre la imagen amd64: en ARM tiene un bug, así que se emula x86-64 con qemu.
-if [ ! -e /proc/sys/fs/binfmt_misc/qemu-x86_64 ]; then
-  APT="apt-get -o DPkg::Lock::Timeout=600"
+echo "== Emulación amd64 (box64)"
+# nwserver y NWNX corren la imagen amd64: en ARM se emula x86-64. Antes con qemu-user-static; NWNX crasheaba ahí
+# (SIGSEGV de qemu al arrancar), así que ahora es box64, compilado ESTÁTICO y registrado en binfmt_misc con el flag F
+# (el núcleo lo carga al registrarlo, así funciona dentro de cualquier contenedor, igual que qemu-user-static).
+# Seguro: se prueba con un contenedor amd64 antes de quitar qemu; si la prueba falla, qemu queda como estaba.
+BOX64=/usr/local/bin/box64
+APT="apt-get -o DPkg::Lock::Timeout=600"
+if [ ! -x "$BOX64" ] || ! file "$BOX64" | grep -q "statically linked"; then
   for i in $(seq 1 30); do
-    $APT update && DEBIAN_FRONTEND=noninteractive $APT install -y qemu-user-static binfmt-support && break
+    $APT update && DEBIAN_FRONTEND=noninteractive $APT install -y git cmake build-essential python3 file && break
     echo "apt ocupado o con error, reintento en 20 s ($i/30)"; sleep 20
   done
-  systemctl restart systemd-binfmt 2>/dev/null || update-binfmts --enable 2>/dev/null || true
+  SRC=/usr/local/src/box64
+  [ -d "$SRC/.git" ] || git clone https://github.com/ptitSeb/box64 "$SRC"
+  git -C "$SRC" fetch --tags -q
+  TAG=$(git -C "$SRC" tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
+  echo "box64 $TAG"
+  git -C "$SRC" checkout -q "$TAG"
+  rm -rf "$SRC/build"; mkdir -p "$SRC/build"
+  (cd "$SRC/build" && cmake .. -DARM_DYNAREC=ON -DSTATICBUILD=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo && make -j"$(nproc)")
+  install -m 755 "$SRC/build/box64" "$BOX64"
 fi
-[ -e /proc/sys/fs/binfmt_misc/qemu-x86_64 ] || { echo "No quedó registrada la emulación x86-64"; exit 1; }
+file "$BOX64" | grep -q "statically linked" || { echo "box64 no quedó estático: no se cambia el emulador (sigue qemu si estaba)"; exit 1; }
+
+BINFMT=/proc/sys/fs/binfmt_misc
+mountpoint -q "$BINFMT" || mount binfmt_misc -t binfmt_misc "$BINFMT"
+MAGIC='\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x3e\x00'
+MASK='\xff\xff\xff\xff\xff\xfe\xfe\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff'
+REGISTRO=":box64:M::${MAGIC}:${MASK}:${BOX64}:OCF"
+# el núcleo solo deja un emulador por formato: se desactivan los actuales (qemu) y se registra box64
+for e in qemu-x86_64 box64; do
+  if [ -e "$BINFMT/$e" ]; then echo -1 > "$BINFMT/$e"; fi
+done
+printf '%s' "$REGISTRO" > "$BINFMT/register"
+
+if docker run --rm --platform linux/amd64 debian:bookworm-slim uname -m 2>/dev/null | grep -q x86_64; then
+  echo "box64 funciona con un contenedor amd64"
+  # persistente: systemd-binfmt registra box64 en cada arranque y se quita qemu
+  mkdir -p /etc/binfmt.d
+  printf '%s\n' "$REGISTRO" > /etc/binfmt.d/box64.conf
+  DEBIAN_FRONTEND=noninteractive $APT purge -y qemu-user-static >/dev/null 2>&1 || true
+  rm -f /usr/lib/binfmt.d/qemu-x86_64.conf
+else
+  echo "box64 NO pudo ejecutar un contenedor amd64: se vuelve a qemu"
+  echo -1 > "$BINFMT/box64"
+  if [ ! -e "$BINFMT/qemu-x86_64" ]; then
+    systemctl restart systemd-binfmt 2>/dev/null || update-binfmts --enable 2>/dev/null || true
+  else
+    echo 1 > "$BINFMT/qemu-x86_64"
+  fi
+  exit 1
+fi
 
 echo "== Carpetas"
 mkdir -p "$MONTAJE"/nwn/modules "$MONTAJE"/nwn/hak "$MONTAJE"/nwn/tlk "$MONTAJE"/nwn/database \
