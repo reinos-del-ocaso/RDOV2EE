@@ -171,7 +171,7 @@ void GRD_ventana( object oPC ) {
         NuiDestroy( oPC, nViejo );
     }
     DeleteLocalInt( oPC, "GRDresuelto" );
-    json jTxt = NuiHeight( NuiText( NuiBind( "g_txt" ), TRUE, NUI_SCROLLBARS_NONE ), 190.0 );
+    json jTxt = NuiHeight( NuiText( NuiBind( "g_txt" ), TRUE, NUI_SCROLLBARS_Y ), 190.0 );
     json jFila1 = JsonArray();
     jFila1 = JsonArrayInsert( jFila1, NuiVisible( NuiHeight( NuiWidth( NuiId( NuiButton( NuiBind( "g_pagar_t" ) ), "g_pagar" ), 200.0 ), 34.0 ), NuiBind( "g_pagar_v" ) ) );
     jFila1 = JsonArrayInsert( jFila1, NuiVisible( NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "No tengo dinero" ) ), "g_sinoro" ), 150.0 ), 34.0 ), NuiBind( "g_sinoro_v" ) ) );
