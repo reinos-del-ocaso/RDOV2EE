@@ -56,6 +56,8 @@ void main()
     }
     else if(activatedItemTag == "meditar")
         ExecuteScript("meditar", itemActivator);
+    else if(activatedItemTag == "kit_disfraz") // (12/2026) kit de disfraz: se pone o se quita el disfraz (rdo_nom_inc)
+        ExecuteScript("rdo_disfraz", itemActivator);
 
     else if(
            GetStringLeft(activatedItemTag, 5) == "dmfi_"
