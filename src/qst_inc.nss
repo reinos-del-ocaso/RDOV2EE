@@ -63,7 +63,7 @@ const int    QST_DIST_SGE           = 4;
 const int    QST_PROB_CAZA          = 20;    // % de las ofertas que son de caceria
 const int    QST_PROB_ESCOLTA       = 20;    // % de las ofertas que son de escolta (el resto, 60 %, de jefe)
 // Escolta (QSTtipo 3): ver la seccion "escolta".
-const int    QST_PLAZO_ESCOLTA      = 3600;  // segundos para llegar, resolver y volver a cobrar
+const int    QST_PLAZO_ESCOLTA      = 900;   // segundos para llegar y resolver el encargo (15 minutos)
 const int    QST_ESC_DIST_MIN       = 4;     // el destino esta a 4 areas o mas del punto de partida
 const int    QST_ESC_PROB_A         = 70;    // % variante A (reencuentro)
 const int    QST_ESC_PROB_B         = 25;    // % variante B (rescate); el resto (5 %), variante C (traicion)
@@ -1700,7 +1700,7 @@ void QST_abrirOferta( object pc, object npc ) {
                 sTexto += ": " + sCamino;
             sTexto += ".";
         }
-        sTexto += "\n\nTienes " + QST_minutos( QST_PLAZO_ESCOLTA ) + " minutos para llegar y volver a hablar conmigo. " +
+        sTexto += "\n\nTienes " + QST_minutos( QST_PLAZO_ESCOLTA ) + " minutos para llegar. " +
             "Si me proteges, sabré recompensarte como mereces.";
     }
     json jFila1 = NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ), QST_texto( sTexto, 440.0, 280.0 ) ) );
