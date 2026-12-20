@@ -62,3 +62,6 @@ Para entender un tramo: `rdo.py leer qst_inc --funcion <nombre>` (cada funcion e
 
 ### Un solo tipo de invasion por evento (12/2026)
 `TAB_armar` elige el SGE UNA vez (`sTema`) y lo usa en el area central y en todas las vecinas (no llamar `TAB_temaSge()` dos veces). La frase (`TAB_frasePorSge`) va en `TABfrase<k>`, en el NUI y en el token `62000+cat*10+5` del diario. `TAB_aceptar` fija el token de minutos (`+2`) al valor actual antes de escribir la entrada 1.
+
+### Jefe y vecinas del tablon (12/2026)
+El jefe del evento puede ser solo o grupo con lider (como la mision de BOSS, `QST_PROB_JEFE_SOLO`); solo el dragon fuerza `QSTforzarSolo`. `TAB_vecinas` prefiere vecinas con CR efectivo entre central-3 y central+1 (minimo 2 vecinas, el resto solo si cumplen). Sin sesgo hacia un PJ, el area central exige CR efectivo >= `TAB_CR_MIN_SIN_SESGO` (5). CR efectivo = `Cr` * (100+fta)/100: p.ej. El Penon (area091) Cr 12, fta -44 => 7.

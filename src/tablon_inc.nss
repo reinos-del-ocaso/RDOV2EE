@@ -26,6 +26,7 @@ const int    TAB_DIST_MAX      = 14;
 const int    TAB_PROB_SEGUNDO  = 30;    // % de que haya un segundo evento a la vez
 const int    TAB_PROB_SESGO    = 65;    // % de buscar el area para un PJ conectado
 const int    TAB_PROB_DRAGON   = 10;
+const int    TAB_CR_MIN_SIN_SESGO = 5;  // CR efectivo minimo del area central cuando el evento no se busca para un PJ
 const int    TAB_CR_DRAGON     = 10;    // CR efectivo central minimo para el evento del dragon
 const int    TAB_ORO_POR_CR    = 300;
 const int    TAB_FAMA_MIN      = 1000;
@@ -101,15 +102,22 @@ int TAB_vecinas( object centro );
 int TAB_vecinas( object centro ) {
     object oMod = GetModule();
     sqlquery q = SqlPrepareQueryObject( oMod,
-        "SELECT b.ref FROM qst_vec v JOIN qst_area b ON b.ref = v.b WHERE v.a = @c AND b.cr > 0 AND b.sge <> '' ORDER BY random();" );
+        "SELECT b.ref FROM qst_vec v JOIN qst_area b ON b.ref = v.b WHERE v.a = @c AND b.cr > 0 AND b.sge <> '' " +
+        "ORDER BY (b.cr BETWEEN @lo AND @hi) DESC, random();" ); // (12/2026) primero las de CR parecido al central
+    int nCrC = QST_crEfectivo( centro );
     SqlBindString( q, "@c", GetResRef( centro ) );
+    SqlBindInt( q, "@lo", nCrC - 3 );
+    SqlBindInt( q, "@hi", nCrC + 1 );
     int n = 0;
     while( n < 4 && SqlStep( q ) ) {
         object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( q, 0 ) );
-        if( TAB_libre( a, FALSE ) ) {
-            SetLocalObject( oMod, "TABvtmp" + IntToString( n ), a );
-            n++;
-        }
+        if( !TAB_libre( a, FALSE ) )
+            continue;
+        int nCrA = QST_crEfectivo( a );
+        if( n >= 2 && ( nCrA < nCrC - 3 || nCrA > nCrC + 1 ) )
+            break; // ya hay 2 de CR parecido: las demas de CR lejano no se usan
+        SetLocalObject( oMod, "TABvtmp" + IntToString( n ), a );
+        n++;
     }
     return n;
 }
@@ -173,7 +181,9 @@ int TAB_armar( int k, object tablon, int nCrLo, int nCrHi ) {
         // (12/2026) un solo tipo de invasion por evento: el mismo SGE en el area central y en las vecinas
         string sTema = bDragon ? "sgedragones" : TAB_temaSge();
         string sId = "T" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
-        SetLocalInt( centro, "QSTforzarSolo", TRUE ); // un solo encuentro BOSS
+        // (12/2026) el jefe puede ser una criatura sola o un grupo con lider, como en la mision de BOSS; el dragon siempre solo
+        if( bDragon )
+            SetLocalInt( centro, "QSTforzarSolo", TRUE );
         object oJefe = QST_prepararZona( centro, sId, sTema );
         DeleteLocalInt( centro, "QSTforzarSolo" );
         if( !GetIsObjectValid( oJefe ) )
@@ -343,7 +353,7 @@ int TAB_crear() {
     int nInicio2 = Random( nTabs );
     for( i = 0; i < nTabs; i++ ) {
         object t = GetLocalObject( oMod, "TAB" + IntToString( ( nInicio2 + i ) % nTabs ) );
-        if( GetIsObjectValid( t ) && TAB_armar( k, t, 1, 999 ) )
+        if( GetIsObjectValid( t ) && TAB_armar( k, t, TAB_CR_MIN_SIN_SESGO, 999 ) )
             return TRUE;
     }
     return FALSE;
