@@ -27,6 +27,21 @@ int RDO_nwnxCreature() {
     return n == 1;
 }
 
+// TRUE si esta cargado el plugin Events (sonda de oro, rdo_ev_init). Se pregunta una vez.
+int RDO_nwnxEventos();
+int RDO_nwnxEventos() {
+    if( !RDO_NWNX_ACTIVO )
+        return FALSE;
+    object oMod = GetModule();
+    int n = GetLocalInt( oMod, "RDOnwnxEv" );
+    if( n == 0 ) {
+        n = NWNX_Core_PluginExists( "NWNX_Events" ) ? 1 : 2;
+        SetLocalInt( oMod, "RDOnwnxEv", n );
+        WriteTimestampedLogEntry( n == 1 ? "RDO: NWNX Events disponible." : "RDO: NWNX Events NO disponible." );
+    }
+    return n == 1;
+}
+
 // Cambia la vida maxima en nDelta (positivo o negativo) moviendo la vida de los niveles; cada nivel conserva al menos 1.
 // Los aumentos van al nivel 1; las reducciones se reparten de abajo hacia arriba.
 void RDO_vidaCambiar( object oCriatura, int nDelta );

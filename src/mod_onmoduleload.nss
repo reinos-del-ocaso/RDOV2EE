@@ -134,6 +134,7 @@ void main()
     int iCuantos = GetCampaignInt( Muerte_IndicesCadaveres_FILE_NAME, "Cuerponumero");
 
     NWNX_Init();
+    ExecuteScript( "rdo_ev_init", oMod ); // (12/2026) suscribe eventos de NWNX Events (sonda de oro)
 
     ExecuteScript("prc_onmodload", oMod);
 
