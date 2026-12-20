@@ -54,7 +54,7 @@ al morir, el **SPC** reparte XP segun ese FAE, el CR y el nivel del party; **QST
 5. Cambios a variables de area (`Cr`, factor de transito) deben deshacerse en todos los caminos (ver QST).
 6. Los cambios se marcan `// (12/2026) razon`. Rama por tema y PR a `main`.
 7. **Mantene este skill al dia**: cada vez que aportes o cambies algo en un sistema (funciones, variables, tablas, scripts nuevos, infraestructura), actualiza en el mismo PR la referencia del sistema (`references/*.md`), esta guia y, si cambian firmas, el indice (`rdo.py indice`). Asi la proxima sesion no tiene que releer el codigo.
-8. **NWNX** (servidor `nwnxee/unified`, solo plugin Creature): `src/rdo_nwnx_inc.nss` (`RDO_nwnxCreature()`, `RDO_vidaCambiar`) con respaldo si no carga; ver `references/qst.md` y `rs-sge.md`.
+8. **NWNX** (servidor `nwnxee/unified`, solo plugin Creature): `src/rdo_nwnx_inc.nss` (`RDO_nwnxCreature()`, `RDO_vidaCambiar`) con respaldo si no carga. **Hoy NWNX esta desactivado**: `nwnxee/unified` bajo qemu-user (servidor ARM) crashea al arrancar (`QEMU internal SIGSEGV {code=MAPERR, addr=0x20}` tras `Starting NWNX 8193.37-17`, bucle de reinicios); el modulo usa los respaldos. Solo se podra reactivar con nwserver nativo o sin qemu; ver `references/qst.md` y `rs-sge.md`.
 
 ## Que NO hace este skill
 
