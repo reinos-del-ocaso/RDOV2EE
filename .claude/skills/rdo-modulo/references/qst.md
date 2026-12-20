@@ -68,3 +68,6 @@ El jefe del evento puede ser solo o grupo con lider (como la mision de BOSS, `QS
 
 ### Grupos extra en la zona del jefe (12/2026)
 `QST_gruposExtra` (llamado al final de `QST_prepararZona`): 2-3 encuentros comunes del SGE con el CR subido (+2), en puntos lejanos del jefe y entre si (mejor de 8 al azar), sin `QSTcapt` => sin marca Boss ni `RS_FACTOR_PREMIO_EXTRA`. No se generan con `QSTforzarSolo` (dragon), `QSTforzarGrupo`/`QSTcrForzado` (escolta) ni `QSTdbgSolo`. Los limpia el RS al vaciarse la zona (`QST_limpiarAlVaciar`).
+
+### NPC que llama (12/2026)
+`QST_cicloLlamado` corre cada `QST_LLAMADO_PULSO` (6 s): si el PJ esta a mas de 4 m, el NPC (cualquier tipo) corre hacia el; habla cada 3 pulsos. Espera `QST_ESPERA_ATENCION` (210 s) y la escolta `QST_ESC_ESPERA_ATENCION` (120 s). Al rechazar, `QST_cancelarOferta` -> `QST_liberarNpc` le corta las acciones (deja de perseguir) y el NPC se libera de inmediato.

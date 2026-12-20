@@ -73,7 +73,9 @@ const int    QST_ESC_XP_BC_MIN      = 1500;
 const int    QST_ESC_XP_BC_MAX      = 2250;
 const string QST_ESC_SGE            = "sgehumanbandit"; // bandidos de la emboscada
 const int    QST_ESC_BANDIDOS_MIN   = 4;
-const int    QST_ESC_ESPERA_ATENCION = 40;   // segundos que el plebeyo llama antes de irse
+const int    QST_ESC_ESPERA_ATENCION = 120;  // segundos que el plebeyo llama antes de irse (al menos 2 minutos presente)
+const float  QST_LLAMADO_PULSO = 6.0;        // el NPC que llama revisa cada turno si debe acercarse al PJ
+const int    QST_LLAMADO_FRASE_CADA = 3;     // y habla cada tantos pulsos
 const int    QST_ESC_PLAZO_ENCUENTRO = 150;  // variante A: segundos para que se encuentren antes de llevarlos junto al PJ
 const int    QST_ESC_JUNTOS         = 15;    // variante A: segundos juntos antes de llevarlos junto al PJ
 const int    QST_PLAZO_CAZA         = 3600;  // segundos para cazar y volver (60 minutos)
@@ -1087,6 +1089,9 @@ void QST_liberarNpc( object npc ) {
         DeleteLocalObject( npc, "QSTgrupo" + IntToString( g ) );
     }
     DeleteLocalInt( npc, "QSTgrupoN" );
+    DeleteLocalInt( npc, "QSTpulso" );
+    if( GetLocalInt( npc, "QSTtipo" ) != 3 )
+        AssignCommand( npc, ClearAllActions( TRUE ) ); // (12/2026) si se rechaza o se rinde, deja de perseguir al PJ
     DeleteLocalInt( npc, "QSTtipo" );
     DeleteLocalInt( npc, "QSTcazaN" );
     DeleteLocalInt( npc, "QSTxp" );
@@ -1168,14 +1173,19 @@ void QST_cicloLlamado( string sId ) {
         return;
     }
     if( nEstado == 1 && !IsInConversation( npc ) ) {
-        AssignCommand( npc, ClearAllActions( TRUE ) );
-        if( nTipoLl == 3 && GetDistanceBetween( npc, pc ) > 4.0 )
-            AssignCommand( npc, ActionMoveToObject( pc, TRUE, 3.0 ) ); // el plebeyo se acerca
-        else
+        // (12/2026) cada turno el NPC (de cualquier tipo de mision) trata de acercarse al PJ y lo persigue mientras llama
+        if( GetDistanceBetween( npc, pc ) > 4.0 ) {
+            AssignCommand( npc, ClearAllActions( TRUE ) );
+            AssignCommand( npc, ActionMoveToObject( pc, TRUE, 3.0 ) );
+        }
+        else if( GetCurrentAction( npc ) == ACTION_INVALID )
             AssignCommand( npc, SetFacingPoint( GetPosition( pc ) ) );
-        AssignCommand( npc, SpeakString( QST_fraseLlamado( pc, GetLocalInt( npc, "QSTforma" ) ) ) );
+        int nPulso = GetLocalInt( npc, "QSTpulso" );
+        SetLocalInt( npc, "QSTpulso", nPulso + 1 );
+        if( nPulso % QST_LLAMADO_FRASE_CADA == 0 )
+            AssignCommand( npc, SpeakString( QST_fraseLlamado( pc, GetLocalInt( npc, "QSTforma" ) ) ) );
     }
-    DelayCommand( 20.0, QST_cicloLlamado( sId ) );
+    DelayCommand( QST_LLAMADO_PULSO, QST_cicloLlamado( sId ) );
 }
 
 void QST_ofrecer( object pc, object npc, object area );
