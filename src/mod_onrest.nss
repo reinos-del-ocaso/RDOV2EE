@@ -14,6 +14,7 @@
 #include "ClericCtrl_inc"
 #include "Mercenario_inc"
 #include "inc_bat_hechizos"
+#include "qst_inc" // QST_esNpcCandidato: solo interrumpen los NPC que pueden dar una mision
 
 
 void RestMeUp( int initialDamage );
@@ -230,7 +231,7 @@ void doRestingStuff_main() {
 ///////////////////////////////// RESTING STUFF - end ////////////////////////
 
 
-// (12/2026) Dormir en una ciudad: el primer NPC pacifico con linea de vision a menos de 30 m viene y te interrumpe.
+// (12/2026) Dormir en una ciudad: el primer NPC que puede dar una mision (QST_esNpcCandidato) con linea de vision a menos de 30 m viene y te interrumpe.
 // Se evalua solo al intentar descansar (no hay NPC vigilando todo el tiempo). Aplica a areas exteriores de CR 0 (ciudades y lugares seguros);
 // las interiores (posadas, casas) permiten dormir. Un area puede quedar exenta con la variable entera "RDOdormirLibre" = 1.
 const float RDO_DORMIR_DISTANCIA = 30.0;
@@ -248,7 +249,7 @@ int RDO_dormirInterrumpido( object oPC ) {
         object oNpc = GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_NOT_PC, oPC, n );
         if( !GetIsObjectValid( oNpc ) || GetDistanceBetween( oNpc, oPC ) > RDO_DORMIR_DISTANCIA )
             return FALSE; // vienen ordenados por distancia: ya no hay mas cerca
-        if( GetIsDead( oNpc ) || GetIsEnemy( oNpc, oPC ) || GetIsInCombat( oNpc ) || GetIsObjectValid( GetMaster( oNpc ) )
+        if( !QST_esNpcCandidato( oNpc, oPC ) || GetIsInCombat( oNpc )
             || GetLocalInt( oNpc, "RDOdormirEspera" ) > Time_secondsSince1300() || !LineOfSightObject( oNpc, oPC ) )
             continue;
         SetLocalInt( oNpc, "RDOdormirEspera", Time_secondsSince1300() + FloatToInt( RDO_DORMIR_ESPERA_NPC ) );
