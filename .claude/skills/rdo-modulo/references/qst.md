@@ -44,7 +44,7 @@ Variante **caceria** (`QST_ofrecerCaza`, `QST_buscarGrupoCaza`): 70/30 con jefe,
 
 - Tipos de oferta: 60 % jefe, 20 % caceria (`QST_PROB_CAZA`), 20 % escolta (`QST_PROB_ESCOLTA`). `QSTtipo` del NPC: 0 jefe, 2 caceria, 3 escolta. Diario: entradas 5/6 de `rdo_misionN`.
 - **Escolta** (seccion "escolta" de `qst_inc`): un plebeyo (`plebeyo`/`plebeyo001`, el script de aparicion le pone nombre) se crea junto al PJ, sin scripts salvo
-  `qst_onconv`, `qst_escmuerte`, `qst_escblock`; pasa a ser asociado (`AddHenchman`), HP = 6 x CR. Destino: area CR 0, sin SGE, exterior, sin ciudad (`QSTciudad`, se marca al armar el grafo con las
+  `qst_onconv`, `qst_escmuerte`, `qst_escblock`; pasa a ser asociado (`AddHenchman`), HP = 6 x CR. Destino: area exterior sin ciudad con CR efectivo = nivel maximo del grupo (+-1, se prefiere el exacto; antes era CR 0 sin SGE) (`QSTciudad`, se marca al armar el grafo con las
   puertas `puertaciudad*`/`puertasur*`), a 4 areas o mas. Variante (`QSTvar`): 1 A (70 %, XP 500-750), 2 B rescate (25 %), 3 C traicion (5 %); B y C pagan 1500-2250. Fases en `QSTescFase`
   (1 viaje, 2 reencuentro, 3 cumplida, 4 lider llama, 5/7 bandidos hostiles). Bandidos: SGE `sgehumanbandit` via `QST_prepararZona` con `QSTcrForzado`/`QSTforzarGrupo` (minimo 4, tipo jefe).
 - **Debug**: ademas de `qst_debug`, la tabla `qst_debug_forzar(cdkey, tipo, sub)` de la misma base fuerza el tipo (1 jefe, 2 caceria, 3 escolta) y el subtipo (jefe: 1 solo, 2 grupo; escolta: 1 A, 2 B, 3 C).

@@ -2072,7 +2072,7 @@ location QST_ubicCerca( location l, float fDist, float fAng ) {
 
 /////////////////////////////// escolta ///////////////////////////////////////////
 // (12/2026) Mision de escolta (QSTtipo 3). Un plebeyo al azar (de los que sc_onspawnmercr renombra al aparecer) se
-// crea cerca del PJ, se le acerca y le pide que lo acompane a un area CR 0 sin ciudad, a QST_ESC_DIST_MIN areas o mas.
+// crea cerca del PJ, se le acerca y le pide que lo acompane a un area sin ciudad de CR efectivo = nivel maximo del grupo (+-1), a QST_ESC_DIST_MIN areas o mas.
 // Pasa a ser su asociado (HP = 6 x CR). Al llegar, segun la variante (QSTvar):
 //   1 (A, 70 %): aparece otro plebeyo, el primero se suelta, caminan uno hacia el otro y, al encontrarse, ambos
 //                aparecen junto al PJ para cobrar. XP 500-750.
@@ -2225,17 +2225,21 @@ int QST_escOro( object pc, int nXp ) {
     return FloatToInt( IntToFloat( nXp * QST_nivelPj( pc ) ) * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL );
 }
 
-// Destino: area CR 0 sin SGE, exterior, sin ciudad, a QST_ESC_DIST_MIN areas o mas (y QST_DIST_AREAS o menos) de 'origen'.
-object QST_escBuscarDestino( object origen );
-object QST_escBuscarDestino( object origen ) {
+// Destino: area exterior sin ciudad, con CR efectivo del nivel maximo del grupo (nNivel; se acepta +-1 y se prefiere el exacto),
+// a QST_ESC_DIST_MIN areas o mas (y QST_DIST_AREAS o menos) de 'origen'. (12/2026) Antes era CR 0 sin SGE.
+object QST_escBuscarDestino( object origen, int nNivel );
+object QST_escBuscarDestino( object origen, int nNivel ) {
     object oMod = GetModule();
     if( !GetLocalInt( oMod, "QSTgrafoListo" ) )
         return OBJECT_INVALID;
     sqlquery q = SqlPrepareQueryObject( oMod,
         "WITH RECURSIVE r(ref, d) AS (SELECT @o, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
-        "SELECT a.ref FROM r JOIN qst_area a ON a.ref = r.ref WHERE a.cr = 0 AND a.sge = '' " +
-        "GROUP BY a.ref HAVING MIN(r.d) >= @min ORDER BY random() LIMIT 20;" );
+        "SELECT a.ref FROM r JOIN qst_area a ON a.ref = r.ref WHERE a.cr BETWEEN @lo AND @hi " +
+        "GROUP BY a.ref HAVING MIN(r.d) >= @min ORDER BY abs(a.cr - @n), random() LIMIT 20;" );
     SqlBindString( q, "@o", GetResRef( origen ) );
+    SqlBindInt( q, "@lo", nNivel - 1 > 1 ? nNivel - 1 : 1 );
+    SqlBindInt( q, "@hi", nNivel + 1 );
+    SqlBindInt( q, "@n", nNivel );
     SqlBindInt( q, "@max", QST_DIST_AREAS );
     SqlBindInt( q, "@min", QST_ESC_DIST_MIN );
     while( SqlStep( q ) ) {
@@ -2254,9 +2258,9 @@ int QST_ofrecerEscolta( object pc, int nNivel ) {
     int nSlot = QST_slotLibre();
     if( nSlot == 0 )
         return FALSE;
-    object dest = QST_escBuscarDestino( GetArea( pc ) );
+    object dest = QST_escBuscarDestino( GetArea( pc ), nNivel );
     if( !GetIsObjectValid( dest ) ) {
-        QST_dbg( pc, "escolta: no hay un area CR 0 sin ciudad a " + IntToString( QST_ESC_DIST_MIN ) + " a " + IntToString( QST_DIST_AREAS ) + " areas" );
+        QST_dbg( pc, "escolta: no hay un area de CR " + IntToString( nNivel ) + " (+-1) sin ciudad a " + IntToString( QST_ESC_DIST_MIN ) + " a " + IntToString( QST_DIST_AREAS ) + " areas" );
         return FALSE;
     }
     float fAng = IntToFloat( Random( 360 ) );
