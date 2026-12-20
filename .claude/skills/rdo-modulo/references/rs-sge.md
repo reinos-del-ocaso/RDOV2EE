@@ -72,3 +72,6 @@ Los `rs_dmc_*` son la varita de control del DM (cambiar CR, periodo, forzar spaw
 - `vr_btfe_*`, `vr_sp_*` siguen activos sin blueprint en `src/`.
 - `ADE_Giant_Hill_get` declara CR 15 para cuatro gigantes cuyos blueprints son CR 15-18; `ADE_Elemental_Water` repite los `md_cyclonic*` de `ADE_Elemental_Cyclone`.
 Antes de tocar una tabla, correr el validador y comparar contra esta lista.
+
+## Vida promedio con NWNX (12/2026)
+`rs_vida_inc.nss` (`RS_vida_ajustarAPromedio`): si `RDO_nwnxCreature()` (NWNX Creature cargado), baja la vida por nivel con `NWNX_Creature_SetMaxHitPointsByLevel` (via `RDO_vidaCambiar`) sin tocar Constitucion/Fortaleza; a los 0.3 s recalcula y, si NWNX no hizo efecto o quedo sobrante, sigue el metodo anterior (CON en la piel + Fortaleza). Variables de criatura: `RSvidaNx`, `RSvidaDan`. Excluir: `Boss`=1.

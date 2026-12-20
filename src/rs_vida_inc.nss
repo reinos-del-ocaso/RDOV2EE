@@ -8,8 +8,14 @@ Descripcion:
   Si la Constitucion no alcanza (piso de 3 o tope de -10), la criatura queda algo por encima del promedio:
   no se baja la vida actual para que no aparezca lastimada.
 
+  (12/2026) Con NWNX (plugin Creature) la vida de los niveles se baja directamente al promedio, sin tocar la Constitucion
+  ni la Fortaleza. Si NWNX no esta cargado, o no hizo efecto, se usa el metodo de la piel descrito arriba (respaldo);
+  el respaldo tambien termina de bajar lo que el plugin no pudo (cada nivel conserva al menos 1 PV).
+
   Excluir una criatura: poner en la plantilla la variable int "Boss" = 1.
 ******************************************************************************/
+
+#include "rdo_nwnx_inc"
 
 const string RS_VIDA_EXCLUIR_PN  = "Boss";
 const string RS_VIDA_PIEL_RESREF = "x2_it_emptyskin";
@@ -96,8 +102,20 @@ void RS_vida_aplicar( object oCriatura ) {
         nBase -= nHD;
 
     int nSobrante = nBase - FloatToInt( fPromedio + 0.5 );
-    if( nSobrante <= 0 )
+    int bNx = GetLocalInt( oCriatura, "RSvidaNx" ); // 1 = ya se intento con NWNX
+    if( nSobrante <= 0 ) {
+        if( bNx ) // NWNX hizo su trabajo: dejar a la criatura con el mismo danio que tenia
+            RS_vida_finalizar( oCriatura, OBJECT_INVALID, 0, GetLocalInt( oCriatura, "RSvidaDan" ) );
         return;
+    }
+    if( !bNx && RDO_nwnxCreature() ) {
+        // (12/2026) NWNX: bajar la vida de los niveles; a los 0.3 s se vuelve a calcular y, si no alcanzo, sigue el respaldo.
+        SetLocalInt( oCriatura, "RSvidaNx", 1 );
+        SetLocalInt( oCriatura, "RSvidaDan", nMaxActual - GetCurrentHitPoints( oCriatura ) );
+        RDO_vidaCambiar( oCriatura, -nSobrante );
+        DelayCommand( 0.3, RS_vida_aplicar( oCriatura ) );
+        return;
+    }
     int nObjetivoMax = nMaxActual - nSobrante;
 
     // 3) Puntos de Constitucion a quitar: cada punto de modificador = 1 PV por dado
@@ -122,6 +140,8 @@ void RS_vida_aplicar( object oCriatura ) {
         // inventario, y solo si no tiene ninguna se crea una vacia. Si la piel ya trae una reduccion de Constitucion
         // o un bono de Fortaleza, se suma el delta a esos valores (se reemplaza la propiedad por una con el total).
         int nDanioPrevio = GetMaxHitPoints( oCriatura ) - GetCurrentHitPoints( oCriatura );
+        if( bNx )
+            nDanioPrevio = GetLocalInt( oCriatura, "RSvidaDan" );
         object oPiel = RS_vida_buscarPiel( oCriatura );
         if( !GetIsObjectValid( oPiel ) )
             oPiel = CreateItemOnObject( RS_VIDA_PIEL_RESREF, oCriatura );

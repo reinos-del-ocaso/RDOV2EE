@@ -35,6 +35,7 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
 #include "rdo_const_skill"
 #include "RTG_inc"
 #include "Random_inc"
+#include "rdo_nwnx_inc"
 
 /////////////////////////////// configuracion ////////////////////////////////////
 
@@ -1958,6 +1959,18 @@ location QST_ubicCerca( location l, float fDist, float fAng ) {
 void QST_escCompletar( object npc );
 void QST_escPulso( string sId );
 
+// (12/2026) Verifica que el NPC tenga la vida pedida; si NWNX no hizo efecto, la completa con puntos de golpe temporales
+// permanentes (metodo de respaldo) y lo cura del todo.
+void QST_escVidaVerificar( object o, int nHp );
+void QST_escVidaVerificar( object o, int nHp ) {
+    if( !GetIsObjectValid( o ) || GetIsDead( o ) )
+        return;
+    int nExtra = nHp - GetMaxHitPoints( o );
+    if( nExtra > 0 )
+        ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectTemporaryHitpoints( nExtra ) ), o );
+    ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectHeal( nHp ), o );
+}
+
 object QST_escCrearPlebeyo( location lUbic, int nCr );
 object QST_escCrearPlebeyo( location lUbic, int nCr ) {
     // copia de un plebeyo que ya anda por el modulo (asi trae su propia cara, ropa, etc., sin un randomizador); si no hay
@@ -2008,8 +2021,13 @@ object QST_escCrearPlebeyo( location lUbic, int nCr ) {
     if( nHp > 9999 )
         nHp = 9999;
     int nExtra = nHp - GetMaxHitPoints( o );
-    if( nExtra > 0 )
-        ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectTemporaryHitpoints( nExtra ) ), o );
+    if( nExtra > 0 ) {
+        if( RDO_nwnxCreature() ) // vida maxima real (NWNX); a los 0.3 s se comprueba y, si no hizo efecto, se usa el respaldo
+            RDO_vidaCambiar( o, nExtra );
+        else
+            ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectTemporaryHitpoints( nExtra ) ), o );
+        DelayCommand( 0.3, QST_escVidaVerificar( o, nHp ) );
+    }
     return o;
 }
 

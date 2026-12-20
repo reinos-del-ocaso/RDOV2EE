@@ -53,3 +53,6 @@ Variante **caceria** (`QST_ofrecerCaza`, `QST_buscarGrupoCaza`): 70/30 con jefe,
 - `druida_inc` (`Druida_ajustarAnimales`): reputacion de los animales segun sea druida o no; la usan `gatein`/`gateout` (area de inicio).
 
 Para entender un tramo: `rdo.py leer qst_inc --funcion <nombre>` (cada funcion es corta; el archivo entero no vale la pena cargarlo).
+
+## Vida real de la escolta con NWNX (12/2026)
+`QST_escCrearPlebeyo`: HP = 6xCR. Con NWNX sube la vida del nivel 1 (`RDO_vidaCambiar`); a los 0.3 s `QST_escVidaVerificar` completa con puntos temporales permanentes si NWNX no hizo efecto y cura al maximo. Includes NWNX en `src/` (`nwnx_core.nss`, `nwnx_creature.nss`, commit 4674a24f); helper `src/rdo_nwnx_inc.nss`. Servidor: imagen `nwnxee/unified:build8193.37.17` con `NWNX_CREATURE_SKIP: "n"` en `terraform/servidor-nwn/compose.yml` (el tag debe seguir al build de nwserver).

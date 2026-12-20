@@ -6,5 +6,7 @@ Todo el modulo esta suelto en `src/`. Para trabajar en **RandomSpawn / SGE / tab
 Lo imprescindible:
 - Los `.nss` son **Windows-1252 con CRLF**. No los edites ni conviertas con herramientas UTF-8. Para leer: `python3 -I .claude/skills/rdo-modulo/scripts/rdo.py leer <archivo> --funcion <f>`.
 - No leas `rs_ade.nss` (3.000 lineas), `qst_inc.nss`, `ips_property_inc.nss` enteros: usa `indice/<sistema>.md` y `rdo.py buscar`.
+- **Actualiza el skill (`.claude/skills/rdo-modulo`) en el mismo PR cada vez que aportes a un sistema**, para que la proxima sesion no relea el codigo.
+- El servidor usa NWNX:EE (solo plugin Creature); usa `rdo_nwnx_inc.nss` y mantene siempre el metodo de respaldo.
 - Los `.ncs` son compilados; el CI (`.github/workflows/modulo.yml`) compila todo en cada PR. Ramas por tema y PR a `main`.
 - Cada descriptor de `rs_ade.nss` mide 40 caracteres y las tablas no-Variado van ordenadas por CR: valida con `rdo.py ade-validar`.
