@@ -469,26 +469,7 @@ void ExecDeathActions(object matador, object pjMatado)
     }
 
 
-    if(GetIsPC(matador) == TRUE && GetIsPC(pjMatado) == TRUE)
-    {
-        if(GetCampaignInt("PVP", "Carcel", pjMatado) == 0)
-          {
-            if(GetHitDice(pjMatado) < GetHitDice(matador))
-            {
-                SetCampaignInt("PVP", "Carcel", GetCampaignInt("PVP", "Carcel", matador)+12, matador);
-                FloatingTextStringOnCreature("Asesinaste a "+ pjMatadoNombre, matador);
-            }
-            if(GetHitDice(pjMatado) >= GetHitDice(matador))
-            {
-                SetCampaignInt("PVP", "Carcel", GetCampaignInt("PVP", "Carcel", matador)+6, matador);
-                FloatingTextStringOnCreature("Asesinaste a "+ pjMatadoNombre, matador);
-            }
-            if(GetCampaignInt("PVP", "Carcel", matador) > 30)
-            {
-               SetCampaignInt("PVP", "Assasin", 1, matador);
-            }
-       }
-    }
+    // (12/2026) Quitado: el contador de carcel por matar jugadores (+12/+6 minutos y marca "Assasin"). Lo reemplaza la infamia (infamia_inc).
 
     // (12/2026) Infamia: matar a otro jugador da 1000-1500 (mas el oro del cuerpo, ver Muerte_perdidaDeBienes). Matar a un buscado (infamia 3+) no da infamia.
     DeleteLocalInt( pjMatado, "INFok" );
