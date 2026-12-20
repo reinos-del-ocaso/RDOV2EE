@@ -31,6 +31,20 @@ services:
       - ./config/settings.tml:/nwn/run/settings.tml:ro
     environment:
       NWNX_CREATURE_SKIP: "n"               # activa el plugin Creature (NWNX_<PLUGIN>_SKIP=n)
+      NWNX_REVEAL_SKIP: "n"                 # plugin Reveal: muestra criaturas en sigilo a quien las detecta (src/rdo_reveal_inc.nss)
+      # Plugin Optimizations (https://nwnxee.github.io/unified/group__optimizations.html): todo activo salvo
+      # ALTERNATE_GAME_OBJECT_UPDATE, que es experimental y rompe NWNX_Appearance, varias funciones de NWNX_Player
+      # (nombres, resaltado, cursor, transformaciones visuales) y NWNX_Visibility ALWAYS_VISIBLE.
+      NWNX_OPTIMIZATIONS_SKIP: "n"
+      NWNX_OPTIMIZATIONS_ASYNC_LOG_FLUSH: "true"          # ojo: si el servidor crashea, pueden faltar las últimas líneas del log
+      NWNX_OPTIMIZATIONS_GAME_OBJECT_LOOKUP: "true"
+      NWNX_OPTIMIZATIONS_PLAYER_LOOKUP: "true"
+      NWNX_OPTIMIZATIONS_LUO_LOOKUP: "true"
+      NWNX_OPTIMIZATIONS_ALTERNATE_GAME_OBJECT_UPDATE: "false"
+      NWNX_OPTIMIZATIONS_CACHE_SCRIPT_CHUNKS: "true"
+      NWNX_OPTIMIZATIONS_CACHE_DEBUGGER_INSTANCES: "true"
+      NWNX_OPTIMIZATIONS_CACHE_SCRIPTS: "true"
+      NWNX_OPTIMIZATIONS_GET_OBJECT_BY_TAG: "true"
       NWN_PORT: 5121
       NWN_MODULE: RDO                       # nombre del .mod en nwn/modules, sin extensión
       NWN_SERVERNAME: "ES) Reinos Del Ocaso V2EE"

@@ -6,7 +6,7 @@ El juego mantiene 1 evento activo (y a veces un segundo, 30 %) mientras haya jug
   - elige un tablon (tag TABLON_*) y, a 5 areas o mas de ese tablon, un area central con salida a 4 areas o mas con CR
     (las salidas a areas CR 0 o sin CR, como interiores, no cuentan) mas 4 de esas areas vecinas (la "cruz");
   - el area central tiene un solo encuentro BOSS (CR efectivo +2, vida maxima, botin de ultimo refuerzo) con el SGE de
-    no-muertos, diablos o demonios; las vecinas conservan su CR efectivo pero usan uno de esos SGE;
+    no-muertos, diablos o demonios; las vecinas conservan su CR efectivo y usan ESE MISMO SGE (un solo tipo de invasion por evento);
   - variante dragon (CR efectivo central 10 o mas, 10 %): el area central usa sgedragones y las vecinas dejan de generar
     encuentros; al entrar a una vecina se avisa;
   - dura 1 hora o hasta que muera el jefe; despues todo vuelve a lo anterior. Al morir el jefe, todos los PJ presentes en
@@ -26,6 +26,7 @@ const int    TAB_DIST_MAX      = 14;
 const int    TAB_PROB_SEGUNDO  = 30;    // % de que haya un segundo evento a la vez
 const int    TAB_PROB_SESGO    = 65;    // % de buscar el area para un PJ conectado
 const int    TAB_PROB_DRAGON   = 10;
+const int    TAB_CR_MIN_SIN_SESGO = 5;  // CR efectivo minimo del area central cuando el evento no se busca para un PJ
 const int    TAB_CR_DRAGON     = 10;    // CR efectivo central minimo para el evento del dragon
 const int    TAB_ORO_POR_CR    = 300;
 const int    TAB_FAMA_MIN      = 1000;
@@ -46,6 +47,18 @@ string TAB_temaSge() {
         case 1: return "sgediablos";
     }
     return "sgedemonios";
+}
+
+// Frase que describe la amenaza segun el SGE del evento (para el anuncio y el diario). (12/2026) Una sola invasion por evento.
+string TAB_frasePorSge( string sSge );
+string TAB_frasePorSge( string sSge ) {
+    if( sSge == "sgediablos" )
+        return "una invasión de diablos";
+    if( sSge == "sgedemonios" )
+        return "una invasión de demonios";
+    if( sSge == "sgedragones" )
+        return "el avistamiento de una criatura draconiana";
+    return "una invasión de no-muertos";
 }
 
 int TAB_slotPorId( string sId );
@@ -89,15 +102,22 @@ int TAB_vecinas( object centro );
 int TAB_vecinas( object centro ) {
     object oMod = GetModule();
     sqlquery q = SqlPrepareQueryObject( oMod,
-        "SELECT b.ref FROM qst_vec v JOIN qst_area b ON b.ref = v.b WHERE v.a = @c AND b.cr > 0 AND b.sge <> '' ORDER BY random();" );
+        "SELECT b.ref FROM qst_vec v JOIN qst_area b ON b.ref = v.b WHERE v.a = @c AND b.cr > 0 AND b.sge <> '' " +
+        "ORDER BY (b.cr BETWEEN @lo AND @hi) DESC, random();" ); // (12/2026) primero las de CR parecido al central
+    int nCrC = QST_crEfectivo( centro );
     SqlBindString( q, "@c", GetResRef( centro ) );
+    SqlBindInt( q, "@lo", nCrC - 3 );
+    SqlBindInt( q, "@hi", nCrC + 1 );
     int n = 0;
     while( n < 4 && SqlStep( q ) ) {
         object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( q, 0 ) );
-        if( TAB_libre( a, FALSE ) ) {
-            SetLocalObject( oMod, "TABvtmp" + IntToString( n ), a );
-            n++;
-        }
+        if( !TAB_libre( a, FALSE ) )
+            continue;
+        int nCrA = QST_crEfectivo( a );
+        if( n >= 2 && ( nCrA < nCrC - 3 || nCrA > nCrC + 1 ) )
+            break; // ya hay 2 de CR parecido: las demas de CR lejano no se usan
+        SetLocalObject( oMod, "TABvtmp" + IntToString( n ), a );
+        n++;
     }
     return n;
 }
@@ -158,9 +178,13 @@ int TAB_armar( int k, object tablon, int nCrLo, int nCrHi ) {
             continue;
         int nCrEf = QST_crEfectivo( centro ); // antes de que la zona suba
         int bDragon = nCrEf >= TAB_CR_DRAGON && Random( 100 ) < TAB_PROB_DRAGON;
+        // (12/2026) un solo tipo de invasion por evento: el mismo SGE en el area central y en las vecinas
+        string sTema = bDragon ? "sgedragones" : TAB_temaSge();
         string sId = "T" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
-        SetLocalInt( centro, "QSTforzarSolo", TRUE ); // un solo encuentro BOSS
-        object oJefe = QST_prepararZona( centro, sId, bDragon ? "sgedragones" : TAB_temaSge() );
+        // (12/2026) el jefe puede ser una criatura sola o un grupo con lider, como en la mision de BOSS; el dragon siempre solo
+        if( bDragon )
+            SetLocalInt( centro, "QSTforzarSolo", TRUE );
+        object oJefe = QST_prepararZona( centro, sId, sTema );
         DeleteLocalInt( centro, "QSTforzarSolo" );
         if( !GetIsObjectValid( oJefe ) )
             continue;
@@ -198,7 +222,7 @@ int TAB_armar( int k, object tablon, int nCrLo, int nCrHi ) {
                 SetEventScript( v, EVENT_SCRIPT_AREA_ON_ENTER, "tab_onenter" );
             }
             else
-                QST_cazaAlterarArea( v, 0, TAB_temaSge() );
+                QST_cazaAlterarArea( v, 0, sTema );
         }
         SetLocalInt( oMod, "TABvecN" + sK, nVec );
         SetLocalString( oMod, "TABid" + sK, sId );
@@ -213,6 +237,8 @@ int TAB_armar( int k, object tablon, int nCrLo, int nCrHi ) {
         SetCustomToken( nTok + 1, GetName( GetArea( tablon ) ) );
         SetCustomToken( nTok + 2, IntToString( TAB_DURACION / 60 ) );
         SetCustomToken( nTok + 3, GetName( centro ) );
+        SetCustomToken( nTok + 5, TAB_frasePorSge( sTema ) ); // "una invasion de diablos", etc. (diario)
+        SetLocalString( oMod, "TABfrase" + sK, TAB_frasePorSge( sTema ) );
         // (12/2026) ruta desde el tablon hasta el area central, para el diario (token 4) y el chat al aceptar
         string sRuta = TAB_ruta( GetArea( tablon ), centro );
         SetLocalString( oMod, "TABruta" + sK, sRuta );
@@ -327,7 +353,7 @@ int TAB_crear() {
     int nInicio2 = Random( nTabs );
     for( i = 0; i < nTabs; i++ ) {
         object t = GetLocalObject( oMod, "TAB" + IntToString( ( nInicio2 + i ) % nTabs ) );
-        if( GetIsObjectValid( t ) && TAB_armar( k, t, 1, 999 ) )
+        if( GetIsObjectValid( t ) && TAB_armar( k, t, TAB_CR_MIN_SIN_SESGO, 999 ) )
             return TRUE;
     }
     return FALSE;
@@ -473,7 +499,7 @@ void TAB_abrirAnuncio( object pc, int k ) {
         sTexto = "Se ha avistado una criatura draconiana por " + GetName( centro ) + ", y en las zonas vecinas ya no se ve ni un alma. " +
             "Se busca gente capaz de enfrentarse a ella.";
     else
-        sTexto = "Se han detectado diablos, demonios y no-muertos en " + GetName( centro ) + " y sus alrededores. " +
+        sTexto = "Se ha detectado " + GetLocalString( oMod, "TABfrase" + sK ) + " en " + GetName( centro ) + " y sus alrededores. " +
             "Se busca gente que pueda con ellos: acabad con el jefe que los lidera.";
     string sRutaK = GetLocalString( oMod, "TABruta" + sK );
     if( sRutaK != "" )
@@ -527,6 +553,8 @@ void TAB_aceptar( object pc, int k ) {
     int nCat = GetLocalInt( oMod, "TABcat" + sK );
     SetLocalString( pc, "TABacepto" + IntToString( nCat ), sId );
     SetLocalInt( pc, "TABmin" + IntToString( nCat ), TAB_minutos( k ) + 1 );
+    // (12/2026) el token de minutos solo valia el maximo (se fijaba al armar): ponerlo al valor actual antes de escribir el diario
+    SetCustomToken( TAB_TOKEN_BASE + nCat * 10 + 2, IntToString( TAB_minutos( k ) ) );
     AddJournalQuestEntry( TAB_DIARIO + IntToString( nCat ), 1, pc, FALSE, FALSE, TRUE );
     string sRuta = GetLocalString( oMod, "TABruta" + sK );
     SendMessageToPC( pc, "Anuncio aceptado: acaba con el jefe en " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) ) + " antes de que se acabe el tiempo." +

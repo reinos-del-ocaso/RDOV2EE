@@ -59,3 +59,18 @@ Para entender un tramo: `rdo.py leer qst_inc --funcion <nombre>` (cada funcion e
 
 ### Ruta del tablón (12/2026)
 `TAB_ruta(areaTablon, centro)` (alcance `TAB_DIST_MAX`) se calcula al armar el evento y se guarda en `TABruta<k>`; sale en el chat al aceptar, en el NUI del anuncio y en el diario (token `62000+cat*10+4`, entrada 1 de `rdo_tablonN`).
+
+### Un solo tipo de invasion por evento (12/2026)
+`TAB_armar` elige el SGE UNA vez (`sTema`) y lo usa en el area central y en todas las vecinas (no llamar `TAB_temaSge()` dos veces). La frase (`TAB_frasePorSge`) va en `TABfrase<k>`, en el NUI y en el token `62000+cat*10+5` del diario. `TAB_aceptar` fija el token de minutos (`+2`) al valor actual antes de escribir la entrada 1.
+
+### Jefe y vecinas del tablon (12/2026)
+El jefe del evento puede ser solo o grupo con lider (como la mision de BOSS, `QST_PROB_JEFE_SOLO`); solo el dragon fuerza `QSTforzarSolo`. `TAB_vecinas` prefiere vecinas con CR efectivo entre central-3 y central+1 (minimo 2 vecinas, el resto solo si cumplen). Sin sesgo hacia un PJ, el area central exige CR efectivo >= `TAB_CR_MIN_SIN_SESGO` (5). CR efectivo = `Cr` * (100+fta)/100: p.ej. El Penon (area091) Cr 12, fta -44 => 7.
+
+### Grupos extra en la zona del jefe (12/2026)
+`QST_gruposExtra` (llamado al final de `QST_prepararZona`): 2-3 encuentros comunes del SGE con el CR subido (+2), en puntos lejanos del jefe y entre si (mejor de 8 al azar), sin `QSTcapt` => sin marca Boss ni `RS_FACTOR_PREMIO_EXTRA`. No se generan con `QSTforzarSolo` (dragon), `QSTforzarGrupo`/`QSTcrForzado` (escolta) ni `QSTdbgSolo`. Los limpia el RS al vaciarse la zona (`QST_limpiarAlVaciar`).
+
+### NPC que llama (12/2026)
+`QST_cicloLlamado` corre cada `QST_LLAMADO_PULSO` (6 s): si el PJ esta a mas de 4 m, el NPC (cualquier tipo) corre hacia el; habla cada 3 pulsos. Espera `QST_ESPERA_ATENCION` (210 s) y la escolta `QST_ESC_ESPERA_ATENCION` (120 s). Al rechazar, `QST_cancelarOferta` -> `QST_liberarNpc` le corta las acciones (deja de perseguir) y el NPC se libera de inmediato.
+
+### NPC que reclama al PJ con la mision cumplida (12/2026)
+`QST_cicloReclamo` (lo arranca `QST_aceptar`, salvo escolta; pulso `QST_LLAMADO_PULSO`): si un PJ del grupo con `QSTest == 2` esta en la misma area a <= `QST_RECLAMO_DIST` (25 m) y el NPC lo ve (o esta a <= 8 m), lo llama (`SpeakString`) y corre hacia el. Guarda su puesto en `QSTcasa` y `QST_liberarNpc` lo devuelve ahi al terminar. El saludo usa `QSTforma` (reconocimiento tirado al ofrecer, segun la fama del dueno de la mision): solo para el `QSTdueno`; a los demas del grupo los trata como desconocidos (forma 0).

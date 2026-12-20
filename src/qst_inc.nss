@@ -73,7 +73,9 @@ const int    QST_ESC_XP_BC_MIN      = 1500;
 const int    QST_ESC_XP_BC_MAX      = 2250;
 const string QST_ESC_SGE            = "sgehumanbandit"; // bandidos de la emboscada
 const int    QST_ESC_BANDIDOS_MIN   = 4;
-const int    QST_ESC_ESPERA_ATENCION = 40;   // segundos que el plebeyo llama antes de irse
+const int    QST_ESC_ESPERA_ATENCION = 120;  // segundos que el plebeyo llama antes de irse (al menos 2 minutos presente)
+const float  QST_LLAMADO_PULSO = 6.0;        // el NPC que llama revisa cada turno si debe acercarse al PJ
+const int    QST_LLAMADO_FRASE_CADA = 3;     // y habla cada tantos pulsos
 const int    QST_ESC_PLAZO_ENCUENTRO = 150;  // variante A: segundos para que se encuentren antes de llevarlos junto al PJ
 const int    QST_ESC_JUNTOS         = 15;    // variante A: segundos juntos antes de llevarlos junto al PJ
 const int    QST_PLAZO_CAZA         = 3600;  // segundos para cazar y volver (60 minutos)
@@ -670,6 +672,69 @@ void QST_deshacerZona( object area, int bDestruir ) {
     AssignCommand( area, QST_limpiarAlVaciar( area ) );
 }
 
+// (12/2026) Grupos extra en la zona del jefe (mision de BOSS y eventos de tablon): encuentros comunes del SGE con el CR
+// subido de la zona, sin marca de jefe, sin refuerzo de botin y sin captura, separados del jefe y entre si.
+// Se llama con la zona ya preparada (CR subido, refuerzos en -100). No se usa con jefe forzado solo (dragon), escolta ni debug solo.
+const int    QST_GRUPOS_EXTRA_MIN = 2;      // de 2 a 3 grupos
+const int    QST_GRUPOS_EXTRA_MAX = 3;
+const float  QST_GRUPOS_SEPARACION = 25.0;  // metros minimos entre encuentros (en lo posible)
+
+void QST_gruposExtra( object area, string sSge, location lJefe );
+void QST_gruposExtra( object area, string sSge, location lJefe ) {
+    if( GetLocalInt( area, "QSTforzarSolo" ) || GetLocalInt( area, "QSTforzarGrupo" ) || GetLocalInt( area, "QSTdbgSolo" )
+        || GetLocalInt( area, "QSTcrForzado" ) > 0 )
+        return;
+    float fAncho = IntToFloat( GetAreaSize( AREA_WIDTH, area ) * 10 );
+    float fAlto  = IntToFloat( GetAreaSize( AREA_HEIGHT, area ) * 10 );
+    int nNesAntes = GetLocalInt( area, RS_numeroEncuentroSucesivo_VN );
+    object oEpjAntes = GetLocalObject( area, RS_enteringPj_VN );
+    vector vPrev0 = GetPositionFromLocation( lJefe );
+    vector vPrev1 = vPrev0; // puntos ya ocupados ademas del jefe (los 2 ultimos grupos)
+    vector vPrev2 = vPrev0;
+    int nGrupos = QST_GRUPOS_EXTRA_MIN + Random( QST_GRUPOS_EXTRA_MAX - QST_GRUPOS_EXTRA_MIN + 1 );
+    int g;
+    for( g = 0; g < nGrupos; g++ ) {
+        // de 8 puntos al azar, el que mas se aleja del jefe y de los grupos ya puestos
+        vector vMejor = vPrev0;
+        float fMejor = -1.0;
+        int c;
+        for( c = 0; c < 8; c++ ) {
+            vector v = Vector( fAncho * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 ),
+                               fAlto  * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 ), 0.0 );
+            float fD = GetDistanceBetweenLocations( Location( area, v, 0.0 ), lJefe );
+            if( g >= 1 ) {
+                float fD1 = GetDistanceBetweenLocations( Location( area, v, 0.0 ), Location( area, vPrev1, 0.0 ) );
+                if( fD1 < fD )
+                    fD = fD1;
+            }
+            if( g >= 2 ) {
+                float fD2 = GetDistanceBetweenLocations( Location( area, v, 0.0 ), Location( area, vPrev2, 0.0 ) );
+                if( fD2 < fD )
+                    fD = fD2;
+            }
+            if( fD > fMejor ) {
+                fMejor = fD;
+                vMejor = v;
+            }
+        }
+        object oSonda = CreateObject( OBJECT_TYPE_CREATURE, QST_SONDA, Location( area, vMejor, 0.0 ), FALSE, "QST_sonda" );
+        if( !GetIsObjectValid( oSonda ) )
+            continue;
+        if( GetArea( oSonda ) != area ) {
+            DestroyObject( oSonda );
+            continue;
+        }
+        vPrev2 = vPrev1;
+        vPrev1 = vMejor;
+        SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, -3 );
+        SetLocalObject( area, RS_enteringPj_VN, oSonda );
+        ExecuteScript( sSge, area ); // sin QSTcapt: criaturas comunes del RS (sin Boss, sin RS_FACTOR_PREMIO_EXTRA)
+        DestroyObject( oSonda );
+    }
+    SetLocalInt( area, RS_numeroEncuentroSucesivo_VN, nNesAntes );
+    SetLocalObject( area, RS_enteringPj_VN, oEpjAntes );
+}
+
 // Sube el CR de la zona, le saca los refuerzos y genera el encuentro. Devuelve el jefe u OBJECT_INVALID.
 object QST_prepararZona( object area, string sId, string sSge );
 object QST_prepararZona( object area, string sId, string sSge ) {
@@ -691,6 +756,7 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalInt( area, RS_crArea_PN, nForz > 0 ? nForz : nCr + QST_SUBA_CR );
     SetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN, -100 );
     SetLocalInt( area, RS_estado_VN, RS_Estado_ACTIVO );
+    location lSondaJefe = GetLocation( oSonda );
 
     // generar un encuentro forzado en la sonda y capturar las criaturas que se crean
     int nNesAntes = GetLocalInt( area, RS_numeroEncuentroSucesivo_VN );
@@ -798,6 +864,7 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalInt( oJefe, RS_esUltimoRefuerzo_VN, TRUE );
     SetLocalString( oJefe, "QSTid", sId );
     SetLocalObject( area, "QSTjefe", oJefe );
+    QST_gruposExtra( area, sSge, lSondaJefe ); // (12/2026) otros grupos comunes en la zona, separados del jefe
     return oJefe;
 }
 
@@ -1022,6 +1089,15 @@ void QST_liberarNpc( object npc ) {
         DeleteLocalObject( npc, "QSTgrupo" + IntToString( g ) );
     }
     DeleteLocalInt( npc, "QSTgrupoN" );
+    DeleteLocalInt( npc, "QSTpulso" );
+    DeleteLocalInt( npc, "QSTpulsoRec" );
+    if( GetLocalInt( npc, "QSTtipo" ) != 3 ) {
+        AssignCommand( npc, ClearAllActions( TRUE ) ); // (12/2026) si se rechaza o se rinde, deja de perseguir al PJ
+        if( GetLocalInt( npc, "QSTcasaGuardada" ) )
+            AssignCommand( npc, ActionMoveToLocation( GetLocalLocation( npc, "QSTcasa" ) ) ); // vuelve a su puesto
+    }
+    DeleteLocalInt( npc, "QSTcasaGuardada" );
+    DeleteLocalLocation( npc, "QSTcasa" );
     DeleteLocalInt( npc, "QSTtipo" );
     DeleteLocalInt( npc, "QSTcazaN" );
     DeleteLocalInt( npc, "QSTxp" );
@@ -1103,14 +1179,19 @@ void QST_cicloLlamado( string sId ) {
         return;
     }
     if( nEstado == 1 && !IsInConversation( npc ) ) {
-        AssignCommand( npc, ClearAllActions() );
-        if( nTipoLl == 3 && GetDistanceBetween( npc, pc ) > 4.0 )
-            AssignCommand( npc, ActionMoveToObject( pc, TRUE, 3.0 ) ); // el plebeyo se acerca
-        else
+        // (12/2026) cada turno el NPC (de cualquier tipo de mision) trata de acercarse al PJ y lo persigue mientras llama
+        if( GetDistanceBetween( npc, pc ) > 4.0 ) {
+            AssignCommand( npc, ClearAllActions( TRUE ) );
+            AssignCommand( npc, ActionMoveToObject( pc, TRUE, 3.0 ) );
+        }
+        else if( GetCurrentAction( npc ) == ACTION_INVALID )
             AssignCommand( npc, SetFacingPoint( GetPosition( pc ) ) );
-        AssignCommand( npc, SpeakString( QST_fraseLlamado( pc, GetLocalInt( npc, "QSTforma" ) ) ) );
+        int nPulso = GetLocalInt( npc, "QSTpulso" );
+        SetLocalInt( npc, "QSTpulso", nPulso + 1 );
+        if( nPulso % QST_LLAMADO_FRASE_CADA == 0 )
+            AssignCommand( npc, SpeakString( QST_fraseLlamado( pc, GetLocalInt( npc, "QSTforma" ) ) ) );
     }
-    DelayCommand( 20.0, QST_cicloLlamado( sId ) );
+    DelayCommand( QST_LLAMADO_PULSO, QST_cicloLlamado( sId ) );
 }
 
 void QST_ofrecer( object pc, object npc, object area );
@@ -1661,6 +1742,50 @@ void QST_abrirEntrega( object pc, object npc ) {
 
 void QST_cicloMision( string sId );
 
+// (12/2026) Con el objetivo cumplido (pc "QSTest" == 2), si el NPC de la mision ve a un PJ del grupo, lo llama y va hacia el
+// (hay NPC iguales, p. ej. guardias, y a veces no se recuerda cual fue). Corre en el NPC cada QST_LLAMADO_PULSO.
+const float  QST_RECLAMO_DIST = 25.0;  // metros a los que puede verlo
+void QST_cicloReclamo( string sId );
+void QST_cicloReclamo( string sId ) {
+    object npc = OBJECT_SELF;
+    if( GetLocalString( npc, "QSTid" ) != sId || GetLocalInt( npc, "QSTestado" ) != 3 )
+        return;
+    if( !IsInConversation( npc ) && !GetIsInCombat( npc ) ) {
+        object oMejor = OBJECT_INVALID;
+        float fMejor = 9999.0;
+        object c = GetFirstPC();
+        while( GetIsObjectValid( c ) ) {
+            if( !GetIsDM( c ) && GetLocalString( c, "QSTid" ) == sId && GetLocalInt( c, "QSTest" ) == 2 && GetArea( c ) == GetArea( npc ) && !GetIsDead( c ) ) {
+                float fD = GetDistanceBetween( npc, c );
+                if( fD <= QST_RECLAMO_DIST && ( fD <= 8.0 || GetObjectSeen( c, npc ) ) && fD < fMejor ) {
+                    fMejor = fD;
+                    oMejor = c;
+                }
+            }
+            c = GetNextPC();
+        }
+        if( GetIsObjectValid( oMejor ) ) {
+            int nPulso = GetLocalInt( npc, "QSTpulsoRec" );
+            SetLocalInt( npc, "QSTpulsoRec", nPulso + 1 );
+            if( fMejor > 4.0 ) {
+                if( !GetLocalInt( npc, "QSTcasaGuardada" ) ) {
+                    SetLocalLocation( npc, "QSTcasa", GetLocation( npc ) ); // para volver a su puesto al terminar
+                    SetLocalInt( npc, "QSTcasaGuardada", TRUE );
+                }
+                ClearAllActions( TRUE );
+                ActionMoveToObject( oMejor, TRUE, 3.0 );
+            }
+            else if( GetCurrentAction( npc ) == ACTION_INVALID )
+                SetFacingPoint( GetPosition( oMejor ) );
+            if( nPulso % QST_LLAMADO_FRASE_CADA == 0 )
+                // el reconocimiento se tiro una vez al ofrecer (QSTforma, segun la fama del que recibio la oferta): solo
+                // vale para ese PJ; a los demas del grupo los trata como a desconocidos
+                SpeakString( "¡" + QST_tratamiento( oMejor, oMejor == GetLocalObject( npc, "QSTdueno" ) ? GetLocalInt( npc, "QSTforma" ) : 0 ) + "! ¡Por aquí! ¿Cómo te fue con lo que te pedí?" );
+        }
+    }
+    DelayCommand( QST_LLAMADO_PULSO, QST_cicloReclamo( sId ) );
+}
+
 // Actualiza el token de los minutos que le quedan a la mision de este NPC (lo muestra el diario).
 void QST_tokenTiempo( object npc );
 void QST_tokenTiempo( object npc ) {
@@ -1717,6 +1842,8 @@ void QST_aceptar( object pc, object npc ) {
     }
     AssignCommand( npc, SpeakString( bEsc ? "¡Gracias! Vamos, no perdamos tiempo." : "¡Gracias! Te estaré esperando aquí." ) );
     AssignCommand( npc, DelayCommand( 30.0, QST_cicloMision( sId ) ) );
+    if( !bEsc )
+        AssignCommand( npc, DelayCommand( QST_LLAMADO_PULSO, QST_cicloReclamo( sId ) ) );
     if( bEsc )
         QST_escIniciar( npc, pc );
 }
@@ -1983,7 +2110,8 @@ object QST_escCrearPlebeyo( location lUbic, int nCr ) {
         if( !GetIsObjectValid( oCand ) )
             break;
         if( GetObjectType( oCand ) == OBJECT_TYPE_CREATURE && !GetIsDead( oCand ) && !GetLocalInt( oCand, "QSTescNpc" )
-            && GetAssociateType( oCand ) == ASSOCIATE_TYPE_NONE && GetLocalString( oCand, "QSTid" ) == "" ) {
+            && GetAssociateType( oCand ) == ASSOCIATE_TYPE_NONE && GetLocalString( oCand, "QSTid" ) == ""
+            && GetCurrentAction( oCand ) != ACTION_SIT ) { // (12/2026) no copiar a uno sentado: la copia aparecia sentada y no caminaba
             nVistos++;
             if( Random( nVistos ) == 0 )
                 oModelo = oCand;
@@ -2016,6 +2144,9 @@ object QST_escCrearPlebeyo( location lUbic, int nCr ) {
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DEATH, "qst_escmuerte" );
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_escblock" );
     SetLocalInt( o, "QSTescNpc", TRUE );
+    // (12/2026) por si la copia trae pose o accion de sentado/animacion: parada y sin acciones pendientes
+    AssignCommand( o, ClearAllActions( TRUE ) );
+    AssignCommand( o, ActionPlayAnimation( ANIMATION_LOOPING_PAUSE, 1.0, 0.1 ) );
     // vida = 6 x CR de la mision
     int nHp = 6 * nCr;
     if( nHp > 9999 )
@@ -2162,6 +2293,7 @@ int QST_ofrecerEscolta( object pc, int nNivel ) {
     SetLocalInt( npc, "QSTcr", nNivel );
     SetLocalInt( npc, "QSTinicio", QST_ahora() );
     SetLocalObject( pc, "QSTnpcPend", npc );
+    AssignCommand( npc, ClearAllActions( TRUE ) ); // (12/2026) por si aparecio sentado
     AssignCommand( npc, ActionMoveToObject( pc, TRUE, 3.0 ) );
     AssignCommand( npc, DelayCommand( 0.5, QST_cicloLlamado( sId ) ) );
     return TRUE;
