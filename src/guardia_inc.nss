@@ -37,7 +37,7 @@ const int   GRD_FAMA_RESPETO    = 10;
 const string GRD_VENTANA        = "grd_ventana";
 // Infamia (12/2026): GRDmodo 0 = arma desenvainada, 1 = reconocen al buscado (infamia 3+), 2 = cuerpo de un buscado cargado.
 const int   GRD_INF_CD_BASE     = 15;
-const int   GRD_INF_TIRADA_SEG  = 30;
+const int   GRD_INF_TIRADA_SEG  = 300; // cada guardia tira como mucho una vez cada 5 minutos
 const float GRD_CUERPO_DIST     = 5.0;
 const float GRD_DOBLE_SEG       = 900.0;
 
@@ -349,10 +349,10 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
         }
     }
 
-    // 2) infamia nivel 3+: el guardia tira Saber local contra 20 - nivel de infamia (como mucho una vez cada 30 s por jugador)
+    // 2) infamia nivel 3+: el guardia tira Saber local contra 20 - nivel de infamia (cada guardia, como mucho una vez cada 5 minutos)
     int nInf = INF_nivel( INF_get( oPC ) );
-    if( nInf >= INF_NIVEL_BUSCADO && GetLocalInt( oPC, "INFtiradaHasta" ) <= nAhora ) {
-        SetLocalInt( oPC, "INFtiradaHasta", nAhora + GRD_INF_TIRADA_SEG );
+    if( nInf >= INF_NIVEL_BUSCADO && GetLocalInt( oGuardia, "INFtiradaHasta" ) <= nAhora ) {
+        SetLocalInt( oGuardia, "INFtiradaHasta", nAhora + GRD_INF_TIRADA_SEG );
         if( d20() + GetSkillRank( SKILL_LORE_LOCAL, oGuardia ) >= 20 - nInf ) {
             SetLocalInt( oPC, "GRDmulta", 0 );
             SetLocalInt( oPC, "GRDofensas", 0 );
