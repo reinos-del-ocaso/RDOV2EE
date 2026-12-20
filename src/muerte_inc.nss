@@ -366,7 +366,11 @@ void Muerte_onPjEntersJailsArea( object pj ) {
         // resetea la reputacoin de los guardias hacia el PJ. Ojo, esto no quita la reputacion personal que puedieran tener algunos guardias.
         SetStandardFactionReputation( STANDARD_FACTION_DEFENDER, 50, pj );
 
-        int minutosPenitencia = GetCampaignInt( "PVP", "Carcel", pj ); // no se como calcula este tiempo ni si anda bien, asi que por las dudas le pongo un máximo
+        int minutosPenitencia = GetLocalInt( pj, "RDOcondenaMin" ); // (12/2026) condena por multa de guardia
+        if( minutosPenitencia > 0 )
+            DeleteLocalInt( pj, "RDOcondenaMin" );
+        else
+            minutosPenitencia = GetCampaignInt( "PVP", "Carcel", pj ); // no se como calcula este tiempo ni si anda bien, asi que por las dudas le pongo un máximo
         if( minutosPenitencia <= 0 )
             minutosPenitencia = 1;
         if( minutosPenitencia > 8 )
@@ -385,6 +389,15 @@ void viajarALaCarcel() {
     SetCampaignInt("PVP", "estaEncarcelado", TRUE, pjAtrapado );
     object carcelWaypoint = GetWaypointByTag("Carcel"+IntToString(d4(1)));
     Location_forcedJump( GetLocation(carcelWaypoint) );
+}
+
+
+// (12/2026) Carcel por una multa de los guardias: condena propia (la lee Muerte_onPjEntersJailsArea) y sin quitar XP transitoria.
+void Muerte_encarcelarPorMulta( object pjAtrapado, int minutos ) {
+    SetLocalInt( pjAtrapado, "RDOcondenaMin", minutos );
+    SetCampaignInt( "PVP", "estaEncarcelado", TRUE, pjAtrapado );
+    object carcelWaypoint = GetWaypointByTag( "Carcel" + IntToString( d4(1) ) );
+    AssignCommand( pjAtrapado, Location_forcedJump( GetLocation( carcelWaypoint ) ) );
 }
 
 

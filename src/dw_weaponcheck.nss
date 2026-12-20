@@ -14,6 +14,7 @@ guards to be bothered by magic staves.
 
 #include "NW_I0_GENERIC"
 #include "item_inc"
+#include "guardia_inc"
 
 object oPC = GetNearestCreature(CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, OBJECT_SELF);
 object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC);
@@ -42,50 +43,8 @@ void main()
 
         oPC = GetNearestCreature(CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, OBJECT_SELF);
 
-            if(oPC != OBJECT_INVALID && (GetDistanceBetween(OBJECT_SELF,oPC) < WARN_DISTANCE) && GetObjectSeen(oPC) && !GetIsEnemy(oPC))
-            {
-             //If the pc is holding anyhting other than a Wizard's staff in his right hand then the guard will shout at him to put his weapon away.
-             if(((item = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))!=OBJECT_INVALID) && (GetBaseItemType(oWeapon)!=BASE_ITEM_MAGICSTAFF))
-             {
-             if(((item = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))!=OBJECT_INVALID) && (GetStringLeft(GetTag(oWeapon), 4)!="ZEP_") && (Item_GetIsMeleeWeapon(oWeapon) || Item_GetIsRangedWeapon(oWeapon)))
-             {
-                if(GetLocalObject(OBJECT_SELF,"LastOffender")==oPC)
-                {
-                    if(GetLocalInt(OBJECT_SELF,"OffenseCount")==2)
-                    {
-                         SpeakString(ATTACK_MSG);
-                         SetIsTemporaryEnemy(oPC,OBJECT_SELF,TRUE,ANGER_DUR);
-                         //SetStandardFactionReputation(STANDARD_FACTION_DEFENDER, 0, oPC);
-                         ActionAttack(oPC);
-                    }
-                    else if(GetLocalInt(OBJECT_SELF,"OffenseCount")==1)
-                    {
-                        ActionMoveToObject(oPC,TRUE);
-                        SetLocalInt(OBJECT_SELF,"OffenseCount",2);
-                        SpeakString(WARNING3);
-                    }
-                    else
-                    {
-                        SetLocalInt(OBJECT_SELF,"OffenseCount",1);
-                        SpeakString(WARNING2);
-                    }
-                }
-                else
-                {
-                      SetLocalInt(OBJECT_SELF,"OffenseCount",0);
-                      SpeakString(WARNING1);
-                      SetLocalObject(OBJECT_SELF,"LastOffender",oPC);
-                }
-             }
-             else
-             {
-                    if( GetLocalObject(OBJECT_SELF,"LastOffender")!= OBJECT_INVALID)
-                        SpeakString(COMPLY_REPLY);
-
-                    DeleteLocalObject(OBJECT_SELF,"LastOffender");
-                    SetLocalInt(OBJECT_SELF,"OffenseCount",0);
-             }
-        }}
+        // (12/2026) En vez de avisar tres veces y atacar: un solo guardia se acerca y abre una ventana de multa (ver guardia_inc).
+        GRD_heartbeat( OBJECT_SELF, oPC );
 
     if(GetSpawnInCondition(NW_FLAG_FAST_BUFF_ENEMY))
     {
