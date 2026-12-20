@@ -23,6 +23,44 @@ int IPS_examenCosto( object oItem ) {
     return ( IPS_Item_getGenuineGoldValue( oItem ) * ( 15 + ( bMaldito ? 20 : 0 ) ) ) / 100;
 }
 
+// Nombres de las maldiciones de oItem que se logran identificar con ese estudio ("Confusión, Hostilidad"); "" si ninguna.
+string IPS_examenMaldiciones( object oItem, int nNivelMod, int nHabilidad );
+string IPS_examenMaldiciones( object oItem, int nNivelMod, int nHabilidad ) {
+    string sTag = GetTag( oItem );
+    string sLista = "";
+    int nPtr = IPS_ITEM_TAG_PROPERTIES_OFFSET;
+    while( nPtr < GetStringLength( sTag ) ) {
+        string sDesc = GetSubString( sTag, nPtr, IPS_ItemProperty_TOTAL_WIDTH );
+        int nIndice = B62_toInt( GetSubString( sDesc, IPS_ItemProperty_INDEX_OFFSET, IPS_ItemProperty_INDEX_WIDTH ) );
+        string sNombre = "";
+        if( nIndice == IPS_ItemProperty_Index_CONFUSION ) sNombre = "Confusión";
+        else if( nIndice == IPS_ItemProperty_Index_HOSTILITY ) sNombre = "Hostilidad";
+        else if( nIndice == IPS_ItemProperty_Index_BLOODLUST ) sNombre = "Sed de sangre";
+        if( sNombre != "" && IPS_ItemProperty_inspect( sDesc, oItem, nNivelMod, nHabilidad ) != "" )
+            sLista += ( sLista == "" ? "" : ", " ) + sNombre;
+        nPtr += IPS_ItemProperty_TOTAL_WIDTH;
+    }
+    return sLista;
+}
+
+// Deja en el nombre del item las maldiciones identificadas: "Espada larga (Maldito: Confusión)". No hay una propiedad de maldición visible, asi que el nombre es lo que queda.
+void IPS_examenMarcarMaldito( object oItem, string sLista );
+void IPS_examenMarcarMaldito( object oItem, string sLista ) {
+    if( sLista == "" )
+        return;
+    string sNombre = GetName( oItem );
+    int nPos = FindSubString( sNombre, " (Maldito:" );
+    if( nPos >= 0 )
+        sNombre = GetStringLeft( sNombre, nPos );
+    SetName( oItem, sNombre + " (Maldito: " + sLista + ")" );
+}
+
+// Texto que explica la maldicion al jugador.
+string IPS_examenTextoMaldito( string sLista );
+string IPS_examenTextoMaldito( string sLista ) {
+    return "\n\n¡ESTE ÍTEM ESTÁ MALDITO (" + sLista + ")! Quedó anotado en su nombre. Si la maldición despierta mientras lo llevas puesto, no podrás quitártelo por tu cuenta: se vuelve a equipar solo hasta que le lances Quitar maldición.";
+}
+
 // TRUE si oPJ puede pagar la identificacion de oItem ahora: lo tiene en su inventario y esta en una tienda que identifica.
 int IPS_examenPuedePagar( object oPJ, object oItem );
 int IPS_examenPuedePagar( object oPJ, object oItem ) {
@@ -57,7 +95,9 @@ void IPS_examenAbrir( object oPJ, object oItem );
 void IPS_examenAbrir( object oPJ, object oItem ) {
     int bEquipado = Item_getEquipedSlotId( oItem, oPJ ) >= 0;
     int bEnTienda = GetLocalInt( oPJ, IPS_Subject_isInAStore_VN );
-    struct IPS_ItemInspectionReport report = IPS_Item_inspect( oItem, 75, IPS_Subject_getInspectSkill( oPJ, FALSE ) );
+    int nHabilidad = IPS_Subject_getInspectSkill( oPJ, FALSE );
+    struct IPS_ItemInspectionReport report = IPS_Item_inspect( oItem, 75, nHabilidad );
+    string sMaldito = IPS_examenMaldiciones( oItem, 75, nHabilidad );
     string sTxt;
     int bOcultar = FALSE;
     int nCosto = 0;
@@ -66,6 +106,10 @@ void IPS_examenAbrir( object oPJ, object oItem ) {
             sTxt = "Resultados del estudio del ítem:" + report.message + "\n\nEstás convencido de que las anteriores son todas las propiedades mágicas que tiene.";
         else
             sTxt = "Resultados del estudio del ítem: no tiene propiedades mágicas.";
+        if( sMaldito != "" ) {
+            sTxt += IPS_examenTextoMaldito( sMaldito );
+            IPS_examenMarcarMaldito( oItem, sMaldito );
+        }
         sTxt += "\n\nSi cierras esta ventana ya no podrás ocultar lo que sabes de él.";
         IPS_Item_setAsKnown( oItem, bEquipado ? oPJ : OBJECT_INVALID );
         if( bEnTienda )
@@ -79,6 +123,10 @@ void IPS_examenAbrir( object oPJ, object oItem ) {
             sTxt = "Resultados parciales del estudio del ítem:" + report.message;
         else
             sTxt = "No notas nada fuera de lo común.";
+        if( sMaldito != "" ) {
+            sTxt += IPS_examenTextoMaldito( sMaldito );
+            IPS_examenMarcarMaldito( oItem, sMaldito );
+        }
         sTxt += "\n\nNo logras estudiarlo por completo. Un mercader que identifique ítems podría hacerlo: llévaselo, abre su tienda y vuelve a examinarlo ahí.";
         if( IPS_examenPuedePagar( oPJ, oItem ) ) {
             nCosto = IPS_examenCosto( oItem );
@@ -149,12 +197,14 @@ void IPS_examenOnNui() {
         }
         int bMaldito = ( IPS_Item_getFlags( oItem ) & IPS_ITEM_FLAG_IS_CURSED ) != 0;
         struct IPS_ItemInspectionReport report = IPS_Item_inspect( oItem, 0, 999 );
+        string sMaldiciones = IPS_examenMaldiciones( oItem, 0, 999 );
+        IPS_examenMarcarMaldito( oItem, sMaldiciones );
         IPS_Item_setAsKnown( oItem, bEquipado ? oPJ : OBJECT_INVALID );
         IPS_Item_adjustGoldValue( oItem, oPJ );
         AssignCommand( oPJ, TakeGoldFromCreature( nCosto, oPJ, TRUE ) );
         string sTxt;
         if( bMaldito )
-            sTxt = "*El mercader estudia el objeto un momento, y luego de revisar en algunos libros se dirige hacia ti para enumerarte sus cualidades mágicas:*" + report.message + "\n\n¿Entendió bien lo que le dije? ¡Está maldito! Yo que usted me quito eso de encima.";
+            sTxt = "*El mercader estudia el objeto un momento, y luego de revisar en algunos libros se dirige hacia ti para enumerarte sus cualidades mágicas:*" + report.message + "\n\n¿Entendió bien lo que le dije? ¡Está maldito! Yo que usted me quito eso de encima." + ( sMaldiciones != "" ? IPS_examenTextoMaldito( sMaldiciones ) : "" );
         else if( report.propertiesCounter > 0 )
             sTxt = "*El mercader estudia el objeto un momento, y luego de revisar en algunos libros se dirige hacia ti para enumerarte sus cualidades mágicas:*" + report.message + "\n\nLo que tienes aquí es un objeto excepcional, ¡una maravilla!";
         else
