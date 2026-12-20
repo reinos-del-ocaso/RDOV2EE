@@ -2022,11 +2022,12 @@ object QST_escCrearPlebeyo( location lUbic, int nCr ) {
         nHp = 9999;
     int nExtra = nHp - GetMaxHitPoints( o );
     if( nExtra > 0 ) {
-        if( RDO_nwnxCreature() ) // vida maxima real (NWNX); a los 0.3 s se comprueba y, si no hizo efecto, se usa el respaldo
+        if( RDO_nwnxCreature() ) { // vida maxima real (NWNX); a los 0.3 s se comprueba y, si no hizo efecto, se usa el respaldo
             RDO_vidaCambiar( o, nExtra );
-        else
+            DelayCommand( 0.3, QST_escVidaVerificar( o, nHp ) );
+        }
+        else // respaldo (NWNX desactivado hoy, ver rdo_nwnx_inc.nss): puntos de golpe temporales permanentes
             ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectTemporaryHitpoints( nExtra ) ), o );
-        DelayCommand( 0.3, QST_escVidaVerificar( o, nHp ) );
     }
     return o;
 }
