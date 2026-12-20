@@ -1033,9 +1033,7 @@ int QST_formaDeLlamar( object pc, object npc ) {
     int nTirada = d20() + GetSkillRank( SKILL_LORE_LOCAL, npc ) + nNivelFama;
     int nCd = 10;
     if( GetLocalString( pc, "RDOdisfTok" ) != "" ) {
-        int nDisf = GetSkillRank( SKILL_DISGUISE, pc );
-        int nEng = GetSkillRank( SKILL_BLUFF, pc ); // la misma habilidad que usa el sistema de nombres contra el Descubrir de los jugadores
-        nCd += nDisf > nEng ? nDisf : nEng;
+        nCd += GetSkillRank( SKILL_DISGUISE, pc ); // solo Disfrazarse (igual que los guardias)
     }
     if( nTirada < nCd )
         return 0;
