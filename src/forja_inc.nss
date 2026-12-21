@@ -1028,6 +1028,22 @@ void FORJA_bdBorrar( object oPJ ) {
     SqlStep( q );
 }
 
+void FORJA_bdBorrarClave( string sClave ) {
+    FORJA_bdCrear();
+    sqlquery q = SqlPrepareQueryCampaign( FORJA_DB, "DELETE FROM forja_pendiente WHERE clave = @c;" );
+    SqlBindString( q, "@c", sClave );
+    SqlStep( q );
+}
+
+// el objeto ya esta en la mochila: se exporta el personaje para que el archivo lo tenga y recien despues se borra el respaldo
+// (si el servidor se cae justo despues, el objeto no se pierde)
+void FORJA_exportarYBorrar( object oPJ ) {
+    if( !GetIsObjectValid( oPJ ) )
+        return;
+    ExportSingleCharacter( oPJ );
+    DelayCommand( 3.0, FORJA_bdBorrarClave( FORJA_claveBd( oPJ ) ) );
+}
+
 // al entrar al mundo: si quedo un objeto respaldado (desconexion o caida del servidor) vuelve a la mochila
 void FORJA_recuperar( object oPJ ) {
     if( !GetIsObjectValid( oPJ ) )
@@ -1039,7 +1055,7 @@ void FORJA_recuperar( object oPJ ) {
         return;
     object oItem = JsonToObject( JsonParse( SqlGetString( q, 0 ) ), GetLocation( oPJ ), oPJ, TRUE );
     if( GetIsObjectValid( oItem ) ) {
-        FORJA_bdBorrar( oPJ );
+        FORJA_exportarYBorrar( oPJ );
         SendMessageToPC( oPJ, "Tu objeto de la forja ha vuelto a tu mochila: " + GetName( oItem ) + "." );
     }
 }
@@ -1093,7 +1109,7 @@ void FORJA_cancelarSesion( object oForja, object oPJ, object oItem, int nTipo ) 
             FORJA_enviar( oResto, oDueno );
         oResto = GetNextItemInInventory( oForja );
     }
-    FORJA_bdBorrar( oDueno ); // el objeto ya esta en su mochila
+    FORJA_exportarYBorrar( oDueno ); // el objeto ya esta en su mochila
     if( bAjeno )
         SendMessageToPC( oPJ, "La forja la está usando otro jugador: solo se trabaja un objeto a la vez." );
     if( bAjeno || GetIsObjectValid( oPJ ) )
@@ -1326,6 +1342,6 @@ void FORJA_onClosed() {
             FORJA_enviar( oItem, oPJ );
             oItem = GetNextItemInInventory( oForja );
         }
-        FORJA_bdBorrar( oPJ );
+        FORJA_exportarYBorrar( oPJ );
     }
 }
