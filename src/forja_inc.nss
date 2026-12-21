@@ -813,7 +813,7 @@ int FORJA_tirar( object oPJ, string sTipo, int nCD ) {
     int nDado = d20();
     int nRangos = FORJA_rangos( oPJ, sTipo );
     int nTotal = nDado + nRangos;
-    SendMessageToPC( oPJ, "Tirada de " + FORJA_nombreHabilidad( sTipo ) + ": " + IntToString( nDado ) + " + " + IntToString( nRangos ) + " rangos = " + IntToString( nTotal ) + " contra CD " + IntToString( nCD ) + "." );
+    SendMessageToPC( oPJ, "Intento con " + FORJA_nombreHabilidad( sTipo ) + ": dado d20 = " + IntToString( nDado ) + ", más tus " + IntToString( nRangos ) + " rangos = " + IntToString( nTotal ) + ". Necesitabas CD " + IntToString( nCD ) + ( nTotal >= nCD ? ": lo logras." : ": no llegas." ) );
     if( nTotal >= nCD )
         return 0;
     int nFalla = nCD - nTotal;
@@ -891,12 +891,8 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
             SendMessageToPC( oPJ, "No tienes suficiente oro: la extracción pagada cuesta " + IntToString( d.nValor ) + "." );
             return FALSE;
         }
-        int nAntes = GetGold( oPJ );
+        // sin segunda comprobacion: el oro ya se verifico arriba y GetGold puede seguir mostrando el valor anterior justo despues de cobrar (como en guardia_inc)
         AssignCommand( oPJ, TakeGoldFromCreature( d.nValor, oPJ, TRUE ) );
-        if( GetGold( oPJ ) > nAntes - d.nValor ) {
-            SendMessageToPC( oPJ, "No se pudo cobrar el oro. Inténtalo de nuevo." );
-            return FALSE;
-        }
     } else
         nResultado = FORJA_tirar( oPJ, d.sTipo, FORJA_cdExtraccion( d.nValor, nValorSin ) );
     if( nResultado == 1 ) {
@@ -950,12 +946,8 @@ int FORJA_encantar( object oPJ, object oItem, object oGema, int bPagar ) {
             SendMessageToPC( oPJ, "No tienes suficiente oro: pagar el encantamiento cuesta " + IntToString( nValorResultante ) + "." );
             return FALSE;
         }
-        int nAntes = GetGold( oPJ );
+        // sin segunda comprobacion (ver FORJA_extraer): GetGold puede seguir mostrando el valor anterior justo despues de cobrar
         AssignCommand( oPJ, TakeGoldFromCreature( nValorResultante, oPJ, TRUE ) );
-        if( GetGold( oPJ ) > nAntes - nValorResultante ) {
-            SendMessageToPC( oPJ, "No se pudo cobrar el oro. Inténtalo de nuevo." );
-            return FALSE;
-        }
     } else {
         // si mejora una propiedad que ya tiene, el valor actual se mide sin esa propiedad
         int nValorActual = d.nValor;
@@ -1213,24 +1205,24 @@ void FORJA_abrirVentana( object oPJ, object oForja ) {
     }
     SetLocalJson( oPJ, "FORJAgemas", jEGem );
 
-    // lista de extraccion: nombre | CD | Tirar | Pagar
+    // lista de extraccion: nombre | CD | Intentar | Pagar
     json jXPlantilla = JsonArray();
     jXPlantilla = JsonArrayInsert( jXPlantilla, NuiListTemplateCell( NuiLabel( NuiBind( "x_nom" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 300.0, TRUE ) );
     jXPlantilla = JsonArrayInsert( jXPlantilla, NuiListTemplateCell( NuiLabel( NuiBind( "x_cd" ), JsonInt( NUI_HALIGN_CENTER ), JsonInt( NUI_VALIGN_MIDDLE ) ), 70.0, FALSE ) );
-    jXPlantilla = JsonArrayInsert( jXPlantilla, NuiListTemplateCell( NuiId( NuiButton( JsonString( "Tirar" ) ), "x_tirar" ), 70.0, FALSE ) );
+    jXPlantilla = JsonArrayInsert( jXPlantilla, NuiListTemplateCell( NuiId( NuiButton( JsonString( "Intentar" ) ), "x_tirar" ), 70.0, FALSE ) );
     jXPlantilla = JsonArrayInsert( jXPlantilla, NuiListTemplateCell( NuiId( NuiButton( NuiBind( "x_pag" ) ), "x_pagar" ), 140.0, FALSE ) );
-    // lista de encantamiento: gema | CD o motivo | Tirar | Pagar
+    // lista de encantamiento: gema | CD o motivo | Intentar | Pagar
     json jEPlantilla = JsonArray();
     jEPlantilla = JsonArrayInsert( jEPlantilla, NuiListTemplateCell( NuiLabel( NuiBind( "e_nom" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 250.0, FALSE ) );
     jEPlantilla = JsonArrayInsert( jEPlantilla, NuiListTemplateCell( NuiLabel( NuiBind( "e_est" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 300.0, TRUE ) );
-    jEPlantilla = JsonArrayInsert( jEPlantilla, NuiListTemplateCell( NuiEnabled( NuiId( NuiButton( JsonString( "Tirar" ) ), "e_tirar" ), NuiBind( "e_ok" ) ), 70.0, FALSE ) );
+    jEPlantilla = JsonArrayInsert( jEPlantilla, NuiListTemplateCell( NuiEnabled( NuiId( NuiButton( JsonString( "Intentar" ) ), "e_tirar" ), NuiBind( "e_ok" ) ), 70.0, FALSE ) );
     jEPlantilla = JsonArrayInsert( jEPlantilla, NuiListTemplateCell( NuiEnabled( NuiId( NuiButton( NuiBind( "e_pag" ) ), "e_pagar" ), NuiBind( "e_ok" ) ), 140.0, FALSE ) );
 
     json jCol = JsonArray();
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( NuiBind( "f_titulo" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 28.0 ) );
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( "Extraer propiedades (una tirada o pagando el valor entero del objeto)" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( "Extraer propiedades. Intentar: tiras d20 + tus " + IntToString( FORJA_rangos( oPJ, d.sTipo ) ) + " rangos de " + FORJA_nombreHabilidad( d.sTipo ) + " contra la CD de la fila. Pagar: sin tirada, cuesta el valor entero del objeto." ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
     jCol = JsonArrayInsert( jCol, NuiList( jXPlantilla, NuiBind( "x_n" ), 34.0, TRUE, NUI_SCROLLBARS_Y ) );
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( "Encantar con gemas de tu inventario (una tirada o pagando el valor del objeto resultante)" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( "Encantar con gemas de tu inventario. Intentar: d20 + tus rangos de " + FORJA_nombreHabilidad( d.sTipo ) + " contra la CD de la fila. Pagar: sin tirada, cuesta el valor del objeto resultante." ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
     jCol = JsonArrayInsert( jCol, NuiList( jEPlantilla, NuiBind( "e_n" ), 34.0, TRUE, NUI_SCROLLBARS_Y ) );
     json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Forja de objetos mágicos" ), NuiRect( -1.0, -1.0, 760.0, 640.0 ),
         JSON_TRUE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
