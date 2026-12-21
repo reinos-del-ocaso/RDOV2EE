@@ -14,6 +14,8 @@ aparente de un item.
 // El CIB usara el valor devuelto por este valor para mostrar valores di items al PJ.
 int CIB_getItemApparentGoldValue( object item, object inspector );
 int CIB_getItemApparentGoldValue( object item, object inspector ) {
+    if( GetLocalInt( item, "FORJAvalor" ) > 0 ) // (12/2026) gema de la forja de objetos magicos: vale lo que la propiedad (ver forja_inc)
+        return GetLocalInt( item, "FORJAvalor" );
     return IPS_Item_getIsAdept( item ) ? IPS_Item_getApparentGoldValue( item, inspector ) : GetGoldPieceValue( item );
 }
 
@@ -26,6 +28,8 @@ int CIB_getItemApparentGoldValue( object item, object inspector ) {
 // El CIB usará el valor devuelto por esta funcion para ajustar la balanza de intercambio
 int CIB_getItemGenuineGoldValue( object item );
 int CIB_getItemGenuineGoldValue( object item ) {
+    if( GetLocalInt( item, "FORJAvalor" ) > 0 ) // (12/2026) gema de la forja de objetos magicos: vale lo que la propiedad (ver forja_inc)
+        return GetLocalInt( item, "FORJAvalor" );
     return IPS_Item_getIsAdept( item ) ? IPS_Item_getGenuineGoldValue( item ) : GetGoldPieceValue( item );
 }
 

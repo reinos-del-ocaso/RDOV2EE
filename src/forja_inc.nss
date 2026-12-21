@@ -634,14 +634,16 @@ string FORJA_gemaDescriptor( object oGema ) {
 }
 
 // Crea en oDestino la gema de la propiedad sD extraida de un objeto de tipo sTipo.
-object FORJA_crearGema( object oDestino, string sTipo, string sD );
-object FORJA_crearGema( object oDestino, string sTipo, string sD ) {
+// nValor = lo que vale la propiedad en oro (valor de la forja del objeto con ella menos sin ella); el CIB lo usa en la balanza de intercambio (cib_valueadapter)
+object FORJA_crearGema( object oDestino, string sTipo, string sD, int nValor );
+object FORJA_crearGema( object oDestino, string sTipo, string sD, int nValor ) {
     string sNombre = FORJA_nombreDescriptor( sD ) + " (" + FORJA_nombreTipo( sTipo ) + ")";
     object oGema = CreateItemOnObject( FORJA_plantillaGema( sD ), oDestino, 1, FORJA_GEMA_PREFIJO + sTipo + sD );
     if( !GetIsObjectValid( oGema ) )
         return OBJECT_INVALID;
     SetName( oGema, "Gema: " + sNombre );
-    SetDescription( oGema, "Propiedad extraída con la forja de objetos mágicos: " + sNombre + ".\n\nSolo sirve para un objeto del mismo tipo (" + FORJA_nombreTipo( sTipo ) + "). Se aplica en la forja mágica de las tiendas de artículos para magos.", TRUE );
+    SetDescription( oGema, "Propiedad extraída con la forja de objetos mágicos: " + sNombre + ".\n\nSolo sirve para un objeto del mismo tipo (" + FORJA_nombreTipo( sTipo ) + "). Se aplica en la forja mágica de las tiendas de artículos para magos.\n\nValor: " + IntToString( nValor ) + " de oro.", TRUE );
+    SetLocalInt( oGema, "FORJAvalor", nValor );
     SetIdentified( oGema, TRUE );
     return oGema;
 }
@@ -912,7 +914,7 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
         return TRUE;
     }
     // primero la gema: si no se puede crear, el objeto conserva la propiedad (y se devuelve el oro si se pago)
-    object oGema = FORJA_crearGema( oPJ, d.sTipo, sD );
+    object oGema = FORJA_crearGema( oPJ, d.sTipo, sD, d.nValor - nValorSin );
     if( !GetIsObjectValid( oGema ) ) {
         if( bPagar )
             GiveGoldToCreature( oPJ, d.nValor );
