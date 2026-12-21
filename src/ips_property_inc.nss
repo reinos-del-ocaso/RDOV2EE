@@ -515,7 +515,7 @@ void IPS_ItemProperty_VampiricRegeneration_remove( object item, object subject, 
 }
 
 //- - - - - - - - - - - - - - Regeneration (12/2026) - - - - - - - - - - - - - - - - - - //
-// amount: 1 to 5. No se apila entre items equipados: solo cuenta la mas alta (igual que AbilityBonus: se suma solo el aumento sobre el maximo ya aplicado al sujeto).
+// amount: 1 to 3. No se apila entre items equipados: solo cuenta la mas alta (igual que AbilityBonus: se suma solo el aumento sobre el maximo ya aplicado al sujeto).
 string IPS_ItemProperty_Regeneration_buildDescriptor( int amount );
 string IPS_ItemProperty_Regeneration_buildDescriptor( int amount ) {
     return IPS_ItemProperty_build( IPS_ItemProperty_Index_REGENERATION, IPS_ItemProperty_Attribute_BE_INTERACT, IntToString(99-amount) );
