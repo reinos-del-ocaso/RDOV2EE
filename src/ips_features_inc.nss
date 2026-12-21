@@ -362,7 +362,7 @@ struct IPS_FeatureCostParams IPS_Feature_AttackBonus_getCostParams( int baseItem
             case 1:  fcp.maxLevel = 7; fcp.factor = 0.6; break;
             case 2:  fcp.maxLevel = 6; fcp.factor = 0.9; break;
             case 3:  fcp.maxLevel = 5; fcp.factor = 1.2; break;
-            case 4:  fcp.maxLevel = 4; fcp.factor = 1.5; break;
+            case 4:  fcp.maxLevel = 5; fcp.factor = 1.5; break; // (12/2026) las armas grandes tambien llegan a +5 (antes 4)
             default: fcp.maxLevel = 8 - weaponSize; fcp.factor = 0.3 + 0.3*weaponSize; break;
         }
     }
