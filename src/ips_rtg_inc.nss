@@ -291,6 +291,7 @@ object IPS_Item_generateNecklace( object container, float desiredLevel, int isFo
                                                              // AC      constit wisdom  charism univSav fortitu will    reflex
     struct WeightedSelector propertyDie = WeightedDie_create( "|000,550|022,100|024,100|025,100|026,036|027,038|028,038|029,038" );
     if( !isForAStore ) {
+        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_REGENERATION, 20 ); // (12/2026) regeneracion: muy rara y solo si es la unica propiedad (ver ips_rpg_inc)
         int curseWeight = propertyDie.totalWeight/60; // (12/2026) era /40; con tres maldiciones, ~5 % de items malditos en total
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_CONFUSION_ON_DAMAGE, curseWeight ); // agrega la maldición confusion al recibir daño con un cuarto de chance
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_HOSTILITY_BY_PARTNERS, curseWeight ); // agrega la maldición hostilidad desenfrenada de los compañeros de equipo
@@ -308,6 +309,7 @@ object IPS_Item_generateRing( object container, float desiredLevel, int isForASt
                                                              // AC      intelig wisdom  charism univSav fortitu will    reflex
     struct WeightedSelector propertyDie = WeightedDie_create( "|000,550|023,100|024,100|025,100|026,036|027,038|028,038|029,038" );
     if( !isForAStore ) {
+        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_REGENERATION, 20 ); // (12/2026) regeneracion: muy rara y solo si es la unica propiedad (ver ips_rpg_inc)
         int curseWeight = propertyDie.totalWeight/60; // (12/2026) era /40; con tres maldiciones, ~5 % de items malditos en total
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_CONFUSION_ON_DAMAGE, curseWeight ); // agrega la maldición confusion al recibir daño con un cuarto de chance
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_HOSTILITY_BY_PARTNERS, curseWeight ); // agrega la maldición hostilidad desenfrenada de los compañeros de equipo
@@ -391,6 +393,7 @@ object IPS_Item_generateBelt( object container, float desiredLevel, int isForASt
     //                                                          AC      strengh dexteri constit fortitu will    reflex
     struct WeightedSelector propertyDie = WeightedDie_create( "|000,550|020,100|021,100|022,100|027,050|028,050|029,050" );
     if( !isForAStore ) {
+        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_REGENERATION, 20 ); // (12/2026) regeneracion: muy rara y solo si es la unica propiedad (ver ips_rpg_inc)
         int curseWeight = propertyDie.totalWeight/60; // (12/2026) era /40; con tres maldiciones, ~5 % de items malditos en total
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_CONFUSION_ON_DAMAGE, curseWeight ); // agrega la maldición confusion al recibir daño con un cuarto de chance
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_HOSTILITY_BY_PARTNERS, curseWeight ); // agrega la maldición hostilidad desenfrenada de los compañeros de equipo

@@ -182,6 +182,16 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
                 }
             } break;
 
+            case IPS_FEATURE_ID_REGENERATION: { // (12/2026) regeneracion normal (amuletos, anillos, cinturones): solo si es la primera propiedad
+                if( numberOfPropertiesApplied == 0 ) {
+                    struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_Regeneration_getCostParams( baseItemType ) );
+                    if( stlc.intensity > 0 ) {
+                        remainingFeaturePoints -= stlc.cost;
+                        properties.onEquipDescriptors += IPS_ItemProperty_Regeneration_buildDescriptor( stlc.intensity );
+                    }
+                }
+            } break;
+
             case IPS_FEATURE_ID_UNLIMITED_AMMO: { // da municiones ilimitadas
                 struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_UnlimitedAmmo_getCostParams( baseItemType )  );
                 if( stlc.intensity > 0 ) {

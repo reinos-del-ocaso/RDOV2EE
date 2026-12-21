@@ -235,6 +235,7 @@ const int IPS_ItemProperty_Index_VAMPIRIC_REGENERATION      = 19;
 const int IPS_ItemProperty_Index_ON_HIT_CAST_SPELL          = 20;
 const int IPS_ItemProperty_Index_ON_HIT_PROPS               = 21;
 const int IPS_ItemProperty_Index_BLOODLUST                  = 22; // (12/2026) maldicion sed de sangre
+const int IPS_ItemProperty_Index_REGENERATION               = 23; // (12/2026) regeneracion normal
 
 /////////////////////////// ItemProperty Definitions ///////////////////////////////////////
 //- - - - - - - - - - - - - - AttackBonus - - - - - - - - - - - - - - - - - - //
@@ -511,6 +512,31 @@ void IPS_ItemProperty_VampiricRegeneration_apply( object item, object subject, s
 }
 void IPS_ItemProperty_VampiricRegeneration_remove( object item, object subject, string parameters ) {
     Item_removeProperty( item, ITEM_PROPERTY_REGENERATION_VAMPIRIC, -1 );
+}
+
+//- - - - - - - - - - - - - - Regeneration (12/2026) - - - - - - - - - - - - - - - - - - //
+// amount: 1 to 5. No se apila entre items equipados: solo cuenta la mas alta (igual que AbilityBonus: se suma solo el aumento sobre el maximo ya aplicado al sujeto).
+string IPS_ItemProperty_Regeneration_buildDescriptor( int amount );
+string IPS_ItemProperty_Regeneration_buildDescriptor( int amount ) {
+    return IPS_ItemProperty_build( IPS_ItemProperty_Index_REGENERATION, IPS_ItemProperty_Attribute_BE_INTERACT, IntToString(99-amount) );
+}
+void IPS_ItemProperty_Regeneration_apply( object item, object subject, string parameters ) {
+    int amount = 99 - StringToInt( GetSubString( parameters, 0, 2 ) );
+    if( subject == OBJECT_INVALID )
+        AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyRegeneration( amount ), item );
+    else {
+        int maxAmount = GetLocalInt( subject, "RegenerationMax" );
+        int increase = amount - maxAmount;
+        if( increase > 0 ) {
+            SetLocalInt( subject, "RegenerationMax", amount );
+            AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyRegeneration( increase ), item );
+        }
+    }
+}
+void IPS_ItemProperty_Regeneration_remove( object item, object subject, string parameters ) {
+    Item_removeProperty( item, ITEM_PROPERTY_REGENERATION, -1 );
+    if( subject != OBJECT_INVALID )
+        DeleteLocalInt( subject, "RegenerationMax" );
 }
 
 //- - - - - - - - - - - - - - UnlimitedAmmo - - - - - - - - - - - - - - - - - - //
@@ -1222,6 +1248,9 @@ void IPS_ItemProperty_apply( string itemProperty, object item, object subject ) 
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:
                  IPS_ItemProperty_VampiricRegeneration_apply( item, subject, parameters );
             break;
+        case IPS_ItemProperty_Index_REGENERATION:
+                 IPS_ItemProperty_Regeneration_apply( item, subject, parameters );
+            break;
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
                  IPS_ItemProperty_UnlimitedAmmo_apply( item, subject, parameters );
             break;
@@ -1304,6 +1333,9 @@ void IPS_ItemProperty_remove( string itemProperty, object item, object subject )
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:
                  IPS_ItemProperty_VampiricRegeneration_remove( item, subject, parameters );
             break;
+        case IPS_ItemProperty_Index_REGENERATION:
+                 IPS_ItemProperty_Regeneration_remove( item, subject, parameters );
+            break;
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
                  IPS_ItemProperty_UnlimitedAmmo_remove( item, subject, parameters );
             break;
@@ -1385,6 +1417,9 @@ string IPS_ItemProperty_inspect( string itemProperty, object item, int levelModi
 
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:
             return inspectSkill > identifyModifiedDC -1 ? "- propiedad benigna detectada: regeneración vampírica" : "";
+
+        case IPS_ItemProperty_Index_REGENERATION:
+            return inspectSkill > identifyModifiedDC +2 ? "- propiedad benigna detectada: regeneración" : "";
 
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
             return inspectSkill > identifyModifiedDC +2 ? "- propiedad benigna detectada: munición inagotable" : "";

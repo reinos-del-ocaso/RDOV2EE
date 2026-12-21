@@ -23,6 +23,7 @@ const int IPS_FEATURE_ID_VAMPIRIC_REGENERATION          = 8;
 const int IPS_FEATURE_ID_UNLIMITED_AMMO                 = 9;
 const int IPS_FEATURE_ID_ON_HIT_ARMOR_CAST_SPELL        = 10;
 const int IPS_FEATURE_ID_ON_HIT_WEAPON_PROPS            = 11;
+const int IPS_FEATURE_ID_REGENERATION                   = 12; // (12/2026) regeneracion normal, solo amuletos, anillos y cinturones
 
 const int IPS_FEATURE_ID_ABILITY_BEGIN                  = 20; // begin
 const int IPS_FEATURE_ID_ABILITY_BONUS_STR              = 20;
@@ -465,6 +466,20 @@ struct IPS_FeatureCostParams IPS_Feature_VampiricRegeneration_getCostParams( int
         fcp.factor   = 1.0; // cosa que uno de regenaracion vampirica cueste lo mismo que uno de daño // 0.3535
         fcp.exponent = 2.0; // 1.5
         fcp.maxLevel = 20;
+    }
+    return fcp;
+}
+
+// (12/2026) Regeneracion normal (no vampirica). Solo amuletos, anillos y cinturones; maximo +5; no se apila entre items (cuenta la mas alta).
+// Equivalencia pedida por el dueño del modulo: regeneracion +4 cuesta lo mismo que un encantamiento +5 de una espada larga (2,2 x 25 = 55 puntos):
+// factor = 55 / 4^2 = 3,4375. Por eso +1 ~ 370 de oro, +3 ~ 6.940, +4 ~ 14.940 y +5 ~ 27.090 (solo la propiedad).
+struct IPS_FeatureCostParams IPS_Feature_Regeneration_getCostParams( int baseItemType );
+struct IPS_FeatureCostParams IPS_Feature_Regeneration_getCostParams( int baseItemType ) {
+    struct IPS_FeatureCostParams fcp;
+    if( baseItemType == BASE_ITEM_AMULET || baseItemType == BASE_ITEM_RING || baseItemType == BASE_ITEM_BELT ) {
+        fcp.factor   = 3.4375;
+        fcp.exponent = 2.0;
+        fcp.maxLevel = 5;
     }
     return fcp;
 }
