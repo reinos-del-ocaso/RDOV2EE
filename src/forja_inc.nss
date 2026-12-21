@@ -17,6 +17,7 @@ Solo se manejan las propiedades del tag; las "onCreation" (dotes, reduccion de p
 const string FORJA_TAG = "ForjaObjetosMagicos";
 const string FORJA_VENTANA = "forja_ventana";
 const string FORJA_GEMA_PREFIJO = "FGEM";
+const int FORJA_NIVEL31_MAX = 3843; // limite de la etiqueta del IPS: el nivel (x31) ocupa 2 caracteres B62 -> nivel 124 = 12.400 de oro
 const int FORJA_MAX_FILAS = 12;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -722,6 +723,16 @@ string FORJA_aplicar( string sDescs, string sG, int nBase ) {
     return FORJA_fusionar( sSal, nBase );
 }
 
+// (12/2026) El nivel del objeto se guarda en la etiqueta del IPS con un tope (FORJA_NIVEL31_MAX): si el objeto resultante lo supera, se recortaria el valor
+// (precio, CR y balanza de intercambio quedarian por debajo del real). Devuelve el motivo de rechazo, o "" si cabe.
+string FORJA_motivoLimite( string sDescs, string sG, float fBase, int nBase, int nArm );
+string FORJA_motivoLimite( string sDescs, string sG, float fBase, int nBase, int nArm ) {
+    float fCalidad = fBase + FORJA_suma( FORJA_aplicar( sDescs, sG, nBase ), nBase, nArm, FALSE );
+    if( FloatToInt( 31.0 * IPS_qualityToLevel( fCalidad ) ) <= FORJA_NIVEL31_MAX )
+        return "";
+    return "Supera el límite del sistema (" + IntToString( FloatToInt( IPS_ITEM_VALUE_PER_LEVEL * IntToFloat( FORJA_NIVEL31_MAX ) / 31.0 ) ) + " de oro de valor).";
+}
+
 // Reescribe el tag de oItem con los descriptores sNuevos (nivel recalculado con calidad base fBase y las maldiciones restando) y reactiva sus propiedades.
 void FORJA_reescribir( object oItem, string sNuevos, float fBase, int nBase, int nArm );
 void FORJA_reescribir( object oItem, string sNuevos, float fBase, int nBase, int nArm ) {
@@ -756,8 +767,8 @@ void FORJA_reescribir( object oItem, string sNuevos, float fBase, int nBase, int
     }
     float fCalidad = fBase + FORJA_suma( sNuevos, nBase, nArm, FALSE );
     int nNivel31 = FloatToInt( 31.0 * IPS_qualityToLevel( fCalidad ) );
-    if( nNivel31 > 3843 )
-        nNivel31 = 3843;
+    if( nNivel31 > FORJA_NIVEL31_MAX )
+        nNivel31 = FORJA_NIVEL31_MAX;
     if( nNivel31 < 0 )
         nNivel31 = 0;
     int nFlags = IPS_Item_getFlags( oItem ) & ~IPS_ITEM_FLAG_IS_CURSED;
@@ -947,6 +958,8 @@ int FORJA_encantar( object oPJ, object oItem, object oGema, int bPagar ) {
         return FALSE;
     }
     string sMotivo = FORJA_motivoRechazo( d.sDescs, sG, d.nBase, d.nArm );
+    if( sMotivo == "" )
+        sMotivo = FORJA_motivoLimite( d.sDescs, sG, d.fBase, d.nBase, d.nArm );
     if( sMotivo != "" ) {
         SendMessageToPC( oPJ, sMotivo );
         return FALSE;
@@ -1196,6 +1209,8 @@ void FORJA_abrirVentana( object oPJ, object oForja ) {
         if( FORJA_esGema( oG ) && !GetLocalInt( oG, "FORJAdestruido" ) && FORJA_tipoCompatible( FORJA_gemaTipo( oG ), d.sTipo, FORJA_gemaDescriptor( oG ) ) ) {
             string sG = FORJA_gemaDescriptor( oG );
             string sMotivo = FORJA_motivoRechazo( d.sDescs, sG, d.nBase, d.nArm );
+            if( sMotivo == "" )
+                sMotivo = FORJA_motivoLimite( d.sDescs, sG, d.fBase, d.nBase, d.nArm );
             jENom = JsonArrayInsert( jENom, JsonString( GetName( oG ) ) );
             if( sMotivo == "" ) {
                 int nValorActual = d.nValor;
