@@ -8,6 +8,7 @@
   - Las herramientas de edicion UTF-8 (Edit/Write) se niegan a modificarlos o los corrompen. Para cambiar un `.nss` existente: scripts que lean/escriban en `cp1252` conservando `\r\n`,
     o un editor que respete la codificacion. No convertir a UTF-8.
   - Para **leer**, usar `rdo.py leer` (decodifica) en vez de `cat`.
+- **Cobrar oro**: comprobar `GetGold` **antes** y cobrar; **nunca** volver a comparar `GetGold` despues de `TakeGoldFromCreature`: el cobro es diferido y sigue mostrando el valor anterior (se cobraba sin entregar el servicio; paso en `guardia_inc`, la forja y la identificacion al examinar). Antes de dar por bueno un cobro nuevo: `grep -A4 "TakeGoldFromCreature(" | grep "GetGold"`.
 - **Escapes en textos NWScript**: no usar `\r` ni `\t`: el compilador los toma como las letras `r` y `t` (asi se borraban esas letras al poner nombre con `/nombre`, arreglado 12/2026). `\n` si funciona.
 - Los blueprints `.utc/.uti` son GFF binario (`UTC V3.28`): se leen con `rdo.py utc <resref>`; no se editan a mano.
 - Los nombres de resref tienen **maximo 16 caracteres**, minusculas en disco. Los scripts de evento son de ~6 lineas y solo incluyen y llaman a una funcion `*_inc`.
