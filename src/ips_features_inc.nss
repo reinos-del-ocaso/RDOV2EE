@@ -159,12 +159,15 @@ int IPS_Curva_escalones( float cr ) {
     return 0;
 }
 
-// Cuantos de los nueve escalones de fortificacion e inmunidades estan habilitados: CR 5, 7, 9, 10, 11, 12, 13, 14 y 15.
+// Cuantos de los nueve escalones de fortificacion e inmunidades estan habilitados: CR 5, 7, 9, 11, 12, 14, 15, 16 y 17.
 int IPS_Curva_escalonesDeNueve( float cr );
 int IPS_Curva_escalonesDeNueve( float cr ) {
     int n = FloatToInt( cr + 0.01 );
-    if( n >= 15 ) return 9;
-    if( n >= 9 ) return n - 6;
+    if( n >= 17 ) return 9;
+    if( n >= 14 ) return n - 8;  // 14->6, 15->7, 16->8
+    if( n >= 12 ) return 5;
+    if( n >= 11 ) return 4;
+    if( n >= 9 ) return 3;
     if( n >= 7 ) return 2;
     if( n >= 5 ) return 1;
     return 0;
@@ -291,7 +294,7 @@ struct IPS_FeatureCostParams IPS_Feature_BonusSavingThrow_getCostParams( int bas
 struct IPS_FeatureCostParams IPS_Feature_DamageImmunityFisical_getCostParams( int baseItemType, int armor2daIndex );
 struct IPS_FeatureCostParams IPS_Feature_DamageImmunityFisical_getCostParams( int baseItemType, int armor2daIndex ) {
     struct IPS_FeatureCostParams fcp;
-    fcp.exponent = 0.453; // (12/2026) paso 1 = +1 (CR 5), paso 3 = +2 (CR 9), paso 9 = ~+4 (CR 15)
+    fcp.exponent = 0.526; // (12/2026) paso 1 = +1 (CR 5), paso 5 = ~+3 (CR 12), paso 9 = +5 (CR 17)
     fcp.factor = IPS_CURVA_FACTOR;
     if( baseItemType == BASE_ITEM_ARMOR ) {
         switch( armor2daIndex ) {
@@ -316,7 +319,7 @@ struct IPS_FeatureCostParams IPS_Feature_DamageImmunityElemental_getCostParams( 
 struct IPS_FeatureCostParams IPS_Feature_DamageImmunityElemental_getCostParams( int baseItemType, int armor2daIndex ) {
     struct IPS_FeatureCostParams fcp;
     fcp.factor = IPS_CURVA_FACTOR;
-    fcp.exponent = 0.453; // (12/2026) como la inmunidad fisica
+    fcp.exponent = 0.526; // (12/2026) paso 1 = +1 (CR 5), paso 5 = ~+3 (CR 12), paso 9 = +5 (CR 17)
     if( baseItemType == BASE_ITEM_ARMOR ) {
         fcp.maxLevel = 9;
     } else switch( baseItemType ) {
@@ -375,7 +378,7 @@ struct IPS_FeatureCostParams IPS_Feature_Fortification_getCostParams( int baseIt
     struct IPS_FeatureCostParams fcp;
     // Por limitacion de la propiedad, hay que asegurar que un PJ no tenga mas de un item con fortification equipado. Para ello se elegio que solo las armaduras puedan tenerlo.
     if( baseItemType == BASE_ITEM_ARMOR && armor2daIndex >= 0 ) {
-        fcp.exponent = 0.453; // (12/2026) 10% = +1 (CR 5), 30% = +2 (CR 9), 90% = ~+4 (CR 15)
+        fcp.exponent = 0.526; // (12/2026) paso 1 = +1 (CR 5), paso 5 = ~+3 (CR 12), paso 9 = +5 (CR 17)
         fcp.maxLevel = 9; //1->10%, 2->20%, ..., 9->90%
         fcp.factor = IPS_CURVA_FACTOR;
     }
@@ -563,7 +566,7 @@ struct IPS_SpecialPropertyParamsAndCost IPS_Feature_OnHitArmorCastSpell_getCostP
 
 struct IPS_SpecialPropertyParamsAndCost IPS_Feature_OnHitWeaponProps_generateRandom( int baseItemType, float remainingFeaturePoints );
 struct IPS_SpecialPropertyParamsAndCost IPS_Feature_OnHitWeaponProps_generateRandom( int baseItemType, float remainingFeaturePoints ) {
-    // (12/2026) todos valen como un encantamiento +2, con CD 18 (intensity = indice de CD + 1)
+    // (12/2026) todos valen como un encantamiento +2: 75% de probabilidad, 1 asalto y CD 14 (intensity = indice de CD + 1)
     struct IPS_SpecialPropertyParamsAndCost sppac;
     sppac.cost = IPS_Curva_puntos( 2.0 );
     if( remainingFeaturePoints < sppac.cost )
@@ -571,9 +574,9 @@ struct IPS_SpecialPropertyParamsAndCost IPS_Feature_OnHitWeaponProps_generateRan
                                                             //  doom    slow    deafnes blindne wounding
     struct WeightedSelector propertyDie = WeightedDie_create( "|006,150|009,100|015,200|016,080|025,200" );
     sppac.subtype = WeightedDie_throw( propertyDie );
-    sppac.intensity = IP_CONST_ONHIT_SAVEDC_18 + 1;
+    sppac.intensity = IP_CONST_ONHIT_SAVEDC_14 + 1;
     if( sppac.subtype != IP_CONST_ONHIT_WOUNDING )
-        sppac.specialParam = Random(IP_CONST_ONHIT_DURATION_75_PERCENT_1_ROUND + 1);
+        sppac.specialParam = IP_CONST_ONHIT_DURATION_75_PERCENT_1_ROUND;
     return sppac;
 }
 

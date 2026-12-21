@@ -233,7 +233,7 @@ object IPS_Item_generateArmor( object container, float desiredLevel, string base
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_WEIGHT_REDUCTION, 100 ); // le agrega reduccion de peso
     if( !isForAStore ) {
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_ON_HIT_ARMOR_CAST_SPELL, 80 ); // le agrega oh hit cast spell
-        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_SPELL_RESISTANCE, 60 ); // (12/2026)
+        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_SPELL_RESISTANCE, 20 + 20*( 8 - baseItemDefense ) ); // (12/2026) sale mas en ropas de lanzador (180) que en placas (20)
         int curseWeight = propertyDie.totalWeight/60; // (12/2026) era /40; con tres maldiciones, ~5 % de items malditos en total
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_CONFUSION_ON_DAMAGE, curseWeight ); // agrega la maldición confusion al recibir daño con un cuarto de chance
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_HOSTILITY_BY_PARTNERS, curseWeight ); // agrega la maldición hostilidad desenfrenada de los compañeros de equipo
@@ -250,7 +250,7 @@ object IPS_Item_generateSmallShield( object container, float desiredLevel, int i
                                                              //  AC     bludImm pierImm slasImm acidImm coldImm elecImm fireImm soniImm conting
     struct WeightedSelector propertyDie = WeightedDie_create( "|000,900|030,070|031,070|032,070|036,007|037,007|039,007|040,007|043,007|080,010" );
     if( !isForAStore ) {
-        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_SPELL_RESISTANCE, 40 ); // (12/2026)
+        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_SPELL_RESISTANCE, 20 ); // (12/2026)
         int curseWeight = propertyDie.totalWeight/60; // (12/2026) era /40; con tres maldiciones, ~5 % de items malditos en total
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_CONFUSION_ON_DAMAGE, curseWeight ); // agrega la maldición confusion al recibir daño con un cuarto de chance
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_HOSTILITY_BY_PARTNERS, curseWeight ); // agrega la maldición hostilidad desenfrenada de los compañeros de equipo
@@ -265,7 +265,7 @@ object IPS_Item_generateLargeShield( object container, float desiredLevel, int i
                                                              //  AC     weightR bludImm pierImm slasImm acidImm coldImm elecImm fireImm soniImm conting
     struct WeightedSelector propertyDie = WeightedDie_create( "|000,900|007,100|030,070|031,070|032,070|036,007|037,007|039,007|040,007|043,007|080,010" );
     if( !isForAStore ) {
-        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_SPELL_RESISTANCE, 40 ); // (12/2026)
+        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_SPELL_RESISTANCE, 20 ); // (12/2026)
         int curseWeight = propertyDie.totalWeight/60; // (12/2026) era /40; con tres maldiciones, ~5 % de items malditos en total
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_CONFUSION_ON_DAMAGE, curseWeight ); // agrega la maldición confusion al recibir daño con un cuarto de chance
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_HOSTILITY_BY_PARTNERS, curseWeight ); // agrega la maldición hostilidad desenfrenada de los compañeros de equipo
@@ -280,7 +280,7 @@ object IPS_Item_generateTowerShield( object container, float desiredLevel, int i
                                                              //  AC     weightR bludImm pierImm slasImm acidImm coldImm elecImm fireImm soniImm conting
     struct WeightedSelector propertyDie = WeightedDie_create( "|000,900|007,100|030,070|031,070|032,070|036,007|037,007|039,007|040,007|043,007|080,007" );
     if( !isForAStore ) {
-        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_SPELL_RESISTANCE, 40 ); // (12/2026)
+        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_SPELL_RESISTANCE, 20 ); // (12/2026)
         int curseWeight = propertyDie.totalWeight/60; // (12/2026) era /40; con tres maldiciones, ~5 % de items malditos en total
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_CONFUSION_ON_DAMAGE, curseWeight ); // agrega la maldición confusion al recibir daño con un cuarto de chance
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_HOSTILITY_BY_PARTNERS, curseWeight ); // agrega la maldición hostilidad desenfrenada de los compañeros de equipo

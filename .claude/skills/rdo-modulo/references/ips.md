@@ -61,13 +61,13 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 | poderoso +1..+5 | ataque solo | 5..17 | arco (corto +4), arrojadizas, honda (+3); no ballestas |
 | municion ilimitada +1..+5, o 1d6 fuego/frio/relampago | dano solo +1..+5; el 1d6 como +2 | 5..17 (1d6: 9) | nunca sale la basica; una sola por arma |
 | afilado, Hendedura mayor | dano +2 de espada larga | 9 | precio fijo |
-| efectos al golpear (CD 18) | encantamiento +2 | 9 | uno por arma; excluye vorpal y regeneracion vampirica |
+| efectos al golpear (75%, 1 asalto, CD 14) | encantamiento +2 | 9 | uno por arma; excluye vorpal y regeneracion vampirica |
 | vorpal (CD 20) | encantamiento +5 | 17 | solo cortantes; mismas exclusiones |
 | regeneracion vampirica +1..+5 | dano solo | 5..17 | solo cuerpo a cuerpo |
 | conjuro al recibir golpe (nivel 5) | encantamiento +2 | 9 | uno por objeto |
 | regeneracion +1..+3, secuenciador 1..3 | como un +3, +4, +5 | 12, 15, 17 | |
-| fortificacion e inmunidades (9 pasos) | paso 1 = +1, paso 3 = +2, paso 9 = ~+4 | 5, 7, 9, 10..15 | el peso de armadura/escudo solo limita el maximo |
-| resistencia a conjuros 10..20 (armadura, escudo) | 10 = +3, 20 = +5, x peso (12 + CA base)/16; escudos 0,8 / 1,0 / 1,2 | 12..17 | no se apila (motor) |
+| fortificacion e inmunidades (9 pasos) | paso 1 = +1, repartidos hasta paso 9 = +5 | 5, 7, 9, 11, 12, 14, 15, 16, 17 | el peso de armadura/escudo solo limita el maximo |
+| resistencia a conjuros 10..20 (armadura, escudo) | 10 = +3, 20 = +5, x peso (12 + CA base)/16; escudos 0,8 / 1,0 / 1,2 | 12..17 | no se apila (motor); sale mas en ropas de lanzador (dado 180) que en placas (20); no abaratar (criaturas con aptitudes sortilegas de nivel 1) |
 | reduccion de peso 10..80% | 0,5 x nivel | sin tope | barata y comun |
 | maldiciones | cada una descuenta un +3 | - | |
 
