@@ -999,6 +999,61 @@ void FORJA_cerrarVentana( object oPJ ) {
         NuiDestroy( oPJ, nTok );
 }
 
+// (12/2026) sesion de la forja: el jugador que deja el objeto es su dueño (local FORJAdueno en la forja) hasta que se cierre la ventana o el inventario.
+// Cualquier cambio del contenido por otro jugador, o que el dueño se aleje, cierra la sesion y cada objeto vuelve a su dueño original.
+
+// manda el objeto al inventario del destino al instante (copia y destruye, sin caminar como ActionTakeItem)
+void FORJA_enviar( object oItem, object oDestino ) {
+    if( !GetIsObjectValid( oItem ) || !GetIsObjectValid( oDestino ) || GetLocalInt( oItem, "FORJAdestruido" ) )
+        return;
+    object oCopia = CopyItem( oItem, oDestino, TRUE );
+    if( GetIsObjectValid( oCopia ) ) {
+        SetLocalInt( oItem, "FORJAdestruido", 1 );
+        DestroyObject( oItem );
+    }
+}
+
+// oPJ/oItem/nTipo describen la perturbacion (OBJECT_INVALID y -1 si la causa es que el dueño se alejo)
+void FORJA_cancelarSesion( object oForja, object oPJ, object oItem, int nTipo ) {
+    object oDueno = GetLocalObject( oForja, "FORJAdueno" );
+    DeleteLocalObject( oForja, "FORJAdueno" );
+    if( !GetIsObjectValid( oDueno ) )
+        return;
+    FORJA_cerrarVentana( oDueno );
+    int bAjeno = GetIsObjectValid( oPJ ) && oPJ != oDueno;
+    int bAgrego = bAjeno && nTipo == INVENTORY_DISTURB_TYPE_ADDED;
+    if( bAjeno && nTipo == INVENTORY_DISTURB_TYPE_REMOVED && GetIsObjectValid( oItem ) ) {
+        FORJA_enviar( oItem, oDueno ); // lo que se robo vuelve a su dueño
+        SendMessageToPC( oPJ, "Ese objeto era de otro jugador: se le ha devuelto." );
+    }
+    object oResto = GetFirstItemInInventory( oForja );
+    while( GetIsObjectValid( oResto ) ) {
+        if( bAgrego && oResto == oItem )
+            FORJA_enviar( oResto, oPJ );
+        else
+            FORJA_enviar( oResto, oDueno );
+        oResto = GetNextItemInInventory( oForja );
+    }
+    if( bAjeno )
+        SendMessageToPC( oPJ, "La forja la está usando otro jugador: solo se trabaja un objeto a la vez." );
+    if( bAjeno || GetIsObjectValid( oPJ ) )
+        SendMessageToPC( oDueno, "Se tocó el contenido de la forja: se ha cerrado y tus objetos han vuelto a tu mochila. Solo se trabaja un objeto a la vez." );
+    else
+        SendMessageToPC( oDueno, "Te alejaste de la forja: se ha cerrado y tu objeto ha vuelto a tu mochila." );
+}
+
+// cada segundo comprueba que el dueño siga cerca; nGen evita vigilantes duplicados
+void FORJA_vigilar( object oForja, object oPJ, int nGen ) {
+    if( GetLocalObject( oForja, "FORJAdueno" ) != oPJ || GetLocalInt( oForja, "FORJAvig" ) != nGen )
+        return;
+    float fD = GetDistanceBetween( oPJ, oForja );
+    if( !GetIsObjectValid( oPJ ) || fD < 0.0 || fD > 6.0 ) {
+        FORJA_cancelarSesion( oForja, OBJECT_INVALID, OBJECT_INVALID, -1 );
+        return;
+    }
+    DelayCommand( 1.0, FORJA_vigilar( oForja, oPJ, nGen ) );
+}
+
 string FORJA_miles( int nValor );
 string FORJA_miles( int nValor ) {
     string s = IntToString( nValor );
@@ -1020,6 +1075,9 @@ void FORJA_abrirVentana( object oPJ, object oForja ) {
     struct FORJA_Datos d = FORJA_leer( oItem );
     SetLocalObject( oPJ, "FORJAitem", oItem );
     SetLocalObject( oPJ, "FORJAforja", oForja );
+    int nGen = GetLocalInt( oForja, "FORJAvig" ) + 1;
+    SetLocalInt( oForja, "FORJAvig", nGen );
+    DelayCommand( 1.0, FORJA_vigilar( oForja, oPJ, nGen ) );
 
     // filas de extraccion
     json jXNom = JsonArray();
@@ -1164,6 +1222,10 @@ void FORJA_onDisturbed() {
     int nTipo = GetInventoryDisturbType();
     if( !GetIsPC( oPJ ) )
         return;
+    if( GetIsObjectValid( GetLocalObject( oForja, "FORJAdueno" ) ) ) {
+        FORJA_cancelarSesion( oForja, oPJ, oItem, nTipo ); // otro jugador (o el dueño) toco el contenido con la ventana abierta
+        return;
+    }
     FORJA_cerrarVentana( oPJ ); // cualquier movimiento cierra la ventana
     if( nTipo != INVENTORY_DISTURB_TYPE_ADDED )
         return;
@@ -1181,6 +1243,7 @@ void FORJA_onDisturbed() {
         FORJA_devolver( oForja, oPJ, oItem, sMotivo );
         return;
     }
+    SetLocalObject( oForja, "FORJAdueno", oPJ );
     DelayCommand( 0.3, FORJA_abrirVentana( oPJ, oForja ) );
 }
 
@@ -1190,10 +1253,14 @@ void FORJA_onClosed() {
     object oForja = OBJECT_SELF;
     object oPJ = GetLastClosedBy();
     if( GetIsPC( oPJ ) ) {
+        object oDueno = GetLocalObject( oForja, "FORJAdueno" );
+        if( GetIsObjectValid( oDueno ) && oDueno != oPJ )
+            return; // otro jugador cerro el inventario: la sesion del dueño sigue
         FORJA_cerrarVentana( oPJ );
+        DeleteLocalObject( oForja, "FORJAdueno" );
         object oItem = GetFirstItemInInventory( oForja );
         while( GetIsObjectValid( oItem ) ) {
-            AssignCommand( oPJ, ActionTakeItem( oItem, oForja ) );
+            FORJA_enviar( oItem, oPJ );
             oItem = GetNextItemInInventory( oForja );
         }
     }
