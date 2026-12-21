@@ -66,6 +66,7 @@ void main()
     if( GetIsPC(oPC) && !GetIsDM(oPC) ) {
         RDO_nomEntrar( oPC ); // (12/2026) nombres de jugadores (NWNX Rename)
         DelayCommand( 8.0, RDO_oficioCobrar( oPC ) ); // (12/2026) ingresos de Oficio por el tiempo desconectado
+        DelayCommand( 6.0, ExecuteScript( "forja_entra", oPC ) ); // (12/2026) objeto que quedo en la forja al desconectarse o caerse el servidor
 
         WriteTimestampedLogEntry(sIP);
         WriteTimestampedLogEntry(GetPCPlayerName(oPC));

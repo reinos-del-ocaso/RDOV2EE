@@ -1002,6 +1002,65 @@ void FORJA_cerrarVentana( object oPJ ) {
 // (12/2026) sesion de la forja: el jugador que deja el objeto es su dueño (local FORJAdueno en la forja) hasta que se cierre la ventana o el inventario.
 // Cualquier cambio del contenido por otro jugador, o que el dueño se aleje, cierra la sesion y cada objeto vuelve a su dueño original.
 
+// (12/2026) respaldo en SQLite del objeto que esta en la forja: si el servidor se cae o el jugador se desconecta, se le devuelve al volver a entrar.
+const string FORJA_DB = "rdo_forja";
+
+string FORJA_claveBd( object oPJ ) {
+    return GetPCPublicCDKey( oPJ ) + "|" + GetName( oPJ ); // misma clave que QST_clave
+}
+
+void FORJA_bdCrear() {
+    SqlStep( SqlPrepareQueryCampaign( FORJA_DB, "CREATE TABLE IF NOT EXISTS forja_pendiente(clave TEXT PRIMARY KEY, objeto TEXT NOT NULL);" ) );
+}
+
+void FORJA_bdGuardar( object oPJ, object oItem ) {
+    FORJA_bdCrear();
+    sqlquery q = SqlPrepareQueryCampaign( FORJA_DB, "INSERT OR REPLACE INTO forja_pendiente(clave, objeto) VALUES(@c, @o);" );
+    SqlBindString( q, "@c", FORJA_claveBd( oPJ ) );
+    SqlBindString( q, "@o", JsonDump( ObjectToJson( oItem, TRUE ) ) );
+    SqlStep( q );
+}
+
+void FORJA_bdBorrar( object oPJ ) {
+    FORJA_bdCrear();
+    sqlquery q = SqlPrepareQueryCampaign( FORJA_DB, "DELETE FROM forja_pendiente WHERE clave = @c;" );
+    SqlBindString( q, "@c", FORJA_claveBd( oPJ ) );
+    SqlStep( q );
+}
+
+// al entrar al mundo: si quedo un objeto respaldado (desconexion o caida del servidor) vuelve a la mochila
+void FORJA_recuperar( object oPJ ) {
+    if( !GetIsObjectValid( oPJ ) )
+        return;
+    FORJA_bdCrear();
+    sqlquery q = SqlPrepareQueryCampaign( FORJA_DB, "SELECT objeto FROM forja_pendiente WHERE clave = @c;" );
+    SqlBindString( q, "@c", FORJA_claveBd( oPJ ) );
+    if( !SqlStep( q ) )
+        return;
+    object oItem = JsonToObject( JsonParse( SqlGetString( q, 0 ) ), GetLocation( oPJ ), oPJ, TRUE );
+    if( GetIsObjectValid( oItem ) ) {
+        FORJA_bdBorrar( oPJ );
+        SendMessageToPC( oPJ, "Tu objeto de la forja ha vuelto a tu mochila: " + GetName( oItem ) + "." );
+    }
+}
+
+// desconexion: se respalda el objeto tal como esta y se rompe el que esta en la forja (vuelve al reentrar)
+void FORJA_salir( object oPJ, object oForja ) {
+    if( GetLocalObject( oForja, "FORJAdueno" ) != oPJ )
+        return;
+    DeleteLocalObject( oForja, "FORJAdueno" );
+    FORJA_cerrarVentana( oPJ );
+    object oItem = FORJA_objetoDeLaForja( oForja );
+    if( GetIsObjectValid( oItem ) )
+        FORJA_bdGuardar( oPJ, oItem );
+    object oResto = GetFirstItemInInventory( oForja );
+    while( GetIsObjectValid( oResto ) ) {
+        SetLocalInt( oResto, "FORJAdestruido", 1 );
+        DestroyObject( oResto );
+        oResto = GetNextItemInInventory( oForja );
+    }
+}
+
 // manda el objeto al inventario del destino al instante (copia y destruye, sin caminar como ActionTakeItem)
 void FORJA_enviar( object oItem, object oDestino ) {
     if( !GetIsObjectValid( oItem ) || !GetIsObjectValid( oDestino ) || GetLocalInt( oItem, "FORJAdestruido" ) )
@@ -1034,6 +1093,7 @@ void FORJA_cancelarSesion( object oForja, object oPJ, object oItem, int nTipo ) 
             FORJA_enviar( oResto, oDueno );
         oResto = GetNextItemInInventory( oForja );
     }
+    FORJA_bdBorrar( oDueno ); // el objeto ya esta en su mochila
     if( bAjeno )
         SendMessageToPC( oPJ, "La forja la está usando otro jugador: solo se trabaja un objeto a la vez." );
     if( bAjeno || GetIsObjectValid( oPJ ) )
@@ -1070,8 +1130,11 @@ void FORJA_abrirVentana( object oPJ, object oForja );
 void FORJA_abrirVentana( object oPJ, object oForja ) {
     FORJA_cerrarVentana( oPJ );
     object oItem = FORJA_objetoDeLaForja( oForja );
-    if( !GetIsObjectValid( oItem ) )
+    if( !GetIsObjectValid( oItem ) ) {
+        FORJA_bdBorrar( oPJ ); // el objeto ya no existe (se destruyo)
         return;
+    }
+    FORJA_bdGuardar( oPJ, oItem ); // respaldo actualizado tras cada accion
     struct FORJA_Datos d = FORJA_leer( oItem );
     SetLocalObject( oPJ, "FORJAitem", oItem );
     SetLocalObject( oPJ, "FORJAforja", oForja );
@@ -1263,5 +1326,6 @@ void FORJA_onClosed() {
             FORJA_enviar( oItem, oPJ );
             oItem = GetNextItemInInventory( oForja );
         }
+        FORJA_bdBorrar( oPJ );
     }
 }
