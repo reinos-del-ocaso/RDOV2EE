@@ -36,3 +36,11 @@ contenedor temporal `IPS_temporaryContainer`.
 1. Una propiedad nueva exige las tres funciones `buildDescriptor`, `apply`, `remove` en `ips_property_inc` **y** su costo en `ips_features_inc`; si falta `remove` el item queda con efectos pegados al desequipar.
 2. Cambiar `ips_basic_inc` (conversion nivel/CR) mueve el valor de todos los items y el CR que ve el RS: `rdo.py incluye ips_basic_inc`.
 3. Los items aleatorios los fabrica `ips_rtg_inc`; el premio de cofres llega via `spc_cofre_inc` -> `rtg_inc` (ver `spc-xp.md`).
+
+## Fusion ataque + dano fisico -> encantamiento (12/2026)
+
+- Si un item tiene bono de **ataque** y bono de **dano fisico** (no elemental) con una diferencia de a lo sumo 1 nivel, se fusionan en un **encantamiento del nivel mayor** (siempre hacia arriba): ataque +5 / dano +4 = +5; ataque +4 / dano +5 = +5; ataque +2 / dano +3 = +3. Solo si el encantamiento admite ese nivel (`IPS_Feature_EnhancementBonus_getCostParams(...).maxLevel`, hoy 5).
+- **Generacion** (`ips_rpg_inc.nss`, al final de `IPS_Item_generateRandomProperties`): recuerda nivel/costo de ataque y dano fisico; si cumplen la regla quita ambos descriptores (`IPS_RPG_quitarDescriptor`) y pone el encantamiento. El encantamiento cuesta (factor ataque + factor dano) x nivel^2, asi que la fusion puede costar un poco mas que las dos propiedades; la diferencia se suma a la calidad del item.
+- **Retroactivo** (`ips_pj_inc.nss`, `IPS_Pj_fusionarAtaqueDano`): reescribe el tag del item ya generado (descriptores de 5 caracteres desde `IPS_ITEM_TAG_PROPERTIES_OFFSET`). Se llama en `IPS_Pj_onWorldEnter` (inventario y equipados, despues de pasivar las propiedades dinamicas y antes de reactivarlas) y en `IPS_Pj_onAcquire` (pasiva, fusiona y reactiva si esta conocido). Los items de cofres, tiendas o NPC se fusionan cuando un PJ los adquiere o entra al mundo con ellos. El valor en oro del tag no cambia en los items viejos.
+- Referencia de costos de un arma (espada larga): encantamiento = 2,2 x nivel^2 puntos de calidad; ataque = 1,2 x nivel^2; dano fisico = 1,0 x nivel^2; dano elemental = 1,2 x nivel^2 (intensidad 2 = 1d4, 3 = 1d6, 4 = 1d8, 5 = 1d10); afilado = 0,75 x amenaza x (mult-1). Calidad -> nivel: `nivel = calidad^(4/3) / 1,4`; valor = nivel x 100; CR = nivel^0,8.
+

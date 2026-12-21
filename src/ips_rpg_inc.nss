@@ -12,6 +12,18 @@ Descripcion: funciones que generan propiedades para items.
 /////////////////////////////////// Item generators //////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////
 
+// (12/2026) Quita de una cadena de descriptores (de ancho fijo IPS_ItemProperty_TOTAL_WIDTH) la primera aparicion alineada de 'descriptor'.
+string IPS_RPG_quitarDescriptor( string descriptores, string descriptor );
+string IPS_RPG_quitarDescriptor( string descriptores, string descriptor ) {
+    int nLargo = GetStringLength( descriptores );
+    int i;
+    for( i = 0; i + IPS_ItemProperty_TOTAL_WIDTH <= nLargo; i += IPS_ItemProperty_TOTAL_WIDTH ) {
+        if( GetSubString( descriptores, i, IPS_ItemProperty_TOTAL_WIDTH ) == descriptor )
+            return GetStringLeft( descriptores, i ) + GetStringRight( descriptores, nLargo - i - IPS_ItemProperty_TOTAL_WIDTH );
+    }
+    return descriptores;
+}
+
 struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struct WeightedSelector featureDie, int baseItemType, int armor2daIndex=-1 );
 struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struct WeightedSelector featureDie, int baseItemType, int armor2daIndex=-1 ) {
     struct Properties properties;
@@ -19,6 +31,12 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
     float remainingFeaturePoints = desiredQuality;
     float curseQualityBonus = 0.0;
     int numberOfPropertiesApplied = 0;
+    // (12/2026) para fusionar ataque + dano fisico en encantamiento: nivel y costo de cada uno, y el tipo de dano
+    int nAtaqueNivel = 0;
+    int nDanoNivel = 0;
+    int nDanoTipo = 0;
+    float fAtaqueCosto = 0.0;
+    float fDanoCosto = 0.0;
 //    int borrame = 0;
     while( remainingFeaturePoints > 0.0 && featureDie.totalWeight > 0 && numberOfPropertiesApplied < IPS_ItemProperty_MAX_NUMBER_OF_PROPERTIES ) {
         int entry = WeightedDie_throw( featureDie );
@@ -95,6 +113,8 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_AttackBonus_buildDescriptor( stlc.intensity );
+                    nAtaqueNivel = stlc.intensity;
+                    fAtaqueCosto = stlc.cost;
                     featureDie = WeightedDie_removeFace( featureDie, IPS_FEATURE_ID_ENHANCEMENT_BONUS ); // esta propiedad excluye a enhancement bonus
                 }
             } break;
@@ -113,6 +133,9 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
                         default:    WriteTimestampedLogEntry("IPS_Item_generateRandomProperties: Error, unreachable in case 02, baseItemType="+IntToString(baseItemType) ); break;
                     }
                     properties.onEquipDescriptors += IPS_ItemProperty_DamageBonus_buildDescriptor( damageType, stlc.intensity );
+                    nDanoNivel = stlc.intensity;
+                    nDanoTipo = damageType;
+                    fDanoCosto = stlc.cost;
                     featureDie = WeightedDie_removeFace( featureDie, IPS_FEATURE_ID_ENHANCEMENT_BONUS );  // esta propiedad excluye a enhancement bonus
                 }
             } break;
@@ -270,6 +293,18 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
 //        if( numberOfPropertiesApplied == borrame )
 //            SendMessageToPC( GetFirstPC(), "IPS_Item_generateRandomProperties: itemType="+IntToString(baseItemType)+", entry="+IntToString(entry)+", descriptors="+properties.onEquipDescriptors );
 //        borrame = numberOfPropertiesApplied;
+    }
+    // (12/2026) si salieron ataque y dano fisico con una diferencia de a lo sumo 1 nivel, se fusionan en un encantamiento del nivel mayor (siempre hacia arriba).
+    // El encantamiento cuesta (factor ataque + factor dano) * nivel^2: la fusion puede costar algo mas que las dos propiedades; el costo extra suma a la calidad del item.
+    if( nAtaqueNivel > 0 && nDanoNivel > 0 && abs( nAtaqueNivel - nDanoNivel ) <= 1 ) {
+        int nEnc = nAtaqueNivel > nDanoNivel ? nAtaqueNivel : nDanoNivel;
+        struct IPS_FeatureCostParams fcpEnc = IPS_Feature_EnhancementBonus_getCostParams( baseItemType );
+        if( fcpEnc.maxLevel >= nEnc ) {
+            properties.onEquipDescriptors = IPS_RPG_quitarDescriptor( properties.onEquipDescriptors, IPS_ItemProperty_AttackBonus_buildDescriptor( nAtaqueNivel ) );
+            properties.onEquipDescriptors = IPS_RPG_quitarDescriptor( properties.onEquipDescriptors, IPS_ItemProperty_DamageBonus_buildDescriptor( nDanoTipo, nDanoNivel ) );
+            properties.onEquipDescriptors += IPS_ItemProperty_EnhancementBonus_buildDescriptor( nEnc );
+            remainingFeaturePoints += fAtaqueCosto + fDanoCosto - IPS_Feature_calculateCost( nEnc, fcpEnc.factor, fcpEnc.exponent );
+        }
     }
     properties.quality = desiredQuality - remainingFeaturePoints - curseQualityBonus;
     return properties;
