@@ -63,7 +63,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
 
         // le agrega la abilidad correspondiente
         if( IPS_FEATURE_ID_ABILITY_BEGIN <= entry && entry <= IPS_FEATURE_ID_ABILITY_END ) {
-            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_AbilityBonus_getCostParams( baseItemType ) );
+            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_AbilityBonus_getCostParams( baseItemType ), nEsc ) );
             if( stlc.intensity > 0 ) {
                 remainingFeaturePoints -= stlc.cost;
                 properties.onEquipDescriptors += IPS_ItemProperty_AbilityBonus_buildDescriptor( entry - IPS_FEATURE_ID_ABILITY_BEGIN, stlc.intensity );
@@ -72,7 +72,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
         }
         // le agrega la salvacion correspondiente
         else if( IPS_FEATURE_ID_BONUS_SAVES_BEGIN <= entry && entry <= IPS_FEATURE_ID_BONUS_SAVES_END ) {
-            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_BonusSavingThrow_getCostParams( baseItemType, entry - IPS_FEATURE_ID_BONUS_SAVES_BEGIN ) );
+            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_BonusSavingThrow_getCostParams( baseItemType, entry - IPS_FEATURE_ID_BONUS_SAVES_BEGIN ), nEsc ) );
             if( stlc.intensity > 0 ) {
                 remainingFeaturePoints -= stlc.cost;
                 properties.onEquipDescriptors += IPS_ItemProperty_BonusSavingThrow_buildDescriptor( entry - IPS_FEATURE_ID_BONUS_SAVES_BEGIN, stlc.intensity );
@@ -103,7 +103,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
         // le agrega el skill parry
         else if( entry == IPS_FEATURE_ID_SKILL_PARRY ) {
             if( numberOfPropertiesApplied == 0 ) { // solo agregar si hasta el momento no se aplicó ninguna propiead
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_SkillBonus_getCostParams( baseItemType ) );
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_SkillBonus_getCostParams( baseItemType ), 2*nEsc ) );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_SkillBonus_buildDescriptor( entry - IPS_FEATURE_ID_SKILL_BEGIN, stlc.intensity );
@@ -112,7 +112,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
         }
         // le agrega el skill correspondiente
         else if( IPS_FEATURE_ID_SKILL_BEGIN <= entry && entry <= IPS_FEATURE_ID_SKILL_END ) {
-            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_SkillBonus_getCostParams( baseItemType ) );
+            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_SkillBonus_getCostParams( baseItemType ), 2*nEsc ) );
             if( stlc.intensity > 0 ) {
                 remainingFeaturePoints -= stlc.cost;
                 properties.onEquipDescriptors += IPS_ItemProperty_SkillBonus_buildDescriptor( entry - IPS_FEATURE_ID_SKILL_BEGIN, stlc.intensity );
@@ -120,7 +120,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
         } else switch( entry ) {
 
             case IPS_FEATURE_ID_AC_BONUS: { // le agrega defleccion
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_ACBonus_getCostParams( baseItemType, armor2daIndex ) );
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_ACBonus_getCostParams( baseItemType, armor2daIndex ), nEsc ) );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_ACBonus_buildDescriptor( stlc.intensity );
@@ -175,7 +175,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
             } break;
 
             case IPS_FEATURE_ID_ENHANCEMENT_BONUS: { // encanta el arma (enhancement bonus)
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_EnhancementBonus_getCostParams( baseItemType ) );
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_EnhancementBonus_getCostParams( baseItemType ), nEsc ) );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_EnhancementBonus_buildDescriptor( stlc.intensity );

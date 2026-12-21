@@ -52,9 +52,9 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 
 | propiedad | precio (equivalencia) | CR del encuentro | notas |
 |---|---|---|---|
-| CA, caracteristica, salvacion universal, encantamiento de espada larga | curva | sin tope propio | la CA conserva el factor por ranura/peso |
-| salvacion especifica | 1/3 de la universal en puntos | sin tope propio | las tres juntas = universal |
-| habilidad +2..+10 | +10 = un +5 | sin tope propio | maximo 10 |
+| CA, caracteristica, salvacion universal, encantamiento de espada larga | curva | 5..17 | la CA conserva el factor por ranura/peso |
+| salvacion especifica | 1/3 de la universal en puntos | 5..17 | las tres juntas = universal |
+| habilidad +2..+10 | +10 = un +5 | 5..17 (de a +2) | maximo 10 |
 | ataque solo, dano solo | se reparten el encantamiento | 5..17 | peso invertido por tamano: 1,5 / 1,2 / 0,9 / 0,6 |
 | dano elemental 1d4, 1d6, 1d8, 1d10, 2d6 | dano solo +1..+5 | 5..17 | un tipo por objeto |
 | criticos masivos (armas no cortantes) | ataque solo | 5..17 | dados por tamano (`IPS_ItemProperty_MassiveCritical_dados`) |
