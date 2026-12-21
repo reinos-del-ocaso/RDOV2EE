@@ -1024,7 +1024,7 @@ string QST_fraseLlamado( object pc, int nForma ) {
 }
 
 // Tirada de reconocimiento, una por mision: d20 + Saber local del NPC + nivel de fama contra 10. (12/2026) Si el PJ tiene el Kit de disfraz puesto
-// (RDOdisfTok, ver rdo_nom_inc) la tirada es contra el disfraz: la dificultad suma el mejor entre Disfrazarse y Engañar; sin disfraz no suma ninguna habilidad.
+// (RDOdisfTok, ver rdo_nom_inc) la tirada es contra el disfraz: la dificultad suma Disfrazarse; sin disfraz no suma ninguna habilidad.
 int QST_formaDeLlamar( object pc, object npc );
 int QST_formaDeLlamar( object pc, object npc ) {
     int nNivelFama = QST_nivelFama( QST_getFama( pc ) );
