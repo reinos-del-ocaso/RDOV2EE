@@ -23,10 +23,34 @@ const int FORJA_MAX_FILAS = 12;
 // Estado de un objeto
 ////////////////////////////////////////////////////////////////////////////////
 
-// Descriptores (5 caracteres cada uno) del tag de oItem.
+// Descriptores del tag de oItem (5 caracteres cada uno).
+string FORJA_descriptoresTag( object oItem );
+string FORJA_descriptoresTag( object oItem ) {
+    return GetSubString( GetTag( oItem ), IPS_ITEM_TAG_PROPERTIES_OFFSET, 200 );
+}
+
+// Propiedades "virtuales": las que el IPS pone directo en el objeto al crearlo (onCreation) y que no estan en el tag: clava superior (con su
+// clava) y reduccion de peso. Se leen de las propiedades reales del objeto y se muestran como descriptores.
+string FORJA_virtuales( object oItem );
+string FORJA_virtuales( object oItem ) {
+    string sSal = "";
+    if( Item_hasProperty( oItem, ITEM_PROPERTY_BONUS_FEAT, 260 ) )
+        sSal += IPS_ItemProperty_BonusFeat_buildDescriptor( IP_CONST_FEAT_CLEAVE ) + IPS_ItemProperty_BonusFeat_buildDescriptor( 260 );
+    itemproperty ip = GetFirstItemProperty( oItem );
+    while( GetIsItemPropertyValid( ip ) ) {
+        if( GetItemPropertyType( ip ) == ITEM_PROPERTY_BASE_ITEM_WEIGHT_REDUCTION ) {
+            sSal += IPS_ItemProperty_WeightReduction_buildDescriptor( GetItemPropertyCostTableValue( ip ) );
+            break;
+        }
+        ip = GetNextItemProperty( oItem );
+    }
+    return sSal;
+}
+
+// Todas las propiedades de oItem: las del tag y las virtuales.
 string FORJA_descriptores( object oItem );
 string FORJA_descriptores( object oItem ) {
-    return GetSubString( GetTag( oItem ), IPS_ITEM_TAG_PROPERTIES_OFFSET, 200 );
+    return FORJA_descriptoresTag( oItem ) + FORJA_virtuales( oItem );
 }
 
 int FORJA_cuenta( string sDescs );
@@ -50,10 +74,27 @@ int FORJA_esMaldicion( string sD ) {
     return n == IPS_ItemProperty_Index_CONFUSION || n == IPS_ItemProperty_Index_HOSTILITY || n == IPS_ItemProperty_Index_BLOODLUST;
 }
 
-// TRUE si es el descriptor acompanante del secuenciador (el "reset"), que no se muestra ni se extrae por separado.
+// TRUE si es una propiedad virtual (no esta en el tag).
+int FORJA_esVirtual( string sD );
+int FORJA_esVirtual( string sD ) {
+    int n = FORJA_indice( sD );
+    return n == IPS_ItemProperty_Index_BONUS_FEAT || n == IPS_ItemProperty_Index_WEIGHT_REDUCTION;
+}
+
+// TRUE si es el descriptor acompanante de otro (el "reset" del secuenciador o la clava de la clava superior), que no se muestra ni se extrae por separado.
 int FORJA_esAcompanante( string sD );
 int FORJA_esAcompanante( string sD ) {
-    return FORJA_indice( sD ) == IPS_ItemProperty_Index_CAST_SPELL && B62_toInt( GetSubString( sD, 2, 2 ) ) == 524;
+    if( FORJA_indice( sD ) == IPS_ItemProperty_Index_CAST_SPELL )
+        return B62_toInt( GetSubString( sD, 2, 2 ) ) == 524;
+    if( FORJA_indice( sD ) == IPS_ItemProperty_Index_BONUS_FEAT )
+        return B62_toInt( GetSubString( sD, 2, 2 ) ) != 260;
+    return FALSE;
+}
+
+// TRUE si la propiedad va acompanada de otro descriptor (secuenciador y clava superior).
+int FORJA_tieneAcompanante( string sD );
+int FORJA_tieneAcompanante( string sD ) {
+    return FORJA_indice( sD ) == IPS_ItemProperty_Index_CAST_SPELL || FORJA_indice( sD ) == IPS_ItemProperty_Index_BONUS_FEAT;
 }
 
 // TRUE si el descriptor se puede extraer (se ignoran los desconocidos y los acompanantes).
@@ -82,6 +123,8 @@ int FORJA_esExtraible( string sD ) {
         case IPS_ItemProperty_Index_BLOODLUST:
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:
+        case IPS_ItemProperty_Index_BONUS_FEAT:
+        case IPS_ItemProperty_Index_WEIGHT_REDUCTION:
             return TRUE;
     }
     return FALSE;
@@ -128,6 +171,8 @@ int FORJA_intensidad( string sD ) {
             return B62_toInt( GetSubString( sD, 4, 1 ) );
         case IPS_ItemProperty_Index_ON_HIT_PROPS:
             return B62_toInt( GetSubString( sD, 3, 1 ) ) + 1;
+        case IPS_ItemProperty_Index_WEIGHT_REDUCTION:
+            return 9 - StringToInt( GetSubString( sD, 2, 1 ) );
     }
     return 1;
 }
@@ -191,6 +236,8 @@ int FORJA_nivelMaximo( string sD, int nBase, int nArm ) {
         case IPS_ItemProperty_Index_FORTIFICATION:              return IPS_Feature_Fortification_getCostParams( nBase, nArm ).maxLevel;
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:             return IPS_Feature_UnlimitedAmmo_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:      return IPS_Feature_VampiricRegeneration_getCostParams( nBase ).maxLevel;
+        case IPS_ItemProperty_Index_BONUS_FEAT:                 return IPS_Feature_Feat_getCost( nBase, 260 ) < 1000.0 ? 1 : 0;
+        case IPS_ItemProperty_Index_WEIGHT_REDUCTION:           return IPS_Feature_ACBonus_getCostParams( nBase, nArm ).maxLevel; // el generador cobra la reduccion de peso con los parametros de la CA
         case IPS_ItemProperty_Index_CONFUSION:
         case IPS_ItemProperty_Index_HOSTILITY:
         case IPS_ItemProperty_Index_BLOODLUST:                  return 1;
@@ -241,6 +288,9 @@ float FORJA_costoDescriptor( string sD, int nBase, int nArm ) {
         case IPS_ItemProperty_Index_FORTIFICATION:              return FORJA_c( nN, IPS_Feature_Fortification_getCostParams( nBase, nArm ) );
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:             return FORJA_c( nN, IPS_Feature_UnlimitedAmmo_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:      return FORJA_c( nN, IPS_Feature_VampiricRegeneration_getCostParams( nBase ) );
+        case IPS_ItemProperty_Index_BONUS_FEAT:
+            return B62_toInt( GetSubString( sD, 2, 2 ) ) == 260 ? IPS_Feature_Feat_getCost( nBase, 260 ) : 0.0; // la clava comun va incluida en el costo de la superior
+        case IPS_ItemProperty_Index_WEIGHT_REDUCTION:           return FORJA_c( nN, IPS_Feature_ACBonus_getCostParams( nBase, nArm ) );
         case IPS_ItemProperty_Index_CONFUSION:                  return IPS_Feature_ConfusionCurse_QUALITY_BONUS;
         case IPS_ItemProperty_Index_HOSTILITY:                  return IPS_Feature_HostilityCurse_QUALITY_BONUS;
         case IPS_ItemProperty_Index_BLOODLUST:                  return IPS_Feature_BloodlustCurse_QUALITY_BONUS;
@@ -283,14 +333,14 @@ string FORJA_quitarPos( string sDescs, int nPos );
 string FORJA_quitarPos( string sDescs, int nPos ) {
     string sSal = "";
     string sD = FORJA_en( sDescs, nPos );
-    int bSecuenciador = FORJA_indice( sD ) == IPS_ItemProperty_Index_CAST_SPELL;
+    int bSecuenciador = FORJA_tieneAcompanante( sD );
     int n = FORJA_cuenta( sDescs );
     int i;
     for( i = 0; i < n; i++ ) {
         string sE = FORJA_en( sDescs, i );
         if( i == nPos )
             continue;
-        if( bSecuenciador && FORJA_esAcompanante( sE ) )
+        if( bSecuenciador && FORJA_esAcompanante( sE ) && FORJA_indice( sE ) == FORJA_indice( sD ) )
             continue;
         sSal += sE;
     }
@@ -302,14 +352,14 @@ string FORJA_quitarClave( string sDescs, string sD );
 string FORJA_quitarClave( string sDescs, string sD ) {
     string sClave = FORJA_clave( sD );
     string sSal = "";
-    int bSecuenciador = FORJA_indice( sD ) == IPS_ItemProperty_Index_CAST_SPELL;
+    int bSecuenciador = FORJA_tieneAcompanante( sD );
     int n = FORJA_cuenta( sDescs );
     int i;
     for( i = 0; i < n; i++ ) {
         string sE = FORJA_en( sDescs, i );
         if( FORJA_clave( sE ) == sClave )
             continue;
-        if( bSecuenciador && FORJA_esAcompanante( sE ) )
+        if( bSecuenciador && FORJA_esAcompanante( sE ) && FORJA_indice( sE ) == FORJA_indice( sD ) )
             continue;
         sSal += sE;
     }
@@ -521,6 +571,8 @@ string FORJA_nombreDescriptor( string sD ) {
         case IPS_ItemProperty_Index_DAMAGE_IMMUNITY_FISICAL: return "Inmunidad a daño físico (nivel " + sN + ")";
         case IPS_ItemProperty_Index_DAMAGE_IMMUNITY_ELEMENTAL: return "Inmunidad a daño elemental (nivel " + sN + ")";
         case IPS_ItemProperty_Index_FORTIFICATION:      return "Fortificación " + IntToString( nN * 10 ) + "%";
+        case IPS_ItemProperty_Index_BONUS_FEAT:         return "Clava superior";
+        case IPS_ItemProperty_Index_WEIGHT_REDUCTION:   return "Reducción de peso " + IntToString( nN * 20 ) + "%";
         case IPS_ItemProperty_Index_CONFUSION:          return "Maldición: confusión";
         case IPS_ItemProperty_Index_HOSTILITY:          return "Maldición: hostilidad";
         case IPS_ItemProperty_Index_BLOODLUST:          return "Maldición: sed de sangre";
@@ -538,6 +590,7 @@ string FORJA_plantillaGema( string sD ) {
         case IPS_ItemProperty_Index_KEEN:
         case IPS_ItemProperty_Index_MAX_RANGE_STRENGHT_MOD:
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
+        case IPS_ItemProperty_Index_BONUS_FEAT:
             return "forja_gema_ofensiva";
         case IPS_ItemProperty_Index_AC_BONUS:
         case IPS_ItemProperty_Index_BONUS_SAVING_THROW:
@@ -639,7 +692,7 @@ string FORJA_motivoRechazo( string sDescs, string sG, int nBase, int nArm ) {
         if( !bUniv && bTieneUniversal )
             return "Conflicto de propiedades: el objeto ya tiene salvación universal, que excluye a las individuales.";
     }
-    int nNuevas = ( nIdx == IPS_ItemProperty_Index_CAST_SPELL ) ? 2 : 1;
+    int nNuevas = FORJA_tieneAcompanante( sG ) ? 2 : 1;
     if( nPos < 0 && n + nNuevas > IPS_ItemProperty_MAX_NUMBER_OF_PROPERTIES )
         return "El objeto está lleno (" + IntToString( IPS_ItemProperty_MAX_NUMBER_OF_PROPERTIES ) + " propiedades).";
     return "";
@@ -651,6 +704,8 @@ string FORJA_aplicar( string sDescs, string sG, int nBase ) {
     string sSal = FORJA_quitarClave( sDescs, sG ) + sG;
     if( FORJA_indice( sG ) == IPS_ItemProperty_Index_CAST_SPELL )
         sSal += IPS_ItemProperty_CastSpell_buildDescriptor( 524, IP_CONST_CASTSPELL_NUMUSES_UNLIMITED_USE );
+    else if( FORJA_indice( sG ) == IPS_ItemProperty_Index_BONUS_FEAT )
+        sSal = FORJA_quitarClave( sDescs, sG ) + IPS_ItemProperty_BonusFeat_buildDescriptor( IP_CONST_FEAT_CLEAVE ) + sG;
     return FORJA_fusionar( sSal, nBase );
 }
 
@@ -658,6 +713,34 @@ string FORJA_aplicar( string sDescs, string sG, int nBase ) {
 void FORJA_reescribir( object oItem, string sNuevos, float fBase, int nBase, int nArm );
 void FORJA_reescribir( object oItem, string sNuevos, float fBase, int nBase, int nArm ) {
     IPS_Item_pasivateChosenProperties( oItem, OBJECT_INVALID, 0, 0 );
+    // las propiedades virtuales (dotes y reduccion de peso) son propiedades reales del objeto: se quitan y agregan las que cambian
+    string sViejas = FORJA_virtuales( oItem );
+    int nV;
+    for( nV = 0; nV < FORJA_cuenta( sViejas ); nV++ ) {
+        string sV = FORJA_en( sViejas, nV );
+        if( FindSubString( sNuevos, sV ) >= 0 )
+            continue;
+        string sPar = GetSubString( sV, IPS_ItemProperty_PARAMETERS_OFFSET, IPS_ItemProperty_PARAMETERS_WIDTH );
+        if( FORJA_indice( sV ) == IPS_ItemProperty_Index_BONUS_FEAT )
+            IPS_ItemProperty_BonusFeat_remove( oItem, OBJECT_INVALID, sPar );
+        else
+            IPS_ItemProperty_WeightReduction_remove( oItem, OBJECT_INVALID, sPar );
+    }
+    string sSoloTag = "";
+    for( nV = 0; nV < FORJA_cuenta( sNuevos ); nV++ ) {
+        string sV = FORJA_en( sNuevos, nV );
+        if( !FORJA_esVirtual( sV ) ) {
+            sSoloTag += sV;
+            continue;
+        }
+        if( FindSubString( sViejas, sV ) >= 0 )
+            continue;
+        string sPar = GetSubString( sV, IPS_ItemProperty_PARAMETERS_OFFSET, IPS_ItemProperty_PARAMETERS_WIDTH );
+        if( FORJA_indice( sV ) == IPS_ItemProperty_Index_BONUS_FEAT )
+            IPS_ItemProperty_BonusFeat_apply( oItem, OBJECT_INVALID, sPar );
+        else
+            IPS_ItemProperty_WeightReduction_apply( oItem, OBJECT_INVALID, sPar );
+    }
     float fCalidad = fBase + FORJA_suma( sNuevos, nBase, nArm, FALSE );
     int nNivel31 = FloatToInt( 31.0 * IPS_qualityToLevel( fCalidad ) );
     if( nNivel31 > 3843 )
@@ -680,7 +763,7 @@ void FORJA_reescribir( object oItem, string sNuevos, float fBase, int nBase, int
         if( nPos >= 0 )
             SetName( oItem, GetStringLeft( sNombre, nPos ) );
     }
-    SetTag( oItem, IPS_ITEM_TAG_PREFIX + B62_build2( nNivel31 ) + B62_build2( nFlags ) + sNuevos );
+    SetTag( oItem, IPS_ITEM_TAG_PREFIX + B62_build2( nNivel31 ) + B62_build2( nFlags ) + sSoloTag );
     IPS_Item_activateChosenProperties( oItem, OBJECT_INVALID, 0, 0 );
 }
 
