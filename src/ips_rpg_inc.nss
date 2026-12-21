@@ -249,7 +249,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
                 float cost = IPS_Feature_Vorpal_getCost( baseItemType );
                 if( crGate + 0.01 >= 17.0 && remainingFeaturePoints >= cost ) {
                     remainingFeaturePoints -= cost;
-                    properties.onEquipDescriptors += IPS_ItemProperty_OnHitProps_buildDescriptor( IP_CONST_ONHIT_VORPAL, IP_CONST_ONHIT_SAVEDC_20, 0 );
+                    properties.onEquipDescriptors += IPS_ItemProperty_OnHitProps_buildDescriptor( IP_CONST_ONHIT_VORPAL, IP_CONST_ONHIT_SAVEDC_14, 0 );
                     featureDie = IPS_RPG_quitarAlGolpear( featureDie );
                 }
             } break;

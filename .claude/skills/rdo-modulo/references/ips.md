@@ -62,7 +62,7 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 | municion ilimitada +1..+5, o 1d6 fuego/frio/relampago | dano solo +1..+5; el 1d6 como +2 | 5..17 (1d6: 9) | nunca sale la basica; una sola por arma |
 | afilado, Hendedura mayor | dano +2 de espada larga | 9 | precio fijo |
 | efectos al golpear (75%, 1 asalto, CD 14) | encantamiento +2 | 9 | uno por arma; excluye vorpal y regeneracion vampirica |
-| vorpal (CD 20) | encantamiento +5 | 17 | solo cortantes; mismas exclusiones |
+| vorpal (CD 14, la minima; actua en critico) | encantamiento +5 | 17 | solo cortantes; mismas exclusiones |
 | regeneracion vampirica +1..+5 | dano solo | 5..17 | solo cuerpo a cuerpo |
 | conjuro al recibir golpe (nivel 5) | encantamiento +2 | 9 | uno por objeto |
 | regeneracion +1..+3, secuenciador 1..3 | como un +3, +4, +5 | 12, 15, 17 | |
