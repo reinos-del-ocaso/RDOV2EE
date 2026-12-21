@@ -62,6 +62,6 @@ int RDO_oroRecorrer( object oPj, int nMonto ) {
 
 void RDO_oroResolver( object oPj, int nMonto );
 void RDO_oroResolver( object oPj, int nMonto ) {
-    if( GetIsObjectValid( oPj ) )
-        RDO_oroRecorrer( oPj, nMonto );
+    if( GetIsObjectValid( oPj ) && RDO_oroRecorrer( oPj, nMonto ) )
+        CIB_Oro_ajustarTrueque( oPj, -nMonto ); // (12/2026) lo tirado no cuenta como entregado en un intercambio
 }
