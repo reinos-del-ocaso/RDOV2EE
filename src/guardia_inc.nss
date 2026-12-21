@@ -332,8 +332,17 @@ void GRD_llegada( object oPC, object oGuardia, int nToken ) {
         GRD_recalcular( oPC );
     }
     SetLocalInt( oPC, "GRDabierta", TRUE );
-    if( GetIsObjectValid( oGuardia ) )
-        AssignCommand( oGuardia, SetFacingPoint( GetPosition( oPC ) ) );
+    if( GetIsObjectValid( oGuardia ) && GetArea( oGuardia ) == GetArea( oPC ) ) {
+        // (12/2026) al abrirse la ventana el guardia queda a su lado (si estaba a mas de 3 m)
+        if( GetDistanceBetween( oGuardia, oPC ) > 3.0 ) {
+            vector vP = GetPosition( oPC );
+            vector vD = AngleToVector( GetFacing( oPC ) );
+            location lLado = Location( GetArea( oPC ), Vector( vP.x + vD.x * 1.5, vP.y + vD.y * 1.5, vP.z ), GetFacing( oPC ) + 180.0 );
+            AssignCommand( oGuardia, ClearAllActions( TRUE ) );
+            AssignCommand( oGuardia, ActionJumpToLocation( lLado ) );
+        }
+        AssignCommand( oGuardia, ActionDoCommand( SetFacingPoint( GetPosition( oPC ) ) ) );
+    }
     GRD_ventana( oPC );
     DelayCommand( GRD_DECIDIR_SEG, GRD_decisionTarde( oPC, nToken ) );
 }
