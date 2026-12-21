@@ -730,7 +730,7 @@ string FORJA_motivoLimite( string sDescs, string sG, float fBase, int nBase, int
     float fCalidad = fBase + FORJA_suma( FORJA_aplicar( sDescs, sG, nBase ), nBase, nArm, FALSE );
     if( FloatToInt( 31.0 * IPS_qualityToLevel( fCalidad ) ) <= FORJA_NIVEL31_MAX )
         return "";
-    return "Supera el límite del sistema (" + IntToString( FloatToInt( IPS_ITEM_VALUE_PER_LEVEL * IntToFloat( FORJA_NIVEL31_MAX ) / 31.0 ) ) + " de oro de valor).";
+    return "El objeto no puede manejar tanto poder mágico.";
 }
 
 // Reescribe el tag de oItem con los descriptores sNuevos (nivel recalculado con calidad base fBase y las maldiciones restando) y reactiva sus propiedades.
