@@ -138,6 +138,8 @@ void GRD_liberar( object oPC ) {
     DeleteLocalInt( oPC, "GRDmodo" );
     DeleteLocalObject( oPC, "GRDcuerpo" );
     DeleteLocalInt( oPC, "GRDhuidaHasta" );
+    DeleteLocalInt( oPC, "GRDforzar" );
+    DeleteLocalLocation( oPC, "GRDhuidaPos" );
 }
 
 // Cierra la ventana sin disparar la logica de "cerro sin elegir".
@@ -322,7 +324,7 @@ void GRD_llegada( object oPC, object oGuardia, int nToken ) {
     if( nModoLl == 0 ) {
         if( !GetIsObjectValid( oGuardia ) || GetArea( oGuardia ) != GetArea( oPC ) )
             return; // GRD_huida cierra el caso
-        if( GetDistanceBetween( oGuardia, oPC ) > GRD_LLEGADA_DIST ) {
+        if( !GetLocalInt( oPC, "GRDforzar" ) && GetDistanceBetween( oGuardia, oPC ) > GRD_LLEGADA_DIST ) {
             QST_correrHacia( oGuardia, oPC, 3.0 );
             AssignCommand( oGuardia, ActionDoCommand( GRD_llegada( oPC, oGuardia, nToken ) ) );
             return;
@@ -349,6 +351,15 @@ void GRD_huida( object oPC, int nToken, int nN ) {
     if( !GRD_armaDesenvainada( oPC ) ) { // la guardo mientras huia
         GRD_decir( oGuardia, "Gracias." );
         GRD_liberar( oPC );
+        return;
+    }
+    // el jugador esta quieto (AFK) y el guardia no llega (camino bloqueado): no es huida, se abre la ventana igual
+    location lPos = GetLocation( oPC );
+    location lAnt = GetLocalLocation( oPC, "GRDhuidaPos" );
+    SetLocalLocation( oPC, "GRDhuidaPos", lPos );
+    if( nN > 1 && GetAreaFromLocation( lAnt ) == GetArea( oPC ) && GetDistanceBetweenLocations( lAnt, lPos ) < 1.5 ) {
+        SetLocalInt( oPC, "GRDforzar", TRUE );
+        GRD_llegada( oPC, oGuardia, nToken );
         return;
     }
     if( nN >= GRD_HUIDA_MAX ) {
