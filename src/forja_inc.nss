@@ -699,7 +699,7 @@ string FORJA_motivoRechazo( string sDescs, string sG, int nBase, int nArm ) {
     }
     int bEsFisico = nIdx == IPS_ItemProperty_Index_DAMAGE_BONUS && 99 - StringToInt( GetSubString( sG, 2, 2 ) ) <= IP_CONST_DAMAGETYPE_PHYSICAL;
     if( nIdx == IPS_ItemProperty_Index_DAMAGE_BONUS && !bEsFisico && bTieneElemental )
-        return "Conflicto de propiedades: el objeto ya tiene daño elemental de otro tipo; solo admite uno.";
+        return "Las energías elementales chocan entre sí: el objeto solo puede albergar un elemento.";
     if( nIdx == IPS_ItemProperty_Index_ENHANCEMENT_BONUS && bTieneAtkDmg )
         return "Conflicto de propiedades: el objeto ya tiene ataque o daño físico, que excluyen al encantamiento.";
     if( ( nIdx == IPS_ItemProperty_Index_ATTACK_BONUS || bEsFisico ) && bTieneEnc )
@@ -735,7 +735,7 @@ string FORJA_motivoLimite( string sDescs, string sG, float fBase, int nBase, int
     float fCalidad = fBase + FORJA_suma( FORJA_aplicar( sDescs, sG, nBase ), nBase, nArm, FALSE );
     if( FloatToInt( 31.0 * IPS_qualityToLevel( fCalidad ) ) <= FORJA_NIVEL31_MAX )
         return "";
-    return "El objeto no puede manejar tanto poder mágico.";
+    return "El objeto no puede aguantar tanto poder.";
 }
 
 // Reescribe el tag de oItem con los descriptores sNuevos (nivel recalculado con calidad base fBase y las maldiciones restando) y reactiva sus propiedades.
