@@ -7,5 +7,6 @@ void main() {
     if( !RDO_nwnxEventos() )
         return;
     NWNX_Events_SubscribeEvent( "NWNX_ON_INVENTORY_REMOVE_GOLD_BEFORE", "rdo_ev_oro" ); // oro tirado -> bolsa del sistema
+    NWNX_Events_SubscribeEvent( "NWNX_ON_CLIENT_DISCONNECT_BEFORE", "rdo_ev_salir" ); // desconexion con un objeto en la forja -> vuelve a su mochila
     NWNX_Events_SubscribeEvent( "NWNX_ON_EXAMINE_OBJECT_BEFORE", "rdo_ev_exam" ); // examinar item virgen -> ventana de identificacion (reemplaza la lupa)
 }

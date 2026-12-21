@@ -3,10 +3,12 @@
 #include "rdo_nom_ui"
 #include "ips_examen_inc"
 #include "guardia_inc"
+#include "forja_inc"
 void main() {
     QST_onNui();
     TAB_onNui();
     RDO_nomOnNui();
     IPS_examenOnNui();
     GRD_onNui();
+    FORJA_onNui();
 }

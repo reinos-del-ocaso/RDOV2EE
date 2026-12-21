@@ -1,4 +1,4 @@
-# Indice de `sge` (generado de f8458998; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `sge` (generado de 95788d7c; regenerar: `python3 -I scripts/rdo.py indice`)
 
 Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados | lineas
 
@@ -56,6 +56,7 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgecostabenzor`: Costa de Benzor x4; Costa de Ornal x3 | - | 40l
 - `sgecriptas`: Criptas | Demon_Abisai_get, NPC_Bandits_get, NPC_Gypsy_get, Undead_Bodak_getVariado, Undead_Momias_get, Undead_Tumulo_getMelee, Undead_Zombi_getMelee | 57l
 - `sgecryptboss`: Script Generador de Encuentros | template author: Inquisidor | script name: sgeCryptBoss | | Planar_Demon_get, Planar_Devil_get | 18l
+- `sgedemonios`: Author: Claude para Reinos del Ocaso (12/2026) | Descripcion: encuentro de demonios (tanar | Planar_Demon_get | 16l
 - `sgedesierto`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
 - `sgedesoswam11`: Pantanos de la Desolacion 11, Territorio Lizardfolk | - | 33l
 - `sgedesoswam12`: Pantanos de la Desolacion 12, Territorio Lizardfolk | - | 33l
@@ -66,6 +67,8 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgedesoswam7y10`: Pantanos de la Desolacion 7 y 10, Territorio Lizardfolk | - | 33l
 - `sgedeswamp`: Desolation Swamp (10) | - | 42l
 - `sgedeswamptt`: Desolation Swamp, Ten Taulil Ruins (2) | Animales_SerpentSwamp_getVariado, Giant_Troll_getVariado, Humanoid_Lizardmen_getCaster, Humanoid_Lizardmen_getMelee, Insects_Beetle_getVariado, Insects_ScorpionGreen_getVariado | 79l
+- `sgediablos`: Author: Claude para Reinos del Ocaso (12/2026) | Descripcion: encuentro de diablos (baatez | Demon_Abisai_get, Planar_Devil_get | 16l
+- `sgedragones`: Author: Claude para Reinos del Ocaso (12/2026) | Descripcion: encuentro de dragones cromat | Dragon_Cromatico_get | 15l
 - `sgedungeoncity`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
 - `sgedungeonwild`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | Humanoid_Lizardmen_getMelee, Insects_Ants_get, Planar_Formicida_getMelee | 24l
 - `sgeelementalmix1`:  | - | 6l
@@ -185,6 +188,7 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgetronwood4`: Trondor Woods 4, Cementery | - | 42l
 - `sgetundra`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
 - `sgeundead1`:  | - | 6l
+- `sgeundeadnecro`: Author: Claude para Reinos del Ocaso (12/2026) | Descripcion: no-muertos con un nigromante | Iglesia_Bane_getCaster, Undead_Vampire_getMelee | 17l
 - `sgeunderdark`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
 - `sgevalleabandon`: Montes Cristal - Valle de los Abandonados | - | 33l
 - `sgevonlabitzext`: Planicie de Benzor, Llanura Oriental, Mansion Von Labitz (ext); (Saltea el Area de la Mansion) | - | 50l

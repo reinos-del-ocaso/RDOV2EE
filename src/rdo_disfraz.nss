@@ -15,6 +15,6 @@ void main() {
     }
     else {
         RDO_nomDisfrazActivar( oPJ );
-        SendMessageToPC( oPJ, "Te pones el disfraz. Quien no lo descubra (Descubrir contra tu Enganar) no sabra quien eres." );
+        SendMessageToPC( oPJ, "Te pones el disfraz. Quien no lo descubra (Descubrir contra tu Disfrazarse) no sabra quien eres." );
     }
 }

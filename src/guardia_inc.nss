@@ -29,6 +29,10 @@ const int   GRD_CD_BASE         = 5;
 const int   GRD_CD_POR_OFENSA   = 2;
 const int   GRD_CARCEL_MINUTOS  = 3;
 const int   GRD_GRACIA_SEG      = 60;
+const float GRD_HUIDA_SEG       = 5.0;  // (12/2026) cada tanto que el jugador huye sin que la ventana se abra, se anota una ofensa mas
+const int   GRD_HUIDA_MAX       = 6;    // al llegar a este numero de tramos (30 s) la guardia ataca; antes, 5 ofensas extra
+const float GRD_LLEGADA_DIST    = 7.0;  // a esta distancia del jugador se considera que el guardia llego y se abre la ventana
+const float GRD_DECIDIR_SEG     = 60.0; // (12/2026) si la ventana lleva abierta mas de esto sin decidir, el guardia lo lleva a la carcel
 const int   GRD_CASO_SEG        = 5;   // el guardia que lleva el caso (despues del "no lo repetire") lo reserva mientras camina hacia el jugador; si en 5 s no abre la ventana, otro puede tomarlo (en su siguiente latido)
 const int   GRD_MES_SEG         = 2592000; // 30 dias
 const int   GRD_PERDONES_MES    = 3;
@@ -133,6 +137,9 @@ void GRD_liberar( object oPC ) {
     DeleteLocalObject( oPC, "GRDguardia" );
     DeleteLocalInt( oPC, "GRDmodo" );
     DeleteLocalObject( oPC, "GRDcuerpo" );
+    DeleteLocalInt( oPC, "GRDhuidaHasta" );
+    DeleteLocalInt( oPC, "GRDforzar" );
+    DeleteLocalLocation( oPC, "GRDhuidaPos" );
 }
 
 // Cierra la ventana sin disparar la logica de "cerro sin elegir".
@@ -270,6 +277,37 @@ void GRD_atacar( object oPC, string sDicho ) {
     GRD_liberar( oPC );
 }
 
+// (12/2026) Pasado GRD_DECIDIR_SEG con la ventana abierta sin decidir: se anota la ofensa y el guardia lo lleva a la carcel.
+void GRD_decisionTarde( object oPC, int nToken );
+void GRD_decisionTarde( object oPC, int nToken ) {
+    if( !GetIsObjectValid( oPC ) || GetLocalInt( oPC, "GRDtoken" ) != nToken || !GetLocalInt( oPC, "GRDabierta" ) || GetLocalInt( oPC, "GRDresuelto" ) )
+        return;
+    int nModo = GetLocalInt( oPC, "GRDmodo" );
+    object oGuardia = GetLocalObject( oPC, "GRDguardia" );
+    if( nModo == 2 ) { // la oferta del cuerpo sin respuesta = quedarselo
+        SetLocalInt( oPC, "GRDgraciaHasta", GRD_ahora() + 120 );
+        GRD_cerrarVentana( oPC );
+        GRD_liberar( oPC );
+        return;
+    }
+    if( nModo == 0 )
+        GRD_anotar( oPC, GetLocalString( oPC, "GRDciudad" ), 0 );
+    GRD_cerrarVentana( oPC );
+    GRD_decir( oGuardia, "Se acabó mi paciencia. ¡Acompáñenme a la cárcel!" );
+    SendMessageToPC( oPC, "Tardaste demasiado en decidir. La guardia te lleva a la cárcel." );
+    GRD_liberar( oPC );
+    ExecuteScript( nModo == 1 ? "grd_carcinf" : "grd_carcel", oPC );
+}
+
+// (12/2026) Recalcula multa, dificultad y ofensas con las ofensas anotadas hasta ahora (las de la huida cuentan).
+void GRD_recalcular( object oPC );
+void GRD_recalcular( object oPC ) {
+    int nOfensas = GRD_contar( oPC, GetLocalString( oPC, "GRDciudad" ), 0 );
+    SetLocalInt( oPC, "GRDofensas", nOfensas );
+    SetLocalInt( oPC, "GRDmulta", GRD_MULTA_BASE * ( nOfensas + 1 ) );
+    SetLocalInt( oPC, "GRDcd", GRD_CD_BASE + GRD_CD_POR_OFENSA * nOfensas );
+}
+
 // Prepara el estado de un caso nuevo y manda al guardia hacia el jugador.
 void GRD_llegada( object oPC, object oGuardia, int nToken );
 void GRD_llegada( object oPC, object oGuardia, int nToken ) {
@@ -282,10 +320,66 @@ void GRD_llegada( object oPC, object oGuardia, int nToken ) {
         GRD_liberar( oPC );
         return;
     }
+    // (12/2026) arma desenvainada: la ventana se abre solo cuando el guardia alcanzo al jugador; si huye, GRD_huida suma ofensas
+    if( nModoLl == 0 ) {
+        if( !GetIsObjectValid( oGuardia ) || GetArea( oGuardia ) != GetArea( oPC ) )
+            return; // GRD_huida cierra el caso
+        if( !GetLocalInt( oPC, "GRDforzar" ) && GetDistanceBetween( oGuardia, oPC ) > GRD_LLEGADA_DIST ) {
+            QST_correrHacia( oGuardia, oPC, 3.0 );
+            AssignCommand( oGuardia, ActionDoCommand( GRD_llegada( oPC, oGuardia, nToken ) ) );
+            return;
+        }
+        GRD_recalcular( oPC );
+    }
     SetLocalInt( oPC, "GRDabierta", TRUE );
-    if( GetIsObjectValid( oGuardia ) )
-        AssignCommand( oGuardia, SetFacingPoint( GetPosition( oPC ) ) );
+    if( GetIsObjectValid( oGuardia ) && GetArea( oGuardia ) == GetArea( oPC ) ) {
+        // (12/2026) al abrirse la ventana el guardia queda a su lado (si estaba a mas de 3 m)
+        if( GetDistanceBetween( oGuardia, oPC ) > 3.0 ) {
+            vector vP = GetPosition( oPC );
+            vector vD = AngleToVector( GetFacing( oPC ) );
+            location lLado = Location( GetArea( oPC ), Vector( vP.x + vD.x * 1.5, vP.y + vD.y * 1.5, vP.z ), GetFacing( oPC ) + 180.0 );
+            AssignCommand( oGuardia, ClearAllActions( TRUE ) );
+            AssignCommand( oGuardia, ActionJumpToLocation( lLado ) );
+        }
+        AssignCommand( oGuardia, ActionDoCommand( SetFacingPoint( GetPosition( oPC ) ) ) );
+    }
     GRD_ventana( oPC );
+    DelayCommand( GRD_DECIDIR_SEG, GRD_decisionTarde( oPC, nToken ) );
+}
+
+// (12/2026) Cada GRD_HUIDA_SEG sin que la ventana se abra (el jugador huye) se anota una ofensa mas; al tramo GRD_HUIDA_MAX la guardia ataca.
+void GRD_huida( object oPC, int nToken, int nN );
+void GRD_huida( object oPC, int nToken, int nN ) {
+    if( !GetIsObjectValid( oPC ) || GetLocalInt( oPC, "GRDtoken" ) != nToken || GetLocalInt( oPC, "GRDabierta" ) )
+        return;
+    object oGuardia = GetLocalObject( oPC, "GRDguardia" );
+    if( !GetIsObjectValid( oGuardia ) || GetIsDead( oGuardia ) || GetArea( oGuardia ) != GetArea( oPC ) ) { // el guardia ya no puede seguirlo: el caso termina con lo acumulado
+        GRD_liberar( oPC );
+        return;
+    }
+    if( !GRD_armaDesenvainada( oPC ) ) { // la guardo mientras huia
+        GRD_decir( oGuardia, "Gracias." );
+        GRD_liberar( oPC );
+        return;
+    }
+    // el jugador esta quieto (AFK) y el guardia no llega (camino bloqueado): no es huida, se abre la ventana igual
+    location lPos = GetLocation( oPC );
+    location lAnt = GetLocalLocation( oPC, "GRDhuidaPos" );
+    SetLocalLocation( oPC, "GRDhuidaPos", lPos );
+    if( nN > 1 && GetAreaFromLocation( lAnt ) == GetArea( oPC ) && GetDistanceBetweenLocations( lAnt, lPos ) < 1.5 ) {
+        SetLocalInt( oPC, "GRDforzar", TRUE );
+        GRD_llegada( oPC, oGuardia, nToken );
+        return;
+    }
+    if( nN >= GRD_HUIDA_MAX ) {
+        GRD_atacar( oPC, "¡Huye de la guardia! ¡DETÉNGANLO!" );
+        return;
+    }
+    GRD_anotar( oPC, GetLocalString( oPC, "GRDciudad" ), 0 );
+    GRD_decir( oGuardia, "¡Alto! ¡Huir solo empeora las cosas!" );
+    SendMessageToPC( oPC, "Huir de la guardia agrava tu ofensa." );
+    QST_correrHacia( oGuardia, oPC, 3.0 );
+    DelayCommand( GRD_HUIDA_SEG, GRD_huida( oPC, nToken, nN + 1 ) );
 }
 
 // Frases del guardia cuando reconoce al jugador (con fama).
@@ -361,7 +455,12 @@ void GRD_iniciar( object oGuardia, object oPC, int nModo, string sCiudad, int nA
     AssignCommand( oGuardia, ClearAllActions() );
     QST_correrHacia( oGuardia, oPC, 3.0 );
     AssignCommand( oGuardia, ActionDoCommand( GRD_llegada( oPC, oGuardia, nToken ) ) );
-    DelayCommand( 15.0, GRD_llegada( oPC, oGuardia, nToken ) ); // por si no llega (camino bloqueado)
+    if( nModo == 0 ) { // (12/2026) arma desenvainada: sin plazo de 15 s; si huye, se suman ofensas cada 5 s
+        SetLocalInt( oPC, "GRDhuidaHasta", nAhora + 40 );
+        DelayCommand( GRD_HUIDA_SEG, GRD_huida( oPC, nToken, 1 ) );
+    }
+    else
+        DelayCommand( 15.0, GRD_llegada( oPC, oGuardia, nToken ) ); // por si no llega (camino bloqueado)
 }
 
 // Heartbeat del guardia (llamado desde dw_weaponcheck con OBJECT_SELF = el guardia). oPC = jugador mas cercano.
@@ -442,6 +541,9 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
     }
     if( !bLibre )
         return; // otro guardia ya lleva el caso
+    // (12/2026) un caso por arma ya en marcha (el jugador huye): lo sigue llevando GRD_huida, no se reinicia
+    if( GetLocalInt( oPC, "GRDtoken" ) != 0 && GetLocalInt( oPC, "GRDmodo" ) == 0 && !GetLocalInt( oPC, "GRDabierta" ) && GetLocalInt( oPC, "GRDhuidaHasta" ) > nAhora )
+        return;
     SetLocalInt( oGuardia, "OffenseCount", 3 );
 
     int nOfensas = GRD_contar( oPC, sCiudad, 0 );
