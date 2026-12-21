@@ -905,17 +905,22 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
         FORJA_destruir( oItem );
         return TRUE;
     }
-    FORJA_reescribir( oItem, sSin, d.fBase, d.nBase, d.nArm );
     if( nResultado == 2 ) {
+        FORJA_reescribir( oItem, sSin, d.fBase, d.nBase, d.nArm );
         SendMessageToPC( oPJ, "Fallas: la propiedad se pierde (" + FORJA_nombreDescriptor( sD ) + ") y el objeto sigue sin ella." );
         FORJA_efecto( oPJ, VFX_IMP_DOOM );
         return TRUE;
     }
+    // primero la gema: si no se puede crear, el objeto conserva la propiedad (y se devuelve el oro si se pago)
     object oGema = FORJA_crearGema( oPJ, d.sTipo, sD );
-    if( !GetIsObjectValid( oGema ) )
-        SendMessageToPC( oPJ, "No se pudo crear la gema (falta la plantilla). Avisa a un DM." );
-    else
-        SendMessageToPC( oPJ, "Extraes la propiedad: " + GetName( oGema ) + "." );
+    if( !GetIsObjectValid( oGema ) ) {
+        if( bPagar )
+            GiveGoldToCreature( oPJ, d.nValor );
+        SendMessageToPC( oPJ, "No se pudo crear la gema (falta la plantilla). El objeto conserva la propiedad" + ( bPagar ? " y se te devolvió el oro" : "" ) + ". Avisa a un DM." );
+        return FALSE;
+    }
+    FORJA_reescribir( oItem, sSin, d.fBase, d.nBase, d.nArm );
+    SendMessageToPC( oPJ, "Extraes la propiedad: " + GetName( oGema ) + "." );
     FORJA_efecto( oPJ, VFX_IMP_HOLY_AID );
     return TRUE;
 }
