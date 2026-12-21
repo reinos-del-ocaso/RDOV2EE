@@ -278,8 +278,10 @@ int RTG_calculateNumberOfSuccesses( float esperance, float maxChance=0.5 ) {
 // Devuelve un reporte que informa en cual de los contenedores destino se pusieron bienes. Si el bit 1 esta puesto, el cadaver recibió algún bien. Y si el bit 2 esta puesto, el cofre recibio algún bien.
 // La distribucion de probabilidad de los distintos tipos de elementos que componen el tesoro generado, depende de la
 // raza del contenedor. Pero siempre es tal que la esperanza del valor genuino del tesoro sea desiredLevel * RTG_TOKEN_VALUE_PER_CR.
-int RTG_determineLoot( object cadaver, float desiredCr, float numberOfTokensEsperance, object beneficiario, float reservationDuration=100.0 );
-int RTG_determineLoot( object cadaver, float desiredCr, float numberOfTokensEsperance, object beneficiario, float reservationDuration=100.0 ) {
+// (12/2026) 'crEncuentro' habilita los escalones altos de las propiedades (un salto del CR del item no los desbloquea)
+int RTG_determineLoot( object cadaver, float desiredCr, float numberOfTokensEsperance, object beneficiario, float reservationDuration=100.0, float crEncuentro=0.0 );
+int RTG_determineLoot( object cadaver, float desiredCr, float numberOfTokensEsperance, object beneficiario, float reservationDuration=100.0, float crEncuentro=0.0 ) {
+    SetLocalFloat( GetModule(), "IPScrEncuentro", crEncuentro );
     object cofre;
     int seIntentoGenerarCofre = FALSE;
     int reporte;
@@ -367,6 +369,7 @@ int RTG_determineLoot( object cadaver, float desiredCr, float numberOfTokensEspe
         }
     }
 
+    DeleteLocalFloat( GetModule(), "IPScrEncuentro" );
     return reporte;
 }
 

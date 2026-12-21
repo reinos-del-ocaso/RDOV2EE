@@ -2138,7 +2138,7 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
     }
     // caceria: ademas un botin (como el de un ultimo refuerzo), solo para quien acepto el encargo
     if( GetLocalInt( npc, "QSTtipo" ) == 2 ) {
-        RTG_determineLoot( pc, Random_generateLevel( GetLocalInt( npc, "QSTcr" ) ), QST_CAZA_TOKENS_BOTIN, OBJECT_INVALID, 0.0 );
+        RTG_determineLoot( pc, Random_generateItemCr( GetLocalInt( npc, "QSTcr" ) ), QST_CAZA_TOKENS_BOTIN, OBJECT_INVALID, 0.0, IntToFloat( GetLocalInt( npc, "QSTcr" ) ) );
         SendMessageToPC( pc, "Además recibes un botín por el encargo: revisa tu inventario." );
     }
     QST_sumarFama( pc, nDeltaFama );

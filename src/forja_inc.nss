@@ -19,7 +19,7 @@ const string FORJA_VENTANA = "forja_ventana";
 const string FORJA_GEMA_PREFIJO = "FGEM";
 // (12/2026) lo que se paga es el precio al que un NPC nos venderia el objeto: valor x recargo de la tienda de articulos para magos (MarkUp 200% en tiendadearticulo.utm).
 // La dificultad de la tirada sigue saliendo del valor de la forja, sin recargo.
-const int FORJA_RECARGO_TIENDA = 2;
+const int FORJA_RECARGO_TIENDA = 4; // (12/2026) pagar cuesta 4 veces el valor de la forja
 int FORJA_precio( int nValor );
 int FORJA_precio( int nValor ) { return nValor * FORJA_RECARGO_TIENDA; }
 const int FORJA_NIVEL31_MAX = 3843; // limite de la etiqueta del IPS: el nivel (x31) ocupa 2 caracteres B62 -> nivel 124 = 12.400 de oro
@@ -132,6 +132,8 @@ int FORJA_esExtraible( string sD ) {
         case IPS_ItemProperty_Index_REGENERATION:
         case IPS_ItemProperty_Index_BONUS_FEAT:
         case IPS_ItemProperty_Index_WEIGHT_REDUCTION:
+        case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
+        case IPS_ItemProperty_Index_SPELL_RESISTANCE:
             return TRUE;
     }
     return FALSE;
@@ -158,14 +160,19 @@ int FORJA_intensidad( string sD ) {
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:
         case IPS_ItemProperty_Index_REGENERATION:
         case IPS_ItemProperty_Index_FORTIFICATION:
-        case IPS_ItemProperty_Index_UNLIMITED_AMMO:
+        case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
+        case IPS_ItemProperty_Index_SPELL_RESISTANCE:
             return 99 - StringToInt( GetSubString( sD, 2, 2 ) );
+        case IPS_ItemProperty_Index_UNLIMITED_AMMO: { // (12/2026) +N -> N; 1d6 elemental -> 2; sin bono -> 1
+            int nAmmo = 99 - StringToInt( GetSubString( sD, 2, 2 ) );
+            return nAmmo >= 11 ? nAmmo - 10 : nAmmo >= 2 ? 2 : 1;
+        }
         case IPS_ItemProperty_Index_DAMAGE_BONUS: {
             int nTipo = 99 - StringToInt( GetSubString( sD, 2, 2 ) );
             int nCant = B62_toInt( GetSubString( sD, 4, 1 ) );
             if( nTipo <= IP_CONST_DAMAGETYPE_PHYSICAL )
                 return nCant;
-            return nCant - DAMAGE_BONUS_1d4 + 2; // 2->1d4, 3->1d6, 4->1d8, 5->1d10
+            return nCant - DAMAGE_BONUS_1d4 + 1; // 1->1d4, 2->1d6, 3->1d8, 4->1d10, 5->2d6
         }
         case IPS_ItemProperty_Index_ABILITY_BONUS:
         case IPS_ItemProperty_Index_BONUS_SAVING_THROW:
@@ -182,7 +189,7 @@ int FORJA_intensidad( string sD ) {
         case IPS_ItemProperty_Index_ON_HIT_PROPS:
             return B62_toInt( GetSubString( sD, 3, 1 ) ) + 1;
         case IPS_ItemProperty_Index_WEIGHT_REDUCTION:
-            return 9 - StringToInt( GetSubString( sD, 2, 1 ) );
+            return 6 - ( 9 - StringToInt( GetSubString( sD, 2, 1 ) ) ); // nivel 1..5 = 10..80%
     }
     return 1;
 }
@@ -235,7 +242,12 @@ int FORJA_nivelMaximo( string sD, int nBase, int nArm ) {
         case IPS_ItemProperty_Index_KEEN:                       return IPS_Feature_Keen_getCost( nBase ) < 1000.0 ? 1 : 0;
         case IPS_ItemProperty_Index_CAST_SPELL:                 return IPS_Feature_SpellSequencer_getCostParams( nBase, nArm ).maxLevel;
         case IPS_ItemProperty_Index_ON_HIT_CAST_SPELL:          return 40;
-        case IPS_ItemProperty_Index_ON_HIT_PROPS:               return 8;
+        case IPS_ItemProperty_Index_ON_HIT_PROPS:
+            if( B62_toInt( GetSubString( sD, 2, 1 ) ) == IP_CONST_ONHIT_VORPAL )
+                return IPS_Feature_Vorpal_getCost( nBase ) < 1000.0 ? 8 : 0;
+            return 8;
+        case IPS_ItemProperty_Index_MASSIVE_CRITICAL:           return IPS_Feature_MassiveCritical_getCostParams( nBase ).maxLevel;
+        case IPS_ItemProperty_Index_SPELL_RESISTANCE:           return IPS_Feature_SpellResistance_getCostParams( nBase, nArm ).maxLevel;
         case IPS_ItemProperty_Index_ABILITY_BONUS:              return IPS_Feature_AbilityBonus_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_BONUS_SAVING_THROW:         return IPS_Feature_BonusSavingThrow_getCostParams( nBase, 9 - StringToInt( GetSubString( sD, 2, 1 ) ) ).maxLevel;
         case IPS_ItemProperty_Index_AC_BONUS:                   return IPS_Feature_ACBonus_getCostParams( nBase, nArm ).maxLevel;
@@ -248,7 +260,7 @@ int FORJA_nivelMaximo( string sD, int nBase, int nArm ) {
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:      return IPS_Feature_VampiricRegeneration_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_REGENERATION:                  return IPS_Feature_Regeneration_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_BONUS_FEAT:                 return IPS_Feature_Feat_getCost( nBase, 260 ) < 1000.0 ? 1 : 0;
-        case IPS_ItemProperty_Index_WEIGHT_REDUCTION:           return IPS_Feature_ACBonus_getCostParams( nBase, nArm ).maxLevel; // el generador cobra la reduccion de peso con los parametros de la CA
+        case IPS_ItemProperty_Index_WEIGHT_REDUCTION:           return IPS_Feature_WeightReduction_getCostParams( nBase, nArm ).maxLevel;
         case IPS_ItemProperty_Index_CONFUSION:
         case IPS_ItemProperty_Index_HOSTILITY:
         case IPS_ItemProperty_Index_BLOODLUST:                  return 1;
@@ -266,29 +278,18 @@ float FORJA_costoDescriptor( string sD, int nBase, int nArm ) {
             int nTipo = 99 - StringToInt( GetSubString( sD, 2, 2 ) );
             if( nTipo <= IP_CONST_DAMAGETYPE_PHYSICAL )
                 return FORJA_c( nN, IPS_Feature_FisicalDamageBonus_getCostParams( nBase ) );
-            // el generador cobra el elemental con un factor extra por usar dado
-            return FORJA_c( nN, IPS_Feature_ElementalDamageBonus_getCostParams( nBase ) ) * IntToFloat( 2*nN + 1 ) / IntToFloat( 2*nN );
+            return FORJA_c( nN, IPS_Feature_ElementalDamageBonus_getCostParams( nBase ) );
         }
         case IPS_ItemProperty_Index_MAX_RANGE_STRENGHT_MOD:     return FORJA_c( nN, IPS_Feature_MaxRangeStrengthMod_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_KEEN:                       return IPS_Feature_Keen_getCost( nBase );
         case IPS_ItemProperty_Index_CAST_SPELL:                 return FORJA_c( nN, IPS_Feature_SpellSequencer_getCostParams( nBase, nArm ) );
-        case IPS_ItemProperty_Index_ON_HIT_CAST_SPELL: {
-            int nConj = B62_toInt( GetSubString( sD, 2, 2 ) );
-            if( nConj == IP_CONST_ONHIT_CASTSPELL_INFESTATION_OF_MAGGOTS )
-                return 6.0 * IntToFloat( nN );
-            return 0.14 * IntToFloat( nN ) * IntToFloat( nN ); // chaos shield
-        }
-        case IPS_ItemProperty_Index_ON_HIT_PROPS: {
-            float fFactor = 4.0;
-            switch( B62_toInt( GetSubString( sD, 2, 1 ) ) ) {
-                case IP_CONST_ONHIT_DOOM:       fFactor = 4.0;  break;
-                case IP_CONST_ONHIT_SLOW:       fFactor = 6.0;  break;
-                case IP_CONST_ONHIT_DEAFNESS:   fFactor = 2.0;  break;
-                case IP_CONST_ONHIT_BLINDNESS:  fFactor = 12.0; break;
-                case IP_CONST_ONHIT_WOUNDING:   fFactor = 3.0 * IPS_Feature_getDamageModifier( nBase ); break;
-            }
-            return fFactor * IntToFloat( nN );
-        }
+        case IPS_ItemProperty_Index_ON_HIT_CAST_SPELL:          return IPS_Curva_puntos( 2.0 );
+        case IPS_ItemProperty_Index_ON_HIT_PROPS:
+            if( B62_toInt( GetSubString( sD, 2, 1 ) ) == IP_CONST_ONHIT_VORPAL )
+                return IPS_Curva_puntos( 5.0 );
+            return IPS_Curva_puntos( 2.0 );
+        case IPS_ItemProperty_Index_MASSIVE_CRITICAL:           return FORJA_c( nN, IPS_Feature_MassiveCritical_getCostParams( nBase ) );
+        case IPS_ItemProperty_Index_SPELL_RESISTANCE:           return FORJA_c( nN, IPS_Feature_SpellResistance_getCostParams( nBase, nArm ) );
         case IPS_ItemProperty_Index_ABILITY_BONUS:              return FORJA_c( nN, IPS_Feature_AbilityBonus_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_BONUS_SAVING_THROW:         return FORJA_c( nN, IPS_Feature_BonusSavingThrow_getCostParams( nBase, 9 - StringToInt( GetSubString( sD, 2, 1 ) ) ) );
         case IPS_ItemProperty_Index_AC_BONUS:                   return FORJA_c( nN, IPS_Feature_ACBonus_getCostParams( nBase, nArm ) );
@@ -302,7 +303,7 @@ float FORJA_costoDescriptor( string sD, int nBase, int nArm ) {
         case IPS_ItemProperty_Index_REGENERATION:                  return FORJA_c( nN, IPS_Feature_Regeneration_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_BONUS_FEAT:
             return B62_toInt( GetSubString( sD, 2, 2 ) ) == 260 ? IPS_Feature_Feat_getCost( nBase, 260 ) : 0.0; // la clava comun va incluida en el costo de la superior
-        case IPS_ItemProperty_Index_WEIGHT_REDUCTION:           return FORJA_c( nN, IPS_Feature_ACBonus_getCostParams( nBase, nArm ) );
+        case IPS_ItemProperty_Index_WEIGHT_REDUCTION:           return FORJA_c( nN, IPS_Feature_WeightReduction_getCostParams( nBase, nArm ) );
         case IPS_ItemProperty_Index_CONFUSION:                  return IPS_Feature_ConfusionCurse_QUALITY_BONUS;
         case IPS_ItemProperty_Index_HOSTILITY:                  return IPS_Feature_HostilityCurse_QUALITY_BONUS;
         case IPS_ItemProperty_Index_BLOODLUST:                  return IPS_Feature_BloodlustCurse_QUALITY_BONUS;
@@ -543,14 +544,19 @@ string FORJA_nombreDescriptor( string sD ) {
             int nTipo = 99 - StringToInt( GetSubString( sD, 2, 2 ) );
             if( nTipo <= IP_CONST_DAMAGETYPE_PHYSICAL )
                 return "Daño " + FORJA_nombreDano( nTipo ) + " +" + sN;
-            string sDado = nN == 2 ? "1d4" : nN == 3 ? "1d6" : nN == 4 ? "1d8" : "1d10";
+            string sDado = nN == 1 ? "1d4" : nN == 2 ? "1d6" : nN == 3 ? "1d8" : nN == 4 ? "1d10" : "2d6";
             return "Daño de " + FORJA_nombreDano( nTipo ) + " " + sDado;
         }
         case IPS_ItemProperty_Index_MAX_RANGE_STRENGHT_MOD: return "Fuerza máxima en el daño +" + sN;
         case IPS_ItemProperty_Index_KEEN:               return "Afilado";
         case IPS_ItemProperty_Index_CAST_SPELL:         return "Secuenciador de conjuros (" + sN + ")";
         case IPS_ItemProperty_Index_ON_HIT_CAST_SPELL:  return "Al golpear: conjuro nivel " + sN;
-        case IPS_ItemProperty_Index_ON_HIT_PROPS:       return "Al golpear: efecto especial CD " + sN;
+        case IPS_ItemProperty_Index_ON_HIT_PROPS:
+            if( B62_toInt( GetSubString( sD, 2, 1 ) ) == IP_CONST_ONHIT_VORPAL )
+                return "Vorpal";
+            return "Al golpear: efecto especial CD " + IntToString( 12 + 2*nN );
+        case IPS_ItemProperty_Index_MASSIVE_CRITICAL:   return "Críticos masivos (nivel " + sN + ")";
+        case IPS_ItemProperty_Index_SPELL_RESISTANCE:   return "Resistencia a conjuros " + IntToString( 8 + 2*nN );
         case IPS_ItemProperty_Index_ABILITY_BONUS: {
             string sAb = "Característica";
             switch( 9 - StringToInt( GetSubString( sD, 2, 1 ) ) ) {
@@ -583,12 +589,20 @@ string FORJA_nombreDescriptor( string sD ) {
         }
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION: return "Regeneración vampírica +" + sN;
         case IPS_ItemProperty_Index_REGENERATION: return "Regeneración +" + sN;
-        case IPS_ItemProperty_Index_UNLIMITED_AMMO:     return "Munición inagotable";
+        case IPS_ItemProperty_Index_UNLIMITED_AMMO: {
+            int nAmmo = 99 - StringToInt( GetSubString( sD, 2, 2 ) );
+            if( nAmmo >= 11 )
+                return "Munición inagotable +" + sN;
+            if( nAmmo == IP_CONST_UNLIMITEDAMMO_1D6FIRE )  return "Munición inagotable (1d6 de fuego)";
+            if( nAmmo == IP_CONST_UNLIMITEDAMMO_1D6COLD )  return "Munición inagotable (1d6 de frío)";
+            if( nAmmo == IP_CONST_UNLIMITEDAMMO_1D6LIGHT ) return "Munición inagotable (1d6 de relámpago)";
+            return "Munición inagotable";
+        }
         case IPS_ItemProperty_Index_DAMAGE_IMMUNITY_FISICAL: return "Inmunidad a daño físico (nivel " + sN + ")";
         case IPS_ItemProperty_Index_DAMAGE_IMMUNITY_ELEMENTAL: return "Inmunidad a daño elemental (nivel " + sN + ")";
         case IPS_ItemProperty_Index_FORTIFICATION:      return "Fortificación " + IntToString( nN * 10 ) + "%";
         case IPS_ItemProperty_Index_BONUS_FEAT:         return "Clava superior";
-        case IPS_ItemProperty_Index_WEIGHT_REDUCTION:   return "Reducción de peso " + IntToString( nN * 20 ) + "%";
+        case IPS_ItemProperty_Index_WEIGHT_REDUCTION:   return "Reducción de peso " + IntToString( nN == 1 ? 10 : ( nN - 1 ) * 20 ) + "%";
         case IPS_ItemProperty_Index_CONFUSION:          return "Maldición: confusión";
         case IPS_ItemProperty_Index_HOSTILITY:          return "Maldición: hostilidad";
         case IPS_ItemProperty_Index_BLOODLUST:          return "Maldición: sed de sangre";
@@ -607,6 +621,7 @@ string FORJA_plantillaGema( string sD ) {
         case IPS_ItemProperty_Index_MAX_RANGE_STRENGHT_MOD:
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
         case IPS_ItemProperty_Index_BONUS_FEAT:
+        case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
             return "fgema_ofensiva";
         case IPS_ItemProperty_Index_AC_BONUS:
         case IPS_ItemProperty_Index_BONUS_SAVING_THROW:
@@ -614,6 +629,7 @@ string FORJA_plantillaGema( string sD ) {
         case IPS_ItemProperty_Index_DAMAGE_IMMUNITY_ELEMENTAL:
         case IPS_ItemProperty_Index_FORTIFICATION:
         case IPS_ItemProperty_Index_REGENERATION:
+        case IPS_ItemProperty_Index_SPELL_RESISTANCE:
             return "fgema_defensiva";
         case IPS_ItemProperty_Index_ABILITY_BONUS:
         case IPS_ItemProperty_Index_SKILL_BONUS:
@@ -684,9 +700,15 @@ string FORJA_motivoRechazo( string sDescs, string sG, int nBase, int nArm ) {
     int bTieneUniversal = FALSE;
     int bTieneEspecifica = FALSE;
     int bTieneElemental = FALSE; // (12/2026) como el generador del IPS, a lo sumo un tipo de daño elemental por objeto
+    int bOtroAlGolpear = FALSE; // (12/2026) efectos al golpear, vorpal y regeneracion vampirica se excluyen entre si
+    int bOtroConjuroGolpe = FALSE; // (12/2026) un solo conjuro al recibir un golpe
     for( i = 0; i < n; i++ ) {
         string sD = FORJA_en( sDescs, i );
         int nE = FORJA_indice( sD );
+        if( ( nE == IPS_ItemProperty_Index_ON_HIT_PROPS || nE == IPS_ItemProperty_Index_VAMPIRIC_REGENERATION ) && FORJA_clave( sD ) != FORJA_clave( sG ) )
+            bOtroAlGolpear = TRUE;
+        if( nE == IPS_ItemProperty_Index_ON_HIT_CAST_SPELL && FORJA_clave( sD ) != FORJA_clave( sG ) )
+            bOtroConjuroGolpe = TRUE;
         if( nE == IPS_ItemProperty_Index_ENHANCEMENT_BONUS )
             bTieneEnc = TRUE;
         if( nE == IPS_ItemProperty_Index_ATTACK_BONUS )
@@ -705,6 +727,10 @@ string FORJA_motivoRechazo( string sDescs, string sG, int nBase, int nArm ) {
     int bEsFisico = nIdx == IPS_ItemProperty_Index_DAMAGE_BONUS && 99 - StringToInt( GetSubString( sG, 2, 2 ) ) <= IP_CONST_DAMAGETYPE_PHYSICAL;
     if( nIdx == IPS_ItemProperty_Index_DAMAGE_BONUS && !bEsFisico && bTieneElemental )
         return "Las energías elementales chocan entre sí: el objeto solo puede albergar un elemento.";
+    if( ( nIdx == IPS_ItemProperty_Index_ON_HIT_PROPS || nIdx == IPS_ItemProperty_Index_VAMPIRIC_REGENERATION ) && bOtroAlGolpear )
+        return "Conflicto de magias: el arma solo admite un poder que despierte al golpear.";
+    if( nIdx == IPS_ItemProperty_Index_ON_HIT_CAST_SPELL && bOtroConjuroGolpe )
+        return "Conflicto de magias: el objeto solo admite un conjuro que responda a los golpes.";
     if( nIdx == IPS_ItemProperty_Index_ENHANCEMENT_BONUS && bTieneAtkDmg )
         return "Conflicto de propiedades: el objeto ya tiene ataque o daño físico, que excluyen al encantamiento.";
     if( ( nIdx == IPS_ItemProperty_Index_ATTACK_BONUS || bEsFisico ) && bTieneEnc )
@@ -812,17 +838,17 @@ int FORJA_techo( float fValor ) {
     return IntToFloat( nEntero ) < fValor ? nEntero + 1 : nEntero;
 }
 
-// CD de la tirada de extraccion: valor de la forja en miles * peso de la propiedad (fraccion del valor que pierde el objeto) + 10.
+// (12/2026) CD de la tirada de extraccion: valor de la forja / 620 * peso de la propiedad (fraccion del valor que pierde el objeto) + 10.
 int FORJA_cdExtraccion( int nValor, int nValorSin );
 int FORJA_cdExtraccion( int nValor, int nValorSin ) {
     float fPeso = nValor > 0 ? IntToFloat( nValor - nValorSin ) / IntToFloat( nValor ) : 0.0;
-    return FORJA_techo( IntToFloat( nValor ) / 1000.0 * fPeso + 10.0 );
+    return FORJA_techo( IntToFloat( nValor ) / 620.0 * fPeso + 10.0 );
 }
 
-// CD de la tirada de encantamiento: valor ACTUAL de la forja del objeto (sin la propiedad que se mejora, si es una mejora) en miles + 10.
-int FORJA_cdEncantamiento( int nValorActual );
-int FORJA_cdEncantamiento( int nValorActual ) {
-    return FORJA_techo( IntToFloat( nValorActual ) / 1000.0 + 10.0 );
+// (12/2026) CD de la tirada de encantamiento: 10 + valor de la forja del objeto RESULTANTE / 620 (el tope de 12.400 da CD 30).
+int FORJA_cdEncantamiento( int nValorResultante );
+int FORJA_cdEncantamiento( int nValorResultante ) {
+    return FORJA_techo( IntToFloat( nValorResultante ) / 620.0 + 10.0 );
 }
 
 string FORJA_nombreHabilidad( string sTipo );
@@ -954,7 +980,7 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
     return TRUE;
 }
 
-// Aplica la gema oGema al objeto de la forja. bPagar: paga el valor de la forja del objeto resultante; si no, tirada contra el valor actual.
+// Aplica la gema oGema al objeto de la forja. bPagar: paga el valor de la forja del objeto resultante; si no, tirada contra el valor del objeto resultante.
 int FORJA_encantar( object oPJ, object oItem, object oGema, int bPagar );
 int FORJA_encantar( object oPJ, object oItem, object oGema, int bPagar ) {
     if( !GetIsObjectValid( oGema ) || !FORJA_esGema( oGema ) || GetItemPossessor( oGema ) != oPJ ) {
@@ -985,12 +1011,7 @@ int FORJA_encantar( object oPJ, object oItem, object oGema, int bPagar ) {
         // sin segunda comprobacion (ver FORJA_extraer): GetGold puede seguir mostrando el valor anterior justo despues de cobrar
         AssignCommand( oPJ, TakeGoldFromCreature( FORJA_precio( nValorResultante ), oPJ, TRUE ) );
     } else {
-        // si mejora una propiedad que ya tiene, el valor actual se mide sin esa propiedad
-        int nValorActual = d.nValor;
-        int nPos = FORJA_buscarClave( d.sDescs, sG );
-        if( nPos >= 0 )
-            nValorActual = FORJA_valor( FORJA_quitarPos( d.sDescs, nPos ), d.fBase, d.nBase, d.nArm );
-        nResultado = FORJA_tirar( oPJ, d.sTipo, FORJA_cdEncantamiento( nValorActual ) );
+        nResultado = FORJA_tirar( oPJ, d.sTipo, FORJA_cdEncantamiento( nValorResultante ) );
     }
     if( nResultado == 1 ) {
         SendMessageToPC( oPJ, "No lo logras, pero no pasa nada: la gema se conserva y puedes volver a intentarlo." );
@@ -1223,12 +1244,8 @@ void FORJA_abrirVentana( object oPJ, object oForja ) {
                 sMotivo = FORJA_motivoLimite( d.sDescs, sG, d.fBase, d.nBase, d.nArm );
             jENom = JsonArrayInsert( jENom, JsonString( GetName( oG ) ) );
             if( sMotivo == "" ) {
-                int nValorActual = d.nValor;
-                int nPos = FORJA_buscarClave( d.sDescs, sG );
-                if( nPos >= 0 )
-                    nValorActual = FORJA_valor( FORJA_quitarPos( d.sDescs, nPos ), d.fBase, d.nBase, d.nArm );
                 int nValorRes = FORJA_valor( FORJA_aplicar( d.sDescs, sG, d.nBase ), d.fBase, d.nBase, d.nArm );
-                jEEst = JsonArrayInsert( jEEst, JsonString( "CD " + IntToString( FORJA_cdEncantamiento( nValorActual ) ) ) );
+                jEEst = JsonArrayInsert( jEEst, JsonString( "CD " + IntToString( FORJA_cdEncantamiento( nValorRes ) ) ) );
                 jEPag = JsonArrayInsert( jEPag, JsonString( "Pagar " + FORJA_miles( FORJA_precio( nValorRes ) ) ) );
                 jEOk = JsonArrayInsert( jEOk, JsonBool( TRUE ) );
             } else {

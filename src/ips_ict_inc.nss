@@ -90,10 +90,16 @@ void IPS_ICT_copyConverting( object originalItem, object destinationContainer, o
                         fcp = IPS_Feature_FisicalDamageBonus_getCostParams( baseItemType );
                     else
                         fcp = IPS_Feature_ElementalDamageBonus_getCostParams( baseItemType );
-                    if( propertyLevel >= DAMAGE_BONUS_1d4 ) propertyLevel -= DAMAGE_BONUS_1d4 - 2;
-                    if( propertyLevel > fcp.maxLevel ) propertyLevel = fcp.maxLevel;
-                    descriptors += IPS_ItemProperty_DamageBonus_buildDescriptor( propertySecundaryType, propertyLevel );
-                    quality += IPS_ICT_calculateCost( propertyLevel, fcp );
+                    if( propertyLevel >= DAMAGE_BONUS_1d4 ) { // (12/2026) dados: el descriptor guarda la constante; el nivel es 1->1d4 ... 5->2d6
+                        int nivelDado = propertyLevel - DAMAGE_BONUS_1d4 + 1;
+                        if( nivelDado > fcp.maxLevel ) nivelDado = fcp.maxLevel;
+                        descriptors += IPS_ItemProperty_DamageBonus_buildDescriptor( propertySecundaryType, nivelDado + DAMAGE_BONUS_1d4 - 1 );
+                        quality += IPS_ICT_calculateCost( nivelDado, fcp );
+                    } else {
+                        if( propertyLevel > fcp.maxLevel ) propertyLevel = fcp.maxLevel;
+                        descriptors += IPS_ItemProperty_DamageBonus_buildDescriptor( propertySecundaryType, propertyLevel );
+                        quality += IPS_ICT_calculateCost( propertyLevel, fcp );
+                    }
                     RemoveItemProperty( temporaryItem, itemPropertyIterator );
                     break;
 
@@ -169,9 +175,8 @@ void IPS_ICT_copyConverting( object originalItem, object destinationContainer, o
 
                 case ITEM_PROPERTY_BASE_ITEM_WEIGHT_REDUCTION:
                     fcp = IPS_Feature_WeightReduction_getCostParams( baseItemType, GetBaseAC( temporaryItem ) );
-                    if( propertyLevel > fcp.maxLevel ) propertyLevel = fcp.maxLevel;
                     descriptors += IPS_ItemProperty_WeightReduction_buildDescriptor( propertyLevel );
-                    quality += IPS_ICT_calculateCost( propertyLevel, fcp ); // no hay items viejos con esta propiedad
+                    quality += IPS_ICT_calculateCost( 6 - propertyLevel, fcp ); // (12/2026) constante 1 = 80% (nivel 5)
                     RemoveItemProperty( temporaryItem, itemPropertyIterator );
                     break;
 

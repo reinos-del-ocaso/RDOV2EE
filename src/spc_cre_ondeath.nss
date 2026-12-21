@@ -132,7 +132,7 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
                         premioTotal *= 5;
 
                     // generar el tesoro
-                    int reporte = RTG_determineLoot( OBJECT_SELF, Random_generateLevel( nivelPremio ), premioTotal, sujetoAgresor, 100.0 );
+                    int reporte = RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( nivelPremio ), premioTotal, sujetoAgresor, 100.0, IntToFloat( nivelPremio ) );
 
                     // si se generó algo de tesoro y el destino del tesoro es el mismo cuerpo de la criatura, hacer que no se desvanezca hasta pasado cierto tiempo.
                     if( (reporte&1)!=0 ) {

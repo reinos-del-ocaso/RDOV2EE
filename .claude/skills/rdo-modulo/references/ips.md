@@ -42,13 +42,42 @@ contenedor temporal `IPS_temporaryContainer`.
 - Si un item tiene bono de **ataque** y bono de **dano fisico** (no elemental) con una diferencia de a lo sumo 1 nivel, se fusionan en un **encantamiento del nivel mayor** (siempre hacia arriba): ataque +5 / dano +4 = +5; ataque +4 / dano +5 = +5; ataque +2 / dano +3 = +3. Solo si el encantamiento admite ese nivel (`IPS_Feature_EnhancementBonus_getCostParams(...).maxLevel`, hoy 5).
 - **Generacion** (`ips_rpg_inc.nss`, al final de `IPS_Item_generateRandomProperties`): recuerda nivel/costo de ataque y dano fisico; si cumplen la regla quita ambos descriptores (`IPS_RPG_quitarDescriptor`) y pone el encantamiento. El encantamiento cuesta (factor ataque + factor dano) x nivel^2, asi que la fusion puede costar un poco mas que las dos propiedades; la diferencia se suma a la calidad del item.
 - **Retroactivo** (`ips_pj_inc.nss`, `IPS_Pj_fusionarAtaqueDano`): reescribe el tag del item ya generado (descriptores de 5 caracteres desde `IPS_ITEM_TAG_PROPERTIES_OFFSET`). Se llama en `IPS_Pj_onWorldEnter` (inventario y equipados, despues de pasivar las propiedades dinamicas y antes de reactivarlas) y en `IPS_Pj_onAcquire` (pasiva, fusiona y reactiva si esta conocido). Los items de cofres, tiendas o NPC se fusionan cuando un PJ los adquiere o entra al mundo con ellos. El valor en oro del tag no cambia en los items viejos.
-- Referencia de costos de un arma (espada larga): encantamiento = 2,2 x nivel^2 puntos de calidad; ataque = 1,2 x nivel^2; dano fisico = 1,0 x nivel^2; dano elemental = 1,2 x nivel^2 (intensidad 2 = 1d4, 3 = 1d6, 4 = 1d8, 5 = 1d10); afilado = 0,75 x amenaza x (mult-1). Calidad -> nivel: `nivel = calidad^(4/3) / 1,4`; valor = nivel x 100; CR = nivel^0,8.
-- **Ataque maximo por tamano de arma** (`IPS_Feature_AttackBonus_getCostParams`, `WeaponSize` del `baseitems.2da`, que no esta en el repo): tamano 1 = +7 (factor 0,6), 2 = +6 (0,9), 3 = +5 (1,2), 4 = **+5** (1,5; antes +4, cambiado 12/2026), armas dobles = +7 (1,0), guantes = +5 (0,6). Dano fisico y encantamiento llegan a +5; el bono de caracteristica a +5 (no apila entre items: cuenta el mejor); habilidades +10; salvaciones +5.
+- Costos vigentes: ver **Curva de costos**. Calidad -> nivel: `nivel = calidad^(4/3) / 1,4`; valor = nivel x 100; CR del item = nivel^0,8.
+- Maximos: ataque, dano, criticos masivos y encantamiento **+5**; caracteristica +5 (no apila: cuenta el mejor); habilidades +10; salvaciones +5.
+
+## Curva de costos (12/2026, definida con el dueño del modulo; sin probar en juego)
+
+Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURVA_EXPONENTE` 0,718 (+1 ~720 de oro, +2 ~1.390, +3 ~2.060, +4 ~2.710, +5 ~3.360).
+"CR 5..17" = los escalones +1..+5 se habilitan por el **CR del encuentro** en 5, 9, 12, 15 y 17 (personaje 3, 7, 10, 13, 15; CR = nivel + 2); un salto del CR del item no los desbloquea.
+
+| propiedad | precio (equivalencia) | CR del encuentro | notas |
+|---|---|---|---|
+| CA, caracteristica, salvacion universal, encantamiento de espada larga | curva | sin tope propio | la CA conserva el factor por ranura/peso |
+| salvacion especifica | 1/3 de la universal en puntos | sin tope propio | las tres juntas = universal |
+| habilidad +2..+10 | +10 = un +5 | sin tope propio | maximo 10 |
+| ataque solo, dano solo | se reparten el encantamiento | 5..17 | peso invertido por tamano: 1,5 / 1,2 / 0,9 / 0,6 |
+| dano elemental 1d4, 1d6, 1d8, 1d10, 2d6 | dano solo +1..+5 | 5..17 | un tipo por objeto |
+| criticos masivos (armas no cortantes) | ataque solo | 5..17 | dados por tamano (`IPS_ItemProperty_MassiveCritical_dados`) |
+| poderoso +1..+5 | ataque solo | 5..17 | arco (corto +4), arrojadizas, honda (+3); no ballestas |
+| municion ilimitada +1..+5, o 1d6 fuego/frio/relampago | dano solo +1..+5; el 1d6 como +2 | 5..17 (1d6: 9) | nunca sale la basica; una sola por arma |
+| afilado, Hendedura mayor | dano +2 de espada larga | 9 | precio fijo |
+| efectos al golpear (CD 18) | encantamiento +2 | 9 | uno por arma; excluye vorpal y regeneracion vampirica |
+| vorpal (CD 20) | encantamiento +5 | 17 | solo cortantes; mismas exclusiones |
+| regeneracion vampirica +1..+5 | dano solo | 5..17 | solo cuerpo a cuerpo |
+| conjuro al recibir golpe (nivel 5) | encantamiento +2 | 9 | uno por objeto |
+| regeneracion +1..+3, secuenciador 1..3 | como un +3, +4, +5 | 12, 15, 17 | |
+| fortificacion e inmunidades (9 pasos) | paso 1 = +1, paso 3 = +2, paso 9 = ~+4 | 5, 7, 9, 10..15 | el peso de armadura/escudo solo limita el maximo |
+| resistencia a conjuros 10..20 (armadura, escudo) | 10 = +3, 20 = +5, x peso (12 + CA base)/16; escudos 0,8 / 1,0 / 1,2 | 12..17 | no se apila (motor) |
+| reduccion de peso 10..80% | 0,5 x nivel | sin tope | barata y comun |
+| maldiciones | cada una descuenta un +3 | - | |
+
+- CR del item del botin (`Random_generateItemCr`): 80% el del encuentro; por lado +-1 4,5%, +-2 2,5%, +-3 1,5%, +-4 1%, +-5 0,5%. El CR del encuentro viaja en la variable de modulo `IPScrEncuentro` (parametro `crEncuentro` de `RTG_determineLoot`); en tiendas se usa el CR del nivel del item.
+- Los items ya creados conservan el nivel guardado en la etiqueta; la forja los valora con la curva nueva.
 
 ## Regeneracion normal (12/2026)
 
 - Propiedad nueva del IPS: indice de descriptor `IPS_ItemProperty_Index_REGENERATION = 23`, feature `IPS_FEATURE_ID_REGENERATION = 12`. Solo en **amuletos, anillos y cinturones**; maximo **+3** (decidido por el dueño del modulo: es lo mas que cabe en la etiqueta del IPS). Es la regeneracion normal del juego (`ItemPropertyRegeneration`), distinta de la vampirica (id 8, solo armas).
-- **Costo** (`IPS_Feature_Regeneration_getCostParams`): factor 3,4375, exponente 2. Sale de la equivalencia pedida: regeneracion +4 = encantamiento +5 de una espada larga (2,2 x 25 = 55 puntos), aunque el tope sea +3. Solo la propiedad, en oro: +1 ~ 370, +2 ~ 2.350, +3 ~ 6.940. La etiqueta del IPS solo expresa hasta nivel 124 (12.400 de oro); un +4 (~14.940) ya no cabria.
+- **Costo**: +1, +2, +3 cuestan como un +3, +4, +5 de la curva principal (encuentros de CR 12, 15 y 17).
 - **No se apila** entre items equipados: atributo `BE_INTERACT`; `IPS_ItemProperty_Regeneration_apply` guarda el maximo aplicado en el sujeto (`RegenerationMax`) y solo agrega el aumento sobre ese maximo (igual que `AbilityBonus`). `_remove` quita la propiedad del item y borra `RegenerationMax`.
 - **Generacion** (`ips_rpg_inc.nss`, `ips_rtg_inc.nss`): cara de peso 20 en los dados de amuleto, anillo y cinturon (no en tiendas) y **solo si es la primera propiedad** (`numberOfPropertiesApplied == 0`), como fortificacion y las maldiciones: casi nunca sale.
 - **Forja** (`forja_inc.nss`): extraible y encantable como las demas; gema defensiva, nombre "Regeneracion +N", tipo de gema = el del objeto (amuleto, anillo o cinturon); el tope +3 vale tambien ahi.

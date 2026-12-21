@@ -236,6 +236,8 @@ const int IPS_ItemProperty_Index_ON_HIT_CAST_SPELL          = 20;
 const int IPS_ItemProperty_Index_ON_HIT_PROPS               = 21;
 const int IPS_ItemProperty_Index_BLOODLUST                  = 22; // (12/2026) maldicion sed de sangre
 const int IPS_ItemProperty_Index_REGENERATION               = 23; // (12/2026) regeneracion normal
+const int IPS_ItemProperty_Index_MASSIVE_CRITICAL           = 24; // (12/2026)
+const int IPS_ItemProperty_Index_SPELL_RESISTANCE           = 25; // (12/2026)
 
 /////////////////////////// ItemProperty Definitions ///////////////////////////////////////
 //- - - - - - - - - - - - - - AttackBonus - - - - - - - - - - - - - - - - - - //
@@ -539,6 +541,67 @@ void IPS_ItemProperty_Regeneration_remove( object item, object subject, string p
         DeleteLocalInt( subject, "RegenerationMax" );
 }
 
+//- - - - - - - - - - - - - - MassiveCritical (12/2026) - - - - - - - - - - - - - - //
+// nivel 1..5; los dados dependen del arma:
+//   chicas (tamano 1 y 2, incluye arco corto y ballesta ligera): 1d4, 1d6, 1d8, 2d4, 2d6
+//   normales (incluye dobles, arco largo y ballesta pesada):     1d6, 1d8, 1d10, 2d6, 2d8
+//   grandes a dos manos:                                         1d8, 1d10, 1d12, 2d8, 2d10
+string IPS_ItemProperty_MassiveCritical_buildDescriptor( int nivel );
+string IPS_ItemProperty_MassiveCritical_buildDescriptor( int nivel ) {
+    return IPS_ItemProperty_build( IPS_ItemProperty_Index_MASSIVE_CRITICAL, IPS_ItemProperty_Attribute_BE_DYNAMIC, IntToString(99-nivel) );
+}
+int IPS_ItemProperty_MassiveCritical_dados( int baseItemType, int nivel );
+int IPS_ItemProperty_MassiveCritical_dados( int baseItemType, int nivel ) {
+    int size = StringToInt( Get2DAString( "baseItems", "WeaponSize", baseItemType ) );
+    int grupo = 1;
+    if( baseItemType == BASE_ITEM_DOUBLEAXE || baseItemType == BASE_ITEM_DIREMACE || baseItemType == BASE_ITEM_TWOBLADEDSWORD
+        || baseItemType == BASE_ITEM_LONGBOW || baseItemType == BASE_ITEM_HEAVYCROSSBOW )
+        grupo = 1;
+    else if( size <= 2 || baseItemType == BASE_ITEM_SHORTBOW || baseItemType == BASE_ITEM_LIGHTCROSSBOW )
+        grupo = 0;
+    else if( size >= 4 )
+        grupo = 2;
+    switch( 10*grupo + nivel ) {
+        case  1: return DAMAGE_BONUS_1d4;
+        case  2: return DAMAGE_BONUS_1d6;
+        case  3: return DAMAGE_BONUS_1d8;
+        case  4: return DAMAGE_BONUS_2d4;
+        case  5: return DAMAGE_BONUS_2d6;
+        case 11: return DAMAGE_BONUS_1d6;
+        case 12: return DAMAGE_BONUS_1d8;
+        case 13: return DAMAGE_BONUS_1d10;
+        case 14: return DAMAGE_BONUS_2d6;
+        case 15: return DAMAGE_BONUS_2d8;
+        case 21: return DAMAGE_BONUS_1d8;
+        case 22: return DAMAGE_BONUS_1d10;
+        case 23: return DAMAGE_BONUS_1d12;
+        case 24: return DAMAGE_BONUS_2d8;
+        case 25: return DAMAGE_BONUS_2d10;
+    }
+    return DAMAGE_BONUS_1d4;
+}
+void IPS_ItemProperty_MassiveCritical_apply( object item, object subject, string parameters ) {
+    int nivel = 99 - StringToInt( GetSubString( parameters, 0, 2 ) );
+    AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyMassiveCritical( IPS_ItemProperty_MassiveCritical_dados( GetBaseItemType( item ), nivel ) ), item );
+}
+void IPS_ItemProperty_MassiveCritical_remove( object item, object subject, string parameters ) {
+    Item_removeProperty( item, ITEM_PROPERTY_MASSIVE_CRITICALS, -1 );
+}
+
+//- - - - - - - - - - - - - - SpellResistance (12/2026) - - - - - - - - - - - - - - //
+// nivel 1..6 = resistencia 10, 12, 14, 16, 18, 20. El motor no apila la resistencia de varios objetos (cuenta la mas alta).
+string IPS_ItemProperty_SpellResistance_buildDescriptor( int nivel );
+string IPS_ItemProperty_SpellResistance_buildDescriptor( int nivel ) {
+    return IPS_ItemProperty_build( IPS_ItemProperty_Index_SPELL_RESISTANCE, IPS_ItemProperty_Attribute_BE_DYNAMIC, IntToString(99-nivel) );
+}
+void IPS_ItemProperty_SpellResistance_apply( object item, object subject, string parameters ) {
+    int nivel = 99 - StringToInt( GetSubString( parameters, 0, 2 ) );
+    AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyBonusSpellResistance( IP_CONST_SPELLRESISTANCEBONUS_10 + nivel - 1 ), item );
+}
+void IPS_ItemProperty_SpellResistance_remove( object item, object subject, string parameters ) {
+    Item_removeProperty( item, ITEM_PROPERTY_SPELL_RESISTANCE, -1 );
+}
+
 //- - - - - - - - - - - - - - UnlimitedAmmo - - - - - - - - - - - - - - - - - - //
 // ammoDamageId -> damage: 0 -> 0, 1->1, 2->2, 3->3, 4->4, 5->5
 string IPS_ItemProperty_UnlimitedAmmo_buildDescriptor( int ammoDamageId );
@@ -546,6 +609,7 @@ string IPS_ItemProperty_UnlimitedAmmo_buildDescriptor( int ammoDamageId ) {
     switch( ammoDamageId ) {
         case 0: ammoDamageId = 1; break;
         case 1: case 2: case 3: case 4: case 5: ammoDamageId += 10; break;
+        case 6: case 7: case 8: ammoDamageId -= 4; break; // (12/2026) 6, 7, 8 = 1d6 de fuego, frio, relampago
         default: return "";
     }
     return IPS_ItemProperty_build( IPS_ItemProperty_Index_UNLIMITED_AMMO, IPS_ItemProperty_Attribute_BE_DYNAMIC, IntToString(99-ammoDamageId) );
@@ -588,10 +652,15 @@ void IPS_ItemProperty_SkillBonus_remove( object item, object subject, string par
 }
 
 //- - - - - - - - - - - - - - WeightReduction - - - - - - - - - - - - - - - - - - //
-// reducionIdx -> reduction: 1->20%, 2->40%, 3->60%, 4->80%, 5->100%
+// reducionIdx = IP_CONST_REDUCEDWEIGHT_*: 1->80%, 2->60%, 3->40%, 4->20%, 5->10%
 string IPS_ItemProperty_WeightReduction_buildDescriptor( int reductionIdx );
 string IPS_ItemProperty_WeightReduction_buildDescriptor( int reductionIdx ) {
     return IPS_ItemProperty_build( IPS_ItemProperty_Index_WEIGHT_REDUCTION, IPS_ItemProperty_Attribute_BE_IRREMOVABLE, IntToString(9-reductionIdx) );
+}
+// (12/2026) nivel 1..5 = 10, 20, 40, 60, 80% de reduccion
+string IPS_ItemProperty_WeightReduction_buildPorNivel( int nivel );
+string IPS_ItemProperty_WeightReduction_buildPorNivel( int nivel ) {
+    return IPS_ItemProperty_WeightReduction_buildDescriptor( 6 - nivel );
 }
 void IPS_ItemProperty_WeightReduction_apply( object item, object subject, string parameters ) {
     int reductionIdx = 9 - StringToInt( GetSubString( parameters, 0, 1 ) );
@@ -1251,6 +1320,12 @@ void IPS_ItemProperty_apply( string itemProperty, object item, object subject ) 
         case IPS_ItemProperty_Index_REGENERATION:
                  IPS_ItemProperty_Regeneration_apply( item, subject, parameters );
             break;
+        case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
+                 IPS_ItemProperty_MassiveCritical_apply( item, subject, parameters );
+            break;
+        case IPS_ItemProperty_Index_SPELL_RESISTANCE:
+                 IPS_ItemProperty_SpellResistance_apply( item, subject, parameters );
+            break;
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
                  IPS_ItemProperty_UnlimitedAmmo_apply( item, subject, parameters );
             break;
@@ -1336,6 +1411,12 @@ void IPS_ItemProperty_remove( string itemProperty, object item, object subject )
         case IPS_ItemProperty_Index_REGENERATION:
                  IPS_ItemProperty_Regeneration_remove( item, subject, parameters );
             break;
+        case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
+                 IPS_ItemProperty_MassiveCritical_remove( item, subject, parameters );
+            break;
+        case IPS_ItemProperty_Index_SPELL_RESISTANCE:
+                 IPS_ItemProperty_SpellResistance_remove( item, subject, parameters );
+            break;
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
                  IPS_ItemProperty_UnlimitedAmmo_remove( item, subject, parameters );
             break;
@@ -1420,6 +1501,12 @@ string IPS_ItemProperty_inspect( string itemProperty, object item, int levelModi
 
         case IPS_ItemProperty_Index_REGENERATION:
             return inspectSkill > identifyModifiedDC +2 ? "- propiedad benigna detectada: regeneración" : "";
+
+        case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
+            return inspectSkill > identifyModifiedDC -1 ? "- propiedad benigna detectada: golpes criticos devastadores" : "";
+
+        case IPS_ItemProperty_Index_SPELL_RESISTANCE:
+            return inspectSkill > identifyModifiedDC +3 ? "- propiedad benigna detectada: resistencia a conjuros" : "";
 
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
             return inspectSkill > identifyModifiedDC +2 ? "- propiedad benigna detectada: munición inagotable" : "";
