@@ -459,7 +459,8 @@ string FORJA_tipoObjeto( object oItem ) {
     if( Item_getIsAmmo( oItem ) )
         return "";
     if( StringToInt( Get2DAString( "baseitems", "WeaponType", nB ) ) > 0 )
-        return "W" + IntToString( StringToInt( Get2DAString( "baseitems", "WeaponSize", nB ) ) ) + "_";
+        // (12/2026) las armas a distancia (W = cuerpo a cuerpo, D = distancia) no comparten gemas con las de cuerpo a cuerpo
+        return ( GetWeaponRanged( oItem ) ? "D" : "W" ) + IntToString( StringToInt( Get2DAString( "baseitems", "WeaponSize", nB ) ) ) + "_";
     return "";
 }
 
@@ -481,14 +482,15 @@ string FORJA_nombreTipo( string sTipo ) {
     if( sTipo == "AR1" ) return "armadura ligera (CA base 1 a 3)";
     if( sTipo == "AR2" ) return "armadura media (CA base 4 a 5)";
     if( sTipo == "AR3" ) return "armadura pesada (CA base 6 a 8)";
-    if( GetStringLeft( sTipo, 1 ) == "W" ) {
+    if( GetStringLeft( sTipo, 1 ) == "W" || GetStringLeft( sTipo, 1 ) == "D" ) {
+        string sClase = GetStringLeft( sTipo, 1 ) == "D" ? " a distancia" : " cuerpo a cuerpo";
         switch( StringToInt( GetSubString( sTipo, 1, 1 ) ) ) {
-            case 1: return "arma diminuta";
-            case 2: return "arma pequeña";
-            case 3: return "arma mediana";
-            case 4: return "arma grande";
+            case 1: return "arma diminuta" + sClase;
+            case 2: return "arma pequeña" + sClase;
+            case 3: return "arma mediana" + sClase;
+            case 4: return "arma grande" + sClase;
         }
-        return "arma a distancia";
+        return "arma" + sClase;
     }
     return "objeto";
 }
@@ -496,7 +498,7 @@ string FORJA_nombreTipo( string sTipo ) {
 // TRUE si es un arma (se tira Fabricar armas); si no, Fabricar armaduras.
 int FORJA_esArma( string sTipo );
 int FORJA_esArma( string sTipo ) {
-    return GetStringLeft( sTipo, 1 ) == "W" || sTipo == "DOB" || sTipo == "GUA";
+    return GetStringLeft( sTipo, 1 ) == "W" || GetStringLeft( sTipo, 1 ) == "D" || sTipo == "DOB" || sTipo == "GUA";
 }
 
 int FORJA_esEscudo( string sTipo );
