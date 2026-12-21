@@ -1212,16 +1212,16 @@ void FORJA_abrirVentana( object oPJ, object oForja ) {
 
     // lista de extraccion: nombre | CD | Intentar | Pagar
     json jXPlantilla = JsonArray();
-    jXPlantilla = JsonArrayInsert( jXPlantilla, NuiListTemplateCell( NuiLabel( NuiBind( "x_nom" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 300.0, TRUE ) );
+    jXPlantilla = JsonArrayInsert( jXPlantilla, NuiListTemplateCell( NuiLabel( NuiBind( "x_nom" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 280.0, TRUE ) );
     jXPlantilla = JsonArrayInsert( jXPlantilla, NuiListTemplateCell( NuiLabel( NuiBind( "x_cd" ), JsonInt( NUI_HALIGN_CENTER ), JsonInt( NUI_VALIGN_MIDDLE ) ), 70.0, FALSE ) );
     jXPlantilla = JsonArrayInsert( jXPlantilla, NuiListTemplateCell( NuiId( NuiButton( JsonString( "Intentar" ) ), "x_tirar" ), 70.0, FALSE ) );
-    jXPlantilla = JsonArrayInsert( jXPlantilla, NuiListTemplateCell( NuiId( NuiButton( NuiBind( "x_pag" ) ), "x_pagar" ), 140.0, FALSE ) );
+    jXPlantilla = JsonArrayInsert( jXPlantilla, NuiListTemplateCell( NuiId( NuiButton( NuiBind( "x_pag" ) ), "x_pagar" ), 190.0, FALSE ) );
     // lista de encantamiento: gema | CD o motivo | Intentar | Pagar
     json jEPlantilla = JsonArray();
     jEPlantilla = JsonArrayInsert( jEPlantilla, NuiListTemplateCell( NuiLabel( NuiBind( "e_nom" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 330.0, FALSE ) );
-    jEPlantilla = JsonArrayInsert( jEPlantilla, NuiListTemplateCell( NuiLabel( NuiBind( "e_est" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 300.0, TRUE ) );
+    jEPlantilla = JsonArrayInsert( jEPlantilla, NuiListTemplateCell( NuiLabel( NuiBind( "e_est" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 220.0, TRUE ) );
     jEPlantilla = JsonArrayInsert( jEPlantilla, NuiListTemplateCell( NuiEnabled( NuiId( NuiButton( JsonString( "Intentar" ) ), "e_tirar" ), NuiBind( "e_ok" ) ), 70.0, FALSE ) );
-    jEPlantilla = JsonArrayInsert( jEPlantilla, NuiListTemplateCell( NuiEnabled( NuiId( NuiButton( NuiBind( "e_pag" ) ), "e_pagar" ), NuiBind( "e_ok" ) ), 140.0, FALSE ) );
+    jEPlantilla = JsonArrayInsert( jEPlantilla, NuiListTemplateCell( NuiEnabled( NuiId( NuiButton( NuiBind( "e_pag" ) ), "e_pagar" ), NuiBind( "e_ok" ) ), 190.0, FALSE ) );
 
     json jCol = JsonArray();
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( NuiBind( "f_titulo" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 28.0 ) );
