@@ -17,6 +17,11 @@ Solo se manejan las propiedades del tag; las "onCreation" (dotes, reduccion de p
 const string FORJA_TAG = "ForjaObjetosMagicos";
 const string FORJA_VENTANA = "forja_ventana";
 const string FORJA_GEMA_PREFIJO = "FGEM";
+// (12/2026) lo que se paga es el precio al que un NPC nos venderia el objeto: valor x recargo de la tienda de articulos para magos (MarkUp 200% en tiendadearticulo.utm).
+// La dificultad de la tirada sigue saliendo del valor de la forja, sin recargo.
+const int FORJA_RECARGO_TIENDA = 2;
+int FORJA_precio( int nValor );
+int FORJA_precio( int nValor ) { return nValor * FORJA_RECARGO_TIENDA; }
 const int FORJA_NIVEL31_MAX = 3843; // limite de la etiqueta del IPS: el nivel (x31) ocupa 2 caracteres B62 -> nivel 124 = 12.400 de oro
 const int FORJA_MAX_FILAS = 12;
 
@@ -911,12 +916,12 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
     int nValorSin = FORJA_valor( sSin, d.fBase, d.nBase, d.nArm );
     int nResultado = 0;
     if( bPagar ) {
-        if( GetGold( oPJ ) < d.nValor ) {
-            SendMessageToPC( oPJ, "No tienes suficiente oro: la extracción pagada cuesta " + IntToString( d.nValor ) + "." );
+        if( GetGold( oPJ ) < FORJA_precio( d.nValor ) ) {
+            SendMessageToPC( oPJ, "No tienes suficiente oro: la extracción pagada cuesta " + IntToString( FORJA_precio( d.nValor ) ) + "." );
             return FALSE;
         }
         // sin segunda comprobacion: el oro ya se verifico arriba y GetGold puede seguir mostrando el valor anterior justo despues de cobrar (como en guardia_inc)
-        AssignCommand( oPJ, TakeGoldFromCreature( d.nValor, oPJ, TRUE ) );
+        AssignCommand( oPJ, TakeGoldFromCreature( FORJA_precio( d.nValor ), oPJ, TRUE ) );
     } else
         nResultado = FORJA_tirar( oPJ, d.sTipo, FORJA_cdExtraccion( d.nValor, nValorSin ) );
     if( nResultado == 1 ) {
@@ -939,7 +944,7 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
     object oGema = FORJA_crearGema( oPJ, d.sTipo, sD, d.nValor - nValorSin );
     if( !GetIsObjectValid( oGema ) ) {
         if( bPagar )
-            GiveGoldToCreature( oPJ, d.nValor );
+            GiveGoldToCreature( oPJ, FORJA_precio( d.nValor ) );
         SendMessageToPC( oPJ, "No se pudo crear la gema (falta la plantilla). El objeto conserva la propiedad" + ( bPagar ? " y se te devolvió el oro" : "" ) + ". Avisa a un DM." );
         return FALSE;
     }
@@ -973,12 +978,12 @@ int FORJA_encantar( object oPJ, object oItem, object oGema, int bPagar ) {
     int nValorResultante = FORJA_valor( sNuevo, d.fBase, d.nBase, d.nArm );
     int nResultado = 0;
     if( bPagar ) {
-        if( GetGold( oPJ ) < nValorResultante ) {
-            SendMessageToPC( oPJ, "No tienes suficiente oro: pagar el encantamiento cuesta " + IntToString( nValorResultante ) + "." );
+        if( GetGold( oPJ ) < FORJA_precio( nValorResultante ) ) {
+            SendMessageToPC( oPJ, "No tienes suficiente oro: pagar el encantamiento cuesta " + IntToString( FORJA_precio( nValorResultante ) ) + "." );
             return FALSE;
         }
         // sin segunda comprobacion (ver FORJA_extraer): GetGold puede seguir mostrando el valor anterior justo despues de cobrar
-        AssignCommand( oPJ, TakeGoldFromCreature( nValorResultante, oPJ, TRUE ) );
+        AssignCommand( oPJ, TakeGoldFromCreature( FORJA_precio( nValorResultante ), oPJ, TRUE ) );
     } else {
         // si mejora una propiedad que ya tiene, el valor actual se mide sin esa propiedad
         int nValorActual = d.nValor;
@@ -1196,7 +1201,7 @@ void FORJA_abrirVentana( object oPJ, object oForja ) {
         int nValorSin = FORJA_valor( FORJA_quitarPos( d.sDescs, i ), d.fBase, d.nBase, d.nArm );
         jXNom = JsonArrayInsert( jXNom, JsonString( FORJA_nombreDescriptor( sD ) ) );
         jXCd = JsonArrayInsert( jXCd, JsonString( "CD " + IntToString( FORJA_cdExtraccion( d.nValor, nValorSin ) ) ) );
-        jXPag = JsonArrayInsert( jXPag, JsonString( "Pagar " + FORJA_miles( d.nValor ) ) );
+        jXPag = JsonArrayInsert( jXPag, JsonString( "Pagar " + FORJA_miles( FORJA_precio( d.nValor ) ) ) );
         jXPos = JsonArrayInsert( jXPos, JsonInt( i ) );
         nFilas++;
     }
@@ -1224,7 +1229,7 @@ void FORJA_abrirVentana( object oPJ, object oForja ) {
                     nValorActual = FORJA_valor( FORJA_quitarPos( d.sDescs, nPos ), d.fBase, d.nBase, d.nArm );
                 int nValorRes = FORJA_valor( FORJA_aplicar( d.sDescs, sG, d.nBase ), d.fBase, d.nBase, d.nArm );
                 jEEst = JsonArrayInsert( jEEst, JsonString( "CD " + IntToString( FORJA_cdEncantamiento( nValorActual ) ) ) );
-                jEPag = JsonArrayInsert( jEPag, JsonString( "Pagar " + FORJA_miles( nValorRes ) ) );
+                jEPag = JsonArrayInsert( jEPag, JsonString( "Pagar " + FORJA_miles( FORJA_precio( nValorRes ) ) ) );
                 jEOk = JsonArrayInsert( jEOk, JsonBool( TRUE ) );
             } else {
                 jEEst = JsonArrayInsert( jEEst, JsonString( sMotivo ) );
@@ -1254,10 +1259,10 @@ void FORJA_abrirVentana( object oPJ, object oForja ) {
     json jCol = JsonArray();
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( NuiBind( "f_titulo" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 28.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( "Extraer propiedades. Intentar: tiras d20 + tus " + IntToString( FORJA_rangos( oPJ, d.sTipo ) ) + " rangos de " + FORJA_nombreHabilidad( d.sTipo ) + " contra la CD de la fila." ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( nFilas > 0 ? "Pagar: sin tirada, cuesta el valor entero del objeto." : "Este objeto no tiene propiedades que se puedan extraer." ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( nFilas > 0 ? "Pagar: sin tirada, cuesta lo que pediria un mercader por el objeto." : "Este objeto no tiene propiedades que se puedan extraer." ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
     jCol = JsonArrayInsert( jCol, NuiList( jXPlantilla, NuiBind( "x_n" ), 34.0, TRUE, NUI_SCROLLBARS_Y ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( "Encantar con gemas de tu inventario. Intentar: d20 + tus rangos de " + FORJA_nombreHabilidad( d.sTipo ) + " contra la CD de la fila." ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( "Pagar: sin tirada, cuesta el valor del objeto resultante." ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( "Pagar: sin tirada, cuesta lo que pediria un mercader por el objeto resultante." ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
     jCol = JsonArrayInsert( jCol, NuiList( jEPlantilla, NuiBind( "e_n" ), 34.0, TRUE, NUI_SCROLLBARS_Y ) );
     json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Forja de objetos mágicos" ), NuiRect( -1.0, -1.0, 920.0, 640.0 ),
         JSON_TRUE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
