@@ -1,4 +1,4 @@
-# Indice de `ips` (generado de f8458998; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `ips` (generado de 95788d7c; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## ips_basic_inc.nss (231 lineas)
 _Item Properties System | package: Item Properties System - low level include | Autor: Inquisidor | Descripcion: sistema manejador de propiedades de items._
@@ -21,6 +21,20 @@ incluye: base62_inc, item_inc
 - L201 `void IPS_Item_adjustGoldValue(object item, object inspector=OBJECT_INVALID)`
 - L218 `void IPS_Subject_removePropertyOfAllEquipedItems(object subject, int propertyPrimaryType, int propertySecundaryType)`
 consts: IPS_ITEM_VALUE_PER_LEVEL, IPS_ITEM_CR_TO_LEVEL_EXPONENT, IPS_ITEM_LEVEL_TO_CR_EXPONENT, IPS_AMMO_VALUE_DIVISOR, IPS_ITEM_QUALITY_PER_LEVEL, IPS_ITEM_TAG_PREFIX, IPS_ITEM_TAG_PREFIX_WIDTH, IPS_ITEM_TAG_GOLD_VALUE_OFFSET, IPS_ITEM_TAG_GOLD_VALUE_WIDTH, IPS_ITEM_TAG_FLAGS_OFFSET, IPS_ITEM_TAG_FLAGS_WIDTH, IPS_ITEM_TAG_PROPERTIES_OFFSET, IPS_PACKET_NAME_PREFIX, IPS_PACKET_NAME_PREFIX_LENGTH, IPS_ITEM_FLAG_IS_CURSED, IPS_FLEETING_ITEM_RESREF, Tesoro_ITEM_TAG
+
+## ips_examen_inc.nss (225 lineas)
+_Examinar items "vírgenes": reemplaza a la lupa (IPS + NWNX Events + NUI) | Autor: Claude para Reinos del Ocaso (12/2026). | Al examinar un item de adepto (IPS) que el jugador aun no conoce, NWNX_ON_EXAMINE_OBJECT_BEFORE (script rdo_ev_exam) cancela la ventana _
+incluye: nwnx_events, ips_inc
+- L21 `int IPS_examenCosto(object oItem)`
+- L28 `string IPS_examenMaldiciones(object oItem, int nNivelMod, int nHabilidad)`
+- L48 `void IPS_examenMarcarMaldito(object oItem, string sLista)`
+- L60 `string IPS_examenTextoMaldito(string sLista)`
+- L66 `int IPS_examenPuedePagar(object oPJ, object oItem)`
+- L73 `void IPS_examenVentana(object oPJ, object oItem, string sTxt, int bOcultar, int nCosto)`
+- L95 `void IPS_examenAbrir(object oPJ, object oItem)`
+- L144 `void IPS_examenEvento()`
+- L159 `void IPS_examenOnNui()`
+consts: IPS_EXAMEN_VENTANA
 
 ## ips_features_inc.nss (614 lineas)
 _Item Properties System | package: Item Properties System - features include | Autor: Inquisidor | Descripcion: sistema manejador de propiedades de items._
@@ -109,14 +123,15 @@ incluye: store_basic, ips_property_inc
 - L226 struct `Properties`
 consts: IPS_FEAT_IS_VIRGIN, IPS_FEAT_IS_KNOWN, IPS_TEMPORARY_CONTAINER_TAG, IPS_ADJUSTMENTS_DATABASE, IPS_Subject_isInAStore_VN, IPS_Subject_storeRef_VN, IPS_Subject_ultimoItemInspeccionado_VN, IPS_Store_doesIdentifyItems_PN, IPS_temporaryContainer_PN, IPS_Item_isDisabled_VN, IPS_Item_lastEquipedSlotId_VN, IPS_Subject_isRemoveCurseInEffect_VN, IPS_Subject_isAutoReequipDisabled_VN
 
-## ips_pj_inc.nss (154 lineas)
+## ips_pj_inc.nss (212 lineas)
 _Item Properties System - Pj handlers | package: Item Properties System - include | Autor: Inquisidor | Descripcion: handlers de para PJs_
-incluye: ips_inc, cib_frente
-- L13 `void IPS_Pj_onWorldEnter(object pj)`
-- L61 `void IPS_Pj_onAcquire(object acquirer, object item, object giver)`
-- L97 `void IPS_Pj_onUnacquire(object subject, object item)`
-- L115 `void IPS_Pj_onModuleEnter(object subject)`
-- L137 `void IPS_Pj_onFugueEnter()`
+incluye: ips_inc, ips_features_inc, cib_frente
+- L15 `int IPS_Pj_fusionarAtaqueDano(object item, int bSoloProbar = FALSE)`
+- L62 `void IPS_Pj_onWorldEnter(object pj)`
+- L112 `void IPS_Pj_onAcquire(object acquirer, object item, object giver)`
+- L155 `void IPS_Pj_onUnacquire(object subject, object item)`
+- L173 `void IPS_Pj_onModuleEnter(object subject)`
+- L195 `void IPS_Pj_onFugueEnter()`
 
 ## ips_property_inc.nss (1441 lineas)
 _Item Properties System | package: Item Properties System - item properties include | Autor: Inquisidor | Descripcion: sistema manejador de propiedades de items._
@@ -202,10 +217,11 @@ incluye: ips_basic_inc, confuse_itf, mod_inc, spc_itf
 - L1424 `void IPS_ItemProperty_removeCurse(string itemProperty, object item, object subject)`
 consts: IPS_Item_hasBeenTriedToRemove_VN, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_AWARE, IPS_ItemProperty_Attribute_IS_INTERACT, IPS_ItemProperty_Attribute_IS_IRREMOVABLE, IPS_ItemProperty_Attribute_BE_STATIC, IPS_ItemProperty_Attribute_BE_DYNAMIC, IPS_ItemProperty_Attribute_BE_AWARE, IPS_ItemProperty_Attribute_BE_INTERACT, IPS_ItemProperty_Attribute_BE_IRREMOVABLE, IPS_ItemProperty_INDEX_OFFSET, IPS_ItemProperty_INDEX_WIDTH, IPS_ItemProperty_ATTRIBUTES_OFFSET, IPS_ItemProperty_ATTRIBUTES_WIDTH, IPS_ItemProperty_PARAMETERS_OFFSET, IPS_ItemProperty_PARAMETERS_WIDTH, IPS_ItemProperty_TOTAL_WIDTH, IPS_ItemProperty_MAX_NUMBER_OF_PROPERTIES, IPS_ItemProperty_Index_ATTACK_BONUS, IPS_ItemProperty_Index_DAMAGE_BONUS, IPS_ItemProperty_Index_BONUS_FEAT, IPS_ItemProperty_Index_MAX_RANGE_STRENGHT_MOD, IPS_ItemProperty_Index_KEEN, IPS_ItemProperty_Index_CAST_SPELL, IPS_ItemProperty_Index_ABILITY_BONUS, IPS_ItemProperty_Index_BONUS_SAVING_THROW, IPS_ItemProperty_Index_AC_BONUS, IPS_ItemProperty_Index_ENHANCEMENT_BONUS, IPS_ItemProperty_Index_SKILL_BONUS, IPS_ItemProperty_Index_WEIGHT_REDUCTION, IPS_ItemProperty_Index_DAMAGE_IMMUNITY_FISICAL, IPS_ItemProperty_Index_DAMAGE_IMMUNITY_ELEMENTAL, IPS_ItemProperty_Index_FORTIFICATION, IPS_ItemProperty_Index_CONFUSION, IPS_ItemProperty_Index_HOSTILITY, IPS_ItemProperty_Index_UNLIMITED_AMMO, IPS_ItemProperty_Index_VAMPIRIC_REGENERATION, IPS_ItemProperty_Index_ON_HIT_CAST_SPELL, IPS_ItemProperty_Index_ON_HIT_PROPS, IPS_ItemProperty_Index_BLOODLUST ...
 
-## ips_rpg_inc.nss (279 lineas)
+## ips_rpg_inc.nss (314 lineas)
 _Item Properties System - Random Properties Generator | package: Item Properties System - Random Properties Generator - include | Autor: Inquisidor | Descripcion: funciones que generan propiedades para items._
 incluye: ips_features_inc, ips_inc, inc_item_props
-- L16 `struct Properties IPS_Item_generateRandomProperties(float desiredQuality, struct WeightedSelector featureDie, int baseItemType, int armor2daIndex=-1)`
+- L17 `string IPS_RPG_quitarDescriptor(string descriptores, string descriptor)`
+- L28 `struct Properties IPS_Item_generateRandomProperties(float desiredQuality, struct WeightedSelector featureDie, int baseItemType, int armor2daIndex=-1)`
 
 ## ips_rtg_inc.nss (455 lineas)
 _Item Properties System - Random Treasure Generator | package: Item Properties System - Random Treasure Generator - include | Autor: Inquisidor | Descripcion: funciones que generan items con propiedades al azar._

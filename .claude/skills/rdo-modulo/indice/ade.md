@@ -1,4 +1,4 @@
-# Arreglos de criaturas (rs_ade.nss) - generado de f8458998
+# Arreglos de criaturas (rs_ade.nss) - generado de 95788d7c
 
 Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ver references/rs-sge.md.
 
@@ -88,10 +88,10 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Humanoid_YuanTis_getMelee` | 1625 | 17,18,19,20,21,22,23,24,25 | 27 | rs_ade, sgeyuanti |
 | `ADE_Insects_Ants_get` | 1666 | 3,5,7,8,9,11 | 8 | rs_ade, rs_fge_inc, sgebensewer, sgebenshillsman, sgedungeonwild |
 | `ADE_Insects_Avispa_getVariado` | 1685 | 5,7,9,12 | 4 | rs_ade, rs_fge_inc, sgetrommbru, sgetrommfhe, sgetrommhif |
-| `ADE_Insects_Beetle_getVariado` | 1699 | 3,4,6,9,10,11,12,13,15,17,19 | 13 | rs_ade, rs_fge_inc, sgebenoutercave, sgebensewer, sgebentowerhechi, sgebenzorcaves +2 |
+| `ADE_Insects_Beetle_getVariado` | 1699 | 3,4,6,9,11,13,15,17,19 | 10 | rs_ade, rs_fge_inc, sgebenoutercave, sgebensewer, sgebentowerhechi, sgebenzorcaves +2 |
 | `ADE_Insects_ScorpionGreen_getVariado` | 1726 | 3,6,9,11,13,15,17,19,21,23,25 | 11 | rs_ade, rs_fge_inc, sgedeswamptt |
 | `ADE_Insects_ScorpionBlack_getVariado` | 1747 | 3,6,7,8,9,13,16,18 | 9 | rs_ade, rs_fge_inc |
-| `ADE_Insect_Spider_getVariado` | 1766 | 3,5,6,7,8,9,10,11,12 | 14 | rs_ade, rs_fge_inc, sgebenoutercave, sgebensewer, sgebentowerhechi, sgebenzormine +3 |
+| `ADE_Insect_Spider_getVariado` | 1766 | 3,5,6,7,8,9,10,11,12 | 12 | rs_ade, rs_fge_inc, sgebenoutercave, sgebensewer, sgebentowerhechi, sgebenzormine +3 |
 | `ADE_NPC_Bandits_get` | 1797 | 1,2,3,4,7,10 | 7 | rs_ade, sgebensewer, sgebenzorcaves, sgebenzorfarms, sgecriptas |
 | `ADE_NPC_Gypsy_get` | 1814 | 1,4,8,9,10 | 9 | rs_ade, sgecriptas |
 | `ADE_NPC_HumanMercenary_get` | 1833 | 3,4,6,9,11,12 | 6 | rs_ade |
@@ -110,7 +110,7 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Undead_Revenant_getMelee` | 2025 | 8 | 1 | rs_ade |
 | `ADE_Undead_Bodak_getVariado` | 2036 | 10 | 1 | rs_ade, sgecriptas, sgeornalruins2 |
 | `ADE_Undead_Tumulo_getMelee` | 2047 | 3 | 1 | rs_ade, sgecriptas |
-| `ADE_Undead_Vampire_getMelee` | 2058 | 7,14 | 4 | rs_ade |
+| `ADE_Undead_Vampire_getMelee` | 2058 | 7,14 | 4 | rs_ade, sgeundeadnecro |
 | `ADE_Undead_Zombi_getMelee` | 2072 | 3,4,5,6,7,8,9,10,11,12,13,14,15,16 | 14 | rs_ade, sgecriptas, sgezombi1 |
 | `ADE_Undead_Momias_get` | 2096 | 7,10,12,13,16 | 5 | rs_ade, sgecriptas |
 | `ADE_Undead_Banshees_get` | 2111 | 21,23,25 | 3 | rs_ade, sgebanshee |
@@ -121,38 +121,40 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Celestial_Eladrin_getVariado` | 2178 | 7,10,14 | 6 | rs_ade |
 | `ADE_Celestial_Guard_get` | 2195 | 4,5,6,7,12 | 9 | rs_ade |
 | `ADE_Celestial_Half_get` | 2214 | 11 | 2 | rs_ade |
-| `ADE_Demon_Abisai_get` | 2226 | 5,6,7,8,9,10 | 6 | rs_ade, sgecriptas |
-| `ADE_Planar_Demon_get` | 2243 | 2,5,6,7,8,9,10,13,17,18,20 | 12 | rs_ade, sgecryptboss |
-| `ADE_Planar_Devil_get` | 2265 | 2,3,7,9,10,11,12,13,15,16,18 | 11 | rs_ade, sgecryptboss |
-| `ADE_Planar_Djinn_getVariado` | 2286 | 3,5,8 | 4 | rs_ade |
-| `ADE_Planar_Formicida_getMelee` | 2315 | 1,2,3,5,7,9,10,12,14,15,17 | 11 | rs_ade, rs_fge_inc, sgedungeonwild |
-| `ADE_Planar_Formicida_getCaster` | 2334 | 7,9,11,15 | 4 | rs_ade, rs_fge_inc |
-| `ADE_Planar_MefitA_getVariado` | 2348 | 3 | 3 | rs_ade |
-| `ADE_Planar_MefitE_getVariado` | 2361 | 3 | 2 | rs_ade |
-| `ADE_Planar_MefitF_getVariado` | 2373 | 3 | 3 | rs_ade |
-| `ADE_Planar_MefitW_getVariado` | 2386 | 3 | 2 | rs_ade, sgebenshillsman |
-| `ADE_Planar_Rak_getVariado` | 2398 | 9 | 2 | rs_ade |
-| `ADE_Planar_Slaad_get` | 2410 | 7,8,9,10,13 | 5 | rs_ade |
-| `ADE_Planar_Xorn_getVariado` | 2425 | 8 | 1 | rs_ade |
-| `ADE_Plantas_getVariado` | 2436 | 3,5,8,11,13,16,18,20,22,24 | 10 | rs_ade, rs_fge_inc |
-| `ADE_Pantas_VPygmy_get` | 2456 | 5,7 | 3 | rs_ade, sgebenshillsman |
-| `ADE_Miscelaneo1_getVariado` | 2474 | 3,4,5,6,7,8 | 10 | rs_ade |
-| `ADE_EsterosCentrales_Camino_getVariado` | 2502 | 2,4,6,9 | 4 | rs_ade, sgeesteroscent |
-| `ADE_Benzor_Trommel_getVariado` | 2516 | 7,8,9,15 | 6 | rs_ade, sgetrommel |
-| `ADE_Merc_HuBarb_get` | 2536 | 3,5,7,9,12,14,17 | 14 | rs_ade, rs_fge_inc |
-| `ADE_Merc_HuFight_get` | 2559 | 3,5,7,10,12,15,18 | 14 | rs_ade, rs_fge_inc |
-| `ADE_Merc_HuSorc_get` | 2582 | 3,5,7,9,12,14,16 | 14 | rs_ade, rs_fge_inc |
-| `ADE_Merc_HuRogue_get` | 2605 | 3,5,7,9,11,13,16 | 28 | rs_ade, rs_fge_inc |
-| `ADE_Halflings_Fighter_getMelee` | 2642 | 3,5,7,10,12,15,18 | 14 | rs_ade |
-| `ADE_Merc_HOrcBarbarians_get` | 2665 | 4,6,8,10,13,16,18 | 28 | rs_ade, rs_fge_inc |
-| `ADE_Merc_HOrcSorcerer_get` | 2702 | 4,6,8,10,13,16,18 | 14 | rs_ade, rs_fge_inc |
-| `ADE_WildElves_Barbarian_getMelee` | 2725 | 3,5,7,9,12,14,16,18,20,22,24 | 18 | rs_ade, rs_fge_inc |
-| `ADE_WildElves_Sorcerer_getCaster` | 2752 | 3,5,7,9,11,14,16,19,23 | 15 | rs_ade, rs_fge_inc |
-| `ADE_Guardia_Benzor_get` | 2780 | 4,6,8,10,13,16,18 | 28 | rs_ade, rs_fge_inc |
-| `ADE_Guardia_Mror_get` | 2817 | 4,6,8,11,14 | 10 | rs_ade, rs_fge_inc |
-| `ADE_Iglesia_Bane_get` | 2840 | 4,6,7,10,12,13,14,15,17,18 | 22 | rs_ade |
-| `ADE_Iglesia_Corelion_get` | 2871 | 4,6,7,10,13,16,18 | 14 | rs_ade |
-| `ADE_Iglesia_Ilmater_get` | 2894 | 3,4,5,6,7,8,10,12,13,14,15,16,17,18 | 42 | rs_ade, rs_fge_inc |
-| `ADE_Iglesia_Malar_get` | 2945 | 4,6,8,10,13,16,18 | 14 | rs_ade, rs_fge_inc |
-| `ADE_Iglesia_Waukin_get` | 2968 | 4 | 1 | rs_ade, rs_fge_inc |
-| `ADE_Iglesia_Yondalla_get` | 2978 | 3,5,7,10,13,15,18 | 14 | rs_ade |
+| `ADE_Demon_Abisai_get` | 2226 | 5,6,7,8,9,10 | 6 | rs_ade, sgecriptas, sgediablos |
+| `ADE_Planar_Demon_get` | 2243 | 2,5,6,8,9,10,13,17,18,20 | 11 | rs_ade, sgecryptboss, sgedemonios |
+| `ADE_Planar_Devil_get` | 2264 | 2,3,7,9,10,11,12,13,15,16,18 | 11 | rs_ade, sgecryptboss, sgediablos |
+| `ADE_Planar_Djinn_getVariado` | 2285 | 3,5,8 | 4 | rs_ade |
+| `ADE_Planar_Formicida_getMelee` | 2314 | 1,2,3,5,7,9,10,12,14,15,17 | 11 | rs_ade, rs_fge_inc, sgedungeonwild |
+| `ADE_Planar_Formicida_getCaster` | 2333 | 7,9,11,15 | 4 | rs_ade, rs_fge_inc |
+| `ADE_Planar_MefitA_getVariado` | 2347 | 3 | 3 | rs_ade |
+| `ADE_Planar_MefitE_getVariado` | 2360 | 3 | 2 | rs_ade |
+| `ADE_Planar_MefitF_getVariado` | 2372 | 3 | 3 | rs_ade |
+| `ADE_Planar_MefitW_getVariado` | 2385 | 3 | 2 | rs_ade, sgebenshillsman |
+| `ADE_Planar_Rak_getVariado` | 2397 | 9 | 2 | rs_ade |
+| `ADE_Planar_Slaad_get` | 2409 | 7,8,9,10,13 | 5 | rs_ade |
+| `ADE_Planar_Xorn_getVariado` | 2424 | 8 | 1 | rs_ade |
+| `ADE_Plantas_getVariado` | 2435 | 3,5,8,11,13,16,18,20,22,24 | 10 | rs_ade, rs_fge_inc |
+| `ADE_Pantas_VPygmy_get` | 2455 | 5,7 | 3 | rs_ade, sgebenshillsman |
+| `ADE_Miscelaneo1_getVariado` | 2473 | 3,4,5,6,7,8 | 10 | rs_ade |
+| `ADE_EsterosCentrales_Camino_getVariado` | 2501 | 2,4,6,9 | 4 | rs_ade, sgeesteroscent |
+| `ADE_Benzor_Trommel_getVariado` | 2515 | 7,8,9,15 | 6 | rs_ade, sgetrommel |
+| `ADE_Merc_HuBarb_get` | 2535 | 3,5,7,9,12,14,17 | 14 | rs_ade, rs_fge_inc |
+| `ADE_Merc_HuFight_get` | 2558 | 3,5,7,10,12,15,18 | 14 | rs_ade, rs_fge_inc |
+| `ADE_Merc_HuSorc_get` | 2581 | 3,5,7,9,12,14,16 | 14 | rs_ade, rs_fge_inc |
+| `ADE_Merc_HuRogue_get` | 2604 | 3,5,7,9,11,13,16 | 28 | rs_ade, rs_fge_inc |
+| `ADE_Halflings_Fighter_getMelee` | 2641 | 3,5,7,10,12,15,18 | 14 | rs_ade |
+| `ADE_Merc_HOrcBarbarians_get` | 2664 | 4,6,8,10,13,16,18 | 28 | rs_ade, rs_fge_inc |
+| `ADE_Merc_HOrcSorcerer_get` | 2701 | 4,6,8,10,13,16,18 | 14 | rs_ade, rs_fge_inc |
+| `ADE_WildElves_Barbarian_getMelee` | 2724 | 3,5,7,9,12,14,16,18,20,22,24 | 18 | rs_ade, rs_fge_inc |
+| `ADE_WildElves_Sorcerer_getCaster` | 2751 | 3,5,7,9,11,14,16,19,23 | 15 | rs_ade, rs_fge_inc |
+| `ADE_Guardia_Benzor_get` | 2779 | 4,6,8,10,13,16,18 | 28 | rs_ade, rs_fge_inc |
+| `ADE_Guardia_Mror_get` | 2816 | 4,6,8,11,14 | 10 | rs_ade, rs_fge_inc |
+| `ADE_Iglesia_Bane_get` | 2839 | 4,6,7,10,12,13,14,15,17,18 | 22 | rs_ade |
+| `ADE_Iglesia_Bane_getCaster` | 2871 | 4,6,7,10,13,15,18 | 14 | rs_ade, sgeundeadnecro |
+| `ADE_Iglesia_Corelion_get` | 2894 | 4,6,7,10,13,16,18 | 14 | rs_ade |
+| `ADE_Iglesia_Ilmater_get` | 2917 | 3,4,5,6,7,8,10,12,13,14,15,16,17,18 | 42 | rs_ade, rs_fge_inc |
+| `ADE_Iglesia_Malar_get` | 2968 | 4,6,8,10,13,16,18 | 14 | rs_ade, rs_fge_inc |
+| `ADE_Iglesia_Waukin_get` | 2991 | 4 | 1 | rs_ade, rs_fge_inc |
+| `ADE_Iglesia_Yondalla_get` | 3001 | 3,5,7,10,13,15,18 | 14 | rs_ade |
+| `ADE_Dragon_Cromatico_get` | 3026 | 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23 | 61 | rs_ade, sgedragones |

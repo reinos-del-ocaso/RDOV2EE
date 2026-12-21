@@ -1,4 +1,4 @@
-# Indice de `spc` (generado de f8458998; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `spc` (generado de 95788d7c; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## experience_inc.nss (201 lineas)
 _void GiveLegalXP( object oPC, int nXPAmount ) | { | int xpAmount = Races_GetFavouredClassAdjustedXP(nXPAmount, oPC); | GiveXPToCreature(oPC, xpAmount);_
@@ -21,17 +21,17 @@ _Cofre_onTrapDisarmed event handler | Paquete: SPC - Cofre | Author: Inquisidor 
 incluye: spc_cofre_inc
 - L8 `void main()`
 
-## spc_cofre_inc.nss (257 lineas)
+## spc_cofre_inc.nss (259 lineas)
 _Package: Sistema Premio Combate - Generacion de cofres para ubicar el premio | Author: Inquisidor_
-incluye: ctnr_vectorobj, spc_itf, spc_poderrel_inc, spc_fasthandlers, rs_itf, rdo_races_itf, random_inc, rtg_itf, reggan_inc
-- L20 `int hasEffectType(object creature, int searchedEffect)`
-- L33 `object SPC_CofreWP_getCofre(object cofreWP)`
-- L47 `void SPC_Placeable_montarObstaculo(object placeable, int crIngeniero, int invChanceTrampa=10, int invChanceTraba=5)`
-- L105 `void SPC_Cofre_agregarWaypoint(struct Address waypointsReceptoresTesoro, string tagWaypointReceptorTesoroIterado)`
-- L118 `object SPC_Cofre_determinarDestinoTesoro(object criaturaMatada)`
-- L177 `void SPC_Cofre_onDeath(object cofre)`
-- L196 `void SPC_Placeable_onUnlock(object placeable, object cerrajero)`
-- L226 `void SPC_Placeable_onTrapDisarmed(object placeable)`
+incluye: ctnr_vectorobj, spc_itf, spc_poderrel_inc, spc_fasthandlers, rs_itf, rdo_races_itf, random_inc, rtg_itf, reggan_inc, cib_registro
+- L21 `int hasEffectType(object creature, int searchedEffect)`
+- L34 `object SPC_CofreWP_getCofre(object cofreWP)`
+- L48 `void SPC_Placeable_montarObstaculo(object placeable, int crIngeniero, int invChanceTrampa=10, int invChanceTraba=5)`
+- L106 `void SPC_Cofre_agregarWaypoint(struct Address waypointsReceptoresTesoro, string tagWaypointReceptorTesoroIterado)`
+- L119 `object SPC_Cofre_determinarDestinoTesoro(object criaturaMatada)`
+- L178 `void SPC_Cofre_onDeath(object cofre)`
+- L197 `void SPC_Placeable_onUnlock(object placeable, object cerrajero)`
+- L227 `void SPC_Placeable_onTrapDisarmed(object placeable)`
 consts: SPC_Cofre_contenedorReceptorTesoro_VN
 
 ## spc_cre_ondeath.nss (153 lineas)

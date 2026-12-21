@@ -1,6 +1,6 @@
-# Indice de `rs` (generado de f8458998; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de 95788d7c; regenerar: `python3 -I scripts/rdo.py indice`)
 
-## rs_ade.nss (2997 lineas)
+## rs_ade.nss (3092 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
 - L23 `string ADE_Aberrations_Azotamentes_get()`
 - L35 `string ADE_Aberrations_Beholder_getVariado()`
@@ -121,39 +121,41 @@ _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptore
 - L2214 `string ADE_Celestial_Half_get()`
 - L2226 `string ADE_Demon_Abisai_get()`
 - L2243 `string ADE_Planar_Demon_get()`
-- L2265 `string ADE_Planar_Devil_get()`
-- L2286 `string ADE_Planar_Djinn_getVariado()`
-- L2315 `string ADE_Planar_Formicida_getMelee()`
-- L2334 `string ADE_Planar_Formicida_getCaster()`
-- L2348 `string ADE_Planar_MefitA_getVariado()`
-- L2361 `string ADE_Planar_MefitE_getVariado()`
-- L2373 `string ADE_Planar_MefitF_getVariado()`
-- L2386 `string ADE_Planar_MefitW_getVariado()`
-- L2398 `string ADE_Planar_Rak_getVariado()`
-- L2410 `string ADE_Planar_Slaad_get()`
-- L2425 `string ADE_Planar_Xorn_getVariado()`
-- L2436 `string ADE_Plantas_getVariado()`
-- L2456 `string ADE_Pantas_VPygmy_get()`
-- L2474 `string ADE_Miscelaneo1_getVariado()`
-- L2502 `string ADE_EsterosCentrales_Camino_getVariado()`
-- L2516 `string ADE_Benzor_Trommel_getVariado()`
-- L2536 `string ADE_Merc_HuBarb_get()`
-- L2559 `string ADE_Merc_HuFight_get()`
-- L2582 `string ADE_Merc_HuSorc_get()`
-- L2605 `string ADE_Merc_HuRogue_get()`
-- L2642 `string ADE_Halflings_Fighter_getMelee()`
-- L2665 `string ADE_Merc_HOrcBarbarians_get()`
-- L2702 `string ADE_Merc_HOrcSorcerer_get()`
-- L2725 `string ADE_WildElves_Barbarian_getMelee()`
-- L2752 `string ADE_WildElves_Sorcerer_getCaster()`
-- L2780 `string ADE_Guardia_Benzor_get()`
-- L2817 `string ADE_Guardia_Mror_get()`
-- L2840 `string ADE_Iglesia_Bane_get()`
-- L2871 `string ADE_Iglesia_Corelion_get()`
-- L2894 `string ADE_Iglesia_Ilmater_get()`
-- L2945 `string ADE_Iglesia_Malar_get()`
-- L2968 `string ADE_Iglesia_Waukin_get()`
-- L2978 `string ADE_Iglesia_Yondalla_get()`
+- L2264 `string ADE_Planar_Devil_get()`
+- L2285 `string ADE_Planar_Djinn_getVariado()`
+- L2314 `string ADE_Planar_Formicida_getMelee()`
+- L2333 `string ADE_Planar_Formicida_getCaster()`
+- L2347 `string ADE_Planar_MefitA_getVariado()`
+- L2360 `string ADE_Planar_MefitE_getVariado()`
+- L2372 `string ADE_Planar_MefitF_getVariado()`
+- L2385 `string ADE_Planar_MefitW_getVariado()`
+- L2397 `string ADE_Planar_Rak_getVariado()`
+- L2409 `string ADE_Planar_Slaad_get()`
+- L2424 `string ADE_Planar_Xorn_getVariado()`
+- L2435 `string ADE_Plantas_getVariado()`
+- L2455 `string ADE_Pantas_VPygmy_get()`
+- L2473 `string ADE_Miscelaneo1_getVariado()`
+- L2501 `string ADE_EsterosCentrales_Camino_getVariado()`
+- L2515 `string ADE_Benzor_Trommel_getVariado()`
+- L2535 `string ADE_Merc_HuBarb_get()`
+- L2558 `string ADE_Merc_HuFight_get()`
+- L2581 `string ADE_Merc_HuSorc_get()`
+- L2604 `string ADE_Merc_HuRogue_get()`
+- L2641 `string ADE_Halflings_Fighter_getMelee()`
+- L2664 `string ADE_Merc_HOrcBarbarians_get()`
+- L2701 `string ADE_Merc_HOrcSorcerer_get()`
+- L2724 `string ADE_WildElves_Barbarian_getMelee()`
+- L2751 `string ADE_WildElves_Sorcerer_getCaster()`
+- L2779 `string ADE_Guardia_Benzor_get()`
+- L2816 `string ADE_Guardia_Mror_get()`
+- L2839 `string ADE_Iglesia_Bane_get()`
+- L2871 `string ADE_Iglesia_Bane_getCaster()`
+- L2894 `string ADE_Iglesia_Corelion_get()`
+- L2917 `string ADE_Iglesia_Ilmater_get()`
+- L2968 `string ADE_Iglesia_Malar_get()`
+- L2991 `string ADE_Iglesia_Waukin_get()`
+- L3001 `string ADE_Iglesia_Yondalla_get()`
+- L3026 `string ADE_Dragon_Cromatico_get()`
 
 ## rs_dmc_apur_d20.nss (6 lineas)
 incluye: rs_dmc_inc
@@ -615,12 +617,13 @@ incluye: rs_sgeinterface, spc_poderrel_inc
 - L329 struct `RS_CotasDmdMasCercano`
 consts: RS_PODER_RELATIVO_ENCUENTRO_DEFECTO, RS_DMD_CR_OFFSET, RS_DMD_CR_SIZE, RS_DMD_TYPE_OFFSET, RS_DMD_TYPE_SIZE, RS_DMD_DATA_OFFSET, RS_DMD_DATA_SIZE, RS_DMD_TEMPLATE_OFFSET, RS_DMD_TEMPLATE_SIZE, RS_DMD_TOTAL_SIZE, RS_LIDER_EXCESO, float_MAX, float_MIN, RS_DVD_CR_OFFSET, RS_DVD_CR_SIZE, RS_DVD_TIPO_OFFSET, RS_DVD_TIPO_SIZE, RS_DVD_FILTRO_PAG_MIN_OFFSET, RS_DVD_FILTRO_PAG_MIN_SIZE, RS_DVD_FILTRO_PAG_MAX_OFFSET, RS_DVD_FILTRO_PAG_MAX_SIZE, RS_DVD_PLANTILLA_OFFSET, RS_DVD_PLANTILLA_SIZE, RS_DVD_TOTAL_SIZE
 
-## rs_vida_inc.nss (181 lineas)
+## rs_vida_inc.nss (201 lineas)
 _RandomSpawn - Vida promedio de las criaturas | Package: RandomSpawn | Descripcion: | Las plantillas del modulo tienen la vida casi siempre en el maximo de sus dados_
-- L22 `int RS_vida_dadoClase(int nClase)`
-- L32 `object RS_vida_buscarPiel(object oCriatura)`
-- L49 `void RS_vida_finalizar(object oCriatura, object oPiel, int nIntentos, int nDanioPrevio)`
-- L70 `void RS_vida_aplicar(object oCriatura)`
-- L174 `void RS_vida_ajustarAPromedio(object oCriatura)`
+incluye: rdo_nwnx_inc
+- L28 `int RS_vida_dadoClase(int nClase)`
+- L38 `object RS_vida_buscarPiel(object oCriatura)`
+- L55 `void RS_vida_finalizar(object oCriatura, object oPiel, int nIntentos, int nDanioPrevio)`
+- L76 `void RS_vida_aplicar(object oCriatura)`
+- L194 `void RS_vida_ajustarAPromedio(object oCriatura)`
 consts: RS_VIDA_EXCLUIR_PN, RS_VIDA_PIEL_RESREF, RS_VIDA_CON_MINIMA, RS_VIDA_MAX_REDUCCION_IP
 
