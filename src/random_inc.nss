@@ -200,4 +200,16 @@ float Random_generateLevel( int cr ) {
         return crK - crK*log( 2.0 - r )/2.0;
 }
 
-
+// (12/2026) CR de un item del botin de un encuentro de CR 'cr': 80% igual al del encuentro; el resto, por igual hacia arriba
+// y hacia abajo, hasta 5 niveles (por lado: 1 -> 4,5%, 2 -> 2,5%, 3 -> 1,5%, 4 -> 1%, 5 -> 0,5%).
+float Random_generateItemCr( int cr );
+float Random_generateItemCr( int cr ) {
+    int r = Random(1000);
+    if( r >= 800 ) {
+        int signo = r % 2 == 0 ? 1 : -1;
+        r = Random(100);
+        int salto = r < 45 ? 1 : r < 70 ? 2 : r < 85 ? 3 : r < 95 ? 4 : 5;
+        cr += signo * salto;
+    }
+    return IntToFloat( cr < 1 ? 1 : cr );
+}

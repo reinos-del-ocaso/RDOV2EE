@@ -198,11 +198,8 @@ void IPS_examenOnNui() {
             SendMessageToPC( oPJ, "No tenías suficiente oro (" + IntToString( nCosto ) + "). Inténtalo de nuevo cuando lo tengas." );
             return;
         }
+        // (12/2026) sin segunda comprobacion: el cobro es diferido y GetGold sigue mostrando el valor anterior (cobraba y no identificaba)
         AssignCommand( oPJ, TakeGoldFromCreature( nCosto, oPJ, TRUE ) );
-        if( GetGold( oPJ ) > nOroAntes - nCosto ) {
-            SendMessageToPC( oPJ, "No se pudo cobrar el oro. Inténtalo de nuevo." );
-            return;
-        }
         int bMaldito = ( IPS_Item_getFlags( oItem ) & IPS_ITEM_FLAG_IS_CURSED ) != 0;
         struct IPS_ItemInspectionReport report = IPS_Item_inspect( oItem, 0, 999 );
         string sMaldiciones = IPS_examenMaldiciones( oItem, 0, 999 );

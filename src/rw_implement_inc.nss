@@ -140,6 +140,6 @@ void RW_Dungeon_createFinalReward( object initiator, object container, float fra
 //    SendMessageToPC( GetFirstPC(), "RW_Dungeon_createFinalReward: racialType="+IntToString(GetRacialType(container))+", totalReward="+FloatToString(totalReward)+", remainingReward="+FloatToString(remainingReward) );
 
     float areaCr = IntToFloat( GetLocalInt( GetArea(container), RS_crArea_PN ) );
-    float desiredCr = Random_exponentialDistribution( areaCr, IPS_crToLevel(areaCr) );
-    RTG_determineLoot( container, desiredCr, 0.80*partialReward, OBJECT_INVALID ); // note that the expectance of the total of the final reward will be 80% of the sum of all rewards given by the killed creatures that belong to the random way instance.
+    float desiredCr = Random_generateItemCr( FloatToInt( areaCr + 0.5 ) ); // (12/2026) misma distribucion que el resto del botin
+    RTG_determineLoot( container, desiredCr, 0.80*partialReward, OBJECT_INVALID, 100.0, IntToFloat( FloatToInt( areaCr + 0.5 ) ) ); // note that the expectance of the total of the final reward will be 80% of the sum of all rewards given by the killed creatures that belong to the random way instance.
 }

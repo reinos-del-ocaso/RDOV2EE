@@ -19,7 +19,7 @@ void main()
         else {
 
             //  SetIsDestroyable(FALSE, TRUE, TRUE);
-            RTG_determineLoot( OBJECT_SELF, Random_generateLevel( GetLocalInt(GetArea(OBJECT_SELF), "Cr") ), 1.0, OBJECT_INVALID, 100.0 );
+            RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( GetLocalInt(GetArea(OBJECT_SELF), "Cr") ), 1.0, OBJECT_INVALID, 100.0, IntToFloat( GetLocalInt(GetArea(OBJECT_SELF), "Cr") ) );
             SetLocalInt(OBJECT_SELF, "usado", 1);
         }
     }

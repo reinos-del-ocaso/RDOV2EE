@@ -24,8 +24,27 @@ string IPS_RPG_quitarDescriptor( string descriptores, string descriptor ) {
     return descriptores;
 }
 
-struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struct WeightedSelector featureDie, int baseItemType, int armor2daIndex=-1 );
-struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struct WeightedSelector featureDie, int baseItemType, int armor2daIndex=-1 ) {
+// (12/2026) limita el maximo de una propiedad a los escalones habilitados por el CR del encuentro
+struct IPS_FeatureCostParams IPS_RPG_tope( struct IPS_FeatureCostParams fcp, int escalones );
+struct IPS_FeatureCostParams IPS_RPG_tope( struct IPS_FeatureCostParams fcp, int escalones ) {
+    if( fcp.maxLevel > escalones )
+        fcp.maxLevel = escalones < 0 ? 0 : escalones;
+    return fcp;
+}
+
+// (12/2026) quita del dado las propiedades que se excluyen entre si: efectos al golpear, vorpal y regeneracion vampirica
+struct WeightedSelector IPS_RPG_quitarAlGolpear( struct WeightedSelector featureDie );
+struct WeightedSelector IPS_RPG_quitarAlGolpear( struct WeightedSelector featureDie ) {
+    featureDie = WeightedDie_removeFace( featureDie, IPS_FEATURE_ID_ON_HIT_WEAPON_PROPS );
+    featureDie = WeightedDie_removeFace( featureDie, IPS_FEATURE_ID_VORPAL );
+    return WeightedDie_removeFace( featureDie, IPS_FEATURE_ID_VAMPIRIC_REGENERATION );
+}
+
+struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struct WeightedSelector featureDie, int baseItemType, int armor2daIndex=-1, float crGate=99.0 );
+struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struct WeightedSelector featureDie, int baseItemType, int armor2daIndex=-1, float crGate=99.0 ) {
+    int nEsc = IPS_Curva_escalones( crGate );
+    int nEsc9 = IPS_Curva_escalonesDeNueve( crGate );
+    int bCr9 = crGate + 0.01 >= 9.0;
     struct Properties properties;
 //    SendMessageToPC( GetFirstPC(), "desiredQuality="+FloatToString(desiredQuality)+", baseItemType="+IntToString(baseItemType) );
     float remainingFeaturePoints = desiredQuality;
@@ -44,7 +63,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
 
         // le agrega la abilidad correspondiente
         if( IPS_FEATURE_ID_ABILITY_BEGIN <= entry && entry <= IPS_FEATURE_ID_ABILITY_END ) {
-            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_AbilityBonus_getCostParams( baseItemType ) );
+            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_AbilityBonus_getCostParams( baseItemType ), nEsc ) );
             if( stlc.intensity > 0 ) {
                 remainingFeaturePoints -= stlc.cost;
                 properties.onEquipDescriptors += IPS_ItemProperty_AbilityBonus_buildDescriptor( entry - IPS_FEATURE_ID_ABILITY_BEGIN, stlc.intensity );
@@ -53,7 +72,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
         }
         // le agrega la salvacion correspondiente
         else if( IPS_FEATURE_ID_BONUS_SAVES_BEGIN <= entry && entry <= IPS_FEATURE_ID_BONUS_SAVES_END ) {
-            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_BonusSavingThrow_getCostParams( baseItemType, entry - IPS_FEATURE_ID_BONUS_SAVES_BEGIN ) );
+            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_BonusSavingThrow_getCostParams( baseItemType, entry - IPS_FEATURE_ID_BONUS_SAVES_BEGIN ), nEsc ) );
             if( stlc.intensity > 0 ) {
                 remainingFeaturePoints -= stlc.cost;
                 properties.onEquipDescriptors += IPS_ItemProperty_BonusSavingThrow_buildDescriptor( entry - IPS_FEATURE_ID_BONUS_SAVES_BEGIN, stlc.intensity );
@@ -65,7 +84,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
         }
         // le agrega inmunidad porcentual al daño fisico correspondiente
         else if( IPS_FEATURE_ID_DAMAGE_INMUNITY_BEGIN_FISICAL <= entry && entry <= IPS_FEATURE_ID_DAMAGE_INMUNITY_END_FISICAL ) {
-            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_DamageImmunityFisical_getCostParams( baseItemType, armor2daIndex ) );
+            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_DamageImmunityFisical_getCostParams( baseItemType, armor2daIndex ), nEsc9 ) );
             if( stlc.intensity > 0 ) {
                 remainingFeaturePoints -= stlc.cost;
                 properties.onEquipDescriptors += IPS_ItemProperty_DamageImmunityFisical_buildDescriptor( entry - IPS_FEATURE_ID_DAMAGE_INMUNITY_BEGIN_FISICAL, stlc.intensity );
@@ -74,7 +93,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
         }
         // le agrega inmunidad porcentual a el daño elemental correspondiente
         else if( IPS_FEATURE_ID_DAMAGE_INMUNITY_BEGIN_ELEMENTAL <= entry && entry <= IPS_FEATURE_ID_DAMAGE_INMUNITY_END_ELEMENTAL ) {
-            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_DamageImmunityElemental_getCostParams( baseItemType, armor2daIndex ) );
+            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_DamageImmunityElemental_getCostParams( baseItemType, armor2daIndex ), nEsc9 ) );
             if( stlc.intensity > 0 ) {
                 remainingFeaturePoints -= stlc.cost;
                 properties.onEquipDescriptors += IPS_ItemProperty_DamageImmunityElemental_buildDescriptor( entry - IPS_FEATURE_ID_DAMAGE_INMUNITY_BEGIN_ELEMENTAL, stlc.intensity );
@@ -84,7 +103,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
         // le agrega el skill parry
         else if( entry == IPS_FEATURE_ID_SKILL_PARRY ) {
             if( numberOfPropertiesApplied == 0 ) { // solo agregar si hasta el momento no se aplicó ninguna propiead
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_SkillBonus_getCostParams( baseItemType ) );
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_SkillBonus_getCostParams( baseItemType ), 2*nEsc ) );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_SkillBonus_buildDescriptor( entry - IPS_FEATURE_ID_SKILL_BEGIN, stlc.intensity );
@@ -93,7 +112,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
         }
         // le agrega el skill correspondiente
         else if( IPS_FEATURE_ID_SKILL_BEGIN <= entry && entry <= IPS_FEATURE_ID_SKILL_END ) {
-            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_SkillBonus_getCostParams( baseItemType ) );
+            struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_SkillBonus_getCostParams( baseItemType ), 2*nEsc ) );
             if( stlc.intensity > 0 ) {
                 remainingFeaturePoints -= stlc.cost;
                 properties.onEquipDescriptors += IPS_ItemProperty_SkillBonus_buildDescriptor( entry - IPS_FEATURE_ID_SKILL_BEGIN, stlc.intensity );
@@ -101,7 +120,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
         } else switch( entry ) {
 
             case IPS_FEATURE_ID_AC_BONUS: { // le agrega defleccion
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_ACBonus_getCostParams( baseItemType, armor2daIndex ) );
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_ACBonus_getCostParams( baseItemType, armor2daIndex ), nEsc ) );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_ACBonus_buildDescriptor( stlc.intensity );
@@ -109,7 +128,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
             } break;
 
             case IPS_FEATURE_ID_ATTACK_BONUS: { // agrega precicion (attack bonus)
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_AttackBonus_getCostParams( baseItemType ) );
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_AttackBonus_getCostParams( baseItemType ), nEsc ) );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_AttackBonus_buildDescriptor( stlc.intensity );
@@ -120,7 +139,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
             } break;
 
             case IPS_FEATURE_ID_DAMAGE_BONUS_PHYSICAL: { // agregan daño fisico (damage bonus: BLUDGEONING, PIERCING, o SLASHING ).
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_FisicalDamageBonus_getCostParams( baseItemType ) );
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_FisicalDamageBonus_getCostParams( baseItemType ), nEsc ) );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     int damageType; //El tipo de daño elegido es el mismo que agrega el hechizo "enchant weapon", cosa de que al aplicarse el hechizo sobre un ítem con esta propiedad, no se sumen los bonos.
@@ -141,9 +160,9 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
             } break;
 
             case IPS_FEATURE_ID_DAMAGE_BONUS_ELEMENTAL: { // agrega daño elemental ( damage bonus: ACID, ELECTRICAL, COLD, o FIRE ).
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_ElementalDamageBonus_getCostParams( baseItemType ) );
-                if( stlc.intensity > 1 ) { // se compara con 1 y no con 0 porque no hay daño 1d2 en la tabla del 2DA
-                    remainingFeaturePoints -= stlc.cost*IntToFloat(2*stlc.intensity+1)/IntToFloat(2*stlc.intensity); // el factor compenza el estra danio por usar dado.  Por ejemplo, si en lugar de hacer 3 fijo se usa un 1d6, el dano esperado sería 3,5. El factor agrega el costo correspondiente al ese 16.6% de incremento al daño que da subir de 3 a 3,5.
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_ElementalDamageBonus_getCostParams( baseItemType ), nEsc ) );
+                if( stlc.intensity > 0 ) {
+                    remainingFeaturePoints -= stlc.cost;
                     int elemDamageType;
                     switch( Random(4) ) {
                         case 0: elemDamageType = IP_CONST_DAMAGETYPE_ACID;      break;
@@ -151,12 +170,12 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
                         case 2: elemDamageType = IP_CONST_DAMAGETYPE_ELECTRICAL;break;
                         case 3: elemDamageType = IP_CONST_DAMAGETYPE_FIRE;      break;
                     }
-                    properties.onEquipDescriptors += IPS_ItemProperty_DamageBonus_buildDescriptor( elemDamageType, stlc.intensity + DAMAGE_BONUS_1d4 - 2 ); // intensity -> damage: 2->1d4, 3->1d6, 4->1d8, 5->1d10
+                    properties.onEquipDescriptors += IPS_ItemProperty_DamageBonus_buildDescriptor( elemDamageType, stlc.intensity + DAMAGE_BONUS_1d4 - 1 ); // (12/2026) 1->1d4, 2->1d6, 3->1d8, 4->1d10, 5->2d6
                 }
             } break;
 
             case IPS_FEATURE_ID_ENHANCEMENT_BONUS: { // encanta el arma (enhancement bonus)
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_EnhancementBonus_getCostParams( baseItemType ) );
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_EnhancementBonus_getCostParams( baseItemType ), nEsc ) );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_EnhancementBonus_buildDescriptor( stlc.intensity );
@@ -165,7 +184,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
             } break;
 
             case IPS_FEATURE_ID_MAX_RANGE_STRENGHT_MOD: { // aumenta el limitador de daño por modificador de fuerza (mighty)
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_MaxRangeStrengthMod_getCostParams( baseItemType )  );
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_MaxRangeStrengthMod_getCostParams( baseItemType ), nEsc ) );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_MaxRangeStrengthMod_buildDescriptor( stlc.intensity );
@@ -174,40 +193,85 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
 
             case IPS_FEATURE_ID_VAMPIRIC_REGENERATION: { // da regeneracion vampirica
                 if( numberOfPropertiesApplied <= 1 ) { // solo agregar si hasta el momento se aplicó a lo sumo una propiead
-                    struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_VampiricRegeneration_getCostParams( baseItemType )  );
+                    struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_VampiricRegeneration_getCostParams( baseItemType ), nEsc ) );
                     if( stlc.intensity > 0 ) {
                         remainingFeaturePoints -= stlc.cost;
                         properties.onEquipDescriptors += IPS_ItemProperty_VampiricRegeneration_buildDescriptor( stlc.intensity );
+                        featureDie = IPS_RPG_quitarAlGolpear( featureDie );
                     }
                 }
             } break;
 
-            case IPS_FEATURE_ID_UNLIMITED_AMMO: { // da municiones ilimitadas
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_UnlimitedAmmo_getCostParams( baseItemType )  );
+            case IPS_FEATURE_ID_REGENERATION: { // (12/2026) regeneracion normal (amuletos, anillos, cinturones): solo si es la primera propiedad
+                if( numberOfPropertiesApplied == 0 ) {
+                    struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_Regeneration_getCostParams( baseItemType ), nEsc - 2 ) );
+                    if( stlc.intensity > 0 ) {
+                        remainingFeaturePoints -= stlc.cost;
+                        properties.onEquipDescriptors += IPS_ItemProperty_Regeneration_buildDescriptor( stlc.intensity );
+                    }
+                }
+            } break;
+
+            case IPS_FEATURE_ID_UNLIMITED_AMMO: { // da municiones ilimitadas: +1..+5, o 1d6 elemental (vale como +2)
+                struct IPS_FeatureCostParams fcpAmmo = IPS_RPG_tope( IPS_Feature_UnlimitedAmmo_getCostParams( baseItemType ), nEsc );
+                if( bCr9 && Random(4) == 0 ) {
+                    float cost = IPS_Feature_calculateCost( 2, fcpAmmo.factor, fcpAmmo.exponent );
+                    if( fcpAmmo.maxLevel >= 2 && remainingFeaturePoints >= cost ) {
+                        remainingFeaturePoints -= cost;
+                        properties.onEquipDescriptors += IPS_ItemProperty_UnlimitedAmmo_buildDescriptor( 6 + Random(3) );
+                        break;
+                    }
+                }
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, fcpAmmo );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_UnlimitedAmmo_buildDescriptor( stlc.intensity );
                 }
             } break;
 
+            case IPS_FEATURE_ID_MASSIVE_CRITICAL: { // (12/2026) criticos masivos
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_MassiveCritical_getCostParams( baseItemType ), nEsc ) );
+                if( stlc.intensity > 0 ) {
+                    remainingFeaturePoints -= stlc.cost;
+                    properties.onEquipDescriptors += IPS_ItemProperty_MassiveCritical_buildDescriptor( stlc.intensity );
+                }
+            } break;
+
+            case IPS_FEATURE_ID_SPELL_RESISTANCE: { // (12/2026) resistencia a conjuros: 10 desde CR 12 hasta 20 desde CR 17
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_SpellResistance_getCostParams( baseItemType, armor2daIndex ), FloatToInt( crGate + 0.01 ) - 11 ) );
+                if( stlc.intensity > 0 ) {
+                    remainingFeaturePoints -= stlc.cost;
+                    properties.onEquipDescriptors += IPS_ItemProperty_SpellResistance_buildDescriptor( stlc.intensity );
+                }
+            } break;
+
+            case IPS_FEATURE_ID_VORPAL: { // (12/2026) vorpal: armas cortantes, desde CR 17
+                float cost = IPS_Feature_Vorpal_getCost( baseItemType );
+                if( crGate + 0.01 >= 17.0 && remainingFeaturePoints >= cost ) {
+                    remainingFeaturePoints -= cost;
+                    properties.onEquipDescriptors += IPS_ItemProperty_OnHitProps_buildDescriptor( IP_CONST_ONHIT_VORPAL, IP_CONST_ONHIT_SAVEDC_14, 0 );
+                    featureDie = IPS_RPG_quitarAlGolpear( featureDie );
+                }
+            } break;
+
             case IPS_FEATURE_ID_KEEN: { // afila el arma. Solo válido para armas de hoja.
                 float cost = IPS_Feature_Keen_getCost( baseItemType );
-                if( remainingFeaturePoints >= cost ) {
+                if( bCr9 && remainingFeaturePoints >= cost ) {
                     remainingFeaturePoints -= cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_Keen_buildDescriptor();
                 }
             } break;
 
             case IPS_FEATURE_ID_WEIGHT_REDUCTION: { // le reduce el peso
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_ACBonus_getCostParams( baseItemType, armor2daIndex ) );
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_WeightReduction_getCostParams( baseItemType, armor2daIndex ) );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
-                    properties.onCreationDescriptors += IPS_ItemProperty_WeightReduction_buildDescriptor( stlc.intensity );
+                    properties.onCreationDescriptors += IPS_ItemProperty_WeightReduction_buildPorNivel( stlc.intensity );
                 }
             } break;
 
             case IPS_FEATURE_ID_CAST_SPELL_CONTINGENCY: { // le agrega contingencia de spells (spell sequencer)
-                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_SpellSequencer_getCostParams( baseItemType, armor2daIndex ) );
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_SpellSequencer_getCostParams( baseItemType, armor2daIndex ), nEsc - 2 ) );
                 if( stlc.intensity > 0 ) {
                     remainingFeaturePoints -= stlc.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_CastSpell_buildDescriptor( 520+stlc.intensity, IP_CONST_CASTSPELL_NUMUSES_UNLIMITED_USE); // capacity: 521 -> 1 spell, 522 -> 2 spells, 523 -> 3 spells
@@ -217,7 +281,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
 
             case IPS_FEATURE_ID_ARMOR_FORTIFICATION: { // le agrega fortificacion (inmunidad a criticos): 1->10%, 2->20%, ..., 9->90%
                 if( numberOfPropertiesApplied ==0  ) { // solo agregar si hasta el momento no se aplicó ninguna propiead
-                    struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_Feature_Fortification_getCostParams( baseItemType, armor2daIndex ) );
+                    struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_Fortification_getCostParams( baseItemType, armor2daIndex ), nEsc9 ) );
                     if( stlc.intensity > 0 ) {
                         remainingFeaturePoints -= stlc.cost;
                         properties.onEquipDescriptors += IPS_ItemProperty_Fortification_buildDescriptor( stlc.intensity );
@@ -258,7 +322,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
             case IPS_FEATURE_ID_BONUS_FEAT_GREATER_CLEAVE: { // agrega clava superior
                 if( numberOfPropertiesApplied == 0 ) { // solo agregar si hasta el momento no se aplicó ninguna propiead
                     float cost = IPS_Feature_Feat_getCost( baseItemType, 260  ); //IP_CONST_FEAT_GREATER_CLEAVE
-                    if( remainingFeaturePoints >= cost ) {
+                    if( bCr9 && remainingFeaturePoints >= cost ) {
                         remainingFeaturePoints -= cost;
                         properties.onCreationDescriptors += IPS_ItemProperty_BonusFeat_buildDescriptor( IP_CONST_FEAT_CLEAVE );
                         properties.onCreationDescriptors += IPS_ItemProperty_BonusFeat_buildDescriptor( 260 ); // 260 = IP_CONST_FEAT_GREATER_CLEAVE
@@ -269,7 +333,7 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
             case IPS_FEATURE_ID_ON_HIT_ARMOR_CAST_SPELL: { // le agrega el "on hit cast spell" correspondiente
                 if( numberOfPropertiesApplied <= 1 ) { // solo agregar si hasta el momento se aplicó a lo sumo una propiead
                     struct IPS_SpecialPropertyParamsAndCost sppac = IPS_Feature_OnHitArmorCastSpell_getCostParams( baseItemType, remainingFeaturePoints );
-                    if( sppac.intensity > 0 ) {
+                    if( bCr9 && sppac.intensity > 0 ) {
                         remainingFeaturePoints -= sppac.cost;
                         properties.onEquipDescriptors += IPS_ItemProperty_OnHitCastSpell_buildDescriptor( sppac.subtype, sppac.intensity );
                     }
@@ -278,9 +342,10 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
 
             case IPS_FEATURE_ID_ON_HIT_WEAPON_PROPS: { // le agrega el "on hit properties" correspondiente
                 struct IPS_SpecialPropertyParamsAndCost sppac = IPS_Feature_OnHitWeaponProps_generateRandom( baseItemType, remainingFeaturePoints );
-                if( sppac.intensity > 0 ) {
+                if( bCr9 && sppac.intensity > 0 ) {
                     remainingFeaturePoints -= sppac.cost;
                     properties.onEquipDescriptors += IPS_ItemProperty_OnHitProps_buildDescriptor( sppac.subtype, sppac.intensity-1, sppac.specialParam );
+                    featureDie = IPS_RPG_quitarAlGolpear( featureDie );
                 }
             } break;
 

@@ -184,7 +184,7 @@ string RDO_nomLimpiar( string sNombre ) {
     int i;
     for( i = 0; i < n && GetStringLength( sOut ) < 30; i++ ) {
         string c = GetSubString( sNombre, i, 1 );
-        if( c == "<" || c == ">" || c == "\n" || c == "\r" || c == "\t" )
+        if( c == "<" || c == ">" || c == "\n" ) // (12/2026) NWScript no conoce \r ni \t: valen "r" y "t" y se borraban de los nombres
             continue;
         sOut += c;
     }

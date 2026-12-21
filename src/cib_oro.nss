@@ -76,6 +76,14 @@ object CIB_Oro_generarEnContenedor( object contenedor, int monto, int esRepartid
 }
 
 
+// (12/2026) Con un intercambio entre jugadores abierto (rdo_ev_trade), el oro que entra o sale por otra via corrige lo anotado al empezar.
+void CIB_Oro_ajustarTrueque( object pj, int delta );
+void CIB_Oro_ajustarTrueque( object pj, int delta ) {
+    int n = GetLocalInt( pj, "RDOtradeOro" );
+    if( n > 0 )
+        SetLocalInt( pj, "RDOtradeOro", n + delta > 1 ? n + delta : 1 );
+}
+
 void CIB_Oro_adquirir( object oro, object receptor );
 void CIB_Oro_adquirir( object oro, object receptor ) {
     int monto = GetLocalInt( oro, CIB_Oro_monto_VN );
@@ -104,6 +112,7 @@ void CIB_Oro_adquirir( object oro, object receptor ) {
                 if( GetArea(pjMiembroIterator) == GetArea(receptor) ) {
                     int porcionMasResto = porcion + (resto>0?1:0);
                     GiveGoldToCreature( pjMiembroIterator, porcionMasResto );
+                    CIB_Oro_ajustarTrueque( pjMiembroIterator, porcionMasResto );
                     RegGan_registrarOro( pjMiembroIterator, porcionMasResto );
                     CIB_registrarAdquiridoFueraDeTrueque( GetName( pjMiembroIterator, TRUE ), porcionMasResto ); // (12/2026) cuenta para el tope
                     resto -= 1;
@@ -119,6 +128,7 @@ void CIB_Oro_adquirir( object oro, object receptor ) {
             string nombreDador = GetLocalString( oro, CIB_Oro_nombrePropietario_VN );
             if( GetName( receptor, TRUE ) == nombreDador ) {
                 GiveGoldToCreature( receptor, monto );
+                CIB_Oro_ajustarTrueque( receptor, monto );
                 SetLocalInt( receptor, "isExportPending", TRUE ); // Hace que se exporte el PJ en el proximo heartbeat.
             }
             else {
@@ -145,6 +155,7 @@ void CIB_Oro_adquirir( object oro, object receptor ) {
                     FloatingTextStringOnCreature( "No puedes tomar el oro debido a que tu balance de intercambio esta en el maximo admisible.", receptor, FALSE );
                 else {
                     GiveGoldToCreature( receptor, monto );
+                    CIB_Oro_ajustarTrueque( receptor, monto );
                     RegGan_registrarOro( receptor, monto );
                     CIB_registrarAdquisicion( balanceReceptor, monto );
                     CIB_registrarPerdida( balanceDador, monto );
@@ -160,6 +171,7 @@ void CIB_Oro_adquirir( object oro, object receptor ) {
         // si es oro de nadie para quien lo tome
         else if( estado == CIB_Oro_Estado_LIBRE ) {
             GiveGoldToCreature( receptor, monto );
+            CIB_Oro_ajustarTrueque( receptor, monto );
             RegGan_registrarOro( receptor, monto );
             CIB_registrarAdquiridoFueraDeTrueque( GetName( receptor, TRUE ), monto ); // (12/2026) cuenta para el tope
         }
