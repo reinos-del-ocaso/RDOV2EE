@@ -387,13 +387,14 @@ struct IPS_FeatureCostParams IPS_Feature_Fortification_getCostParams( int baseIt
 
 struct IPS_FeatureCostParams IPS_Feature_WeightReduction_getCostParams( int baseItemType, int armor2daIndex );
 struct IPS_FeatureCostParams IPS_Feature_WeightReduction_getCostParams( int baseItemType, int armor2daIndex ) {
-    // (12/2026) barata y comun. Niveles 1..5 = 10, 20, 40, 60 y 80% (ver IPS_ItemProperty_WeightReduction_buildPorNivel)
+    // (12/2026) barata y comun, solo en armaduras medias y pesadas (CA base 4 o mas) y escudos.
+    // Niveles 1..5 = 10, 20, 40, 60 y 80% (ver IPS_ItemProperty_WeightReduction_buildPorNivel)
     struct IPS_FeatureCostParams fcp;
     fcp.factor = 0.5;
     fcp.exponent = 1.0;
-    fcp.maxLevel = 5;
-    if( baseItemType == BASE_ITEM_ARMOR && armor2daIndex < 0 )
-        fcp.maxLevel = 0;
+    if( ( baseItemType == BASE_ITEM_ARMOR && armor2daIndex >= 4 )
+        || baseItemType == BASE_ITEM_SMALLSHIELD || baseItemType == BASE_ITEM_LARGESHIELD || baseItemType == BASE_ITEM_TOWERSHIELD )
+        fcp.maxLevel = 5;
     return fcp;
 }
 

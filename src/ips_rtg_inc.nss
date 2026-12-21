@@ -77,7 +77,7 @@ object IPS_Item_generateMeleeWeapon( object container, float desiredLevel, strin
     float baseItemGoldValue = StringToFloat( GetSubString( baseItemDescriptor, MeleeWeaponDescriptor_GOLD_VALUE_OFFSET, MeleeWeaponDescriptor_GOLD_VALUE_WIDTH ) );
     int baseItemType = StringToInt( GetSubString( baseItemDescriptor, MeleeWeaponDescriptor_BASE_ITEM_TYPE_OFFSET, MeleeWeaponDescriptor_BASE_ITEM_TYPE_WIDTH ) );
                                                             //  attackB damFisi damElem enhaBon weightR conting gCleave ACBonus
-    struct WeightedSelector propertyDie = WeightedDie_create( "|001,500|002,350|003,150|004,500|007,050|080,010|090,200|000,300" );
+    struct WeightedSelector propertyDie = WeightedDie_create( "|001,500|002,350|003,150|004,500|080,010|090,200|000,300" );
                                                             //  attackB damFisi damElem enhaBon weightR conting gCleave ACBonus
     if( Random(4) == 0 )//keen
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_KEEN, 200 ); // agrega Keen como propiedad eligible
@@ -159,7 +159,7 @@ object IPS_Item_generateThrowingWeapon( object container, float desiredLevel, st
     float baseItemGoldValue = StringToFloat( GetSubString( baseItemDescriptor, ThrowingWeaponDescriptor_GOLD_VALUE_OFFSET, ThrowingWeaponDescriptor_GOLD_VALUE_WIDTH ) );
     int baseItemType = StringToInt( GetSubString( baseItemDescriptor, ThrowingWeaponDescriptor_BASE_ITEM_TYPE_OFFSET, ThrowingWeaponDescriptor_BASE_ITEM_TYPE_WIDTH ) );
                                                              // attackB damFisi damElem enhancB mighty  weightR
-    struct WeightedSelector propertyDie = WeightedDie_create( "|001,500|002,350|003,150|004,500|005,200|007,050" );
+    struct WeightedSelector propertyDie = WeightedDie_create( "|001,500|002,350|003,150|004,500|005,200" );
     propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_MASSIVE_CRITICAL, 200 ); // (12/2026)
 
     if( !isForAStore )
@@ -229,7 +229,7 @@ object IPS_Item_generateArmor( object container, float desiredLevel, string base
 
     if( Random( 3 + baseItemDefense*baseItemDefense ) == 0 )             // hide    moveSil tumble
         propertyDie = WeightedDie_merge( propertyDie, WeightedDie_create( "|055,900|058,900|071,900" ) );
-    if( baseItemDefense > 1 )
+    if( baseItemDefense >= 4 ) // (12/2026) solo armaduras medias y pesadas (y escudos)
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_WEIGHT_REDUCTION, 100 ); // le agrega reduccion de peso
     if( !isForAStore ) {
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_ON_HIT_ARMOR_CAST_SPELL, 80 ); // le agrega oh hit cast spell
@@ -248,7 +248,7 @@ object IPS_Item_generateArmor( object container, float desiredLevel, string base
 object IPS_Item_generateSmallShield( object container, float desiredLevel, int isForAStore=FALSE );
 object IPS_Item_generateSmallShield( object container, float desiredLevel, int isForAStore=FALSE ) {
                                                              //  AC     bludImm pierImm slasImm acidImm coldImm elecImm fireImm soniImm conting
-    struct WeightedSelector propertyDie = WeightedDie_create( "|000,900|030,070|031,070|032,070|036,007|037,007|039,007|040,007|043,007|080,010" );
+    struct WeightedSelector propertyDie = WeightedDie_create( "|000,900|007,100|030,070|031,070|032,070|036,007|037,007|039,007|040,007|043,007|080,010" );
     if( !isForAStore ) {
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_SPELL_RESISTANCE, 20 ); // (12/2026)
         int curseWeight = propertyDie.totalWeight/60; // (12/2026) era /40; con tres maldiciones, ~5 % de items malditos en total
