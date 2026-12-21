@@ -437,10 +437,11 @@ string FORJA_tipoObjeto( object oItem ) {
         case BASE_ITEM_BOOTS:           return "BOT";
         case BASE_ITEM_BRACER:          return "BRA";
         case BASE_ITEM_ARMOR: {
+            // un grupo por cada CA base (0 a 8): el IPS cobra distinto cada una (factores de CA, fortificacion y secuenciador dependen de ese indice)
             int nCA = FORJA_indiceArmadura( oItem );
-            if( nCA <= 3 ) return "ARL";
-            if( nCA <= 5 ) return "ARM";
-            return "ARP";
+            if( nCA < 0 ) nCA = 0;
+            if( nCA > 8 ) nCA = 8;
+            return "AR" + IntToString( nCA );
         }
     }
     if( Item_getIsAmmo( oItem ) )
@@ -464,9 +465,7 @@ string FORJA_nombreTipo( string sTipo ) {
     if( sTipo == "CIN" ) return "cinturón";
     if( sTipo == "BOT" ) return "botas";
     if( sTipo == "BRA" ) return "brazales";
-    if( sTipo == "ARL" ) return "armadura ligera";
-    if( sTipo == "ARM" ) return "armadura media";
-    if( sTipo == "ARP" ) return "armadura pesada";
+    if( GetStringLeft( sTipo, 2 ) == "AR" ) return "armadura de CA base " + GetSubString( sTipo, 2, 1 );
     if( GetStringLeft( sTipo, 1 ) == "W" ) {
         switch( StringToInt( GetSubString( sTipo, 1, 1 ) ) ) {
             case 1: return "arma diminuta";
