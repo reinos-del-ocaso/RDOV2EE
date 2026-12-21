@@ -596,22 +596,22 @@ string FORJA_plantillaGema( string sD ) {
         case IPS_ItemProperty_Index_MAX_RANGE_STRENGHT_MOD:
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
         case IPS_ItemProperty_Index_BONUS_FEAT:
-            return "forja_gema_ofensiva";
+            return "fgema_ofensiva";
         case IPS_ItemProperty_Index_AC_BONUS:
         case IPS_ItemProperty_Index_BONUS_SAVING_THROW:
         case IPS_ItemProperty_Index_DAMAGE_IMMUNITY_FISICAL:
         case IPS_ItemProperty_Index_DAMAGE_IMMUNITY_ELEMENTAL:
         case IPS_ItemProperty_Index_FORTIFICATION:
-            return "forja_gema_defensiva";
+            return "fgema_defensiva";
         case IPS_ItemProperty_Index_ABILITY_BONUS:
         case IPS_ItemProperty_Index_SKILL_BONUS:
-            return "forja_gema_habilidad";
+            return "fgema_habilidad";
         case IPS_ItemProperty_Index_CONFUSION:
         case IPS_ItemProperty_Index_HOSTILITY:
         case IPS_ItemProperty_Index_BLOODLUST:
-            return "forja_gema_maldita";
+            return "fgema_maldita";
     }
-    return "forja_gema_magica";
+    return "fgema_magica";
 }
 
 ////////////////////////////////////////////////////////////////////////////////
