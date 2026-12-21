@@ -678,6 +678,7 @@ string FORJA_motivoRechazo( string sDescs, string sG, int nBase, int nArm ) {
     int bTieneAtkDmg = FALSE;
     int bTieneUniversal = FALSE;
     int bTieneEspecifica = FALSE;
+    int bTieneElemental = FALSE; // (12/2026) como el generador del IPS, a lo sumo un tipo de daño elemental por objeto
     for( i = 0; i < n; i++ ) {
         string sD = FORJA_en( sDescs, i );
         int nE = FORJA_indice( sD );
@@ -687,6 +688,8 @@ string FORJA_motivoRechazo( string sDescs, string sG, int nBase, int nArm ) {
             bTieneAtkDmg = TRUE;
         if( nE == IPS_ItemProperty_Index_DAMAGE_BONUS && 99 - StringToInt( GetSubString( sD, 2, 2 ) ) <= IP_CONST_DAMAGETYPE_PHYSICAL )
             bTieneAtkDmg = TRUE;
+        if( nE == IPS_ItemProperty_Index_DAMAGE_BONUS && 99 - StringToInt( GetSubString( sD, 2, 2 ) ) > IP_CONST_DAMAGETYPE_PHYSICAL && FORJA_clave( sD ) != FORJA_clave( sG ) )
+            bTieneElemental = TRUE;
         if( nE == IPS_ItemProperty_Index_BONUS_SAVING_THROW ) {
             if( 9 - StringToInt( GetSubString( sD, 2, 1 ) ) == IP_CONST_SAVEVS_UNIVERSAL )
                 bTieneUniversal = TRUE;
@@ -695,6 +698,8 @@ string FORJA_motivoRechazo( string sDescs, string sG, int nBase, int nArm ) {
         }
     }
     int bEsFisico = nIdx == IPS_ItemProperty_Index_DAMAGE_BONUS && 99 - StringToInt( GetSubString( sG, 2, 2 ) ) <= IP_CONST_DAMAGETYPE_PHYSICAL;
+    if( nIdx == IPS_ItemProperty_Index_DAMAGE_BONUS && !bEsFisico && bTieneElemental )
+        return "Conflicto de propiedades: el objeto ya tiene daño elemental de otro tipo; solo admite uno.";
     if( nIdx == IPS_ItemProperty_Index_ENHANCEMENT_BONUS && bTieneAtkDmg )
         return "Conflicto de propiedades: el objeto ya tiene ataque o daño físico, que excluyen al encantamiento.";
     if( ( nIdx == IPS_ItemProperty_Index_ATTACK_BONUS || bEsFisico ) && bTieneEnc )
