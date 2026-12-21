@@ -1,6 +1,7 @@
 // Oficio (SKILL_PROFESSION) - ingresos por el tiempo desconectado (12/2026).
 // Al conectarse, un PJ con rangos en Oficio cobra por cada semana de juego (7 dias de juego) transcurrida desde su ultima conexion:
-// RDO_OFICIO_ORO_RANGO * rangos de oro por semana, con un tope por cobro. Sin tirada: se hace 10 (no cuenta Sabiduria).
+// RDO_OFICIO_ORO_RANGO * rangos de oro por semana, multiplicado por la suerte de la semana (d20: (d20+10)/20, o el doble con un 20 natural;
+// promedio 1,05), con un tope por cobro. No cuenta Sabiduria.
 // La semana de juego sale de HoursToSeconds (con 3 min por hora de juego: 1 semana = 8,4 h reales; el rango 20 gana 10.000 por semana real).
 // Base de campana "rdo_oficio": tabla ofi_ultima (pj TEXT, ultima INTEGER = segundos reales de la ultima salida).
 // Se anota al salir (mod_onleave) y al cobrar (mod_onenter). Si el servidor se cae sin anotar la salida, se paga tambien el tiempo conectado (aceptado).
@@ -29,14 +30,28 @@ void RDO_oficioAnotar( object oPC ) {
     SqlStep( q );
 }
 
-// Oro por las semanas de juego transcurridas (funcion pura, para probar los numeros).
+// Oro por las semanas de juego transcurridas. Cada semana tiene su tirada de suerte; el modulo guarda en "RDOofiSuerte" cuantas fueron 20 naturales.
 int RDO_oficioOro( int nRangos, int nSegundosReales );
 int RDO_oficioOro( int nRangos, int nSegundosReales ) {
+    SetLocalInt( GetModule(), "RDOofiSuerte", 0 );
     int nSemana = FloatToInt( HoursToSeconds( 168 ) );
     if( nRangos <= 0 || nSemana <= 0 || nSegundosReales <= 0 )
         return 0;
     int nSemanas = nSegundosReales / nSemana;
-    int nOro = nSemanas * RDO_OFICIO_ORO_RANGO * nRangos;
+    int nOro = 0;
+    int nSuerte = 0;
+    int i;
+    for( i = 0; i < nSemanas && nOro < RDO_OFICIO_TOPE; i++ ) {
+        int nD = d20();
+        int nBase = RDO_OFICIO_ORO_RANGO * nRangos;
+        if( nD == 20 ) {
+            nOro += nBase * 2;
+            nSuerte++;
+        }
+        else
+            nOro += nBase * ( nD + 10 ) / 20;
+    }
+    SetLocalInt( GetModule(), "RDOofiSuerte", nSuerte );
     return nOro > RDO_OFICIO_TOPE ? RDO_OFICIO_TOPE : nOro;
 }
 
@@ -58,6 +73,10 @@ void RDO_oficioCobrar( object oPC ) {
     if( nOro <= 0 )
         return;
     int nSemanas = nSeg / FloatToInt( HoursToSeconds( 168 ) );
+    int nSuerte = GetLocalInt( GetModule(), "RDOofiSuerte" );
     GiveGoldToCreature( oPC, nOro );
-    SendMessageToPC( oPC, "Tu oficio rindio mientras estabas fuera: " + IntToString( nSemanas ) + " semanas de juego de trabajo, " + IntToString( nOro ) + " de oro." );
+    string sMsg = "Tu oficio rindio mientras estabas fuera: " + IntToString( nSemanas ) + " semanas de juego de trabajo, " + IntToString( nOro ) + " de oro.";
+    if( nSuerte > 0 )
+        sMsg += " Tuviste suerte en " + IntToString( nSuerte ) + ( nSuerte == 1 ? " semana." : " semanas." );
+    SendMessageToPC( oPC, sMsg );
 }
