@@ -135,7 +135,9 @@ int FORJA_indiceArmadura( object oItem );
 int FORJA_indiceArmadura( object oItem ) {
     if( GetBaseItemType( oItem ) != BASE_ITEM_ARMOR )
         return -1;
-    return GetItemACValue( oItem );
+    // la CA base sale del torso de la armadura: fila de parts_chest.2da y su columna ACBONUS
+    int nFila = GetItemAppearance( oItem, ITEM_APPR_TYPE_ARMOR_MODEL, ITEM_APPR_ARMOR_MODEL_TORSO );
+    return FloatToInt( StringToFloat( Get2DAString( "parts_chest", "ACBONUS", nFila ) ) );
 }
 
 // Intensidad ("nivel") de una propiedad: el numero que se paga con factor*nivel^exponente.
@@ -435,7 +437,7 @@ string FORJA_tipoObjeto( object oItem ) {
         case BASE_ITEM_BOOTS:           return "BOT";
         case BASE_ITEM_BRACER:          return "BRA";
         case BASE_ITEM_ARMOR: {
-            int nCA = GetItemACValue( oItem );
+            int nCA = FORJA_indiceArmadura( oItem );
             if( nCA <= 3 ) return "ARL";
             if( nCA <= 5 ) return "ARM";
             return "ARP";
