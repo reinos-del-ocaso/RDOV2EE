@@ -1,3 +1,4 @@
+#include "kpb_nui_inc"
 void main()
 {
     int nConversation = GetListenPatternNumber();
@@ -40,12 +41,13 @@ void main()
 
         else
         {
-                int nAmount = (nBalance + nGold);
+                int nTributo = KPB_tributo(oPC, nGold); // (12/2026) por chat tambien se paga
+                int nAmount = (nBalance + nGold - nTributo);
                 SetCampaignInt("kpb_bank", "KPB_BANK_BALANCE", nAmount, oPC);
                 SetCampaignInt("kpb_bank", "KPB_DEPO_YEAR", iYear, oPC);
                 SetCampaignInt("kpb_bank", "KPB_DEPO_DAY", iDay, oPC);
                 SetCampaignInt("kpb_bank", "KPB_DEPO_MONTH", iMonth, oPC);
-                SpeakString("I have added your gold to your account.  Thank you for your business.");
+                SpeakString("He sumado el oro a su cuenta." + (nTributo > 0 ? " La ciudad retuvo " + IntToString(nTributo) + " monedas de tributo." : ""));
                 TakeGoldFromCreature(nGold, oPC, TRUE);
         }
     }
@@ -129,12 +131,13 @@ void main()
 
         else if (nGoldHeld >= 1)
         {
-                int nAmount = (nBalance + nGoldHeld);
+                int nTributo = KPB_tributo(oPC, nGoldHeld); // (12/2026) por chat tambien se paga
+                int nAmount = (nBalance + nGoldHeld - nTributo);
                 SetCampaignInt("kpb_bank", "KPB_BANK_BALANCE", nAmount, oPC);
                 SetCampaignInt("kpb_bank", "KPB_DEPO_YEAR", iYear, oPC);
                 SetCampaignInt("kpb_bank", "KPB_DEPO_DAY", iDay, oPC);
                 SetCampaignInt("kpb_bank", "KPB_DEPO_MONTH", iMonth, oPC);
-                SpeakString("I have added your gold to your account.  Thank you for your business.");
+                SpeakString("He sumado el oro a su cuenta." + (nTributo > 0 ? " La ciudad retuvo " + IntToString(nTributo) + " monedas de tributo." : ""));
                 TakeGoldFromCreature(nGoldHeld, oPC, TRUE);
         }
     }
