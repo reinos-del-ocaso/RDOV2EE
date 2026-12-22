@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de b14a2f4f; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 9d983d98; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -68,11 +68,11 @@ _This script handles the default behavior | that occurs when a player is dying. 
 incluye: prc_feat_const, prc_spell_const, prc_class_const, nw_i0_generic, domains_inc
 - L22 `void main()`
 
-## mod_onenter.nss (501 lineas)
-incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, domains_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma
-- L39 `void main()`
-- L242 `void prepararPersonajeNivel1(object oPC)`
-- L427 `void darVaritas(object oPC)`
+## mod_onenter.nss (508 lineas)
+incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, domains_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma, rdo_nomileg_inc
+- L40 `void main()`
+- L249 `void prepararPersonajeNivel1(object oPC)`
+- L434 `void darVaritas(object oPC)`
 
 ## mod_onequip.nss (83 lineas)
 incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc, inc_ca_arma
@@ -82,9 +82,9 @@ incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias
 ## mod_onheartbeat.nss (9 lineas)
 - L5 `void main()`
 
-## mod_onleave.nss (56 lineas)
-incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc
-- L7 `void main()`
+## mod_onleave.nss (57 lineas)
+incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc, rdo_nomileg_inc
+- L8 `void main()`
 
 ## mod_onlevelup.nss (30 lineas)
 incluye: deity_eventonlvl, reglasdelacasa, dmfi_voice_inc, rdo_clases_inc

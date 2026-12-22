@@ -1,4 +1,4 @@
-# Indice de `sge` (generado de b14a2f4f; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `sge` (generado de 9d983d98; regenerar: `python3 -I scripts/rdo.py indice`)
 
 Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados | lineas
 
