@@ -540,7 +540,8 @@ void ARN_soltar( object pc, object gloin ) {
     }
     ARN_anotar( pc );
     int nApuesta = ARN_apuesta( pc );
-    TakeGoldFromCreature( nApuesta, pc, TRUE );
+    // desde el evento de la ventana (OBJECT_SELF = modulo) el cobro directo no hace nada: lo ejecuta el PJ
+    AssignCommand( pc, TakeGoldFromCreature( nApuesta, pc, TRUE ) );
     // el area toma el CR del retador mientras dura
     SetLocalInt( oArea, "ARNcrOrig", GetLocalInt( oArea, RS_crArea_PN ) );
     SetLocalInt( oArea, "ARNftaOrig", GetLocalInt( oArea, RS_factorTransitoArea_PN ) );
