@@ -487,6 +487,16 @@ void CIB_intentarAdquirirItemAjeno( object acquiredBy, object acquiredItem, obje
 }
 
 
+// (12/2026) Devuelve al cofre del gremio en el acto (copia y destruye): con ActionGiveItem quedaria unos segundos en manos del PJ,
+// que podria usarlo, equiparlo o desconectarse con el.
+void CIB_devolverAlGremio( object item, object desde, object pj );
+void CIB_devolverAlGremio( object item, object desde, object pj ) {
+    if( GetIsObjectValid( desde ) && GetTag( desde ) == "GRM_boveda" && GetIsObjectValid( CopyItem( item, desde, TRUE ) ) )
+        DestroyObject( item );
+    else
+        CIB_regresarItemAOrigen( desde, pj, item );
+}
+
 // (12/2026) Item que sale del Cofre del gremio (marca "GRMen" = id del gremio, ver grm_cofre_inc). La balanza ya bajo a quien lo
 // guardo, asi que quien lo retira la sube (guardar y retirar uno mismo queda en cero). Sin permiso, o si supera el tope, vuelve.
 void CIB_retirarDelGremio( object item, object desde, object pj );
@@ -498,7 +508,7 @@ void CIB_retirarDelGremio( object item, object desde, object pj ) {
     SqlBindInt( q, "@g", nGrm );
     if( !SqlStep( q ) || ( SqlGetInt( q, 0 ) != 1 && !( SqlGetInt( q, 1 ) & 1 ) ) ) { // 1 = permiso de boveda (GRM_P_BOVEDA)
         SendMessageToPC( pj, "Tu rango no permite retirar objetos del cofre del gremio." );
-        CIB_regresarItemAOrigen( desde, pj, item );
+        CIB_devolverAlGremio( item, desde, pj );
         return;
     }
     int nValor = CIB_getItemGenuineGoldValue( item );
@@ -506,7 +516,7 @@ void CIB_retirarDelGremio( object item, object desde, object pj ) {
     if( !CIB_examinarPosibilidadAdquirir( balance, nValor ) ) {
         FloatingTextStringOnCreature( "Tu balanza intercambio esta muy elevada para retirar este ítem.\nValor actual: " +
             IntToString( CIB_getBalancePorcentual( balance.recibido - balance.dado, balance ) ) + "%", pj, FALSE );
-        CIB_regresarItemAOrigen( desde, pj, item );
+        CIB_devolverAlGremio( item, desde, pj );
         return;
     }
     int nPorc = CIB_getBalancePorcentual( CIB_registrarAdquisicion( balance, nValor ), balance );

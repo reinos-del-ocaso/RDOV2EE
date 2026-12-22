@@ -248,7 +248,7 @@ void GRM_ventanaNpc( object oPJ ) {
         jCol = GRM_agregar( jCol, GRM_campo( "grm_nombre", "Nombre", 30, 360.0 ) );
         jCol = GRM_agregar( jCol, GRM_label( "¿Cómo quieren que los llamen cuando tengan fama?" ) );
         jCol = GRM_agregar( jCol, GRM_campo( "grm_titulo", "Por ejemplo: Señores del Alba", 30, 360.0 ) );
-        jCol = GRM_agregar( jCol, GRM_boton( "Fundar", "grm_fundar", 160.0 ) );
+        jCol = GRM_agregar( jCol, GRM_fila( GRM_boton( "Aceptar", "grm_fundar", 140.0 ), GRM_boton( "Cancelar", "grm_cancelar", 140.0 ) ) );
         int nTok = GRM_abrir( oPJ, "grm_npc", "Registro de gremios", jCol, 420.0, 300.0 );
         NuiSetBind( oPJ, nTok, "grm_nombre", JsonString( "" ) );
         NuiSetBind( oPJ, nTok, "grm_titulo", JsonString( "" ) );
@@ -306,8 +306,9 @@ void GRM_fundar( object oPJ, string sNombre, string sTitulo ) {
     GRM_exec( "INSERT INTO grm_rango VALUES(@a, 3, 'Miembro', 0);", nGrm );
     GRM_ingresar( oPJ, nGrm, 1 );
     ExportSingleCharacter( oPJ );
-    SendMessageToPC( oPJ, "Has fundado " + sNombre + ". Escribe /guild para administrarlo." );
-    GRM_ventanaNpc( oPJ );
+    SendMessageToPC( oPJ, "Has fundado " + sNombre + " por " + IntToString( GRM_COSTO ) + " po." );
+    SendMessageToPC( oPJ, "Escribe /guild en el chat para administrar tu gremio: invitar, rangos y permisos." );
+    NuiDestroy( oPJ, NuiFindWindow( oPJ, "grm_npc" ) );
 }
 
 void GRM_oro( object oPJ, int nOro, int bRetirar );
@@ -594,7 +595,9 @@ void GRM_onNui() {
             SendMessageToPC( oPJ, "Acércate al Registrador de gremios." );
             return;
         }
-        if( sElem == "grm_fundar" )
+        if( sElem == "grm_cancelar" )
+            NuiDestroy( oPJ, nTok );
+        else if( sElem == "grm_fundar" )
             GRM_fundar( oPJ, JsonGetString( NuiGetBind( oPJ, nTok, "grm_nombre" ) ), JsonGetString( NuiGetBind( oPJ, nTok, "grm_titulo" ) ) );
         else if( sElem == "grm_dep" || sElem == "grm_ret" )
             GRM_oro( oPJ, StringToInt( JsonGetString( NuiGetBind( oPJ, nTok, "grm_oro" ) ) ), sElem == "grm_ret" );

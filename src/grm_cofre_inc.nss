@@ -93,13 +93,37 @@ void GRM_usarCofre( object oPJ ) {
     AssignCommand( oPJ, ActionInteractObject( oCofre ) );
 }
 
+// Guarda en la base ahora y vuelve a revisar mas tarde (un objeto devuelto puede tardar en llegar).
+void GRM_guardarCofre();
+void GRM_guardarCofre() {
+    DelayCommand( 0.5, GRM_sincronizar( OBJECT_SELF ) );
+    DelayCommand( 4.0, GRM_sincronizar( OBJECT_SELF ) );
+    DelayCommand( 12.0, GRM_sincronizar( OBJECT_SELF ) );
+}
+
+// Exporta el PJ enseguida para que la mochila guardada coincida con la base (si esta transformado, en el heartbeat).
+void GRM_exportar( object oPJ );
+void GRM_exportar( object oPJ ) {
+    effect e = GetFirstEffect( oPJ );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == EFFECT_TYPE_POLYMORPH ) {
+            SetLocalInt( oPJ, "isExportPending", TRUE );
+            return;
+        }
+        e = GetNextEffect( oPJ );
+    }
+    ExportSingleCharacter( oPJ );
+}
+
 // OnInventoryDisturbed del contenedor (OBJECT_SELF).
 void GRM_cofreCambio();
 void GRM_cofreCambio() {
     object oPJ = GetLastDisturbed();
     object oItem = GetInventoryDisturbItem();
-    if( !GetIsPC( oPJ ) || !GetIsObjectValid( oItem ) )
+    if( !GetIsPC( oPJ ) || !GetIsObjectValid( oItem ) ) {
+        GRM_guardarCofre();
         return;
+    }
     int nGrm = GetLocalInt( OBJECT_SELF, "GRMg" );
     int bMiembro = GRM_de( oPJ ) == nGrm;
 
@@ -126,8 +150,13 @@ void GRM_cofreCambio() {
             }
             if( sNo != "" ) {
                 SendMessageToPC( oPJ, sNo );
-                SetLocalInt( oItem, "GRMrech", TRUE );
-                ActionGiveItem( oItem, oPJ );
+                if( GetHasInventory( oItem ) ) {
+                    SetLocalInt( oItem, "GRMrech", TRUE );
+                    ActionGiveItem( oItem, oPJ );
+                }
+                else if( GetIsObjectValid( CopyItem( oItem, oPJ, TRUE ) ) )
+                    DestroyObject( oItem );
+                GRM_guardarCofre();
                 return;
             }
             SetLocalInt( oItem, "GRMen", nGrm );
@@ -153,9 +182,7 @@ void GRM_cofreCambio() {
         if( bMiembro && ( GRM_permisos( oPJ ) & GRM_P_BOVEDA ) )
             GRM_avisar( nGrm, GetName( oPJ ) + " saca " + GetName( oItem ) + " del cofre." );
     }
-    SetLocalInt( oPJ, "isExportPending", TRUE ); // se exporta en el proximo heartbeat
-    // otra pasada mas tarde: el CIB puede devolver el objeto unos segundos despues
-    DelayCommand( 0.5, GRM_sincronizar( OBJECT_SELF ) );
-    DelayCommand( 4.0, GRM_sincronizar( OBJECT_SELF ) );
-    DelayCommand( 12.0, GRM_sincronizar( OBJECT_SELF ) );
+    GRM_sincronizar( OBJECT_SELF );
+    GRM_guardarCofre();
+    DelayCommand( 1.0, GRM_exportar( oPJ ) );
 }
