@@ -4,6 +4,7 @@
 #include "rdo_nom_ui"
 #include "ips_examen_inc"
 #include "guardia_inc"
+#include "grm_inc"
 #include "forja_inc"
 #include "rdo_nomileg_inc"
 void main() {
@@ -13,6 +14,7 @@ void main() {
     RDO_nomOnNui();
     IPS_examenOnNui();
     GRD_onNui();
+    GRM_onNui();
     FORJA_onNui();
     RDO_nombreOnNui();
 }

@@ -51,6 +51,13 @@ void main()
         return;
     }
 
+    // (12/2026) /guild: administracion del gremio (grm_inc)
+    if( GetStringLowerCase( message.content ) == "/guild" && !GetIsDM( message.speaker ) ) {
+        ExecuteScript( "grm_cmd", message.speaker );
+        SetPCChatMessage( "" );
+        return;
+    }
+
     // (12/2026) /elfico, /enano... /comun: idioma que habla el jugador (ver rdo_chat_inc). El comando no se muestra en el chat.
     if( RCH_comando( message.speaker, message.content ) ) {
         SetPCChatMessage( "" );

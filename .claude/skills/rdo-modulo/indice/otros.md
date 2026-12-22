@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de a2d389bf; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de b172086f; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -68,11 +68,11 @@ _This script handles the default behavior | that occurs when a player is dying. 
 incluye: prc_feat_const, prc_spell_const, prc_class_const, nw_i0_generic, domains_inc
 - L22 `void main()`
 
-## mod_onenter.nss (508 lineas)
+## mod_onenter.nss (510 lineas)
 incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, domains_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma, rdo_nomileg_inc
 - L40 `void main()`
-- L249 `void prepararPersonajeNivel1(object oPC)`
-- L434 `void darVaritas(object oPC)`
+- L251 `void prepararPersonajeNivel1(object oPC)`
+- L436 `void darVaritas(object oPC)`
 
 ## mod_onequip.nss (83 lineas)
 incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc, inc_ca_arma
@@ -95,13 +95,13 @@ _Put into: OnModuleLoad Event | This example script demonstrates how to tweak th
 incluye: x2_inc_switches, deity_onload, reglasdelacasa, item_inc, inventario_inc, ips_inc, ra_inc, nwnx_inc, muerte_inc, qst_inc
 - L49 `void main()`
 
-## mod_onplayerchat.nss (128 lineas)
+## mod_onplayerchat.nss (135 lineas)
 _Notas sobre este evento - by dragoncin | La idea de este evento es poder modificar el volumen y el texto de los mensajes | que escriban los jugadores. | Por ende, toda funcion que se ejecute y haga cambios sobre el mensaje debe_
 incluye: colors_inc, dmfi_voice_inc, volumectrl_inc, dmspy_inc, listener_inc, rdo_nom_ui, rdo_chat_inc
 - L40 `void main()`
-- L93 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
-- L118 `int GetIsOutOfCharacter(struct ChatMessage message)`
-- L123 `struct ChatMessage ColorOOC(struct ChatMessage message)`
+- L100 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
+- L125 `int GetIsOutOfCharacter(struct ChatMessage message)`
+- L130 `struct ChatMessage ColorOOC(struct ChatMessage message)`
 consts: SILENCED_MESSAGE, ASLEEP_MESSAGE, OUT_OF_CHARACTER_TAG
 
 ## mod_onrespawn.nss (97 lineas)
@@ -155,7 +155,7 @@ incluye: cib_frente, spc_inc, ips_basic_inc, infamia_inc
 - L41 `void Muerte_perdidaDeBienes(object cueporPjMatado, int oroQueCargaba, object matador)`
 consts: Muerte_RELACION_PERDIDAS_SOBRE_CONCERVAS_POR_UNIDAD_DE_DESAFIO
 
-## muerte_inc.nss (670 lineas)
+## muerte_inc.nss (714 lineas)
 incluye: matasumon, sacahench, location_tools, cib_oro, muerte_goodslost, rdo_spinc, penaporperdon, infamia_inc
 - L67 `void Muerte_asociarCadaverConPj(object pjMuerto, object cuerpoItem, object cadaver)`
 - L81 `object Muerte_getCadaverItem(object pjMuerto)`
@@ -169,21 +169,24 @@ incluye: matasumon, sacahench, location_tools, cib_oro, muerte_goodslost, rdo_sp
 - L227 `void viajarAlFugue_paso1(object matador, int crearCadaver = TRUE)`
 - L281 `void Raise(object oPlayer)`
 - L320 `void consumirTodosLosConjuros(int distribucionTemporal=9)`
-- L332 `void Muerte_esperarEncarcelado(object areaJaulas, int minutosRestantes, int consumirHechizos)`
-- L365 `void Muerte_onPjEntersJailsArea(object pj)`
-- L394 `void Muerte_encarcelarPorMulta(object pjAtrapado, int minutos)`
-- L402 `void Muerte_encarcelarPorInfamia(object pjAtrapado, int minutos)`
-- L409 `void Muerte_aplicarEntregaPendiente(object pj)`
-- L425 `void viajarALaCarcel()`
-- L446 `void ExecDeathActions(object matador, object pjMatado)`
-- L506 `void Muerte_onAcquire_step2(object oUser)`
-- L516 `void Muerte_onAcquire(object oUser, object itemCadaver)`
-- L535 `void Muerte_onUnacquire(object cargador, object item)`
-- L566 `void Muerte_destruirCuerposCargados(object cargador)`
-- L577 `void destruirse()`
-- L585 `void Muerte_onPjEntersArea(object pj)`
-- L626 `void Muerte_resucitar(int cantIntentosPrevios=0, int volverAltar = FALSE)`
-consts: WAYPOINT_FUGUE, Muerte_condicionResurreccion_VN, Muerte_REVIVIDO_CON_RAISE_DEAD, Muerte_REVIVIDO_CON_RESURRECTION, Muerte_REVIVIDO_CON_TRUERESURRECTION, Muerte_altarActivo_VN, Muerte_Penitencia_fechaFin_MVP, Muerte_IndicesCadaveres_FILE_NAME, Muerte_IndicesCadaveres_ESTA_INICIALIZADO, Muerte_IndicesCadaveres_INDICE_TABLA_CADAVERES, Muerte_ULTIMO_NUMERO_DE_SERIE, Muerte_CadaveresCriatura_FILE_NAME, Muerte_CadaveresLoc_FILE_NAME, Muerte_CadaveresLoc_PREFIJO_INDICE_AREA, Muerte_CadaveresLoc_PREFIJO_INDICE_POSICION, Muerte_CadaveresLoc_PREFIJO_INDICE_DIRECCION, Muerte_PREFIJO_CADAVER_ITEM, Muerte_PREFIJO_CADAVER_ITEM_LENGTH, Muerte_CADAVER_RELACIONADO, Muerte_ITEMCADAVER_RELACIONADO, Muerte_PJ_RELACIONADO, Muerte_PJ_RELACIONADO_NOMBRE
+- L337 `void Muerte_fijarCarcel(object pj, object oGuardia)`
+- L343 `location Muerte_celda(object pj)`
+- L365 `int Muerte_esCarcelDeCiudad(object oArea)`
+- L370 `void Muerte_esperarEncarcelado(object areaJaulas, int minutosRestantes, int consumirHechizos)`
+- L408 `void Muerte_onPjEntersJailsArea(object pj)`
+- L437 `void Muerte_encarcelarPorMulta(object pjAtrapado, int minutos)`
+- L444 `void Muerte_encarcelarPorInfamia(object pjAtrapado, int minutos)`
+- L451 `void Muerte_aplicarEntregaPendiente(object pj)`
+- L469 `void viajarALaCarcel()`
+- L489 `void ExecDeathActions(object matador, object pjMatado)`
+- L550 `void Muerte_onAcquire_step2(object oUser)`
+- L560 `void Muerte_onAcquire(object oUser, object itemCadaver)`
+- L579 `void Muerte_onUnacquire(object cargador, object item)`
+- L610 `void Muerte_destruirCuerposCargados(object cargador)`
+- L621 `void destruirse()`
+- L629 `void Muerte_onPjEntersArea(object pj)`
+- L670 `void Muerte_resucitar(int cantIntentosPrevios=0, int volverAltar = FALSE)`
+consts: WAYPOINT_FUGUE, Muerte_condicionResurreccion_VN, Muerte_REVIVIDO_CON_RAISE_DEAD, Muerte_REVIVIDO_CON_RESURRECTION, Muerte_REVIVIDO_CON_TRUERESURRECTION, Muerte_altarActivo_VN, Muerte_Penitencia_fechaFin_MVP, Muerte_IndicesCadaveres_FILE_NAME, Muerte_IndicesCadaveres_ESTA_INICIALIZADO, Muerte_IndicesCadaveres_INDICE_TABLA_CADAVERES, Muerte_ULTIMO_NUMERO_DE_SERIE, Muerte_CadaveresCriatura_FILE_NAME, Muerte_CadaveresLoc_FILE_NAME, Muerte_CadaveresLoc_PREFIJO_INDICE_AREA, Muerte_CadaveresLoc_PREFIJO_INDICE_POSICION, Muerte_CadaveresLoc_PREFIJO_INDICE_DIRECCION, Muerte_PREFIJO_CADAVER_ITEM, Muerte_PREFIJO_CADAVER_ITEM_LENGTH, Muerte_CADAVER_RELACIONADO, Muerte_ITEMCADAVER_RELACIONADO, Muerte_PJ_RELACIONADO, Muerte_PJ_RELACIONADO_NOMBRE, Muerte_CARCEL_BROSNA, Muerte_CARCEL_TOBARO
 
 ## muerte_statu_use.nss (14 lineas)
 incluye: muerte_inc

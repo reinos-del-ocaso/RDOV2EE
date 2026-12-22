@@ -309,7 +309,7 @@ string ARN_fraseGloin( int bGano, int nInfame, string sQuien ) {
 // Gloin y los guardias comentan el resultado segun la reputacion del retador (infamia o fama reconocida).
 void ARN_reaccion( object oArea, object pc, object gloin, int bGano );
 void ARN_reaccion( object oArea, object pc, object gloin, int bGano ) {
-    int nInfame = INF_nivel( INF_get( pc ) ) >= INF_NIVEL_BUSCADO;
+    int nInfame = INF_nivel( INF_get( pc, "benz" ) ) >= INF_NIVEL_BUSCADO;
     int nForma = QST_formaDeLlamar( pc, gloin );
     string sQuien = nForma > 0 ? QST_tratamiento( pc, nForma ) : "";
     AssignCommand( gloin, SpeakString( ARN_fraseGloin( bGano, nInfame, sQuien ) ) );

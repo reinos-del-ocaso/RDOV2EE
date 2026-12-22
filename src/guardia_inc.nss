@@ -161,7 +161,7 @@ string GRD_texto( object oPC ) {
     if( nModo == 2 )
         return s;
     if( nModo == 1 ) {
-        int nMin = INF_nivel( INF_get( oPC ) );
+        int nMin = INF_nivel( INF_get( oPC, INF_ciudadDeGuardia( GetLocalObject( oPC, "GRDguardia" ) ) ) );
         s += "\n\nSi te entregas pasarás " + IntToString( nMin ) + " minutos en la cárcel y tu infamia bajará un nivel al salir.";
         if( GetLocalInt( oPC, "GRDultima" ) )
             s += "\n\nEs tu última oportunidad: entrégate en paz o te atacamos.";
@@ -256,8 +256,11 @@ void GRD_resolverEnPaz( object oPC, string sDicho ) {
 void GRD_atacar( object oPC, string sDicho );
 void GRD_atacar( object oPC, string sDicho ) {
     object oGuardia = GetLocalObject( oPC, "GRDguardia" );
-    if( GetLocalInt( oPC, "GRDmodo" ) == 0 )
+    if( GetLocalInt( oPC, "GRDmodo" ) == 0 ) {
+        // (12/2026) el incidente de esta pelea ya queda anotado: los golpes que sigan no suman otro (grd_agresion)
+        SetLocalInt( oPC, "GRDagr" + GetLocalString( oPC, "GRDciudad" ), GRD_ahora() + FloatToInt( GRD_ENOJO_SEG ) );
         GRD_anotar( oPC, GetLocalString( oPC, "GRDciudad" ), 0 );
+    }
     else if( GetLocalInt( oPC, "GRDmodo" ) == 1 ) { // se resistio al arresto por infamia: si cae en manos de los guardias, la pena es el doble
         SetLocalInt( oPC, "INFdoble", TRUE );
         DelayCommand( GRD_DOBLE_SEG, DeleteLocalInt( oPC, "INFdoble" ) );
@@ -296,6 +299,7 @@ void GRD_decisionTarde( object oPC, int nToken ) {
     GRD_decir( oGuardia, "Se acabó mi paciencia. ¡Acompáñenme a la cárcel!" );
     SendMessageToPC( oPC, "Tardaste demasiado en decidir. La guardia te lleva a la cárcel." );
     GRD_liberar( oPC );
+    Muerte_fijarCarcel( oPC, oGuardia );
     ExecuteScript( nModo == 1 ? "grd_carcinf" : "grd_carcel", oPC );
 }
 
@@ -421,14 +425,14 @@ object GRD_duenoConectado( object oItem ) {
 
 // Cuerpo (item "Cuerpo...") de un jugador buscado (infamia 3+) que oPC lleve encima. Si el dueño esta conectado debe estar en el plano de la fuga;
 // si esta desconectado tambien vale (la pena queda pendiente). OBJECT_INVALID si no hay.
-object GRD_cuerpoBuscado( object oPC );
-object GRD_cuerpoBuscado( object oPC ) {
+object GRD_cuerpoBuscado( object oPC, string sInfCiudad );
+object GRD_cuerpoBuscado( object oPC, string sInfCiudad ) {
     object oItem = GetFirstItemInInventory( oPC );
     while( GetIsObjectValid( oItem ) ) {
         if( GetStringLeft( GetTag( oItem ), Muerte_PREFIJO_CADAVER_ITEM_LENGTH ) == Muerte_PREFIJO_CADAVER_ITEM ) {
             string sClave = GRD_claveCuerpo( oItem );
             object oPj = GRD_duenoConectado( oItem );
-            if( sClave != "" && ( !GetIsObjectValid( oPj ) || GetTag( GetArea( oPj ) ) == "fugue" ) && INF_nivelPorClave( sClave ) >= INF_NIVEL_BUSCADO )
+            if( sClave != "" && ( !GetIsObjectValid( oPj ) || GetTag( GetArea( oPj ) ) == "fugue" ) && INF_nivelPorClave( sClave, sInfCiudad ) >= INF_NIVEL_BUSCADO )
                 return oItem;
         }
         oItem = GetNextItemInInventory( oPC );
@@ -483,7 +487,7 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
 
     // 1) lleva el cuerpo de un buscado: ofrecer entregarlo
     if( bLibre && GetDistanceBetween( oGuardia, oPC ) <= GRD_CUERPO_DIST ) {
-        object oCuerpo = GRD_cuerpoBuscado( oPC );
+        object oCuerpo = GRD_cuerpoBuscado( oPC, INF_ciudadDeGuardia( oGuardia ) );
         if( GetIsObjectValid( oCuerpo ) ) {
             SetLocalObject( oPC, "GRDcuerpo", oCuerpo );
             SetLocalString( oPC, "GRDmsg", "Ese cuerpo es el de un criminal buscado por la guardia. Si lo entregas, cumplirá su condena en la cárcel, el doble de tiempo. ¿Lo entregas?" );
@@ -493,7 +497,7 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
     }
 
     // 2) infamia nivel 3+: el guardia tira Saber local contra 20 - nivel de infamia (cada guardia, como mucho una vez cada 5 minutos)
-    int nInf = INF_nivel( INF_get( oPC ) );
+    int nInf = INF_nivel( INF_get( oPC, INF_ciudadDeGuardia( oGuardia ) ) );
     if( bLibre && nInf >= INF_NIVEL_BUSCADO && GetLocalInt( oGuardia, "INFtiradaHasta" ) <= nAhora ) {
         SetLocalInt( oGuardia, "INFtiradaHasta", nAhora + GRD_INF_TIRADA_SEG );
         if( d20() + GetSkillRank( SKILL_LORE_LOCAL, oGuardia ) >= 20 - nInf ) {
@@ -575,14 +579,16 @@ void GRD_entregarCuerpo( object oPC, object oGuardia ) {
     }
     string sClave = GRD_claveCuerpo( oItem );
     object oPj = GRD_duenoConectado( oItem );
-    if( sClave == "" || INF_nivelPorClave( sClave ) < INF_NIVEL_BUSCADO || ( GetIsObjectValid( oPj ) && GetTag( GetArea( oPj ) ) != "fugue" ) ) {
+    string sInfCiudad = INF_ciudadDeGuardia( oGuardia );
+    if( sClave == "" || INF_nivelPorClave( sClave, sInfCiudad ) < INF_NIVEL_BUSCADO || ( GetIsObjectValid( oPj ) && GetTag( GetArea( oPj ) ) != "fugue" ) ) {
         GRD_decir( oGuardia, "Ese cuerpo ya no nos sirve. Quédatelo." );
         return;
     }
-    INF_guardarPena( sClave, 2 * INF_nivelPorClave( sClave ) );
+    INF_guardarPena( sClave, 2 * INF_nivelPorClave( sClave, sInfCiudad ) + ( sInfCiudad == "bro" ? 1000 : ( sInfCiudad == "tob" ? 2000 : 0 ) ) );
     DestroyObject( oItem );
-    if( GetIsObjectValid( oPj ) )
+    if( GetIsObjectValid( oPj ) ) {
         Muerte_aplicarEntregaPendiente( oPj ); // conectado: revive ya en la carcel
+    }
     GRD_decir( oGuardia, "Buen trabajo. De aquí nos encargamos nosotros." );
 }
 
@@ -682,6 +688,7 @@ void GRD_onNui() {
         GRD_cerrarVentana( oPC );
         GRD_decir( oGuardia, nModoAc == 1 ? "Acompáñenme. Tiempo en el calabozo te hará pensar." : "Acompáñenme. Tres minutos en el calabozo te harán pensar." );
         GRD_liberar( oPC );
+        Muerte_fijarCarcel( oPC, oGuardia );
         ExecuteScript( nModoAc == 1 ? "grd_carcinf" : "grd_carcel", oPC );
     }
     else if( sElem == "g_entregar" ) {
