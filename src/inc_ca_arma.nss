@@ -11,6 +11,20 @@ int CaArma_esDoble( object oItem ) {
     return nBase == BASE_ITEM_DOUBLEAXE || nBase == BASE_ITEM_DIREMACE || nBase == BASE_ITEM_TWOBLADEDSWORD;
 }
 
+// Pone o quita " (CA de escudo)" en el nombre de un arma doble, segun tenga CA o no.
+const string CaArma_SUFIJO = " (CA de escudo)";
+void CaArma_marcarNombre( object oItem, int bTieneCA );
+void CaArma_marcarNombre( object oItem, int bTieneCA ) {
+    if( !CaArma_esDoble( oItem ) )
+        return;
+    string sNombre = GetName( oItem );
+    int nPos = FindSubString( sNombre, CaArma_SUFIJO );
+    if( bTieneCA && nPos < 0 )
+        SetName( oItem, sNombre + CaArma_SUFIJO );
+    else if( !bTieneCA && nPos >= 0 )
+        SetName( oItem, GetStringLeft( sNombre, nPos ) + GetStringRight( sNombre, GetStringLength( sNombre ) - nPos - GetStringLength( CaArma_SUFIJO ) ) );
+}
+
 // Saca la propiedad de CA del item (si la tiene) y recuerda su valor. Devuelve la CA del item.
 int CaArma_guardar( object oItem );
 int CaArma_guardar( object oItem ) {
@@ -24,9 +38,10 @@ int CaArma_guardar( object oItem ) {
         }
         ip = GetNextItemProperty( oItem );
     }
-    if( nProp > 0 )
+    if( nProp > 0 ) {
         SetLocalInt( oItem, CaArma_VN, nProp );
-    else
+        CaArma_marcarNombre( oItem, TRUE ); // armas con CA fija, sin IPS
+    } else
         nProp = GetLocalInt( oItem, CaArma_VN );
     return nProp;
 }

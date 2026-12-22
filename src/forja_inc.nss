@@ -856,6 +856,7 @@ void FORJA_reescribir( object oItem, string sNuevos, float fBase, int nBase, int
             SetName( oItem, GetStringLeft( sNombre, nPos ) );
     }
     SetTag( oItem, IPS_ITEM_TAG_PREFIX + B62_build2( nNivel31 ) + B62_build2( nFlags ) + sSoloTag );
+    IPS_Item_marcarCaEscudo( oItem ); // (12/2026) arma doble que gana o pierde CA
     IPS_Item_activateChosenProperties( oItem, OBJECT_INVALID, 0, 0 );
 }
 

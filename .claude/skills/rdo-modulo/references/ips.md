@@ -81,6 +81,8 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 
 - El juego trata la CA de un arma como desvio. `inc_ca_arma.nss`: con el arma doble equipada quita la propiedad (guarda el valor en el local `RdO_CAEscudo` del item) y aplica un efecto de CA de escudo con tag `RDO_CA_ARMA`; al desequipar repone la propiedad.
 - Enganches: `mod_onequip` (despues del IPS), `mod_onunequip` (antes del IPS), `heartbeat_inc` (repone el efecto tras muerte, etc.) y `mod_onenter`.
+- El nombre del arma lleva " (CA de escudo)" solo si tiene CA: `IPS_Item_marcarCaEscudo` (`ips_inc`) al generar, al adquirir o entrar al mundo y al modificar en la forja.
+- Solo se quita el efecto propio (por su tag); los de conjuros no se tocan.
 
 ## Regeneracion normal (12/2026)
 
