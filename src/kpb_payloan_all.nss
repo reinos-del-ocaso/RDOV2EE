@@ -149,7 +149,7 @@ int nNewBalanceF = (nBalance + (nNewInterest * 8));
   {
   int nNewBalance = (nBalance + (nNewInterest * 8));
   TakeGoldFromCreature(nNewBalance, oPC, TRUE);
-  SpeakString("You have paid " + IntToString(nNewBalance) + " gold.  You now owe nothing to the bank.", TALKVOLUME_TALK);
+  SpeakString("Usted pagó " + IntToString(nNewBalance) + " monedas de oro. Ya no le debe nada al banco.", TALKVOLUME_TALK);
   int nNewCredit = nOldCredit - (nImprovedCredit * 6);
   SetCampaignInt("kpb_bank", "KPB_CREDIT_AMT", nNewCredit, oPC);
   SetCampaignInt("kpb_bank", "KPB_LOAN_AMT", 0, oPC);

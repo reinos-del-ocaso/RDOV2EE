@@ -435,7 +435,9 @@ void TAB_pagarReclamo( object pc, int i ) {
     DeleteLocalString( pc, "TABc" + sI + "_id" );
     GiveGoldToCreature( pc, nOro );
     SendMessageToPC( pc, "Recompensa del tablón: " + IntToString( nOro ) + " de oro." );
-    QST_sumarFama( pc, nFama );
+    // (12/2026) el tablon no computa fama (ni la de gremio) a quien cobra disfrazado
+    if( GetLocalString( pc, "RDOdisfTok" ) == "" )
+        QST_sumarFama( pc, nFama );
     if( nCat > 0 )
         AddJournalQuestEntry( TAB_DIARIO + IntToString( nCat ), 4, pc, FALSE, FALSE, TRUE );
 }

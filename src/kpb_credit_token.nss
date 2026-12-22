@@ -5,7 +5,7 @@ int StartingConditional()
   int nGlobalInterest = GetCampaignInt("kpb_bank", "KPB_GLO_INT");
   if (nCredit <= 24)
   {
-   SetCustomToken(20,"terrible");
+   SetCustomToken(20,"pésimo");
    int nPersonalCredit = 25;
    int nAdjustedInterest = nGlobalInterest + nPersonalCredit;
    string sAdjustedInterest = IntToString(nAdjustedInterest);
@@ -23,7 +23,7 @@ int StartingConditional()
   }
   if (nCredit >= 71 && nCredit <= 100)
   {
-   SetCustomToken(20,"average");
+   SetCustomToken(20,"regular");
    int nPersonalCredit = 16;
    int nAdjustedInterest = nGlobalInterest + nPersonalCredit;
    string sAdjustedInterest = IntToString(nAdjustedInterest);
@@ -32,7 +32,7 @@ int StartingConditional()
   }
   if (nCredit >= 101 && nCredit <= 200)
   {
-   SetCustomToken(20,"decent");
+   SetCustomToken(20,"aceptable");
    int nPersonalCredit = 12;
    int nAdjustedInterest = nGlobalInterest + nPersonalCredit;
    string sAdjustedInterest = IntToString(nAdjustedInterest);
@@ -41,7 +41,7 @@ int StartingConditional()
   }
   if (nCredit >= 201 && nCredit <= 350)
   {
-   SetCustomToken(20,"good");
+   SetCustomToken(20,"bueno");
    int nPersonalCredit = 8;
    int nAdjustedInterest = nGlobalInterest + nPersonalCredit;
    string sAdjustedInterest = IntToString(nAdjustedInterest);
@@ -50,7 +50,7 @@ int StartingConditional()
   }
   if (nCredit > 350)
   {
-   SetCustomToken(20,"excellent");
+   SetCustomToken(20,"excelente");
    int nPersonalCredit = 4;
    int nAdjustedInterest = nGlobalInterest + nPersonalCredit;
    string sAdjustedInterest = IntToString(nAdjustedInterest);

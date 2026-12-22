@@ -26,17 +26,17 @@ if (nGold >= nInvestment && nInvested < 1)
     SetCampaignInt("kpb_bank", "KPB_INVEST_YEAR", iYear, oPC);
     SetCampaignInt("kpb_bank", "KPB_INVEST_DAY", iDay, oPC);
     SetCampaignInt("kpb_bank", "KPB_INVEST_MONTH", iMonth, oPC);
-    SpeakString("You have invested 3000 gold into a local Merchant.  Give the bank one day to invest your gold.", TALKVOLUME_TALK);
+    SpeakString("Invirtió 3000 monedas de oro en un comerciante local. Dele al banco un día para colocar su oro.", TALKVOLUME_TALK);
     return;
     }
 if (nInvested == 1)
     {
-    SpeakString("Sorry, you may not invest in more than one project at a time.", TALKVOLUME_TALK);
+    SpeakString("Lo siento, no puede invertir en más de un proyecto a la vez.", TALKVOLUME_TALK);
     return;
     }
 else
     {
-    SpeakString("Sorry, you do not have enough gold to invest!", TALKVOLUME_TALK);
+    SpeakString("Lo siento, no tiene suficiente oro para invertir.", TALKVOLUME_TALK);
     return;
     }
 }

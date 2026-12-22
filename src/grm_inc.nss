@@ -81,6 +81,13 @@ void GRM_tablas() {
         GRM_exec( "ALTER TABLE grm_miembro ADD COLUMN fama0 INTEGER;" );
         GRM_exec( "ALTER TABLE grm_miembro ADD COLUMN infamia0 INTEGER;" );
     }
+    // (12/2026) cuanto dejo y saco cada uno: oro de la cuenta y valor de objetos de la boveda
+    if( !GRM_num( "SELECT COUNT(*) FROM pragma_table_info('grm_miembro') WHERE name = 'oro_dep';" ) ) {
+        GRM_exec( "ALTER TABLE grm_miembro ADD COLUMN oro_dep INTEGER NOT NULL DEFAULT 0;" );
+        GRM_exec( "ALTER TABLE grm_miembro ADD COLUMN oro_ret INTEGER NOT NULL DEFAULT 0;" );
+        GRM_exec( "ALTER TABLE grm_miembro ADD COLUMN obj_dep INTEGER NOT NULL DEFAULT 0;" );
+        GRM_exec( "ALTER TABLE grm_miembro ADD COLUMN obj_ret INTEGER NOT NULL DEFAULT 0;" );
+    }
     GRM_exec( "CREATE TABLE IF NOT EXISTS grm_rango(grm INTEGER, rango INTEGER, nombre TEXT, permisos INTEGER, PRIMARY KEY(grm, rango));" );
     GRM_exec( "CREATE TABLE IF NOT EXISTS grm_objeto(id INTEGER PRIMARY KEY AUTOINCREMENT, grm INTEGER NOT NULL, pj TEXT, quien TEXT, nombre TEXT, valor INTEGER, obj BLOB);" );
 }
@@ -305,13 +312,18 @@ void GRM_ventanaNpc( object oPJ ) {
     jFila = JsonArrayInsert( jFila, GRM_boton( "Depositar", "grm_dep", 110.0 ) );
     jFila = JsonArrayInsert( jFila, GRM_boton( "Retirar", "grm_ret", 110.0, bRetira ) );
     jCol = GRM_agregar( jCol, NuiRow( jFila ) );
+    jCol = GRM_agregar( jCol, NuiHeight( NuiLabel( NuiBind( "grm_aviso" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 26.0 ) );
+    jCol = GRM_agregar( jCol, NuiEnabled( GRM_boton( "Confirmar depósito", "grm_conf", 220.0 ), NuiBind( "grm_confirmar" ) ) );
 
     jCol = GRM_agregar( jCol, GRM_label( "Los objetos se guardan en el Cofre del gremio, en este banco." ) );
     jCol = GRM_agregar( jCol, GRM_boton( "Abandonar el gremio", "grm_salir", 220.0 ) );
     if( GRM_puedeReclamar( oPJ ) )
         jCol = GRM_agregar( jCol, GRM_boton( "Reclamar el mando", "grm_reclamar", 220.0 ) );
-    int nTok = GRM_abrir( oPJ, "grm_npc", "Gremio", jCol, 480.0, 340.0 );
+    int nTok = GRM_abrir( oPJ, "grm_npc", "Gremio", jCol, 480.0, 420.0 );
+    DeleteLocalInt( oPJ, "GRMdep" );
     NuiSetBind( oPJ, nTok, "grm_oro", JsonString( "" ) );
+    NuiSetBind( oPJ, nTok, "grm_aviso", JsonString( "Hay tributo si la cuenta supera " + IntToString( KPB_TRIBUTO_GREMIO ) + " po." ) );
+    NuiSetBind( oPJ, nTok, "grm_confirmar", JsonBool( FALSE ) );
 }
 
 void GRM_fundar( object oPJ, string sNombre, string sTitulo );
@@ -347,8 +359,8 @@ void GRM_fundar( object oPJ, string sNombre, string sTitulo ) {
     NuiDestroy( oPJ, NuiFindWindow( oPJ, "grm_npc" ) );
 }
 
-void GRM_oro( object oPJ, int nOro, int bRetirar );
-void GRM_oro( object oPJ, int nOro, int bRetirar ) {
+void GRM_oro( object oPJ, int nOro, int bRetirar, int bConfirmado = FALSE );
+void GRM_oro( object oPJ, int nOro, int bRetirar, int bConfirmado = FALSE ) {
     int nGrm = GRM_de( oPJ );
     if( !nGrm || nOro <= 0 )
         return;
@@ -369,13 +381,17 @@ void GRM_oro( object oPJ, int nOro, int bRetirar ) {
         GiveGoldToCreature( oPJ, nOro );
         CIB_Oro_ajustarTrueque( oPJ, nOro );
         nPorc = CIB_getBalancePorcentual( CIB_registrarAdquisicion( balance, nOro ), balance );
-        GRM_exec( "UPDATE grm_miembro SET balanza = balanza + @a WHERE pj = @s;", nOro, 0, sPj );
+        GRM_exec( "UPDATE grm_miembro SET balanza = balanza + @a, oro_ret = oro_ret + @a WHERE pj = @s;", nOro, 0, sPj );
     } else {
         // (12/2026) las cuentas de gremio pagan tributo recien a partir de un millon; si toca, se pide repetir
         int nTributo = KPB_tributoDe( GRM_num( "SELECT fondos FROM grm WHERE id = @a;", nGrm ), nOro, KPB_TRIBUTO_GREMIO );
-        if( nTributo > 0 && GetLocalInt( oPJ, "GRMdep" ) != nOro ) {
+        // si el tributo subio desde que se mostro (deposito otro miembro), se vuelve a preguntar
+        if( nTributo > 0 && ( !bConfirmado || nTributo > GetLocalInt( oPJ, "GRMtrib" ) ) ) {
+            int nTok = NuiFindWindow( oPJ, "grm_npc" );
             SetLocalInt( oPJ, "GRMdep", nOro );
-            SendMessageToPC( oPJ, "Tributo de la ciudad: " + IntToString( nTributo ) + " po. Pulsa Depositar otra vez para confirmar." );
+            SetLocalInt( oPJ, "GRMtrib", nTributo );
+            NuiSetBind( oPJ, nTok, "grm_aviso", JsonString( "Tributo: " + IntToString( nTributo ) + " po. Entran " + IntToString( nOro - nTributo ) + " al gremio." ) );
+            NuiSetBind( oPJ, nTok, "grm_confirmar", JsonBool( TRUE ) );
             return;
         }
         DeleteLocalInt( oPJ, "GRMdep" );
@@ -387,7 +403,7 @@ void GRM_oro( object oPJ, int nOro, int bRetirar ) {
         if( nTributo > 0 )
             SendMessageToPC( oPJ, "La ciudad retuvo " + IntToString( nTributo ) + " po de tributo." );
         nPorc = CIB_getBalancePorcentual( CIB_registrarPerdida( balance, nOro ), balance );
-        GRM_exec( "UPDATE grm_miembro SET balanza = balanza - @a WHERE pj = @s;", nOro - nTributo, 0, sPj );
+        GRM_exec( "UPDATE grm_miembro SET balanza = balanza - @a, oro_dep = oro_dep + @a WHERE pj = @s;", nOro - nTributo, 0, sPj );
     }
     SendMessageToPC( oPJ, "Tu balanza de intercambio quedó en " + IntToString( nPorc ) + "%." );
     ExportSingleCharacter( oPJ );
@@ -449,7 +465,7 @@ void GRM_panel( object oPJ ) {
         jCol = GRM_agregar( jCol, GRM_label( "INTEGRANTES" ) );
     }
 
-    sqlquery q = GRM_q( "SELECT m.pj, m.rango, r.nombre, m.balanza FROM grm_miembro m LEFT JOIN grm_rango r ON r.grm = m.grm AND r.rango = m.rango WHERE m.grm = @g AND @t = 0 ORDER BY m.rango, m.ingreso;" );
+    sqlquery q = GRM_q( "SELECT m.pj, m.rango, r.nombre, m.balanza, m.oro_dep, m.oro_ret, m.obj_dep, m.obj_ret FROM grm_miembro m LEFT JOIN grm_rango r ON r.grm = m.grm AND r.rango = m.rango WHERE m.grm = @g AND @t = 0 ORDER BY m.rango, m.ingreso;" );
     SqlBindInt( q, "@g", nGrm );
     SqlBindInt( q, "@t", nTab );
     int i = 0, nSin = 0;
@@ -474,6 +490,8 @@ void GRM_panel( object oPJ ) {
                 jFila = JsonArrayInsert( jFila, GRM_boton( "Ceder mando", "grm_cede_" + sI, 110.0 ) );
         }
         jCol = GRM_agregar( jCol, NuiRow( jFila ) );
+        jCol = GRM_agregar( jCol, GRM_label( "      Cuenta: dejó " + IntToString( SqlGetInt( q, 4 ) ) + ", sacó " + IntToString( SqlGetInt( q, 5 ) ) +
+            "   |   Bóveda: dejó " + IntToString( SqlGetInt( q, 6 ) ) + ", sacó " + IntToString( SqlGetInt( q, 7 ) ) + " (valor en po)" ) );
         i++;
     }
 
@@ -655,6 +673,8 @@ void GRM_onNui() {
             GRM_fundar( oPJ, JsonGetString( NuiGetBind( oPJ, nTok, "grm_nombre" ) ), JsonGetString( NuiGetBind( oPJ, nTok, "grm_titulo" ) ) );
         else if( sElem == "grm_dep" || sElem == "grm_ret" )
             GRM_oro( oPJ, StringToInt( JsonGetString( NuiGetBind( oPJ, nTok, "grm_oro" ) ) ), sElem == "grm_ret" );
+        else if( sElem == "grm_conf" && GetLocalInt( oPJ, "GRMdep" ) > 0 )
+            GRM_oro( oPJ, GetLocalInt( oPJ, "GRMdep" ), FALSE, TRUE );
         else if( sElem == "grm_salir" )
             GRM_abandonar( oPJ );
         else if( sElem == "grm_reclamar" && GRM_puedeReclamar( oPJ ) ) {

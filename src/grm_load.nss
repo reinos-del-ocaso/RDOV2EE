@@ -9,7 +9,21 @@ object GRM_area( string sArea ) {
     return oArea;
 }
 
-// Las posiciones van del lado de la reja donde estan los jugadores. fMira: en un cofre, 90 = frente al este y 180 = frente al norte.
+// Orientacion del cofre personal puesto en el area (los placeables no usan los mismos angulos que las criaturas:
+// se copia la de uno que ya se ve bien en vez de calcularla).
+float GRM_miraCofre( string sArea ) {
+    object oArea = GRM_area( sArea );
+    object o = GetFirstObjectInArea( oArea );
+    while( GetIsObjectValid( o ) ) {
+        if( GetObjectType( o ) == OBJECT_TYPE_PLACEABLE && GetTag( o ) == "ppis_start_store" )
+            return GetFacing( o );
+        o = GetNextObjectInArea( oArea );
+    }
+    WriteTimestampedLogEntry( "GRM: no hay cofre personal en " + sArea );
+    return 0.0;
+}
+
+// Las posiciones van del lado de la reja donde estan los jugadores.
 void GRM_cofre( string sArea, float x, float y, float fMira ) {
     object oArea = GRM_area( sArea );
     if( !GetIsObjectValid( oArea ) )
@@ -45,11 +59,13 @@ void main() {
     GRM_registrador( "bancodebenzor", 8.3, 8.8, 0.0 );
     GRM_registrador( "brobank", 26.0, 18.9, 90.0 );
     GRM_registrador( "tobarobank", 26.3, 8.6, 90.0 );
-    GRM_cofre( "bancodebenzor", 11.1, 14.0, 90.0 );
-    GRM_cofre( "brobank", 31.2, 20.9, 180.0 );
-    GRM_cofre( "tobarobank", 31.2, 10.9, 180.0 );
+    // la reja de Brosna y la de Tobaro miran igual, asi que ambas usan la orientacion del cofre personal de Tobaro
+    float fNorte = GRM_miraCofre( "tobarobank" );
+    GRM_cofre( "bancodebenzor", 11.1, 14.0, GRM_miraCofre( "bancodebenzor" ) );
+    GRM_cofre( "brobank", 31.2, 20.9, fNorte );
+    GRM_cofre( "tobarobank", 31.2, 10.9, fNorte );
     // Brosna no tenia cofre personal (el de Tobaro se movio en tobarobank.git: estaba en una sala sin acceso)
     object oBrosna = GRM_area( "brobank" );
     if( GetIsObjectValid( oBrosna ) )
-        CreateObject( OBJECT_TYPE_PLACEABLE, "ppis_start_store", Location( oBrosna, Vector( 29.8, 20.9, 0.0 ), 180.0 ) );
+        CreateObject( OBJECT_TYPE_PLACEABLE, "ppis_start_store", Location( oBrosna, Vector( 29.8, 20.9, 0.0 ), fNorte ) );
 }
