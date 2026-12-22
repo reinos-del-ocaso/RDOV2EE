@@ -13,7 +13,8 @@ anula y se devuelve la apuesta.
 Tras la muerte de la criatura o del retador la arena descansa 5 minutos para todos. La criatura que queda viva se va atrapada
 en una red. Gloin y los guardias comentan el resultado segun la fama o la infamia del retador.
 Al empezar, todo PJ o NPC que no sea Gloin o sus guardias va junto a Gloin (tambien los compañeros del retador), y durante
-la pelea vuelve ahi el que entre al recinto o ataque a la criatura.
+la pelea vuelve ahi el que entre al recinto. Si otro jugador ataca a la criatura, el reto se interrumpe: se devuelve la
+apuesta, no cuenta para las 5 horas y la arena descansa 5 minutos.
 No hay golems, demonios, diablos, dragones, humanoides (tampoco hombres hormiga) ni beholder (vuela y escapa), y cada nombre
 de criatura esta una sola vez. Para cambiar las criaturas editar ARN_lista.
 Scripts: arn_load (al cargar el modulo), arn_gloin (dialogo de Gloin); la ventana se atiende desde qst_nui.
@@ -357,7 +358,11 @@ void ARN_despejar( object oArea, object pc, object gloin, int bTodos ) {
     while( GetIsObjectValid( o ) ) {
         if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && o != pc && o != boss && o != gloin
             && GetTag( o ) != ARN_TAG_GUARDIA && !GetIsDM( o ) && !GetIsDMPossessed( o ) && !GetIsDead( o )
-            && ( bTodos || ARN_enRecinto( o, oArea ) || ( GetIsObjectValid( boss ) && GetAttackTarget( o ) == boss ) ) ) {
+            && ( bTodos || ARN_enRecinto( o, oArea ) ) ) {
+            if( GetIsObjectValid( boss ) ) { // que la criatura no le tire a los que miran
+                SetIsTemporaryFriend( o, boss );
+                SetIsTemporaryFriend( boss, o );
+            }
             AssignCommand( o, ClearAllActions( TRUE ) );
             AssignCommand( o, JumpToLocation( GetLocation( gloin ) ) );
             if( GetIsPC( o ) )
@@ -365,6 +370,31 @@ void ARN_despejar( object oArea, object pc, object gloin, int bTodos ) {
         }
         o = GetNextObjectInArea( oArea );
     }
+}
+
+// TRUE si o es otro jugador (o un compañero suyo) distinto del retador.
+int ARN_esAjeno( object o, object pc );
+int ARN_esAjeno( object o, object pc ) {
+    while( GetIsObjectValid( GetMaster( o ) ) )
+        o = GetMaster( o );
+    return GetIsPC( o ) && o != pc && !GetIsDM( o ) && !GetIsDMPossessed( o );
+}
+
+// Otro jugador que este atacando a la criatura (u OBJECT_INVALID).
+object ARN_intruso( object oArea, object pc, object boss );
+object ARN_intruso( object oArea, object pc, object boss ) {
+    if( !GetIsObjectValid( boss ) )
+        return OBJECT_INVALID;
+    object o = GetLastHostileActor( boss ); // golpes, flechas y conjuros
+    if( GetIsObjectValid( o ) && ARN_esAjeno( o, pc ) )
+        return o;
+    o = GetFirstObjectInArea( oArea );
+    while( GetIsObjectValid( o ) ) {
+        if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && GetAttackTarget( o ) == boss && ARN_esAjeno( o, pc ) )
+            return o;
+        o = GetNextObjectInArea( oArea );
+    }
+    return OBJECT_INVALID;
 }
 
 // El retador escapo (salio del recinto o del juego): pierde la fama apostada; el oro ya lo tiene Gloin.
@@ -382,6 +412,22 @@ void ARN_huida( object oArea ) {
         SqlBindString( q, "@c", GetLocalString( oArea, "ARNclave" ) );
         SqlStep( q );
     }
+}
+
+// Otro jugador se metio: se devuelve la apuesta, no cuenta para las 5 horas y la arena descansa 5 minutos.
+void ARN_interrumpir( object oArea, object oIntruso );
+void ARN_interrumpir( object oArea, object oIntruso ) {
+    object gloin = GetLocalObject( oArea, "ARNgloin" );
+    sqlquery q = SqlPrepareQueryCampaign( "rdo_arena", "DELETE FROM reto WHERE clave = @k;" );
+    SqlBindString( q, "@k", GetLocalString( oArea, "ARNclave" ) );
+    SqlStep( q );
+    SetLocalInt( oArea, "ARNlibre", QST_ahora() + ARN_PAUSA );
+    AssignCommand( gloin, SpeakString( "¡Alto! ¡En mi arena no se pelea de a dos! Se suspende y devuelvo la apuesta." ) );
+    while( GetIsObjectValid( GetMaster( oIntruso ) ) )
+        oIntruso = GetMaster( oIntruso );
+    AssignCommand( oIntruso, ClearAllActions( TRUE ) );
+    SendMessageToPC( oIntruso, "Has interrumpido un reto de la arena." );
+    ARN_anular( oArea );
 }
 
 // Sigue la pelea: paga si la criatura cae; la retira si el retador se fue o cayo.
@@ -406,6 +452,11 @@ void ARN_vigilar( object oArea, int nSerie ) {
         }
         SetLocalInt( oArea, "ARNpulso", GetLocalInt( oArea, "ARNpulso" ) + 1 );
         DelayCommand( 2.0, ARN_vigilar( oArea, nSerie ) );
+        return;
+    }
+    object oIntruso = ARN_intruso( oArea, pc, c );
+    if( GetIsObjectValid( oIntruso ) && !bHuyo ) {
+        ARN_interrumpir( oArea, oIntruso );
         return;
     }
     if( GetIsObjectValid( c ) && GetIsDead( c ) ) {
