@@ -1,4 +1,4 @@
-# Arreglos de criaturas (rs_ade.nss) - generado de 3e7cde74
+# Arreglos de criaturas (rs_ade.nss) - generado de 199720a7
 
 Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ver references/rs-sge.md.
 

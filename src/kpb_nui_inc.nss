@@ -1,11 +1,10 @@
 /************************ Cuenta personal del banco (ventana NUI) **************
 (12/2026) Reemplaza en el dialogo del banquero las opciones de depositar, retirar y ver el saldo.
-Mismos datos ("kpb_bank") que el dialogo anterior. Tributo: 3% de la parte del deposito que queda por encima de la
-fortuna estandar del PJ, descontado del deposito. Las cuentas de gremio no lo pagan.
+Mismos datos ("kpb_bank") que el dialogo anterior. Tributo progresivo sobre el deposito (ver KPB_tributo); las cuentas
+de gremio no lo pagan.
 Ventana "kpb_cuenta"; los clics llegan por qst_nui. La abre kpb_nui_abrir.
 *********************************************************************************/
 #include "nw_inc_nui"
-#include "goods_inc"
 #include "rdo_nwnx_inc"
 #include "kpb_ppis_inc"
 
@@ -16,12 +15,29 @@ int KPB_saldo( object oPC ) {
     return GetCampaignInt( "kpb_bank", "KPB_BANK_BALANCE", oPC );
 }
 
+// (12/2026) Tasa segun el saldo de la cuenta: nada hasta 50.000, 3% ahi, sube parejo hasta 50% en 100.000 y queda en 50%.
+// Cada moneda del deposito paga la tasa del tramo en el que entra, asi partir el deposito casi no cambia el total.
+const int KPB_TRAMO_DESDE = 50000;
+const int KPB_TRAMO_HASTA = 100000;
+
+// Tributo acumulado de la rampa hasta un saldo dado.
+float KPB_rampa( int nSaldo );
+float KPB_rampa( int nSaldo ) {
+    int x = nSaldo - KPB_TRAMO_DESDE;
+    if( x <= 0 )
+        return 0.0;
+    if( x > KPB_TRAMO_HASTA - KPB_TRAMO_DESDE )
+        x = KPB_TRAMO_HASTA - KPB_TRAMO_DESDE;
+    float f = IntToFloat( x );
+    return 0.03 * f + 0.47 * f * f / ( 2.0 * IntToFloat( KPB_TRAMO_HASTA - KPB_TRAMO_DESDE ) );
+}
+
 int KPB_tributo( object oPC, int nDeposito );
 int KPB_tributo( object oPC, int nDeposito ) {
-    int nExceso = KPB_saldo( oPC ) + nDeposito - Goods_GetStandardTotalWealth( oPC );
-    if( nExceso > nDeposito )
-        nExceso = nDeposito; // (12/2026) lo que ya estaba en la cuenta no vuelve a pagar
-    return nExceso > 0 ? FloatToInt( nExceso * 0.03 ) : 0;
+    int nAntes = KPB_saldo( oPC );
+    int nDespues = nAntes + nDeposito;
+    int nAlto = ( nDespues > KPB_TRAMO_HASTA ? nDespues - KPB_TRAMO_HASTA : 0 ) - ( nAntes > KPB_TRAMO_HASTA ? nAntes - KPB_TRAMO_HASTA : 0 );
+    return FloatToInt( KPB_rampa( nDespues ) - KPB_rampa( nAntes ) ) + nAlto / 2;
 }
 
 json KPB_texto( string sBind );
