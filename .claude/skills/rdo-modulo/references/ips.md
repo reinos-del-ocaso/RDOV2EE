@@ -71,7 +71,8 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 | reduccion de peso 10..80% | 10% = mejora +1, 80% = mejora +2 (5,65 x nivel^0,31) | sin tope | **solo armaduras con CA base 4+ y escudos** |
 | maldiciones | cada una descuenta un +3 | - | |
 
-- CR del item del botin (`Random_generateItemCr`): 80% el del encuentro; por lado +-1 4,5%, +-2 2,5%, +-3 1,5%, +-4 1%, +-5 0,5%. El CR del encuentro viaja en la variable de modulo `IPScrEncuentro` (parametro `crEncuentro` de `RTG_determineLoot`); en tiendas se usa el CR del nivel del item.
+- CR del item del botin (`Random_generateItemCr`): 80% el del encuentro; por lado +-1 4,5%, +-2 2,5%, +-3 1,5%, +-4 1%, +-5 0,5%. El CR del encuentro viaja en la variable de modulo `IPScrEncuentro` (parametro `crEncuentro` de `RTG_determineLoot`); en tiendas se usa el CR del nivel del item. (12/2026) Las tiendas generan las mismas propiedades que el botin; solo las maldiciones quedan fuera (`!isForAStore`), porque `Store_hasItemExpiredOrIsCursed` destruye los items malditos al abrir la tienda.
+- La variable `StoreItemsCr` de cada tienda **se usa como nivel del item, no como CR** (CR = nivel^0,8: 10 -> CR 6, 20 -> CR 11). Ornal esta en 10 y Sholo en 20 (12/2026).
 - Los items ya creados conservan el nivel guardado en la etiqueta; la forja los valora con la curva nueva.
 
 ## Regeneracion normal (12/2026)
@@ -79,6 +80,6 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 - Propiedad nueva del IPS: indice de descriptor `IPS_ItemProperty_Index_REGENERATION = 23`, feature `IPS_FEATURE_ID_REGENERATION = 12`. Solo en **amuletos, anillos y cinturones**; maximo **+3** (decidido por el dueño del modulo: es lo mas que cabe en la etiqueta del IPS). Es la regeneracion normal del juego (`ItemPropertyRegeneration`), distinta de la vampirica (id 8, solo armas).
 - **Costo**: +1, +2, +3 cuestan como un +3, +4, +5 de la curva principal (encuentros de CR 12, 15 y 17).
 - **No se apila** entre items equipados: atributo `BE_INTERACT`; `IPS_ItemProperty_Regeneration_apply` guarda el maximo aplicado en el sujeto (`RegenerationMax`) y solo agrega el aumento sobre ese maximo (igual que `AbilityBonus`). `_remove` quita la propiedad del item y borra `RegenerationMax`.
-- **Generacion** (`ips_rpg_inc.nss`, `ips_rtg_inc.nss`): cara de peso 20 en los dados de amuleto, anillo y cinturon (no en tiendas) y **solo si es la primera propiedad** (`numberOfPropertiesApplied == 0`), como fortificacion y las maldiciones: casi nunca sale.
+- **Generacion** (`ips_rpg_inc.nss`, `ips_rtg_inc.nss`): cara de peso 20 en los dados de amuleto, anillo y cinturon (tambien en tiendas) y **solo si es la primera propiedad** (`numberOfPropertiesApplied == 0`), como fortificacion y las maldiciones: casi nunca sale.
 - **Forja** (`forja_inc.nss`): extraible y encantable como las demas; gema defensiva, nombre "Regeneracion +N", tipo de gema = el del objeto (amuleto, anillo o cinturon); el tope +3 vale tambien ahi.
 - Referencia del juego (tablas estandar, no las del servidor): regeneracion tiene multiplicador 2 en `itempropdef.2da` y usa `iprp_meleecost`, asi que en el juego +10 valdria ~400.000 de oro; el IPS no sigue eso.
