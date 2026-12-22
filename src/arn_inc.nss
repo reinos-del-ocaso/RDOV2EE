@@ -112,6 +112,28 @@ string ARN_impedimento( object pc, object gloin ) {
     return "";
 }
 
+// La propuesta de Gloin cambia segun la fama. Usa el mismo reconocimiento que las misiones (nivel de fama y, si hay
+// disfraz, la tirada contra el): sin reconocerte, o con poca fama, te habla como a un desconocido.
+string ARN_propuesta( object pc, object gloin, int nOro );
+string ARN_propuesta( object pc, object gloin, int nOro ) {
+    int nForma = QST_formaDeLlamar( pc, gloin );
+    int nFama = QST_nivelFama( QST_getFama( pc ) );
+    string sQuien = QST_tratamiento( pc, nForma );
+    string sOro = IntToString( nOro );
+    if( nForma == 2 )
+        return "¡" + sQuien + "! Qué honor para mi humilde arena. La posada entera va a querer verlo. Tengo en las jaulas algo digno de " +
+            "vuestro nombre, y permitidme la sorpresa. ¿Hace una apuesta de " + sOro + " de oro? Si vencéis, os pago el doble; si caéis, " +
+            "me los quedo y yo mismo os pongo en pie.";
+    if( nForma == 1 )
+        return "¡" + sQuien + "! He oído hablar de ti, y los muchachos también. Tengo una bestia a tu altura, pero cuál es no te lo digo. " +
+            sOro + " de oro contra mí: ganas y te llevas el doble, caes y son míos, y te levanto.";
+    if( nFama >= 2 && nFama < QST_FAMA_NOMBRE )
+        return "Tú ya has repartido algún golpe, se te nota. ¿Quieres que la gente se aprenda tu nombre? Apuesta " + sOro +
+            " de oro contra lo que guardo en las jaulas. Ganas y cobras el doble; caes y me los quedo, pero te levanto.";
+    return "¿Tú? No me suena tu cara. Bueno, mi arena no pregunta nombres, solo oro. Pon " + sOro + " y suelto algo de tu talla. " +
+        "Si sigues en pie te doy el doble; si no, me los quedo y te despierto de un cubetazo.";
+}
+
 void ARN_ventana( object pc, object gloin );
 void ARN_ventana( object pc, object gloin ) {
     string sNo = ARN_impedimento( pc, gloin );
@@ -123,11 +145,10 @@ void ARN_ventana( object pc, object gloin ) {
         return;
     SetLocalObject( pc, "ARNgloin", gloin );
     json jCol = JsonArray();
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiText( JsonString( "Bienvenido a la Arena. Tengo algo en las jaulas a tu medida, y no te voy a decir qué es. Apuesta " + IntToString( ARN_apuesta( pc ) ) +
-        " de oro contra mí: si lo vences te llevas el doble; si caes, me los quedo yo, y te levanto." ), FALSE ), 130.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiText( JsonString( ARN_propuesta( pc, gloin, ARN_apuesta( pc ) ) ), FALSE ), 160.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "¡Suéltalo!" ) ), "arn_si" ), 34.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "Ahora no" ) ), "arn_no" ), 34.0 ) );
-    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Gloin" ), NuiRect( -1.0, -1.0, 420.0, 270.0 ),
+    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Gloin" ), NuiRect( -1.0, -1.0, 420.0, 300.0 ),
         JsonBool( FALSE ), JsonBool( FALSE ), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) );
     NuiCreate( pc, jVentana, ARN_VENTANA );
 }
