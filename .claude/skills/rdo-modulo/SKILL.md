@@ -141,6 +141,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Base de campaña `rdo_gremio`: `grm`, `grm_miembro` (rango 1 = lider, fama/infamia cacheadas, balanza), `grm_rango` (hasta 5, bits `GRM_P_*`), `grm_objeto` (cofre, con `SqlBindObject`).
 - El Registrador habla con el dialogo `grm_registro.dlg` (`grm_dlg_*`), que abre la ventana de fundar o la cuenta.
 - En el cofre, devolver un objeto es copiar y destruir (`CIB_devolverAlGremio`), nunca `ActionGiveItem`; la base se escribe en el mismo evento.
+- Nombres de integrantes: siempre `GRM_nombre(uuid, observador)` (el de /nombre) y `GRM_avisarDe`; nunca `GetName` de otro. Permiso `GRM_P_VENTANA` (32) para abrir /guild.
 - Banco (oro) SOLO desde el Registrador (`GRM_cerca`). Objetos: "Cofre del gremio" junto al cofre personal (`ppis_start_store`) de cada banco (`grm_cofre_inc`: un contenedor por gremio a la vez, la base es espejo del contenido). Balanza CIB: guardar la baja y retirar la sube, contra el tope (`CIB_retirarDelGremio` en `cib_frente`, marca `GRMen`); el oro del banco del gremio igual. `/guild` administra miembros, rangos y tratamiento. Fundar cuesta `GRM_COSTO` (50.000). Lider inactivo `GRM_DIAS_LIDER` (30) dias: se reclama en el NPC. El permiso de ejercito existe pero no se usa todavia.
 
 ## Orfebres (comerciante de nombres) y edicion de areas (12/2026)

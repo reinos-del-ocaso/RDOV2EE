@@ -66,7 +66,7 @@ void GRM_usarCofre( object oPJ ) {
     if( GetIsObjectValid( oCofre ) ) {
         object oOtro = GetLocalObject( oCofre, "GRMusa" );
         if( oOtro != oPJ && GetIsObjectValid( oOtro ) && GetArea( oOtro ) == GetArea( oCofre ) && GetDistanceBetween( oOtro, oCofre ) <= 13.0 ) {
-            SendMessageToPC( oPJ, GetName( oOtro ) + " está usando el cofre del gremio." );
+            SendMessageToPC( oPJ, GRM_nombre( GetObjectUUID( oOtro ), oPJ ) + " está usando el cofre del gremio." );
             return;
         }
         GRM_sincronizar( oCofre );
@@ -170,7 +170,7 @@ void GRM_cofreCambio() {
             int nPorc = CIB_getBalancePorcentual( CIB_registrarPerdida( balance, nValor ), balance );
             SendMessageToPC( oPJ, "Tu balanza de intercambio quedó en " + IntToString( nPorc ) + "%." );
             GRM_exec( "UPDATE grm_miembro SET balanza = balanza - @a WHERE pj = @s;", nValor, 0, GetObjectUUID( oPJ ) );
-            GRM_avisar( nGrm, GetName( oPJ ) + " guardó " + GetName( oItem ) + " en el cofre." );
+            GRM_avisarDe( nGrm, GetObjectUUID( oPJ ), " guardó " + GetName( oItem ) + " en el cofre." );
         }
     }
     else if( GetInventoryDisturbType() == INVENTORY_DISTURB_TYPE_REMOVED ) {
@@ -180,7 +180,7 @@ void GRM_cofreCambio() {
             return;
         }
         if( bMiembro && ( GRM_permisos( oPJ ) & GRM_P_BOVEDA ) )
-            GRM_avisar( nGrm, GetName( oPJ ) + " saca " + GetName( oItem ) + " del cofre." );
+            GRM_avisarDe( nGrm, GetObjectUUID( oPJ ), " saca " + GetName( oItem ) + " del cofre." );
     }
     GRM_sincronizar( OBJECT_SELF );
     GRM_guardarCofre();

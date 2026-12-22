@@ -34,7 +34,8 @@ const int    GRM_P_EJERCITO  = 2;     // disponer del ejército (todavía sin uso)
 const int    GRM_P_INVITAR   = 4;
 const int    GRM_P_PROMOVER  = 8;
 const int    GRM_P_EXPULSAR  = 16;
-const int    GRM_P_TODOS     = 31;
+const int    GRM_P_VENTANA   = 32;    // abrir la ventana de /guild
+const int    GRM_P_TODOS     = 63;
 
 sqlquery GRM_q( string sSql );
 sqlquery GRM_q( string sSql ) {
@@ -136,6 +137,33 @@ string GRM_textoFama( int nGrm ) {
     if( n >= 0 )
         return "Fama del gremio: " + IntToString( n ) + " (nivel " + IntToString( QST_nivelFama( n ) ) + ")";
     return "Infamia del gremio: " + IntToString( -n ) + " (nivel " + IntToString( QST_nivelFama( -n ) ) + ")";
+}
+
+// Nombre con el que oObs ve al miembro sPj: el que le puso con /nombre. Por dentro siempre se usa el UUID.
+string GRM_nombre( string sPj, object oObs );
+string GRM_nombre( string sPj, object oObs ) {
+    if( sPj == GetObjectUUID( oObs ) )
+        return GetName( oObs );
+    if( !RDO_nomActivo() ) { // sin NWNX Rename todos se ven con su nombre real
+        object oPJ = GetObjectByUUID( sPj );
+        return GetIsObjectValid( oPJ ) ? GetName( oPJ ) : GRM_txt( "SELECT nombre FROM grm_miembro WHERE pj = @s;", 0, 0, sPj );
+    }
+    RDO_nomTablas();
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "SELECT nombre FROM nom_nombre WHERE obs = @o AND obj = @t AND disfraz = '';" );
+    SqlBindString( q, "@o", RDO_nomId( oObs ) );
+    SqlBindString( q, "@t", sPj );
+    return SqlStep( q ) ? SqlGetString( q, 0 ) : RDO_NOM_DESCONOCIDO;
+}
+
+// Aviso al gremio sobre un miembro: cada uno lo lee con el nombre que le tiene puesto.
+void GRM_avisarDe( int nGrm, string sPj, string sDespues );
+void GRM_avisarDe( int nGrm, string sPj, string sDespues ) {
+    object oPJ = GetFirstPC();
+    while( GetIsObjectValid( oPJ ) ) {
+        if( !GetIsDM( oPJ ) && GRM_de( oPJ ) == nGrm )
+            SendMessageToPC( oPJ, "[Gremio] " + GRM_nombre( sPj, oPJ ) + sDespues );
+        oPJ = GetNextPC();
+    }
 }
 
 void GRM_avisar( int nGrm, string sMsg );
@@ -302,7 +330,7 @@ void GRM_fundar( object oPJ, string sNombre, string sTitulo ) {
     SqlStep( q );
     int nGrm = GRM_num( "SELECT id FROM grm WHERE nombre = @s;", 0, 0, sNombre );
     GRM_exec( "INSERT INTO grm_rango VALUES(@a, 1, 'Líder', @b);", nGrm, GRM_P_TODOS );
-    GRM_exec( "INSERT INTO grm_rango VALUES(@a, 2, 'Oficial', @b);", nGrm, GRM_P_BOVEDA | GRM_P_INVITAR | GRM_P_PROMOVER | GRM_P_EXPULSAR );
+    GRM_exec( "INSERT INTO grm_rango VALUES(@a, 2, 'Oficial', @b);", nGrm, GRM_P_BOVEDA | GRM_P_INVITAR | GRM_P_PROMOVER | GRM_P_EXPULSAR | GRM_P_VENTANA );
     GRM_exec( "INSERT INTO grm_rango VALUES(@a, 3, 'Miembro', 0);", nGrm );
     GRM_ingresar( oPJ, nGrm, 1 );
     ExportSingleCharacter( oPJ );
@@ -345,7 +373,7 @@ void GRM_oro( object oPJ, int nOro, int bRetirar ) {
     }
     SendMessageToPC( oPJ, "Tu balanza de intercambio quedó en " + IntToString( nPorc ) + "%." );
     ExportSingleCharacter( oPJ );
-    GRM_avisar( nGrm, GetName( oPJ ) + ( bRetirar ? " retiró " : " depositó " ) + IntToString( nOro ) + " po." );
+    GRM_avisarDe( nGrm, sPj, ( bRetirar ? " retiró " : " depositó " ) + IntToString( nOro ) + " po." );
     GRM_ventanaNpc( oPJ );
 }
 
@@ -371,7 +399,7 @@ void GRM_abandonar( object oPJ ) {
         if( bLider )
             GRM_exec( "UPDATE grm_miembro SET rango = 1 WHERE pj = @s;", 0, 0, sHeredero );
         SendMessageToPC( oPJ, "Has abandonado el gremio." );
-        GRM_avisar( nGrm, GetName( oPJ ) + " abandonó el gremio." );
+        GRM_avisarDe( nGrm, sPj, " abandonó el gremio." );
     }
     NuiDestroy( oPJ, NuiFindWindow( oPJ, "grm_panel" ) );
     GRM_ventanaNpc( oPJ );
@@ -383,7 +411,7 @@ void GRM_panel( object oPJ );
 void GRM_panel( object oPJ ) {
     int nGrm = GRM_de( oPJ );
     int nPerm = nGrm ? GRM_permisos( oPJ ) : 0;
-    if( !nPerm ) {
+    if( !( nPerm & GRM_P_VENTANA ) ) {
         SendMessageToPC( oPJ, nGrm ? "No tienes permisos para administrar el gremio." : "No perteneces a ningún gremio. Se fundan en el Registro de gremios, junto a los bancos." );
         return;
     }
@@ -395,19 +423,28 @@ void GRM_panel( object oPJ ) {
     json jCol = JsonArray();
     jCol = GRM_agregar( jCol, GRM_label( GRM_txt( "SELECT nombre FROM grm WHERE id = @a;", nGrm ) + " - \"" + GRM_txt( "SELECT titulo FROM grm WHERE id = @a;", nGrm ) + "\"" ) );
     jCol = GRM_agregar( jCol, GRM_label( GRM_textoFama( nGrm ) ) );
-    jCol = GRM_agregar( jCol, GRM_boton( "Invitar (elegir con el cursor)", "grm_invitar", 260.0, ( nPerm & GRM_P_INVITAR ) != 0 ) );
-    jCol = GRM_agregar( jCol, GRM_label( "MIEMBROS" ) );
+    int nTab = nYo == 1 ? GetLocalInt( oPJ, "GRMtab" ) : 0;
+    if( nYo == 1 )
+        jCol = GRM_agregar( jCol, GRM_fila( GRM_boton( "Integrantes", "grm_tab0", 160.0, nTab != 0 ), GRM_boton( "Rangos y permisos", "grm_tab1", 200.0, nTab != 1 ) ) );
+    if( nTab == 0 ) {
+        jCol = GRM_agregar( jCol, GRM_boton( "Invitar (elegir con el cursor)", "grm_invitar", 260.0, ( nPerm & GRM_P_INVITAR ) != 0 ) );
+        jCol = GRM_agregar( jCol, GRM_label( "INTEGRANTES" ) );
+    }
 
-    sqlquery q = GRM_q( "SELECT m.pj, m.nombre, m.rango, r.nombre, m.balanza FROM grm_miembro m LEFT JOIN grm_rango r ON r.grm = m.grm AND r.rango = m.rango WHERE m.grm = @g ORDER BY m.rango, m.ingreso;" );
+    sqlquery q = GRM_q( "SELECT m.pj, m.rango, r.nombre, m.balanza FROM grm_miembro m LEFT JOIN grm_rango r ON r.grm = m.grm AND r.rango = m.rango WHERE m.grm = @g AND @t = 0 ORDER BY m.rango, m.ingreso;" );
     SqlBindInt( q, "@g", nGrm );
-    int i = 0;
+    SqlBindInt( q, "@t", nTab );
+    int i = 0, nSin = 0;
     while( SqlStep( q ) ) {
         string sM = SqlGetString( q, 0 );
-        int nR = SqlGetInt( q, 2 );
+        int nR = SqlGetInt( q, 1 );
+        string sNom = GRM_nombre( sM, oPJ );
+        if( sNom == RDO_NOM_DESCONOCIDO )
+            sNom += " " + IntToString( ++nSin );
         string sI = IntToString( i );
         SetLocalString( oPJ, "GRMm_" + sI, sM );
         json jFila = JsonArray();
-        jFila = JsonArrayInsert( jFila, GRM_label( SqlGetString( q, 1 ) + " - " + SqlGetString( q, 3 ) + " (" + IntToString( -SqlGetInt( q, 4 ) ) + ")", 300.0 ) );
+        jFila = JsonArrayInsert( jFila, GRM_label( sNom + " - " + SqlGetString( q, 2 ) + " (" + IntToString( -SqlGetInt( q, 3 ) ) + ")", 300.0 ) );
         if( sM != sPj && nR > nYo ) {
             if( nPerm & GRM_P_PROMOVER ) {
                 jFila = JsonArrayInsert( jFila, GRM_boton( "Subir", "grm_sube_" + sI, 60.0, nR - 1 >= nYo && nR > 2 ) );
@@ -423,16 +460,16 @@ void GRM_panel( object oPJ ) {
     }
 
     int r;
-    if( nYo == 1 ) {
-        jCol = GRM_agregar( jCol, GRM_label( "RANGOS: nombre y permisos (bóveda, ejército, invitar, promover, echar)" ) );
+    if( nTab == 1 ) {
+        jCol = GRM_agregar( jCol, GRM_label( "Hasta 5 rangos. Sin \"Ventana\" no se puede abrir /guild." ) );
         for( r = 1; r <= nUlt; r++ ) {
             string sR = IntToString( r );
             json jFila = JsonArray();
             jFila = JsonArrayInsert( jFila, GRM_campo( "grm_rn_" + sR, "Nombre del rango", 20, 180.0 ) );
             if( r > 1 ) {
                 int b;
-                for( b = 0; b < 5; b++ ) {
-                    string sB = b == 0 ? "Bóv." : ( b == 1 ? "Ejér." : ( b == 2 ? "Inv." : ( b == 3 ? "Prom." : "Echar" ) ) );
+                for( b = 0; b < 6; b++ ) {
+                    string sB = b == 0 ? "Bóv." : ( b == 1 ? "Ejér." : ( b == 2 ? "Inv." : ( b == 3 ? "Prom." : ( b == 4 ? "Echar" : "Ventana" ) ) ) );
                     jFila = JsonArrayInsert( jFila, NuiHeight( NuiWidth( NuiCheck( JsonString( sB ), NuiBind( "grm_p_" + sR + "_" + IntToString( b ) ) ), 72.0 ), 28.0 ) );
                 }
             }
@@ -447,8 +484,8 @@ void GRM_panel( object oPJ ) {
         jCol = GRM_agregar( jCol, NuiRow( jB ) );
     }
 
-    int nTok = GRM_abrir( oPJ, "grm_panel", "Administración del gremio", jCol, 660.0, 540.0 );
-    if( nYo != 1 )
+    int nTok = GRM_abrir( oPJ, "grm_panel", "Administración del gremio", jCol, 800.0, 540.0 );
+    if( nTab != 1 )
         return;
     NuiSetBind( oPJ, nTok, "grm_titulo", JsonString( GRM_txt( "SELECT titulo FROM grm WHERE id = @a;", nGrm ) ) );
     for( r = 1; r <= nUlt; r++ ) {
@@ -456,7 +493,7 @@ void GRM_panel( object oPJ ) {
         NuiSetBind( oPJ, nTok, "grm_rn_" + sR, JsonString( GRM_txt( "SELECT nombre FROM grm_rango WHERE grm = @a AND rango = @b;", nGrm, r ) ) );
         int nP = GRM_num( "SELECT permisos FROM grm_rango WHERE grm = @a AND rango = @b;", nGrm, r );
         int b;
-        for( b = 0; b < 5; b++ )
+        for( b = 0; b < 6; b++ )
             NuiSetBind( oPJ, nTok, "grm_p_" + sR + "_" + IntToString( b ), JsonBool( ( nP & ( 1 << b ) ) != 0 ) );
     }
 }
@@ -470,7 +507,7 @@ void GRM_guardarRangos( object oPJ, int nTok ) {
         string sNombre = RDO_nomLimpiar( JsonGetString( NuiGetBind( oPJ, nTok, "grm_rn_" + sR ) ) );
         int nP = r == 1 ? GRM_P_TODOS : 0;
         int b;
-        for( b = 0; r > 1 && b < 5; b++ )
+        for( b = 0; r > 1 && b < 6; b++ )
             if( JsonGetInt( NuiGetBind( oPJ, nTok, "grm_p_" + sR + "_" + IntToString( b ) ) ) )
                 nP = nP | ( 1 << b );
         GRM_exec( "UPDATE grm_rango SET permisos = @b WHERE grm = @a AND rango = " + sR + ";", nGrm, nP );
@@ -531,7 +568,7 @@ void GRM_responder( object oPJ, int bAcepta ) {
         return;
     }
     GRM_ingresar( oPJ, nGrm, GRM_ultimoRango( nGrm ) );
-    GRM_avisar( nGrm, GetName( oPJ ) + " se unió al gremio." );
+    GRM_avisarDe( nGrm, GetObjectUUID( oPJ ), " se unió al gremio." );
 }
 
 // ---------------------------------------------------------------------------- eventos
@@ -545,20 +582,19 @@ void GRM_sobreMiembro( object oPJ, string sAccion, string sM ) {
     int nR = GRM_num( "SELECT rango FROM grm_miembro WHERE pj = @s AND grm = @a;", nGrm, 0, sM );
     if( !nR || nR <= nYo )
         return;
-    string sNombre = GRM_txt( "SELECT nombre FROM grm_miembro WHERE pj = @s;", 0, 0, sM );
     if( sAccion == "sube" && ( nPerm & GRM_P_PROMOVER ) && nR > 2 && nR - 1 >= nYo ) {
         GRM_exec( "UPDATE grm_miembro SET rango = rango - 1 WHERE pj = @s;", 0, 0, sM );
-        GRM_avisar( nGrm, sNombre + " subió de rango." );
+        GRM_avisarDe( nGrm, sM, " subió de rango." );
     } else if( sAccion == "baja" && ( nPerm & GRM_P_PROMOVER ) && nR < GRM_ultimoRango( nGrm ) ) {
         GRM_exec( "UPDATE grm_miembro SET rango = rango + 1 WHERE pj = @s;", 0, 0, sM );
-        GRM_avisar( nGrm, sNombre + " bajó de rango." );
+        GRM_avisarDe( nGrm, sM, " bajó de rango." );
     } else if( sAccion == "echa" && ( nPerm & GRM_P_EXPULSAR ) ) {
-        GRM_avisar( nGrm, sNombre + " fue expulsado del gremio." );
+        GRM_avisarDe( nGrm, sM, " fue expulsado del gremio." );
         GRM_exec( "DELETE FROM grm_miembro WHERE pj = @s;", 0, 0, sM );
     } else if( sAccion == "cede" && nYo == 1 ) {
         GRM_exec( "UPDATE grm_miembro SET rango = 2 WHERE pj = @s;", 0, 0, GetObjectUUID( oPJ ) );
         GRM_exec( "UPDATE grm_miembro SET rango = 1 WHERE pj = @s;", 0, 0, sM );
-        GRM_avisar( nGrm, sNombre + " es el nuevo líder." );
+        GRM_avisarDe( nGrm, sM, " es el nuevo líder." );
     }
 }
 
@@ -607,7 +643,7 @@ void GRM_onNui() {
             int nGrm = GRM_de( oPJ );
             GRM_exec( "UPDATE grm_miembro SET rango = 2 WHERE grm = @a AND rango = 1;", nGrm );
             GRM_exec( "UPDATE grm_miembro SET rango = 1 WHERE pj = @s;", 0, 0, GetObjectUUID( oPJ ) );
-            GRM_avisar( nGrm, GetName( oPJ ) + " reclamó el mando." );
+            GRM_avisarDe( nGrm, GetObjectUUID( oPJ ), " reclamó el mando." );
             GRM_ventanaNpc( oPJ );
         }
         return;
@@ -615,6 +651,12 @@ void GRM_onNui() {
 
     if( sWin != "grm_panel" || !GRM_de( oPJ ) )
         return;
+    if( !( GRM_permisos( oPJ ) & GRM_P_VENTANA ) ) { // le quitaron el permiso con la ventana abierta
+        NuiDestroy( oPJ, nTok );
+        return;
+    }
+    if( sAcc == "tab0" || sAcc == "tab1" )
+        SetLocalInt( oPJ, "GRMtab", sAcc == "tab1" );
     if( sElem == "grm_invitar" ) {
         DeleteLocalInt( oPJ, "RDOnomEsp" );
         SetLocalInt( oPJ, "GRMesp", TRUE );
@@ -624,6 +666,9 @@ void GRM_onNui() {
     }
     if( sAcc == "sube" || sAcc == "baja" || sAcc == "echa" || sAcc == "cede" )
         GRM_sobreMiembro( oPJ, sAcc, GetLocalString( oPJ, "GRMm_" + GetSubString( sElem, 9, 4 ) ) );
+    else if( sAcc == "tab0" || sAcc == "tab1" ) {
+        // solo cambia de pestaña
+    }
     else if( GRM_rango( oPJ ) != 1 )
         return;
     else if( sElem == "grm_guardar" ) {
