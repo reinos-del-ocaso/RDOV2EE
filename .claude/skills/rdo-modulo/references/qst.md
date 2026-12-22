@@ -104,4 +104,9 @@ Un area que es parte de una mision (jefe `QSTid`, caceria `QSTcaza`/`QSTcazaAlt`
 - **Con el Kit de disfraz puesto** (`kit_disfraz`, estado `RDOdisfTok` en el PJ, ver `rdo_nom_inc`) la tirada es contra el disfraz: la dificultad suma solo Disfrazarse (`SKILL_DISGUISE`, igual que `guardia_inc`). El sistema de nombres (`rdo_nom_inc`) tambien usa Disfrazarse en su contratirada contra Spot. Sin disfraz no suma ninguna habilidad (antes sumaba siempre Disfrazarse).
 
 ## Reto de la arena de Gloin (12/2026)
-`arn_inc` + `arn_load` (lo llama `QST_onModuleLoad`, asigna `arn_gloin` como OnConversation de `LastRestGLOIN`) y `ARN_onNui` en `qst_nui`. Niveles 3 a 13, una criatura de CR = nivel (`ARN_lista`: sin golems, demonios, diablos, dragones ni humanoides), trato de jefe, XP/botin por `RS_marcarCriatura`, espera de 5 h por personaje (campana `rdo_arena`, tabla `reto`). Aparece en (45,45) de la arena; si el retador sale o muere se retira. La muerte es la normal del modulo. Sin probar en el juego.
+`arn_inc` + `arn_load` (lo llama `QST_onModuleLoad`, asigna `arn_gloin` como OnConversation de `LastRestGLOIN`), `ARN_onNui` en `qst_nui` y `ARN_onMuertePJ` al principio de `mod_ondeath`.
+
+- Niveles 3 a 13, una criatura de CR = nivel (`ARN_lista`: sin golems, demonios, diablos, dragones ni humanoides), espera de 5 h por personaje (campana `rdo_arena`, tabla `reto`), un reto a la vez.
+- Apuesta = oro de una mision de jefe a ese nivel (XP media). Gana: recibe el doble y fama 1000-1500, sin XP de mision. Pierde (muere o sale del area): Gloin se queda el oro. Al morir revive sin penalidad.
+- Jefe con vida maxima y botin; XP/botin por matar con `QST_FACTOR_PREMIO`. Durante el reto el area toma `Cr` = nivel y fta 0 (`ARN_cerrar` restaura en todos los caminos).
+- Aparece en (45,45). Sin probar en el juego.

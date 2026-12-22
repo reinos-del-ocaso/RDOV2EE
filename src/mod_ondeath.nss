@@ -4,11 +4,15 @@
 #include "Horses_inc"
 #include "arena"
 #include "qst_inc"
+#include "arn_inc"
 
 void main()
 {
     object pjMatado = GetLastPlayerDied();
     object oPC = pjMatado;
+
+    if( ARN_onMuertePJ( pjMatado ) ) // reto de la arena de Gloin: revive sin penalidad
+        return;
 
     QST_onMuertePJ( pjMatado ); // misiones de NPC: falla la mision del que murio (o de todos si era quien la acepto)
     int nHD = GetHitDice(oPC);

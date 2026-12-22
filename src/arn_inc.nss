@@ -3,7 +3,10 @@ Autor: Claude para Reinos del Ocaso (12/2026).
 
 Gloin (tag LastRestGLOIN, El Troll Ebrio - Arena) ofrece a los PJ de nivel 3 a 13 pelear contra UNA criatura de CR igual a
 su nivel, sin decir cual. Cada personaje puede aceptar un reto cada 5 horas reales (base de campaña "rdo_arena").
-La criatura se trata como jefe (vida maxima y botin de ultimo refuerzo) y da XP y botin por el sistema de premios.
+El PJ apuesta contra Gloin el oro que pagaria una mision de jefe a su nivel: si gana recibe el doble y fama de jefe (sin la
+XP de mision); si pierde (muere o se va) Gloin se queda el oro. Al morir en el reto revive sin penalidad.
+La criatura se trata como jefe (vida maxima y botin de ultimo refuerzo); matarla da XP y botin por el sistema de premios
+(x QST_FACTOR_PREMIO), y mientras dura el reto el area toma como CR el nivel del retador (despues se restaura).
 No hay golems, demonios, diablos, dragones ni humanoides. Para cambiar las criaturas editar ARN_lista.
 Scripts: arn_load (al cargar el modulo), arn_gloin (dialogo de Gloin); la ventana se atiende desde qst_nui.
 *********************************************************************************/
@@ -11,6 +14,7 @@ Scripts: arn_load (al cargar el modulo), arn_gloin (dialogo de Gloin); la ventan
 #include "nw_inc_nui"
 #include "qst_inc"
 #include "RS_sgeInterface"
+#include "muerte_inc"
 
 const int    ARN_NIVEL_MIN = 3;
 const int    ARN_NIVEL_MAX = 13;
@@ -77,6 +81,13 @@ void ARN_anotar( object pc ) {
     SqlStep( q );
 }
 
+// Lo que se apuesta: el oro que paga una mision de jefe (con su XP media) a ese nivel.
+int ARN_apuesta( object pc );
+int ARN_apuesta( object pc ) {
+    int nXp = ( QST_XP_MIN + QST_XP_MAX ) / 2;
+    return FloatToInt( IntToFloat( nXp * QST_nivelPj( pc ) ) * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL );
+}
+
 // Texto de por que el PJ no puede retar ahora ("" si puede).
 string ARN_impedimento( object pc, object gloin );
 string ARN_impedimento( object pc, object gloin ) {
@@ -85,12 +96,13 @@ string ARN_impedimento( object pc, object gloin ) {
         return "Todavía estás verde, muchacho. Vuelve cuando seas de nivel 3.";
     if( nNivel > ARN_NIVEL_MAX )
         return "No tengo nada en las jaulas que esté a tu altura.";
-    object oBoss = GetLocalObject( GetArea( gloin ), "ARNboss" );
-    if( GetIsObjectValid( oBoss ) && !GetIsDead( oBoss ) )
+    if( GetLocalInt( GetArea( gloin ), "ARNactivo" ) )
         return "La arena está ocupada. Espera tu turno.";
     int n = ARN_falta( pc );
     if( n > 0 )
-        return "Ya tuviste lo tuyo. Vuelve en " + IntToString( n / 3600 ) + " h " + IntToString( ( n % 3600 ) / 60 + 1 ) + " min.";
+        return "Ya tuviste lo tuyo. Vuelve en " + IntToString( n / 3600 ) + " h " + IntToString( ( n % 3600 ) / 60 ) + " min.";
+    if( GetGold( pc ) < ARN_apuesta( pc ) )
+        return "Sin oro no hay apuesta. Necesitas " + IntToString( ARN_apuesta( pc ) ) + " monedas.";
     return "";
 }
 
@@ -105,24 +117,76 @@ void ARN_ventana( object pc, object gloin ) {
         return;
     SetLocalObject( pc, "ARNgloin", gloin );
     json jCol = JsonArray();
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiText( JsonString( "Bienvenido a la Arena. Tengo algo en las jaulas a tu medida, y no te voy a decir qué es. ¿Estás listo para el desafío?" ), FALSE ), 80.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiText( JsonString( "Bienvenido a la Arena. Tengo algo en las jaulas a tu medida, y no te voy a decir qué es. Apuesta " + IntToString( ARN_apuesta( pc ) ) +
+        " de oro contra mí: si lo vences te llevas el doble; si caes, me los quedo yo, y te levanto." ), FALSE ), 130.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "¡Suéltalo!" ) ), "arn_si" ), 34.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "Ahora no" ) ), "arn_no" ), 34.0 ) );
-    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Gloin" ), NuiRect( -1.0, -1.0, 400.0, 210.0 ),
+    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Gloin" ), NuiRect( -1.0, -1.0, 420.0, 270.0 ),
         JsonBool( FALSE ), JsonBool( FALSE ), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) );
     NuiCreate( pc, jVentana, ARN_VENTANA );
 }
 
-// Retira la criatura si el retador se fue o cayo.
-void ARN_vigilar( object pc, object criatura );
-void ARN_vigilar( object pc, object criatura ) {
-    if( !GetIsObjectValid( criatura ) || GetIsDead( criatura ) )
+// Cierra el reto y devuelve el area a como estaba.
+void ARN_cerrar( object oArea );
+void ARN_cerrar( object oArea ) {
+    if( !GetLocalInt( oArea, "ARNactivo" ) )
         return;
-    if( !GetIsObjectValid( pc ) || GetIsDead( pc ) || GetArea( pc ) != GetArea( criatura ) ) {
-        DestroyObject( criatura );
+    object pc = GetLocalObject( oArea, "ARNpj" );
+    if( GetIsObjectValid( pc ) )
+        DeleteLocalInt( pc, "ARNreto" );
+    SetLocalInt( oArea, RS_crArea_PN, GetLocalInt( oArea, "ARNcrOrig" ) );
+    SetLocalInt( oArea, RS_factorTransitoArea_PN, GetLocalInt( oArea, "ARNftaOrig" ) );
+    DeleteLocalInt( oArea, "ARNactivo" );
+}
+
+// Sigue la pelea: paga si la criatura cae; la retira si el retador se fue o cayo.
+void ARN_vigilar( object oArea, int nSerie );
+void ARN_vigilar( object oArea, int nSerie ) {
+    if( !GetLocalInt( oArea, "ARNactivo" ) || GetLocalInt( oArea, "ARNserie" ) != nSerie )
+        return;
+    object pc = GetLocalObject( oArea, "ARNpj" );
+    object c = GetLocalObject( oArea, "ARNboss" );
+    object gloin = GetLocalObject( oArea, "ARNgloin" );
+    int bPjEnPie = GetIsObjectValid( pc ) && !GetIsDead( pc ) && GetArea( pc ) == oArea;
+    if( !GetIsObjectValid( c ) || GetIsDead( c ) ) {
+        if( bPjEnPie ) {
+            int nApuesta = GetLocalInt( oArea, "ARNoro" );
+            GiveGoldToCreature( pc, 2 * nApuesta );
+            CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nApuesta );
+            QST_sumarFama( pc, QST_XP_MIN + Random( QST_XP_MAX - QST_XP_MIN + 1 ) );
+            AssignCommand( gloin, SpeakString( "¡Por las barbas de mi abuelo! Toma, te lo has ganado." ) );
+        }
+        ARN_cerrar( oArea );
         return;
     }
-    DelayCommand( 6.0, ARN_vigilar( pc, criatura ) );
+    if( !bPjEnPie ) {
+        DestroyObject( c );
+        AssignCommand( gloin, SpeakString( "El oro se queda conmigo. Otra vez será." ) );
+        ARN_cerrar( oArea );
+        return;
+    }
+    DelayCommand( 2.0, ARN_vigilar( oArea, nSerie ) );
+}
+
+// Muerte del retador (la llama mod_ondeath): TRUE si era un reto; revive sin penalidad y pierde la apuesta.
+int ARN_onMuertePJ( object pc );
+int ARN_onMuertePJ( object pc ) {
+    if( !GetLocalInt( pc, "ARNreto" ) )
+        return FALSE;
+    DeleteLocalInt( pc, "ARNreto" ); // la variable se guarda en el .bic: se borra siempre
+    object oArea = GetArea( pc );
+    if( !GetLocalInt( oArea, "ARNactivo" ) || GetLocalObject( oArea, "ARNpj" ) != pc )
+        return FALSE;
+    object c = GetLocalObject( oArea, "ARNboss" );
+    if( GetIsObjectValid( c ) && !GetIsDead( c ) )
+        DestroyObject( c );
+    ARN_cerrar( oArea );
+    Raise( pc );
+    object gloin = GetLocalObject( oArea, "ARNgloin" );
+    AssignCommand( pc, ClearAllActions( TRUE ) );
+    AssignCommand( pc, JumpToLocation( GetLocation( gloin ) ) );
+    AssignCommand( gloin, SpeakString( "Arriba, que de muerto no me sirves. El oro se queda conmigo." ) );
+    return TRUE;
 }
 
 void ARN_soltar( object pc, object gloin );
@@ -142,10 +206,23 @@ void ARN_soltar( object pc, object gloin ) {
         return;
     }
     ARN_anotar( pc );
+    int nApuesta = ARN_apuesta( pc );
+    TakeGoldFromCreature( nApuesta, pc, TRUE );
+    // el area toma el CR del retador mientras dura
+    SetLocalInt( oArea, "ARNcrOrig", GetLocalInt( oArea, RS_crArea_PN ) );
+    SetLocalInt( oArea, "ARNftaOrig", GetLocalInt( oArea, RS_factorTransitoArea_PN ) );
+    SetLocalInt( oArea, RS_crArea_PN, nNivel );
+    SetLocalInt( oArea, RS_factorTransitoArea_PN, 0 );
+    SetLocalInt( oArea, "ARNactivo", TRUE );
+    SetLocalInt( oArea, "ARNserie", GetLocalInt( oArea, "ARNserie" ) + 1 );
+    SetLocalInt( oArea, "ARNoro", nApuesta );
+    SetLocalObject( oArea, "ARNpj", pc );
+    SetLocalObject( oArea, "ARNgloin", gloin );
+    SetLocalInt( pc, "ARNreto", TRUE );
     SetLocalInt( c, "Boss", 1 ); // antes de marcarla: vida completa
     struct RS_DatosSGE datos;
     datos.dificultadEncuentro = nNivel;
-    datos.factorPremio = 1.0;
+    datos.factorPremio = QST_FACTOR_PREMIO;
     datos.faccionId = STANDARD_FACTION_HOSTILE;
     datos.numeroEncuentroSucesivo = -1; // encuentro forzado
     RS_marcarCriatura( datos, c, 1.0 );
@@ -163,7 +240,7 @@ void ARN_soltar( object pc, object gloin ) {
     }
     AssignCommand( gloin, SpeakString( "¡Abran la jaula!" ) );
     DelayCommand( 2.0, AssignCommand( c, ActionAttack( pc ) ) );
-    DelayCommand( 6.0, ARN_vigilar( pc, c ) );
+    DelayCommand( 2.0, ARN_vigilar( oArea, GetLocalInt( oArea, "ARNserie" ) ) );
 }
 
 void ARN_onNui();

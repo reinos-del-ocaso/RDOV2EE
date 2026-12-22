@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de 49e0ded0; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 9fb67df3; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -58,10 +58,10 @@ _Put into: OnItemActivate Event_
 incluye: x2_inc_switches, vendas_inc, rs_dmc_onactivat, cib_oro, ips_inc, vnnpc_inc, scanner, deity_onload, drogas_inc, horses_inc, fuw_inc, rcw_inc, xpw_inc, deadmagic_inc, clericctrl_inc, carpas_inc, mensajeria_inc, dmspy_inc, volumectrl_inc, torreorvin_inc, seguridad_inc
 - L37 `void main()`
 
-## mod_ondeath.nss (80 lineas)
+## mod_ondeath.nss (84 lineas)
 _Zero, te voy a ser sincero. Aun sigue andando mal y estando muy | desordenado el codigo. Tenes que dividir la funcionalidad en partes tales que | la interaccion entre ellas sea minima. | Para este caso hay que separar el sistema de PvP, el sistema de manejo de_
-incluye: matasumon, sacahench, nigromancia_inc, horses_inc, arena, qst_inc
-- L8 `void main()`
+incluye: matasumon, sacahench, nigromancia_inc, horses_inc, arena, qst_inc, arn_inc
+- L9 `void main()`
 
 ## mod_ondying.nss (107 lineas)
 _This script handles the default behavior | that occurs when a player is dying. | DEFAULT CAMPAIGN: player dies automatically_
