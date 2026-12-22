@@ -52,7 +52,7 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 
 | propiedad | precio (equivalencia) | CR del encuentro | notas |
 |---|---|---|---|
-| CA, caracteristica, salvacion universal, encantamiento de espada larga | curva | 5..17 | la CA conserva el factor por ranura/peso |
+| CA, caracteristica, salvacion universal, encantamiento de espada larga | curva | 5..17 | la CA conserva el factor por ranura/peso; en armaduras `IPS_Feature_pesoArmadura` = 15,73/(11,73 + CA base), tambien en inmunidades al dano: ropa el doble que placas |
 | salvacion especifica | 1/3 de la universal en puntos | 5..17 | las tres juntas = universal |
 | habilidad +2..+10 | +10 = un +5 | 5..17 (de a +2) | maximo 10 |
 | ataque solo, dano solo | se reparten el encantamiento | 5..17 | peso invertido por tamano (base 1,5 / 1,2 / 0,9 / 0,6 y dado de dano) comprimido por `IPS_Feature_comprimirPeso`: la daga cuesta en oro el doble que el mandoble, espada larga sin cambio |
@@ -66,7 +66,7 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 | regeneracion vampirica +1..+5 | dano solo | 5..17 | solo cuerpo a cuerpo |
 | conjuro al recibir golpe (nivel 5) | encantamiento +2 | 9 | uno por objeto |
 | regeneracion +1..+3, secuenciador 1..3 | como un +3, +4, +5 | 12, 15, 17 | |
-| fortificacion e inmunidades (9 pasos) | paso 1 = +1, repartidos hasta paso 9 = +5 | 5, 7, 9, 11, 12, 14, 15, 16, 17 | el peso de armadura/escudo solo limita el maximo |
+| fortificacion e inmunidades (9 pasos) | paso 1 = +1, repartidos hasta paso 9 = +5 | 5, 7, 9, 11, 12, 14, 15, 16, 17 | el peso de armadura/escudo limita el maximo; en armaduras las inmunidades ademas usan `IPS_Feature_pesoArmadura` (fortificacion y escudos no) |
 | resistencia a conjuros 10..20 (armadura, escudo) | 10 = +3, 20 = +5, x peso (12 + CA base)/16; escudos 0,8 / 1,0 / 1,2 | 12..17 | no se apila (motor); sale mas en ropas de lanzador (dado 180) que en placas (20); no abaratar (criaturas con aptitudes sortilegas de nivel 1) |
 | reduccion de peso 10..80% | 10% = mejora +1, 80% = mejora +2 (5,65 x nivel^0,31) | sin tope | **solo armaduras con CA base 4+ y escudos** |
 | maldiciones | cada una descuenta un +3 | - | |

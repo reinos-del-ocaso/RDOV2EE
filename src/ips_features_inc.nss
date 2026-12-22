@@ -316,12 +316,20 @@ struct IPS_FeatureCostParams IPS_Feature_BonusSavingThrow_getCostParams( int bas
 }
 
 
+// (12/2026) peso segun la CA base de la armadura, para CA e inmunidades: lo que sale en ropa (CA 0) cuesta en oro el doble que
+// en placas (CA 8), y una armadura media (CA 4) pesa 1. Es 15,73 / (11,73 + CA base), con 8/11,73 + 1 = 2^(3/4).
+float IPS_Feature_pesoArmadura( int armor2daIndex );
+float IPS_Feature_pesoArmadura( int armor2daIndex ) {
+    return armor2daIndex < 0 ? 1.0 : 15.73 / ( 11.73 + armor2daIndex );
+}
+
 struct IPS_FeatureCostParams IPS_Feature_DamageImmunityFisical_getCostParams( int baseItemType, int armor2daIndex );
 struct IPS_FeatureCostParams IPS_Feature_DamageImmunityFisical_getCostParams( int baseItemType, int armor2daIndex ) {
     struct IPS_FeatureCostParams fcp;
     fcp.exponent = 0.526; // (12/2026) paso 1 = +1 (CR 5), paso 5 = ~+3 (CR 12), paso 9 = +5 (CR 17)
     fcp.factor = IPS_CURVA_FACTOR;
     if( baseItemType == BASE_ITEM_ARMOR ) {
+        fcp.factor *= IPS_Feature_pesoArmadura( armor2daIndex );
         switch( armor2daIndex ) {
             case -1: fcp.maxLevel = 0;  break;
             case 0:fcp.maxLevel = 3;   break;
@@ -346,6 +354,7 @@ struct IPS_FeatureCostParams IPS_Feature_DamageImmunityElemental_getCostParams( 
     fcp.factor = IPS_CURVA_FACTOR;
     fcp.exponent = 0.526; // (12/2026) paso 1 = +1 (CR 5), paso 5 = ~+3 (CR 12), paso 9 = +5 (CR 17)
     if( baseItemType == BASE_ITEM_ARMOR ) {
+        fcp.factor *= IPS_Feature_pesoArmadura( armor2daIndex );
         fcp.maxLevel = 9;
     } else switch( baseItemType ) {
         case BASE_ITEM_SMALLSHIELD: fcp.maxLevel = 3;   break;
@@ -373,7 +382,7 @@ struct IPS_FeatureCostParams IPS_Feature_ACBonus_getCostParams( int baseItemType
             if( armor2daIndex < 0 )
                 fcp.maxLevel = 0;
             else
-                fcp.factor = 8.0/( 4 + armor2daIndex );
+                fcp.factor = IPS_Feature_pesoArmadura( armor2daIndex );
             break;
 
         case BASE_ITEM_SMALLSHIELD: fcp.factor = 1.4;  break;
