@@ -66,16 +66,28 @@ int SetAllowedSubRace( object oPC, int subRaceId )
         if (subRace.Cha != 0)
             RDO_caracteristicaAjustar(oPC, ABILITY_CHARISMA, subRace.Cha);
 
+        // ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
+        // if (subRace.Feat1 > -1)
+        //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat1));
+        // if (subRace.Feat2 > -1)
+        //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat2));
+        // if (subRace.Feat3 > -1)
+        //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat3));
+        // if (subRace.Feat4 > -1)
+        //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat4));
+        // if (subRace.Feat5 > -1)
+        //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat5));
+        // ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
         if (subRace.Feat1 > -1)
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat1));
+            RDO_doteAgregar(oPC, subRace.Feat1);
         if (subRace.Feat2 > -1)
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat2));
+            RDO_doteAgregar(oPC, subRace.Feat2);
         if (subRace.Feat3 > -1)
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat3));
+            RDO_doteAgregar(oPC, subRace.Feat3);
         if (subRace.Feat4 > -1)
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat4));
+            RDO_doteAgregar(oPC, subRace.Feat4);
         if (subRace.Feat5 > -1)
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat5));
+            RDO_doteAgregar(oPC, subRace.Feat5);
 
         int newStrength     = GetAbilityScore(oPC, ABILITY_STRENGTH, TRUE);
         int newDexterity    = GetAbilityScore(oPC, ABILITY_DEXTERITY, TRUE);
@@ -84,46 +96,89 @@ int SetAllowedSubRace( object oPC, int subRaceId )
         int newWisdom       = GetAbilityScore(oPC, ABILITY_WISDOM, TRUE);
         int newCharisma     = GetAbilityScore(oPC, ABILITY_CHARISMA, TRUE);
 
+        // ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
+        // // ---> Correccion de las dotes tomadas tramposamente
+        // if (newStrength < 13 && GetHasFeat(FEAT_POWER_ATTACK, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_POWER_ATTACK));
+        // if (newStrength < 13 && GetHasFeat(FEAT_IMPROVED_POWER_ATTACK, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_IMPROVED_POWER_ATTACK ));
+        // if (newStrength < 13 && GetHasFeat(FEAT_CLEAVE, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_CLEAVE));
+        // if (newStrength < 13 && GetHasFeat(FEAT_GREAT_CLEAVE, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_GREAT_CLEAVE));
+        //
+        // if (newDexterity < 15 && GetHasFeat(FEAT_AMBIDEXTERITY, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_AMBIDEXTERITY));
+        // if (newDexterity < 13 && GetHasFeat(FEAT_DODGE, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DODGE));
+        // if (newDexterity < 13 && GetHasFeat(FEAT_MOBILITY, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_MOBILITY));
+        // if (newDexterity < 13 && GetHasFeat(FEAT_RAPID_SHOT, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_RAPID_SHOT));
+        //
+        // if (newIntelligence < 13 && GetHasFeat(FEAT_DISARM, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DISARM));
+        // if (newIntelligence < 13 && GetHasFeat(FEAT_EXPERTISE, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_EXPERTISE));
+        // if (newIntelligence < 13 && GetHasFeat(FEAT_IMPROVED_EXPERTISE, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_IMPROVED_EXPERTISE));
+        // if (newIntelligence < 13 && GetHasFeat(FEAT_IMPROVED_PARRY, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_IMPROVED_PARRY));
+        //
+        // if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_CLEANSING, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DIVINE_CLEANSING));
+        // if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_MIGHT, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DIVINE_MIGHT));
+        // if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_SHIELD, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DIVINE_SHIELD));
+        // if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_VIGOR, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DIVINE_VIGOR));
+        // if (newCharisma < 11 && GetHasFeat(FEAT_ETHRAN, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_ETHRAN));
+        // if (newCharisma < 15 && GetHasFeat(FEAT_HOLYRADIANCE, oPC))
+        //     Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_HOLYRADIANCE));
+        // // <---
+        // ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
         // ---> Correccion de las dotes tomadas tramposamente
         if (newStrength < 13 && GetHasFeat(FEAT_POWER_ATTACK, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_POWER_ATTACK));
+            RDO_doteQuitar(oPC, FEAT_POWER_ATTACK);
         if (newStrength < 13 && GetHasFeat(FEAT_IMPROVED_POWER_ATTACK, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_IMPROVED_POWER_ATTACK ));
+            RDO_doteQuitar(oPC, FEAT_IMPROVED_POWER_ATTACK);
         if (newStrength < 13 && GetHasFeat(FEAT_CLEAVE, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_CLEAVE));
+            RDO_doteQuitar(oPC, FEAT_CLEAVE);
         if (newStrength < 13 && GetHasFeat(FEAT_GREAT_CLEAVE, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_GREAT_CLEAVE));
+            RDO_doteQuitar(oPC, FEAT_GREAT_CLEAVE);
 
         if (newDexterity < 15 && GetHasFeat(FEAT_AMBIDEXTERITY, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_AMBIDEXTERITY));
+            RDO_doteQuitar(oPC, FEAT_AMBIDEXTERITY);
         if (newDexterity < 13 && GetHasFeat(FEAT_DODGE, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DODGE));
+            RDO_doteQuitar(oPC, FEAT_DODGE);
         if (newDexterity < 13 && GetHasFeat(FEAT_MOBILITY, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_MOBILITY));
+            RDO_doteQuitar(oPC, FEAT_MOBILITY);
         if (newDexterity < 13 && GetHasFeat(FEAT_RAPID_SHOT, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_RAPID_SHOT));
+            RDO_doteQuitar(oPC, FEAT_RAPID_SHOT);
 
         if (newIntelligence < 13 && GetHasFeat(FEAT_DISARM, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DISARM));
+            RDO_doteQuitar(oPC, FEAT_DISARM);
         if (newIntelligence < 13 && GetHasFeat(FEAT_EXPERTISE, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_EXPERTISE));
+            RDO_doteQuitar(oPC, FEAT_EXPERTISE);
         if (newIntelligence < 13 && GetHasFeat(FEAT_IMPROVED_EXPERTISE, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_IMPROVED_EXPERTISE));
+            RDO_doteQuitar(oPC, FEAT_IMPROVED_EXPERTISE);
         if (newIntelligence < 13 && GetHasFeat(FEAT_IMPROVED_PARRY, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_IMPROVED_PARRY));
+            RDO_doteQuitar(oPC, FEAT_IMPROVED_PARRY);
 
         if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_CLEANSING, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DIVINE_CLEANSING));
+            RDO_doteQuitar(oPC, FEAT_DIVINE_CLEANSING);
         if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_MIGHT, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DIVINE_MIGHT));
+            RDO_doteQuitar(oPC, FEAT_DIVINE_MIGHT);
         if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_SHIELD, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DIVINE_SHIELD));
+            RDO_doteQuitar(oPC, FEAT_DIVINE_SHIELD);
         if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_VIGOR, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_DIVINE_VIGOR));
+            RDO_doteQuitar(oPC, FEAT_DIVINE_VIGOR);
         if (newCharisma < 11 && GetHasFeat(FEAT_ETHRAN, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_ETHRAN));
+            RDO_doteQuitar(oPC, FEAT_ETHRAN);
         if (newCharisma < 15 && GetHasFeat(FEAT_HOLYRADIANCE, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_HOLYRADIANCE));
+            RDO_doteQuitar(oPC, FEAT_HOLYRADIANCE);
         // <---
 
         // ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----

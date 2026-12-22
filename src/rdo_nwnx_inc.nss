@@ -147,3 +147,17 @@ void RDO_caracteristicaAjustar( object oPC, int nCaracteristica, int nAjuste ) {
     if( nAjuste != 0 && RDO_nwnxCreature() )
         NWNX_Creature_ModifyRawAbilityScore( oPC, nCaracteristica, nAjuste );
 }
+
+// (12/2026) Agrega la dote (asignada al nivel 1) si el PJ no la conoce.
+void RDO_doteAgregar( object oPC, int nDote );
+void RDO_doteAgregar( object oPC, int nDote ) {
+    if( nDote > 0 && RDO_nwnxCreature() && !NWNX_Creature_GetKnowsFeat( oPC, nDote ) )
+        NWNX_Creature_AddFeatByLevel( oPC, nDote, 1 );
+}
+
+// (12/2026) Quita la dote si el PJ la conoce.
+void RDO_doteQuitar( object oPC, int nDote );
+void RDO_doteQuitar( object oPC, int nDote ) {
+    if( RDO_nwnxCreature() && NWNX_Creature_GetKnowsFeat( oPC, nDote ) )
+        NWNX_Creature_RemoveFeat( oPC, nDote );
+}
