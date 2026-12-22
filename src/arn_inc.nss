@@ -12,6 +12,8 @@ Todo camino de salida pasa por ARN_cerrar (abre las puertas). Si la criatura des
 anula y se devuelve la apuesta.
 Tras la muerte de la criatura o del retador la arena descansa 5 minutos para todos. La criatura que queda viva se va atrapada
 en una red. Gloin y los guardias comentan el resultado segun la fama o la infamia del retador.
+Al empezar, todo PJ o NPC que no sea Gloin o sus guardias va junto a Gloin (tambien los compañeros del retador), y durante
+la pelea vuelve ahi el que entre al recinto o ataque a la criatura.
 No hay golems, demonios, diablos, dragones, humanoides (tampoco hombres hormiga) ni beholder (vuela y escapa), y cada nombre
 de criatura esta una sola vez. Para cambiar las criaturas editar ARN_lista.
 Scripts: arn_load (al cargar el modulo), arn_gloin (dialogo de Gloin); la ventana se atiende desde qst_nui.
@@ -346,6 +348,25 @@ int ARN_enRecinto( object pc, object oArea ) {
     return v.x >= 24.0 && v.x <= 66.0 && v.y >= 24.0 && v.y <= 66.0;
 }
 
+// Para que nadie ayude: manda junto a Gloin a todo PJ o NPC que no sea del mapa (Gloin y sus guardias), incluidos los
+// compañeros del retador. bTodos: toda el area (al empezar); si no, solo a los que entran al recinto o atacan a la criatura.
+void ARN_despejar( object oArea, object pc, object gloin, int bTodos );
+void ARN_despejar( object oArea, object pc, object gloin, int bTodos ) {
+    object boss = GetLocalObject( oArea, "ARNboss" );
+    object o = GetFirstObjectInArea( oArea );
+    while( GetIsObjectValid( o ) ) {
+        if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && o != pc && o != boss && o != gloin
+            && GetTag( o ) != ARN_TAG_GUARDIA && !GetIsDM( o ) && !GetIsDMPossessed( o ) && !GetIsDead( o )
+            && ( bTodos || ARN_enRecinto( o, oArea ) || ( GetIsObjectValid( boss ) && GetAttackTarget( o ) == boss ) ) ) {
+            AssignCommand( o, ClearAllActions( TRUE ) );
+            AssignCommand( o, JumpToLocation( GetLocation( gloin ) ) );
+            if( GetIsPC( o ) )
+                SendMessageToPC( o, "Gloin: «La pelea es de uno solo. Tú miras desde aquí.»" );
+        }
+        o = GetNextObjectInArea( oArea );
+    }
+}
+
 // El retador escapo (salio del recinto o del juego): pierde la fama apostada; el oro ya lo tiene Gloin.
 void ARN_huida( object oArea );
 void ARN_huida( object oArea ) {
@@ -417,6 +438,7 @@ void ARN_vigilar( object oArea, int nSerie ) {
         ARN_anular( oArea );
         return;
     }
+    ARN_despejar( oArea, pc, gloin, FALSE );
     if( nPulso % 3 == 0 )
         ARN_publico( oArea, TRUE );
     DelayCommand( 2.0, ARN_vigilar( oArea, nSerie ) );
@@ -454,10 +476,15 @@ void ARN_soltar( object pc, object gloin ) {
     int nNivel = QST_nivelPj( pc );
     // dentro del recinto, cada uno junto a una puerta
     location l = Location( oArea, Vector( 59.0, 45.0, 0.0 ), 180.0 );
+    DeleteLocalObject( oArea, "ARNboss" );
+    ARN_despejar( oArea, pc, gloin, TRUE );
+    AssignCommand( pc, ClearAllActions( TRUE ) );
+    AssignCommand( pc, JumpToLocation( Location( oArea, Vector( 31.0, 45.0, 0.0 ), 0.0 ) ) );
     int nCr = nNivel + ARN_CR_JEFE;
     object c = RS_crearCriatura( ARN_elegir( nCr ), l );
     if( !GetIsObjectValid( c ) ) {
         WriteTimestampedLogEntry( "ARENA: no se pudo crear la criatura de CR " + IntToString( nCr ) );
+        AssignCommand( pc, JumpToLocation( GetLocation( gloin ) ) );
         return;
     }
     ARN_anotar( pc );
@@ -497,8 +524,6 @@ void ARN_soltar( object pc, object gloin ) {
         o = GetNextObjectInArea( oArea );
     }
     SetLocalInt( oArea, "ARNpulso", 0 );
-    AssignCommand( pc, ClearAllActions( TRUE ) );
-    AssignCommand( pc, JumpToLocation( Location( oArea, Vector( 31.0, 45.0, 0.0 ), 0.0 ) ) );
     ARN_puertas( oArea, TRUE );
     ARN_publico( oArea, TRUE );
     AssignCommand( gloin, SpeakString( "¡Abran la jaula!" ) );
