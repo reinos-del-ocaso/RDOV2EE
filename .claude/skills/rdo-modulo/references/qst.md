@@ -111,4 +111,5 @@ Un area que es parte de una mision (jefe `QSTid`, caceria `QSTcaza`/`QSTcazaAlt`
 - Retador en (31,45), criatura en (59,45), recinto 24-66 en x e y; puertas `FenceDoor` trabadas, guardias `LastRest3` vitorean. Criatura desaparecida o 15 min: `ARN_anular` (devuelve la apuesta).
 - Espera de 5 h por personaje (campaña `rdo_arena`, tabla `reto`) y pausa global de 5 min tras morir criatura o retador. La criatura viva sale con `ARN_red`; `ARN_reaccion` según infamia o fama; la propuesta (`ARN_propuesta`) cambia con la fama.
 - `ARN_despejar`: al empezar manda junto a Gloin a todo PJ/NPC ajeno al mapa (incluidos compañeros del retador) antes de crear la criatura; cada pulso repite con quien entre al recinto. Si otro jugador (o su compañero) ataca a la criatura (`ARN_intruso`), `ARN_interrumpir`: devuelve el oro, borra el registro de 5 h y deja la pausa de 5 min. Sin oro para la apuesta Gloin no acepta.
+- En ventanas NUI, `NuiText` necesita `NuiWidth`: sin ancho se dibuja en una columna angosta.
 - Sin probar en el juego.

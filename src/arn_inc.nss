@@ -155,10 +155,10 @@ void ARN_ventana( object pc, object gloin ) {
         return;
     SetLocalObject( pc, "ARNgloin", gloin );
     json jCol = JsonArray();
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiText( JsonString( ARN_propuesta( pc, gloin, ARN_apuesta( pc ) ) + " Y si sales del recinto a media pelea, pierdes el oro y la fama." ), FALSE ), 180.0 ) );
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "¡Suéltalo!" ) ), "arn_si" ), 34.0 ) );
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "Ahora no" ) ), "arn_no" ), 34.0 ) );
-    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Gloin" ), NuiRect( -1.0, -1.0, 420.0, 320.0 ),
+    jCol = JsonArrayInsert( jCol, NuiWidth( NuiHeight( NuiText( JsonString( ARN_propuesta( pc, gloin, ARN_apuesta( pc ) ) + " Y si sales del recinto a media pelea, pierdes el oro y la fama." ), FALSE ), 230.0 ), 390.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiWidth( NuiHeight( NuiId( NuiButton( JsonString( "¡Suéltalo!" ) ), "arn_si" ), 34.0 ), 390.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiWidth( NuiHeight( NuiId( NuiButton( JsonString( "Ahora no" ) ), "arn_no" ), 34.0 ), 390.0 ) );
+    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Gloin" ), NuiRect( -1.0, -1.0, 420.0, 380.0 ),
         JsonBool( FALSE ), JsonBool( FALSE ), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) );
     NuiCreate( pc, jVentana, ARN_VENTANA );
 }
