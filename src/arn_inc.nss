@@ -12,7 +12,7 @@ Todo camino de salida pasa por ARN_cerrar (abre las puertas). Si la criatura des
 anula y se devuelve la apuesta.
 Tras la muerte de la criatura o del retador la arena descansa 5 minutos para todos. La criatura que queda viva se va atrapada
 en una red. Gloin y los guardias comentan el resultado segun la fama o la infamia del retador.
-Al empezar, todo PJ o NPC que no sea Gloin o sus guardias va junto a Gloin (tambien los compañeros del retador), y durante
+Al empezar, todo PJ o NPC que no sea Gloin o sus guardias (y todo guardia que este dentro del recinto) va junto a Gloin (tambien los compañeros del retador), y durante
 la pelea vuelve ahi el que entre al recinto. Si otro jugador ataca a la criatura, el reto se interrumpe: se devuelve la
 apuesta, no cuenta para las 5 horas y la arena descansa 5 minutos.
 No hay golems, demonios, diablos, dragones, humanoides (tampoco hombres hormiga) ni beholder (vuela y escapa), y cada nombre
@@ -185,16 +185,30 @@ void ARN_puertas( object oArea, int bCerrar ) {
     }
 }
 
+// Dentro del recinto de la arena (entre las dos puertas).
+int ARN_enRecinto( object pc, object oArea );
+int ARN_enRecinto( object pc, object oArea ) {
+    if( !GetIsObjectValid( pc ) || GetArea( pc ) != oArea )
+        return FALSE;
+    vector v = GetPosition( pc );
+    return v.x >= 24.0 && v.x <= 66.0 && v.y >= 24.0 && v.y <= 66.0;
+}
+
 // Los guardias se arriman al recinto y vitorean (bSigue), o vuelven a su ronda.
 void ARN_publico( object oArea, int bSigue );
 void ARN_publico( object oArea, int bSigue ) {
     object o = GetFirstObjectInArea( oArea );
     while( GetIsObjectValid( o ) ) {
-        if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && GetTag( o ) == ARN_TAG_GUARDIA ) {
+        // al que esta adentro no se le toca la cola de acciones: ARN_despejar lo esta sacando
+        if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && GetTag( o ) == ARN_TAG_GUARDIA && !ARN_enRecinto( o, oArea ) ) {
             AssignCommand( o, ClearAllActions() );
             if( bSigue ) {
                 int nGrito = Random( 3 );
-                AssignCommand( o, ActionMoveToLocation( Location( oArea, Vector( 45.0, 45.0, 0.0 ), 0.0 ), TRUE ) );
+                // hasta el borde del recinto mas cercano, por fuera
+                vector v = GetPosition( o );
+                float x = v.x < 23.0 ? 23.0 : ( v.x > 67.0 ? 67.0 : v.x );
+                float y = v.y < 23.0 ? 23.0 : ( v.y > 67.0 ? 67.0 : v.y );
+                AssignCommand( o, ActionMoveToLocation( Location( oArea, Vector( x, y, v.z ), 0.0 ), TRUE ) );
                 AssignCommand( o, ActionPlayAnimation( nGrito == 0 ? ANIMATION_FIREFORGET_VICTORY1 :
                     ( nGrito == 1 ? ANIMATION_FIREFORGET_VICTORY2 : ANIMATION_FIREFORGET_VICTORY3 ) ) );
                 DelayCommand( 1.5, AssignCommand( o, PlayVoiceChat( VOICE_CHAT_CHEER ) ) );
@@ -340,15 +354,6 @@ void ARN_anular( object oArea ) {
     ARN_cerrar( oArea );
 }
 
-// Dentro del recinto de la arena (entre las dos puertas).
-int ARN_enRecinto( object pc, object oArea );
-int ARN_enRecinto( object pc, object oArea ) {
-    if( !GetIsObjectValid( pc ) || GetArea( pc ) != oArea )
-        return FALSE;
-    vector v = GetPosition( pc );
-    return v.x >= 24.0 && v.x <= 66.0 && v.y >= 24.0 && v.y <= 66.0;
-}
-
 // Para que nadie ayude: manda junto a Gloin a todo PJ o NPC que no sea del mapa (Gloin y sus guardias), incluidos los
 // compañeros del retador. bTodos: toda el area (al empezar); si no, solo a los que entran al recinto o atacan a la criatura.
 void ARN_despejar( object oArea, object pc, object gloin, int bTodos );
@@ -357,7 +362,7 @@ void ARN_despejar( object oArea, object pc, object gloin, int bTodos ) {
     object o = GetFirstObjectInArea( oArea );
     while( GetIsObjectValid( o ) ) {
         if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && o != pc && o != boss && o != gloin
-            && GetTag( o ) != ARN_TAG_GUARDIA && !GetIsDM( o ) && !GetIsDMPossessed( o ) && !GetIsDead( o )
+            && ( GetTag( o ) != ARN_TAG_GUARDIA || ARN_enRecinto( o, oArea ) ) && !GetIsDM( o ) && !GetIsDMPossessed( o ) && !GetIsDead( o )
             && ( bTodos || ARN_enRecinto( o, oArea ) ) ) {
             if( GetIsObjectValid( boss ) ) { // que la criatura no le tire a los que miran
                 SetIsTemporaryFriend( o, boss );
