@@ -318,8 +318,13 @@ void Races_onEnter( object oPC )
         // Al ingresar se le debe dar su forma de enano y se le debe agregar a su cola de LetoScripts
         // el cambio de apariencia a gnomo, para que al salir se ejecute y al momento de entrar, sea pequeño
         // Eso no se hace al salir porque la subraza no esta disponible con GetSubRace()
-        SetCreatureAppearanceType( oPC, APPEARANCE_TYPE_DWARF );
-        Leto_addScriptToPCStack(oPC, Leto_SetAppearanceType(APPEARANCE_TYPE_GNOME));
+        // ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
+        // SetCreatureAppearanceType( oPC, APPEARANCE_TYPE_DWARF );
+        // Leto_addScriptToPCStack(oPC, Leto_SetAppearanceType(APPEARANCE_TYPE_GNOME));
+        // ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
+        SetCreatureAppearanceType( oPC, APPEARANCE_TYPE_GNOME ); // aspecto y talla de gnomo
+        if( RDO_nwnxCreature() )
+            NWNX_Creature_SetSize( oPC, CREATURE_SIZE_SMALL );
 
         DelayCommand(1.0, AddItemProperty(DURATION_TYPE_PERMANENT, ItemPropertyDamageImmunity(IP_CONST_DAMAGETYPE_COLD, IP_CONST_DAMAGEIMMUNITY_100_PERCENT), GetItemInSlot(INVENTORY_SLOT_CARMOUR, oPC)));
     }
