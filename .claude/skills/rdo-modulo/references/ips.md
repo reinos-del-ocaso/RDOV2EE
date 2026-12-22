@@ -66,7 +66,7 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 | regeneracion vampirica +1..+5 | dano solo | 5..17 | solo cuerpo a cuerpo |
 | conjuro al recibir golpe (nivel 5) | encantamiento +2 | 9 | uno por objeto |
 | regeneracion +1..+3, secuenciador 1..3 | como un +3, +4, +5 | 12, 15, 17 | |
-| fortificacion e inmunidades (9 pasos) | paso 1 = +1, repartidos hasta paso 9 = +5 | 5, 7, 9, 11, 12, 14, 15, 16, 17 | el peso de armadura/escudo limita el maximo; en armaduras la fisica usa `IPS_Feature_pesoArmadura` y la elemental el peso invertido (tambien en escudos); fortificacion sin peso |
+| fortificacion e inmunidades (9 pasos) | paso 1 = +1, repartidos hasta paso 9 = +5 | 5, 7, 9, 11, 12, 14, 15, 16, 17 | el peso de armadura/escudo limita el maximo; en armaduras la fisica usa `IPS_Feature_pesoArmadura` y la elemental el peso invertido (tambien en escudos); la fortificacion usa el mismo peso que la fisica |
 | resistencia a conjuros 10..20 (armadura, escudo) | 10 = +3, 20 = +5, x peso (12 + CA base)/16; escudos 0,8 / 1,0 / 1,2 | 12..17 | no se apila (motor); sale mas en ropas de lanzador (dado 180) que en placas (20); no abaratar (criaturas con aptitudes sortilegas de nivel 1) |
 | reduccion de peso 10..80% | 10% = mejora +1, 80% = mejora +2 (5,65 x nivel^0,31) | sin tope | **solo armaduras con CA base 4+ y escudos** |
 | maldiciones | cada una descuenta un +3 | - | |
