@@ -316,7 +316,7 @@ struct IPS_FeatureCostParams IPS_Feature_BonusSavingThrow_getCostParams( int bas
 }
 
 
-// (12/2026) peso segun la CA base de la armadura, para CA e inmunidades: lo que sale en ropa (CA 0) cuesta en oro el doble que
+// (12/2026) peso segun la CA base de la armadura, para CA e inmunidad fisica: lo que sale en ropa (CA 0) cuesta en oro el doble que
 // en placas (CA 8), y una armadura media (CA 4) pesa 1. Es 15,73 / (11,73 + CA base), con 8/11,73 + 1 = 2^(3/4).
 float IPS_Feature_pesoArmadura( int armor2daIndex );
 float IPS_Feature_pesoArmadura( int armor2daIndex ) {
@@ -354,12 +354,14 @@ struct IPS_FeatureCostParams IPS_Feature_DamageImmunityElemental_getCostParams( 
     fcp.factor = IPS_CURVA_FACTOR;
     fcp.exponent = 0.526; // (12/2026) paso 1 = +1 (CR 5), paso 5 = ~+3 (CR 12), paso 9 = +5 (CR 17)
     if( baseItemType == BASE_ITEM_ARMOR ) {
-        fcp.factor *= IPS_Feature_pesoArmadura( armor2daIndex );
+        // (12/2026) peso invertido, igual que la resistencia a conjuros: barata en armaduras livianas y cara en las pesadas
+        if( armor2daIndex >= 0 )
+            fcp.factor *= ( 12.0 + armor2daIndex ) / 16.0;
         fcp.maxLevel = 9;
     } else switch( baseItemType ) {
-        case BASE_ITEM_SMALLSHIELD: fcp.maxLevel = 3;   break;
+        case BASE_ITEM_SMALLSHIELD: fcp.maxLevel = 3;   fcp.factor *= 0.8;  break;
         case BASE_ITEM_LARGESHIELD: fcp.maxLevel = 4;   break;
-        case BASE_ITEM_TOWERSHIELD: fcp.maxLevel = 5;   break;
+        case BASE_ITEM_TOWERSHIELD: fcp.maxLevel = 5;   fcp.factor *= 1.2;  break;
     }
     return fcp;
 }
