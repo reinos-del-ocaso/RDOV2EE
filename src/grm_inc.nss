@@ -10,7 +10,7 @@ lleva más de GRM_DIAS_LIDER días sin entrar (lo puede reclamar el activo de rang
 /GUILD (ventana "grm_panel"): para quien tenga algún permiso. Invitar (cursor -> el otro recibe "grm_invita" y acepta o
 rechaza), subir o bajar de rango, echar; el líder además edita hasta GRM_RANGOS rangos, sus permisos y el tratamiento.
 Rango 1 = líder (todos los permisos); número más alto = rango más bajo. Se promueve como máximo hasta el rango propio.
-FAMA del gremio = suma de la fama de los miembros menos su infamia (se actualiza al entrar y al abrir las ventanas).
+FAMA del gremio = suma de la fama que cada miembro gana DESDE QUE ENTRA menos la infamia que suma desde entonces (se actualiza al entrar y al abrir las ventanas).
 Datos: base de campaña "rdo_gremio". Identidad del PJ: GetObjectUUID.
 Scripts: grm_load (carga), grm_enter (al entrar), grm_conv (diálogo del NPC), grm_cmd (/guild), grm_tgt (cursor),
 grm_cofre / grm_cofre_dist / grm_cofre_cie (cofre);
@@ -74,7 +74,12 @@ string GRM_txt( string sSql, int a = 0, int b = 0, string s = "" ) {
 void GRM_tablas();
 void GRM_tablas() {
     GRM_exec( "CREATE TABLE IF NOT EXISTS grm(id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL UNIQUE COLLATE NOCASE, titulo TEXT, fondos INTEGER NOT NULL DEFAULT 0, creado INTEGER);" );
-    GRM_exec( "CREATE TABLE IF NOT EXISTS grm_miembro(pj TEXT PRIMARY KEY, grm INTEGER NOT NULL, nombre TEXT, rango INTEGER NOT NULL, ingreso INTEGER, ultima INTEGER, fama INTEGER DEFAULT 0, infamia INTEGER DEFAULT 0, balanza INTEGER DEFAULT 0);" );
+    GRM_exec( "CREATE TABLE IF NOT EXISTS grm_miembro(pj TEXT PRIMARY KEY, grm INTEGER NOT NULL, nombre TEXT, rango INTEGER NOT NULL, ingreso INTEGER, ultima INTEGER, fama INTEGER DEFAULT 0, infamia INTEGER DEFAULT 0, balanza INTEGER DEFAULT 0, fama0 INTEGER, infamia0 INTEGER);" );
+    // (12/2026) bases anteriores: fama e infamia que el miembro ya traia al entrar (se completan en GRM_refrescar)
+    if( !GRM_num( "SELECT COUNT(*) FROM pragma_table_info('grm_miembro') WHERE name = 'fama0';" ) ) {
+        GRM_exec( "ALTER TABLE grm_miembro ADD COLUMN fama0 INTEGER;" );
+        GRM_exec( "ALTER TABLE grm_miembro ADD COLUMN infamia0 INTEGER;" );
+    }
     GRM_exec( "CREATE TABLE IF NOT EXISTS grm_rango(grm INTEGER, rango INTEGER, nombre TEXT, permisos INTEGER, PRIMARY KEY(grm, rango));" );
     GRM_exec( "CREATE TABLE IF NOT EXISTS grm_objeto(id INTEGER PRIMARY KEY AUTOINCREMENT, grm INTEGER NOT NULL, pj TEXT, quien TEXT, nombre TEXT, valor INTEGER, obj BLOB);" );
 }
@@ -108,7 +113,7 @@ void GRM_refrescar( object oPJ );
 void GRM_refrescar( object oPJ ) {
     if( !GRM_de( oPJ ) )
         return;
-    sqlquery q = GRM_q( "UPDATE grm_miembro SET nombre = @n, ultima = CAST(strftime('%s','now') AS INTEGER), fama = @f, infamia = @i WHERE pj = @p;" );
+    sqlquery q = GRM_q( "UPDATE grm_miembro SET nombre = @n, ultima = CAST(strftime('%s','now') AS INTEGER), fama = @f, infamia = @i, fama0 = MIN(COALESCE(fama0, @f), @f), infamia0 = MIN(COALESCE(infamia0, @i), @i) WHERE pj = @p;" );
     SqlBindString( q, "@n", GetName( oPJ ) );
     SqlBindInt( q, "@f", QST_getFama( oPJ ) );
     SqlBindInt( q, "@i", INF_get( oPJ ) );
@@ -128,7 +133,7 @@ void GRM_refrescarTodos( int nGrm ) {
 
 int GRM_fama( int nGrm );
 int GRM_fama( int nGrm ) {
-    return GRM_num( "SELECT COALESCE(SUM(fama - infamia), 0) FROM grm_miembro WHERE grm = @a;", nGrm );
+    return GRM_num( "SELECT COALESCE(SUM((fama - fama0) - (infamia - infamia0)), 0) FROM grm_miembro WHERE grm = @a;", nGrm );
 }
 
 string GRM_textoFama( int nGrm );

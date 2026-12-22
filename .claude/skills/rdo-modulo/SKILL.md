@@ -62,6 +62,8 @@ al morir, el **SPC** reparte XP segun ese FAE, el CR y el nivel del party; **QST
 - Baul personal: `kpb_ppis_inc` (+ `_start`, `_disturb`, `_cierre`). Guarda en cada cambio y al cerrar. El formato es una criatura `ppis_individual` en la campana `kpb_bank`: no cambiarlo, hay objetos de jugadores dentro.
 - Las bases SQLite guardan el texto en Windows-1252 sin convertir: si se escribe desde fuera del juego, usar esa codificacion (no UTF-8).
 
+Fama del gremio: solo lo ganado desde que cada miembro entra (`fama0`/`infamia0`). Las tablas `grm_*` ya existen en el servidor: toda columna nueva necesita `ALTER TABLE` en `GRM_tablas`.
+
 ## Que NO hace este skill
 
 No ejecuta el juego ni compila (eso lo hace el CI). Las calculadoras `fae` y `sobrenivel` replican el codigo NWScript a la fecha del indice: si cambian las constantes,
