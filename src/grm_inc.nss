@@ -275,9 +275,11 @@ void GRM_ventanaNpc( object oPJ ) {
         jCol = GRM_agregar( jCol, GRM_label( "Nombre del gremio" ) );
         jCol = GRM_agregar( jCol, GRM_campo( "grm_nombre", "Nombre", 30, 360.0 ) );
         jCol = GRM_agregar( jCol, GRM_label( "¿Cómo quieren que los llamen cuando tengan fama?" ) );
-        jCol = GRM_agregar( jCol, GRM_campo( "grm_titulo", "Por ejemplo: Señores del Alba", 30, 360.0 ) );
+        jCol = GRM_agregar( jCol, GRM_campo( "grm_titulo", "Por ejemplo: Un caballero del Alba", 30, 360.0 ) );
+        jCol = GRM_agregar( jCol, GRM_label( "Ejemplo de lo que les dirán:" ) );
+        jCol = GRM_agregar( jCol, GRM_label( "\"Un caballero del Alba. Es un honor.\"" ) );
         jCol = GRM_agregar( jCol, GRM_fila( GRM_boton( "Aceptar", "grm_fundar", 140.0 ), GRM_boton( "Cancelar", "grm_cancelar", 140.0 ) ) );
-        int nTok = GRM_abrir( oPJ, "grm_npc", "Registro de gremios", jCol, 420.0, 300.0 );
+        int nTok = GRM_abrir( oPJ, "grm_npc", "Registro de gremios", jCol, 420.0, 370.0 );
         NuiSetBind( oPJ, nTok, "grm_nombre", JsonString( "" ) );
         NuiSetBind( oPJ, nTok, "grm_titulo", JsonString( "" ) );
         return;
