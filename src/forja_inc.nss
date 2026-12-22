@@ -756,6 +756,31 @@ string FORJA_motivoRechazo( string sDescs, string sG, int nBase, int nArm ) {
 }
 
 // Lista de descriptores resultante de aplicar sG a sDescs (reemplaza la de la misma clave, agrega el acompanante del secuenciador y fusiona ataque + dano).
+// (12/2026) Las tres salvaciones especificas con a lo sumo 1 nivel de diferencia pasan a ser la universal del nivel mayor.
+string FORJA_fusionarSalvaciones( string sDescs );
+string FORJA_fusionarSalvaciones( string sDescs ) {
+    int n = FORJA_cuenta( sDescs );
+    string sResto = "";
+    int nTipos = 0; // bits: 2 fortaleza, 4 voluntad, 8 reflejos
+    int nMax = 0;
+    int nMin = 99;
+    int i;
+    for( i = 0; i < n; i++ ) {
+        string sD = FORJA_en( sDescs, i );
+        int nSalvacion = 9 - StringToInt( GetSubString( sD, 2, 1 ) );
+        if( FORJA_indice( sD ) == IPS_ItemProperty_Index_BONUS_SAVING_THROW && nSalvacion != IP_CONST_SAVEVS_UNIVERSAL ) {
+            int nNivel = FORJA_intensidad( sD );
+            nTipos |= 1 << nSalvacion;
+            if( nNivel > nMax ) nMax = nNivel;
+            if( nNivel < nMin ) nMin = nNivel;
+        } else
+            sResto += sD;
+    }
+    if( nTipos != 14 || nMax - nMin > 1 )
+        return sDescs;
+    return sResto + IPS_ItemProperty_BonusSavingThrow_buildDescriptor( IP_CONST_SAVEVS_UNIVERSAL, nMax );
+}
+
 string FORJA_aplicar( string sDescs, string sG, int nBase );
 string FORJA_aplicar( string sDescs, string sG, int nBase ) {
     string sSal = FORJA_quitarClave( sDescs, sG ) + sG;
@@ -763,7 +788,7 @@ string FORJA_aplicar( string sDescs, string sG, int nBase ) {
         sSal += IPS_ItemProperty_CastSpell_buildDescriptor( 524, IP_CONST_CASTSPELL_NUMUSES_UNLIMITED_USE );
     else if( FORJA_indice( sG ) == IPS_ItemProperty_Index_BONUS_FEAT )
         sSal = FORJA_quitarClave( sDescs, sG ) + IPS_ItemProperty_BonusFeat_buildDescriptor( IP_CONST_FEAT_CLEAVE ) + sG;
-    return FORJA_fusionar( sSal, nBase );
+    return FORJA_fusionar( FORJA_fusionarSalvaciones( sSal ), nBase );
 }
 
 // (12/2026) El nivel del objeto se guarda en la etiqueta del IPS con un tope (FORJA_NIVEL31_MAX): si el objeto resultante lo supera, se recortaria el valor

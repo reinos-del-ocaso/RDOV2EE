@@ -57,6 +57,47 @@ int IPS_Pj_fusionarAtaqueDano( object item, int bSoloProbar = FALSE ) {
 
 
 
+// (12/2026) Igual que la anterior, para las tres salvaciones especificas: con a lo sumo 1 nivel de diferencia pasan a ser la universal del nivel mayor.
+int IPS_Pj_fusionarSalvaciones( object item, int bSoloProbar = FALSE );
+int IPS_Pj_fusionarSalvaciones( object item, int bSoloProbar = FALSE ) {
+    if( !IPS_Item_getIsAdept( item ) )
+        return FALSE;
+    string sTag = GetTag( item );
+    int nLargo = GetStringLength( sTag );
+    string sResto = GetStringLeft( sTag, IPS_ITEM_TAG_PROPERTIES_OFFSET );
+    int nTipos = 0; // bits: 2 fortaleza, 4 voluntad, 8 reflejos
+    int nMax = 0;
+    int nMin = 99;
+    int p;
+    for( p = IPS_ITEM_TAG_PROPERTIES_OFFSET; p + IPS_ItemProperty_TOTAL_WIDTH <= nLargo; p += IPS_ItemProperty_TOTAL_WIDTH ) {
+        string sD = GetSubString( sTag, p, IPS_ItemProperty_TOTAL_WIDTH );
+        int nSalvacion = 9 - StringToInt( GetSubString( sD, 2, 1 ) );
+        if( B62_toInt( GetSubString( sD, IPS_ItemProperty_INDEX_OFFSET, IPS_ItemProperty_INDEX_WIDTH ) ) == IPS_ItemProperty_Index_BONUS_SAVING_THROW
+            && nSalvacion != IP_CONST_SAVEVS_UNIVERSAL ) {
+            int nNivel = 99 - StringToInt( GetSubString( sD, 3, 2 ) );
+            nTipos |= 1 << nSalvacion;
+            if( nNivel > nMax ) nMax = nNivel;
+            if( nNivel < nMin ) nMin = nNivel;
+        } else
+            sResto += sD;
+    }
+    if( nTipos != 14 || nMax - nMin > 1 )
+        return FALSE;
+    if( !bSoloProbar )
+        SetTag( item, sResto + IPS_ItemProperty_BonusSavingThrow_buildDescriptor( IP_CONST_SAVEVS_UNIVERSAL, nMax ) );
+    return TRUE;
+}
+
+// Todas las fusiones retroactivas. Con bSoloProbar devuelve TRUE si habria alguna.
+int IPS_Pj_fusionar( object item, int bSoloProbar = FALSE );
+int IPS_Pj_fusionar( object item, int bSoloProbar = FALSE ) {
+    int bArma = IPS_Pj_fusionarAtaqueDano( item, bSoloProbar );
+    int bSalvaciones = IPS_Pj_fusionarSalvaciones( item, bSoloProbar );
+    return bArma || bSalvaciones;
+}
+
+
+
 // Debe ser llamado desde el Mod_onWorldEnter handler para actualizar las propiedades de los ítems al momento de entrar al mundo.
 void IPS_Pj_onWorldEnter( object pj );
 void IPS_Pj_onWorldEnter( object pj ) {
@@ -68,7 +109,7 @@ void IPS_Pj_onWorldEnter( object pj ) {
             SetIdentified( itemIterator, TRUE );
             // poner el items como si estuviera desequipado. Si esta equipado, luego se disparará el onEquip que lo volverá a poner como equipado. Esto es necesario para refrescar el estado de los items despues de una caida del servidor.
             IPS_Item_pasivateChosenProperties( itemIterator, pj, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
-            IPS_Pj_fusionarAtaqueDano( itemIterator ); // (12/2026) ataque + dano fisico -> encantamiento (items ya generados)
+            IPS_Pj_fusionar( itemIterator ); // (12/2026) ataque + dano fisico -> encantamiento (items ya generados)
             if( IPS_Item_getIsKnown( itemIterator ) )
                 IPS_Item_activateChosenProperties( itemIterator, OBJECT_INVALID, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
         }
@@ -82,7 +123,7 @@ void IPS_Pj_onWorldEnter( object pj ) {
             // por las dudas la la variable isDisabled haya quedado guardada, borrarla. La macana de esto es que relogueando se reabilitan las propiedades.
             DeleteLocalInt( itemIterator, IPS_Item_isDisabled_VN );
             IPS_Item_pasivateChosenProperties( itemIterator, pj, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
-            IPS_Pj_fusionarAtaqueDano( itemIterator ); // (12/2026) ataque + dano fisico -> encantamiento (items ya generados)
+            IPS_Pj_fusionar( itemIterator ); // (12/2026) ataque + dano fisico -> encantamiento (items ya generados)
             SetIdentified( itemIterator, IPS_Item_getIsKnown( itemIterator ) );
         }
     }
@@ -111,9 +152,9 @@ void IPS_Pj_onWorldEnter( object pj ) {
 void IPS_Pj_onAcquire( object acquirer, object item, object giver );
 void IPS_Pj_onAcquire( object acquirer, object item, object giver ) {
     // (12/2026) item ya generado con ataque + dano fisico parejos: se fusiona en encantamiento (pasivando antes y reactivando despues si esta conocido)
-    if( IPS_Pj_fusionarAtaqueDano( item, TRUE ) ) {
+    if( IPS_Pj_fusionar( item, TRUE ) ) {
         IPS_Item_pasivateChosenProperties( item, OBJECT_INVALID, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
-        IPS_Pj_fusionarAtaqueDano( item );
+        IPS_Pj_fusionar( item );
         if( IPS_Item_getIsKnown( item ) )
             IPS_Item_activateChosenProperties( item, OBJECT_INVALID, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
     }
