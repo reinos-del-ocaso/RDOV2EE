@@ -328,6 +328,50 @@ void consumirTodosLosConjuros( int distribucionTemporal=9 ) {
 }
 
 
+// (12/2026) Carceles por ciudad. Brosna y Tobaro usan sus prisiones (celdas fijas por coordenadas); el resto, la de Benzor.
+const string Muerte_CARCEL_BROSNA = "GremiodeMercenariosdelPuoSilpri"; // tag del area
+const string Muerte_CARCEL_TOBARO = "TobaroMazmorra";                  // tag del area
+
+// Antes de encarcelar: anota en el PJ a que ciudad responde el guardia ("bro", "tob" o "" = Benzor).
+void Muerte_fijarCarcel( object pj, object oGuardia );
+void Muerte_fijarCarcel( object pj, object oGuardia ) {
+    string s = GetName( oGuardia );
+    string sCiudad = "";
+    if( FindSubString( s, "Silencioso" ) >= 0 || FindSubString( s, "de Tyr" ) >= 0 )
+        sCiudad = "bro";
+    else if( FindSubString( s, "de Torm" ) >= 0 )
+        sCiudad = "tob";
+    SetLocalString( pj, "RDOcarcel", sCiudad );
+}
+
+// Celda (al azar) que le toca al PJ segun lo anotado con Muerte_fijarCarcel. Consume la anotacion.
+location Muerte_celda( object pj );
+location Muerte_celda( object pj ) {
+    string sCiudad = GetLocalString( pj, "RDOcarcel" );
+    DeleteLocalString( pj, "RDOcarcel" );
+    int n = Random( 4 );
+    object oArea = OBJECT_INVALID;
+    vector v;
+    if( sCiudad == "bro" ) {
+        oArea = GetObjectByTag( Muerte_CARCEL_BROSNA );
+        v = n == 0 ? Vector( 25.0, 15.0, 0.0 ) : ( n == 1 ? Vector( 22.0, 18.0, 0.0 ) :
+            ( n == 2 ? Vector( 45.0, 15.0, 0.0 ) : Vector( 48.0, 18.0, 0.0 ) ) );
+    }
+    else if( sCiudad == "tob" ) {
+        oArea = GetObjectByTag( Muerte_CARCEL_TOBARO );
+        v = n == 0 ? Vector( 25.0, 25.0, 0.0 ) : ( n == 1 ? Vector( 45.0, 25.0, 0.0 ) :
+            ( n == 2 ? Vector( 25.0, 45.0, 0.0 ) : Vector( 45.0, 45.0, 0.0 ) ) );
+    }
+    if( GetIsObjectValid( oArea ) )
+        return Location( oArea, v, 0.0 );
+    return GetLocation( GetWaypointByTag( "Carcel" + IntToString( n + 1 ) ) );
+}
+
+int Muerte_esCarcelDeCiudad( object oArea );
+int Muerte_esCarcelDeCiudad( object oArea ) {
+    return GetTag( oArea ) == Muerte_CARCEL_BROSNA || GetTag( oArea ) == Muerte_CARCEL_TOBARO;
+}
+
 // funcion privada usada solo por 'Muerte_onPjEntersJailsArea(..)'
 void Muerte_esperarEncarcelado( object areaJaulas, int minutosRestantes, int consumirHechizos ) {
     if( consumirHechizos )
@@ -346,7 +390,11 @@ void Muerte_esperarEncarcelado( object areaJaulas, int minutosRestantes, int con
             // Saltar al waypoint de salida del area.
             // este waypoint "salidaDelArea" debe estar sobre la transicion de salida del área cosa que si la marca persistente "estaEncarcelado" esta en TRUE cuando no debe y el PJ entra al área de las jaulas por sus propios medios, no sea teleportado lejos del punto donde le deja la puerta por la que entró.
             object entradaAlAreaWP = GetNearestObjectByTag( "salidaDelArea" );
-            if( GetIsObjectValid( entradaAlAreaWP ) )
+            if( GetTag( areaJaulas ) == Muerte_CARCEL_BROSNA ) // junto a la puerta de salida
+                JumpToLocation( Location( areaJaulas, Vector( 35.0, 22.0, 0.0 ), 90.0 ) );
+            else if( GetTag( areaJaulas ) == Muerte_CARCEL_TOBARO )
+                JumpToLocation( Location( areaJaulas, Vector( 42.0, 15.0, 0.0 ), 0.0 ) );
+            else if( GetIsObjectValid( entradaAlAreaWP ) )
                 JumpToLocation( GetLocation( entradaAlAreaWP ) );
             else // si el maper olvidó poner el waypoint, enviarlo al templo.
                 Location_forcedJump( GetLocation(GetWaypointByTag("resuzone")) );
@@ -394,8 +442,7 @@ void Muerte_onPjEntersJailsArea( object pj ) {
 void Muerte_encarcelarPorMulta( object pjAtrapado, int minutos ) {
     SetLocalInt( pjAtrapado, "RDOcondenaMin", minutos );
     SetCampaignInt( "PVP", "estaEncarcelado", TRUE, pjAtrapado );
-    object carcelWaypoint = GetWaypointByTag( "Carcel" + IntToString( d4(1) ) );
-    AssignCommand( pjAtrapado, Location_forcedJump( GetLocation( carcelWaypoint ) ) );
+    AssignCommand( pjAtrapado, Location_forcedJump( Muerte_celda( pjAtrapado ) ) );
 }
 
 // (12/2026) Carcel por infamia: igual que la multa pero al salir baja un nivel de infamia (ver Muerte_esperarEncarcelado).
@@ -438,8 +485,7 @@ void viajarALaCarcel() {
     }
 
     SetCampaignInt("PVP", "estaEncarcelado", TRUE, pjAtrapado );
-    object carcelWaypoint = GetWaypointByTag("Carcel"+IntToString(d4(1)));
-    Location_forcedJump( GetLocation(carcelWaypoint) );
+    Location_forcedJump( Muerte_celda( pjAtrapado ) );
 }
 
 
@@ -488,7 +534,8 @@ void ExecDeathActions(object matador, object pjMatado)
     soltarCuerposCargados(pjMatado);
 
     //Si lo envian a la carcel...
-    if (GetStringLeft(GetName(matador),7) == "Guardia") {
+    if( INF_esGuardia( matador ) ) { // (12/2026) cada ciudad a su carcel
+        Muerte_fijarCarcel( pjMatado, matador );
         AssignCommand( pjMatado, viajarALaCarcel() );
     }
     //si lo envian al fugue

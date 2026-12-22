@@ -25,6 +25,9 @@ void main() {
         if( !GetIsDM( enteringObject ) ) {
             SisPremioCombate_onPjEnterArea( enteringObject );
 
+            if( Muerte_esCarcelDeCiudad( OBJECT_SELF ) ) // (12/2026) prisiones de Brosna y Tobaro
+                Muerte_onPjEntersJailsArea( enteringObject );
+
             Muerte_onPjEntersArea( enteringObject );
 
             Skills_Sinergy_areaOnEnter( enteringObject );

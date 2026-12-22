@@ -84,6 +84,8 @@ void INF_sumar( object oPC, int nDelta ) {
 // Guardia de una ciudad o de la posada: se llama "Guardia..." o tiene el latido de guardia.
 int INF_esGuardia( object o );
 int INF_esGuardia( object o ) {
+    if( !GetIsObjectValid( o ) || GetIsPC( o ) || GetIsObjectValid( GetMaster( o ) ) )
+        return FALSE;
     return GetStringLeft( GetName( o ), 7 ) == "Guardia"
         || GetEventScript( o, EVENT_SCRIPT_CREATURE_ON_HEARTBEAT ) == "dw_weaponcheck";
 }

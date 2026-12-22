@@ -296,6 +296,7 @@ void GRD_decisionTarde( object oPC, int nToken ) {
     GRD_decir( oGuardia, "Se acabó mi paciencia. ¡Acompáñenme a la cárcel!" );
     SendMessageToPC( oPC, "Tardaste demasiado en decidir. La guardia te lleva a la cárcel." );
     GRD_liberar( oPC );
+    Muerte_fijarCarcel( oPC, oGuardia );
     ExecuteScript( nModo == 1 ? "grd_carcinf" : "grd_carcel", oPC );
 }
 
@@ -581,8 +582,10 @@ void GRD_entregarCuerpo( object oPC, object oGuardia ) {
     }
     INF_guardarPena( sClave, 2 * INF_nivelPorClave( sClave ) );
     DestroyObject( oItem );
-    if( GetIsObjectValid( oPj ) )
+    if( GetIsObjectValid( oPj ) ) {
+        Muerte_fijarCarcel( oPj, oGuardia );
         Muerte_aplicarEntregaPendiente( oPj ); // conectado: revive ya en la carcel
+    }
     GRD_decir( oGuardia, "Buen trabajo. De aquí nos encargamos nosotros." );
 }
 
@@ -682,6 +685,7 @@ void GRD_onNui() {
         GRD_cerrarVentana( oPC );
         GRD_decir( oGuardia, nModoAc == 1 ? "Acompáñenme. Tiempo en el calabozo te hará pensar." : "Acompáñenme. Tres minutos en el calabozo te harán pensar." );
         GRD_liberar( oPC );
+        Muerte_fijarCarcel( oPC, oGuardia );
         ExecuteScript( nModoAc == 1 ? "grd_carcinf" : "grd_carcel", oPC );
     }
     else if( sElem == "g_entregar" ) {
