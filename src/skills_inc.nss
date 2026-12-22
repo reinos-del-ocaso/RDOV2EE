@@ -36,6 +36,21 @@ void Skills_ajustarDisciplina( object oPC )
 
 #include "rdo_nwnx_inc"
 
+// ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
+// void Skills_ResetLevel1Skills( object oPC, int newSpareSkills )
+// {
+//     int skill;
+//     for (skill=0; skill <= NUMBER_OF_SKILLS; skill++)
+//     {
+//         int skillRanks = GetSkillRank(skill, oPC, TRUE);
+//         if (skillRanks > 0)
+//         {
+//             Leto_addScriptToPCStack(oPC, Leto_SetSkill(skill, 0, 1));
+//         }
+//     }
+//     Leto_addScriptToPCStack(oPC, Leto_SetSpareSkill(newSpareSkills, 1));
+// }
+// ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
 // (12/2026) Borra los rangos de un PJ de nivel 1 y le deja 'newSpareSkills' puntos libres (NWNX).
 void Skills_ResetLevel1Skills( object oPC, int newSpareSkills );
 void Skills_ResetLevel1Skills( object oPC, int newSpareSkills )

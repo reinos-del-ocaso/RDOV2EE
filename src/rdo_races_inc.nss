@@ -31,6 +31,24 @@ int SetAllowedSubRace( object oPC, int subRaceId )
     int playerXP = GetXP(oPC);
     if (playerXP == 0)
     {
+        // ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
+        // if (subRace.Str != 0)
+        //     Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_STRENGTH, subRace.Str));
+        // if (subRace.Dex != 0)
+        //     Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_DEXTERITY, subRace.Dex));
+        // if (subRace.Con != 0)
+        //     Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_CONSTITUTION, subRace.Con));
+        // if (subRace.Int != 0) {
+        //     Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_INTELLIGENCE, subRace.Int));
+        //     int spareSkills = (GetAbilityScore(oPC, ABILITY_INTELLIGENCE, TRUE) + subRace.Int - 10) / 2 + StringToInt(Get2DAString("classes", "SkillPointBase", GetClassByPosition(1, oPC)));
+        //     spareSkills = (spareSkills < 1) ? 4 : (spareSkills * 4);
+        //     Skills_ResetLevel1Skills(oPC, spareSkills);
+        // }
+        // if (subRace.Wis != 0)
+        //     Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_WISDOM, subRace.Wis));
+        // if (subRace.Cha != 0)
+        //     Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_CHARISMA, subRace.Cha));
+        // ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
         if (subRace.Str != 0)
             RDO_caracteristicaAjustar(oPC, ABILITY_STRENGTH, subRace.Str);
         if (subRace.Dex != 0)
@@ -108,6 +126,13 @@ int SetAllowedSubRace( object oPC, int subRaceId )
             Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_HOLYRADIANCE));
         // <---
 
+        // ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
+        // if (subRace.Str != 0 || subRace.Dex != 0 || subRace.Con != 0 || subRace.Int != 0 || subRace.Wis != 0 || subRace.Cha != 0)
+        // {
+        //     subRaceNeedsAdjustments = TRUE;
+        //     mensajeFlotanteReiterativo( oPC, "Debes reloguear para que los cambios por tu subraza hagan efecto." );
+        // }
+        // ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
         SetSubRace(oPC, subRace.Name);
       }
     // Si no es un personaje recien creado, solo puede tomar subrazas sin ajuste de nivel,

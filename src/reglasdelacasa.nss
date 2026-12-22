@@ -440,6 +440,44 @@ void RdlC_penaPorDormirConArmadura( object oPC )
 }
 
 
+// ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
+// void RdlC_recuperarSkillsDeshabilitadas( object oPC )
+// {
+//     int spareSkills;
+//
+//     int disciplina = GetSkillRank(SKILL_DISCIPLINE, oPC, TRUE);
+//     if (disciplina > 0)
+//     {
+//         Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_DISCIPLINE, 0, 1));
+//         spareSkills += disciplina;
+//     }
+//
+//     int pickPocket = GetSkillRank(SKILL_PICK_POCKET, oPC, TRUE);
+//     if (pickPocket > 0)
+//     {
+//         Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_PICK_POCKET, 0, 1));
+//         Leto_addScriptToPCStack(oPC, Leto_AdjustSkill(SKILL_SLEIGHT_OF_HAND, pickPocket, 1));
+//     }
+//
+//     int animalEmpathy = GetSkillRank(SKILL_ANIMAL_EMPATHY, oPC, TRUE);
+//     if (animalEmpathy > 0)
+//     {
+//         Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_ANIMAL_EMPATHY, 0, 1));
+//         Leto_addScriptToPCStack(oPC, Leto_AdjustSkill(SKILL_HANDLE_ANIMAL, animalEmpathy, 1));
+//     }
+//
+//     int lore = GetSkillRank(SKILL_LORE, oPC, TRUE);
+//     if (lore > 0)
+//     {
+//         Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_LORE, 0, 1));
+//         spareSkills += lore;
+//     }
+//
+//     if (spareSkills > 0)
+//         Leto_addScriptToPCStack(oPC, Leto_AdjustSpareSkill(spareSkills, 1));
+//
+// }
+// ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
 // (12/2026) Devuelve como puntos libres, o pasa a la habilidad que las reemplaza, los rangos de las habilidades deshabilitadas (NWNX).
 void RdlC_recuperarSkillsDeshabilitadas( object oPC );
 void RdlC_recuperarSkillsDeshabilitadas( object oPC )
