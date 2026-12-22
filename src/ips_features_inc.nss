@@ -229,8 +229,8 @@ struct IPS_FeatureIntensityAndCost IPS_generateRandomIntensity( float remainingF
 ////////////////////////////////////////////////////////////////////////////////
 
 // (12/2026) peso de las propiedades de ataque segun el tamano del arma: invertido, las armas chicas cuestan mas y las grandes menos.
-float IPS_Feature_getAttackModifier( int baseItemType );
-float IPS_Feature_getAttackModifier( int baseItemType ) {
+float IPS_Feature_pesoAtaque( int baseItemType );
+float IPS_Feature_pesoAtaque( int baseItemType ) {
     if( baseItemType == BASE_ITEM_DOUBLEAXE || baseItemType == BASE_ITEM_DIREMACE || baseItemType == BASE_ITEM_TWOBLADEDSWORD )
         return 1.0;
     if( baseItemType == BASE_ITEM_GLOVES )
@@ -244,8 +244,8 @@ float IPS_Feature_getAttackModifier( int baseItemType ) {
     return 9999999.0;
 }
 
-float IPS_Feature_getDamageModifier( int baseItemType );
-float IPS_Feature_getDamageModifier( int baseItemType ) {
+float IPS_Feature_pesoDano( int baseItemType );
+float IPS_Feature_pesoDano( int baseItemType ) {
     if( baseItemType == BASE_ITEM_GLOVES )
         return 2.15; // 0.75 / 1 / (1+3) * (10+2) / pow(10/40,0.1) * 0.83
     int numDices = StringToInt( Get2DAStringAdapted( "baseItems", "NumDice", baseItemType ) );
@@ -273,6 +273,30 @@ float IPS_Feature_getDamageModifier( int baseItemType ) {
     if( baseItemType == BASE_ITEM_DOUBLEAXE || baseItemType == BASE_ITEM_DIREMACE || baseItemType == BASE_ITEM_TWOBLADEDSWORD ) modifier *= 0.75; // si el arma es doble, las propiedades que aumentan el daño cuestan un 25% menos
 
     return modifier;
+}
+
+
+// (12/2026) Los pesos por arma se comprimen para que las propiedades de ataque de una daga cuesten en oro el doble que las de
+// un mandoble. El oro crece como el factor elevado a 4/3, asi que la relacion entre factores es 2^(3/4). La espada larga no cambia.
+const float IPS_ARMA_RELACION_DAGA_MANDOBLE = 1.6818;
+
+float IPS_Feature_comprimirPeso( float peso, float daga, float mandoble, float espadaLarga );
+float IPS_Feature_comprimirPeso( float peso, float daga, float mandoble, float espadaLarga ) {
+    if( peso > 1000.0 || daga <= mandoble || mandoble <= 0.0 ) // no es arma, o 2da inesperado
+        return peso;
+    return espadaLarga * pow( peso / espadaLarga, log( IPS_ARMA_RELACION_DAGA_MANDOBLE ) / log( daga / mandoble ) );
+}
+
+float IPS_Feature_getAttackModifier( int baseItemType );
+float IPS_Feature_getAttackModifier( int baseItemType ) {
+    return IPS_Feature_comprimirPeso( IPS_Feature_pesoAtaque( baseItemType ),
+        IPS_Feature_pesoAtaque( BASE_ITEM_DAGGER ), IPS_Feature_pesoAtaque( BASE_ITEM_GREATSWORD ), 0.9 );
+}
+
+float IPS_Feature_getDamageModifier( int baseItemType );
+float IPS_Feature_getDamageModifier( int baseItemType ) {
+    return IPS_Feature_comprimirPeso( IPS_Feature_pesoDano( baseItemType ),
+        IPS_Feature_pesoDano( BASE_ITEM_DAGGER ), IPS_Feature_pesoDano( BASE_ITEM_GREATSWORD ), 1.0 );
 }
 
 
