@@ -28,6 +28,7 @@
 #include "rdo_nom_inc"
 #include "oficio_inc"
 #include "inc_bat_dotes"
+#include "inc_ca_arma"
 
 // Prepara un personaje recien creado
 void prepararPersonajeNivel1(object oPC);
@@ -138,6 +139,7 @@ void main()
         DestroyObject(GetLocalObject(GetModule(), sID));
 
         // Comienza el heartbeat.
+        DelayCommand( 8.0, CaArma_sincronizar( oPC ) ); // (12/2026) CA de armas dobles
         DelayCommand( 25.0, BatDotesRegistrar( oPC ) ); // (12/2026) dotes con usos diarios
         DelayCommand(30.0, ExecuteScript("heartbeat_pj", oPC));
 

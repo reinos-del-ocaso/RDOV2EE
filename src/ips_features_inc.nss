@@ -26,6 +26,7 @@ const int IPS_FEATURE_ID_ON_HIT_WEAPON_PROPS            = 11;
 const int IPS_FEATURE_ID_MASSIVE_CRITICAL              = 13; // (12/2026)
 const int IPS_FEATURE_ID_VORPAL                        = 14; // (12/2026)
 const int IPS_FEATURE_ID_SPELL_RESISTANCE              = 15; // (12/2026)
+const int IPS_FEATURE_ID_EXTRA_SLOTS                    = 85; // (12/2026) conjuros extra, solo anillos
 const int IPS_FEATURE_ID_REGENERATION                   = 12; // (12/2026) regeneracion normal, solo amuletos, anillos y cinturones
 
 const int IPS_FEATURE_ID_ABILITY_BEGIN                  = 20; // begin
@@ -228,8 +229,8 @@ struct IPS_FeatureIntensityAndCost IPS_generateRandomIntensity( float remainingF
 ////////////////////////////////////////////////////////////////////////////////
 
 // (12/2026) peso de las propiedades de ataque segun el tamano del arma: invertido, las armas chicas cuestan mas y las grandes menos.
-float IPS_Feature_getAttackModifier( int baseItemType );
-float IPS_Feature_getAttackModifier( int baseItemType ) {
+float IPS_Feature_pesoAtaque( int baseItemType );
+float IPS_Feature_pesoAtaque( int baseItemType ) {
     if( baseItemType == BASE_ITEM_DOUBLEAXE || baseItemType == BASE_ITEM_DIREMACE || baseItemType == BASE_ITEM_TWOBLADEDSWORD )
         return 1.0;
     if( baseItemType == BASE_ITEM_GLOVES )
@@ -243,8 +244,8 @@ float IPS_Feature_getAttackModifier( int baseItemType ) {
     return 9999999.0;
 }
 
-float IPS_Feature_getDamageModifier( int baseItemType );
-float IPS_Feature_getDamageModifier( int baseItemType ) {
+float IPS_Feature_pesoDano( int baseItemType );
+float IPS_Feature_pesoDano( int baseItemType ) {
     if( baseItemType == BASE_ITEM_GLOVES )
         return 2.15; // 0.75 / 1 / (1+3) * (10+2) / pow(10/40,0.1) * 0.83
     int numDices = StringToInt( Get2DAStringAdapted( "baseItems", "NumDice", baseItemType ) );
@@ -275,6 +276,30 @@ float IPS_Feature_getDamageModifier( int baseItemType ) {
 }
 
 
+// (12/2026) Los pesos por arma se comprimen para que las propiedades de ataque de una daga cuesten en oro el doble que las de
+// un mandoble. El oro crece como el factor elevado a 4/3, asi que la relacion entre factores es 2^(3/4). La espada larga no cambia.
+const float IPS_ARMA_RELACION_DAGA_MANDOBLE = 1.6818;
+
+float IPS_Feature_comprimirPeso( float peso, float daga, float mandoble, float espadaLarga );
+float IPS_Feature_comprimirPeso( float peso, float daga, float mandoble, float espadaLarga ) {
+    if( peso > 1000.0 || daga <= mandoble || mandoble <= 0.0 ) // no es arma, o 2da inesperado
+        return peso;
+    return espadaLarga * pow( peso / espadaLarga, log( IPS_ARMA_RELACION_DAGA_MANDOBLE ) / log( daga / mandoble ) );
+}
+
+float IPS_Feature_getAttackModifier( int baseItemType );
+float IPS_Feature_getAttackModifier( int baseItemType ) {
+    return IPS_Feature_comprimirPeso( IPS_Feature_pesoAtaque( baseItemType ),
+        IPS_Feature_pesoAtaque( BASE_ITEM_DAGGER ), IPS_Feature_pesoAtaque( BASE_ITEM_GREATSWORD ), 0.9 );
+}
+
+float IPS_Feature_getDamageModifier( int baseItemType );
+float IPS_Feature_getDamageModifier( int baseItemType ) {
+    return IPS_Feature_comprimirPeso( IPS_Feature_pesoDano( baseItemType ),
+        IPS_Feature_pesoDano( BASE_ITEM_DAGGER ), IPS_Feature_pesoDano( BASE_ITEM_GREATSWORD ), 1.0 );
+}
+
+
 ////////////////////////////////////////////////////////////////////////////////
 ////////////////funciones determinadoras de costo///////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
@@ -291,12 +316,20 @@ struct IPS_FeatureCostParams IPS_Feature_BonusSavingThrow_getCostParams( int bas
 }
 
 
+// (12/2026) peso segun la CA base de la armadura, para CA, inmunidad fisica y fortificacion: lo que sale en ropa (CA 0) cuesta en oro el doble que
+// en placas (CA 8), y una armadura media (CA 4) pesa 1. Es 15,73 / (11,73 + CA base), con 8/11,73 + 1 = 2^(3/4).
+float IPS_Feature_pesoArmadura( int armor2daIndex );
+float IPS_Feature_pesoArmadura( int armor2daIndex ) {
+    return armor2daIndex < 0 ? 1.0 : 15.73 / ( 11.73 + armor2daIndex );
+}
+
 struct IPS_FeatureCostParams IPS_Feature_DamageImmunityFisical_getCostParams( int baseItemType, int armor2daIndex );
 struct IPS_FeatureCostParams IPS_Feature_DamageImmunityFisical_getCostParams( int baseItemType, int armor2daIndex ) {
     struct IPS_FeatureCostParams fcp;
     fcp.exponent = 0.526; // (12/2026) paso 1 = +1 (CR 5), paso 5 = ~+3 (CR 12), paso 9 = +5 (CR 17)
     fcp.factor = IPS_CURVA_FACTOR;
     if( baseItemType == BASE_ITEM_ARMOR ) {
+        fcp.factor *= IPS_Feature_pesoArmadura( armor2daIndex );
         switch( armor2daIndex ) {
             case -1: fcp.maxLevel = 0;  break;
             case 0:fcp.maxLevel = 3;   break;
@@ -321,11 +354,14 @@ struct IPS_FeatureCostParams IPS_Feature_DamageImmunityElemental_getCostParams( 
     fcp.factor = IPS_CURVA_FACTOR;
     fcp.exponent = 0.526; // (12/2026) paso 1 = +1 (CR 5), paso 5 = ~+3 (CR 12), paso 9 = +5 (CR 17)
     if( baseItemType == BASE_ITEM_ARMOR ) {
+        // (12/2026) peso invertido, igual que la resistencia a conjuros: barata en armaduras livianas y cara en las pesadas
+        if( armor2daIndex >= 0 )
+            fcp.factor *= ( 12.0 + armor2daIndex ) / 16.0;
         fcp.maxLevel = 9;
     } else switch( baseItemType ) {
-        case BASE_ITEM_SMALLSHIELD: fcp.maxLevel = 3;   break;
+        case BASE_ITEM_SMALLSHIELD: fcp.maxLevel = 3;   fcp.factor *= 0.8;  break;
         case BASE_ITEM_LARGESHIELD: fcp.maxLevel = 4;   break;
-        case BASE_ITEM_TOWERSHIELD: fcp.maxLevel = 5;   break;
+        case BASE_ITEM_TOWERSHIELD: fcp.maxLevel = 5;   fcp.factor *= 1.2;  break;
     }
     return fcp;
 }
@@ -348,7 +384,7 @@ struct IPS_FeatureCostParams IPS_Feature_ACBonus_getCostParams( int baseItemType
             if( armor2daIndex < 0 )
                 fcp.maxLevel = 0;
             else
-                fcp.factor = 8.0/( 4 + armor2daIndex );
+                fcp.factor = IPS_Feature_pesoArmadura( armor2daIndex );
             break;
 
         case BASE_ITEM_SMALLSHIELD: fcp.factor = 1.4;  break;
@@ -380,7 +416,7 @@ struct IPS_FeatureCostParams IPS_Feature_Fortification_getCostParams( int baseIt
     if( baseItemType == BASE_ITEM_ARMOR && armor2daIndex >= 0 ) {
         fcp.exponent = 0.526; // (12/2026) paso 1 = +1 (CR 5), paso 5 = ~+3 (CR 12), paso 9 = +5 (CR 17)
         fcp.maxLevel = 9; //1->10%, 2->20%, ..., 9->90%
-        fcp.factor = IPS_CURVA_FACTOR;
+        fcp.factor = IPS_CURVA_FACTOR * IPS_Feature_pesoArmadura( armor2daIndex ); // (12/2026) como la inmunidad fisica
     }
     return fcp;
 }
@@ -536,6 +572,19 @@ struct IPS_FeatureCostParams IPS_Feature_Regeneration_getCostParams( int baseIte
         fcp.factor   = IPS_Curva_puntos( 3.0 );
         fcp.exponent = 0.335;
         fcp.maxLevel = 3;
+    }
+    return fcp;
+}
+
+// (12/2026) Conjuros extra (solo anillos). Nueve escalones: tres grupos de niveles (1-3, 4-6, 7-9) x 1, 2 o 3 espacios por nivel.
+// El escalon 1 cuesta el doble que un encantamiento +1 y el 9 el doble que un +5. Los grupos salen desde CR 12, 15 y 17.
+struct IPS_FeatureCostParams IPS_Feature_ExtraSlots_getCostParams( int baseItemType );
+struct IPS_FeatureCostParams IPS_Feature_ExtraSlots_getCostParams( int baseItemType ) {
+    struct IPS_FeatureCostParams fcp;
+    if( baseItemType == BASE_ITEM_RING ) {
+        fcp.factor   = 2.0 * IPS_CURVA_FACTOR;
+        fcp.exponent = 0.526;
+        fcp.maxLevel = 9;
     }
     return fcp;
 }

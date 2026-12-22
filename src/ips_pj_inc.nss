@@ -98,6 +98,28 @@ int IPS_Pj_fusionar( object item, int bSoloProbar = FALSE ) {
 
 
 
+// (12/2026) Conjuros extra: el anillo toma la clase lanzadora de quien lo tiene. TRUE si habia que cambiarlo.
+int IPS_Pj_claseConjuros( object item, object pj, int bSoloProbar=FALSE );
+int IPS_Pj_claseConjuros( object item, object pj, int bSoloProbar=FALSE ) {
+    if( !IPS_Item_getIsAdept( item ) )
+        return FALSE;
+    string sTag = GetTag( item );
+    int nPtr = IPS_ITEM_TAG_PROPERTIES_OFFSET;
+    while( nPtr < GetStringLength( sTag ) ) {
+        if( B62_toInt( GetSubString( sTag, nPtr, 1 ) ) == IPS_ItemProperty_Index_EXTRA_SLOTS ) {
+            int paso = 99 - StringToInt( GetSubString( sTag, nPtr + 2, 2 ) );
+            int nClase = IPS_ExtraSlots_claseDe( pj, paso );
+            if( B62_toInt( GetSubString( sTag, nPtr + 4, 1 ) ) == nClase )
+                return FALSE;
+            if( !bSoloProbar )
+                SetTag( item, GetStringLeft( sTag, nPtr + 4 ) + B62_build1( nClase ) + GetStringRight( sTag, GetStringLength( sTag ) - nPtr - 5 ) );
+            return TRUE;
+        }
+        nPtr += IPS_ItemProperty_TOTAL_WIDTH;
+    }
+    return FALSE;
+}
+
 // Debe ser llamado desde el Mod_onWorldEnter handler para actualizar las propiedades de los ítems al momento de entrar al mundo.
 void IPS_Pj_onWorldEnter( object pj );
 void IPS_Pj_onWorldEnter( object pj ) {
@@ -110,6 +132,8 @@ void IPS_Pj_onWorldEnter( object pj ) {
             // poner el items como si estuviera desequipado. Si esta equipado, luego se disparará el onEquip que lo volverá a poner como equipado. Esto es necesario para refrescar el estado de los items despues de una caida del servidor.
             IPS_Item_pasivateChosenProperties( itemIterator, pj, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
             IPS_Pj_fusionar( itemIterator ); // (12/2026) ataque + dano fisico -> encantamiento (items ya generados)
+            IPS_Item_marcarCaEscudo( itemIterator );
+            IPS_Pj_claseConjuros( itemIterator, pj );
             if( IPS_Item_getIsKnown( itemIterator ) )
                 IPS_Item_activateChosenProperties( itemIterator, OBJECT_INVALID, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
         }
@@ -124,6 +148,8 @@ void IPS_Pj_onWorldEnter( object pj ) {
             DeleteLocalInt( itemIterator, IPS_Item_isDisabled_VN );
             IPS_Item_pasivateChosenProperties( itemIterator, pj, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
             IPS_Pj_fusionar( itemIterator ); // (12/2026) ataque + dano fisico -> encantamiento (items ya generados)
+            IPS_Item_marcarCaEscudo( itemIterator );
+            IPS_Pj_claseConjuros( itemIterator, pj );
             SetIdentified( itemIterator, IPS_Item_getIsKnown( itemIterator ) );
         }
     }
@@ -152,12 +178,14 @@ void IPS_Pj_onWorldEnter( object pj ) {
 void IPS_Pj_onAcquire( object acquirer, object item, object giver );
 void IPS_Pj_onAcquire( object acquirer, object item, object giver ) {
     // (12/2026) item ya generado con ataque + dano fisico parejos: se fusiona en encantamiento (pasivando antes y reactivando despues si esta conocido)
-    if( IPS_Pj_fusionar( item, TRUE ) ) {
+    if( IPS_Pj_fusionar( item, TRUE ) || IPS_Pj_claseConjuros( item, acquirer, TRUE ) ) {
         IPS_Item_pasivateChosenProperties( item, OBJECT_INVALID, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
         IPS_Pj_fusionar( item );
+        IPS_Pj_claseConjuros( item, acquirer );
         if( IPS_Item_getIsKnown( item ) )
             IPS_Item_activateChosenProperties( item, OBJECT_INVALID, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
     }
+    IPS_Item_marcarCaEscudo( item ); // (12/2026) armas dobles ya creadas
 
     if(
         GetObjectType( giver ) != OBJECT_TYPE_STORE

@@ -52,10 +52,10 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 
 | propiedad | precio (equivalencia) | CR del encuentro | notas |
 |---|---|---|---|
-| CA, caracteristica, salvacion universal, encantamiento de espada larga | curva | 5..17 | la CA conserva el factor por ranura/peso |
+| CA, caracteristica, salvacion universal, encantamiento de espada larga | curva | 5..17 | la CA conserva el factor por ranura/peso; en armaduras `IPS_Feature_pesoArmadura` = 15,73/(11,73 + CA base), tambien en inmunidad fisica: ropa el doble que placas; la inmunidad elemental va invertida como la resistencia a conjuros: armadura (12 + CA base)/16, escudos 0,8 / 1,0 / 1,2 |
 | salvacion especifica | 1/3 de la universal en puntos | 5..17 | las tres juntas = universal |
 | habilidad +2..+10 | +10 = un +5 | 5..17 (de a +2) | maximo 10 |
-| ataque solo, dano solo | se reparten el encantamiento | 5..17 | peso invertido por tamano: 1,5 / 1,2 / 0,9 / 0,6 |
+| ataque solo, dano solo | se reparten el encantamiento | 5..17 | peso invertido por tamano (base 1,5 / 1,2 / 0,9 / 0,6 y dado de dano) comprimido por `IPS_Feature_comprimirPeso`: la daga cuesta en oro el doble que el mandoble, espada larga sin cambio |
 | dano elemental 1d4, 1d6, 1d8, 1d10, 2d6 | dano solo +1..+5 | 5..17 | un tipo por objeto |
 | criticos masivos (armas no cortantes) | ataque solo | 5..17 | dados por tamano (`IPS_ItemProperty_MassiveCritical_dados`) |
 | poderoso +1..+5 | ataque solo | 5..17 | arco (corto +4), arrojadizas, honda (+3); no ballestas |
@@ -66,7 +66,7 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 | regeneracion vampirica +1..+5 | dano solo | 5..17 | solo cuerpo a cuerpo |
 | conjuro al recibir golpe (nivel 5) | encantamiento +2 | 9 | uno por objeto |
 | regeneracion +1..+3, secuenciador 1..3 | como un +3, +4, +5 | 12, 15, 17 | |
-| fortificacion e inmunidades (9 pasos) | paso 1 = +1, repartidos hasta paso 9 = +5 | 5, 7, 9, 11, 12, 14, 15, 16, 17 | el peso de armadura/escudo solo limita el maximo |
+| fortificacion e inmunidades (9 pasos) | paso 1 = +1, repartidos hasta paso 9 = +5 | 5, 7, 9, 11, 12, 14, 15, 16, 17 | el peso de armadura/escudo limita el maximo; en armaduras la fisica usa `IPS_Feature_pesoArmadura` y la elemental el peso invertido (tambien en escudos); la fortificacion usa el mismo peso que la fisica |
 | resistencia a conjuros 10..20 (armadura, escudo) | 10 = +3, 20 = +5, x peso (12 + CA base)/16; escudos 0,8 / 1,0 / 1,2 | 12..17 | no se apila (motor); sale mas en ropas de lanzador (dado 180) que en placas (20); no abaratar (criaturas con aptitudes sortilegas de nivel 1) |
 | reduccion de peso 10..80% | 10% = mejora +1, 80% = mejora +2 (5,65 x nivel^0,31) | sin tope | **solo armaduras con CA base 4+ y escudos** |
 | maldiciones | cada una descuenta un +3 | - | |
@@ -76,6 +76,21 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 - Las tres salvaciones especificas con a lo sumo 1 nivel de diferencia se fusionan en la universal del nivel mayor: generador, forja (`FORJA_fusionarSalvaciones`) y retroactivo (`IPS_Pj_fusionar` -> `IPS_Pj_fusionarSalvaciones`). (12/2026) Las tiendas generan las mismas propiedades que el botin; solo las maldiciones quedan fuera (`!isForAStore`), porque `Store_hasItemExpiredOrIsCursed` destruye los items malditos al abrir la tienda.
 - La variable `StoreItemsCr` de cada tienda **se usa como nivel del item, no como CR** (CR = nivel^0,8: 10 -> CR 6, 20 -> CR 11). Ornal esta en 10 y Sholo en 20 (12/2026).
 - Los items ya creados conservan el nivel guardado en la etiqueta; la forja los valora con la curva nueva.
+
+## CA en armas dobles = CA de escudo (12/2026)
+
+- El juego trata la CA de un arma como desvio. `inc_ca_arma.nss`: con el arma doble equipada quita la propiedad (guarda el valor en el local `RdO_CAEscudo` del item) y aplica un efecto de CA de escudo con tag `RDO_CA_ARMA`; al desequipar repone la propiedad.
+- Enganches: `mod_onequip` (despues del IPS), `mod_onunequip` (antes del IPS), `heartbeat_inc` (repone el efecto tras muerte, etc.) y `mod_onenter`.
+- El nombre del arma lleva " (CA de escudo)" solo si tiene CA y esta identificada (como las maldiciones): `IPS_Item_marcarCaEscudo` (`ips_inc`), llamada desde `IPS_Item_setAsKnown`, al generar items ya conocidos (tiendas), al adquirir o entrar al mundo y en la forja; el estudio parcial que reconoce la CA tambien marca (`ips_examen_inc`).
+- El renombrado del orfebre (`nmr_npcscribe`, dialogo `namer_conv`) conserva " (Maldito: ...)" y " (CA de escudo)" para que no se pueda ocultar al pasar el objeto.
+- Solo se quita el efecto propio (por su tag); los de conjuros no se tocan.
+
+## Conjuros extra en anillos (12/2026)
+
+- Indice `IPS_ItemProperty_Index_EXTRA_SLOTS = 26`, feature `IPS_FEATURE_ID_EXTRA_SLOTS = 85` (peso 60 en el dado de anillo, tambien en tiendas; uno por anillo). Parametros: 99-escalon + clase `IP_CONST_CLASS_*`.
+- Escalones 1..9: grupos de niveles 1-3, 4-6, 7-9 con 1, 2 o 3 espacios de cada nivel del grupo. Grupos desde CR 12, 15 y 17. Costo: 2 x curva, exponente 0,526 (escalon 1 = doble de +1, 9 = doble de +5, en puntos).
+- Se genera como de mago; `IPS_Pj_claseConjuros` (`ips_pj_inc`) pone la clase al adquirir y al entrar: la lanzadora con mas niveles que llegue al grupo (paladin/explorador hasta 4, bardo 6); si ninguna, mago.
+- No se apilan: atributo `BE_INTERACT`; por clase y nivel cuenta el anillo que mas da (local `IPSslot<clase>_<nivel>` en el PJ). Grupos distintos se complementan. Sin probar en juego.
 
 ## Regeneracion normal (12/2026)
 

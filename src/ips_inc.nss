@@ -12,6 +12,7 @@ apilamiento de habilidades y skills dados por items distintos.
 //#include "SPC_itf" // quitar cuando se muevan las rutinas de las maldiciones a un script
 
 #include "IPS_Property_inc"
+#include "inc_ca_arma"
 
 ////////////////////////////// CONSTANTS ///////////////////////////////////////
 const int IPS_FEAT_IS_VIRGIN = 595;
@@ -248,6 +249,17 @@ void IPS_Item_addOnCreationProperties( object item, string propertiesArray ) {
     }
 }
 
+// (12/2026) arma doble con CA: lo avisa en el nombre una vez identificada (como las maldiciones)
+void IPS_Item_marcarCaEscudo( object item );
+void IPS_Item_marcarCaEscudo( object item ) {
+    if( !CaArma_esDoble( item ) || !IPS_Item_getIsAdept( item ) )
+        return;
+    if( IPS_ItemProperty_getDescriptorAt( IPS_ItemProperty_Index_AC_BONUS, item ) == "" )
+        CaArma_marcarNombre( item, FALSE ); // perdio la CA en la forja
+    else if( IPS_Item_getIsKnown( item ) )
+        CaArma_marcarNombre( item, TRUE );
+}
+
 // Crea un item a partir de la plantilla dada por 'baseItemTemplate', y lo pone dentro de 'destinationContainer'.
 // Al item creado se le agregan las propiedades dadas por 'properties'.
 // ADVERTENCIA: esta funcion no ajusta el precio del ítem.
@@ -263,6 +275,7 @@ object IPS_Item_create( object destinationContainer, string baseItemTemplate, fl
         return OBJECT_INVALID;
     }
     IPS_Item_addOnCreationProperties( item, properties.onCreationDescriptors );
+    IPS_Item_marcarCaEscudo( item );
     IPS_Item_setIsKnown( item, isForAStore );
     IPS_Item_setIsVirgin( item, !isForAStore );
     SetStolenFlag( item, !isForAStore ); // Por convecion, los items adeptos al IPS no son vendibles mientras se esta fuera de una tienda adepta al IPS. El objetivo es evitar que un item adepto al IPS pueda ser vendido en una tienda no adepta al IPS (que no llame a IPS_onOpenStore() y IPS_onCloseStore() ).
@@ -378,6 +391,7 @@ void IPS_Item_setAsKnown( object item, object equiper ) {
         else
             IPS_Item_activateChosenProperties( item, equiper, 0, IPS_ItemProperty_Attribute_IS_DYNAMIC|IPS_ItemProperty_Attribute_IS_IRREMOVABLE ); // activa las instancias que no son DYNAMIC ni IRREMOVABLE, o sea que activa las que son STATIC no IRREMOVIBLES
     }
+    IPS_Item_marcarCaEscudo( item );
 }
 
 

@@ -331,6 +331,7 @@ object IPS_Item_generateRing( object container, float desiredLevel, int isForASt
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_BLOODLUST, curseWeight ); // (12/2026) maldicion sed de sangre
     }
 
+    propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_EXTRA_SLOTS, 60 ); // (12/2026) conjuros extra
     return IPS_Item_build( container, "ips_rtg_mring1", BASE_ITEM_RING, 100.0, 1, desiredLevel, propertyDie, isForAStore, TRUE );
 }
 

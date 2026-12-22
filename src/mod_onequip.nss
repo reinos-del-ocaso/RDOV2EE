@@ -14,6 +14,7 @@
 #include "RdO_Clases_inc"
 #include "ReglasDeLaCasa"
 #include "Mod_inc"
+#include "inc_ca_arma"
 
 
 int tieneEfectoPolymorph( object creature ) {
@@ -48,6 +49,9 @@ void main() {
     }
 
     ExecuteScript("prc_equip", oPC);
+
+    if( GetIsPC(oPC) && !GetIsDM(oPC) )
+        CaArma_sincronizar( oPC ); // (12/2026) CA de armas dobles como CA de escudo
 
     Competencias_onEquip( oPC, oItem );
     RdO_Classes_onEquip( oPC, oItem );
