@@ -77,6 +77,11 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 - La variable `StoreItemsCr` de cada tienda **se usa como nivel del item, no como CR** (CR = nivel^0,8: 10 -> CR 6, 20 -> CR 11). Ornal esta en 10 y Sholo en 20 (12/2026).
 - Los items ya creados conservan el nivel guardado en la etiqueta; la forja los valora con la curva nueva.
 
+## CA en armas dobles = CA de escudo (12/2026)
+
+- El juego trata la CA de un arma como desvio. `inc_ca_arma.nss`: con el arma doble equipada quita la propiedad (guarda el valor en el local `RdO_CAEscudo` del item) y aplica un efecto de CA de escudo con tag `RDO_CA_ARMA`; al desequipar repone la propiedad.
+- Enganches: `mod_onequip` (despues del IPS), `mod_onunequip` (antes del IPS), `heartbeat_inc` (repone el efecto tras muerte, etc.) y `mod_onenter`.
+
 ## Regeneracion normal (12/2026)
 
 - Propiedad nueva del IPS: indice de descriptor `IPS_ItemProperty_Index_REGENERATION = 23`, feature `IPS_FEATURE_ID_REGENERATION = 12`. Solo en **amuletos, anillos y cinturones**; maximo **+3** (decidido por el dueño del modulo: es lo mas que cabe en la etiqueta del IPS). Es la regeneracion normal del juego (`ItemPropertyRegeneration`), distinta de la vampirica (id 8, solo armas).

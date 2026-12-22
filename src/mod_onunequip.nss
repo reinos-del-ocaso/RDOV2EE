@@ -19,14 +19,17 @@
 #include "Competencias_inc"
 #include "RdO_Clases_inc"
 #include "ReglasDeLaCasa"
+#include "inc_ca_arma"
 
 void main()
 {
     object oItem = GetPCItemLastUnequipped();
     object oPC = GetPCItemLastUnequippedBy();
 
-    if( GetIsPC(oPC) && !GetIsDM(oPC) )
+    if( GetIsPC(oPC) && !GetIsDM(oPC) ) {
+         CaArma_alDesequipar( oPC, oItem ); // (12/2026) antes del IPS
          IPS_Subject_onUnequip( oPC, oItem );
+    }
 
     Competencias_onUnequip( oPC, oItem );
     RdO_Classes_onUnequip( oPC, oItem );
