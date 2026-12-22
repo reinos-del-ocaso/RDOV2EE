@@ -1,4 +1,4 @@
-# Indice de `sge` (generado de 9d983d98; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `sge` (generado de 5147359f; regenerar: `python3 -I scripts/rdo.py indice`)
 
 Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados | lineas
 
@@ -131,6 +131,7 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgeogro1`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | - | 15l
 - `sgeorcishlair`: Enclaves Orcos (exclusivos) | - | 19l
 - `sgeorco1`: Script Generador de Encuentros - Grupales simples | template author: Inquisidor | script n | - | 17l
+- `sgeorcos`: Author: Claude para Reinos del Ocaso (12/2026) | Descripcion: invasion de orcos (FGE_Human | - | 14l
 - `sgeoristmo`: Ornal Istmo (1) | Animales_Alimanias_getVariado, Animales_AveDiurna_getVariado, Animales_Campo_getVariado, Animales_Lobos_getVariado | 28l
 - `sgeornalcoast2`: Costa de Ornal 2, (Territorio Trasgos del Garrote Sangriento) | - | 34l
 - `sgeornalcoast3`: Costa de Ornal 3, (Territorio Trasgos del Garrote Sangriento) | - | 34l
