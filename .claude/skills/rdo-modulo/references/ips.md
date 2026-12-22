@@ -85,6 +85,13 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 - El renombrado del orfebre (`nmr_npcscribe`, dialogo `namer_conv`) conserva " (Maldito: ...)" y " (CA de escudo)" para que no se pueda ocultar al pasar el objeto.
 - Solo se quita el efecto propio (por su tag); los de conjuros no se tocan.
 
+## Conjuros extra en anillos (12/2026)
+
+- Indice `IPS_ItemProperty_Index_EXTRA_SLOTS = 26`, feature `IPS_FEATURE_ID_EXTRA_SLOTS = 85` (peso 60 en el dado de anillo, tambien en tiendas; uno por anillo). Parametros: 99-escalon + clase `IP_CONST_CLASS_*`.
+- Escalones 1..9: grupos de niveles 1-3, 4-6, 7-9 con 1, 2 o 3 espacios de cada nivel del grupo. Grupos desde CR 12, 15 y 17. Costo: 2 x curva, exponente 0,526 (escalon 1 = doble de +1, 9 = doble de +5, en puntos).
+- Se genera como de mago; `IPS_Pj_claseConjuros` (`ips_pj_inc`) pone la clase al adquirir y al entrar: la lanzadora con mas niveles que llegue al grupo (paladin/explorador hasta 4, bardo 6); si ninguna, mago.
+- Los anillos de dos manos **se apilan** (propiedad del motor). Sin probar en juego.
+
 ## Regeneracion normal (12/2026)
 
 - Propiedad nueva del IPS: indice de descriptor `IPS_ItemProperty_Index_REGENERATION = 23`, feature `IPS_FEATURE_ID_REGENERATION = 12`. Solo en **amuletos, anillos y cinturones**; maximo **+3** (decidido por el dueño del modulo: es lo mas que cabe en la etiqueta del IPS). Es la regeneracion normal del juego (`ItemPropertyRegeneration`), distinta de la vampirica (id 8, solo armas).

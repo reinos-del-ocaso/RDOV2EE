@@ -26,6 +26,7 @@ const int IPS_FEATURE_ID_ON_HIT_WEAPON_PROPS            = 11;
 const int IPS_FEATURE_ID_MASSIVE_CRITICAL              = 13; // (12/2026)
 const int IPS_FEATURE_ID_VORPAL                        = 14; // (12/2026)
 const int IPS_FEATURE_ID_SPELL_RESISTANCE              = 15; // (12/2026)
+const int IPS_FEATURE_ID_EXTRA_SLOTS                    = 85; // (12/2026) conjuros extra, solo anillos
 const int IPS_FEATURE_ID_REGENERATION                   = 12; // (12/2026) regeneracion normal, solo amuletos, anillos y cinturones
 
 const int IPS_FEATURE_ID_ABILITY_BEGIN                  = 20; // begin
@@ -536,6 +537,19 @@ struct IPS_FeatureCostParams IPS_Feature_Regeneration_getCostParams( int baseIte
         fcp.factor   = IPS_Curva_puntos( 3.0 );
         fcp.exponent = 0.335;
         fcp.maxLevel = 3;
+    }
+    return fcp;
+}
+
+// (12/2026) Conjuros extra (solo anillos). Nueve escalones: tres grupos de niveles (1-3, 4-6, 7-9) x 1, 2 o 3 espacios por nivel.
+// El escalon 1 cuesta el doble que un encantamiento +1 y el 9 el doble que un +5. Los grupos salen desde CR 12, 15 y 17.
+struct IPS_FeatureCostParams IPS_Feature_ExtraSlots_getCostParams( int baseItemType );
+struct IPS_FeatureCostParams IPS_Feature_ExtraSlots_getCostParams( int baseItemType ) {
+    struct IPS_FeatureCostParams fcp;
+    if( baseItemType == BASE_ITEM_RING ) {
+        fcp.factor   = 2.0 * IPS_CURVA_FACTOR;
+        fcp.exponent = 0.526;
+        fcp.maxLevel = 9;
     }
     return fcp;
 }

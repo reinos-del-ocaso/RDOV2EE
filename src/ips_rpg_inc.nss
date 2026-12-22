@@ -227,6 +227,15 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
                 }
             } break;
 
+            case IPS_FEATURE_ID_EXTRA_SLOTS: { // (12/2026) conjuros extra (anillos): grupos desde CR 12, 15 y 17; la clase se ajusta al adquirirlo
+                struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_ExtraSlots_getCostParams( baseItemType ), 3*(nEsc - 2) ) );
+                if( stlc.intensity > 0 ) {
+                    remainingFeaturePoints -= stlc.cost;
+                    properties.onEquipDescriptors += IPS_ItemProperty_ExtraSlots_buildDescriptor( stlc.intensity, IP_CONST_CLASS_WIZARD );
+                    featureDie = WeightedDie_removeFace( featureDie, IPS_FEATURE_ID_EXTRA_SLOTS ); // una sola vez por anillo
+                }
+            } break;
+
             case IPS_FEATURE_ID_UNLIMITED_AMMO: { // da municiones ilimitadas: +1..+5, o 1d6 elemental (vale como +2)
                 struct IPS_FeatureCostParams fcpAmmo = IPS_RPG_tope( IPS_Feature_UnlimitedAmmo_getCostParams( baseItemType ), nEsc );
                 if( bCr9 && Random(4) == 0 ) {

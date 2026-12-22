@@ -238,6 +238,7 @@ const int IPS_ItemProperty_Index_BLOODLUST                  = 22; // (12/2026) m
 const int IPS_ItemProperty_Index_REGENERATION               = 23; // (12/2026) regeneracion normal
 const int IPS_ItemProperty_Index_MASSIVE_CRITICAL           = 24; // (12/2026)
 const int IPS_ItemProperty_Index_SPELL_RESISTANCE           = 25; // (12/2026)
+const int IPS_ItemProperty_Index_EXTRA_SLOTS                = 26; // (12/2026) conjuros extra
 
 /////////////////////////// ItemProperty Definitions ///////////////////////////////////////
 //- - - - - - - - - - - - - - AttackBonus - - - - - - - - - - - - - - - - - - //
@@ -539,6 +540,81 @@ void IPS_ItemProperty_Regeneration_remove( object item, object subject, string p
     Item_removeProperty( item, ITEM_PROPERTY_REGENERATION, -1 );
     if( subject != OBJECT_INVALID )
         DeleteLocalInt( subject, "RegenerationMax" );
+}
+
+//- - - - - - - - - - - - - - ExtraSlots (12/2026) - - - - - - - - - - - - - - - - //
+// Parametros: 99-escalon (2 caracteres) + clase IP_CONST_CLASS_* (1 caracter B62).
+// Escalon 1..9: grupo de niveles (1-3, 4-6, 7-9) y 1, 2 o 3 espacios de cada nivel del grupo.
+string IPS_ItemProperty_ExtraSlots_buildDescriptor( int paso, int nClase );
+string IPS_ItemProperty_ExtraSlots_buildDescriptor( int paso, int nClase ) {
+    return IPS_ItemProperty_build( IPS_ItemProperty_Index_EXTRA_SLOTS, IPS_ItemProperty_Attribute_BE_DYNAMIC, IntToString(99-paso) + B62_build1(nClase) );
+}
+// nivel de conjuro mas alto que lanza la clase
+int IPS_ExtraSlots_maximoDeClase( int nClase );
+int IPS_ExtraSlots_maximoDeClase( int nClase ) {
+    if( nClase == IP_CONST_CLASS_PALADIN || nClase == IP_CONST_CLASS_RANGER )
+        return 4;
+    if( nClase == IP_CONST_CLASS_BARD )
+        return 6;
+    return 9;
+}
+// La clase del PJ para este escalon: la lanzadora de mas niveles que llegue al grupo. Si ninguna puede usarlo, mago.
+int IPS_ExtraSlots_claseDe( object oPJ, int paso );
+int IPS_ExtraSlots_claseDe( object oPJ, int paso ) {
+    int nMinimo = ( paso - 1 ) / 3 * 3 + 1;
+    int nMejor = IP_CONST_CLASS_WIZARD;
+    int nNiveles = 0;
+    int nPos;
+    for( nPos = 1; nPos <= 8; nPos++ ) {
+        int nClase = -1;
+        switch( GetClassByPosition( nPos, oPJ ) ) {
+            case CLASS_TYPE_BARD:     nClase = IP_CONST_CLASS_BARD; break;
+            case CLASS_TYPE_CLERIC:   nClase = IP_CONST_CLASS_CLERIC; break;
+            case CLASS_TYPE_DRUID:    nClase = IP_CONST_CLASS_DRUID; break;
+            case CLASS_TYPE_PALADIN:  nClase = IP_CONST_CLASS_PALADIN; break;
+            case CLASS_TYPE_RANGER:   nClase = IP_CONST_CLASS_RANGER; break;
+            case CLASS_TYPE_SORCERER: nClase = IP_CONST_CLASS_SORCERER; break;
+            case CLASS_TYPE_WIZARD:   nClase = IP_CONST_CLASS_WIZARD; break;
+        }
+        int nNivel = GetLevelByPosition( nPos, oPJ );
+        if( nClase >= 0 && nNivel > nNiveles && IPS_ExtraSlots_maximoDeClase( nClase ) >= nMinimo ) {
+            nMejor = nClase;
+            nNiveles = nNivel;
+        }
+    }
+    return nMejor;
+}
+string IPS_ExtraSlots_nombre( string parameters );
+string IPS_ExtraSlots_nombre( string parameters ) {
+    int paso = 99 - StringToInt( GetSubString( parameters, 0, 2 ) );
+    int nClase = B62_toInt( GetSubString( parameters, 2, 1 ) );
+    int nMinimo = ( paso - 1 ) / 3 * 3 + 1;
+    int nMaximo = nMinimo + 2;
+    if( nMaximo > IPS_ExtraSlots_maximoDeClase( nClase ) )
+        nMaximo = IPS_ExtraSlots_maximoDeClase( nClase );
+    string sClase = "mago";
+    if( nClase == IP_CONST_CLASS_BARD ) sClase = "bardo";
+    else if( nClase == IP_CONST_CLASS_CLERIC ) sClase = "clérigo";
+    else if( nClase == IP_CONST_CLASS_DRUID ) sClase = "druida";
+    else if( nClase == IP_CONST_CLASS_PALADIN ) sClase = "paladín";
+    else if( nClase == IP_CONST_CLASS_RANGER ) sClase = "explorador";
+    else if( nClase == IP_CONST_CLASS_SORCERER ) sClase = "hechicero";
+    return "Conjuros extra de " + sClase + ": " + IntToString( ( paso - 1 ) % 3 + 1 ) + " por nivel, del " + IntToString( nMinimo ) + " al " + IntToString( nMaximo );
+}
+void IPS_ItemProperty_ExtraSlots_apply( object item, object subject, string parameters ) {
+    int paso = 99 - StringToInt( GetSubString( parameters, 0, 2 ) );
+    int nClase = B62_toInt( GetSubString( parameters, 2, 1 ) );
+    int nMinimo = ( paso - 1 ) / 3 * 3 + 1;
+    int nCantidad = ( paso - 1 ) % 3 + 1;
+    int nNivel;
+    for( nNivel = nMinimo; nNivel < nMinimo + 3 && nNivel <= IPS_ExtraSlots_maximoDeClase( nClase ); nNivel++ ) {
+        int i;
+        for( i = 0; i < nCantidad; i++ )
+            AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyBonusLevelSpell( nClase, nNivel ), item );
+    }
+}
+void IPS_ItemProperty_ExtraSlots_remove( object item, object subject, string parameters ) {
+    Item_removeProperty( item, ITEM_PROPERTY_BONUS_SPELL_SLOT_OF_LEVEL_N, -1 );
 }
 
 //- - - - - - - - - - - - - - MassiveCritical (12/2026) - - - - - - - - - - - - - - //
@@ -1317,6 +1393,9 @@ void IPS_ItemProperty_apply( string itemProperty, object item, object subject ) 
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:
                  IPS_ItemProperty_VampiricRegeneration_apply( item, subject, parameters );
             break;
+        case IPS_ItemProperty_Index_EXTRA_SLOTS:
+                 IPS_ItemProperty_ExtraSlots_apply( item, subject, parameters );
+            break;
         case IPS_ItemProperty_Index_REGENERATION:
                  IPS_ItemProperty_Regeneration_apply( item, subject, parameters );
             break;
@@ -1407,6 +1486,9 @@ void IPS_ItemProperty_remove( string itemProperty, object item, object subject )
             break;
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:
                  IPS_ItemProperty_VampiricRegeneration_remove( item, subject, parameters );
+            break;
+        case IPS_ItemProperty_Index_EXTRA_SLOTS:
+                 IPS_ItemProperty_ExtraSlots_remove( item, subject, parameters );
             break;
         case IPS_ItemProperty_Index_REGENERATION:
                  IPS_ItemProperty_Regeneration_remove( item, subject, parameters );
@@ -1504,6 +1586,9 @@ string IPS_ItemProperty_inspect( string itemProperty, object item, int levelModi
 
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
             return inspectSkill > identifyModifiedDC -1 ? "- propiedad benigna detectada: golpes criticos devastadores" : "";
+
+        case IPS_ItemProperty_Index_EXTRA_SLOTS:
+            return inspectSkill > identifyModifiedDC +2 ? "- propiedad benigna detectada: " + IPS_ExtraSlots_nombre( parameters ) : "";
 
         case IPS_ItemProperty_Index_SPELL_RESISTANCE:
             return inspectSkill > identifyModifiedDC +3 ? "- propiedad benigna detectada: resistencia a conjuros" : "";

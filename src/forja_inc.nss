@@ -133,6 +133,7 @@ int FORJA_esExtraible( string sD ) {
         case IPS_ItemProperty_Index_BONUS_FEAT:
         case IPS_ItemProperty_Index_WEIGHT_REDUCTION:
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
+        case IPS_ItemProperty_Index_EXTRA_SLOTS:
         case IPS_ItemProperty_Index_SPELL_RESISTANCE:
             return TRUE;
     }
@@ -161,6 +162,7 @@ int FORJA_intensidad( string sD ) {
         case IPS_ItemProperty_Index_REGENERATION:
         case IPS_ItemProperty_Index_FORTIFICATION:
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
+        case IPS_ItemProperty_Index_EXTRA_SLOTS:
         case IPS_ItemProperty_Index_SPELL_RESISTANCE:
             return 99 - StringToInt( GetSubString( sD, 2, 2 ) );
         case IPS_ItemProperty_Index_UNLIMITED_AMMO: { // (12/2026) +N -> N; 1d6 elemental -> 2; sin bono -> 1
@@ -247,6 +249,7 @@ int FORJA_nivelMaximo( string sD, int nBase, int nArm ) {
                 return IPS_Feature_Vorpal_getCost( nBase ) < 1000.0 ? 8 : 0;
             return 8;
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:           return IPS_Feature_MassiveCritical_getCostParams( nBase ).maxLevel;
+        case IPS_ItemProperty_Index_EXTRA_SLOTS:                return IPS_Feature_ExtraSlots_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_SPELL_RESISTANCE:           return IPS_Feature_SpellResistance_getCostParams( nBase, nArm ).maxLevel;
         case IPS_ItemProperty_Index_ABILITY_BONUS:              return IPS_Feature_AbilityBonus_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_BONUS_SAVING_THROW:         return IPS_Feature_BonusSavingThrow_getCostParams( nBase, 9 - StringToInt( GetSubString( sD, 2, 1 ) ) ).maxLevel;
@@ -289,6 +292,7 @@ float FORJA_costoDescriptor( string sD, int nBase, int nArm ) {
                 return IPS_Curva_puntos( 5.0 );
             return IPS_Curva_puntos( 2.0 );
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:           return FORJA_c( nN, IPS_Feature_MassiveCritical_getCostParams( nBase ) );
+        case IPS_ItemProperty_Index_EXTRA_SLOTS:                return FORJA_c( nN, IPS_Feature_ExtraSlots_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_SPELL_RESISTANCE:           return FORJA_c( nN, IPS_Feature_SpellResistance_getCostParams( nBase, nArm ) );
         case IPS_ItemProperty_Index_ABILITY_BONUS:              return FORJA_c( nN, IPS_Feature_AbilityBonus_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_BONUS_SAVING_THROW:         return FORJA_c( nN, IPS_Feature_BonusSavingThrow_getCostParams( nBase, 9 - StringToInt( GetSubString( sD, 2, 1 ) ) ) );
@@ -558,6 +562,7 @@ string FORJA_nombreDescriptor( string sD ) {
                 return "Vorpal";
             return "Al golpear: efecto especial CD " + IntToString( 12 + 2*nN );
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:   return "Críticos masivos (nivel " + sN + ")";
+        case IPS_ItemProperty_Index_EXTRA_SLOTS:        return IPS_ExtraSlots_nombre( GetSubString( sD, IPS_ItemProperty_PARAMETERS_OFFSET, IPS_ItemProperty_PARAMETERS_WIDTH ) );
         case IPS_ItemProperty_Index_SPELL_RESISTANCE:   return "Resistencia a conjuros " + IntToString( 8 + 2*nN );
         case IPS_ItemProperty_Index_ABILITY_BONUS: {
             string sAb = "Característica";
