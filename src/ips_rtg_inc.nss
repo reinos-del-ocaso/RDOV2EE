@@ -126,8 +126,9 @@ object IPS_Item_generateRangedWeapon( object container, float desiredLevel, stri
     struct WeightedSelector propertyDie = WeightedDie_create( "|001,500|080,010|005,500" );
     propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_MASSIVE_CRITICAL, 300 ); // (12/2026)
 
+    propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_UNLIMITED_AMMO, 500 ); // (12/2026) comun en armas a distancia, tambien en tiendas
+
     if( !isForAStore ) {
-        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_UNLIMITED_AMMO, 500 ); // agrega unlimited ammo (12/2026) comun en armas a distancia
         int curseWeight = propertyDie.totalWeight/60; // (12/2026) era /40; con tres maldiciones, ~5 % de items malditos en total
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_CONFUSION_ON_DAMAGE, curseWeight ); // agrega la maldición confusion al recibir daño con un cuarto de chance
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_HOSTILITY_BY_PARTNERS, curseWeight ); // agrega la maldición hostilidad desenfrenada de los compañeros de equipo

@@ -59,7 +59,7 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 | dano elemental 1d4, 1d6, 1d8, 1d10, 2d6 | dano solo +1..+5 | 5..17 | un tipo por objeto |
 | criticos masivos (armas no cortantes) | ataque solo | 5..17 | dados por tamano (`IPS_ItemProperty_MassiveCritical_dados`) |
 | poderoso +1..+5 | ataque solo | 5..17 | arco (corto +4), arrojadizas, honda (+3); no ballestas |
-| municion ilimitada +1..+5, o 1d6 fuego/frio/relampago | dano solo +1..+5; el 1d6 como +2 | 5..17 (1d6: 9) | nunca sale la basica; una sola por arma |
+| municion ilimitada +1..+5, o 1d6 fuego/frio/relampago | dano solo +1..+5; el 1d6 como +2 | 5..17 (1d6: 9) | nunca sale la basica; una sola por arma; sale en botin y en tiendas |
 | afilado, Hendedura mayor | dano +2 de espada larga | 9 | precio fijo |
 | efectos al golpear (75%, 1 asalto, CD 14) | encantamiento +2 | 9 | uno por arma; excluye vorpal y regeneracion vampirica |
 | vorpal (CD 14, la minima; actua en critico) | encantamiento +5 | 17 | solo cortantes; mismas exclusiones |
