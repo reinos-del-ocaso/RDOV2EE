@@ -3,16 +3,17 @@ Autor: Claude para Reinos del Ocaso (12/2026).
 
 FUNDAR: en el Registrador de gremios (junto al banco de Benzor, Brosna y Tobaro; lo crea grm_load) se pide nombre y
 tratamiento ("como quieren que los llamen") y cuesta GRM_COSTO.
-REGISTRADOR (ventana "grm_npc"): único acceso a la bóveda (objetos) y al banco (oro) del gremio. Cualquier miembro
-deposita; retirar pide el permiso de bóveda. Cada depósito queda con quién lo hizo, y la balanza de cada miembro baja al
-depositar y sube al retirar (objetos por su valor). Desde acá se abandona el gremio y se reclama el mando si el líder
+REGISTRADOR (ventana "grm_npc"): único acceso al banco (oro) del gremio. Cualquier miembro deposita; retirar pide el
+permiso de bóveda. La balanza de oro de cada miembro baja al depositar y sube al retirar.
+COFRE DEL GREMIO (grm_cofre_inc): los objetos, en un inventario como el del cofre del banco. Desde acá se abandona el gremio y se reclama el mando si el líder
 lleva más de GRM_DIAS_LIDER días sin entrar (lo puede reclamar el activo de rango más alto y más antiguo).
 /GUILD (ventana "grm_panel"): para quien tenga algún permiso. Invitar (cursor -> el otro recibe "grm_invita" y acepta o
 rechaza), subir o bajar de rango, echar; el líder además edita hasta GRM_RANGOS rangos, sus permisos y el tratamiento.
 Rango 1 = líder (todos los permisos); número más alto = rango más bajo. Se promueve como máximo hasta el rango propio.
 FAMA del gremio = suma de la fama de los miembros menos su infamia (se actualiza al entrar y al abrir las ventanas).
 Datos: base de campaña "rdo_gremio". Identidad del PJ: GetObjectUUID.
-Scripts: grm_load (carga), grm_enter (al entrar), grm_conv (diálogo del NPC), grm_cmd (/guild), grm_tgt (cursor);
+Scripts: grm_load (carga), grm_enter (al entrar), grm_conv (diálogo del NPC), grm_cmd (/guild), grm_tgt (cursor),
+grm_cofre / grm_cofre_dist / grm_cofre_cie (cofre);
 las ventanas se atienden desde qst_nui.
 *********************************************************************************/
 
@@ -267,20 +268,11 @@ void GRM_ventanaNpc( object oPJ ) {
     jFila = JsonArrayInsert( jFila, GRM_boton( "Retirar", "grm_ret", 110.0, bRetira ) );
     jCol = GRM_agregar( jCol, NuiRow( jFila ) );
 
-    int nObj = GRM_num( "SELECT COUNT(*) FROM grm_objeto WHERE grm = @a;", nGrm );
-    jCol = GRM_agregar( jCol, GRM_label( "BÓVEDA: " + IntToString( nObj ) + " de " + IntToString( GRM_MAX_OBJ ) + " objetos" ) );
-    jCol = GRM_agregar( jCol, GRM_boton( "Depositar un objeto", "grm_depobj", 220.0 ) );
-    sqlquery q = GRM_q( "SELECT id, nombre, quien, valor FROM grm_objeto WHERE grm = @g ORDER BY nombre;" );
-    SqlBindInt( q, "@g", nGrm );
-    while( SqlStep( q ) )
-        jCol = GRM_agregar( jCol, GRM_fila(
-            GRM_label( SqlGetString( q, 1 ) + " (" + IntToString( SqlGetInt( q, 3 ) ) + " po, " + SqlGetString( q, 2 ) + ")", 380.0 ),
-            GRM_boton( "Retirar", "grm_obj_" + IntToString( SqlGetInt( q, 0 ) ), 80.0, bRetira ) ) );
-
+    jCol = GRM_agregar( jCol, GRM_label( "Los objetos se guardan en el Cofre del gremio, en este banco." ) );
     jCol = GRM_agregar( jCol, GRM_boton( "Abandonar el gremio", "grm_salir", 220.0 ) );
     if( GRM_puedeReclamar( oPJ ) )
         jCol = GRM_agregar( jCol, GRM_boton( "Reclamar el mando", "grm_reclamar", 220.0 ) );
-    int nTok = GRM_abrir( oPJ, "grm_npc", "Gremio", jCol, 520.0, 520.0 );
+    int nTok = GRM_abrir( oPJ, "grm_npc", "Gremio", jCol, 480.0, 340.0 );
     NuiSetBind( oPJ, nTok, "grm_oro", JsonString( "" ) );
 }
 
@@ -340,100 +332,6 @@ void GRM_oro( object oPJ, int nOro, int bRetirar ) {
     }
     ExportSingleCharacter( oPJ );
     GRM_avisar( nGrm, GetName( oPJ ) + ( bRetirar ? " retiró " : " depositó " ) + IntToString( nOro ) + " po." );
-    GRM_ventanaNpc( oPJ );
-}
-
-// TRUE si el PJ esta transformado (no se exporta el personaje en ese estado).
-int GRM_polimorfado( object oPJ );
-int GRM_polimorfado( object oPJ ) {
-    effect e = GetFirstEffect( oPJ );
-    while( GetIsEffectValid( e ) ) {
-        if( GetEffectType( e ) == EFFECT_TYPE_POLYMORPH )
-            return TRUE;
-        e = GetNextEffect( oPJ );
-    }
-    return FALSE;
-}
-
-// Motivo por el que el objeto no puede ir a la bóveda ("" = puede).
-string GRM_objetoValido( object oPJ, object oItem );
-string GRM_objetoValido( object oPJ, object oItem ) {
-    if( !GetIsObjectValid( oItem ) || GetObjectType( oItem ) != OBJECT_TYPE_ITEM || GetItemPossessor( oItem ) != oPJ )
-        return "Elige un objeto de tu inventario.";
-    int i;
-    for( i = 0; i < NUM_INVENTORY_SLOTS; i++ )
-        if( GetItemInSlot( i, oPJ ) == oItem )
-            return "Primero quítatelo.";
-    if( GetPlotFlag( oItem ) || GetItemCursedFlag( oItem ) )
-        return "Ese objeto no se puede guardar.";
-    if( GetHasInventory( oItem ) && GetIsObjectValid( GetFirstItemInInventory( oItem ) ) )
-        return "Vacía la bolsa antes de guardarla.";
-    return "";
-}
-
-void GRM_depositarObjeto( object oPJ, object oItem );
-void GRM_depositarObjeto( object oPJ, object oItem ) {
-    int nGrm = GRM_de( oPJ );
-    if( !nGrm || !GRM_cerca( oPJ ) || GetLocalInt( oItem, "GRMguardado" ) )
-        return;
-    string sNo = GRM_objetoValido( oPJ, oItem );
-    if( sNo == "" && GRM_polimorfado( oPJ ) )
-        sNo = "Vuelve a tu forma primero.";
-    if( sNo == "" && GRM_num( "SELECT COUNT(*) FROM grm_objeto WHERE grm = @a;", nGrm ) >= GRM_MAX_OBJ )
-        sNo = "La bóveda está llena.";
-    if( sNo != "" ) {
-        SendMessageToPC( oPJ, sNo );
-        return;
-    }
-    int nValor = GetGoldPieceValue( oItem );
-    string sNombre = GetName( oItem );
-    if( GetItemStackSize( oItem ) > 1 )
-        sNombre += " x" + IntToString( GetItemStackSize( oItem ) );
-    sqlquery q = GRM_q( "INSERT INTO grm_objeto(grm, pj, quien, nombre, valor, obj) VALUES(@g, @p, @q, @n, @v, @o);" );
-    SqlBindInt( q, "@g", nGrm );
-    SqlBindString( q, "@p", GetObjectUUID( oPJ ) );
-    SqlBindString( q, "@q", GetName( oPJ ) );
-    SqlBindString( q, "@n", sNombre );
-    SqlBindInt( q, "@v", nValor );
-    SqlBindObject( q, "@o", oItem, TRUE );
-    SqlStep( q );
-    if( SqlGetError( q ) != "" ) {
-        SendMessageToPC( oPJ, "No se pudo guardar el objeto." );
-        return;
-    }
-    SetLocalInt( oItem, "GRMguardado", TRUE );
-    DestroyObject( oItem );
-    GRM_exec( "UPDATE grm_miembro SET balanza = balanza - @a WHERE pj = @s;", nValor, 0, GetObjectUUID( oPJ ) );
-    DelayCommand( 0.5, ExportSingleCharacter( oPJ ) );
-    GRM_avisar( nGrm, GetName( oPJ ) + " guardó " + sNombre + " en la bóveda." );
-    DelayCommand( 0.6, GRM_ventanaNpc( oPJ ) );
-}
-
-void GRM_retirarObjeto( object oPJ, int nId );
-void GRM_retirarObjeto( object oPJ, int nId ) {
-    int nGrm = GRM_de( oPJ );
-    if( !nGrm || !( GRM_permisos( oPJ ) & GRM_P_BOVEDA ) || GRM_polimorfado( oPJ ) )
-        return;
-    sqlquery q = GRM_q( "SELECT obj, nombre, valor FROM grm_objeto WHERE id = @i AND grm = @g;" );
-    SqlBindInt( q, "@i", nId );
-    SqlBindInt( q, "@g", nGrm );
-    if( !SqlStep( q ) ) {
-        SendMessageToPC( oPJ, "Ese objeto ya no está." );
-        GRM_ventanaNpc( oPJ );
-        return;
-    }
-    object oItem = SqlGetObject( q, 0, GetLocation( oPJ ), oPJ, TRUE );
-    string sNombre = SqlGetString( q, 1 );
-    int nValor = SqlGetInt( q, 2 );
-    if( !GetIsObjectValid( oItem ) ) {
-        SendMessageToPC( oPJ, "No se pudo sacar el objeto. Avisa a un DM." );
-        return;
-    }
-    DeleteLocalInt( oItem, "GRMguardado" );
-    GRM_exec( "DELETE FROM grm_objeto WHERE id = @a;", nId );
-    GRM_exec( "UPDATE grm_miembro SET balanza = balanza + @a WHERE pj = @s;", nValor, 0, GetObjectUUID( oPJ ) );
-    ExportSingleCharacter( oPJ );
-    GRM_avisar( nGrm, GetName( oPJ ) + " retiró " + sNombre + " de la bóveda." );
     GRM_ventanaNpc( oPJ );
 }
 
@@ -624,17 +522,6 @@ void GRM_responder( object oPJ, int bAcepta ) {
 
 // ---------------------------------------------------------------------------- eventos
 
-// OnPlayerTarget (vía rdo_nom_tgt -> grm_tgt).
-void GRM_objetivo( object oPJ, int nModo, object oObj );
-void GRM_objetivo( object oPJ, int nModo, object oObj ) {
-    if( !GetIsObjectValid( oObj ) )
-        return;
-    if( nModo == 1 )
-        GRM_invitar( oPJ, oObj );
-    else
-        GRM_depositarObjeto( oPJ, oObj );
-}
-
 // Acciones sobre un miembro desde el panel: sube, baja, echa, cede.
 void GRM_sobreMiembro( object oPJ, string sAccion, string sM );
 void GRM_sobreMiembro( object oPJ, string sAccion, string sM ) {
@@ -698,14 +585,6 @@ void GRM_onNui() {
             GRM_fundar( oPJ, JsonGetString( NuiGetBind( oPJ, nTok, "grm_nombre" ) ), JsonGetString( NuiGetBind( oPJ, nTok, "grm_titulo" ) ) );
         else if( sElem == "grm_dep" || sElem == "grm_ret" )
             GRM_oro( oPJ, StringToInt( JsonGetString( NuiGetBind( oPJ, nTok, "grm_oro" ) ) ), sElem == "grm_ret" );
-        else if( sElem == "grm_depobj" ) {
-            DeleteLocalInt( oPJ, "RDOnomEsp" );
-            SetLocalInt( oPJ, "GRMesp", 2 );
-            SendMessageToPC( oPJ, "Elige con el cursor un objeto de tu inventario." );
-            EnterTargetingMode( oPJ, OBJECT_TYPE_ITEM );
-        }
-        else if( GetStringLeft( sElem, 8 ) == "grm_obj_" )
-            GRM_retirarObjeto( oPJ, StringToInt( GetSubString( sElem, 8, 12 ) ) );
         else if( sElem == "grm_salir" )
             GRM_abandonar( oPJ );
         else if( sElem == "grm_reclamar" && GRM_puedeReclamar( oPJ ) ) {
@@ -722,7 +601,7 @@ void GRM_onNui() {
         return;
     if( sElem == "grm_invitar" ) {
         DeleteLocalInt( oPJ, "RDOnomEsp" );
-        SetLocalInt( oPJ, "GRMesp", 1 );
+        SetLocalInt( oPJ, "GRMesp", TRUE );
         SendMessageToPC( oPJ, "Elige con el cursor a quién invitar." );
         EnterTargetingMode( oPJ, OBJECT_TYPE_CREATURE );
         return;
