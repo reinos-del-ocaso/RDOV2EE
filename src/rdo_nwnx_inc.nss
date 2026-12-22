@@ -140,3 +140,10 @@ int RDO_habilidadLiberar( object oPC, int nDesde, int nHacia = -1 ) {
     }
     return nRangos;
 }
+
+// (12/2026) Suma (o resta) nAjuste a la caracteristica base del PJ; queda guardado en el personaje.
+void RDO_caracteristicaAjustar( object oPC, int nCaracteristica, int nAjuste );
+void RDO_caracteristicaAjustar( object oPC, int nCaracteristica, int nAjuste ) {
+    if( nAjuste != 0 && RDO_nwnxCreature() )
+        NWNX_Creature_ModifyRawAbilityScore( oPC, nCaracteristica, nAjuste );
+}

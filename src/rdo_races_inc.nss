@@ -10,6 +10,7 @@ La unica limitacion esta en el numero de feats raciales que no puede superar 5 s
 ******************************************************************************/
 
 #include "RDO_Races_Itf"
+#include "rdo_nwnx_inc"
 #include "LetoCommands_inc"
 #include "RDO_Clases_Itf"
 #include "inc_msg"
@@ -31,21 +32,21 @@ int SetAllowedSubRace( object oPC, int subRaceId )
     if (playerXP == 0)
     {
         if (subRace.Str != 0)
-            Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_STRENGTH, subRace.Str));
+            RDO_caracteristicaAjustar(oPC, ABILITY_STRENGTH, subRace.Str);
         if (subRace.Dex != 0)
-            Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_DEXTERITY, subRace.Dex));
+            RDO_caracteristicaAjustar(oPC, ABILITY_DEXTERITY, subRace.Dex);
         if (subRace.Con != 0)
-            Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_CONSTITUTION, subRace.Con));
-        if (subRace.Int != 0) {
-            Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_INTELLIGENCE, subRace.Int));
+            RDO_caracteristicaAjustar(oPC, ABILITY_CONSTITUTION, subRace.Con);
+        if (subRace.Int != 0 && RDO_nwnxCreature()) { // (12/2026) los puntos se calculan antes de ajustar la Inteligencia
             int spareSkills = (GetAbilityScore(oPC, ABILITY_INTELLIGENCE, TRUE) + subRace.Int - 10) / 2 + StringToInt(Get2DAString("classes", "SkillPointBase", GetClassByPosition(1, oPC)));
             spareSkills = (spareSkills < 1) ? 4 : (spareSkills * 4);
+            RDO_caracteristicaAjustar(oPC, ABILITY_INTELLIGENCE, subRace.Int);
             Skills_ResetLevel1Skills(oPC, spareSkills);
         }
         if (subRace.Wis != 0)
-            Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_WISDOM, subRace.Wis));
+            RDO_caracteristicaAjustar(oPC, ABILITY_WISDOM, subRace.Wis);
         if (subRace.Cha != 0)
-            Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_CHARISMA, subRace.Cha));
+            RDO_caracteristicaAjustar(oPC, ABILITY_CHARISMA, subRace.Cha);
 
         if (subRace.Feat1 > -1)
             Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat1));
@@ -58,12 +59,12 @@ int SetAllowedSubRace( object oPC, int subRaceId )
         if (subRace.Feat5 > -1)
             Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat5));
 
-        int newStrength     = GetAbilityScore(oPC, ABILITY_STRENGTH, TRUE)      + subRace.Str;
-        int newDexterity    = GetAbilityScore(oPC, ABILITY_DEXTERITY, TRUE)     + subRace.Dex;
-        int newConstitution = GetAbilityScore(oPC, ABILITY_CONSTITUTION, TRUE)  + subRace.Con;
-        int newIntelligence = GetAbilityScore(oPC, ABILITY_INTELLIGENCE, TRUE)  + subRace.Int;
-        int newWisdom       = GetAbilityScore(oPC, ABILITY_WISDOM, TRUE)        + subRace.Wis;
-        int newCharisma     = GetAbilityScore(oPC, ABILITY_CHARISMA, TRUE)      + subRace.Cha;
+        int newStrength     = GetAbilityScore(oPC, ABILITY_STRENGTH, TRUE);
+        int newDexterity    = GetAbilityScore(oPC, ABILITY_DEXTERITY, TRUE);
+        int newConstitution = GetAbilityScore(oPC, ABILITY_CONSTITUTION, TRUE);
+        int newIntelligence = GetAbilityScore(oPC, ABILITY_INTELLIGENCE, TRUE);
+        int newWisdom       = GetAbilityScore(oPC, ABILITY_WISDOM, TRUE);
+        int newCharisma     = GetAbilityScore(oPC, ABILITY_CHARISMA, TRUE);
 
         // ---> Correccion de las dotes tomadas tramposamente
         if (newStrength < 13 && GetHasFeat(FEAT_POWER_ATTACK, oPC))
@@ -106,12 +107,6 @@ int SetAllowedSubRace( object oPC, int subRaceId )
         if (newCharisma < 15 && GetHasFeat(FEAT_HOLYRADIANCE, oPC))
             Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_HOLYRADIANCE));
         // <---
-
-        if (subRace.Str != 0 || subRace.Dex != 0 || subRace.Con != 0 || subRace.Int != 0 || subRace.Wis != 0 || subRace.Cha != 0)
-        {
-            subRaceNeedsAdjustments = TRUE;
-            mensajeFlotanteReiterativo( oPC, "Debes reloguear para que los cambios por tu subraza hagan efecto." );
-        }
 
         SetSubRace(oPC, subRace.Name);
       }
