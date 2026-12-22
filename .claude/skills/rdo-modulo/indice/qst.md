@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 9d983d98; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de a4bef742; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_escblock.nss (6 lineas)
 incluye: qst_inc
@@ -8,7 +8,7 @@ incluye: qst_inc
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_inc.nss (3104 lineas)
+## qst_inc.nss (3105 lineas)
 _Misiones de NPC (qst) | Package: Misiones de NPC | Autor: Claude para Reinos del Ocaso (12/2026). Diseno: documento "RDO - Sistema de misiones de NPC". | Cada 1 a 2 horas de juego (tiempo real), un NPC fijo de un area con CR 0 llama al personaje_
 incluye: xpw_inc, rs_inc, area_generic, rdo_const_skill, rtg_inc, random_inc, rdo_nwnx_inc, infamia_inc, cib_registro
 - L112 `int QST_esDebug(object pc)`
@@ -132,9 +132,9 @@ consts: QST_DB, QST_DIARIO, QST_MAX_ACTIVAS, QST_TOKEN_BASE, QST_ESPERA, QST_ESP
 incluye: tablon_inc
 - L3 `void main()`
 
-## qst_nui.nss (17 lineas)
-incluye: tablon_inc, rdo_nom_ui, ips_examen_inc, guardia_inc, forja_inc, rdo_nomileg_inc
-- L8 `void main()`
+## qst_nui.nss (19 lineas)
+incluye: tablon_inc, arn_inc, rdo_nom_ui, ips_examen_inc, guardia_inc, forja_inc, rdo_nomileg_inc
+- L9 `void main()`
 
 ## qst_onconv.nss (6 lineas)
 incluye: qst_inc

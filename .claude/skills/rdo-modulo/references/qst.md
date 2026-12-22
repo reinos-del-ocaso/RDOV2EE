@@ -64,6 +64,8 @@ Para entender un tramo: `rdo.py leer qst_inc --funcion <nombre>` (cada funcion e
 ### Un solo tipo de invasion por evento (12/2026)
 `TAB_armar` elige el SGE UNA vez (`sTema`) y lo usa en el area central y en todas las vecinas (no llamar `TAB_temaSge()` dos veces). La frase (`TAB_frasePorSge`) va en `TABfrase<k>`, en el NUI y en el token `62000+cat*10+5` del diario. `TAB_aceptar` fija el token de minutos (`+2`) al valor actual antes de escribir la entrada 1.
 
+Tipos de invasion (12/2026): `TAB_temaSge` sortea entre `sgeundeadnecro`, `sgediablos`, `sgedemonios` y `sgeorcos` (25 % cada uno). Para sumar otro: el SGE, el `case` en `TAB_temaSge`, la frase en `TAB_frasePorSge` y 3 rumores en `TAB_rumorTexto`.
+
 ### Jefe y vecinas del tablon (12/2026)
 El jefe del evento puede ser solo o grupo con lider (como la mision de BOSS, `QST_PROB_JEFE_SOLO`); solo el dragon fuerza `QSTforzarSolo`. `TAB_vecinas` prefiere vecinas con CR efectivo entre central-3 y central+1 (minimo 2 vecinas, el resto solo si cumplen). Sin sesgo hacia un PJ, el area central exige CR efectivo >= `TAB_CR_MIN_SIN_SESGO` (5). CR efectivo = `Cr` * (100+fta)/100: p.ej. El Penon (area091) Cr 12, fta -44 => 7.
 
@@ -87,7 +89,7 @@ Jefe animal/vermin (12/2026): `QST_prepararZona` descarta el intento si el jefe 
 Un evento se arma con un tablon de origen (a TAB_DIST_MIN..TAB_DIST_MAX areas del area central), pero se anuncia en TODOS los tablones desde los que se llega al area central (`TAB_alcanza`, a TAB_DIST_MAX areas o menos, incluidos los mas cercanos). Cada tablon muestra su propia ruta (`TAB_rutaDesde`, tambien en el chat y el diario al aceptar) y el cobro se hace en cualquier tablon.
 
 ### Rumores de taberna (12/2026)
-`TAB_rumores` (`tablon_inc`, desde `TAB_heartbeatPJ`, cada 30 s): en areas con `MercSpawn_isActive_VN` (tabernas con mercenarios) el PJ tira d20 + Reunir informacion (`SKILL_GATHER_INF`) contra 5 + CR efectivo del evento (`TABoro`/300, o sea el CR previo a la suba) por cada evento activo que aun no conoce (`TABrumor<k>` = id del evento); una tirada cada 60 s por jugador. Si sale, recibe un mensaje (`TAB_rumorTexto`, 3 frases por tipo: no-muertos, diablos, demonios y dragon, segun `TABtema<k>`) con el epicentro y hasta 3 tablones donde esta publicado (`TAB_tablonesDe`, via `TAB_alcanza`). Sin probar en el juego.
+`TAB_rumores` (`tablon_inc`, desde `TAB_heartbeatPJ`, cada 30 s): en areas con `MercSpawn_isActive_VN` (tabernas con mercenarios) el PJ tira d20 + Reunir informacion (`SKILL_GATHER_INF`) contra 5 + CR efectivo del evento (`TABoro`/300, o sea el CR previo a la suba) por cada evento activo que aun no conoce (`TABrumor<k>` = id del evento); una tirada cada 60 s por jugador. Si sale, recibe un mensaje (`TAB_rumorTexto`, 3 frases por tipo: no-muertos, diablos, demonios, orcos y dragon, segun `TABtema<k>`) con el epicentro y hasta 3 tablones donde esta publicado (`TAB_tablonesDe`, via `TAB_alcanza`). Sin probar en el juego.
 
 ### Escolta A: spawn del destino y salida de los dos plebeyos (12/2026)
 - Desde que se reserva el destino (al ofrecer la escolta, en todas las variantes) `QST_escApagarSpawn(area)` pone el CR del area en 0 (sin spawn) y guarda el original en `QSTescCrOrig`; no lo hace si el area ya tiene una mision de jefe (`QSTid`) o de caceria (`QSTcazaAlt`). Al llegar (A, B y C) el escoltado dice "Llegamos... ahora debemos encontrar a <nombre del otro>." (y el PJ lo recibe como mensaje); en A las exclamaciones de reconocimiento salen cuando se ven a menos de 15 m (`QSTescVisto`).
@@ -100,3 +102,13 @@ Un area que es parte de una mision (jefe `QSTid`, caceria `QSTcaza`/`QSTcazaAlt`
 ### Como te llaman los NPC de mision (nombre o "aventurero/a") y el disfraz (12/2026)
 - `QST_formaDeLlamar(pc, npc)` (qst_inc) decide el trato una vez por mision: si el nivel de fama es menor que `QST_FAMA_NOMBRE`, "aventurero/a" (forma 0); si no, tirada d20 + Saber local del NPC + nivel de fama contra 10; si la gana: forma 1 (nombre de pila) o, con fama >= `QST_FAMA_TITULO`, forma 2 ("Lord/Lady" + apellido). `QST_tratamiento` arma la palabra a partir de `GetName(pc)` (nombre real) y `QST_fraseLlamado` las frases de llamada.
 - **Con el Kit de disfraz puesto** (`kit_disfraz`, estado `RDOdisfTok` en el PJ, ver `rdo_nom_inc`) la tirada es contra el disfraz: la dificultad suma solo Disfrazarse (`SKILL_DISGUISE`, igual que `guardia_inc`). El sistema de nombres (`rdo_nom_inc`) tambien usa Disfrazarse en su contratirada contra Spot. Sin disfraz no suma ninguna habilidad (antes sumaba siempre Disfrazarse).
+
+## Reto de la arena de Gloin (12/2026)
+`arn_inc` + `arn_load` (lo llama `QST_onModuleLoad`, asigna `arn_gloin` como OnConversation de `LastRestGLOIN`), `ARN_onNui` en `qst_nui` y `ARN_onMuertePJ` en `mod_ondeath`.
+- Nivel efectivo 4 a 13 (`QST_nivelPj`, incluye subraza); criatura de CR = nivel + 2 (`ARN_lista`, CR 6 a 15): sin golems, demonios, diablos, dragones, humanoides (ni formícidas) ni beholder, y cada nombre una sola vez.
+- Apuesta: oro de misión de jefe. Ganar: doble + fama 1000-1500 (sin XP de misión). Morir: pierde el oro y revive. Salir del recinto o desconectarse: pierde oro y esa fama (`ARN_huida`; desconectado, directo en `qst_pj`).
+- Trato de jefe, XP/botín por `RS_marcarCriatura`; el área toma el CR de la criatura y se restaura en `ARN_cerrar`.
+- Retador en (31,45), criatura en (59,45), recinto 24-66 en x e y; puertas `FenceDoor` trabadas, guardias `LastRest3` vitorean. Criatura desaparecida o 15 min: `ARN_anular` (devuelve la apuesta).
+- Espera de 5 h por personaje (campaña `rdo_arena`, tabla `reto`) y pausa global de 5 min tras morir criatura o retador. La criatura viva sale con `ARN_red`; `ARN_reaccion` según infamia o fama; la propuesta (`ARN_propuesta`) cambia con la fama.
+- `ARN_despejar`: al empezar manda junto a Gloin a todo PJ/NPC ajeno al mapa (incluidos compañeros del retador) antes de crear la criatura; cada pulso repite con quien entre al recinto. Si otro jugador (o su compañero) ataca a la criatura (`ARN_intruso`), `ARN_interrumpir`: devuelve el oro, borra el registro de 5 h y deja la pausa de 5 min. Sin oro para la apuesta Gloin no acepta.
+- Sin probar en el juego.

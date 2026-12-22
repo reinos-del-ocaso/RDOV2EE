@@ -6,7 +6,7 @@ El juego mantiene 1 evento activo (y a veces un segundo, 30 %) mientras haya jug
   - elige un tablon (tag TABLON_*) y, a 5 areas o mas de ese tablon, un area central con salida a 4 areas o mas con CR
     (las salidas a areas CR 0 o sin CR, como interiores, no cuentan) mas 4 de esas areas vecinas (la "cruz");
   - el area central tiene un solo encuentro BOSS (CR efectivo +2, vida maxima, botin de ultimo refuerzo) con el SGE de
-    no-muertos, diablos o demonios; las vecinas conservan su CR efectivo y usan ESE MISMO SGE (un solo tipo de invasion por evento);
+    no-muertos, diablos, demonios u orcos; las vecinas conservan su CR efectivo y usan ESE MISMO SGE (un solo tipo de invasion por evento);
   - variante dragon (CR efectivo central 10 o mas, 10 %): el area central usa sgedragones y las vecinas dejan de generar
     encuentros; al entrar a una vecina se avisa;
   - dura 1 hora o hasta que muera el jefe; despues todo vuelve a lo anterior. Al morir el jefe, todos los PJ presentes en
@@ -42,9 +42,10 @@ const int    TAB_TIMER_JEFE    = 700;   // pulsos de 6 s sin combate antes de qu
 
 string TAB_temaSge();
 string TAB_temaSge() {
-    switch( Random( 3 ) ) {
+    switch( Random( 4 ) ) {
         case 0: return "sgeundeadnecro";
         case 1: return "sgediablos";
+        case 2: return "sgeorcos"; // (12/2026) invasion de orcos
     }
     return "sgedemonios";
 }
@@ -56,6 +57,8 @@ string TAB_frasePorSge( string sSge ) {
         return "una invasión de diablos";
     if( sSge == "sgedemonios" )
         return "una invasión de demonios";
+    if( sSge == "sgeorcos" )
+        return "una invasión de orcos";
     if( sSge == "sgedragones" )
         return "el avistamiento de una criatura draconiana";
     return "una invasión de no-muertos";
@@ -645,6 +648,11 @@ string TAB_rumorTexto( string sTema, string sArea, string sTablones ) {
         if( n == 0 ) s = "Un mercenario escupe al suelo: «Algo del abismo anda suelto por %A; las bestias huyen de allí». Los tablones de %T piden valientes.";
         else if( n == 1 ) s = "Alguien murmura en una esquina que se oyen alaridos desde %A y que la tierra ha empezado a quemarse. Pregunta en %T si buscas trabajo.";
         else s = "Un bardo, sin ganas de cantar: «Mejor no pasar por %A esta noche. Lo que anda allí no es de este mundo». Hay avisos en %T.";
+    }
+    else if( sTema == "sgeorcos" ) {
+        if( n == 0 ) s = "Un carretero golpea la mesa: «Orcos, decenas, bajando sobre %A. Quemaron mi carro». Los tablones de %T piden brazos armados.";
+        else if( n == 1 ) s = "Una granjera cuenta en voz baja que de noche se oyen tambores de guerra por %A. En %T hay avisos ofreciendo oro.";
+        else s = "Un explorador, con el brazo vendado: «No es una partida de saqueo; los orcos se están instalando en %A». Pregunta en %T.";
     }
     else {
         if( n == 0 ) s = "Un enterrador apura su copa: «Los muertos no se quedan quietos en %A». Los tablones de %T buscan a alguien que ponga fin a eso.";
