@@ -23,7 +23,7 @@ void main()
   }
   if (nTotalDays < 7)
   {
-  SpeakString("Your balance cannot be assessed.  Be sure to wait at least seven days (from the exact time you last deposited) before assessing interest.", TALKVOLUME_TALK);
+  SpeakString("No se puede calcular su interés. Espere al menos siete días desde su último depósito.", TALKVOLUME_TALK);
   }
   if (nTotalDays == 7)
   {
@@ -32,7 +32,7 @@ void main()
   SetCampaignInt("kpb_bank", "KPB_DEPO_YEAR", iYear, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_DAY", iDay, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_MONTH", iMonth, oPC);
-  SpeakString("Your account has been assessed.  You now have " + IntToString(nBalFigure) + " gold pieces in your account.", TALKVOLUME_TALK);
+  SpeakString("Se calculó el interés de su cuenta. Ahora tiene " + IntToString(nBalFigure) + " monedas de oro en su cuenta.", TALKVOLUME_TALK);
   }
   if (nTotalDays >= 8 && nTotalDays <= 14)
   {
@@ -41,7 +41,7 @@ void main()
   SetCampaignInt("kpb_bank", "KPB_DEPO_YEAR", iYear, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_DAY", iDay, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_MONTH", iMonth, oPC);
-  SpeakString("Your account has been assessed.  You now have " + IntToString(nBalFigure) + " gold pieces in your account.", TALKVOLUME_TALK);
+  SpeakString("Se calculó el interés de su cuenta. Ahora tiene " + IntToString(nBalFigure) + " monedas de oro en su cuenta.", TALKVOLUME_TALK);
   }
   if (nTotalDays >= 15 && nTotalDays <= 21)
   {
@@ -50,7 +50,7 @@ void main()
   SetCampaignInt("kpb_bank", "KPB_DEPO_YEAR", iYear, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_DAY", iDay, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_MONTH", iMonth, oPC);
-  SpeakString("Your account has been assessed.  You now have " + IntToString(nBalFigure) + " gold pieces in your account.", TALKVOLUME_TALK);
+  SpeakString("Se calculó el interés de su cuenta. Ahora tiene " + IntToString(nBalFigure) + " monedas de oro en su cuenta.", TALKVOLUME_TALK);
   }
   if (nTotalDays >= 22 && nTotalDays <= 28)
   {
@@ -59,7 +59,7 @@ void main()
   SetCampaignInt("kpb_bank", "KPB_DEPO_YEAR", iYear, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_DAY", iDay, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_MONTH", iMonth, oPC);
-  SpeakString("Your account has been assessed.  You now have " + IntToString(nBalFigure) + " gold pieces in your account.", TALKVOLUME_TALK);
+  SpeakString("Se calculó el interés de su cuenta. Ahora tiene " + IntToString(nBalFigure) + " monedas de oro en su cuenta.", TALKVOLUME_TALK);
   }
   if (nTotalDays >= 29 && nTotalDays <= 35)
   {
@@ -68,7 +68,7 @@ void main()
   SetCampaignInt("kpb_bank", "KPB_DEPO_YEAR", iYear, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_DAY", iDay, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_MONTH", iMonth, oPC);
-  SpeakString("Your account has been assessed.  You now have " + IntToString(nBalFigure) + " gold pieces in your account.", TALKVOLUME_TALK);
+  SpeakString("Se calculó el interés de su cuenta. Ahora tiene " + IntToString(nBalFigure) + " monedas de oro en su cuenta.", TALKVOLUME_TALK);
   }
   if (nTotalDays > 36)
   {
@@ -77,6 +77,6 @@ void main()
   SetCampaignInt("kpb_bank", "KPB_DEPO_YEAR", iYear, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_DAY", iDay, oPC);
   SetCampaignInt("kpb_bank", "KPB_DEPO_MONTH", iMonth, oPC);
-  SpeakString("Your account has been assessed.  You now have " + IntToString(nBalFigure) + " gold pieces in your account.", TALKVOLUME_TALK);
+  SpeakString("Se calculó el interés de su cuenta. Ahora tiene " + IntToString(nBalFigure) + " monedas de oro en su cuenta.", TALKVOLUME_TALK);
   }
 }

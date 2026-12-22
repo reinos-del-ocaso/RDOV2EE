@@ -25,18 +25,18 @@ void main()
 
         if(nGoldHeld == 0)
         {
-            SpeakString("What, bringing me some pocket lint?  We only accept gold at our bank!");
+            SpeakString("¿Me trae pelusa del bolsillo? En este banco solo aceptamos oro.");
             return;
         }
 
         if(nGold > nGoldHeld)
             {
-            SpeakString("You cannot deposit more gold than you have!");
+            SpeakString("No puede depositar más oro del que tiene.");
             }
 
         else if(nGold <= 0)
             {
-            SpeakString("You cannot deposit NO gold... we don't have the forms for such things!");
+            SpeakString("No puede depositar cero monedas... no tenemos formularios para eso.");
             }
 
         else
@@ -60,25 +60,25 @@ void main()
 
         if(nBalance == 0)
         {
-            SpeakString("I am sorry, we cannot process your request.  It appears you do not have any funds stored with our bank.");
+            SpeakString("Lo siento, no podemos atender su pedido. No tiene fondos en nuestro banco.");
             return;
         }
 
         if(nGold <= 0)
             {
-            SpeakString("What?!  Do not waste me time!");
+            SpeakString("¿Qué? ¡No me haga perder el tiempo!");
             }
 
         else if(nGold > nBalance)
             {
-            SpeakString("You cannot withdraw more gold than you have!");
+            SpeakString("No puede retirar más oro del que tiene.");
             }
 
         else
         {
             int nAmount = (nBalance - nGold);
             SetCampaignInt("kpb_bank", "KPB_BANK_BALANCE", nAmount, oPC);
-            SpeakString("I have your funds here.  Have a nice day.");
+            SpeakString("Aquí están sus fondos. Que tenga un buen día.");
             GiveGoldToCreature(oPC, nGold);
         }
     }
@@ -89,12 +89,12 @@ void main()
 
         if(nBalance == 0)
         {
-            SpeakString("You have no gold in your bank account.");
+            SpeakString("No tiene oro en su cuenta.");
             return;
         }
         if(nBalance >= 1)
         {
-            SpeakString("You currently have " + IntToString(nBalance) + " gold pieces stored in our vaults.", TALKVOLUME_TALK);
+            SpeakString("Tiene " + IntToString(nBalance) + " monedas de oro en nuestras bóvedas.", TALKVOLUME_TALK);
         }
     }
 
@@ -104,7 +104,7 @@ void main()
 
         if(nBalance == 0)
         {
-            SpeakString("I am sorry, we cannot process your request.  It appears you do not have any funds stored with our bank.");
+            SpeakString("Lo siento, no podemos atender su pedido. No tiene fondos en nuestro banco.");
             return;
         }
 
@@ -113,7 +113,7 @@ void main()
             int nAmount = 0;
             int nGold = nBalance;
             SetCampaignInt("kpb_bank", "KPB_BANK_BALANCE", nAmount, oPC);
-            SpeakString("I have your funds here.  Have a nice day.");
+            SpeakString("Aquí están sus fondos. Que tenga un buen día.");
             GiveGoldToCreature(oPC, nGold);
         }
     }
@@ -125,7 +125,7 @@ void main()
 
         if(nGoldHeld == 0)
         {
-            SpeakString("What, bringing me some pocket lint?  We only accept gold at our bank!");
+            SpeakString("¿Me trae pelusa del bolsillo? En este banco solo aceptamos oro.");
             return;
         }
 

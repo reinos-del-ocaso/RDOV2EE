@@ -30,6 +30,6 @@ void main()
     }
     else
     {
-    SpeakString("You must have a bullion bond note in order to redeem one!");
+    SpeakString("Necesita un bono para poder cobrarlo.");
     }
 }
