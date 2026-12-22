@@ -1,18 +1,19 @@
 /************************ Reto de la arena de Gloin ********************************
 Autor: Claude para Reinos del Ocaso (12/2026).
 
-Gloin (tag LastRestGLOIN, El Troll Ebrio - Arena) ofrece a los PJ de nivel 3 a 13 pelear contra UNA criatura de CR igual a
-su nivel, sin decir cual. Cada personaje puede aceptar un reto cada 5 horas reales (base de campaña "rdo_arena").
-El PJ apuesta contra Gloin el oro que pagaria una mision de jefe a su nivel: si gana recibe el doble y fama de jefe (sin la
-XP de mision); si pierde (muere o se va) Gloin se queda el oro. Al morir en el reto revive sin penalidad.
+Gloin (tag LastRestGLOIN, El Troll Ebrio - Arena) ofrece a los PJ de nivel efectivo 4 a 13 (con subraza) pelear contra UNA
+criatura de CR = nivel + 2 (es un jefe), sin decir cual. Cada personaje puede aceptar un reto cada 5 horas reales (base de
+campaña "rdo_arena"). El PJ apuesta el oro que pagaria una mision de jefe a su nivel: si gana recibe el doble y fama de jefe
+(sin la XP de mision); si muere pierde el oro y revive sin penalidad; si sale del recinto pierde el oro y esa misma fama.
 La criatura se trata como jefe (vida maxima y botin de ultimo refuerzo); matarla da XP y botin por el sistema de premios
-(x QST_FACTOR_PREMIO), y mientras dura el reto el area toma como CR el nivel del retador (despues se restaura).
+(x QST_FACTOR_PREMIO), y mientras dura el reto el area toma como CR el de la criatura (despues se restaura).
 Al empezar, el retador y la criatura aparecen dentro del recinto, las puertas se traban y los guardias vitorean desde afuera.
 Todo camino de salida pasa por ARN_cerrar (abre las puertas). Si la criatura desaparece sin morir, o pasan 15 minutos, se
 anula y se devuelve la apuesta.
 Tras la muerte de la criatura o del retador la arena descansa 5 minutos para todos. La criatura que queda viva se va atrapada
 en una red. Gloin y los guardias comentan el resultado segun la fama o la infamia del retador.
-No hay golems, demonios, diablos, dragones ni humanoides. Para cambiar las criaturas editar ARN_lista.
+No hay golems, demonios, diablos, dragones, humanoides (tampoco hombres hormiga) ni beholder (vuela y escapa), y cada nombre
+de criatura esta una sola vez. Para cambiar las criaturas editar ARN_lista.
 Scripts: arn_load (al cargar el modulo), arn_gloin (dialogo de Gloin); la ventana se atiende desde qst_nui.
 *********************************************************************************/
 
@@ -21,8 +22,9 @@ Scripts: arn_load (al cargar el modulo), arn_gloin (dialogo de Gloin); la ventan
 #include "RS_sgeInterface"
 #include "muerte_inc"
 
-const int    ARN_NIVEL_MIN = 3;
+const int    ARN_NIVEL_MIN = 4;
 const int    ARN_NIVEL_MAX = 13;
+const int    ARN_CR_JEFE   = 2;     // CR de la criatura = nivel efectivo + 2
 const int    ARN_ESPERA    = 18000; // 5 horas reales
 const string ARN_VENTANA   = "arn_ventana";
 const int    ARN_PAUSA      = 300;  // 5 minutos entre peleas desde la ultima muerte (para cualquier retador)
@@ -34,17 +36,16 @@ const string ARN_TAG_GUARDIA = "LastRest3";
 string ARN_lista( int nCr );
 string ARN_lista( int nCr ) {
     switch( nCr ) {
-        case 3: return "aguila,spid001,hellhound001,am002,zep_elemairs002,zep_elemfirem001,zep_elemearth003,zep_elemwater010,in017,in003,form_worker002,form_warrior001,as008,in001,pm001,leopardomoribund,pumamoribundo,hielo001,humo001,magma001,am004,as016,rat002,as115,";
-        case 4: return "aranea001,zep_barghest001,as003,cieno001,cubo,zep_vines003,in006,as009,as001,as005,am003,am001,";
-        case 5: return "pm002b,in008,zep_elemairs004,zep_elemfirel001,zep_elemearth004,zep_elemwater003,in005,zep_barghest002,as011,leonmoribundo,creature012,shmastif002,cieno002,hielo002,humo002,magma002,rata003,";
-        case 6: return "espada1,zep_belker001,pm004,zep_vines004,in010,in023,willowisp001,pm005,as0017,as007,diresnake1,";
-        case 7: return "invstalk001,in011,basilisk001,zep_bison001,zep_elemearth005,zep_elemwater008,vr_scblg_cr07,form_taskmast001,in013,huargo001,am003a,ps005,am001a,as021,cieno003,hielo003,humo003,magma003,as018,tigremoribundo,pm002,umberhulk001,";
-        case 8: return "vr_spe_cr08,spidphase001,ps008,grayrend001,zep_elemfirel002,vr_scblg_cr08,pm006a,vr_antsld_cr08,as0016,am005,as0013,shmastif001,ps006,ps002,diresnake004,";
-        case 9: return "vr_spg_cr09,vr_avg_cr09,zep_elemfirel003,zep_elemearth006,zep_elemwater011,in018,in021,vr_scblg_cr09,gorgon002,in007,vr_antgua_cr09,as015,cieno004,hielo004,humo004,magma004,as013,vr_trac_cr09,";
-        case 10: return "vr_spf_cr10,as004,basilisk002,hookhorror1,am003a001,diresnake002,ps007,as0015,";
-        case 11: return "vr_spe_cr11,zep_elemfirel004,zep_elemearth007,zep_elemwater006,in019,vr_scge_cr11,form_myrmarch001,vr_antqu_cr11,vr_antgua_cr11,huargo002,as017,leonfornido,as0018,cieno005,hielo005,humo005,magma005,diresnake003,as020,";
-        case 12: return "aguila2,spidphase003,in012,pm006,ps013,as022,ps015,vr_trac_cr12,";
-        case 13: return "beholder002,vr_btlbomb_cr13,vr_scblh_cr13,bisonlegend,";
+        case 6: return "zep_belker001,zep_vines004,pm005,as0017,espada1,as007,in023,";
+        case 7: return "invstalk001,basilisk001,zep_bison001,zep_elemwater008,zep_elemearth005,am001a,cieno003,hielo003,humo003,magma003,umberhulk001,";
+        case 8: return "zep_elemfirel002,am005,shmastif001,pm006a,as0016,spidphase001,diresnake004,vr_antsld_cr08,";
+        case 9: return "vr_spg_cr09,zep_elemwater011,zep_elemfirel003,zep_elemearth006,in018,gorgon002,cieno004,hielo004,humo004,magma004,vr_avg_cr09,";
+        case 10: return "as004,basilisk002,hookhorror1,ps007,am003a001,as0015,";
+        case 11: return "zep_elemwater006,zep_elemfirel004,zep_elemearth007,leonfornido,cieno005,hielo005,humo005,magma005,huargo002,vr_antqu_cr11,";
+        case 12: return "aguila2,in012,pm006,ps013,ps015,as022,vr_trac_cr12,";
+        case 13: return "bisonlegend,vr_btlbomb_cr13,vr_scblh_cr13,";
+        case 14: return "ps0010,legendsnake1,as0019,as014,as019,";
+        case 15: return "in020,ps010,ps011,";
     }
     return "";
 }
@@ -102,7 +103,7 @@ string ARN_impedimento( object pc, object gloin );
 string ARN_impedimento( object pc, object gloin ) {
     int nNivel = QST_nivelPj( pc );
     if( nNivel < ARN_NIVEL_MIN )
-        return "Todavía estás verde, muchacho. Vuelve cuando seas de nivel 3.";
+        return "Todavía estás verde, muchacho. Vuelve cuando seas de nivel 4.";
     if( nNivel > ARN_NIVEL_MAX )
         return "No tengo nada en las jaulas que esté a tu altura.";
     if( GetLocalInt( GetArea( gloin ), "ARNactivo" ) )
@@ -151,10 +152,10 @@ void ARN_ventana( object pc, object gloin ) {
         return;
     SetLocalObject( pc, "ARNgloin", gloin );
     json jCol = JsonArray();
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiText( JsonString( ARN_propuesta( pc, gloin, ARN_apuesta( pc ) ) ), FALSE ), 160.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiText( JsonString( ARN_propuesta( pc, gloin, ARN_apuesta( pc ) ) + " Y si sales del recinto a media pelea, pierdes el oro y la fama." ), FALSE ), 180.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "¡Suéltalo!" ) ), "arn_si" ), 34.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "Ahora no" ) ), "arn_no" ), 34.0 ) );
-    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Gloin" ), NuiRect( -1.0, -1.0, 420.0, 300.0 ),
+    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Gloin" ), NuiRect( -1.0, -1.0, 420.0, 320.0 ),
         JsonBool( FALSE ), JsonBool( FALSE ), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) );
     NuiCreate( pc, jVentana, ARN_VENTANA );
 }
@@ -336,6 +337,32 @@ void ARN_anular( object oArea ) {
     ARN_cerrar( oArea );
 }
 
+// Dentro del recinto de la arena (entre las dos puertas).
+int ARN_enRecinto( object pc, object oArea );
+int ARN_enRecinto( object pc, object oArea ) {
+    if( !GetIsObjectValid( pc ) || GetArea( pc ) != oArea )
+        return FALSE;
+    vector v = GetPosition( pc );
+    return v.x >= 24.0 && v.x <= 66.0 && v.y >= 24.0 && v.y <= 66.0;
+}
+
+// El retador escapo (salio del recinto o del juego): pierde la fama apostada; el oro ya lo tiene Gloin.
+void ARN_huida( object oArea );
+void ARN_huida( object oArea ) {
+    object pc = GetLocalObject( oArea, "ARNpj" );
+    int nFama = GetLocalInt( oArea, "ARNfama" );
+    if( GetIsObjectValid( pc ) ) {
+        SendMessageToPC( pc, "Has abandonado la arena: pierdes tu apuesta." );
+        QST_sumarFama( pc, -nFama );
+    }
+    else { // desconectado: se descuenta en la base
+        sqlquery q = QST_sql( "UPDATE qst_pj SET fama = MAX(0, fama - @n) WHERE clave = @c;" );
+        SqlBindInt( q, "@n", nFama );
+        SqlBindString( q, "@c", GetLocalString( oArea, "ARNclave" ) );
+        SqlStep( q );
+    }
+}
+
 // Sigue la pelea: paga si la criatura cae; la retira si el retador se fue o cayo.
 void ARN_vigilar( object oArea, int nSerie );
 void ARN_vigilar( object oArea, int nSerie ) {
@@ -344,21 +371,40 @@ void ARN_vigilar( object oArea, int nSerie ) {
     object pc = GetLocalObject( oArea, "ARNpj" );
     object c = GetLocalObject( oArea, "ARNboss" );
     object gloin = GetLocalObject( oArea, "ARNgloin" );
-    int bPjEnPie = GetIsObjectValid( pc ) && !GetIsDead( pc ) && GetArea( pc ) == oArea;
+    int bDentro = ARN_enRecinto( pc, oArea );
+    int bPjEnPie = bDentro && !GetIsDead( pc );
+    if( bDentro )
+        SetLocalInt( oArea, "ARNdentro", TRUE );
+    // muerto dentro del area no es huir; y no cuenta hasta que llego a estar adentro
+    int bHuyo = GetLocalInt( oArea, "ARNdentro" ) && !bPjEnPie
+        && !( GetIsObjectValid( pc ) && GetIsDead( pc ) && GetArea( pc ) == oArea );
+    if( !GetLocalInt( oArea, "ARNdentro" ) ) { // el salto al recinto fallo
+        if( !GetIsObjectValid( pc ) || GetLocalInt( oArea, "ARNpulso" ) >= 5 ) {
+            ARN_anular( oArea );
+            return;
+        }
+        SetLocalInt( oArea, "ARNpulso", GetLocalInt( oArea, "ARNpulso" ) + 1 );
+        DelayCommand( 2.0, ARN_vigilar( oArea, nSerie ) );
+        return;
+    }
     if( GetIsObjectValid( c ) && GetIsDead( c ) ) {
         if( bPjEnPie ) {
             int nApuesta = GetLocalInt( oArea, "ARNoro" );
             GiveGoldToCreature( pc, 2 * nApuesta );
             CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nApuesta );
             ARN_reaccion( oArea, pc, gloin, TRUE ); // antes de sumar la fama: hablan de quien era al entrar
-            QST_sumarFama( pc, QST_XP_MIN + Random( QST_XP_MAX - QST_XP_MIN + 1 ) );
+            QST_sumarFama( pc, GetLocalInt( oArea, "ARNfama" ) );
         }
+        else if( bHuyo )
+            ARN_huida( oArea );
         SetLocalInt( oArea, "ARNlibre", QST_ahora() + ARN_PAUSA );
         ARN_cerrar( oArea );
         return;
     }
     if( !bPjEnPie ) {
         ARN_red( c );
+        if( bHuyo )
+            ARN_huida( oArea );
         if( GetIsObjectValid( pc ) )
             ARN_reaccion( oArea, pc, gloin, FALSE );
         SetLocalInt( oArea, "ARNlibre", QST_ahora() + ARN_PAUSA );
@@ -408,9 +454,10 @@ void ARN_soltar( object pc, object gloin ) {
     int nNivel = QST_nivelPj( pc );
     // dentro del recinto, cada uno junto a una puerta
     location l = Location( oArea, Vector( 59.0, 45.0, 0.0 ), 180.0 );
-    object c = RS_crearCriatura( ARN_elegir( nNivel ), l );
+    int nCr = nNivel + ARN_CR_JEFE;
+    object c = RS_crearCriatura( ARN_elegir( nCr ), l );
     if( !GetIsObjectValid( c ) ) {
-        WriteTimestampedLogEntry( "ARENA: no se pudo crear la criatura de CR " + IntToString( nNivel ) );
+        WriteTimestampedLogEntry( "ARENA: no se pudo crear la criatura de CR " + IntToString( nCr ) );
         return;
     }
     ARN_anotar( pc );
@@ -419,17 +466,20 @@ void ARN_soltar( object pc, object gloin ) {
     // el area toma el CR del retador mientras dura
     SetLocalInt( oArea, "ARNcrOrig", GetLocalInt( oArea, RS_crArea_PN ) );
     SetLocalInt( oArea, "ARNftaOrig", GetLocalInt( oArea, RS_factorTransitoArea_PN ) );
-    SetLocalInt( oArea, RS_crArea_PN, nNivel );
+    SetLocalInt( oArea, RS_crArea_PN, nCr );
     SetLocalInt( oArea, RS_factorTransitoArea_PN, 0 );
     SetLocalInt( oArea, "ARNactivo", TRUE );
     SetLocalInt( oArea, "ARNserie", GetLocalInt( oArea, "ARNserie" ) + 1 );
     SetLocalInt( oArea, "ARNoro", nApuesta );
+    SetLocalInt( oArea, "ARNfama", QST_XP_MIN + Random( QST_XP_MAX - QST_XP_MIN + 1 ) ); // la que se gana o se pierde
+    SetLocalString( oArea, "ARNclave", QST_clave( pc ) );
+    DeleteLocalInt( oArea, "ARNdentro" );
     SetLocalObject( oArea, "ARNpj", pc );
     SetLocalObject( oArea, "ARNgloin", gloin );
     SetLocalInt( pc, "ARNreto", TRUE );
     SetLocalInt( c, "Boss", 1 ); // antes de marcarla: vida completa
     struct RS_DatosSGE datos;
-    datos.dificultadEncuentro = nNivel;
+    datos.dificultadEncuentro = nCr;
     datos.factorPremio = QST_FACTOR_PREMIO;
     datos.faccionId = STANDARD_FACTION_HOSTILE;
     datos.numeroEncuentroSucesivo = -1; // encuentro forzado

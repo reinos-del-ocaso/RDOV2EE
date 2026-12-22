@@ -104,9 +104,10 @@ Un area que es parte de una mision (jefe `QSTid`, caceria `QSTcaza`/`QSTcazaAlt`
 - **Con el Kit de disfraz puesto** (`kit_disfraz`, estado `RDOdisfTok` en el PJ, ver `rdo_nom_inc`) la tirada es contra el disfraz: la dificultad suma solo Disfrazarse (`SKILL_DISGUISE`, igual que `guardia_inc`). El sistema de nombres (`rdo_nom_inc`) tambien usa Disfrazarse en su contratirada contra Spot. Sin disfraz no suma ninguna habilidad (antes sumaba siempre Disfrazarse).
 
 ## Reto de la arena de Gloin (12/2026)
-`arn_inc` + `arn_load` (lo llama `QST_onModuleLoad`, asigna `arn_gloin` como OnConversation de `LastRestGLOIN`), `ARN_onNui` en `qst_nui` y `ARN_onMuertePJ` al principio de `mod_ondeath`.
-
-- Niveles 3 a 13, una criatura de CR = nivel (`ARN_lista`: sin golems, demonios, diablos, dragones ni humanoides), espera de 5 h por personaje (campana `rdo_arena`, tabla `reto`), un reto a la vez.
-- Apuesta = oro de una mision de jefe a ese nivel (XP media). Gana: recibe el doble y fama 1000-1500, sin XP de mision. Pierde (muere o sale del area): Gloin se queda el oro. Al morir revive sin penalidad.
-- Jefe con vida maxima y botin; XP/botin por matar con `QST_FACTOR_PREMIO`. Durante el reto el area toma `Cr` = nivel y fta 0 (`ARN_cerrar` restaura en todos los caminos).
-- Al empezar: retador en (31,45), criatura en (59,45), puertas `FenceDoor` trabadas y con plot, guardias `LastRest3` vitorean hacia el recinto. `ARN_cerrar` abre y los devuelve a su ronda; criatura desaparecida o 15 min = `ARN_anular` (devuelve la apuesta). La propuesta (`ARN_propuesta`) cambia según la fama: Lord/Lady, por nombre, algo de fama (nivel 2-4) o desconocido, con el reconocimiento de `QST_formaDeLlamar`. Pausa global de 5 min tras morir criatura o retador (`ARNlibre` en el área); la criatura viva sale con `ARN_red` (parálisis, mensaje, se destruye a los 3 s); `ARN_reaccion` hace hablar a Gloin y guardias según infamia o fama. Sin probar en el juego.
+`arn_inc` + `arn_load` (lo llama `QST_onModuleLoad`, asigna `arn_gloin` como OnConversation de `LastRestGLOIN`), `ARN_onNui` en `qst_nui` y `ARN_onMuertePJ` en `mod_ondeath`.
+- Nivel efectivo 4 a 13 (`QST_nivelPj`, incluye subraza); criatura de CR = nivel + 2 (`ARN_lista`, CR 6 a 15): sin golems, demonios, diablos, dragones, humanoides (ni formícidas) ni beholder, y cada nombre una sola vez.
+- Apuesta: oro de misión de jefe. Ganar: doble + fama 1000-1500 (sin XP de misión). Morir: pierde el oro y revive. Salir del recinto o desconectarse: pierde oro y esa fama (`ARN_huida`; desconectado, directo en `qst_pj`).
+- Trato de jefe, XP/botín por `RS_marcarCriatura`; el área toma el CR de la criatura y se restaura en `ARN_cerrar`.
+- Retador en (31,45), criatura en (59,45), recinto 24-66 en x e y; puertas `FenceDoor` trabadas, guardias `LastRest3` vitorean. Criatura desaparecida o 15 min: `ARN_anular` (devuelve la apuesta).
+- Espera de 5 h por personaje (campaña `rdo_arena`, tabla `reto`) y pausa global de 5 min tras morir criatura o retador. La criatura viva sale con `ARN_red`; `ARN_reaccion` según infamia o fama; la propuesta (`ARN_propuesta`) cambia con la fama.
+- Sin probar en el juego.
