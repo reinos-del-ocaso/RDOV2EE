@@ -71,7 +71,8 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 | reduccion de peso 10..80% | 10% = mejora +1, 80% = mejora +2 (5,65 x nivel^0,31) | sin tope | **solo armaduras con CA base 4+ y escudos** |
 | maldiciones | cada una descuenta un +3 | - | |
 
-- CR del item del botin (`Random_generateItemCr`): 80% el del encuentro; por lado +-1 4,5%, +-2 2,5%, +-3 1,5%, +-4 1%, +-5 0,5%. El CR del encuentro viaja en la variable de modulo `IPScrEncuentro` (parametro `crEncuentro` de `RTG_determineLoot`); en tiendas se usa el CR del nivel del item. (12/2026) Las tiendas generan las mismas propiedades que el botin; solo las maldiciones quedan fuera (`!isForAStore`), porque `Store_hasItemExpiredOrIsCursed` destruye los items malditos al abrir la tienda.
+- CR del item del botin (`Random_generateItemCr`): 80% el del encuentro; por lado +-1 4,5%, +-2 2,5%, +-3 1,5%, +-4 1%, +-5 0,5%. El CR del encuentro viaja en la variable de modulo `IPScrEncuentro` (parametro `crEncuentro` de `RTG_determineLoot`); en tiendas se usa el CR del nivel del item.
+- Una sola caracteristica (Fue, Des, Con, Int, Sab, Car) por objeto, en el generador (`ips_rpg_inc`) y en la forja (`FORJA_motivoRechazo`). (12/2026) Las tiendas generan las mismas propiedades que el botin; solo las maldiciones quedan fuera (`!isForAStore`), porque `Store_hasItemExpiredOrIsCursed` destruye los items malditos al abrir la tienda.
 - La variable `StoreItemsCr` de cada tienda **se usa como nivel del item, no como CR** (CR = nivel^0,8: 10 -> CR 6, 20 -> CR 11). Ornal esta en 10 y Sholo en 20 (12/2026).
 - Los items ya creados conservan el nivel guardado en la etiqueta; la forja los valora con la curva nueva.
 

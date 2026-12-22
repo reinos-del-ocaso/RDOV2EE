@@ -67,6 +67,10 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
             if( stlc.intensity > 0 ) {
                 remainingFeaturePoints -= stlc.cost;
                 properties.onEquipDescriptors += IPS_ItemProperty_AbilityBonus_buildDescriptor( entry - IPS_FEATURE_ID_ABILITY_BEGIN, stlc.intensity );
+                // (12/2026) una sola caracteristica por objeto
+                int nCara;
+                for( nCara = IPS_FEATURE_ID_ABILITY_BEGIN; nCara <= IPS_FEATURE_ID_ABILITY_END; nCara++ )
+                    featureDie = WeightedDie_removeFace( featureDie, nCara );
             }
 
         }

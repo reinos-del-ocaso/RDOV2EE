@@ -701,6 +701,7 @@ string FORJA_motivoRechazo( string sDescs, string sG, int nBase, int nArm ) {
     int bTieneAtkDmg = FALSE;
     int bTieneUniversal = FALSE;
     int bTieneEspecifica = FALSE;
+    int bOtraCaracteristica = FALSE; // (12/2026) una sola caracteristica por objeto
     int bTieneElemental = FALSE; // (12/2026) como el generador del IPS, a lo sumo un tipo de daño elemental por objeto
     int bOtroAlGolpear = FALSE; // (12/2026) efectos al golpear, vorpal y regeneracion vampirica se excluyen entre si
     int bOtroConjuroGolpe = FALSE; // (12/2026) un solo conjuro al recibir un golpe
@@ -711,6 +712,8 @@ string FORJA_motivoRechazo( string sDescs, string sG, int nBase, int nArm ) {
             bOtroAlGolpear = TRUE;
         if( nE == IPS_ItemProperty_Index_ON_HIT_CAST_SPELL && FORJA_clave( sD ) != FORJA_clave( sG ) )
             bOtroConjuroGolpe = TRUE;
+        if( nE == IPS_ItemProperty_Index_ABILITY_BONUS && FORJA_clave( sD ) != FORJA_clave( sG ) )
+            bOtraCaracteristica = TRUE;
         if( nE == IPS_ItemProperty_Index_ENHANCEMENT_BONUS )
             bTieneEnc = TRUE;
         if( nE == IPS_ItemProperty_Index_ATTACK_BONUS )
@@ -744,6 +747,8 @@ string FORJA_motivoRechazo( string sDescs, string sG, int nBase, int nArm ) {
         if( !bUniv && bTieneUniversal )
             return "Conflicto de propiedades: el objeto ya tiene salvación universal, que excluye a las individuales.";
     }
+    if( nIdx == IPS_ItemProperty_Index_ABILITY_BONUS && bOtraCaracteristica )
+        return "Conflicto de magias: el objeto solo puede potenciar una característica.";
     int nNuevas = FORJA_tieneAcompanante( sG ) ? 2 : 1;
     if( nPos < 0 && n + nNuevas > IPS_ItemProperty_MAX_NUMBER_OF_PROPERTIES )
         return "El objeto está lleno (" + IntToString( IPS_ItemProperty_MAX_NUMBER_OF_PROPERTIES ) + " propiedades).";
