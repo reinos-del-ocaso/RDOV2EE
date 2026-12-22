@@ -16,6 +16,7 @@ Scripts que incluyen a este:
 #include "prc_feat_const"
 #include "rdo_const_feat"
 #include "competencias_inc"
+#include "rdo_nwnx_inc"
 
 ///////////////////////////// CONSTANTES //////////////////////////////////////
 
@@ -439,43 +440,55 @@ void RdlC_penaPorDormirConArmadura( object oPC )
 }
 
 
-// Usa el Leto para guardar como puntos de skill libres los puntos de las habilidades deshabilitadas
+// ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
+// void RdlC_recuperarSkillsDeshabilitadas( object oPC )
+// {
+//     int spareSkills;
+//
+//     int disciplina = GetSkillRank(SKILL_DISCIPLINE, oPC, TRUE);
+//     if (disciplina > 0)
+//     {
+//         Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_DISCIPLINE, 0, 1));
+//         spareSkills += disciplina;
+//     }
+//
+//     int pickPocket = GetSkillRank(SKILL_PICK_POCKET, oPC, TRUE);
+//     if (pickPocket > 0)
+//     {
+//         Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_PICK_POCKET, 0, 1));
+//         Leto_addScriptToPCStack(oPC, Leto_AdjustSkill(SKILL_SLEIGHT_OF_HAND, pickPocket, 1));
+//     }
+//
+//     int animalEmpathy = GetSkillRank(SKILL_ANIMAL_EMPATHY, oPC, TRUE);
+//     if (animalEmpathy > 0)
+//     {
+//         Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_ANIMAL_EMPATHY, 0, 1));
+//         Leto_addScriptToPCStack(oPC, Leto_AdjustSkill(SKILL_HANDLE_ANIMAL, animalEmpathy, 1));
+//     }
+//
+//     int lore = GetSkillRank(SKILL_LORE, oPC, TRUE);
+//     if (lore > 0)
+//     {
+//         Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_LORE, 0, 1));
+//         spareSkills += lore;
+//     }
+//
+//     if (spareSkills > 0)
+//         Leto_addScriptToPCStack(oPC, Leto_AdjustSpareSkill(spareSkills, 1));
+//
+// }
+// ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
+// (12/2026) Devuelve como puntos libres, o pasa a la habilidad que las reemplaza, los rangos de las habilidades deshabilitadas (NWNX).
 void RdlC_recuperarSkillsDeshabilitadas( object oPC );
 void RdlC_recuperarSkillsDeshabilitadas( object oPC )
 {
-    int spareSkills;
-
-    int disciplina = GetSkillRank(SKILL_DISCIPLINE, oPC, TRUE);
-    if (disciplina > 0)
-    {
-        Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_DISCIPLINE, 0, 1));
-        spareSkills += disciplina;
-    }
-
-    int pickPocket = GetSkillRank(SKILL_PICK_POCKET, oPC, TRUE);
-    if (pickPocket > 0)
-    {
-        Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_PICK_POCKET, 0, 1));
-        Leto_addScriptToPCStack(oPC, Leto_AdjustSkill(SKILL_SLEIGHT_OF_HAND, pickPocket, 1));
-    }
-
-    int animalEmpathy = GetSkillRank(SKILL_ANIMAL_EMPATHY, oPC, TRUE);
-    if (animalEmpathy > 0)
-    {
-        Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_ANIMAL_EMPATHY, 0, 1));
-        Leto_addScriptToPCStack(oPC, Leto_AdjustSkill(SKILL_HANDLE_ANIMAL, animalEmpathy, 1));
-    }
-
-    int lore = GetSkillRank(SKILL_LORE, oPC, TRUE);
-    if (lore > 0)
-    {
-        Leto_addScriptToPCStack(oPC, Leto_SetSkill(SKILL_LORE, 0, 1));
-        spareSkills += lore;
-    }
-
-    if (spareSkills > 0)
-        Leto_addScriptToPCStack(oPC, Leto_AdjustSpareSkill(spareSkills, 1));
-
+    int libres = RDO_habilidadLiberar( oPC, SKILL_DISCIPLINE ) + RDO_habilidadLiberar( oPC, SKILL_LORE );
+    int pasados = RDO_habilidadLiberar( oPC, SKILL_PICK_POCKET, SKILL_SLEIGHT_OF_HAND )
+                + RDO_habilidadLiberar( oPC, SKILL_ANIMAL_EMPATHY, SKILL_HANDLE_ANIMAL );
+    if( libres > 0 )
+        SendMessageToPC( oPC, "Recuperas " + IntToString(libres) + " puntos de habilidad de habilidades deshabilitadas. Podrás usarlos al subir de nivel." );
+    if( pasados > 0 )
+        SendMessageToPC( oPC, "Tus rangos en habilidades reemplazadas pasaron a las habilidades nuevas." );
 }
 
 const string RdlC_DisabledSkills_EFFECT_CREATOR = "DisabledSkills_EFFECT_CREATOR";
@@ -491,41 +504,5 @@ void RdlC_AplicarPenasASkillsDeshabilitadas( object oPC )
     eLink = SupernaturalEffect(eLink);
 
     AssignCommand(creadorPenas, ApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oPC));
-}
-
-// Usa el Leto para entregar ciertas dotes gratuitas del módulo
-void RdlC_entregarDotesGratuitas( object oPC );
-void RdlC_entregarDotesGratuitas( object oPC )
-{
-    if (GetHitDice(oPC) > 1) {
-        if (GetLevelByClass(CLASS_TYPE_ROGUE, oPC) > 0 && !GetHasFeat(FEAT_SHADOW_LORD_CONVO, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_SHADOW_LORD_CONVO, 1));
-
-        // ACP_Fighting_Styles
-        if (GetHasFeat(FEAT_ACP_FIGHTING_STYLES, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_RemoveFeat(FEAT_ACP_FIGHTING_STYLES));
-
-        // Cabalgar
-        if (!GetHasFeat(FEAT_RIDE, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_RIDE, 1));
-
-        // volar
-        if (!GetHasFeat(FEAT_FLY, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_FLY, 1));
-
-        // Cargar
-        if (!GetHasFeat(FEAT_CHARGE, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_CHARGE, 1));
-
-        // Armored Spellcasting (sirve de requisito para Battle Caster)
-        if ((GetLevelByClass(CLASS_TYPE_BARD, oPC) > 0 || GetLevelByClass(CLASS_TYPE_BLADESINGER, oPC) >= 6) && !GetHasFeat(FEAT_ARMORED_SPELLCASTING, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_ARMORED_SPELLCASTING, 1));
-    }
-
-    // Competencia con hacha enana para los enanos que tengan competencia con armas marciales
-    if (GetRacialType(oPC)==RACIAL_TYPE_DWARF && GetHasFeat(FEAT_WEAPON_PROFICIENCY_MARTIAL, oPC) && !GetHasFeat(Item_WEAPON_PROFICIENCY_EXOTIC_BASEVALUE+BASE_ITEM_DWARVENWARAXE, oPC)) {
-        FloatingTextStringOnCreature("Puedes reloguear si deseas tomar Soltura con Hacha Enana para obtener la competencia gratis sin que necesites gastar una dote.", oPC);
-        Leto_addScriptToPCStack(oPC, Leto_AddFeat(Item_WEAPON_PROFICIENCY_EXOTIC_BASEVALUE+BASE_ITEM_DWARVENWARAXE));
-    }
 }
 

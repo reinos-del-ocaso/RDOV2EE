@@ -9,6 +9,7 @@
 #include "LetoCommands_inc"
 #include "Deity_include"
 #include "Item_inc"
+#include "rdo_nwnx_inc"
 
 // Esta funcion se retrasa para esperar que el PRC cree la piel del PJ
 void Dominios_applyDomainPowers_step2( object oPC )
@@ -37,47 +38,86 @@ void Domains_applyDomainPowers( object oPC )
     // Esta funcion se retrasa para esperar que el PRC cree la piel del PJ
     DelayCommand(4.0, Dominios_applyDomainPowers_step2( oPC ));
 
+    // ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
+    // if (GetHasFeat(FEAT_DARKNESS_DOMAIN, oPC) && !GetHasFeat(FEAT_BLIND_FIGHT, oPC)) {
+    //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_BLIND_FIGHT));
+    // }
+    //
+    // if (GetHasFeat(FEAT_DOMAIN_POWER_UNDEATH, oPC) && !GetHasFeat(FEAT_EXTRA_TURNING, oPC)) {
+    //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_EXTRA_TURNING));
+    // }
+    //
+    // if (GetHasFeat(FEAT_DOMAIN_POWER_TIME, oPC) && !GetHasFeat(FEAT_IMPROVED_INITIATIVE, oPC)) {
+    //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_IMPROVED_INITIATIVE));
+    // }
+    //
+    // if (GetHasFeat(FEAT_DOMAIN_POWER_DWARF, oPC) && !GetHasFeat(FEAT_GREAT_FORTITUDE, oPC)) {
+    //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_GREAT_FORTITUDE));
+    // }
+    //
+    // if (GetHasFeat(FEAT_DOMAIN_POWER_ELF, oPC) && !GetHasFeat(FEAT_POINT_BLANK_SHOT, oPC)) {
+    //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_POINT_BLANK_SHOT));
+    // }
+    //
+    // if (GetHasFeat(FEAT_DOMAIN_POWER_FATE, oPC) && !GetHasFeat(FEAT_UNCANNY_DODGE_1, oPC)) {
+    //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_UNCANNY_DODGE_1));
+    // }
+    //
+    // if (GetHasFeat(FEAT_DOMAIN_POWER_RUNE, oPC) && !GetHasFeat(FEAT_SCRIBE_SCROLL, oPC)) {
+    //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_SCRIBE_SCROLL));
+    // }
+    //
+    // if (GetHasFeat(FEAT_WAR_DOMAIN_POWER, oPC) && CheckClericDomains(oPC, GetDeityIndex(oPC)))
+    // {
+    //     int deityWeapon = GetDeityWeapon(GetDeityIndex(oPC));
+    // ndMessageToPC( oPC, "DEBUG: deityWeapon= "+IntToString(deityWeapon) );
+    //     int deityWeaponFocusFeat = Item_GetWeaponFocusFeat( deityWeapon );
+    // ndMessageToPC( oPC, "DEBUG: deityWeaponFocusFeat= "+IntToString(deityWeaponFocusFeat) );
+    //     if (!GetHasFeat(deityWeaponFocusFeat, oPC))
+    //         Leto_addScriptToPCStack(oPC, Leto_AddFeat(deityWeaponFocusFeat));
+    //     int deityWeaponProficiencyFeat = (deityWeapon==BASE_ITEM_DWARVENWARAXE) ? FEAT_WEAPON_PROFICIENCY_MARTIAL : Item_GetWeaponProficiencyNeeded_v1( deityWeapon );
+    //     if (!GetHasFeat(deityWeaponProficiencyFeat, oPC) && deityWeaponProficiencyFeat > -1)
+    //         Leto_addScriptToPCStack(oPC, Leto_AddFeat(deityWeaponProficiencyFeat));
+    // }
+    // ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
     if (GetHasFeat(FEAT_DARKNESS_DOMAIN, oPC) && !GetHasFeat(FEAT_BLIND_FIGHT, oPC)) {
-        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_BLIND_FIGHT));
+        RDO_doteAgregar(oPC, FEAT_BLIND_FIGHT);
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_UNDEATH, oPC) && !GetHasFeat(FEAT_EXTRA_TURNING, oPC)) {
-        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_EXTRA_TURNING));
+        RDO_doteAgregar(oPC, FEAT_EXTRA_TURNING);
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_TIME, oPC) && !GetHasFeat(FEAT_IMPROVED_INITIATIVE, oPC)) {
-        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_IMPROVED_INITIATIVE));
+        RDO_doteAgregar(oPC, FEAT_IMPROVED_INITIATIVE);
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_DWARF, oPC) && !GetHasFeat(FEAT_GREAT_FORTITUDE, oPC)) {
-        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_GREAT_FORTITUDE));
+        RDO_doteAgregar(oPC, FEAT_GREAT_FORTITUDE);
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_ELF, oPC) && !GetHasFeat(FEAT_POINT_BLANK_SHOT, oPC)) {
-        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_POINT_BLANK_SHOT));
+        RDO_doteAgregar(oPC, FEAT_POINT_BLANK_SHOT);
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_FATE, oPC) && !GetHasFeat(FEAT_UNCANNY_DODGE_1, oPC)) {
-        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_UNCANNY_DODGE_1));
+        RDO_doteAgregar(oPC, FEAT_UNCANNY_DODGE_1);
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_RUNE, oPC) && !GetHasFeat(FEAT_SCRIBE_SCROLL, oPC)) {
-        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_SCRIBE_SCROLL));
+        RDO_doteAgregar(oPC, FEAT_SCRIBE_SCROLL);
     }
 
     if (GetHasFeat(FEAT_WAR_DOMAIN_POWER, oPC) && CheckClericDomains(oPC, GetDeityIndex(oPC)))
     {
         int deityWeapon = GetDeityWeapon(GetDeityIndex(oPC));
-		SendMessageToPC( oPC, "DEBUG: deityWeapon= "+IntToString(deityWeapon) );
         int deityWeaponFocusFeat = Item_GetWeaponFocusFeat( deityWeapon );
-		SendMessageToPC( oPC, "DEBUG: deityWeaponFocusFeat= "+IntToString(deityWeaponFocusFeat) );
         if (!GetHasFeat(deityWeaponFocusFeat, oPC))
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(deityWeaponFocusFeat));
+            RDO_doteAgregar(oPC, deityWeaponFocusFeat);
         int deityWeaponProficiencyFeat = (deityWeapon==BASE_ITEM_DWARVENWARAXE) ? FEAT_WEAPON_PROFICIENCY_MARTIAL : Item_GetWeaponProficiencyNeeded_v1( deityWeapon );
         if (!GetHasFeat(deityWeaponProficiencyFeat, oPC) && deityWeaponProficiencyFeat > -1)
-            Leto_addScriptToPCStack(oPC, Leto_AddFeat(deityWeaponProficiencyFeat));
+            RDO_doteAgregar(oPC, deityWeaponProficiencyFeat);
     }
-
 }
 
 // Esto debe llamarse en el evento OnDying para el funcionamiento del Dominio Retribucion

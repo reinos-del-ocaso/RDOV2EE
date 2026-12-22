@@ -4,6 +4,7 @@
 #include "ips_examen_inc"
 #include "guardia_inc"
 #include "forja_inc"
+#include "rdo_nomileg_inc"
 void main() {
     QST_onNui();
     TAB_onNui();
@@ -11,4 +12,5 @@ void main() {
     IPS_examenOnNui();
     GRD_onNui();
     FORJA_onNui();
+    RDO_nombreOnNui();
 }

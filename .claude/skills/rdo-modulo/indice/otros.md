@@ -1,15 +1,15 @@
-# Indice de `otros` (generado de 95788d7c; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 9d983d98; regenerar: `python3 -I scripts/rdo.py indice`)
 
-## heartbeat_inc.nss (114 lineas)
+## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
-incluye: pct_obj_inc, horses_inc, inc_bat_hechizos, aviso_reinicio, qst_inc
-- L20 `void heartbeat_controlVida(object oPC, string sID)`
-- L27 `void heartbeat_controlLugar(object oPC, string sID)`
-- L39 `void heartbeat_aplicarEfectos(object oPC)`
-- L57 `void heartbeat_sangrado(object oPC)`
-- L69 `void heartbeat_controlAlineamientos(object oPC, string sID)`
-- L82 `void heartbeat_adminPcExportation()`
-- L89 `void heartbeat_ejecutar()`
+incluye: pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, inc_ca_arma, aviso_reinicio, qst_inc
+- L22 `void heartbeat_controlVida(object oPC, string sID)`
+- L29 `void heartbeat_controlLugar(object oPC, string sID)`
+- L41 `void heartbeat_aplicarEfectos(object oPC)`
+- L59 `void heartbeat_sangrado(object oPC)`
+- L71 `void heartbeat_controlAlineamientos(object oPC, string sID)`
+- L84 `void heartbeat_adminPcExportation()`
+- L91 `void heartbeat_ejecutar()`
 
 ## mercenario_inc.nss (437 lineas)
 _Mercenario include | Package: Generador de mercenarios - include | Autor: Inquisidor | Descripcion: Generacion de mercenarios contratables por PJs._
@@ -68,23 +68,23 @@ _This script handles the default behavior | that occurs when a player is dying. 
 incluye: prc_feat_const, prc_spell_const, prc_class_const, nw_i0_generic, domains_inc
 - L22 `void main()`
 
-## mod_onenter.nss (496 lineas)
-incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, domains_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc
-- L37 `void main()`
-- L237 `void prepararPersonajeNivel1(object oPC)`
-- L422 `void darVaritas(object oPC)`
+## mod_onenter.nss (508 lineas)
+incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, domains_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma, rdo_nomileg_inc
+- L40 `void main()`
+- L249 `void prepararPersonajeNivel1(object oPC)`
+- L434 `void darVaritas(object oPC)`
 
-## mod_onequip.nss (79 lineas)
-incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc
-- L19 `int tieneEfectoPolymorph(object creature)`
-- L29 `void main()`
+## mod_onequip.nss (83 lineas)
+incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc, inc_ca_arma
+- L20 `int tieneEfectoPolymorph(object creature)`
+- L30 `void main()`
 
 ## mod_onheartbeat.nss (9 lineas)
 - L5 `void main()`
 
-## mod_onleave.nss (56 lineas)
-incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc
-- L7 `void main()`
+## mod_onleave.nss (57 lineas)
+incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc, rdo_nomileg_inc
+- L8 `void main()`
 
 ## mod_onlevelup.nss (30 lineas)
 incluye: deity_eventonlvl, reglasdelacasa, dmfi_voice_inc, rdo_clases_inc
@@ -110,27 +110,27 @@ _June 1: moved RestoreEffects into plot include_
 - L45 `void ClearArena(object oPC,string sArena)`
 - L82 `void main()`
 
-## mod_onrest.nss (308 lineas)
-incluye: matasumon, vendas_inc, rs_inc, spc_inc, mod_inc, experience_inc, domains_inc, reglasdelacasa, time_inc, speed_inc, skills_sinergy, horses_inc, clericctrl_inc, mercenario_inc, inc_bat_hechizos, qst_inc
-- L21 `void RestMeUp(int initialDamage)`
-- L102 `void doRestingStuff_removePositiveEffects(object creature, object effectCreator)`
-- L139 `int doRestingStuff_isAnyCreatureRestingInArea(object area)`
-- L153 `void doRestingStuff_enterDream()`
-- L168 `void doRestingStuff_monitorCheck(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
-- L179 `void doRestingStuff_monitorSetUp(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
-- L184 `void doRestingStuff_main()`
-- L241 `int RDO_dormirInterrumpido(object oPC)`
-- L264 `void main()`
+## mod_onrest.nss (310 lineas)
+incluye: matasumon, vendas_inc, rs_inc, spc_inc, mod_inc, experience_inc, domains_inc, reglasdelacasa, time_inc, speed_inc, skills_sinergy, horses_inc, clericctrl_inc, mercenario_inc, inc_bat_hechizos, inc_bat_dotes, qst_inc
+- L22 `void RestMeUp(int initialDamage)`
+- L104 `void doRestingStuff_removePositiveEffects(object creature, object effectCreator)`
+- L141 `int doRestingStuff_isAnyCreatureRestingInArea(object area)`
+- L155 `void doRestingStuff_enterDream()`
+- L170 `void doRestingStuff_monitorCheck(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
+- L181 `void doRestingStuff_monitorSetUp(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
+- L186 `void doRestingStuff_main()`
+- L243 `int RDO_dormirInterrumpido(object oPC)`
+- L266 `void main()`
 consts: doRestingStuff_REST_TIME_PARTITION, RDO_DORMIR_DISTANCIA
 
 ## mod_onunacquire.nss (78 lineas)
 _onItemUnAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScripName: x2_mod_def_unaqu_
 incluye: x2_inc_switches, cib_frente, ips_pj_inc, invred_inc, inventario_inc, muerte_inc, mercenario_inc
 
-## mod_onunequip.nss (74 lineas)
+## mod_onunequip.nss (77 lineas)
 _Put into: OnUnEquip Event_
-incluye: x2_inc_switches, inventario_inc, ips_inc, speed_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa
-- L23 `void main()`
+incluye: x2_inc_switches, inventario_inc, ips_inc, speed_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, inc_ca_arma
+- L24 `void main()`
 
 ## mod_onworldenter.nss (20 lineas)
 incluye: entradas, ips_pj_inc, location_tools, competencias_inc

@@ -3,6 +3,7 @@
 #include "CIB_frente"
 #include "LetoScript_inc"
 #include "rdo_nom_inc"
+#include "rdo_nomileg_inc"
 
 void main()
 {
@@ -11,7 +12,7 @@ void main()
     object oPC = GetExitingObject();
     string sID = GetStringLeft(GetName(oPC), 25);
 
-    if(!(GetIsDM(oPC)))
+    if(!(GetIsDM(oPC)) && !GetLocalInt( oPC, RDO_NOMILEG_PEND )) // (12/2026) sin nombre valido no hay nada que guardar
     {
         RDO_nomSalir( oPC ); // (12/2026) nombres de jugadores: ultima conexion
         Leto_onExit( oPC );

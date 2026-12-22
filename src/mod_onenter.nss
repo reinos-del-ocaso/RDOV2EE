@@ -29,6 +29,7 @@
 #include "oficio_inc"
 #include "inc_bat_dotes"
 #include "inc_ca_arma"
+#include "rdo_nomileg_inc"
 
 // Prepara un personaje recien creado
 void prepararPersonajeNivel1(object oPC);
@@ -66,9 +67,12 @@ void main()
     CIB_onClientEnter( oPC );
 
     if( GetIsPC(oPC) && !GetIsDM(oPC) ) {
-        RDO_nomEntrar( oPC ); // (12/2026) nombres de jugadores (NWNX Rename)
-        DelayCommand( 8.0, RDO_oficioCobrar( oPC ) ); // (12/2026) ingresos de Oficio por el tiempo desconectado
-        DelayCommand( 6.0, ExecuteScript( "forja_entra", oPC ) ); // (12/2026) objeto que quedo en la forja al desconectarse o caerse el servidor
+        if( !RDO_nombreIlegal( GetName( oPC ) ) )
+            RDO_nomEntrar( oPC ); // (12/2026) nombres de jugadores (NWNX Rename)
+        if( !RDO_nombreIlegal( GetName( oPC ) ) )
+            DelayCommand( 8.0, RDO_oficioCobrar( oPC ) ); // (12/2026) ingresos de Oficio por el tiempo desconectado
+        if( !RDO_nombreIlegal( GetName( oPC ) ) )
+            DelayCommand( 6.0, ExecuteScript( "forja_entra", oPC ) ); // (12/2026) objeto que quedo en la forja al desconectarse o caerse el servidor
 
         WriteTimestampedLogEntry(sIP);
         WriteTimestampedLogEntry(GetPCPlayerName(oPC));
@@ -80,13 +84,18 @@ void main()
         if(
             GetStringLeft(GetPCPlayerName(oPC), 4) == "BETA"
             || (GetXP(oPC)==0 && GetCampaignInt("XP", "Xp", oPC) != 0)  // esto se cumple si entra con un nuevo PJ con el mismo nombre que otro existente
-            || FindSubString(GetName(oPC), "'") >= 0 // patea a todos los que tengan una comilla simple en el nombre
-            || FindSubString(GetName(oPC), GetStringByStrRef(16777316)) >= 0 // patea a todos los que tengan una comilla doble en el nombre
         ) {
             BootPC(oPC);
             return;
         }
         // Modificado por Inquisidor END
+
+        // (12/2026) nombre con comillas: elige otro antes de prepararlo (sin heartbeat ni persistencia)
+        if( RDO_nombreEntrar( oPC ) ) {
+            DeleteLocalInt( GetModule(), Mod_IS_PC_INITIALIZED_REF_PREFIX + GetName(oPC) );
+            DeleteLocalInt( oPC, Mod_ON_PC_ENTERS_WORLD_LATCH );
+            return;
+        }
 
         Seguridad_onClientEnter( oPC );
 
@@ -109,8 +118,6 @@ void main()
         RdlC_recuperarSkillsDeshabilitadas( oPC );
         // Aplica penas a las habilidades deshabilitadas para que los jugadores no las usen
         //RdlC_AplicarPenasASkillsDeshabilitadas( oPC );
-        // Entrega ciertas dotes gratis como los estilos de combate
-        RdlC_entregarDotesGratuitas( oPC );
 
         // quitar permiso de quite de Items malditos que pudo haber quedado despues de una caida del servidor.
         IPS_Pj_onModuleEnter( oPC );

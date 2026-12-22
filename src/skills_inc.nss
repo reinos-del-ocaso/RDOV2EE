@@ -34,21 +34,39 @@ void Skills_ajustarDisciplina( object oPC )
     IPSafeAddItemProperty(GetItemInSlot(INVENTORY_SLOT_CARMOUR, oPC), ItemPropertySkillBonus(SKILL_DISCIPLINE, ajusteDisciplina));
 }
 
-#include "LetoCommands_inc"
+#include "rdo_nwnx_inc"
 
-// Usa el Leto para borrar todos los skills de oPC y
+// ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
+// void Skills_ResetLevel1Skills( object oPC, int newSpareSkills )
+// {
+//     int skill;
+//     for (skill=0; skill <= NUMBER_OF_SKILLS; skill++)
+//     {
+//         int skillRanks = GetSkillRank(skill, oPC, TRUE);
+//         if (skillRanks > 0)
+//         {
+//             Leto_addScriptToPCStack(oPC, Leto_SetSkill(skill, 0, 1));
+//         }
+//     }
+//     Leto_addScriptToPCStack(oPC, Leto_SetSpareSkill(newSpareSkills, 1));
+// }
+// ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
+// (12/2026) Borra los rangos de un PJ de nivel 1 y le deja 'newSpareSkills' puntos libres (NWNX).
 void Skills_ResetLevel1Skills( object oPC, int newSpareSkills );
 void Skills_ResetLevel1Skills( object oPC, int newSpareSkills )
 {
+    if( !RDO_nwnxCreature() )
+        return;
     int skill;
     for (skill=0; skill <= NUMBER_OF_SKILLS; skill++)
     {
-        int skillRanks = GetSkillRank(skill, oPC, TRUE);
-        if (skillRanks > 0)
+        if (GetSkillRank(skill, oPC, TRUE) > 0)
         {
-            Leto_addScriptToPCStack(oPC, Leto_SetSkill(skill, 0, 1));
+            NWNX_Creature_SetSkillRankByLevel(oPC, skill, 0, 1);
+            NWNX_Creature_SetSkillRank(oPC, skill, 0);
         }
     }
-    Leto_addScriptToPCStack(oPC, Leto_SetSpareSkill(newSpareSkills, 1));
+    NWNX_Creature_SetSkillPointsRemaining(oPC, newSpareSkills);
+    NWNX_Creature_SetSkillPointsRemainingByLevel(oPC, 1, newSpareSkills);
 }
 

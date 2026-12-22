@@ -29,6 +29,8 @@
 - Constantes de nombres de variables locales terminan en `_PN` (propiedad de area), `_VN` (variable). Las variables locales son cortas a proposito (`RSmcrsi`, `QSTcrOrig`).
 - Los includes son por nombre sin extension y **no distinguen mayusculas** (`#include "RS_sgeTools"` = `rs_sgetools.nss`).
 - NWScript no tiene sobrecarga de funciones: un parametro nuevo en una funcion con muchos llamadores se agrega al final con valor por defecto (como hace `RS_generarGrupo`).
+- **Leto no existe en EE** (`Leto_addScriptToPCStack` no hace nada). Para mover o devolver rangos de habilidad usar `RDO_habilidadLiberar` (`rdo_nwnx_inc`, plugin Creature). Las dotes gratuitas ya vienen por 2DA. Las subrazas usan `RDO_caracteristicaAjustar`, `RDO_doteAgregar` y `RDO_doteQuitar` desde `RDO_subrazaAplicar`: tambien a PJ ya creados, una sola vez (tabla `rdo_subraza` en la base de campana `rdo_subrazas`, por UUID); rehacer habilidades y quitar dotes solo con XP 0 y nivel 1. Las dotes de dominio las da `Domains_applyDomainPowers` (`domains_inc`) al entrar. El enano artico toma apariencia de gnomo y talla pequena en `Races_onEnter`.
+- **Nombres con comillas** (`rdo_nomileg_inc`): el PJ elige otro nombre en una ventana NUI (`NWNX_Creature_SetOriginalName`, requiere reingresar). Mientras tanto `mod_onenter` corta antes de prepararlo (sin heartbeat ni persistencia), y `mentrada`, `gatein` y `mod_onleave` lo ignoran. Registro en la base de campana `rdo_nombres`.
 
 ## Checklist antes de dar un cambio por bueno
 

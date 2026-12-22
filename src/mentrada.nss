@@ -7,10 +7,18 @@ Se agrego el control de los clerigos.
 
 #include "deity_onlevel"
 #include "RdO_Races_inc"
+#include "rdo_nomileg_inc"
 
 void main()
 {
     object oPC = GetLastUsedBy();
+    // (12/2026) con un nombre no permitido no se baja
+    if( !GetIsDM( oPC ) && RDO_nombreIlegal( GetName( oPC ) ) ) {
+        SendMessageToPC( oPC, "No puedes bajar sin elegir un nombre válido." );
+        SetLocalInt( oPC, RDO_NOMILEG_PEND, TRUE );
+        RDO_nombreVentana( oPC );
+        return;
+    }
     string sID2 = GetName(oPC);
     if(GetStringLength(sID2)) {
         sID2 = GetStringLeft(sID2, 25);
