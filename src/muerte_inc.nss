@@ -425,7 +425,7 @@ void Muerte_aplicarEntregaPendiente( object pj ) {
 void viajarALaCarcel() {
     object pjAtrapado = OBJECT_SELF;
 
-    SisPremioCombate_quitarPorcentajeXpTransitoria( pjAtrapado, 20 );
+    // (12/2026) morir a manos de un guardia ya no quita XP transitoria: la pena es la carcel
 
     // (12/2026) si se resistio al arresto por infamia, la pena es el doble
     if( GetLocalInt( pjAtrapado, "INFdoble" ) ) {
