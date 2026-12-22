@@ -31,6 +31,7 @@ int SetAllowedSubRace( object oPC, int subRaceId )
     int playerXP = GetXP(oPC);
     if (playerXP == 0)
     {
+        // (12/2026) caracteristicas y dotes: ver RDO_subrazaAplicar (vale tambien para personajes ya creados)
         // ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
         // if (subRace.Str != 0)
         //     Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_STRENGTH, subRace.Str));
@@ -49,23 +50,6 @@ int SetAllowedSubRace( object oPC, int subRaceId )
         // if (subRace.Cha != 0)
         //     Leto_addScriptToPCStack(oPC, Leto_AdjustAbility(ABILITY_CHARISMA, subRace.Cha));
         // ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
-        if (subRace.Str != 0)
-            RDO_caracteristicaAjustar(oPC, ABILITY_STRENGTH, subRace.Str);
-        if (subRace.Dex != 0)
-            RDO_caracteristicaAjustar(oPC, ABILITY_DEXTERITY, subRace.Dex);
-        if (subRace.Con != 0)
-            RDO_caracteristicaAjustar(oPC, ABILITY_CONSTITUTION, subRace.Con);
-        if (subRace.Int != 0 && RDO_nwnxCreature()) { // (12/2026) los puntos se calculan antes de ajustar la Inteligencia
-            int spareSkills = (GetAbilityScore(oPC, ABILITY_INTELLIGENCE, TRUE) + subRace.Int - 10) / 2 + StringToInt(Get2DAString("classes", "SkillPointBase", GetClassByPosition(1, oPC)));
-            spareSkills = (spareSkills < 1) ? 4 : (spareSkills * 4);
-            RDO_caracteristicaAjustar(oPC, ABILITY_INTELLIGENCE, subRace.Int);
-            Skills_ResetLevel1Skills(oPC, spareSkills);
-        }
-        if (subRace.Wis != 0)
-            RDO_caracteristicaAjustar(oPC, ABILITY_WISDOM, subRace.Wis);
-        if (subRace.Cha != 0)
-            RDO_caracteristicaAjustar(oPC, ABILITY_CHARISMA, subRace.Cha);
-
         // ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
         // if (subRace.Feat1 > -1)
         //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat1));
@@ -78,24 +62,6 @@ int SetAllowedSubRace( object oPC, int subRaceId )
         // if (subRace.Feat5 > -1)
         //     Leto_addScriptToPCStack(oPC, Leto_AddFeat(subRace.Feat5));
         // ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
-        if (subRace.Feat1 > -1)
-            RDO_doteAgregar(oPC, subRace.Feat1);
-        if (subRace.Feat2 > -1)
-            RDO_doteAgregar(oPC, subRace.Feat2);
-        if (subRace.Feat3 > -1)
-            RDO_doteAgregar(oPC, subRace.Feat3);
-        if (subRace.Feat4 > -1)
-            RDO_doteAgregar(oPC, subRace.Feat4);
-        if (subRace.Feat5 > -1)
-            RDO_doteAgregar(oPC, subRace.Feat5);
-
-        int newStrength     = GetAbilityScore(oPC, ABILITY_STRENGTH, TRUE);
-        int newDexterity    = GetAbilityScore(oPC, ABILITY_DEXTERITY, TRUE);
-        int newConstitution = GetAbilityScore(oPC, ABILITY_CONSTITUTION, TRUE);
-        int newIntelligence = GetAbilityScore(oPC, ABILITY_INTELLIGENCE, TRUE);
-        int newWisdom       = GetAbilityScore(oPC, ABILITY_WISDOM, TRUE);
-        int newCharisma     = GetAbilityScore(oPC, ABILITY_CHARISMA, TRUE);
-
         // ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
         // // ---> Correccion de las dotes tomadas tramposamente
         // if (newStrength < 13 && GetHasFeat(FEAT_POWER_ATTACK, oPC))
@@ -140,47 +106,7 @@ int SetAllowedSubRace( object oPC, int subRaceId )
         // // <---
         // ---- FIN DE LA IMPLEMENTACION ANTERIOR ----
         // ---> Correccion de las dotes tomadas tramposamente
-        if (newStrength < 13 && GetHasFeat(FEAT_POWER_ATTACK, oPC))
-            RDO_doteQuitar(oPC, FEAT_POWER_ATTACK);
-        if (newStrength < 13 && GetHasFeat(FEAT_IMPROVED_POWER_ATTACK, oPC))
-            RDO_doteQuitar(oPC, FEAT_IMPROVED_POWER_ATTACK);
-        if (newStrength < 13 && GetHasFeat(FEAT_CLEAVE, oPC))
-            RDO_doteQuitar(oPC, FEAT_CLEAVE);
-        if (newStrength < 13 && GetHasFeat(FEAT_GREAT_CLEAVE, oPC))
-            RDO_doteQuitar(oPC, FEAT_GREAT_CLEAVE);
-
-        if (newDexterity < 15 && GetHasFeat(FEAT_AMBIDEXTERITY, oPC))
-            RDO_doteQuitar(oPC, FEAT_AMBIDEXTERITY);
-        if (newDexterity < 13 && GetHasFeat(FEAT_DODGE, oPC))
-            RDO_doteQuitar(oPC, FEAT_DODGE);
-        if (newDexterity < 13 && GetHasFeat(FEAT_MOBILITY, oPC))
-            RDO_doteQuitar(oPC, FEAT_MOBILITY);
-        if (newDexterity < 13 && GetHasFeat(FEAT_RAPID_SHOT, oPC))
-            RDO_doteQuitar(oPC, FEAT_RAPID_SHOT);
-
-        if (newIntelligence < 13 && GetHasFeat(FEAT_DISARM, oPC))
-            RDO_doteQuitar(oPC, FEAT_DISARM);
-        if (newIntelligence < 13 && GetHasFeat(FEAT_EXPERTISE, oPC))
-            RDO_doteQuitar(oPC, FEAT_EXPERTISE);
-        if (newIntelligence < 13 && GetHasFeat(FEAT_IMPROVED_EXPERTISE, oPC))
-            RDO_doteQuitar(oPC, FEAT_IMPROVED_EXPERTISE);
-        if (newIntelligence < 13 && GetHasFeat(FEAT_IMPROVED_PARRY, oPC))
-            RDO_doteQuitar(oPC, FEAT_IMPROVED_PARRY);
-
-        if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_CLEANSING, oPC))
-            RDO_doteQuitar(oPC, FEAT_DIVINE_CLEANSING);
-        if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_MIGHT, oPC))
-            RDO_doteQuitar(oPC, FEAT_DIVINE_MIGHT);
-        if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_SHIELD, oPC))
-            RDO_doteQuitar(oPC, FEAT_DIVINE_SHIELD);
-        if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_VIGOR, oPC))
-            RDO_doteQuitar(oPC, FEAT_DIVINE_VIGOR);
-        if (newCharisma < 11 && GetHasFeat(FEAT_ETHRAN, oPC))
-            RDO_doteQuitar(oPC, FEAT_ETHRAN);
-        if (newCharisma < 15 && GetHasFeat(FEAT_HOLYRADIANCE, oPC))
-            RDO_doteQuitar(oPC, FEAT_HOLYRADIANCE);
         // <---
-
         // ---- IMPLEMENTACION ANTERIOR (Leto, no existe en EE). La actual, con NWNX, va debajo. ----
         // if (subRace.Str != 0 || subRace.Dex != 0 || subRace.Con != 0 || subRace.Int != 0 || subRace.Wis != 0 || subRace.Cha != 0)
         // {
@@ -243,6 +169,130 @@ void SetSubRaceLevelAdjustment( object oPC )
     SetLocalInt(oPC, RDO_modificadorNivelSubraza_PN, CalculateSubRaceLevelAdjustment( oPC ) );
 }
 
+// (12/2026) Aplica una sola vez los ajustes de la subraza, tambien a personajes ya creados. La tabla guarda las caracteristicas
+// finales ANTES de tocar el PJ y lo marca listo despues de exportarlo: si el servidor se cae en el medio, al volver a entrar se
+// fijan los mismos valores (no se suman dos veces).
+sqlquery RDO_subrazaSql( string sSql );
+sqlquery RDO_subrazaSql( string sSql ) {
+    return SqlPrepareQueryCampaign( "rdo_subrazas", sSql );
+}
+
+void RDO_subrazaAplicar( object oPC );
+void RDO_subrazaAplicar( object oPC ) {
+    // polimorfado no se exporta: se intenta en la proxima entrada
+    if( !GetIsObjectValid( oPC ) || GetIsDM( oPC ) || !RDO_nwnxCreature() || GetSubRace( oPC ) == "" )
+        return;
+    effect eEf = GetFirstEffect( oPC );
+    while( GetIsEffectValid( eEf ) ) {
+        if( GetEffectType( eEf ) == EFFECT_TYPE_POLYMORPH )
+            return;
+        eEf = GetNextEffect( oPC );
+    }
+    struct RDO_SubraceInfo subRace = RDO_getSubRaceInfo( GetSubRaceId( oPC ) );
+    if( subRace.Str == 0 && subRace.Dex == 0 && subRace.Con == 0 && subRace.Int == 0 && subRace.Wis == 0 && subRace.Cha == 0 && subRace.Feat1 < 0 )
+        return;
+
+    sqlquery q = RDO_subrazaSql( "CREATE TABLE IF NOT EXISTS rdo_subraza(uuid TEXT PRIMARY KEY, cuenta TEXT, personaje TEXT, subraza TEXT, listo INTEGER, fue INTEGER, des INTEGER, con INTEGER, inte INTEGER, sab INTEGER, car INTEGER);" );
+    SqlStep( q );
+
+    string sId = GetObjectUUID( oPC );
+    q = RDO_subrazaSql( "SELECT listo, fue, des, con, inte, sab, car FROM rdo_subraza WHERE uuid=@id;" );
+    SqlBindString( q, "@id", sId );
+    int nFue; int nDes; int nCon; int nInt; int nSab; int nCar;
+    if( SqlStep( q ) ) {
+        if( SqlGetInt( q, 0 ) )
+            return;
+        nFue = SqlGetInt( q, 1 ); nDes = SqlGetInt( q, 2 ); nCon = SqlGetInt( q, 3 );
+        nInt = SqlGetInt( q, 4 ); nSab = SqlGetInt( q, 5 ); nCar = SqlGetInt( q, 6 );
+    } else {
+        nFue = GetAbilityScore( oPC, ABILITY_STRENGTH, TRUE ) + subRace.Str;
+        nDes = GetAbilityScore( oPC, ABILITY_DEXTERITY, TRUE ) + subRace.Dex;
+        nCon = GetAbilityScore( oPC, ABILITY_CONSTITUTION, TRUE ) + subRace.Con;
+        nInt = GetAbilityScore( oPC, ABILITY_INTELLIGENCE, TRUE ) + subRace.Int;
+        nSab = GetAbilityScore( oPC, ABILITY_WISDOM, TRUE ) + subRace.Wis;
+        nCar = GetAbilityScore( oPC, ABILITY_CHARISMA, TRUE ) + subRace.Cha;
+        q = RDO_subrazaSql( "INSERT INTO rdo_subraza VALUES(@id,@cu,@pj,@sr,0,@f,@d,@c,@i,@s,@k);" );
+        SqlBindString( q, "@id", sId );
+        SqlBindString( q, "@cu", GetPCPlayerName( oPC ) );
+        SqlBindString( q, "@pj", GetName( oPC ) );
+        SqlBindString( q, "@sr", subRace.Name );
+        SqlBindInt( q, "@f", nFue ); SqlBindInt( q, "@d", nDes ); SqlBindInt( q, "@c", nCon );
+        SqlBindInt( q, "@i", nInt ); SqlBindInt( q, "@s", nSab ); SqlBindInt( q, "@k", nCar );
+        SqlStep( q );
+    }
+
+    NWNX_Creature_SetRawAbilityScore( oPC, ABILITY_STRENGTH, nFue );
+    NWNX_Creature_SetRawAbilityScore( oPC, ABILITY_DEXTERITY, nDes );
+    NWNX_Creature_SetRawAbilityScore( oPC, ABILITY_CONSTITUTION, nCon );
+    NWNX_Creature_SetRawAbilityScore( oPC, ABILITY_INTELLIGENCE, nInt );
+    NWNX_Creature_SetRawAbilityScore( oPC, ABILITY_WISDOM, nSab );
+    NWNX_Creature_SetRawAbilityScore( oPC, ABILITY_CHARISMA, nCar );
+
+    RDO_doteAgregar( oPC, subRace.Feat1 );
+    RDO_doteAgregar( oPC, subRace.Feat2 );
+    RDO_doteAgregar( oPC, subRace.Feat3 );
+    RDO_doteAgregar( oPC, subRace.Feat4 );
+    RDO_doteAgregar( oPC, subRace.Feat5 );
+
+    // Solo a personajes recien creados: rehacer las habilidades de nivel 1 y quitar las dotes que quedaron sin requisito.
+    if( GetXP( oPC ) == 0 && GetHitDice( oPC ) == 1 ) {
+        if( subRace.Int != 0 ) {
+            int spareSkills = ( nInt - 10 ) / 2 + StringToInt( Get2DAString( "classes", "SkillPointBase", GetClassByPosition( 1, oPC ) ) );
+            spareSkills = ( spareSkills < 1 ) ? 4 : ( spareSkills * 4 );
+            Skills_ResetLevel1Skills( oPC, spareSkills );
+        }
+        int newStrength = nFue;
+        int newDexterity = nDes;
+        int newIntelligence = nInt;
+        int newCharisma = nCar;
+        if (newStrength < 13 && GetHasFeat(FEAT_POWER_ATTACK, oPC))
+            RDO_doteQuitar(oPC, FEAT_POWER_ATTACK);
+        if (newStrength < 13 && GetHasFeat(FEAT_IMPROVED_POWER_ATTACK, oPC))
+            RDO_doteQuitar(oPC, FEAT_IMPROVED_POWER_ATTACK);
+        if (newStrength < 13 && GetHasFeat(FEAT_CLEAVE, oPC))
+            RDO_doteQuitar(oPC, FEAT_CLEAVE);
+        if (newStrength < 13 && GetHasFeat(FEAT_GREAT_CLEAVE, oPC))
+            RDO_doteQuitar(oPC, FEAT_GREAT_CLEAVE);
+
+        if (newDexterity < 15 && GetHasFeat(FEAT_AMBIDEXTERITY, oPC))
+            RDO_doteQuitar(oPC, FEAT_AMBIDEXTERITY);
+        if (newDexterity < 13 && GetHasFeat(FEAT_DODGE, oPC))
+            RDO_doteQuitar(oPC, FEAT_DODGE);
+        if (newDexterity < 13 && GetHasFeat(FEAT_MOBILITY, oPC))
+            RDO_doteQuitar(oPC, FEAT_MOBILITY);
+        if (newDexterity < 13 && GetHasFeat(FEAT_RAPID_SHOT, oPC))
+            RDO_doteQuitar(oPC, FEAT_RAPID_SHOT);
+
+        if (newIntelligence < 13 && GetHasFeat(FEAT_DISARM, oPC))
+            RDO_doteQuitar(oPC, FEAT_DISARM);
+        if (newIntelligence < 13 && GetHasFeat(FEAT_EXPERTISE, oPC))
+            RDO_doteQuitar(oPC, FEAT_EXPERTISE);
+        if (newIntelligence < 13 && GetHasFeat(FEAT_IMPROVED_EXPERTISE, oPC))
+            RDO_doteQuitar(oPC, FEAT_IMPROVED_EXPERTISE);
+        if (newIntelligence < 13 && GetHasFeat(FEAT_IMPROVED_PARRY, oPC))
+            RDO_doteQuitar(oPC, FEAT_IMPROVED_PARRY);
+
+        if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_CLEANSING, oPC))
+            RDO_doteQuitar(oPC, FEAT_DIVINE_CLEANSING);
+        if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_MIGHT, oPC))
+            RDO_doteQuitar(oPC, FEAT_DIVINE_MIGHT);
+        if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_SHIELD, oPC))
+            RDO_doteQuitar(oPC, FEAT_DIVINE_SHIELD);
+        if (newCharisma < 13 && GetHasFeat(FEAT_DIVINE_VIGOR, oPC))
+            RDO_doteQuitar(oPC, FEAT_DIVINE_VIGOR);
+        if (newCharisma < 11 && GetHasFeat(FEAT_ETHRAN, oPC))
+            RDO_doteQuitar(oPC, FEAT_ETHRAN);
+        if (newCharisma < 15 && GetHasFeat(FEAT_HOLYRADIANCE, oPC))
+            RDO_doteQuitar(oPC, FEAT_HOLYRADIANCE);
+    }
+
+    ExportSingleCharacter( oPC );
+    q = RDO_subrazaSql( "UPDATE rdo_subraza SET listo=1 WHERE uuid=@id;" );
+    SqlBindString( q, "@id", sId );
+    SqlStep( q );
+    SendMessageToPC( oPC, "Se aplicaron los ajustes de tu subraza (" + subRace.Name + ")." );
+}
+
 // Handler para el evento onEnter del sistema de razas y subrazas
 // Estandariza la subraza de oPC y asigna el ajuste de nivel si es necesario
 // Asume que oPC es un PJ
@@ -275,6 +325,7 @@ void Races_onEnter( object oPC )
     }
 
     SetSubRaceLevelAdjustment( oPC );
+    DelayCommand( 8.0, RDO_subrazaAplicar( oPC ) ); // (12/2026) despues de fijar la subraza
 }
 
 void Races_onExit( object oPC );
