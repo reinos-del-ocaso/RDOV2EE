@@ -3100,4 +3100,5 @@ void QST_onModuleLoad() {
     SetEventScript( GetModule(), EVENT_SCRIPT_MODULE_ON_NUI_EVENT, "qst_nui" );
     QST_grafoConstruir();
     ExecuteScript( "tab_ciclo", GetModule() ); // eventos de tablon (tablon_inc)
+    ExecuteScript( "arn_load", GetModule() ); // reto de la arena de Gloin (arn_inc)
 }

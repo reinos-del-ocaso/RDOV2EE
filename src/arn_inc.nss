@@ -1,0 +1,180 @@
+/************************ Reto de la arena de Gloin ********************************
+Autor: Claude para Reinos del Ocaso (12/2026).
+
+Gloin (tag LastRestGLOIN, El Troll Ebrio - Arena) ofrece a los PJ de nivel 3 a 13 pelear contra UNA criatura de CR igual a
+su nivel, sin decir cual. Cada personaje puede aceptar un reto cada 5 horas reales (base de campaña "rdo_arena").
+La criatura se trata como jefe (vida maxima y botin de ultimo refuerzo) y da XP y botin por el sistema de premios.
+No hay golems, demonios, diablos, dragones ni humanoides. Para cambiar las criaturas editar ARN_lista.
+Scripts: arn_load (al cargar el modulo), arn_gloin (dialogo de Gloin); la ventana se atiende desde qst_nui.
+*********************************************************************************/
+
+#include "nw_inc_nui"
+#include "qst_inc"
+#include "RS_sgeInterface"
+
+const int    ARN_NIVEL_MIN = 3;
+const int    ARN_NIVEL_MAX = 13;
+const int    ARN_ESPERA    = 18000; // 5 horas reales
+const string ARN_VENTANA   = "arn_ventana";
+
+// Resrefs (separados y terminados en coma) de las criaturas de cada CR.
+string ARN_lista( int nCr );
+string ARN_lista( int nCr ) {
+    switch( nCr ) {
+        case 3: return "aguila,spid001,hellhound001,am002,zep_elemairs002,zep_elemfirem001,zep_elemearth003,zep_elemwater010,in017,in003,form_worker002,form_warrior001,as008,in001,pm001,leopardomoribund,pumamoribundo,hielo001,humo001,magma001,am004,as016,rat002,as115,";
+        case 4: return "aranea001,zep_barghest001,as003,cieno001,cubo,zep_vines003,in006,as009,as001,as005,am003,am001,";
+        case 5: return "pm002b,in008,zep_elemairs004,zep_elemfirel001,zep_elemearth004,zep_elemwater003,in005,zep_barghest002,as011,leonmoribundo,creature012,shmastif002,cieno002,hielo002,humo002,magma002,rata003,";
+        case 6: return "espada1,zep_belker001,pm004,zep_vines004,in010,in023,willowisp001,pm005,as0017,as007,diresnake1,";
+        case 7: return "invstalk001,in011,basilisk001,zep_bison001,zep_elemearth005,zep_elemwater008,vr_scblg_cr07,form_taskmast001,in013,huargo001,am003a,ps005,am001a,as021,cieno003,hielo003,humo003,magma003,as018,tigremoribundo,pm002,umberhulk001,";
+        case 8: return "vr_spe_cr08,spidphase001,ps008,grayrend001,zep_elemfirel002,vr_scblg_cr08,pm006a,vr_antsld_cr08,as0016,am005,as0013,shmastif001,ps006,ps002,diresnake004,";
+        case 9: return "vr_spg_cr09,vr_avg_cr09,zep_elemfirel003,zep_elemearth006,zep_elemwater011,in018,in021,vr_scblg_cr09,gorgon002,in007,vr_antgua_cr09,as015,cieno004,hielo004,humo004,magma004,as013,vr_trac_cr09,";
+        case 10: return "vr_spf_cr10,as004,basilisk002,hookhorror1,am003a001,diresnake002,ps007,as0015,";
+        case 11: return "vr_spe_cr11,zep_elemfirel004,zep_elemearth007,zep_elemwater006,in019,vr_scge_cr11,form_myrmarch001,vr_antqu_cr11,vr_antgua_cr11,huargo002,as017,leonfornido,as0018,cieno005,hielo005,humo005,magma005,diresnake003,as020,";
+        case 12: return "aguila2,spidphase003,in012,pm006,ps013,as022,ps015,vr_trac_cr12,";
+        case 13: return "beholder002,vr_btlbomb_cr13,vr_scblh_cr13,bisonlegend,";
+    }
+    return "";
+}
+
+string ARN_elegir( int nCr );
+string ARN_elegir( int nCr ) {
+    string s = ARN_lista( nCr );
+    int n = 0;
+    int p = FindSubString( s, "," );
+    while( p >= 0 ) {
+        n++;
+        p = FindSubString( s, ",", p + 1 );
+    }
+    if( n == 0 )
+        return "";
+    int i = Random( n );
+    int nIni = 0;
+    while( i > 0 ) {
+        nIni = FindSubString( s, ",", nIni ) + 1;
+        i--;
+    }
+    return GetSubString( s, nIni, FindSubString( s, ",", nIni ) - nIni );
+}
+
+// Segundos que le faltan al PJ para poder aceptar otro reto.
+int ARN_falta( object pc );
+int ARN_falta( object pc ) {
+    sqlquery q = SqlPrepareQueryCampaign( "rdo_arena", "CREATE TABLE IF NOT EXISTS reto (clave TEXT PRIMARY KEY, ts INTEGER);" );
+    SqlStep( q );
+    q = SqlPrepareQueryCampaign( "rdo_arena", "SELECT ts FROM reto WHERE clave = @k;" );
+    SqlBindString( q, "@k", QST_clave( pc ) );
+    if( !SqlStep( q ) )
+        return 0;
+    int n = SqlGetInt( q, 0 ) + ARN_ESPERA - QST_ahora();
+    return n > 0 ? n : 0;
+}
+
+void ARN_anotar( object pc );
+void ARN_anotar( object pc ) {
+    sqlquery q = SqlPrepareQueryCampaign( "rdo_arena", "REPLACE INTO reto (clave, ts) VALUES (@k, @t);" );
+    SqlBindString( q, "@k", QST_clave( pc ) );
+    SqlBindInt( q, "@t", QST_ahora() );
+    SqlStep( q );
+}
+
+// Texto de por que el PJ no puede retar ahora ("" si puede).
+string ARN_impedimento( object pc, object gloin );
+string ARN_impedimento( object pc, object gloin ) {
+    int nNivel = QST_nivelPj( pc );
+    if( nNivel < ARN_NIVEL_MIN )
+        return "Todavía estás verde, muchacho. Vuelve cuando seas de nivel 3.";
+    if( nNivel > ARN_NIVEL_MAX )
+        return "No tengo nada en las jaulas que esté a tu altura.";
+    object oBoss = GetLocalObject( GetArea( gloin ), "ARNboss" );
+    if( GetIsObjectValid( oBoss ) && !GetIsDead( oBoss ) )
+        return "La arena está ocupada. Espera tu turno.";
+    int n = ARN_falta( pc );
+    if( n > 0 )
+        return "Ya tuviste lo tuyo. Vuelve en " + IntToString( n / 3600 ) + " h " + IntToString( ( n % 3600 ) / 60 + 1 ) + " min.";
+    return "";
+}
+
+void ARN_ventana( object pc, object gloin );
+void ARN_ventana( object pc, object gloin ) {
+    string sNo = ARN_impedimento( pc, gloin );
+    if( sNo != "" ) {
+        AssignCommand( gloin, SpeakString( sNo ) );
+        return;
+    }
+    if( NuiFindWindow( pc, ARN_VENTANA ) != 0 )
+        return;
+    SetLocalObject( pc, "ARNgloin", gloin );
+    json jCol = JsonArray();
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiText( JsonString( "Bienvenido a la Arena. Tengo algo en las jaulas a tu medida, y no te voy a decir qué es. ¿Estás listo para el desafío?" ), FALSE ), 80.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "¡Suéltalo!" ) ), "arn_si" ), 34.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "Ahora no" ) ), "arn_no" ), 34.0 ) );
+    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Gloin" ), NuiRect( -1.0, -1.0, 400.0, 210.0 ),
+        JsonBool( FALSE ), JsonBool( FALSE ), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) );
+    NuiCreate( pc, jVentana, ARN_VENTANA );
+}
+
+// Retira la criatura si el retador se fue o cayo.
+void ARN_vigilar( object pc, object criatura );
+void ARN_vigilar( object pc, object criatura ) {
+    if( !GetIsObjectValid( criatura ) || GetIsDead( criatura ) )
+        return;
+    if( !GetIsObjectValid( pc ) || GetIsDead( pc ) || GetArea( pc ) != GetArea( criatura ) ) {
+        DestroyObject( criatura );
+        return;
+    }
+    DelayCommand( 6.0, ARN_vigilar( pc, criatura ) );
+}
+
+void ARN_soltar( object pc, object gloin );
+void ARN_soltar( object pc, object gloin ) {
+    string sNo = ARN_impedimento( pc, gloin );
+    if( sNo != "" ) {
+        AssignCommand( gloin, SpeakString( sNo ) );
+        return;
+    }
+    object oArea = GetArea( gloin );
+    int nNivel = QST_nivelPj( pc );
+    // centro del recinto
+    location l = Location( oArea, Vector( 45.0, 45.0, 0.0 ), 270.0 );
+    object c = RS_crearCriatura( ARN_elegir( nNivel ), l );
+    if( !GetIsObjectValid( c ) ) {
+        WriteTimestampedLogEntry( "ARENA: no se pudo crear la criatura de CR " + IntToString( nNivel ) );
+        return;
+    }
+    ARN_anotar( pc );
+    SetLocalInt( c, "Boss", 1 ); // antes de marcarla: vida completa
+    struct RS_DatosSGE datos;
+    datos.dificultadEncuentro = nNivel;
+    datos.factorPremio = 1.0;
+    datos.faccionId = STANDARD_FACTION_HOSTILE;
+    datos.numeroEncuentroSucesivo = -1; // encuentro forzado
+    RS_marcarCriatura( datos, c, 1.0 );
+    SetLocalInt( c, RS_esUltimoRefuerzo_VN, TRUE ); // botin de jefe
+    SetLocalInt( c, RS_isCleanExempt_VN, TRUE );
+    SetLocalObject( oArea, "ARNboss", c );
+    // que los presentes de la posada no se metan en la pelea ni sean atacados
+    object o = GetFirstObjectInArea( oArea );
+    while( GetIsObjectValid( o ) ) {
+        if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && o != c && !GetIsPC( o ) && !GetIsPC( GetMaster( o ) ) ) {
+            SetIsTemporaryFriend( o, c );
+            SetIsTemporaryFriend( c, o );
+        }
+        o = GetNextObjectInArea( oArea );
+    }
+    AssignCommand( gloin, SpeakString( "¡Abran la jaula!" ) );
+    DelayCommand( 2.0, AssignCommand( c, ActionAttack( pc ) ) );
+    DelayCommand( 6.0, ARN_vigilar( pc, c ) );
+}
+
+void ARN_onNui();
+void ARN_onNui() {
+    object pc = NuiGetEventPlayer();
+    int nTok = NuiGetEventWindow();
+    if( NuiGetWindowId( pc, nTok ) != ARN_VENTANA || NuiGetEventType() != "click" )
+        return;
+    string sElem = NuiGetEventElement();
+    object gloin = GetLocalObject( pc, "ARNgloin" );
+    NuiDestroy( pc, nTok );
+    if( sElem == "arn_si" && GetArea( pc ) == GetArea( gloin ) )
+        ARN_soltar( pc, gloin );
+}
