@@ -64,7 +64,7 @@ al morir, el **SPC** reparte XP segun ese FAE, el CR y el nivel del party; **QST
 
 Fama del gremio: solo lo ganado desde que cada miembro entra (`fama0`/`infamia0`). Las tablas `grm_*` ya existen en el servidor: toda columna nueva necesita `ALTER TABLE` en `GRM_tablas`.
 
-Cuenta personal del banco: ventana `kpb_cuenta` (`kpb_nui_inc`, la abre el dialogo `kpb_banker` con `kpb_nui_abrir`, clics desde `qst_nui`). Tributo (`KPB_tributo`): por tramos del saldo, nada hasta 50.000, 3% a 50% entre 50.000 y 100.000, 50% arriba; ya no usa la fortuna estandar; `kpb_predep*`/`kpb_depositar` ya no se usan; los gremios no pagan. Los comandos por chat de `kpb_bank_conv` tambien lo cobran (`KPB_tributo`).
+Cuenta personal del banco: ventana `kpb_cuenta` (`kpb_nui_inc`, la abre el dialogo `kpb_banker` con `kpb_nui_abrir`, clics desde `qst_nui`). Tributo en `kpb_trib_inc`: nada hasta el umbral (personal 50.000, gremio 1.000.000), 3% a 50% entre el umbral y el doble, 50% arriba. `kpb_predep*`/`kpb_depositar` ya no se usan.
 
 ## Que NO hace este skill
 

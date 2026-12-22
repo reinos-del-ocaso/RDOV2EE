@@ -22,6 +22,7 @@ las ventanas se atienden desde qst_nui.
 #include "rdo_nom_inc"
 #include "rdo_nwnx_inc"
 #include "CIB_oro"
+#include "kpb_trib_inc"
 
 const string GRM_DB          = "rdo_gremio";
 const int    GRM_COSTO       = 50000;
@@ -370,13 +371,23 @@ void GRM_oro( object oPJ, int nOro, int bRetirar ) {
         nPorc = CIB_getBalancePorcentual( CIB_registrarAdquisicion( balance, nOro ), balance );
         GRM_exec( "UPDATE grm_miembro SET balanza = balanza + @a WHERE pj = @s;", nOro, 0, sPj );
     } else {
+        // (12/2026) las cuentas de gremio pagan tributo recien a partir de un millon; si toca, se pide repetir
+        int nTributo = KPB_tributoDe( GRM_num( "SELECT fondos FROM grm WHERE id = @a;", nGrm ), nOro, KPB_TRIBUTO_GREMIO );
+        if( nTributo > 0 && GetLocalInt( oPJ, "GRMdep" ) != nOro ) {
+            SetLocalInt( oPJ, "GRMdep", nOro );
+            SendMessageToPC( oPJ, "Tributo de la ciudad: " + IntToString( nTributo ) + " po. Pulsa Depositar otra vez para confirmar." );
+            return;
+        }
+        DeleteLocalInt( oPJ, "GRMdep" );
         if( GRM_num( "SELECT fondos FROM grm WHERE id = @a;", nGrm ) > 2000000000 - nOro || !GRM_cobrar( oPJ, nOro ) ) {
             SendMessageToPC( oPJ, "No tienes esa cantidad." );
             return;
         }
-        GRM_exec( "UPDATE grm SET fondos = fondos + @b WHERE id = @a;", nGrm, nOro );
+        GRM_exec( "UPDATE grm SET fondos = fondos + @b WHERE id = @a;", nGrm, nOro - nTributo );
+        if( nTributo > 0 )
+            SendMessageToPC( oPJ, "La ciudad retuvo " + IntToString( nTributo ) + " po de tributo." );
         nPorc = CIB_getBalancePorcentual( CIB_registrarPerdida( balance, nOro ), balance );
-        GRM_exec( "UPDATE grm_miembro SET balanza = balanza - @a WHERE pj = @s;", nOro, 0, sPj );
+        GRM_exec( "UPDATE grm_miembro SET balanza = balanza - @a WHERE pj = @s;", nOro - nTributo, 0, sPj );
     }
     SendMessageToPC( oPJ, "Tu balanza de intercambio quedó en " + IntToString( nPorc ) + "%." );
     ExportSingleCharacter( oPJ );
