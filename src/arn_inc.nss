@@ -7,6 +7,9 @@ El PJ apuesta contra Gloin el oro que pagaria una mision de jefe a su nivel: si 
 XP de mision); si pierde (muere o se va) Gloin se queda el oro. Al morir en el reto revive sin penalidad.
 La criatura se trata como jefe (vida maxima y botin de ultimo refuerzo); matarla da XP y botin por el sistema de premios
 (x QST_FACTOR_PREMIO), y mientras dura el reto el area toma como CR el nivel del retador (despues se restaura).
+Al empezar, el retador y la criatura aparecen dentro del recinto, las puertas se traban y los guardias vitorean desde afuera.
+Todo camino de salida pasa por ARN_cerrar (abre las puertas). Si la criatura desaparece sin morir, o pasan 15 minutos, se
+anula y se devuelve la apuesta.
 No hay golems, demonios, diablos, dragones ni humanoides. Para cambiar las criaturas editar ARN_lista.
 Scripts: arn_load (al cargar el modulo), arn_gloin (dialogo de Gloin); la ventana se atiende desde qst_nui.
 *********************************************************************************/
@@ -20,6 +23,9 @@ const int    ARN_NIVEL_MIN = 3;
 const int    ARN_NIVEL_MAX = 13;
 const int    ARN_ESPERA    = 18000; // 5 horas reales
 const string ARN_VENTANA   = "arn_ventana";
+const int    ARN_PULSOS_MAX = 450;  // pulsos de 2 s: a los 15 minutos el reto se anula
+const string ARN_TAG_PUERTA  = "FenceDoor";
+const string ARN_TAG_GUARDIA = "LastRest3";
 
 // Resrefs (separados y terminados en coma) de las criaturas de cada CR.
 string ARN_lista( int nCr );
@@ -126,6 +132,49 @@ void ARN_ventana( object pc, object gloin ) {
     NuiCreate( pc, jVentana, ARN_VENTANA );
 }
 
+// Traba (bCerrar) o abre las puertas del recinto.
+void ARN_puertas( object oArea, int bCerrar );
+void ARN_puertas( object oArea, int bCerrar ) {
+    object o = GetFirstObjectInArea( oArea );
+    while( GetIsObjectValid( o ) ) {
+        if( GetObjectType( o ) == OBJECT_TYPE_DOOR && GetTag( o ) == ARN_TAG_PUERTA ) {
+            if( bCerrar ) {
+                AssignCommand( o, ActionCloseDoor( o ) );
+                SetLockKeyRequired( o, TRUE );
+                SetLocked( o, TRUE );
+                SetPlotFlag( o, TRUE ); // que no la derriben
+            }
+            else {
+                SetLockKeyRequired( o, FALSE );
+                SetLocked( o, FALSE );
+                AssignCommand( o, ActionOpenDoor( o ) );
+            }
+        }
+        o = GetNextObjectInArea( oArea );
+    }
+}
+
+// Los guardias se arriman al recinto y vitorean (bSigue), o vuelven a su ronda.
+void ARN_publico( object oArea, int bSigue );
+void ARN_publico( object oArea, int bSigue ) {
+    object o = GetFirstObjectInArea( oArea );
+    while( GetIsObjectValid( o ) ) {
+        if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && GetTag( o ) == ARN_TAG_GUARDIA ) {
+            AssignCommand( o, ClearAllActions() );
+            if( bSigue ) {
+                int nGrito = Random( 3 );
+                AssignCommand( o, ActionMoveToLocation( Location( oArea, Vector( 45.0, 45.0, 0.0 ), 0.0 ), TRUE ) );
+                AssignCommand( o, ActionPlayAnimation( nGrito == 0 ? ANIMATION_FIREFORGET_VICTORY1 :
+                    ( nGrito == 1 ? ANIMATION_FIREFORGET_VICTORY2 : ANIMATION_FIREFORGET_VICTORY3 ) ) );
+                DelayCommand( 1.5, AssignCommand( o, PlayVoiceChat( VOICE_CHAT_CHEER ) ) );
+            }
+            else
+                ExecuteScript( "nw_walk_wp", o );
+        }
+        o = GetNextObjectInArea( oArea );
+    }
+}
+
 // Cierra el reto y devuelve el area a como estaba.
 void ARN_cerrar( object oArea );
 void ARN_cerrar( object oArea ) {
@@ -137,6 +186,22 @@ void ARN_cerrar( object oArea ) {
     SetLocalInt( oArea, RS_crArea_PN, GetLocalInt( oArea, "ARNcrOrig" ) );
     SetLocalInt( oArea, RS_factorTransitoArea_PN, GetLocalInt( oArea, "ARNftaOrig" ) );
     DeleteLocalInt( oArea, "ARNactivo" );
+    ARN_puertas( oArea, FALSE );
+    ARN_publico( oArea, FALSE );
+}
+
+// Anula el reto: retira la criatura y devuelve la apuesta.
+void ARN_anular( object oArea );
+void ARN_anular( object oArea ) {
+    object pc = GetLocalObject( oArea, "ARNpj" );
+    object c = GetLocalObject( oArea, "ARNboss" );
+    if( GetIsObjectValid( c ) && !GetIsDead( c ) )
+        DestroyObject( c );
+    if( GetIsObjectValid( pc ) ) {
+        GiveGoldToCreature( pc, GetLocalInt( oArea, "ARNoro" ) );
+        SendMessageToPC( pc, "Gloin anula el reto y te devuelve la apuesta." );
+    }
+    ARN_cerrar( oArea );
 }
 
 // Sigue la pelea: paga si la criatura cae; la retira si el retador se fue o cayo.
@@ -148,7 +213,7 @@ void ARN_vigilar( object oArea, int nSerie ) {
     object c = GetLocalObject( oArea, "ARNboss" );
     object gloin = GetLocalObject( oArea, "ARNgloin" );
     int bPjEnPie = GetIsObjectValid( pc ) && !GetIsDead( pc ) && GetArea( pc ) == oArea;
-    if( !GetIsObjectValid( c ) || GetIsDead( c ) ) {
+    if( GetIsObjectValid( c ) && GetIsDead( c ) ) {
         if( bPjEnPie ) {
             int nApuesta = GetLocalInt( oArea, "ARNoro" );
             GiveGoldToCreature( pc, 2 * nApuesta );
@@ -165,6 +230,14 @@ void ARN_vigilar( object oArea, int nSerie ) {
         ARN_cerrar( oArea );
         return;
     }
+    int nPulso = GetLocalInt( oArea, "ARNpulso" ) + 1;
+    SetLocalInt( oArea, "ARNpulso", nPulso );
+    if( !GetIsObjectValid( c ) || nPulso >= ARN_PULSOS_MAX ) { // la criatura no esta o la pelea no termina
+        ARN_anular( oArea );
+        return;
+    }
+    if( nPulso % 3 == 0 )
+        ARN_publico( oArea, TRUE );
     DelayCommand( 2.0, ARN_vigilar( oArea, nSerie ) );
 }
 
@@ -198,8 +271,8 @@ void ARN_soltar( object pc, object gloin ) {
     }
     object oArea = GetArea( gloin );
     int nNivel = QST_nivelPj( pc );
-    // centro del recinto
-    location l = Location( oArea, Vector( 45.0, 45.0, 0.0 ), 270.0 );
+    // dentro del recinto, cada uno junto a una puerta
+    location l = Location( oArea, Vector( 59.0, 45.0, 0.0 ), 180.0 );
     object c = RS_crearCriatura( ARN_elegir( nNivel ), l );
     if( !GetIsObjectValid( c ) ) {
         WriteTimestampedLogEntry( "ARENA: no se pudo crear la criatura de CR " + IntToString( nNivel ) );
@@ -238,6 +311,11 @@ void ARN_soltar( object pc, object gloin ) {
         }
         o = GetNextObjectInArea( oArea );
     }
+    SetLocalInt( oArea, "ARNpulso", 0 );
+    AssignCommand( pc, ClearAllActions( TRUE ) );
+    AssignCommand( pc, JumpToLocation( Location( oArea, Vector( 31.0, 45.0, 0.0 ), 0.0 ) ) );
+    ARN_puertas( oArea, TRUE );
+    ARN_publico( oArea, TRUE );
     AssignCommand( gloin, SpeakString( "¡Abran la jaula!" ) );
     DelayCommand( 2.0, AssignCommand( c, ActionAttack( pc ) ) );
     DelayCommand( 2.0, ARN_vigilar( oArea, GetLocalInt( oArea, "ARNserie" ) ) );
