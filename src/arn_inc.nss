@@ -10,6 +10,8 @@ La criatura se trata como jefe (vida maxima y botin de ultimo refuerzo); matarla
 Al empezar, el retador y la criatura aparecen dentro del recinto, las puertas se traban y los guardias vitorean desde afuera.
 Todo camino de salida pasa por ARN_cerrar (abre las puertas). Si la criatura desaparece sin morir, o pasan 15 minutos, se
 anula y se devuelve la apuesta.
+Tras la muerte de la criatura o del retador la arena descansa 5 minutos para todos. La criatura que queda viva se va atrapada
+en una red. Gloin y los guardias comentan el resultado segun la fama o la infamia del retador.
 No hay golems, demonios, diablos, dragones ni humanoides. Para cambiar las criaturas editar ARN_lista.
 Scripts: arn_load (al cargar el modulo), arn_gloin (dialogo de Gloin); la ventana se atiende desde qst_nui.
 *********************************************************************************/
@@ -23,6 +25,7 @@ const int    ARN_NIVEL_MIN = 3;
 const int    ARN_NIVEL_MAX = 13;
 const int    ARN_ESPERA    = 18000; // 5 horas reales
 const string ARN_VENTANA   = "arn_ventana";
+const int    ARN_PAUSA      = 300;  // 5 minutos entre peleas desde la ultima muerte (para cualquier retador)
 const int    ARN_PULSOS_MAX = 450;  // pulsos de 2 s: a los 15 minutos el reto se anula
 const string ARN_TAG_PUERTA  = "FenceDoor";
 const string ARN_TAG_GUARDIA = "LastRest3";
@@ -104,7 +107,10 @@ string ARN_impedimento( object pc, object gloin ) {
         return "No tengo nada en las jaulas que esté a tu altura.";
     if( GetLocalInt( GetArea( gloin ), "ARNactivo" ) )
         return "La arena está ocupada. Espera tu turno.";
-    int n = ARN_falta( pc );
+    int n = GetLocalInt( GetArea( gloin ), "ARNlibre" ) - QST_ahora();
+    if( n > 0 )
+        return "Todavía estamos limpiando la arena. Vuelve en " + IntToString( ( n + 59 ) / 60 ) + " min.";
+    n = ARN_falta( pc );
     if( n > 0 )
         return "Ya tuviste lo tuyo. Vuelve en " + IntToString( n / 3600 ) + " h " + IntToString( ( n % 3600 ) / 60 ) + " min.";
     if( GetGold( pc ) < ARN_apuesta( pc ) )
@@ -196,6 +202,112 @@ void ARN_publico( object oArea, int bSigue ) {
     }
 }
 
+// Atrapa a la criatura que quedo viva y la retira, a la vista de los que miran.
+void ARN_red( object c );
+void ARN_red( object c ) {
+    if( !GetIsObjectValid( c ) || GetIsDead( c ) )
+        return;
+    SetPlotFlag( c, TRUE ); // que no la maten ni dé premio mientras se la llevan
+    AssignCommand( c, ClearAllActions( TRUE ) );
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, EffectCutsceneParalyze(), c );
+    AssignCommand( c, SpeakString( "*una gran red cae sobre la criatura y es atrapada rápidamente*" ) );
+    DestroyObject( c, 3.0 );
+}
+
+// Una frase del publico. nInfame y sQuien ("" si no lo reconocen) salen de la reputacion del retador.
+string ARN_frase( int bGano, int nInfame, string sQuien, int i );
+string ARN_frase( int bGano, int nInfame, string sQuien, int i ) {
+    if( bGano ) {
+        if( nInfame ) {
+            switch( i ) {
+                case 0: return "Bah, ganó esa escoria. ¡Y yo que había apostado en contra!";
+                case 1: return "Cobré mi apuesta, pero no pienso aplaudirle a alguien así.";
+                case 2: return "Hasta los canallas tienen suerte. Ahí van mis monedas.";
+            }
+            return "¡Buuu! Que se lleve su oro y se largue.";
+        }
+        if( sQuien != "" ) {
+            switch( i ) {
+                case 0: return "¡" + sQuien + "! ¡" + sQuien + "! ¡Sabía que no me fallaría, gané la apuesta!";
+                case 1: return "Aposté contra " + sQuien + "... en qué estaría pensando. Perdí la paga.";
+                case 2: return "¡Esto se lo cuento a mis nietos: vi pelear a " + sQuien + "!";
+            }
+            return "¡Doblé mi dinero con " + sQuien + "! ¡La próxima ronda la pago yo!";
+        }
+        switch( i ) {
+            case 0: return "¿Ganó? ¡Ganó! Me debes cinco monedas.";
+            case 1: return "Adiós a mi paga. No daba un cobre por ese.";
+            case 2: return "¡Ja! Yo fui el único que apostó por el nuevo.";
+        }
+        return "Anota esa cara, que va a dar que hablar.";
+    }
+    if( nInfame ) {
+        switch( i ) {
+            case 0: return "¡Se lo tenía merecido! Y encima gano la apuesta.";
+            case 1: return "Nadie lo va a llorar. Paga, que aposté por la bestia.";
+            case 2: return "Lástima de mis monedas; por él, ninguna.";
+        }
+        return "Que se quede ahí tirado un rato, que aprenda.";
+    }
+    if( sQuien != "" ) {
+        switch( i ) {
+            case 0: return "No puede ser... ¡había apostado todo por " + sQuien + "!";
+            case 1: return "Hasta " + sQuien + " tiene un mal día. Yo cobro igual.";
+            case 2: return "¡Ánimo, " + sQuien + "! La próxima será tuya.";
+        }
+        return "Aposté contra " + sQuien + " y gané. No se lo digan.";
+    }
+    switch( i ) {
+        case 0: return "Te lo dije. Paga.";
+        case 1: return "Ahí van mis monedas... qué pelea tan corta.";
+        case 2: return "Otro que creyó que era fácil.";
+    }
+    return "¡Gané! La bestia nunca me falla.";
+}
+
+string ARN_fraseGloin( int bGano, int nInfame, string sQuien );
+string ARN_fraseGloin( int bGano, int nInfame, string sQuien ) {
+    int i = Random( 3 );
+    if( bGano ) {
+        if( nInfame )
+            return i == 0 ? "Toma tu oro. No me gusta tu fama, pero una apuesta es una apuesta." :
+                ( i == 1 ? "Ganaste. Cuenta las monedas fuera de mi posada." : "Hasta a los de tu calaña les pago. Toma." );
+        if( sQuien != "" )
+            return i == 0 ? "¡" + sQuien + "! Me has vaciado la bolsa, pero has llenado la posada. Toma." :
+                ( i == 1 ? "Perder contra " + sQuien + " casi es un honor. Casi." : "¡Ronda para todos, que " + sQuien + " ha ganado!" );
+        return i == 0 ? "¡Por las barbas de mi abuelo! Toma, te lo has ganado." :
+            ( i == 1 ? "¿De dónde has salido tú? Toma tu oro." : "Me equivoqué contigo. Y me sale caro." );
+    }
+    if( nInfame )
+        return i == 0 ? "La casa gana, y a nadie le va a pesar." :
+            ( i == 1 ? "El oro se queda conmigo. No esperes consuelo." : "Levántate y vete antes de que alguien cobre tu recompensa." );
+    if( sQuien != "" )
+        return i == 0 ? "Lo siento, " + sQuien + ". El oro se queda conmigo." :
+            ( i == 1 ? "Quién lo diría, " + sQuien + " en el suelo de mi arena." : "Otra vez será, " + sQuien + ". La casa gana." );
+    return i == 0 ? "El oro se queda conmigo. Otra vez será." :
+        ( i == 1 ? "Arriba, que de muerto no me sirves." : "Te lo advertí. La casa gana." );
+}
+
+// Gloin y los guardias comentan el resultado segun la reputacion del retador (infamia o fama reconocida).
+void ARN_reaccion( object oArea, object pc, object gloin, int bGano );
+void ARN_reaccion( object oArea, object pc, object gloin, int bGano ) {
+    int nInfame = INF_nivel( INF_get( pc ) ) >= INF_NIVEL_BUSCADO;
+    int nForma = QST_formaDeLlamar( pc, gloin );
+    string sQuien = nForma > 0 ? QST_tratamiento( pc, nForma ) : "";
+    AssignCommand( gloin, SpeakString( ARN_fraseGloin( bGano, nInfame, sQuien ) ) );
+    int i = Random( 4 );
+    float fEspera = 1.5;
+    object o = GetFirstObjectInArea( oArea );
+    while( GetIsObjectValid( o ) ) {
+        if( GetObjectType( o ) == OBJECT_TYPE_CREATURE && GetTag( o ) == ARN_TAG_GUARDIA ) {
+            DelayCommand( fEspera, AssignCommand( o, SpeakString( ARN_frase( bGano, nInfame, sQuien, i ) ) ) );
+            i = ( i + 1 ) % 4;
+            fEspera += 1.5;
+        }
+        o = GetNextObjectInArea( oArea );
+    }
+}
+
 // Cierra el reto y devuelve el area a como estaba.
 void ARN_cerrar( object oArea );
 void ARN_cerrar( object oArea ) {
@@ -216,8 +328,7 @@ void ARN_anular( object oArea );
 void ARN_anular( object oArea ) {
     object pc = GetLocalObject( oArea, "ARNpj" );
     object c = GetLocalObject( oArea, "ARNboss" );
-    if( GetIsObjectValid( c ) && !GetIsDead( c ) )
-        DestroyObject( c );
+    ARN_red( c );
     if( GetIsObjectValid( pc ) ) {
         GiveGoldToCreature( pc, GetLocalInt( oArea, "ARNoro" ) );
         SendMessageToPC( pc, "Gloin anula el reto y te devuelve la apuesta." );
@@ -239,15 +350,18 @@ void ARN_vigilar( object oArea, int nSerie ) {
             int nApuesta = GetLocalInt( oArea, "ARNoro" );
             GiveGoldToCreature( pc, 2 * nApuesta );
             CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nApuesta );
+            ARN_reaccion( oArea, pc, gloin, TRUE ); // antes de sumar la fama: hablan de quien era al entrar
             QST_sumarFama( pc, QST_XP_MIN + Random( QST_XP_MAX - QST_XP_MIN + 1 ) );
-            AssignCommand( gloin, SpeakString( "¡Por las barbas de mi abuelo! Toma, te lo has ganado." ) );
         }
+        SetLocalInt( oArea, "ARNlibre", QST_ahora() + ARN_PAUSA );
         ARN_cerrar( oArea );
         return;
     }
     if( !bPjEnPie ) {
-        DestroyObject( c );
-        AssignCommand( gloin, SpeakString( "El oro se queda conmigo. Otra vez será." ) );
+        ARN_red( c );
+        if( GetIsObjectValid( pc ) )
+            ARN_reaccion( oArea, pc, gloin, FALSE );
+        SetLocalInt( oArea, "ARNlibre", QST_ahora() + ARN_PAUSA );
         ARN_cerrar( oArea );
         return;
     }
@@ -272,14 +386,14 @@ int ARN_onMuertePJ( object pc ) {
     if( !GetLocalInt( oArea, "ARNactivo" ) || GetLocalObject( oArea, "ARNpj" ) != pc )
         return FALSE;
     object c = GetLocalObject( oArea, "ARNboss" );
-    if( GetIsObjectValid( c ) && !GetIsDead( c ) )
-        DestroyObject( c );
+    ARN_red( c );
+    SetLocalInt( oArea, "ARNlibre", QST_ahora() + ARN_PAUSA );
     ARN_cerrar( oArea );
     Raise( pc );
     object gloin = GetLocalObject( oArea, "ARNgloin" );
     AssignCommand( pc, ClearAllActions( TRUE ) );
     AssignCommand( pc, JumpToLocation( GetLocation( gloin ) ) );
-    AssignCommand( gloin, SpeakString( "Arriba, que de muerto no me sirves. El oro se queda conmigo." ) );
+    ARN_reaccion( oArea, pc, gloin, FALSE );
     return TRUE;
 }
 
