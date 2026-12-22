@@ -5,7 +5,8 @@ Junto al cofre personal de cada banco hay un "Cofre del gremio". Al usarlo se ab
 del gremio, que se arrastran como en el cofre personal. Hay UNO por gremio a la vez: si otro miembro lo está usando, se espera.
 La base (grm_objeto) es un espejo del contenido del contenedor: se reescribe unos segundos despues de cada cambio y al
 cerrar, asi un objeto devuelto (sin permiso, o por la balanza de intercambio del CIB) nunca queda duplicado.
-Los objetos conservan su propietario del CIB: quien retira lo de otro paga balanza de intercambio como en un trueque.
+BALANZA DE INTERCAMBIO (CIB): guardar la baja en el valor del objeto y retirar la sube, contra el tope del CIB; guardar y
+retirar lo mismo queda en cero. El retiro se resuelve en CIB_retirarDelGremio (cib_frente).
 *********************************************************************************/
 
 #include "grm_inc"
@@ -129,27 +130,28 @@ void GRM_cofreCambio() {
                 ActionGiveItem( oItem, oPJ );
                 return;
             }
-            SetLocalInt( oItem, "GRMen", TRUE );
+            SetLocalInt( oItem, "GRMen", nGrm );
             SetLocalString( oItem, "GRMpj", GetObjectUUID( oPJ ) );
             SetLocalString( oItem, "GRMquien", GetName( oPJ ) );
             if( CIB_getNombrePropietario( oItem ) == "" )
                 CIB_asignarPropietario( oItem, oPJ );
+            // guardar baja la balanza de intercambio del propietario (retirar la sube: CIB_retirarDelGremio)
+            int nValor = CIB_getItemGenuineGoldValue( oItem );
+            struct CIB_Balance balance = CIB_getBalance( CIB_getNombrePropietario( oItem ) );
+            int nPorc = CIB_getBalancePorcentual( CIB_registrarPerdida( balance, nValor ), balance );
+            SendMessageToPC( oPJ, "Tu balanza de intercambio quedó en " + IntToString( nPorc ) + "%." );
+            GRM_exec( "UPDATE grm_miembro SET balanza = balanza - @a WHERE pj = @s;", nValor, 0, GetObjectUUID( oPJ ) );
             GRM_avisar( nGrm, GetName( oPJ ) + " guardó " + GetName( oItem ) + " en el cofre." );
         }
     }
     else if( GetInventoryDisturbType() == INVENTORY_DISTURB_TYPE_REMOVED ) {
+        // permiso, tope y balanza se resuelven al adquirirlo (CIB_retirarDelGremio)
         if( GetLocalInt( oItem, "GRMrech" ) ) {
             DeleteLocalInt( oItem, "GRMrech" );
             return;
         }
-        if( !bMiembro || !( GRM_permisos( oPJ ) & GRM_P_BOVEDA ) ) {
-            SendMessageToPC( oPJ, "Tu rango no permite retirar objetos del cofre del gremio." );
-            ActionTakeItem( oItem, oPJ );
-        }
-        else {
-            DeleteLocalInt( oItem, "GRMen" );
-            GRM_avisar( nGrm, GetName( oPJ ) + " retiró " + GetName( oItem ) + " del cofre." );
-        }
+        if( bMiembro && ( GRM_permisos( oPJ ) & GRM_P_BOVEDA ) )
+            GRM_avisar( nGrm, GetName( oPJ ) + " saca " + GetName( oItem ) + " del cofre." );
     }
     SetLocalInt( oPJ, "isExportPending", TRUE ); // se exporta en el proximo heartbeat
     // otra pasada mas tarde: el CIB puede devolver el objeto unos segundos despues

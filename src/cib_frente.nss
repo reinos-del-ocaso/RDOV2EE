@@ -487,10 +487,52 @@ void CIB_intentarAdquirirItemAjeno( object acquiredBy, object acquiredItem, obje
 }
 
 
+// (12/2026) Item que sale del Cofre del gremio (marca "GRMen" = id del gremio, ver grm_cofre_inc). La balanza ya bajo a quien lo
+// guardo, asi que quien lo retira la sube (guardar y retirar uno mismo queda en cero). Sin permiso, o si supera el tope, vuelve.
+void CIB_retirarDelGremio( object item, object desde, object pj );
+void CIB_retirarDelGremio( object item, object desde, object pj ) {
+    int nGrm = GetLocalInt( item, "GRMen" );
+    string sPj = GetObjectUUID( pj );
+    sqlquery q = SqlPrepareQueryCampaign( "rdo_gremio", "SELECT m.rango, COALESCE(r.permisos, 0) FROM grm_miembro m LEFT JOIN grm_rango r ON r.grm = m.grm AND r.rango = m.rango WHERE m.pj = @p AND m.grm = @g;" );
+    SqlBindString( q, "@p", sPj );
+    SqlBindInt( q, "@g", nGrm );
+    if( !SqlStep( q ) || ( SqlGetInt( q, 0 ) != 1 && !( SqlGetInt( q, 1 ) & 1 ) ) ) { // 1 = permiso de boveda (GRM_P_BOVEDA)
+        SendMessageToPC( pj, "Tu rango no permite retirar objetos del cofre del gremio." );
+        CIB_regresarItemAOrigen( desde, pj, item );
+        return;
+    }
+    int nValor = CIB_getItemGenuineGoldValue( item );
+    struct CIB_Balance balance = CIB_getBalance( GetName( pj, TRUE ) );
+    if( !CIB_examinarPosibilidadAdquirir( balance, nValor ) ) {
+        FloatingTextStringOnCreature( "Tu balanza intercambio esta muy elevada para retirar este ítem.\nValor actual: " +
+            IntToString( CIB_getBalancePorcentual( balance.recibido - balance.dado, balance ) ) + "%", pj, FALSE );
+        CIB_regresarItemAOrigen( desde, pj, item );
+        return;
+    }
+    int nPorc = CIB_getBalancePorcentual( CIB_registrarAdquisicion( balance, nValor ), balance );
+    if( GetLocalString( item, "GRMpj" ) != sPj )
+        SetLocalInt( item, CIB_deTrueque_VN, TRUE ); // lo de otro: venderlo no sube el tope
+    DeleteLocalInt( item, "GRMen" );
+    SetStolenFlag( item, FALSE );
+    CIB_ponerMarcaPropietarioYMostrarMensajeAdquisicion( pj, item );
+    SendMessageToPC( pj, "Tu balanza de intercambio quedó en " + IntToString( nPorc ) + "%." );
+    q = SqlPrepareQueryCampaign( "rdo_gremio", "UPDATE grm_miembro SET balanza = balanza + @v WHERE pj = @p;" );
+    SqlBindInt( q, "@v", nValor );
+    SqlBindString( q, "@p", sPj );
+    SqlStep( q );
+    SetLocalInt( pj, "isExportPending", TRUE );
+}
+
+
 // funcion privada de CIB_onAcquire(...), llamada cuando un PC o DM adquiere un item
 void CIB_adquirirItem( object acquiredItem, object acquiredFrom, object acquiredBy ) {
     int estadoViejo = GetLocalInt( acquiredItem, CIB_estado_VN );
     int bDeTienda = FALSE;
+
+    if( GetLocalInt( acquiredItem, "GRMen" ) && !GetIsDM( acquiredBy ) && !GetIsDMPossessed( acquiredBy ) ) { // (12/2026) cofre del gremio
+        CIB_retirarDelGremio( acquiredItem, acquiredFrom, acquiredBy );
+        return;
+    }
 
     // si el item se obtiene de una tienda, resetear las variables que quedan en el item cuando tuvo un propietario PJ. Esto se hace aqui porque las tiendas no disparan evento cuando compran un item.
     if( GetObjectType( acquiredFrom ) == OBJECT_TYPE_STORE ) {

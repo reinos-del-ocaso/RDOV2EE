@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 9ee62ead; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 6c9f149f; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_escblock.nss (6 lineas)
 incluye: qst_inc

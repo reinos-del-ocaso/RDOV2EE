@@ -4,7 +4,7 @@ Autor: Claude para Reinos del Ocaso (12/2026).
 FUNDAR: en el Registrador de gremios (junto al banco de Benzor, Brosna y Tobaro; lo crea grm_load) se pide nombre y
 tratamiento ("como quieren que los llamen") y cuesta GRM_COSTO.
 REGISTRADOR (ventana "grm_npc"): único acceso al banco (oro) del gremio. Cualquier miembro deposita; retirar pide el
-permiso de bóveda. La balanza de oro de cada miembro baja al depositar y sube al retirar.
+permiso de bóveda. Oro y objetos cuentan en la balanza de intercambio (CIB): depositar la baja y retirar la sube.
 COFRE DEL GREMIO (grm_cofre_inc): los objetos, en un inventario como el del cofre del banco. Desde acá se abandona el gremio y se reclama el mando si el líder
 lleva más de GRM_DIAS_LIDER días sin entrar (lo puede reclamar el activo de rango más alto y más antiguo).
 /GUILD (ventana "grm_panel"): para quien tenga algún permiso. Invitar (cursor -> el otro recibe "grm_invita" y acepta o
@@ -21,6 +21,7 @@ las ventanas se atienden desde qst_nui.
 #include "qst_inc"
 #include "rdo_nom_inc"
 #include "rdo_nwnx_inc"
+#include "CIB_oro"
 
 const string GRM_DB          = "rdo_gremio";
 const int    GRM_COSTO       = 50000;
@@ -159,6 +160,7 @@ int GRM_cobrar( object oPJ, int nOro ) {
         AssignCommand( oPJ, TakeGoldFromCreature( nOro, oPJ, TRUE ) );
         DelayCommand( 1.0, DeleteLocalInt( oPJ, "GRMpago" ) );
     }
+    CIB_Oro_ajustarTrueque( oPJ, -nOro );
     return TRUE;
 }
 
@@ -260,8 +262,8 @@ void GRM_ventanaNpc( object oPJ ) {
     jCol = GRM_agregar( jCol, GRM_label( GRM_txt( "SELECT nombre FROM grm WHERE id = @a;", nGrm ) + " - " + sRango ) );
     jCol = GRM_agregar( jCol, GRM_label( GRM_textoFama( nGrm ) ) );
 
-    jCol = GRM_agregar( jCol, GRM_label( "BANCO: " + IntToString( GRM_num( "SELECT fondos FROM grm WHERE id = @a;", nGrm ) ) + " po   (tu balanza: " +
-        IntToString( GRM_num( "SELECT balanza FROM grm_miembro WHERE pj = @s;", 0, 0, GetObjectUUID( oPJ ) ) ) + ")" ) );
+    jCol = GRM_agregar( jCol, GRM_label( "BANCO: " + IntToString( GRM_num( "SELECT fondos FROM grm WHERE id = @a;", nGrm ) ) + " po   (tu aporte neto: " +
+        IntToString( -GRM_num( "SELECT balanza FROM grm_miembro WHERE pj = @s;", 0, 0, GetObjectUUID( oPJ ) ) ) + ")" ) );
     json jFila = JsonArray();
     jFila = JsonArrayInsert( jFila, GRM_campo( "grm_oro", "Cantidad", 9, 130.0 ) );
     jFila = JsonArrayInsert( jFila, GRM_boton( "Depositar", "grm_dep", 110.0 ) );
@@ -314,13 +316,22 @@ void GRM_oro( object oPJ, int nOro, int bRetirar ) {
     if( !nGrm || nOro <= 0 )
         return;
     string sPj = GetObjectUUID( oPJ );
+    // el oro del gremio cuenta en la balanza de intercambio (CIB): depositar la baja, retirar la sube
+    struct CIB_Balance balance = CIB_getBalance( GetName( oPJ, TRUE ) );
+    int nPorc;
     if( bRetirar ) {
         if( !( GRM_permisos( oPJ ) & GRM_P_BOVEDA ) || GRM_num( "SELECT fondos FROM grm WHERE id = @a;", nGrm ) < nOro ) {
             SendMessageToPC( oPJ, "No puedes retirar esa cantidad." );
             return;
         }
+        if( !CIB_examinarPosibilidadAdquirir( balance, nOro ) ) {
+            SendMessageToPC( oPJ, "Tu balanza de intercambio está muy elevada para retirar esa cantidad." );
+            return;
+        }
         GRM_exec( "UPDATE grm SET fondos = fondos - @b WHERE id = @a;", nGrm, nOro );
         GiveGoldToCreature( oPJ, nOro );
+        CIB_Oro_ajustarTrueque( oPJ, nOro );
+        nPorc = CIB_getBalancePorcentual( CIB_registrarAdquisicion( balance, nOro ), balance );
         GRM_exec( "UPDATE grm_miembro SET balanza = balanza + @a WHERE pj = @s;", nOro, 0, sPj );
     } else {
         if( GRM_num( "SELECT fondos FROM grm WHERE id = @a;", nGrm ) > 2000000000 - nOro || !GRM_cobrar( oPJ, nOro ) ) {
@@ -328,8 +339,10 @@ void GRM_oro( object oPJ, int nOro, int bRetirar ) {
             return;
         }
         GRM_exec( "UPDATE grm SET fondos = fondos + @b WHERE id = @a;", nGrm, nOro );
+        nPorc = CIB_getBalancePorcentual( CIB_registrarPerdida( balance, nOro ), balance );
         GRM_exec( "UPDATE grm_miembro SET balanza = balanza - @a WHERE pj = @s;", nOro, 0, sPj );
     }
+    SendMessageToPC( oPJ, "Tu balanza de intercambio quedó en " + IntToString( nPorc ) + "%." );
     ExportSingleCharacter( oPJ );
     GRM_avisar( nGrm, GetName( oPJ ) + ( bRetirar ? " retiró " : " depositó " ) + IntToString( nOro ) + " po." );
     GRM_ventanaNpc( oPJ );
@@ -393,7 +406,7 @@ void GRM_panel( object oPJ ) {
         string sI = IntToString( i );
         SetLocalString( oPJ, "GRMm_" + sI, sM );
         json jFila = JsonArray();
-        jFila = JsonArrayInsert( jFila, GRM_label( SqlGetString( q, 1 ) + " - " + SqlGetString( q, 3 ) + " (" + IntToString( SqlGetInt( q, 4 ) ) + ")", 300.0 ) );
+        jFila = JsonArrayInsert( jFila, GRM_label( SqlGetString( q, 1 ) + " - " + SqlGetString( q, 3 ) + " (" + IntToString( -SqlGetInt( q, 4 ) ) + ")", 300.0 ) );
         if( sM != sPj && nR > nYo ) {
             if( nPerm & GRM_P_PROMOVER ) {
                 jFila = JsonArrayInsert( jFila, GRM_boton( "Subir", "grm_sube_" + sI, 60.0, nR - 1 >= nYo && nR > 2 ) );
