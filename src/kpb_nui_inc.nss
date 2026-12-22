@@ -1,7 +1,7 @@
 /************************ Cuenta personal del banco (ventana NUI) **************
 (12/2026) Reemplaza en el dialogo del banquero las opciones de depositar, retirar y ver el saldo.
-Mismos datos ("kpb_bank") y mismo tributo que el dialogo anterior (kpb_predep* + kpb_depositar): 3% de lo que
-(saldo + 2 x deposito) supere la fortuna estandar, descontado del deposito. Las cuentas de gremio no lo pagan.
+Mismos datos ("kpb_bank") que el dialogo anterior. Tributo: 3% de la parte del deposito que queda por encima de la
+fortuna estandar del PJ, descontado del deposito. Las cuentas de gremio no lo pagan.
 Ventana "kpb_cuenta"; los clics llegan por qst_nui. La abre kpb_nui_abrir.
 *********************************************************************************/
 #include "nw_inc_nui"
@@ -18,7 +18,9 @@ int KPB_saldo( object oPC ) {
 
 int KPB_tributo( object oPC, int nDeposito );
 int KPB_tributo( object oPC, int nDeposito ) {
-    int nExceso = KPB_saldo( oPC ) + nDeposito + nDeposito - Goods_GetStandardTotalWealth( oPC );
+    int nExceso = KPB_saldo( oPC ) + nDeposito - Goods_GetStandardTotalWealth( oPC );
+    if( nExceso > nDeposito )
+        nExceso = nDeposito; // (12/2026) lo que ya estaba en la cuenta no vuelve a pagar
     return nExceso > 0 ? FloatToInt( nExceso * 0.03 ) : 0;
 }
 
