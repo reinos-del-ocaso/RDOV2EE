@@ -127,6 +127,10 @@ void IPS_examenAbrir( object oPJ, object oItem ) {
             sTxt += IPS_examenTextoMaldito( sMaldito );
             IPS_examenMarcarMaldito( oItem, sMaldito );
         }
+        // (12/2026) arma doble: si el estudio parcial reconocio la CA, queda en el nombre
+        string sDescCA = IPS_ItemProperty_getDescriptorAt( IPS_ItemProperty_Index_AC_BONUS, oItem );
+        if( sDescCA != "" && IPS_ItemProperty_inspect( sDescCA, oItem, 75, nHabilidad ) != "" )
+            CaArma_marcarNombre( oItem, TRUE );
         sTxt += "\n\nNo logras estudiarlo por completo. Un mercader que identifique ítems podría hacerlo: llévaselo, abre su tienda y vuelve a examinarlo ahí.";
         if( IPS_examenPuedePagar( oPJ, oItem ) ) {
             nCosto = IPS_examenCosto( oItem );

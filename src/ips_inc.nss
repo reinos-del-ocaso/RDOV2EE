@@ -249,11 +249,15 @@ void IPS_Item_addOnCreationProperties( object item, string propertiesArray ) {
     }
 }
 
-// (12/2026) arma doble con CA en la etiqueta: lo avisa en el nombre
+// (12/2026) arma doble con CA: lo avisa en el nombre una vez identificada (como las maldiciones)
 void IPS_Item_marcarCaEscudo( object item );
 void IPS_Item_marcarCaEscudo( object item ) {
-    if( CaArma_esDoble( item ) && IPS_Item_getIsAdept( item ) )
-        CaArma_marcarNombre( item, IPS_ItemProperty_getDescriptorAt( IPS_ItemProperty_Index_AC_BONUS, item ) != "" );
+    if( !CaArma_esDoble( item ) || !IPS_Item_getIsAdept( item ) )
+        return;
+    if( IPS_ItemProperty_getDescriptorAt( IPS_ItemProperty_Index_AC_BONUS, item ) == "" )
+        CaArma_marcarNombre( item, FALSE ); // perdio la CA en la forja
+    else if( IPS_Item_getIsKnown( item ) )
+        CaArma_marcarNombre( item, TRUE );
 }
 
 // Crea un item a partir de la plantilla dada por 'baseItemTemplate', y lo pone dentro de 'destinationContainer'.
@@ -387,6 +391,7 @@ void IPS_Item_setAsKnown( object item, object equiper ) {
         else
             IPS_Item_activateChosenProperties( item, equiper, 0, IPS_ItemProperty_Attribute_IS_DYNAMIC|IPS_ItemProperty_Attribute_IS_IRREMOVABLE ); // activa las instancias que no son DYNAMIC ni IRREMOVABLE, o sea que activa las que son STATIC no IRREMOVIBLES
     }
+    IPS_Item_marcarCaEscudo( item );
 }
 
 

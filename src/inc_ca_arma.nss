@@ -40,7 +40,8 @@ int CaArma_guardar( object oItem ) {
     }
     if( nProp > 0 ) {
         SetLocalInt( oItem, CaArma_VN, nProp );
-        CaArma_marcarNombre( oItem, TRUE ); // armas con CA fija, sin IPS
+        if( GetStringLeft( GetTag( oItem ), 3 ) != "IPS" ) // las del IPS se marcan al identificarlas
+            CaArma_marcarNombre( oItem, TRUE ); // armas con CA fija
     } else
         nProp = GetLocalInt( oItem, CaArma_VN );
     return nProp;
