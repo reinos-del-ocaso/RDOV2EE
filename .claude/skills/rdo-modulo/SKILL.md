@@ -57,6 +57,11 @@ al morir, el **SPC** reparte XP segun ese FAE, el CR y el nivel del party; **QST
 7. **Mantene este skill al dia**: cada vez que aportes o cambies algo en un sistema (funciones, variables, tablas, scripts nuevos, infraestructura), actualiza en el mismo PR la referencia del sistema (`references/*.md`), esta guia y, si cambian firmas, el indice (`rdo.py indice`). Asi la proxima sesion no tiene que releer el codigo.
 8. **NWNX** (servidor `nwnxee/unified`, solo plugin Creature): `src/rdo_nwnx_inc.nss` (`RDO_nwnxCreature()`, `RDO_vidaCambiar`) con respaldo si no carga. **NWNX con FEX-Emu** (qemu crasheaba con `QEMU internal SIGSEGV` al arrancar NWNX; box64 colgaba la prueba): `instalar.sh` descarga FEX estatico (PeronGH/FEX-static) y lo registra en binfmt (prueba con un contenedor amd64 con limite de tiempo; si falla vuelve a qemu); `compose.yml` pone `NWNX_CREATURE_SKIP: "n"`. Interruptor en el modulo: `RDO_NWNX_ACTIVO` (`rdo_nwnx_inc.nss`); apagarlo si NWNX se desactiva en el servidor; ver `references/qst.md` y `rs-sge.md`.
 
+## Baul personal y SQLite (12/2026)
+
+- Baul personal: `kpb_ppis_inc` (+ `_start`, `_disturb`, `_cierre`). Guarda en cada cambio y al cerrar. El formato es una criatura `ppis_individual` en la campana `kpb_bank`: no cambiarlo, hay objetos de jugadores dentro.
+- Las bases SQLite guardan el texto en Windows-1252 sin convertir: si se escribe desde fuera del juego, usar esa codificacion (no UTF-8).
+
 ## Que NO hace este skill
 
 No ejecuta el juego ni compila (eso lo hace el CI). Las calculadoras `fae` y `sobrenivel` replican el codigo NWScript a la fecha del indice: si cambian las constantes,

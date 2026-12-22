@@ -1,67 +1,46 @@
-/////////////////////////////////
-//: Kittrell's Persistent Banking
-//: kbp_ppis_disturb.css
-//: Modified By: Brian J. Kittrell
-//: Modified On: 19-2-2004
-//:
-//: Originally By: OldManWhistler
-//: PPIS System
-/////////////////////////////////
-#include "CIB_frente"
+// OnInventoryDisturbed del contenedor del baul personal (ppis_invis_store). Ver kpb_ppis_inc.
+#include "kpb_ppis_inc"
 
-int PPISUserDefinedInventoryLimit(object oPC, int iCount, object oItem)
-{
-    // Maximum allowable items stored in the vault by any one player.
-    if(iCount > 30)
-    {
-        SendMessageToPC(oPC, "You may not store more than 30 items.");
-        return FALSE;
-    }
-    return TRUE;
-}
-
-const string PPIS_COUNT = "PPISCount";
-
-void main()
-{
-
+void main() {
     object oPC = GetLastDisturbed();
-    if (!GetIsPC(oPC)) return;
-    int iType = GetInventoryDisturbType();
     object oItem = GetInventoryDisturbItem();
-    SetLocalInt(oPC, "cambio", 1);
-    int iCount = GetLocalInt(OBJECT_SELF, PPIS_COUNT);
-    if (iType == INVENTORY_DISTURB_TYPE_ADDED)
-    {
-        if (GetItemStackSize(oItem) > 1)
-        {
-            DelayCommand(0.3, AssignCommand(OBJECT_SELF, ActionGiveItem(oItem, oPC)));
-            SendMessageToPC(oPC, "No se puede guardar Oro aqui");
-        }
-        if (GetHasInventory(oItem))
-        {
-            DelayCommand(0.3, AssignCommand(OBJECT_SELF, ActionGiveItem(oItem, oPC)));
-            SendMessageToPC(oPC, "No puedes poner bolsas aqui");
+    if( !GetIsPC( oPC ) || !GetIsObjectValid( oItem ) ) {
+        PPIS_guardarLuego();
+        return;
+    }
+    if( GetInventoryDisturbType() == INVENTORY_DISTURB_TYPE_ADDED ) {
+        string sNo = "";
+        if( GetResRef( oItem ) == CIB_Oro_item_RR || GetItemStackSize( oItem ) > 1 )
+            sNo = "No se puede guardar Oro ni objetos apilados aquí.";
+        else if( GetHasInventory( oItem ) )
+            sNo = "No puedes poner bolsas aquí.";
+        else if( PPIS_contar( OBJECT_SELF ) > PPIS_MAX )
+            sNo = "No puedes guardar más de " + IntToString( PPIS_MAX ) + " items.";
+        if( sNo != "" ) {
+            SendMessageToPC( oPC, sNo );
+            // el oro y las bolsas (con su contenido) vuelven por accion; el resto en el acto
+            if( GetHasInventory( oItem ) || GetResRef( oItem ) == CIB_Oro_item_RR ) {
+                SetLocalInt( oItem, "PPISrech", TRUE );
+                ActionGiveItem( oItem, oPC );
+            }
+            else if( GetIsObjectValid( CopyItem( oItem, oPC, TRUE ) ) ) {
+                SetLocalInt( oItem, "PPISrech", TRUE ); // se destruye al terminar el script: que no se guarde
+                DestroyObject( oItem );
+            }
+            PPIS_guardarLuego();
             return;
         }
-        if(!PPISUserDefinedInventoryLimit(oPC, iCount, oItem))
-        {
-            DelayCommand(0.3, AssignCommand(OBJECT_SELF, ActionGiveItem(oItem, oPC)));
-            return;
-        }
-        iCount++;
-        SetLocalInt(OBJECT_SELF, PPIS_COUNT, iCount);
-
-        // Agregado por Inquisidor - BEGIN
-        // Hace que 'oPC' sea el propietario de 'oItem' si no lo era. Esto evita burlar el CIB guardando en el cofre un ítem del que aún no se es propietario.
-        // Notar que cuando este scrip es ejecutado, el onUnaquire del PJ que guarda el item ya fue ejectutado.
+        DeleteLocalInt( oItem, "PPISrech" );
+        // hace propietario a quien guarda: evita burlar el CIB dejando en el baul un item que aun no es suyo
         CIB_asignarPropietario( oItem, oPC );
-        // Agregado por Inquisidor - END
     }
-    else if (iType == INVENTORY_DISTURB_TYPE_REMOVED)
-    {
-        iCount--;
-        SetLocalInt(OBJECT_SELF, PPIS_COUNT, iCount);
+    else if( GetInventoryDisturbType() == INVENTORY_DISTURB_TYPE_REMOVED && GetLocalInt( oItem, "PPISrech" ) ) {
+        DeleteLocalInt( oItem, "PPISrech" ); // termino de volver un rechazado
+        PPIS_guardarLuego();
+        return;
     }
-    SendMessageToPC(oPC, "Tienes "+IntToString(iCount)+" Items guardados");
+    PPIS_guardar( OBJECT_SELF );
+    PPIS_guardarLuego();
+    DelayCommand( 1.0, PPIS_exportar( oPC ) );
+    SendMessageToPC( oPC, "Tienes " + IntToString( PPIS_contar( OBJECT_SELF ) ) + " Items guardados" );
 }
