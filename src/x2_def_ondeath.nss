@@ -15,7 +15,6 @@ Custom OnDeath script
 #include "nigromancia_inc"
 #include "Horses_inc"
 #include "Mercenario_inc"
-#include "infamia_inc"
 
 void main() {
 
@@ -33,7 +32,9 @@ void main() {
         Horses_onHorseDeath();
 
     } else {
-        INF_onMuerteGuardia( OBJECT_SELF, GetLastKiller() );
+        SetLocalObject( OBJECT_SELF, "GRDagresor", GetLastKiller() ); // incidente si era un guardia
+        SetLocalInt( OBJECT_SELF, "GRDmato", TRUE );
+        ExecuteScript( "grd_agresion", OBJECT_SELF );
         ExecuteScript( "nw_c2_default7", OBJECT_SELF );
 
         //Lineas movidas a "nw_c2_default7"

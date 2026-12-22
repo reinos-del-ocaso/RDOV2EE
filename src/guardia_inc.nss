@@ -256,8 +256,11 @@ void GRD_resolverEnPaz( object oPC, string sDicho ) {
 void GRD_atacar( object oPC, string sDicho );
 void GRD_atacar( object oPC, string sDicho ) {
     object oGuardia = GetLocalObject( oPC, "GRDguardia" );
-    if( GetLocalInt( oPC, "GRDmodo" ) == 0 )
+    if( GetLocalInt( oPC, "GRDmodo" ) == 0 ) {
+        // (12/2026) el incidente de esta pelea ya queda anotado: los golpes que sigan no suman otro (grd_agresion)
+        SetLocalInt( oPC, "GRDagr" + GetLocalString( oPC, "GRDciudad" ), GRD_ahora() + FloatToInt( GRD_ENOJO_SEG ) );
         GRD_anotar( oPC, GetLocalString( oPC, "GRDciudad" ), 0 );
+    }
     else if( GetLocalInt( oPC, "GRDmodo" ) == 1 ) { // se resistio al arresto por infamia: si cae en manos de los guardias, la pena es el doble
         SetLocalInt( oPC, "INFdoble", TRUE );
         DelayCommand( GRD_DOBLE_SEG, DeleteLocalInt( oPC, "INFdoble" ) );

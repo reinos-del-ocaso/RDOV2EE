@@ -15,6 +15,11 @@ void main()
     if (GetPlotFlag(OBJECT_SELF))
         return;
 
+    if( GetLastSpellHarmful() ) {
+        SetLocalObject( OBJECT_SELF, "GRDagresor", GetLastSpellCaster() ); // incidente si es un guardia
+        ExecuteScript( "grd_agresion", OBJECT_SELF );
+    }
+
     if (GetLocalInt(OBJECT_SELF, "merc"))
         ExecuteScript("nw_ch_acb", OBJECT_SELF);
     else

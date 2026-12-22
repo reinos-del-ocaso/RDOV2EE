@@ -2,11 +2,10 @@
 Autor: Claude para Reinos del Ocaso (12/2026).
  - Matar a otro jugador da 1000-1500 puntos de infamia, mas el oro que suelta el cuerpo (bolsa del cuerpo). Ver ExecDeathActions y Muerte_perdidaDeBienes.
  - El nivel de infamia usa la misma tabla que la fama (QST_nivelFama): 2 desde 1.000, 3 desde 3.000, 4 desde 6.000...
- - Matar a un guardia da 1000-1500, sin oro (INF_onMuerteGuardia, desde x2_def_ondeath).
  - Ganar fama resta infamia punto por punto (QST_sumarFama llama a INF_restar).
  - Con infamia nivel 3 o mas el jugador es "buscado": matarlo no da infamia y los guardias pueden reconocerlo (guardia_inc).
  - Persistencia: campaign DB "rdo_guardia", tabla infamia(clave, puntos). Cache en el PJ (INFpts / INFcargado).
- Sin dependencias: lo incluyen qst_inc, muerte_inc, muerte_goodslost, guardia_inc y x2_def_ondeath.
+ Sin dependencias: lo incluyen qst_inc, muerte_inc, muerte_goodslost, guardia_inc y grd_agresion.
 *********************************************************************************/
 
 const int INF_NIVEL_BUSCADO = 3;
@@ -88,17 +87,6 @@ int INF_esGuardia( object o ) {
         return FALSE;
     return GetStringLeft( GetName( o ), 7 ) == "Guardia"
         || GetEventScript( o, EVENT_SCRIPT_CREATURE_ON_HEARTBEAT ) == "dw_weaponcheck";
-}
-
-// (12/2026) Matar a un guardia da la misma infamia que matar a un jugador (sin el oro). Vale tambien si lo mata un compañero.
-void INF_onMuerteGuardia( object oGuardia, object oAsesino );
-void INF_onMuerteGuardia( object oGuardia, object oAsesino ) {
-    if( !INF_esGuardia( oGuardia ) )
-        return;
-    while( GetIsObjectValid( GetMaster( oAsesino ) ) )
-        oAsesino = GetMaster( oAsesino );
-    if( GetIsPC( oAsesino ) && !GetIsDM( oAsesino ) && !GetIsDMPossessed( oAsesino ) )
-        INF_sumar( oAsesino, INF_PVP_MIN + Random( INF_PVP_VAR + 1 ) );
 }
 
 // Ganar fama resta infamia punto por punto.

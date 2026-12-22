@@ -15,6 +15,9 @@ void main()
     if (GetPlotFlag(OBJECT_SELF))
         return;
 
+    SetLocalObject( OBJECT_SELF, "GRDagresor", GetLastAttacker() ); // incidente si es un guardia
+    ExecuteScript( "grd_agresion", OBJECT_SELF );
+
     if (GetLocalInt(OBJECT_SELF, "merc"))
         ExecuteScript("nw_ch_ac5", OBJECT_SELF);
     else
