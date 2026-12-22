@@ -1023,19 +1023,46 @@ string QST_fraseLlamado( object pc, int nForma ) {
     return "¡Eh, " + t + "! Hay oro de por medio, ¿te interesa?";
 }
 
-// Tirada de reconocimiento, una por mision: d20 + Saber local del NPC + nivel de fama contra 10. (12/2026) Si el PJ tiene el Kit de disfraz puesto
-// (RDOdisfTok, ver rdo_nom_inc) la tirada es contra el disfraz: la dificultad suma Disfrazarse; sin disfraz no suma ninguna habilidad.
+// (12/2026) Con el Kit de disfraz puesto, TRUE si el NPC igual reconoce al PJ: d20 + Saber local del NPC + nivel de fama contra
+// 10 + Disfrazarse. Se tira una sola vez por mision y por puesta de disfraz. Sin disfraz siempre TRUE.
+int QST_reconoce( object pc, object npc );
+int QST_reconoce( object pc, object npc ) {
+    string sTok = GetLocalString( pc, "RDOdisfTok" );
+    if( sTok == "" )
+        return TRUE;
+    string sVar = "QSTrec_" + GetLocalString( npc, "QSTid" ) + GetObjectUUID( pc ) + sTok;
+    int nRes = GetLocalInt( npc, sVar );
+    if( !nRes ) {
+        int nTirada = d20() + GetSkillRank( SKILL_LORE_LOCAL, npc ) + QST_nivelFama( QST_getFama( pc ) );
+        nRes = nTirada >= 10 + GetSkillRank( SKILL_DISGUISE, pc ) ? 1 : 2; // solo Disfrazarse (igual que los guardias)
+        SetLocalInt( npc, sVar, nRes );
+    }
+    return nRes == 1;
+}
+
+// Fama por entregar una mision: si quien la dio no reconoce al PJ disfrazado, no se entera de quien fue (tampoco suma al gremio).
+void QST_famaEntrega( object pc, object npc, int nDelta );
+void QST_famaEntrega( object pc, object npc, int nDelta ) {
+    if( !nDelta )
+        return;
+    if( QST_reconoce( pc, npc ) )
+        QST_sumarFama( pc, nDelta );
+    else
+        SendMessageToPC( pc, "No te ha reconocido bajo el disfraz: tu fama no cambia." );
+}
+
+// Tirada de reconocimiento, una por mision. (12/2026) Si el PJ tiene el Kit de disfraz puesto (RDOdisfTok, ver rdo_nom_inc) decide
+// QST_reconoce (contra Disfrazarse); sin disfraz: d20 + Saber local del NPC + nivel de fama contra 10.
 int QST_formaDeLlamar( object pc, object npc );
 int QST_formaDeLlamar( object pc, object npc ) {
     int nNivelFama = QST_nivelFama( QST_getFama( pc ) );
     if( nNivelFama < QST_FAMA_NOMBRE )
         return 0;
-    int nTirada = d20() + GetSkillRank( SKILL_LORE_LOCAL, npc ) + nNivelFama;
-    int nCd = 10;
     if( GetLocalString( pc, "RDOdisfTok" ) != "" ) {
-        nCd += GetSkillRank( SKILL_DISGUISE, pc ); // solo Disfrazarse (igual que los guardias)
+        if( !QST_reconoce( pc, npc ) )
+            return 0;
     }
-    if( nTirada < nCd )
+    else if( d20() + GetSkillRank( SKILL_LORE_LOCAL, npc ) + nNivelFama < 10 )
         return 0;
     return nNivelFama >= QST_FAMA_TITULO ? 2 : 1;
 }
@@ -1862,7 +1889,7 @@ void QST_abrirOferta( object pc, object npc ) {
 void QST_abrirEntrega( object pc, object npc );
 void QST_abrirEntrega( object pc, object npc ) {
     QST_cerrarVentanas( pc );
-    string sTrato = QST_tratamiento( pc, GetLocalInt( npc, "QSTforma" ) );
+    string sTrato = QST_tratamiento( pc, QST_reconoce( pc, npc ) ? GetLocalInt( npc, "QSTforma" ) : 0 );
     int nCd = 10 + GetLocalInt( npc, "QSTcr" );
     string sTexto =
         "¡Lo lograste, " + sTrato + "! Ya corre la voz por todo el lugar.\n\n" +
@@ -2122,7 +2149,7 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
                 CIB_registrarAdquiridoFueraDeTrueque( GetName( m, TRUE ), nOro );
                 SendMessageToPC( m, "Recompensa de la misión: " + IntToString( nXp ) + " de experiencia y " + IntToString( nOro ) + " de oro." );
                 QST_diario( m, 2 );
-                QST_sumarFama( m, nXp );
+                QST_famaEntrega( m, npc, nXp );
                 QST_salirMiembro( m, FALSE );
                 nPagados++;
             }
@@ -2141,7 +2168,7 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
         RTG_determineLoot( pc, Random_generateItemCr( GetLocalInt( npc, "QSTcr" ) ), QST_CAZA_TOKENS_BOTIN, OBJECT_INVALID, 0.0, IntToFloat( GetLocalInt( npc, "QSTcr" ) ) );
         SendMessageToPC( pc, "Además recibes un botín por el encargo: revisa tu inventario." );
     }
-    QST_sumarFama( pc, nDeltaFama );
+    QST_famaEntrega( pc, npc, nDeltaFama );
     AssignCommand( npc, SpeakString( sRespuesta ) );
     QST_terminar( npc, FALSE );
 }
@@ -2603,7 +2630,7 @@ void QST_escPagarDirecto( object npc ) {
                 CIB_registrarAdquiridoFueraDeTrueque( GetName( m, TRUE ), nOro );
                 SendMessageToPC( m, "Recompensa de la misión: " + IntToString( nXp ) + " de experiencia y " + IntToString( nOro ) + " de oro." );
                 QST_diario( m, 2 );
-                QST_sumarFama( m, nXp );
+                QST_famaEntrega( m, npc, nXp );
             }
             else
                 QST_diario( m, 3 );
