@@ -14,6 +14,7 @@
 #include "ClericCtrl_inc"
 #include "Mercenario_inc"
 #include "inc_bat_hechizos"
+#include "inc_bat_dotes"
 #include "qst_inc" // QST_esNpcDador: solo interrumpen los NPC que pueden dar una mision
 
 
@@ -55,6 +56,7 @@ void RestMeUp( int initialDamage ) {
         Mercenario_onPcSuccessfullyRest( subject );
 
         BatHechizosOnRest( subject ); // recuperacion gradual: borra desgaste y puntos
+        BatDotesOnRest( subject ); // (12/2026) idem para los usos diarios de dotes
 
         // CORREGIDO (12/2026): al terminar el descanso del PJ, sus henchmen (mercenarios) y familiares descansan con el.
         object asociado = GetFirstFactionMember( subject, FALSE );

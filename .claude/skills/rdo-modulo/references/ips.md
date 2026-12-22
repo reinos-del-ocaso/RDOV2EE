@@ -59,7 +59,7 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 | dano elemental 1d4, 1d6, 1d8, 1d10, 2d6 | dano solo +1..+5 | 5..17 | un tipo por objeto |
 | criticos masivos (armas no cortantes) | ataque solo | 5..17 | dados por tamano (`IPS_ItemProperty_MassiveCritical_dados`) |
 | poderoso +1..+5 | ataque solo | 5..17 | arco (corto +4), arrojadizas, honda (+3); no ballestas |
-| municion ilimitada +1..+5, o 1d6 fuego/frio/relampago | dano solo +1..+5; el 1d6 como +2 | 5..17 (1d6: 9) | nunca sale la basica; una sola por arma |
+| municion ilimitada +1..+5, o 1d6 fuego/frio/relampago | dano solo +1..+5; el 1d6 como +2 | 5..17 (1d6: 9) | nunca sale la basica; una sola por arma; sale en botin y en tiendas |
 | afilado, Hendedura mayor | dano +2 de espada larga | 9 | precio fijo |
 | efectos al golpear (75%, 1 asalto, CD 14) | encantamiento +2 | 9 | uno por arma; excluye vorpal y regeneracion vampirica |
 | vorpal (CD 14, la minima; actua en critico) | encantamiento +5 | 17 | solo cortantes; mismas exclusiones |
@@ -72,6 +72,9 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 | maldiciones | cada una descuenta un +3 | - | |
 
 - CR del item del botin (`Random_generateItemCr`): 80% el del encuentro; por lado +-1 4,5%, +-2 2,5%, +-3 1,5%, +-4 1%, +-5 0,5%. El CR del encuentro viaja en la variable de modulo `IPScrEncuentro` (parametro `crEncuentro` de `RTG_determineLoot`); en tiendas se usa el CR del nivel del item.
+- Una sola caracteristica (Fue, Des, Con, Int, Sab, Car) por objeto, en el generador (`ips_rpg_inc`) y en la forja (`FORJA_motivoRechazo`).
+- Las tres salvaciones especificas con a lo sumo 1 nivel de diferencia se fusionan en la universal del nivel mayor: generador, forja (`FORJA_fusionarSalvaciones`) y retroactivo (`IPS_Pj_fusionar` -> `IPS_Pj_fusionarSalvaciones`). (12/2026) Las tiendas generan las mismas propiedades que el botin; solo las maldiciones quedan fuera (`!isForAStore`), porque `Store_hasItemExpiredOrIsCursed` destruye los items malditos al abrir la tienda.
+- La variable `StoreItemsCr` de cada tienda **se usa como nivel del item, no como CR** (CR = nivel^0,8: 10 -> CR 6, 20 -> CR 11). Ornal esta en 10 y Sholo en 20 (12/2026).
 - Los items ya creados conservan el nivel guardado en la etiqueta; la forja los valora con la curva nueva.
 
 ## Regeneracion normal (12/2026)
@@ -79,6 +82,6 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 - Propiedad nueva del IPS: indice de descriptor `IPS_ItemProperty_Index_REGENERATION = 23`, feature `IPS_FEATURE_ID_REGENERATION = 12`. Solo en **amuletos, anillos y cinturones**; maximo **+3** (decidido por el dueño del modulo: es lo mas que cabe en la etiqueta del IPS). Es la regeneracion normal del juego (`ItemPropertyRegeneration`), distinta de la vampirica (id 8, solo armas).
 - **Costo**: +1, +2, +3 cuestan como un +3, +4, +5 de la curva principal (encuentros de CR 12, 15 y 17).
 - **No se apila** entre items equipados: atributo `BE_INTERACT`; `IPS_ItemProperty_Regeneration_apply` guarda el maximo aplicado en el sujeto (`RegenerationMax`) y solo agrega el aumento sobre ese maximo (igual que `AbilityBonus`). `_remove` quita la propiedad del item y borra `RegenerationMax`.
-- **Generacion** (`ips_rpg_inc.nss`, `ips_rtg_inc.nss`): cara de peso 20 en los dados de amuleto, anillo y cinturon (no en tiendas) y **solo si es la primera propiedad** (`numberOfPropertiesApplied == 0`), como fortificacion y las maldiciones: casi nunca sale.
+- **Generacion** (`ips_rpg_inc.nss`, `ips_rtg_inc.nss`): cara de peso 20 en los dados de amuleto, anillo y cinturon (tambien en tiendas) y **solo si es la primera propiedad** (`numberOfPropertiesApplied == 0`), como fortificacion y las maldiciones: casi nunca sale.
 - **Forja** (`forja_inc.nss`): extraible y encantable como las demas; gema defensiva, nombre "Regeneracion +N", tipo de gema = el del objeto (amuleto, anillo o cinturon); el tope +3 vale tambien ahi.
 - Referencia del juego (tablas estandar, no las del servidor): regeneracion tiene multiplicador 2 en `itempropdef.2da` y usa `iprp_meleecost`, asi que en el juego +10 valdria ~400.000 de oro; el IPS no sigue eso.

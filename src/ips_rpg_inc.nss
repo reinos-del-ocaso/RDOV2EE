@@ -56,6 +56,11 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
     int nDanoTipo = 0;
     float fAtaqueCosto = 0.0;
     float fDanoCosto = 0.0;
+    // (12/2026) para fusionar las tres salvaciones especificas en la universal (tipos 1..3)
+    int nFortaleza = 0;
+    int nVoluntad = 0;
+    int nReflejos = 0;
+    float fSalvacionesCosto = 0.0;
 //    int borrame = 0;
     while( remainingFeaturePoints > 0.0 && featureDie.totalWeight > 0 && numberOfPropertiesApplied < IPS_ItemProperty_MAX_NUMBER_OF_PROPERTIES ) {
         int entry = WeightedDie_throw( featureDie );
@@ -67,6 +72,10 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
             if( stlc.intensity > 0 ) {
                 remainingFeaturePoints -= stlc.cost;
                 properties.onEquipDescriptors += IPS_ItemProperty_AbilityBonus_buildDescriptor( entry - IPS_FEATURE_ID_ABILITY_BEGIN, stlc.intensity );
+                // (12/2026) una sola caracteristica por objeto
+                int nCara;
+                for( nCara = IPS_FEATURE_ID_ABILITY_BEGIN; nCara <= IPS_FEATURE_ID_ABILITY_END; nCara++ )
+                    featureDie = WeightedDie_removeFace( featureDie, nCara );
             }
 
         }
@@ -76,6 +85,12 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
             if( stlc.intensity > 0 ) {
                 remainingFeaturePoints -= stlc.cost;
                 properties.onEquipDescriptors += IPS_ItemProperty_BonusSavingThrow_buildDescriptor( entry - IPS_FEATURE_ID_BONUS_SAVES_BEGIN, stlc.intensity );
+                if( entry != IPS_FEATURE_ID_BONUS_SAVES_UNIVERSAL ) {
+                    fSalvacionesCosto += stlc.cost;
+                    if( entry == IPS_FEATURE_ID_BONUS_SAVES_FORTITUDE ) nFortaleza = stlc.intensity;
+                    else if( entry == IPS_FEATURE_ID_BONUS_SAVES_WILL ) nVoluntad = stlc.intensity;
+                    else nReflejos = stlc.intensity;
+                }
                 if( entry == IPS_FEATURE_ID_BONUS_SAVES_UNIVERSAL )
                     featureDie = WeightedDie_removeFace( WeightedDie_removeFace( WeightedDie_removeFace( featureDie, IPS_FEATURE_ID_BONUS_SAVES_FORTITUDE ), IPS_FEATURE_ID_BONUS_SAVES_WILL ), IPS_FEATURE_ID_BONUS_SAVES_REFLEX );  // excluyente con las salvaciones simples: BONUS_SAVES_FORTITUDE, BONUS_SAVES_REFLEX, y BONUS_SAVES_WILL
                 else
@@ -369,6 +384,21 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
             properties.onEquipDescriptors = IPS_RPG_quitarDescriptor( properties.onEquipDescriptors, IPS_ItemProperty_DamageBonus_buildDescriptor( nDanoTipo, nDanoNivel ) );
             properties.onEquipDescriptors += IPS_ItemProperty_EnhancementBonus_buildDescriptor( nEnc );
             remainingFeaturePoints += fAtaqueCosto + fDanoCosto - IPS_Feature_calculateCost( nEnc, fcpEnc.factor, fcpEnc.exponent );
+        }
+    }
+    // (12/2026) las tres salvaciones especificas con a lo sumo 1 nivel de diferencia se fusionan en la universal del nivel mayor
+    if( nFortaleza > 0 && nVoluntad > 0 && nReflejos > 0 ) {
+        int nMax = nFortaleza > nVoluntad ? nFortaleza : nVoluntad;
+        int nMin = nFortaleza < nVoluntad ? nFortaleza : nVoluntad;
+        if( nReflejos > nMax ) nMax = nReflejos;
+        if( nReflejos < nMin ) nMin = nReflejos;
+        if( nMax - nMin <= 1 ) {
+            struct IPS_FeatureCostParams fcpUni = IPS_Feature_BonusSavingThrow_getCostParams( baseItemType, IP_CONST_SAVEVS_UNIVERSAL );
+            properties.onEquipDescriptors = IPS_RPG_quitarDescriptor( properties.onEquipDescriptors, IPS_ItemProperty_BonusSavingThrow_buildDescriptor( IP_CONST_SAVEBASETYPE_FORTITUDE, nFortaleza ) );
+            properties.onEquipDescriptors = IPS_RPG_quitarDescriptor( properties.onEquipDescriptors, IPS_ItemProperty_BonusSavingThrow_buildDescriptor( IP_CONST_SAVEBASETYPE_WILL, nVoluntad ) );
+            properties.onEquipDescriptors = IPS_RPG_quitarDescriptor( properties.onEquipDescriptors, IPS_ItemProperty_BonusSavingThrow_buildDescriptor( IP_CONST_SAVEBASETYPE_REFLEX, nReflejos ) );
+            properties.onEquipDescriptors += IPS_ItemProperty_BonusSavingThrow_buildDescriptor( IP_CONST_SAVEVS_UNIVERSAL, nMax );
+            remainingFeaturePoints += fSalvacionesCosto - IPS_Feature_calculateCost( nMax, fcpUni.factor, fcpUni.exponent );
         }
     }
     properties.quality = desiredQuality - remainingFeaturePoints - curseQualityBonus;

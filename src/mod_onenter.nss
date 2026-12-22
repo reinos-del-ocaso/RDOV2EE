@@ -27,6 +27,7 @@
 #include "Seguridad_inc"
 #include "rdo_nom_inc"
 #include "oficio_inc"
+#include "inc_bat_dotes"
 
 // Prepara un personaje recien creado
 void prepararPersonajeNivel1(object oPC);
@@ -137,6 +138,7 @@ void main()
         DestroyObject(GetLocalObject(GetModule(), sID));
 
         // Comienza el heartbeat.
+        DelayCommand( 25.0, BatDotesRegistrar( oPC ) ); // (12/2026) dotes con usos diarios
         DelayCommand(30.0, ExecuteScript("heartbeat_pj", oPC));
 
       //  if( GetCampaignInt("PVP", "Assasin", oPC)==1)
@@ -266,7 +268,7 @@ void prepararPersonajeNivel1( object oPC )
         if (GetLocalInt(oPC, STOP_ON_ENTER_STUFF)==FALSE)
         {
             Experience_poner( oPC, xpInicial );
-            GiveGoldToCreature(oPC, 4000);
+            GiveGoldToCreature(oPC, 8000); // (12/2026) antes 4000
         }
 
         // ALIGNMENT_EVIL
