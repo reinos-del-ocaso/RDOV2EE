@@ -73,6 +73,8 @@ void main()
             DelayCommand( 8.0, RDO_oficioCobrar( oPC ) ); // (12/2026) ingresos de Oficio por el tiempo desconectado
         if( !RDO_nombreIlegal( GetName( oPC ) ) )
             DelayCommand( 6.0, ExecuteScript( "forja_entra", oPC ) ); // (12/2026) objeto que quedo en la forja al desconectarse o caerse el servidor
+        if( !RDO_nombreIlegal( GetName( oPC ) ) )
+            DelayCommand( 7.0, ExecuteScript( "grm_enter", oPC ) ); // (12/2026) gremios (grm_inc)
 
         WriteTimestampedLogEntry(sIP);
         WriteTimestampedLogEntry(GetPCPlayerName(oPC));

@@ -135,6 +135,12 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - La condena de carcel propia (`RDOcondenaMin`) no lleva el tope de 8 minutos de la condena clasica (tope de seguridad 240).
 - Quitado el contador antiguo de carcel por PvP (+12/+6 minutos en `PVP/Carcel` y marca `PVP/Assasin` al matar jugadores): lo reemplaza la infamia. Siguen vivos el robo (`mod_onacquire`, +3) y quienes leen la marca `Assasin` (puertas del gremio, `mod_onunacquire`).
 
+## Gremios de jugadores (12/2026)
+
+- `grm_inc` (include) + `grm_load` (lo llama `QST_onModuleLoad`; crea el "Registrador de gremios" junto a los bancos de Benzor, Brosna y Tobaro con el blueprint `banker`), `grm_enter` (mod_onenter), `grm_conv` (dialogo del NPC), `grm_cmd` (`/guild`), `grm_tgt` (cursor, via `rdo_nom_tgt`). Ventanas `grm_*` despachadas en `qst_nui`.
+- Base de campaña `rdo_gremio`: `grm`, `grm_miembro` (rango 1 = lider, fama/infamia cacheadas, balanza), `grm_rango` (hasta 5, bits `GRM_P_*`), `grm_objeto` (boveda con `SqlBindObject`).
+- Boveda y banco SOLO desde el Registrador (`GRM_cerca`). `/guild` administra miembros, rangos y tratamiento. Fundar cuesta `GRM_COSTO` (50.000). Lider inactivo `GRM_DIAS_LIDER` (30) dias: se reclama en el NPC. El permiso de ejercito existe pero no se usa todavia.
+
 ## Orfebres (comerciante de nombres) y edicion de areas (12/2026)
 
 - El "orfebre" es el comerciante que renombra items: criatura `namingmerchant_9` (tag `NamingMerchant`) + cofre `chestofnames` (tag `ChestofNames`, los scripts `nmr_*`/`namer_*` buscan el cofre mas cercano por tag). Las areas `orfebre001` (Benzor), `orfebre002` (Brosna), `orfebre003` (Tobaro) y `kkorfebre` (Karak Kadrim) comparten tileset; solo Benzor los tenia: se copiaron a las demas rotando posicion y orientacion segun el giro de cada area (Brosna -90 grados, Karak Kadrim 180, Tobaro igual).

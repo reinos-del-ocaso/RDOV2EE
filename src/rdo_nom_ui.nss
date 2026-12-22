@@ -15,6 +15,7 @@ int RDO_nomChat( object oPJ, string sMsg ) {
         s = GetStringLeft( s, GetStringLength( s ) - 1 );
     if( s != "/nombre" || GetIsDM( oPJ ) || !RDO_nomActivo() )
         return FALSE;
+    DeleteLocalInt( oPJ, "GRMesp" );
     SetLocalInt( oPJ, "RDOnomEsp", TRUE );
     SendMessageToPC( oPJ, "Elige con el cursor al jugador al que quieres ponerle nombre." );
     EnterTargetingMode( oPJ, OBJECT_TYPE_CREATURE );
