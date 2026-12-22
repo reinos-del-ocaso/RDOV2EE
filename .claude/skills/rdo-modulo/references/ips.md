@@ -90,7 +90,7 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 - Indice `IPS_ItemProperty_Index_EXTRA_SLOTS = 26`, feature `IPS_FEATURE_ID_EXTRA_SLOTS = 85` (peso 60 en el dado de anillo, tambien en tiendas; uno por anillo). Parametros: 99-escalon + clase `IP_CONST_CLASS_*`.
 - Escalones 1..9: grupos de niveles 1-3, 4-6, 7-9 con 1, 2 o 3 espacios de cada nivel del grupo. Grupos desde CR 12, 15 y 17. Costo: 2 x curva, exponente 0,526 (escalon 1 = doble de +1, 9 = doble de +5, en puntos).
 - Se genera como de mago; `IPS_Pj_claseConjuros` (`ips_pj_inc`) pone la clase al adquirir y al entrar: la lanzadora con mas niveles que llegue al grupo (paladin/explorador hasta 4, bardo 6); si ninguna, mago.
-- Los anillos de dos manos **se apilan** (propiedad del motor). Sin probar en juego.
+- No se apilan: atributo `BE_INTERACT`; por clase y nivel cuenta el anillo que mas da (local `IPSslot<clase>_<nivel>` en el PJ). Grupos distintos se complementan. Sin probar en juego.
 
 ## Regeneracion normal (12/2026)
 

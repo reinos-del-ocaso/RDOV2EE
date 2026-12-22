@@ -547,7 +547,7 @@ void IPS_ItemProperty_Regeneration_remove( object item, object subject, string p
 // Escalon 1..9: grupo de niveles (1-3, 4-6, 7-9) y 1, 2 o 3 espacios de cada nivel del grupo.
 string IPS_ItemProperty_ExtraSlots_buildDescriptor( int paso, int nClase );
 string IPS_ItemProperty_ExtraSlots_buildDescriptor( int paso, int nClase ) {
-    return IPS_ItemProperty_build( IPS_ItemProperty_Index_EXTRA_SLOTS, IPS_ItemProperty_Attribute_BE_DYNAMIC, IntToString(99-paso) + B62_build1(nClase) );
+    return IPS_ItemProperty_build( IPS_ItemProperty_Index_EXTRA_SLOTS, IPS_ItemProperty_Attribute_BE_INTERACT, IntToString(99-paso) + B62_build1(nClase) );
 }
 // nivel de conjuro mas alto que lanza la clase
 int IPS_ExtraSlots_maximoDeClase( int nClase );
@@ -601,6 +601,7 @@ string IPS_ExtraSlots_nombre( string parameters ) {
     else if( nClase == IP_CONST_CLASS_SORCERER ) sClase = "hechicero";
     return "Conjuros extra de " + sClase + ": " + IntToString( ( paso - 1 ) % 3 + 1 ) + " por nivel, del " + IntToString( nMinimo ) + " al " + IntToString( nMaximo );
 }
+// No se apilan: por clase y nivel cuenta solo el anillo que mas da (se anota en el PJ lo ya aplicado).
 void IPS_ItemProperty_ExtraSlots_apply( object item, object subject, string parameters ) {
     int paso = 99 - StringToInt( GetSubString( parameters, 0, 2 ) );
     int nClase = B62_toInt( GetSubString( parameters, 2, 1 ) );
@@ -608,13 +609,27 @@ void IPS_ItemProperty_ExtraSlots_apply( object item, object subject, string para
     int nCantidad = ( paso - 1 ) % 3 + 1;
     int nNivel;
     for( nNivel = nMinimo; nNivel < nMinimo + 3 && nNivel <= IPS_ExtraSlots_maximoDeClase( nClase ); nNivel++ ) {
+        int nAgregar = nCantidad;
+        if( subject != OBJECT_INVALID ) {
+            string sVar = "IPSslot" + IntToString( nClase ) + "_" + IntToString( nNivel );
+            nAgregar -= GetLocalInt( subject, sVar );
+            if( nAgregar > 0 )
+                SetLocalInt( subject, sVar, nCantidad );
+        }
         int i;
-        for( i = 0; i < nCantidad; i++ )
+        for( i = 0; i < nAgregar; i++ )
             AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyBonusLevelSpell( nClase, nNivel ), item );
     }
 }
 void IPS_ItemProperty_ExtraSlots_remove( object item, object subject, string parameters ) {
     Item_removeProperty( item, ITEM_PROPERTY_BONUS_SPELL_SLOT_OF_LEVEL_N, -1 );
+    if( subject == OBJECT_INVALID )
+        return;
+    int nMinimo = ( 98 - StringToInt( GetSubString( parameters, 0, 2 ) ) ) / 3 * 3 + 1;
+    int nClase = B62_toInt( GetSubString( parameters, 2, 1 ) );
+    int nNivel;
+    for( nNivel = nMinimo; nNivel < nMinimo + 3; nNivel++ )
+        DeleteLocalInt( subject, "IPSslot" + IntToString( nClase ) + "_" + IntToString( nNivel ) );
 }
 
 //- - - - - - - - - - - - - - MassiveCritical (12/2026) - - - - - - - - - - - - - - //
