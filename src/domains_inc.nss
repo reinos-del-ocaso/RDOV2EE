@@ -4,7 +4,6 @@
 // Aplica los poderes de los Dominios de los clerigos
 ////////////////
 
-#include "rdo_nwnx_inc"
 #include "prc_feat_const"
 #include "x2_inc_itemprop"
 #include "LetoCommands_inc"
@@ -39,31 +38,31 @@ void Domains_applyDomainPowers( object oPC )
     DelayCommand(4.0, Dominios_applyDomainPowers_step2( oPC ));
 
     if (GetHasFeat(FEAT_DARKNESS_DOMAIN, oPC) && !GetHasFeat(FEAT_BLIND_FIGHT, oPC)) {
-        RDO_doteAgregar(oPC, FEAT_BLIND_FIGHT);
+        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_BLIND_FIGHT));
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_UNDEATH, oPC) && !GetHasFeat(FEAT_EXTRA_TURNING, oPC)) {
-        RDO_doteAgregar(oPC, FEAT_EXTRA_TURNING);
+        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_EXTRA_TURNING));
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_TIME, oPC) && !GetHasFeat(FEAT_IMPROVED_INITIATIVE, oPC)) {
-        RDO_doteAgregar(oPC, FEAT_IMPROVED_INITIATIVE);
+        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_IMPROVED_INITIATIVE));
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_DWARF, oPC) && !GetHasFeat(FEAT_GREAT_FORTITUDE, oPC)) {
-        RDO_doteAgregar(oPC, FEAT_GREAT_FORTITUDE);
+        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_GREAT_FORTITUDE));
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_ELF, oPC) && !GetHasFeat(FEAT_POINT_BLANK_SHOT, oPC)) {
-        RDO_doteAgregar(oPC, FEAT_POINT_BLANK_SHOT);
+        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_POINT_BLANK_SHOT));
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_FATE, oPC) && !GetHasFeat(FEAT_UNCANNY_DODGE_1, oPC)) {
-        RDO_doteAgregar(oPC, FEAT_UNCANNY_DODGE_1);
+        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_UNCANNY_DODGE_1));
     }
 
     if (GetHasFeat(FEAT_DOMAIN_POWER_RUNE, oPC) && !GetHasFeat(FEAT_SCRIBE_SCROLL, oPC)) {
-        RDO_doteAgregar(oPC, FEAT_SCRIBE_SCROLL);
+        Leto_addScriptToPCStack(oPC, Leto_AddFeat(FEAT_SCRIBE_SCROLL));
     }
 
     if (GetHasFeat(FEAT_WAR_DOMAIN_POWER, oPC) && CheckClericDomains(oPC, GetDeityIndex(oPC)))
@@ -73,10 +72,10 @@ void Domains_applyDomainPowers( object oPC )
         int deityWeaponFocusFeat = Item_GetWeaponFocusFeat( deityWeapon );
 		SendMessageToPC( oPC, "DEBUG: deityWeaponFocusFeat= "+IntToString(deityWeaponFocusFeat) );
         if (!GetHasFeat(deityWeaponFocusFeat, oPC))
-            RDO_doteAgregar(oPC, deityWeaponFocusFeat);
+            Leto_addScriptToPCStack(oPC, Leto_AddFeat(deityWeaponFocusFeat));
         int deityWeaponProficiencyFeat = (deityWeapon==BASE_ITEM_DWARVENWARAXE) ? FEAT_WEAPON_PROFICIENCY_MARTIAL : Item_GetWeaponProficiencyNeeded_v1( deityWeapon );
         if (!GetHasFeat(deityWeaponProficiencyFeat, oPC) && deityWeaponProficiencyFeat > -1)
-            RDO_doteAgregar(oPC, deityWeaponProficiencyFeat);
+            Leto_addScriptToPCStack(oPC, Leto_AddFeat(deityWeaponProficiencyFeat));
     }
 
 }

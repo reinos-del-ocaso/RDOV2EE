@@ -468,39 +468,3 @@ void RdlC_AplicarPenasASkillsDeshabilitadas( object oPC )
     AssignCommand(creadorPenas, ApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oPC));
 }
 
-// (12/2026) con NWNX: entrega ciertas dotes gratuitas del módulo
-void RdlC_entregarDotesGratuitas( object oPC );
-void RdlC_entregarDotesGratuitas( object oPC )
-{
-    if (GetHitDice(oPC) > 1) {
-        if (GetLevelByClass(CLASS_TYPE_ROGUE, oPC) > 0 && !GetHasFeat(FEAT_SHADOW_LORD_CONVO, oPC))
-            RDO_doteAgregar(oPC, FEAT_SHADOW_LORD_CONVO);
-
-        // ACP_Fighting_Styles
-        if (GetHasFeat(FEAT_ACP_FIGHTING_STYLES, oPC))
-            RDO_doteQuitar(oPC, FEAT_ACP_FIGHTING_STYLES);
-
-        // Cabalgar
-        if (!GetHasFeat(FEAT_RIDE, oPC))
-            RDO_doteAgregar(oPC, FEAT_RIDE);
-
-        // volar
-        if (!GetHasFeat(FEAT_FLY, oPC))
-            RDO_doteAgregar(oPC, FEAT_FLY);
-
-        // Cargar
-        if (!GetHasFeat(FEAT_CHARGE, oPC))
-            RDO_doteAgregar(oPC, FEAT_CHARGE);
-
-        // Armored Spellcasting (sirve de requisito para Battle Caster)
-        if ((GetLevelByClass(CLASS_TYPE_BARD, oPC) > 0 || GetLevelByClass(CLASS_TYPE_BLADESINGER, oPC) >= 6) && !GetHasFeat(FEAT_ARMORED_SPELLCASTING, oPC))
-            RDO_doteAgregar(oPC, FEAT_ARMORED_SPELLCASTING);
-    }
-
-    // Competencia con hacha enana para los enanos que tengan competencia con armas marciales
-    if (GetRacialType(oPC)==RACIAL_TYPE_DWARF && GetHasFeat(FEAT_WEAPON_PROFICIENCY_MARTIAL, oPC) && !GetHasFeat(Item_WEAPON_PROFICIENCY_EXOTIC_BASEVALUE+BASE_ITEM_DWARVENWARAXE, oPC)) {
-        FloatingTextStringOnCreature("Obtienes gratis la competencia con hacha enana.", oPC);
-        RDO_doteAgregar(oPC, Item_WEAPON_PROFICIENCY_EXOTIC_BASEVALUE+BASE_ITEM_DWARVENWARAXE);
-    }
-}
-

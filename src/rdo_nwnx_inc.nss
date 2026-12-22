@@ -114,20 +114,6 @@ void RDO_vidaCambiar( object oCriatura, int nDelta ) {
 
 // (12/2026) Reemplazo de lo que hacia Leto al entrar (NWNX Creature). Sin el plugin no se hace nada.
 
-// Agrega la dote (asignada al nivel 1) si el PJ no la conoce.
-void RDO_doteAgregar( object oPC, int nDote );
-void RDO_doteAgregar( object oPC, int nDote ) {
-    if( nDote > 0 && RDO_nwnxCreature() && !NWNX_Creature_GetKnowsFeat( oPC, nDote ) )
-        NWNX_Creature_AddFeatByLevel( oPC, nDote, 1 );
-}
-
-// Quita la dote si el PJ la conoce.
-void RDO_doteQuitar( object oPC, int nDote );
-void RDO_doteQuitar( object oPC, int nDote ) {
-    if( RDO_nwnxCreature() && NWNX_Creature_GetKnowsFeat( oPC, nDote ) )
-        NWNX_Creature_RemoveFeat( oPC, nDote );
-}
-
 // Deja en cero los rangos de nDesde, en el total y en el historial de niveles (para que bajar de nivel no los reponga).
 // Si nHacia >= 0 pasa los rangos a esa habilidad; si es -1 los devuelve como puntos libres. Devuelve los rangos quitados.
 int RDO_habilidadLiberar( object oPC, int nDesde, int nHacia = -1 );

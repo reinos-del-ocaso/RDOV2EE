@@ -109,8 +109,6 @@ void main()
         RdlC_recuperarSkillsDeshabilitadas( oPC );
         // Aplica penas a las habilidades deshabilitadas para que los jugadores no las usen
         //RdlC_AplicarPenasASkillsDeshabilitadas( oPC );
-        // Entrega ciertas dotes gratis como los estilos de combate
-        RdlC_entregarDotesGratuitas( oPC );
 
         // quitar permiso de quite de Items malditos que pudo haber quedado despues de una caida del servidor.
         IPS_Pj_onModuleEnter( oPC );
