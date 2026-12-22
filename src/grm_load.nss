@@ -61,7 +61,7 @@ void main() {
     GRM_registrador( "tobarobank", 26.3, 8.6, 90.0 );
     // la reja de Brosna y la de Tobaro miran igual, asi que ambas usan la orientacion del cofre personal de Tobaro
     float fNorte = GRM_miraCofre( "tobarobank" );
-    GRM_cofre( "bancodebenzor", 11.1, 14.0, GRM_miraCofre( "bancodebenzor" ) );
+    GRM_cofre( "bancodebenzor", 11.1, 14.0, 90.0 );
     GRM_cofre( "brobank", 31.2, 20.9, fNorte );
     GRM_cofre( "tobarobank", 31.2, 10.9, fNorte );
     // Brosna no tenia cofre personal (el de Tobaro se movio en tobarobank.git: estaba en una sala sin acceso)
