@@ -9,24 +9,12 @@ object GRM_area( string sArea ) {
     return oArea;
 }
 
-// Cofre del gremio a 1,4 m del cofre personal del banco; si ese banco no tiene, en (x, y).
-void GRM_cofre( string sArea, float x, float y ) {
+// Las posiciones van del lado de la reja donde estan los jugadores. fMira: en un cofre, 90 = frente al este y 180 = frente al norte.
+void GRM_cofre( string sArea, float x, float y, float fMira ) {
     object oArea = GRM_area( sArea );
     if( !GetIsObjectValid( oArea ) )
         return;
-    vector v = Vector( x, y, 0.0 );
-    float fMira = 90.0;
-    object o = GetFirstObjectInArea( oArea );
-    while( GetIsObjectValid( o ) ) {
-        if( GetObjectType( o ) == OBJECT_TYPE_PLACEABLE && GetTag( o ) == "ppis_start_store" ) {
-            v = GetPosition( o );
-            v.y += 1.4;
-            fMira = GetFacing( o );
-            break;
-        }
-        o = GetNextObjectInArea( oArea );
-    }
-    object oCofre = CreateObject( OBJECT_TYPE_PLACEABLE, "ppis_start_store", Location( oArea, v, fMira ), FALSE, "GRM_cofre" );
+    object oCofre = CreateObject( OBJECT_TYPE_PLACEABLE, "ppis_start_store", Location( oArea, Vector( x, y, 0.0 ), fMira ), FALSE, "GRM_cofre" );
     if( !GetIsObjectValid( oCofre ) ) {
         WriteTimestampedLogEntry( "GRM: no se pudo crear el cofre en " + sArea );
         return;
@@ -36,11 +24,11 @@ void GRM_cofre( string sArea, float x, float y ) {
 }
 
 // Crea el Registrador junto al banquero de esa area.
-void GRM_registrador( string sArea, float x, float y ) {
+void GRM_registrador( string sArea, float x, float y, float fMira ) {
     object oArea = GRM_area( sArea );
     if( !GetIsObjectValid( oArea ) )
         return;
-    object oNpc = CreateObject( OBJECT_TYPE_CREATURE, "banker", Location( oArea, Vector( x, y, 0.0 ), 0.0 ), FALSE, "GRM_npc" );
+    object oNpc = CreateObject( OBJECT_TYPE_CREATURE, "banker", Location( oArea, Vector( x, y, 0.0 ), fMira ), FALSE, "GRM_npc" );
     if( !GetIsObjectValid( oNpc ) ) {
         WriteTimestampedLogEntry( "GRM: no se pudo crear el Registrador en " + sArea );
         return;
@@ -53,10 +41,15 @@ void GRM_registrador( string sArea, float x, float y ) {
 void main() {
     GRM_tablas();
     SetEventScript( GetModule(), EVENT_SCRIPT_MODULE_ON_PLAYER_TARGET, "rdo_nom_tgt" );
-    GRM_registrador( "bancodebenzor", 8.3, 8.8 );
-    GRM_registrador( "brobank", 26.0, 18.9 );
-    GRM_registrador( "tobarobank", 26.3, 8.6 );
-    GRM_cofre( "bancodebenzor", 11.1, 14.0 );
-    GRM_cofre( "brobank", 28.8, 18.9 );
-    GRM_cofre( "tobarobank", 46.5, 15.4 );
+    // Registradores mirando como su banquero: Benzor al este (0), Brosna y Tobaro al norte (90)
+    GRM_registrador( "bancodebenzor", 8.3, 8.8, 0.0 );
+    GRM_registrador( "brobank", 26.0, 18.9, 90.0 );
+    GRM_registrador( "tobarobank", 26.3, 8.6, 90.0 );
+    GRM_cofre( "bancodebenzor", 11.1, 14.0, 90.0 );
+    GRM_cofre( "brobank", 31.2, 20.9, 180.0 );
+    GRM_cofre( "tobarobank", 31.2, 10.9, 180.0 );
+    // Brosna no tenia cofre personal (el de Tobaro se movio en tobarobank.git: estaba en una sala sin acceso)
+    object oBrosna = GRM_area( "brobank" );
+    if( GetIsObjectValid( oBrosna ) )
+        CreateObject( OBJECT_TYPE_PLACEABLE, "ppis_start_store", Location( oBrosna, Vector( 29.8, 20.9, 0.0 ), 180.0 ) );
 }

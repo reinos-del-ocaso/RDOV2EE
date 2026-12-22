@@ -5,6 +5,7 @@
 #include "ips_examen_inc"
 #include "guardia_inc"
 #include "grm_inc"
+#include "kpb_nui_inc"
 #include "forja_inc"
 #include "rdo_nomileg_inc"
 void main() {
@@ -15,6 +16,7 @@ void main() {
     IPS_examenOnNui();
     GRD_onNui();
     GRM_onNui();
+    KPB_onNui(); // (12/2026) cuenta personal del banco
     FORJA_onNui();
     RDO_nombreOnNui();
 }
