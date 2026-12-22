@@ -169,7 +169,7 @@ void GRM_cofreCambio() {
             struct CIB_Balance balance = CIB_getBalance( CIB_getNombrePropietario( oItem ) );
             int nPorc = CIB_getBalancePorcentual( CIB_registrarPerdida( balance, nValor ), balance );
             SendMessageToPC( oPJ, "Tu balanza de intercambio quedó en " + IntToString( nPorc ) + "%." );
-            GRM_exec( "UPDATE grm_miembro SET balanza = balanza - @a WHERE pj = @s;", nValor, 0, GetObjectUUID( oPJ ) );
+            GRM_exec( "UPDATE grm_miembro SET balanza = balanza - @a, obj_dep = obj_dep + @a WHERE pj = @s;", nValor, 0, GetObjectUUID( oPJ ) );
             GRM_avisarDe( nGrm, GetObjectUUID( oPJ ), " guardó " + GetName( oItem ) + " en el cofre." );
         }
     }

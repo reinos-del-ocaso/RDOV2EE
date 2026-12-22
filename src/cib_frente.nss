@@ -526,7 +526,7 @@ void CIB_retirarDelGremio( object item, object desde, object pj ) {
     SetStolenFlag( item, FALSE );
     CIB_ponerMarcaPropietarioYMostrarMensajeAdquisicion( pj, item );
     SendMessageToPC( pj, "Tu balanza de intercambio quedó en " + IntToString( nPorc ) + "%." );
-    q = SqlPrepareQueryCampaign( "rdo_gremio", "UPDATE grm_miembro SET balanza = balanza + @v WHERE pj = @p;" );
+    q = SqlPrepareQueryCampaign( "rdo_gremio", "UPDATE grm_miembro SET balanza = balanza + @v, obj_ret = obj_ret + @v WHERE pj = @p;" );
     SqlBindInt( q, "@v", nValor );
     SqlBindString( q, "@p", sPj );
     SqlStep( q );
