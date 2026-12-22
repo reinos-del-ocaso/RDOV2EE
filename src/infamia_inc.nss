@@ -2,6 +2,7 @@
 Autor: Claude para Reinos del Ocaso (12/2026).
  - Matar a otro jugador da 1000-1500 puntos de infamia, mas el oro que suelta el cuerpo (bolsa del cuerpo). Ver ExecDeathActions y Muerte_perdidaDeBienes.
  - El nivel de infamia usa la misma tabla que la fama (QST_nivelFama): 2 desde 1.000, 3 desde 3.000, 4 desde 6.000...
+ - Hay un contador por ciudad. Matar jugadores suma en las tres (INF_sumar); matar guardias, solo en la suya (INF_sumarCiudad).
  - Ganar fama resta infamia punto por punto (QST_sumarFama llama a INF_restar).
  - Con infamia nivel 3 o mas el jugador es "buscado": matarlo no da infamia y los guardias pueden reconocerlo (guardia_inc).
  - Persistencia: campaign DB "rdo_guardia", tabla infamia(clave, puntos). Cache en el PJ (INFpts / INFcargado).
@@ -42,44 +43,6 @@ void INF_crearTabla() {
     SetLocalInt( oMod, "INFtabla", TRUE );
 }
 
-// Puntos de infamia del jugador.
-int INF_get( object oPC );
-int INF_get( object oPC ) {
-    if( !GetLocalInt( oPC, "INFcargado" ) ) {
-        INF_crearTabla();
-        sqlquery q = SqlPrepareQueryCampaign( "rdo_guardia", "SELECT puntos FROM infamia WHERE clave=@c;" );
-        SqlBindString( q, "@c", INF_clave( oPC ) );
-        SetLocalInt( oPC, "INFpts", SqlStep( q ) ? SqlGetInt( q, 0 ) : 0 );
-        SetLocalInt( oPC, "INFcargado", TRUE );
-    }
-    return GetLocalInt( oPC, "INFpts" );
-}
-
-void INF_set( object oPC, int nPuntos );
-void INF_set( object oPC, int nPuntos ) {
-    if( nPuntos < 0 )
-        nPuntos = 0;
-    INF_crearTabla();
-    SetLocalInt( oPC, "INFpts", nPuntos );
-    SetLocalInt( oPC, "INFcargado", TRUE );
-    sqlquery q = SqlPrepareQueryCampaign( "rdo_guardia", "INSERT INTO infamia(clave, puntos) VALUES(@c, @p) ON CONFLICT(clave) DO UPDATE SET puntos = excluded.puntos;" );
-    SqlBindString( q, "@c", INF_clave( oPC ) );
-    SqlBindInt( q, "@p", nPuntos );
-    SqlStep( q );
-}
-
-void INF_sumar( object oPC, int nDelta );
-void INF_sumar( object oPC, int nDelta ) {
-    if( nDelta <= 0 || !GetIsObjectValid( oPC ) )
-        return;
-    int nAntes = INF_get( oPC );
-    INF_set( oPC, nAntes + nDelta );
-    SendMessageToPC( oPC, "Tu infamia crece (+" + IntToString( nDelta ) + ")." );
-    int nNivel = INF_nivel( nAntes + nDelta );
-    if( nNivel != INF_nivel( nAntes ) )
-        SendMessageToPC( oPC, "Nivel de infamia: " + IntToString( nNivel ) + "." + ( nNivel >= INF_NIVEL_BUSCADO && INF_nivel( nAntes ) < INF_NIVEL_BUSCADO ? " Los guardias empezaran a reconocerte." : "" ) );
-}
-
 // Guardia de una ciudad o de la posada: se llama "Guardia..." o tiene el latido de guardia.
 int INF_esGuardia( object o );
 int INF_esGuardia( object o ) {
@@ -89,30 +52,114 @@ int INF_esGuardia( object o ) {
         || GetEventScript( o, EVENT_SCRIPT_CREATURE_ON_HEARTBEAT ) == "dw_weaponcheck";
 }
 
-// Ganar fama resta infamia punto por punto.
-void INF_restar( object oPC, int nDelta );
-void INF_restar( object oPC, int nDelta ) {
+// Tres contadores, uno por ciudad: "benz" (Benzor y el resto), "bro" (Brosna, con Sholo) y "tob" (Tobaro).
+string INF_ciudadDeGuardia( object oGuardia );
+string INF_ciudadDeGuardia( object oGuardia ) {
+    string s = GetName( oGuardia );
+    if( FindSubString( s, "Silencioso" ) >= 0 || FindSubString( s, "de Tyr" ) >= 0 )
+        return "bro";
+    if( FindSubString( s, "de Torm" ) >= 0 )
+        return "tob";
+    return "benz";
+}
+
+string INF_nombreCiudad( string sCiudad );
+string INF_nombreCiudad( string sCiudad ) {
+    return sCiudad == "bro" ? "Brosna" : ( sCiudad == "tob" ? "Tobaro" : "Benzor" );
+}
+
+// Puntos guardados para una ciudad. Sin fila propia vale la antigua, que era general.
+int INF_leer( string sClave, string sCiudad );
+int INF_leer( string sClave, string sCiudad ) {
+    INF_crearTabla();
+    sqlquery q = SqlPrepareQueryCampaign( "rdo_guardia", "SELECT puntos FROM infamia WHERE clave=@c;" );
+    SqlBindString( q, "@c", sClave + "|#" + sCiudad );
+    if( SqlStep( q ) )
+        return SqlGetInt( q, 0 );
+    q = SqlPrepareQueryCampaign( "rdo_guardia", "SELECT puntos FROM infamia WHERE clave=@c;" );
+    SqlBindString( q, "@c", sClave );
+    return SqlStep( q ) ? SqlGetInt( q, 0 ) : 0;
+}
+
+// Puntos de infamia del jugador en una ciudad; con "" la mayor de las tres.
+int INF_get( object oPC, string sCiudad = "" );
+int INF_get( object oPC, string sCiudad = "" ) {
+    if( sCiudad == "" ) {
+        int a = INF_get( oPC, "benz" ), b = INF_get( oPC, "bro" ), c = INF_get( oPC, "tob" );
+        if( b > a ) a = b;
+        return c > a ? c : a;
+    }
+    if( !GetLocalInt( oPC, "INFcargado_" + sCiudad ) ) {
+        SetLocalInt( oPC, "INFpts_" + sCiudad, INF_leer( INF_clave( oPC ), sCiudad ) );
+        SetLocalInt( oPC, "INFcargado_" + sCiudad, TRUE );
+    }
+    return GetLocalInt( oPC, "INFpts_" + sCiudad );
+}
+
+void INF_set( object oPC, string sCiudad, int nPuntos );
+void INF_set( object oPC, string sCiudad, int nPuntos ) {
+    if( nPuntos < 0 )
+        nPuntos = 0;
+    INF_crearTabla();
+    SetLocalInt( oPC, "INFpts_" + sCiudad, nPuntos );
+    SetLocalInt( oPC, "INFcargado_" + sCiudad, TRUE );
+    sqlquery q = SqlPrepareQueryCampaign( "rdo_guardia", "INSERT INTO infamia(clave, puntos) VALUES(@c, @p) ON CONFLICT(clave) DO UPDATE SET puntos = excluded.puntos;" );
+    SqlBindString( q, "@c", INF_clave( oPC ) + "|#" + sCiudad );
+    SqlBindInt( q, "@p", nPuntos );
+    SqlStep( q );
+}
+
+// Infamia en una sola ciudad (por ejemplo, por matar a sus guardias).
+void INF_sumarCiudad( object oPC, string sCiudad, int nDelta );
+void INF_sumarCiudad( object oPC, string sCiudad, int nDelta ) {
     if( nDelta <= 0 || !GetIsObjectValid( oPC ) )
         return;
-    int nAntes = INF_get( oPC );
+    int nAntes = INF_get( oPC, sCiudad );
+    INF_set( oPC, sCiudad, nAntes + nDelta );
+    SendMessageToPC( oPC, "Tu infamia en " + INF_nombreCiudad( sCiudad ) + " crece (+" + IntToString( nDelta ) + ")." );
+    int nNivel = INF_nivel( nAntes + nDelta );
+    if( nNivel != INF_nivel( nAntes ) )
+        SendMessageToPC( oPC, "Nivel de infamia en " + INF_nombreCiudad( sCiudad ) + ": " + IntToString( nNivel ) + "." + ( nNivel >= INF_NIVEL_BUSCADO && INF_nivel( nAntes ) < INF_NIVEL_BUSCADO ? " Sus guardias empezaran a reconocerte." : "" ) );
+}
+
+// Infamia general (matar jugadores): suma en las tres ciudades.
+void INF_sumar( object oPC, int nDelta );
+void INF_sumar( object oPC, int nDelta ) {
+    INF_sumarCiudad( oPC, "benz", nDelta );
+    INF_sumarCiudad( oPC, "bro", nDelta );
+    INF_sumarCiudad( oPC, "tob", nDelta );
+}
+
+// Ganar fama resta infamia punto por punto, en las tres ciudades.
+void INF_restarCiudad( object oPC, string sCiudad, int nDelta );
+void INF_restarCiudad( object oPC, string sCiudad, int nDelta ) {
+    int nAntes = INF_get( oPC, sCiudad );
     if( nAntes <= 0 )
         return;
     int nDespues = nAntes - nDelta;
     if( nDespues < 0 )
         nDespues = 0;
-    INF_set( oPC, nDespues );
-    SendMessageToPC( oPC, "Tu infamia baja (-" + IntToString( nAntes - nDespues ) + ")." );
-    if( INF_nivel( nDespues ) != INF_nivel( nAntes ) )
-        SendMessageToPC( oPC, "Nivel de infamia: " + IntToString( INF_nivel( nDespues ) ) + "." );
+    INF_set( oPC, sCiudad, nDespues );
+    SendMessageToPC( oPC, "Tu infamia en " + INF_nombreCiudad( sCiudad ) + " baja (-" + IntToString( nAntes - nDespues ) + ")." );
 }
 
-// Nivel de infamia de un jugador que puede no estar conectado, por su clave (CDKey|nombre).
-int INF_nivelPorClave( string sClave );
-int INF_nivelPorClave( string sClave ) {
-    INF_crearTabla();
-    sqlquery q = SqlPrepareQueryCampaign( "rdo_guardia", "SELECT puntos FROM infamia WHERE clave=@c;" );
-    SqlBindString( q, "@c", sClave );
-    return INF_nivel( SqlStep( q ) ? SqlGetInt( q, 0 ) : 0 );
+void INF_restar( object oPC, int nDelta );
+void INF_restar( object oPC, int nDelta ) {
+    if( nDelta <= 0 || !GetIsObjectValid( oPC ) )
+        return;
+    INF_restarCiudad( oPC, "benz", nDelta );
+    INF_restarCiudad( oPC, "bro", nDelta );
+    INF_restarCiudad( oPC, "tob", nDelta );
+}
+
+// Nivel de infamia de un jugador que puede no estar conectado, por su clave (CDKey|nombre). Con "" la mayor.
+int INF_nivelPorClave( string sClave, string sCiudad = "" );
+int INF_nivelPorClave( string sClave, string sCiudad = "" ) {
+    if( sCiudad != "" )
+        return INF_nivel( INF_leer( sClave, sCiudad ) );
+    int a = INF_leer( sClave, "benz" ), b = INF_leer( sClave, "bro" ), c = INF_leer( sClave, "tob" );
+    if( b > a ) a = b;
+    return INF_nivel( c > a ? c : a );
 }
 
 // Clave de un jugador con infamia buscandolo por nombre (cuerpos viejos sin la clave guardada). "" si no hay.
@@ -121,9 +168,14 @@ string INF_clavePorNombre( string sNombre ) {
     if( sNombre == "" )
         return "";
     INF_crearTabla();
-    sqlquery q = SqlPrepareQueryCampaign( "rdo_guardia", "SELECT clave FROM infamia WHERE clave LIKE @n LIMIT 1;" );
+    sqlquery q = SqlPrepareQueryCampaign( "rdo_guardia", "SELECT clave FROM infamia WHERE clave LIKE @n OR clave LIKE @m LIMIT 1;" );
     SqlBindString( q, "@n", "%|" + sNombre );
-    return SqlStep( q ) ? SqlGetString( q, 0 ) : "";
+    SqlBindString( q, "@m", "%|" + sNombre + "|#%" );
+    if( !SqlStep( q ) )
+        return "";
+    string s = SqlGetString( q, 0 );
+    int n = FindSubString( s, "|#" );
+    return n >= 0 ? GetStringLeft( s, n ) : s;
 }
 
 // Entrega de cuerpos pendiente (dueño desconectado): se aplica cuando entra al plano de la fuga. Tabla infamia_pena(clave, minutos).
@@ -155,13 +207,13 @@ int INF_tomarPena( string sClave ) {
     return nMin;
 }
 
-// Baja un nivel de infamia (al salir de la carcel): resta el ancho del nivel actual.
-void INF_bajarNivel( object oPC );
-void INF_bajarNivel( object oPC ) {
-    int nAntes = INF_get( oPC );
+// Baja un nivel de infamia en la ciudad donde cumplio la condena: resta el ancho del nivel actual.
+void INF_bajarNivel( object oPC, string sCiudad );
+void INF_bajarNivel( object oPC, string sCiudad ) {
+    int nAntes = INF_get( oPC, sCiudad );
     int n = INF_nivel( nAntes );
     if( n <= 1 )
         return;
-    INF_set( oPC, nAntes - ( INF_umbral( n ) - INF_umbral( n - 1 ) ) );
-    SendMessageToPC( oPC, "Tu infamia baja a nivel " + IntToString( INF_nivel( INF_get( oPC ) ) ) + "." );
+    INF_set( oPC, sCiudad, nAntes - ( INF_umbral( n ) - INF_umbral( n - 1 ) ) );
+    SendMessageToPC( oPC, "Tu infamia en " + INF_nombreCiudad( sCiudad ) + " baja a nivel " + IntToString( INF_nivel( INF_get( oPC, sCiudad ) ) ) + "." );
 }

@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de db730b3d; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 02a97fac; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -155,7 +155,7 @@ incluye: cib_frente, spc_inc, ips_basic_inc, infamia_inc
 - L41 `void Muerte_perdidaDeBienes(object cueporPjMatado, int oroQueCargaba, object matador)`
 consts: Muerte_RELACION_PERDIDAS_SOBRE_CONCERVAS_POR_UNIDAD_DE_DESAFIO
 
-## muerte_inc.nss (717 lineas)
+## muerte_inc.nss (714 lineas)
 incluye: matasumon, sacahench, location_tools, cib_oro, muerte_goodslost, rdo_spinc, penaporperdon, infamia_inc
 - L67 `void Muerte_asociarCadaverConPj(object pjMuerto, object cuerpoItem, object cadaver)`
 - L81 `object Muerte_getCadaverItem(object pjMuerto)`
@@ -170,22 +170,22 @@ incluye: matasumon, sacahench, location_tools, cib_oro, muerte_goodslost, rdo_sp
 - L281 `void Raise(object oPlayer)`
 - L320 `void consumirTodosLosConjuros(int distribucionTemporal=9)`
 - L337 `void Muerte_fijarCarcel(object pj, object oGuardia)`
-- L349 `location Muerte_celda(object pj)`
-- L371 `int Muerte_esCarcelDeCiudad(object oArea)`
-- L376 `void Muerte_esperarEncarcelado(object areaJaulas, int minutosRestantes, int consumirHechizos)`
-- L413 `void Muerte_onPjEntersJailsArea(object pj)`
-- L442 `void Muerte_encarcelarPorMulta(object pjAtrapado, int minutos)`
-- L449 `void Muerte_encarcelarPorInfamia(object pjAtrapado, int minutos)`
-- L456 `void Muerte_aplicarEntregaPendiente(object pj)`
-- L472 `void viajarALaCarcel()`
-- L492 `void ExecDeathActions(object matador, object pjMatado)`
-- L553 `void Muerte_onAcquire_step2(object oUser)`
-- L563 `void Muerte_onAcquire(object oUser, object itemCadaver)`
-- L582 `void Muerte_onUnacquire(object cargador, object item)`
-- L613 `void Muerte_destruirCuerposCargados(object cargador)`
-- L624 `void destruirse()`
-- L632 `void Muerte_onPjEntersArea(object pj)`
-- L673 `void Muerte_resucitar(int cantIntentosPrevios=0, int volverAltar = FALSE)`
+- L343 `location Muerte_celda(object pj)`
+- L365 `int Muerte_esCarcelDeCiudad(object oArea)`
+- L370 `void Muerte_esperarEncarcelado(object areaJaulas, int minutosRestantes, int consumirHechizos)`
+- L408 `void Muerte_onPjEntersJailsArea(object pj)`
+- L437 `void Muerte_encarcelarPorMulta(object pjAtrapado, int minutos)`
+- L444 `void Muerte_encarcelarPorInfamia(object pjAtrapado, int minutos)`
+- L451 `void Muerte_aplicarEntregaPendiente(object pj)`
+- L469 `void viajarALaCarcel()`
+- L489 `void ExecDeathActions(object matador, object pjMatado)`
+- L550 `void Muerte_onAcquire_step2(object oUser)`
+- L560 `void Muerte_onAcquire(object oUser, object itemCadaver)`
+- L579 `void Muerte_onUnacquire(object cargador, object item)`
+- L610 `void Muerte_destruirCuerposCargados(object cargador)`
+- L621 `void destruirse()`
+- L629 `void Muerte_onPjEntersArea(object pj)`
+- L670 `void Muerte_resucitar(int cantIntentosPrevios=0, int volverAltar = FALSE)`
 consts: WAYPOINT_FUGUE, Muerte_condicionResurreccion_VN, Muerte_REVIVIDO_CON_RAISE_DEAD, Muerte_REVIVIDO_CON_RESURRECTION, Muerte_REVIVIDO_CON_TRUERESURRECTION, Muerte_altarActivo_VN, Muerte_Penitencia_fechaFin_MVP, Muerte_IndicesCadaveres_FILE_NAME, Muerte_IndicesCadaveres_ESTA_INICIALIZADO, Muerte_IndicesCadaveres_INDICE_TABLA_CADAVERES, Muerte_ULTIMO_NUMERO_DE_SERIE, Muerte_CadaveresCriatura_FILE_NAME, Muerte_CadaveresLoc_FILE_NAME, Muerte_CadaveresLoc_PREFIJO_INDICE_AREA, Muerte_CadaveresLoc_PREFIJO_INDICE_POSICION, Muerte_CadaveresLoc_PREFIJO_INDICE_DIRECCION, Muerte_PREFIJO_CADAVER_ITEM, Muerte_PREFIJO_CADAVER_ITEM_LENGTH, Muerte_CADAVER_RELACIONADO, Muerte_ITEMCADAVER_RELACIONADO, Muerte_PJ_RELACIONADO, Muerte_PJ_RELACIONADO_NOMBRE, Muerte_CARCEL_BROSNA, Muerte_CARCEL_TOBARO
 
 ## muerte_statu_use.nss (14 lineas)

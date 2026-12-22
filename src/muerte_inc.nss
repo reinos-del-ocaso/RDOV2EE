@@ -335,13 +335,7 @@ const string Muerte_CARCEL_TOBARO = "TobaroMazmorra";                  // tag de
 // Antes de encarcelar: anota en el PJ a que ciudad responde el guardia ("bro", "tob" o "" = Benzor).
 void Muerte_fijarCarcel( object pj, object oGuardia );
 void Muerte_fijarCarcel( object pj, object oGuardia ) {
-    string s = GetName( oGuardia );
-    string sCiudad = "";
-    if( FindSubString( s, "Silencioso" ) >= 0 || FindSubString( s, "de Tyr" ) >= 0 )
-        sCiudad = "bro";
-    else if( FindSubString( s, "de Torm" ) >= 0 )
-        sCiudad = "tob";
-    SetLocalString( pj, "RDOcarcel", sCiudad );
+    SetLocalString( pj, "RDOcarcel", INF_ciudadDeGuardia( oGuardia ) );
 }
 
 // Celda (al azar) que le toca al PJ segun lo anotado con Muerte_fijarCarcel. Consume la anotacion.
@@ -384,7 +378,8 @@ void Muerte_esperarEncarcelado( object areaJaulas, int minutosRestantes, int con
             SendMessageToPC( OBJECT_SELF, "Has cumplido con tu condena. ¡Estás en libertad!" );
             if( GetCampaignInt( "PVP", "INFcarcel", OBJECT_SELF ) ) { // (12/2026) condena por infamia: baja un nivel al salir
                 SetCampaignInt( "PVP", "INFcarcel", FALSE, OBJECT_SELF );
-                INF_bajarNivel( OBJECT_SELF );
+                INF_bajarNivel( OBJECT_SELF, GetTag( areaJaulas ) == Muerte_CARCEL_BROSNA ? "bro" :
+                    ( GetTag( areaJaulas ) == Muerte_CARCEL_TOBARO ? "tob" : "benz" ) );
             }
 
             // Saltar al waypoint de salida del area.
@@ -456,9 +451,11 @@ void Muerte_encarcelarPorInfamia( object pjAtrapado, int minutos ) {
 void Muerte_aplicarEntregaPendiente( object pj ) {
     if( !GetIsObjectValid( pj ) || GetTag( GetArea( pj ) ) != "fugue" )
         return;
-    int nMin = INF_tomarPena( INF_clave( pj ) );
+    int nPena = INF_tomarPena( INF_clave( pj ) ); // minutos + 1000 x ciudad (1 Brosna, 2 Tobaro)
+    int nMin = nPena % 1000;
     if( nMin <= 0 )
         return;
+    SetLocalString( pj, "RDOcarcel", nPena / 1000 == 1 ? "bro" : ( nPena / 1000 == 2 ? "tob" : "benz" ) );
     object cuerpoItem = Muerte_getCadaverItem( pj );
     if( GetIsObjectValid( cuerpoItem ) )
         DestroyObject( cuerpoItem );
@@ -477,7 +474,7 @@ void viajarALaCarcel() {
     // (12/2026) si se resistio al arresto por infamia, la pena es el doble
     if( GetLocalInt( pjAtrapado, "INFdoble" ) ) {
         DeleteLocalInt( pjAtrapado, "INFdoble" );
-        int nNivelInf = INF_nivel( INF_get( pjAtrapado ) );
+        int nNivelInf = INF_nivel( INF_get( pjAtrapado, GetLocalString( pjAtrapado, "RDOcarcel" ) ) );
         if( nNivelInf >= INF_NIVEL_BUSCADO ) {
             Muerte_encarcelarPorInfamia( pjAtrapado, 2 * nNivelInf );
             return;

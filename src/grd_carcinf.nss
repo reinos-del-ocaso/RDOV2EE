@@ -2,7 +2,7 @@
 // (el doble si se resistio antes) y baja un nivel de infamia al salir. Ver Muerte_encarcelarPorInfamia.
 #include "muerte_inc"
 void main() {
-    int nMin = INF_nivel( INF_get( OBJECT_SELF ) );
+    int nMin = INF_nivel( INF_get( OBJECT_SELF, GetLocalString( OBJECT_SELF, "RDOcarcel" ) ) );
     if( GetLocalInt( OBJECT_SELF, "INFdoble" ) ) {
         nMin *= 2;
         DeleteLocalInt( OBJECT_SELF, "INFdoble" );
