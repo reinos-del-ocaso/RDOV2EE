@@ -1,4 +1,4 @@
-# Indice de `rw` (generado de 95788d7c; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rw` (generado de b14a2f4f; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rw_area_dedas.nss (40 lineas)
 _RandomWay - Area - dungeon end - default on activate script | Autor: Inquisidor | Description: The RandomSpawn system has an area property called 'RS_scriptPreparacionArea_PN' (="RSspa") which, | when the name of a script S is set, S is called by the RandomSpa_

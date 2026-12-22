@@ -111,3 +111,46 @@ void RDO_vidaCambiar( object oCriatura, int nDelta ) {
         }
     }
 }
+
+// (12/2026) Reemplazo de lo que hacia Leto al entrar (NWNX Creature). Sin el plugin no se hace nada.
+
+// Agrega la dote (asignada al nivel 1) si el PJ no la conoce.
+void RDO_doteAgregar( object oPC, int nDote );
+void RDO_doteAgregar( object oPC, int nDote ) {
+    if( nDote > 0 && RDO_nwnxCreature() && !NWNX_Creature_GetKnowsFeat( oPC, nDote ) )
+        NWNX_Creature_AddFeatByLevel( oPC, nDote, 1 );
+}
+
+// Quita la dote si el PJ la conoce.
+void RDO_doteQuitar( object oPC, int nDote );
+void RDO_doteQuitar( object oPC, int nDote ) {
+    if( RDO_nwnxCreature() && NWNX_Creature_GetKnowsFeat( oPC, nDote ) )
+        NWNX_Creature_RemoveFeat( oPC, nDote );
+}
+
+// Deja en cero los rangos de nDesde, en el total y en el historial de niveles (para que bajar de nivel no los reponga).
+// Si nHacia >= 0 pasa los rangos a esa habilidad; si es -1 los devuelve como puntos libres. Devuelve los rangos quitados.
+int RDO_habilidadLiberar( object oPC, int nDesde, int nHacia = -1 );
+int RDO_habilidadLiberar( object oPC, int nDesde, int nHacia = -1 ) {
+    int nRangos = GetSkillRank( nDesde, oPC, TRUE );
+    if( nRangos <= 0 || nDesde == nHacia || !RDO_nwnxCreature() )
+        return 0;
+    int nDados = GetHitDice( oPC );
+    int nNivel;
+    for( nNivel = 1; nNivel <= nDados; nNivel++ ) {
+        int nEnNivel = NWNX_Creature_GetSkillRankByLevel( oPC, nDesde, nNivel );
+        if( nEnNivel > 0 ) {
+            NWNX_Creature_SetSkillRankByLevel( oPC, nDesde, 0, nNivel );
+            if( nHacia >= 0 )
+                NWNX_Creature_SetSkillRankByLevel( oPC, nHacia, NWNX_Creature_GetSkillRankByLevel( oPC, nHacia, nNivel ) + nEnNivel, nNivel );
+        }
+    }
+    NWNX_Creature_SetSkillRank( oPC, nDesde, 0 );
+    if( nHacia >= 0 )
+        NWNX_Creature_SetSkillRank( oPC, nHacia, GetSkillRank( nHacia, oPC, TRUE ) + nRangos );
+    else {
+        NWNX_Creature_SetSkillPointsRemaining( oPC, NWNX_Creature_GetSkillPointsRemaining( oPC ) + nRangos );
+        NWNX_Creature_SetSkillPointsRemainingByLevel( oPC, nDados, NWNX_Creature_GetSkillPointsRemainingByLevel( oPC, nDados ) + nRangos );
+    }
+    return nRangos;
+}

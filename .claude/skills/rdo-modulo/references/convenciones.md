@@ -29,6 +29,7 @@
 - Constantes de nombres de variables locales terminan en `_PN` (propiedad de area), `_VN` (variable). Las variables locales son cortas a proposito (`RSmcrsi`, `QSTcrOrig`).
 - Los includes son por nombre sin extension y **no distinguen mayusculas** (`#include "RS_sgeTools"` = `rs_sgetools.nss`).
 - NWScript no tiene sobrecarga de funciones: un parametro nuevo en una funcion con muchos llamadores se agrega al final con valor por defecto (como hace `RS_generarGrupo`).
+- **Leto no existe en EE** (`Leto_addScriptToPCStack` no hace nada). Para tocar dotes o habilidades de un PJ usar `RDO_doteAgregar`, `RDO_doteQuitar` y `RDO_habilidadLiberar` (`rdo_nwnx_inc`, plugin Creature).
 
 ## Checklist antes de dar un cambio por bueno
 
