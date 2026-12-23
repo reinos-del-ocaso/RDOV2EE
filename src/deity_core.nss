@@ -401,7 +401,8 @@ int CheckClericDomains(object oPC, int nDeity)
     while ( sDomains != "" )
     {
         // Check for a match.
-        if ( GetHasFeat(StringToInt(GetStringLeft(sDomains, 10)), oPC) )
+        // (12/2026) TRUE: contar el dominio aunque el poder no tenga usos; si no, se deshacia el nivel
+        if ( GetHasFeat(StringToInt(GetStringLeft(sDomains, 10)), oPC, TRUE) )
             // Increase the count.
             nCount++;
 
