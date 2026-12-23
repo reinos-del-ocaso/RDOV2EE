@@ -565,7 +565,6 @@ sp_dimens_lock_a
 sp_dimens_lock_b
 sp_dimens_lock_c
 sp_dimens_lock_x
-sp_grtr_teleport
 sp_holyword
 sp_maze
 sp_nec_aware
@@ -582,7 +581,6 @@ sp_pest_aura_oe
 sp_pest_aux
 sp_pestilence
 sp_pox
-sp_telecircle
 sp_unholy_sword
 sp_wordofchaos
 spinc_dimdoor
