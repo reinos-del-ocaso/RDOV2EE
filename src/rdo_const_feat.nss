@@ -1,6 +1,7 @@
 ////////////////// ACCIONES ////////////////////////////
 
 const int FEAT_ACP_FIGHTING_STYLES      = 2892;
+const int FEAT_RDO_HIDE_PLAIN_SIGHT     = 3646; // (12/2026) antes 1089; usa hide_in_plain2
 const int FEAT_FLY                      = 5333;
 const int FEAT_RIDE                     = 5334;
 const int FEAT_CHARGE                   = 5322;

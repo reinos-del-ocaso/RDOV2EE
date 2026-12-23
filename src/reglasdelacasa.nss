@@ -491,6 +491,34 @@ void RdlC_recuperarSkillsDeshabilitadas( object oPC )
         SendMessageToPC( oPC, "Tus rangos en habilidades reemplazadas pasaron a las habilidades nuevas." );
 }
 
+// (12/2026) Quita el radial "Varied Fighting Styles" (ACP): los estilos de combate se cambian desde el menu de oficios.
+// La dote la dan las clases, asi que se quita al entrar y despues de cada subida de nivel. Sin NWNX Creature queda como estaba.
+void RdlC_quitarRadialEstilos( object oPC );
+void RdlC_quitarRadialEstilos( object oPC )
+{
+    RDO_doteQuitar( oPC, FEAT_ACP_FIGHTING_STYLES );
+}
+
+// (12/2026) Danzarin sombrio y explorador 17+ usan el Esconderse a simple vista
+// propio (hide_in_plain2) en lugar del del juego. No hace nada si el servidor
+// todavia no tiene el hak con la fila nueva, para no dejar al PJ sin ninguno.
+void RdlC_cambiarEsconderse( object oPC );
+void RdlC_cambiarEsconderse( object oPC )
+{
+    if( !RDO_nwnxCreature() || !NWNX_Creature_GetKnowsFeat( oPC, FEAT_HIDE_IN_PLAIN_SIGHT ) )
+        return;
+    if( Get2DAString( "feat", "LABEL", FEAT_RDO_HIDE_PLAIN_SIGHT ) != "HIDE_IN_PLAIN" )
+        return;
+    if( GetLevelByClass( CLASS_TYPE_SHADOWDANCER, oPC ) < 1 && GetLevelByClass( CLASS_TYPE_RANGER, oPC ) < 17 )
+        return;
+
+    int nNivel = NWNX_Creature_GetFeatGrantLevel( oPC, FEAT_HIDE_IN_PLAIN_SIGHT );
+    if( nNivel < 1 ) nNivel = 1;
+    NWNX_Creature_RemoveFeat( oPC, FEAT_HIDE_IN_PLAIN_SIGHT );
+    if( !NWNX_Creature_GetKnowsFeat( oPC, FEAT_RDO_HIDE_PLAIN_SIGHT ) )
+        NWNX_Creature_AddFeatByLevel( oPC, FEAT_RDO_HIDE_PLAIN_SIGHT, nNivel );
+}
+
 const string RdlC_DisabledSkills_EFFECT_CREATOR = "DisabledSkills_EFFECT_CREATOR";
 
 void RdlC_AplicarPenasASkillsDeshabilitadas( object oPC );

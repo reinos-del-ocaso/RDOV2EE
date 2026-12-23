@@ -39,3 +39,9 @@
 3. Si tocaste constantes de XP o de poder: recalcular casos con `rdo.py sobrenivel` y `rdo.py fae`.
 4. El CI compila en el PR; los `.ncs` de `src/` los regenera el empaquetado, no editarlos.
 5. Regenerar el indice (`rdo.py indice`) y commitear `indice/` si cambiaron firmas.
+
+## Esconderse a simple vista propio
+
+Dote 3646 de `feat.2da` -> hechizo 840 de `spells.2da` -> `hide_in_plain2.nss` (antes 1089/823, que chocan con PRC8). Las tablas viven en `rdo_top_v1e.hak`, fuera del repo.
+La dan `cls_feat_shadow` (nivel 1) y `cls_feat_rang` (nivel 17) en lugar de la 433 del juego; `RdlC_cambiarEsconderse` convierte a los personajes ya creados.
+Si al mezclar con PRC8 otra clase de jugador recibe la 433, cambiarla por la 3646.
