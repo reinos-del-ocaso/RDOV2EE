@@ -133,7 +133,7 @@ void main()
             ResRef = SummonMediumCompanion(oPC);
 
         if (ResRef=="error") {
-            SendMessageToPC(oPC, "Te falta la dote que define tu elemento preferido. Por favor, reportalo a un DM o en el foro (http://www.area51experience.com.ar/foro/).");
+            SendMessageToPC(oPC, "Te falta la dote que define tu elemento preferido. Por favor, reportalo a un DM.");
             return;
         }
 
