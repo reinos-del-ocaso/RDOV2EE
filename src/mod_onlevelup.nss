@@ -15,6 +15,7 @@ void main()
 
     ExecuteScript("prc_levelup", oPC);
     RdlC_quitarRadialEstilos( oPC ); // (12/2026) la clase puede haber vuelto a dar la dote
+    RdlC_cambiarEsconderse( oPC ); // (12/2026) Esconderse a simple vista propio
 
     // Nota por dragoncin:
     // La idea de poner cada control dentro de un if se debe a que estos controles abren conversaciones con el PJ

@@ -119,6 +119,7 @@ void main()
         // Mueve con el leto los puntos de las habilidades deshabilitadas a los puntos libres
         RdlC_recuperarSkillsDeshabilitadas( oPC );
         RdlC_quitarRadialEstilos( oPC ); // (12/2026) los estilos ACP estan en el menu de oficios
+        RdlC_cambiarEsconderse( oPC ); // (12/2026) Esconderse a simple vista propio
         // Aplica penas a las habilidades deshabilitadas para que los jugadores no las usen
         //RdlC_AplicarPenasASkillsDeshabilitadas( oPC );
 
