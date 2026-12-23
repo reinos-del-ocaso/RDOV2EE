@@ -7,6 +7,7 @@
 #include "Experience_inc"
 #include "druida_inc"
 #include "rdo_nomileg_inc"
+#include "reglasdelacasa"
 
 
 void main() {
@@ -14,6 +15,9 @@ void main() {
     if( GetIsPC( oPC ) && !GetIsDM( oPC ) && RDO_nombreIlegal( GetName( oPC ) ) )
         return; // (12/2026) primero elige nombre (ver rdo_nomileg_inc)
     Druida_ajustarAnimales( oPC ); // (12/2026) un druida nuevo no debe ser hostil a los animales (ver druida_inc)
+    // (12/2026) segunda pasada de la de mod_onenter, ya con el jugador dentro del área; si no quedan rangos no hace nada
+    if( GetIsPC( oPC ) && !GetIsDM( oPC ) )
+        DelayCommand( 2.0, RdlC_recuperarSkillsDeshabilitadas( oPC ) );
 
     string nombrePCnosalta = GetLocalString(OBJECT_SELF, "nombrePCnosalta");  // El personaje cuyo nombre este en esta variable no salta a su posicion persistente
     if(
