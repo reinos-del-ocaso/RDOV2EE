@@ -8,7 +8,7 @@
 #include "zep_inc_craft"
 #include "reglasdelacasa"
 #include "mod_inc"
-#include "domains_inc"
+#include "rdo_dios_inc"
 #include "InvRed_inc"
 #include "Skills_sinergy"
 #include "DM_inc"
@@ -219,7 +219,11 @@ void main()
         // Aplica las sinergias entre skills
         Skills_Sinergy_applyGeneralSinergies( oPC );
 
-        Domains_applyDomainPowers(oPC);
+        // (12/2026) las dotes extra de dominio recien con dios y dominios validos
+        if( RDO_diosInvalido( oPC ) )
+            RDO_diosAbrir( oPC, 6.0 );
+        else
+            Domains_applyDomainPowers(oPC);
         RdO_Classes_onEnter( oPC );
 
         CambiosIPS_ajustarOro(oPC);

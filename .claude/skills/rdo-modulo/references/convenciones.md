@@ -49,3 +49,7 @@ Si al mezclar con PRC8 otra clase de jugador recibe la 433, cambiarla por la 364
 ## GetHasFeat y dotes con usos diarios
 
 `GetHasFeat(f, o)` devuelve FALSE si la dote no tiene usos restantes (p. ej. poderes de dominio). Para saber si el personaje la **tiene**, usar `GetHasFeat(f, o, TRUE)`.
+
+## Dios y dominios de clérigos
+
+`rdo_dios_inc.nss`: si la combinación es inválida (`RDO_diosInvalido`) se abre una ventana NUI (mod_onenter, mentrada, subida de nivel; eventos en `qst_nui`) que elige dios y dominios con NWNX. `Domains_applyDomainPowers` (dotes extra) corre solo con la combinación válida. Los dominios sin fila en `domains.2da` (Suerte, Force, Dominación, Blightbringer) no se ofrecen.
