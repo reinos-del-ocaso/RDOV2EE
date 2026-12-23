@@ -188,3 +188,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - **Curva de costos y propiedades nuevas** (criticos masivos, vorpal, resistencia a conjuros, municion elemental), exclusiones y CR minimos: ver `references/ips.md`, seccion Curva de costos.
 - **Gemas (objetos extraidos):** 5 plantillas (resref de 16 caracteres como maximo, por eso `fgema_`) `fgema_ofensiva|defensiva|habilidad|magica|maldita` (rubi, zafiro, esmeralda, amatista, onice), BaseItem 77 (gema), pila 1, sin propiedades; ModelPart1 = numero de `iit_gem_NNN`: ofensiva 12 (rubi), defensiva 9 (zafiro), habilidad 13 (esmeralda), magica 4 (amatista), maldita 7 (alexandrita, la mas oscura); **numeros de memoria, no confirmados** (no hay lista en internet; revisar los iconos en el toolset). La forja pone nombre, tag y descripcion al crearlas. La NUI es grande, con scroll.
 - **Combinacion:** descartada.
+
+## Nombres en copias y cuerpos (12/2026)
+- NWNX Rename solo cubre PJs. La copia al desloguear (`salida_crearCopiaPJ`) y el cadáver (`Muerte_asociarCadaverConPj`) usan `RDO_nomMarcar` + `RDO_nomCopiaNueva` (`rdo_nom_inc`): nombre por observador con `NWNX_Player_SetCreatureNameOverride` (plugin Player, `NWNX_PLAYER_SKIP: "n"` en compose; sin él se ven como "Desconocido"). `GetName` no cambia con el plugin.
+- El item cuerpo se renombra según quien lo lleva (`RDO_nomCuerpoItem`, en `Muerte_onAcquire`). Al entrar y al poner un nombre se reaplica todo (`RDO_nomCopiasPara`). El disfraz es el que tenía al crearse la copia o al morir.

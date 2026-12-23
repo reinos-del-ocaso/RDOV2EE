@@ -14,6 +14,7 @@ Los nombres reales NO cambian para los scripts (NWNX_RENAME_OVERWRITE_DISPLAY_NA
 
 #include "nwnx_core"
 #include "nwnx_rename"
+#include "nwnx_player"
 #include "rdo_const_skill"
 
 const int RDO_RENAME_ACTIVO = TRUE;
@@ -108,6 +109,97 @@ string RDO_nomNombreVisible( object oObj, object oObs ) {
     return "";
 }
 
+// (12/2026) COPIAS Y CUERPOS. La copia que queda al desloguear y el cadaver no son PJ: NWNX Rename no los cubre, su nombre por
+// observador va con NWNX Player. El item "cuerpo" lo ve solo quien lo lleva, asi que se renombra con el nombre que puso el portador.
+const string RDO_NOM_PJ_VN = "RDOnomPj";     // en la copia, cadaver o item cuerpo: id del PJ original
+const string RDO_NOM_DISF_VN = "RDOnomDisf"; // token del disfraz que llevaba
+const string RDO_NOM_CUERPO_TAG = "Cuerpo";  // = Muerte_PREFIJO_CADAVER_ITEM
+
+// Nombre con el que oObs ve a una copia o cuerpo ("Desconocido" si no le puso nombre o no vencio el disfraz).
+string RDO_nomNombreDeCopia( object oCopia, object oObs );
+string RDO_nomNombreDeCopia( object oCopia, object oObs ) {
+    string sPj = GetLocalString( oCopia, RDO_NOM_PJ_VN );
+    string sObs = RDO_nomId( oObs );
+    string sTok = GetLocalString( oCopia, RDO_NOM_DISF_VN );
+    if( sTok != "" && RDO_nomTirada( sPj, sObs ) == 1 )
+        sTok = "";
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "SELECT nombre FROM nom_nombre WHERE obs = @o AND obj = @t AND disfraz = @d;" );
+    SqlBindString( q, "@o", sObs );
+    SqlBindString( q, "@t", sPj );
+    SqlBindString( q, "@d", sTok );
+    if( SqlStep( q ) )
+        return SqlGetString( q, 0 );
+    return RDO_NOM_DESCONOCIDO;
+}
+
+// Anota en oDestino (copia o item cuerpo) de quien es. No pisa lo ya anotado.
+void RDO_nomMarcar( object oDestino, object oPJ );
+void RDO_nomMarcar( object oDestino, object oPJ ) {
+    if( !GetIsObjectValid( oPJ ) || !GetIsPC( oPJ ) || GetLocalString( oDestino, RDO_NOM_PJ_VN ) != "" )
+        return;
+    SetLocalString( oDestino, RDO_NOM_PJ_VN, RDO_nomId( oPJ ) );
+    SetLocalString( oDestino, RDO_NOM_DISF_VN, GetLocalString( oPJ, "RDOdisfTok" ) );
+}
+
+// Muestra a oObs la copia con el nombre que le corresponde.
+void RDO_nomCopiaAplicar( object oCopia, object oObs );
+void RDO_nomCopiaAplicar( object oCopia, object oObs ) {
+    if( GetIsDM( oObs ) || GetLocalString( oCopia, RDO_NOM_PJ_VN ) == "" )
+        return;
+    if( !NWNX_Core_PluginExists( "NWNX_Player" ) ) { // respaldo: nadie ve el nombre real
+        SetName( oCopia, RDO_NOM_DESCONOCIDO );
+        return;
+    }
+    string sNombre = GetLocalString( oCopia, RDO_NOM_PJ_VN ) == RDO_nomId( oObs ) ? GetName( oCopia ) : RDO_nomNombreDeCopia( oCopia, oObs );
+    NWNX_Player_SetCreatureNameOverride( oObs, oCopia, sNombre );
+}
+
+// Registra una copia o cadaver recien creado y la muestra con su nombre a todos los conectados.
+void RDO_nomCopiaNueva( object oCopia );
+void RDO_nomCopiaNueva( object oCopia ) {
+    if( !RDO_nomActivo() || !GetIsObjectValid( oCopia ) || GetLocalString( oCopia, RDO_NOM_PJ_VN ) == "" )
+        return;
+    object oMod = GetModule();
+    int n = GetLocalInt( oMod, "RDOnCopias" );
+    int i = 1;
+    while( i <= n && GetIsObjectValid( GetLocalObject( oMod, "RDOcopia" + IntToString( i ) ) ) && GetLocalObject( oMod, "RDOcopia" + IntToString( i ) ) != oCopia )
+        i++; // reusa huecos de copias ya destruidas
+    SetLocalObject( oMod, "RDOcopia" + IntToString( i ), oCopia );
+    if( i > n )
+        SetLocalInt( oMod, "RDOnCopias", i );
+    object o = GetFirstPC();
+    while( GetIsObjectValid( o ) ) {
+        RDO_nomCopiaAplicar( oCopia, o );
+        o = GetNextPC();
+    }
+}
+
+// El item cuerpo que lleva oPortador toma el nombre que el portador le puso a ese PJ.
+void RDO_nomCuerpoItem( object oItem, object oPortador );
+void RDO_nomCuerpoItem( object oItem, object oPortador ) {
+    if( !RDO_nomActivo() || !GetIsPC( oPortador ) || GetIsDM( oPortador ) || GetLocalString( oItem, RDO_NOM_PJ_VN ) == "" )
+        return;
+    SetName( oItem, "Cuerpo de " + RDO_nomNombreDeCopia( oItem, oPortador ) );
+}
+
+// Todo lo que oObs ve: copias y cadaveres del mundo y los cuerpos que lleva encima (al entrar y al cambiar un nombre).
+void RDO_nomCopiasPara( object oObs );
+void RDO_nomCopiasPara( object oObs ) {
+    object oMod = GetModule();
+    int i = GetLocalInt( oMod, "RDOnCopias" );
+    for( ; i > 0; i-- ) {
+        object oCopia = GetLocalObject( oMod, "RDOcopia" + IntToString( i ) );
+        if( GetIsObjectValid( oCopia ) )
+            RDO_nomCopiaAplicar( oCopia, oObs );
+    }
+    object oItem = GetFirstItemInInventory( oObs );
+    while( GetIsObjectValid( oItem ) ) {
+        if( GetStringLeft( GetTag( oItem ), 6 ) == RDO_NOM_CUERPO_TAG )
+            RDO_nomCuerpoItem( oItem, oObs );
+        oItem = GetNextItemInInventory( oObs );
+    }
+}
+
 // Aplica en el plugin lo que oObs debe ver de oObj y lo recuerda en oObs (RDOn_<uuid>) para el aviso.
 void RDO_nomAplicar( object oObj, object oObs );
 void RDO_nomAplicar( object oObj, object oObs ) {
@@ -164,6 +256,7 @@ void RDO_nomEntrar( object oPJ ) {
         }
         o = GetNextPC();
     }
+    RDO_nomCopiasPara( oPJ ); // (12/2026) copias, cadaveres y cuerpos que ya estan en el mundo
 }
 
 // Al salir: se anota la ultima conexion.
@@ -220,6 +313,7 @@ void RDO_nomGuardar( object oObs, object oObj, string sNombre ) {
     }
     SqlStep( q );
     RDO_nomAplicar( oObj, oObs );
+    RDO_nomCopiasPara( oObs );
 }
 
 // Un PJ se pone un disfraz nuevo: todos pasan a verlo "Desconocido" (o con su apodo, que se reinicia) y vuelven a tirar.
