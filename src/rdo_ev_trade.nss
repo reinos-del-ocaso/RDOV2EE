@@ -44,6 +44,35 @@ void RDO_tradeCerrar( object oUno, object oOtro ) {
     DeleteLocalInt( oOtro, RDO_TRADE_ORO_VN );
 }
 
+// (12/2026) Al cancelar, el oro ofrecido puede terminar en el piso (suelto o hecho bolsa por rdo_ev_oro): se le devuelve a su
+// dueño. Solo mueve oro que encuentra ahi y que coincide con lo que le falta, asi no puede duplicar.
+void RDO_tradeRecuperar( object oPj, int nAntes );
+void RDO_tradeRecuperar( object oPj, int nAntes ) {
+    if( !GetIsObjectValid( oPj ) )
+        return;
+    int nFalta = nAntes - GetGold( oPj );
+    if( nAntes < 0 || nFalta <= 0 )
+        return;
+    int n = 1;
+    object o = GetNearestObject( OBJECT_TYPE_ITEM, oPj, n );
+    while( GetIsObjectValid( o ) && GetDistanceBetween( o, oPj ) <= 10.0 ) {
+        int nHay = 0;
+        if( GetBaseItemType( o ) == BASE_ITEM_GOLD )
+            nHay = GetItemStackSize( o );
+        else if( GetResRef( o ) == CIB_Oro_item_RR && GetLocalString( o, CIB_Oro_nombrePropietario_VN ) == GetName( oPj ) )
+            nHay = GetLocalInt( o, CIB_Oro_monto_VN );
+        if( nHay == nFalta && !GetLocalInt( o, "RDOdevuelto" ) ) {
+            SetLocalInt( o, "RDOdevuelto", TRUE );
+            DestroyObject( o );
+            GiveGoldToCreature( oPj, nFalta );
+            WriteTimestampedLogEntry( "ORO-TRUEQUE cancelado: devuelto a " + GetName( oPj, TRUE ) + ", monto=" + IntToString( nFalta ) );
+            return;
+        }
+        o = GetNearestObject( OBJECT_TYPE_ITEM, oPj, ++n );
+    }
+    WriteTimestampedLogEntry( "ORO-TRUEQUE cancelado: a " + GetName( oPj, TRUE ) + " le faltan " + IntToString( nFalta ) + " y no hay oro en el piso" );
+}
+
 void main() {
     object oUno = OBJECT_SELF;
     object oOtro = StringToObject( NWNX_Events_GetEventData( "BARTER_TARGET" ) );
@@ -52,10 +81,15 @@ void main() {
     if( NWNX_Events_GetCurrentEvent() == "NWNX_ON_BARTER_START_AFTER" ) {
         SetLocalInt( oUno, RDO_TRADE_ORO_VN, GetGold( oUno ) + 1 );
         SetLocalInt( oOtro, RDO_TRADE_ORO_VN, GetGold( oOtro ) + 1 );
+        SetLocalInt( oUno, "RDOtradeIni", GetGold( oUno ) + 1 ); // este no se ajusta con lo tirado
+        SetLocalInt( oOtro, "RDOtradeIni", GetGold( oOtro ) + 1 );
     }
     else if( StringToInt( NWNX_Events_GetEventData( "BARTER_COMPLETE" ) ) )
         DelayCommand( RDO_TRADE_ESPERA, RDO_tradeCerrar( oUno, oOtro ) );
     else {
+        // el motor tarda un instante en devolver (o tirar) lo ofrecido
+        DelayCommand( 1.0, RDO_tradeRecuperar( oUno, GetLocalInt( oUno, "RDOtradeIni" ) - 1 ) );
+        DelayCommand( 1.0, RDO_tradeRecuperar( oOtro, GetLocalInt( oOtro, "RDOtradeIni" ) - 1 ) );
         DeleteLocalInt( oUno, RDO_TRADE_ORO_VN );
         DeleteLocalInt( oOtro, RDO_TRADE_ORO_VN );
     }

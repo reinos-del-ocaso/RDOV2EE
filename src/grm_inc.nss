@@ -605,6 +605,13 @@ void GRM_responder( object oPJ, int bAcepta ) {
     }
     GRM_ingresar( oPJ, nGrm, GRM_ultimoRango( nGrm ) );
     GRM_avisarDe( nGrm, GetObjectUUID( oPJ ), " se unió al gremio." );
+    // (12/2026) quien tenga abierta la lista de integrantes la ve actualizada (no en "Rangos y permisos": se perderia lo escrito)
+    object o = GetFirstPC();
+    while( GetIsObjectValid( o ) ) {
+        if( o != oPJ && GRM_de( o ) == nGrm && NuiFindWindow( o, "grm_panel" ) && ( GRM_rango( o ) != 1 || !GetLocalInt( o, "GRMtab" ) ) )
+            GRM_panel( o );
+        o = GetNextPC();
+    }
 }
 
 // ---------------------------------------------------------------------------- eventos
