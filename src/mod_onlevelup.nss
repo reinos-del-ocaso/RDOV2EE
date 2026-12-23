@@ -14,6 +14,7 @@ void main()
     object oPC = GetPCLevellingUp();
 
     ExecuteScript("prc_levelup", oPC);
+    RdlC_quitarRadialEstilos( oPC ); // (12/2026) la clase puede haber vuelto a dar la dote
 
     // Nota por dragoncin:
     // La idea de poner cada control dentro de un if se debe a que estos controles abren conversaciones con el PJ

@@ -491,6 +491,14 @@ void RdlC_recuperarSkillsDeshabilitadas( object oPC )
         SendMessageToPC( oPC, "Tus rangos en habilidades reemplazadas pasaron a las habilidades nuevas." );
 }
 
+// (12/2026) Quita el radial "Varied Fighting Styles" (ACP): los estilos de combate se cambian desde el menu de oficios.
+// La dote la dan las clases, asi que se quita al entrar y despues de cada subida de nivel. Sin NWNX Creature queda como estaba.
+void RdlC_quitarRadialEstilos( object oPC );
+void RdlC_quitarRadialEstilos( object oPC )
+{
+    RDO_doteQuitar( oPC, FEAT_ACP_FIGHTING_STYLES );
+}
+
 const string RdlC_DisabledSkills_EFFECT_CREATOR = "DisabledSkills_EFFECT_CREATOR";
 
 void RdlC_AplicarPenasASkillsDeshabilitadas( object oPC );
