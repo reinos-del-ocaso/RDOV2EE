@@ -45,3 +45,11 @@
 Dote 3646 de `feat.2da` -> hechizo 840 de `spells.2da` -> `hide_in_plain2.nss` (antes 1089/823, que chocan con PRC8). Las tablas viven en `rdo_top_v1e.hak`, fuera del repo.
 La dan `cls_feat_shadow` (nivel 1) y `cls_feat_rang` (nivel 17) en lugar de la 433 del juego; `RdlC_cambiarEsconderse` convierte a los personajes ya creados.
 Si al mezclar con PRC8 otra clase de jugador recibe la 433, cambiarla por la 3646.
+
+## GetHasFeat y dotes con usos diarios
+
+`GetHasFeat(f, o)` devuelve FALSE si la dote no tiene usos restantes (p. ej. poderes de dominio). Para saber si el personaje la **tiene**, usar `GetHasFeat(f, o, TRUE)`.
+
+## Dios y dominios de clérigos
+
+`rdo_dios_inc.nss`: si la combinación es inválida (`RDO_diosInvalido`) se abre una ventana NUI (mod_onenter, mentrada, subida de nivel; eventos en `qst_nui`) que elige dios y dominios con NWNX. `Domains_applyDomainPowers` (dotes extra) corre solo con la combinación válida. Los dominios sin fila en `domains.2da` (Suerte, Force, Dominación, Blightbringer) no se ofrecen.

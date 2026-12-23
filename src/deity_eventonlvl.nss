@@ -12,6 +12,7 @@
 
 #include "deity_onlevel"
 #include "experience_inc"
+#include "rdo_dios_inc"
 
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -28,7 +29,10 @@ int deity_eventOnLevelUp( object oPC  = OBJECT_SELF )
         // Unlevel
         ResetLevel(oPC);
         // Si la deidad no es una deidad de las del modulo...
-        if (GetDeityIndex(oPC)<0)
+        // (12/2026) clerigo con dios o dominios invalidos: ventana de ajuste
+        if (RDO_diosInvalido(oPC))
+            RDO_diosAbrir(oPC, 1.5);
+        else if (GetDeityIndex(oPC)<0)
             //... abrir el dialogo
             AssignCommand(oPC, ActionStartConversation(oPC, "deityconv_inicio"));
     } else

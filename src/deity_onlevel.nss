@@ -66,9 +66,9 @@ int CheckDeityRestrictions(object oPC)
         {
             // Tell the player why this is rejected.
             if ( nOldClericLevel == 0 )
-                SendMessageToPC(oPC, GetDeity(oPC) + "no acepta a aquellos de tu calibre moral!");
+                SendMessageToPC(oPC, GetDeity(oPC) + " no acepta a aquellos de tu calibre moral!");
             else
-                SendMessageToPC(oPC, "Haz perdido la gracia de " + GetDeity(oPC) + "!");
+                SendMessageToPC(oPC, "Has perdido la gracia de " + GetDeity(oPC) + "!");
         }
 
         // Check for an invalid race.
@@ -79,7 +79,7 @@ int CheckDeityRestrictions(object oPC)
         // Check for an invalid domain.
         else if ( !CheckClericDomains(oPC, nDeity) )
             // Tell the player why this is rejected.
-            SendMessageToPC(oPC, "No haz elegido dominios que plazcan a " + GetDeity(oPC) + "!");
+            SendMessageToPC(oPC, "No has elegido dominios que plazcan a " + GetDeity(oPC) + "!");
 
         else
             // Passed all checks!

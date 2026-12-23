@@ -8,6 +8,7 @@
 #include "kpb_nui_inc"
 #include "forja_inc"
 #include "rdo_nomileg_inc"
+#include "rdo_dios_inc"
 void main() {
     QST_onNui();
     TAB_onNui();
@@ -19,4 +20,5 @@ void main() {
     KPB_onNui(); // (12/2026) cuenta personal del banco
     FORJA_onNui();
     RDO_nombreOnNui();
+    RDO_diosOnNui();
 }

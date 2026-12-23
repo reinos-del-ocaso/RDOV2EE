@@ -8,6 +8,7 @@ Se agrego el control de los clerigos.
 #include "deity_onlevel"
 #include "RdO_Races_inc"
 #include "rdo_nomileg_inc"
+#include "rdo_dios_inc"
 
 void main()
 {
@@ -29,6 +30,12 @@ void main()
         SendMessageToPC(oPC, "No puedes entrar a jugar hasta que no hayas relogueado.");
     }
     // Si es de clase clerigo y no tiene un dios correcto...
+    else if (RDO_diosInvalido(oPC))
+    {
+        // (12/2026) no baja hasta tener dios y dominios validos
+        RDO_diosAbrir(oPC, 0.5);
+    }
+
     else if ((GetDeityIndex(oPC)<0) && (GetLevelByClass(CLASS_TYPE_CLERIC, oPC)>0))
     {
         //... inicia el dialogo de eleccion de deidad
