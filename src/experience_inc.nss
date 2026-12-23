@@ -83,6 +83,16 @@ void ResetLevel(object oPC)
 
 /* Agregado por Inquisidor BEGIN */
 
+// (12/2026) Personaje nuevo con el nombre de otro que ya tiene experiencia registrada: va al banish (antes se lo pateaba)
+const string Experience_XP_AJENA_VN = "RDOxpAjena";
+
+void Experience_alBanish( object oPC );
+void Experience_alBanish( object oPC ) {
+    AssignCommand( oPC, Location_forcedJump( GetLocation( GetWaypointByTag( "banishWP" ) ) ) );
+    SendMessageToPC( oPC, "Ya tenías un personaje con este nombre y su experiencia sigue registrada.\nContactate con un DM, o salí y creá el personaje con otro nombre." );
+    SendMessageToAllDMs( GetName( oPC ) + " (" + GetPCPlayerName( oPC ) + ") es un personaje nuevo con el nombre de uno registrado: está en el banish." );
+}
+
 // calcula el nivel en funcion de la XP
 int Experience_calcularNivel( int xp ) {
     return ( FloatToInt( pow( IntToFloat( (xp + 125)*5 ), 0.5 ) ) + 25 ) / 50;
@@ -95,7 +105,7 @@ int Experience_calcularNivel( int xp ) {
 // 1) El PJ fue enviado al banish porque su nivel supera al registrado en la DB.
 // 2) El PJ fue enviado al gate porque por alguna razon el PJ tiene menor nivel que el correspondiente a la XP
 // registrada en la DB. De suceder esto, el jugador es adviertido que de bajar a Nordock perdería la diferencia.
-// 3) El PJ fue pateado por ser nuevo y con el mismo nombre que uno registrado.
+// 3) El PJ fue enviado al banish por ser nuevo y con el mismo nombre que uno registrado.
 int Experience_pasaControlYAjuste( object oPC );
 int Experience_pasaControlYAjuste( object oPC ) {
     int xpEnDB = GetCampaignInt(XP_DATABASE, XPVAR_XP_DATABASE, oPC);
@@ -105,8 +115,8 @@ int Experience_pasaControlYAjuste( object oPC ) {
 
     if( xpEnPj == xpEnDB )
         esAprobado = TRUE;
-    else if( xpEnPj == 0 ) {// esto nunca debe cumplirse ya que se lo patea en 'mod_onenter'. Sucede si es un nuevo PJ con el mismo nombre que un PJ registrado.
-        BootPC( oPC );
+    else if( xpEnPj == 0 ) {// esto nunca debe cumplirse ya que lo ataja 'mod_onenter'. Sucede si es un nuevo PJ con el mismo nombre que un PJ registrado.
+        Experience_alBanish( oPC );
         return FALSE;
     }
     else if( 0 < xpEnPj  &&  xpEnPj < xpEnDB ) {

@@ -67,6 +67,14 @@ void main()
     CIB_onClientEnter( oPC );
 
     if( GetIsPC(oPC) && !GetIsDM(oPC) ) {
+        // (12/2026) PJ nuevo con el nombre de uno ya registrado: no se lo prepara ni se toca nada guardado; "gatein" lo manda al banish
+        DeleteLocalInt( oPC, Experience_XP_AJENA_VN ); // las variables del PJ se guardan en el .bic
+        if( GetXP(oPC) == 0 && GetCampaignInt("XP", "Xp", oPC) != 0 ) {
+            SetLocalInt( oPC, Experience_XP_AJENA_VN, TRUE );
+            DeleteLocalInt( oPC, Mod_ON_PC_ENTERS_WORLD_LATCH );
+            return;
+        }
+
         if( !RDO_nombreIlegal( GetName( oPC ) ) )
             RDO_nomEntrar( oPC ); // (12/2026) nombres de jugadores (NWNX Rename)
         if( !RDO_nombreIlegal( GetName( oPC ) ) )
@@ -81,11 +89,10 @@ void main()
 
         // Modificado por Inquisidor BEGIN:
         // Junte todo lo que hace boot a PJs, lo movi acá al comienzo, y le agregue la instruccion return.
-        // Patea las cuentas de la Beta y los PJs nuevos con nombre igual a uno existente
+        // Patea las cuentas de la Beta (los PJs nuevos con nombre igual a uno existente van al banish, ver arriba)
         // Trasladé el control de XP de acá al gate (area de inicio). Ver "gatein" y "gateout"
         if(
             GetStringLeft(GetPCPlayerName(oPC), 4) == "BETA"
-            || (GetXP(oPC)==0 && GetCampaignInt("XP", "Xp", oPC) != 0)  // esto se cumple si entra con un nuevo PJ con el mismo nombre que otro existente
         ) {
             BootPC(oPC);
             return;

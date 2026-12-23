@@ -14,6 +14,10 @@ void main() {
     object oPC = GetEnteringObject();
     if( GetIsPC( oPC ) && !GetIsDM( oPC ) && RDO_nombreIlegal( GetName( oPC ) ) )
         return; // (12/2026) primero elige nombre (ver rdo_nomileg_inc)
+    if( GetIsPC( oPC ) && !GetIsDM( oPC ) && GetLocalInt( oPC, Experience_XP_AJENA_VN ) ) {
+        DelayCommand( 2.0, Experience_alBanish( oPC ) ); // (12/2026) ver mod_onenter
+        return;
+    }
     Druida_ajustarAnimales( oPC ); // (12/2026) un druida nuevo no debe ser hostil a los animales (ver druida_inc)
     // (12/2026) segunda pasada de la de mod_onenter, ya con el jugador dentro del área; si no quedan rangos no hace nada
     if( GetIsPC( oPC ) && !GetIsDM( oPC ) )

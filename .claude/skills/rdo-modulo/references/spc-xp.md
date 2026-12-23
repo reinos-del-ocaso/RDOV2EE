@@ -46,3 +46,4 @@ La XP de combate se acumula como **transitoria** (`SPC_xpTransitoriaPorMil_VN`, 
 - `spc_inc` marca "completada" la mision a quien recibe XP del jefe (variables `QSTid`/`QSTest`, ver `qst.md`).
 - `ips_property_inc` incluye `spc_itf` (maldiciones de items).
 - Cambiar una constante de `spc_itf.nss` afecta XP, cofres e IPS a la vez: `rdo.py incluye spc_itf`.
+- PJ nuevo (0 XP) con el nombre de uno que ya tiene XP en la campaña `Xp`: `mod_onenter` lo marca (`Experience_XP_AJENA_VN`), `gatein` lo manda a `banishWP` y `mod_onleave` no guarda nada de él. Se destraba borrando el registro viejo o usando otro nombre.
