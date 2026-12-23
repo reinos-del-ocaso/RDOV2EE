@@ -1317,7 +1317,7 @@ int PHS_CannotTeleport(object oCaster, location lTarget)
     // Check for Dimensional Anchor
     if(PHS_GetDimensionalAnchor(oCaster))
     {
-        SendMessageToPC(oCaster, "Tu anclaje dimensional impide que viajes.");
+        SendMessageToPC(oCaster, "Your Dimensional Anchor stops extraplanar travel!");
         return TRUE;
     }
 
@@ -1326,7 +1326,7 @@ int PHS_CannotTeleport(object oCaster, location lTarget)
     if(GetIsObjectValid(oWP))
     {
         // Return TRUE - cannot teleport
-        SendMessageToPC(oCaster, "Algo desbarata tu conjuro de movimiento.");
+        SendMessageToPC(oCaster, "Your movement spell is disrupted!");
         return TRUE;
     }
 
@@ -1344,7 +1344,7 @@ int PHS_CannotTeleport(object oCaster, location lTarget)
             // Cannot teleport if in the trigger
             if(oInTrig == oCaster)
             {
-                SendMessageToPC(oCaster, "Algo desbarata tu conjuro de movimiento.");
+                SendMessageToPC(oCaster, "Your movement spell is disrupted!");
                 return TRUE;
             }
             oInTrig = GetNextInPersistentObject(oTeleportTrigger, OBJECT_TYPE_CREATURE);
@@ -1372,7 +1372,7 @@ int PHS_CannotTeleport(object oCaster, location lTarget)
                     if(oInTrig == oNewPlaceable)
                     {
                         DestroyObject(oNewPlaceable);
-                        SendMessageToPC(oCaster, "Algo desbarata tu conjuro de movimiento.");
+                        SendMessageToPC(oCaster, "Your movement spell is disrupted!");
                         return TRUE;
                     }
                     oInTrig = GetNextInPersistentObject(oTeleportTrigger, OBJECT_TYPE_PLACEABLE);
@@ -1394,7 +1394,7 @@ int PHS_CannotTeleport(object oCaster, location lTarget)
                     if(oInTrig == oNewPlaceable)
                     {
                         DestroyObject(oNewPlaceable);
-                        SendMessageToPC(oCaster, "El cerrojo dimensional desbarata tu conjuro de movimiento.");
+                        SendMessageToPC(oCaster, "Your movement spell is disrupted by Dimensional Lock!");
                         return TRUE;
                     }
                     oInTrig = GetNextInPersistentObject(oTeleportTrigger, OBJECT_TYPE_PLACEABLE);

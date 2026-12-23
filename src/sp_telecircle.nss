@@ -1,50 +1,72 @@
+//:://////////////////////////////////////////////
+//:: Spell: Teleportation Circle
 //:: sp_telecircle
-//:: Teleportation Circle (nivel 9): abre un circulo delante del conjurador que lleva a la
-//:: ultima runa activada a quien lo pise. Dura 10 minutos por nivel de lanzador.
-#include "rdo_tp_inc"
-#include "prc_misc_const"
+//:://////////////////////////////////////////////
+/** @file
 
-const int RDO_TP_CIRCULO_VISIBLE = 2878;
+    Teleportation Circle
+
+    Conjuration (Teleportation)
+    Level: Sor/Wiz 9
+    Components: V
+    Casting Time: 10 minutes
+    Range: 0 ft.
+    Effect: 5-ft.-radius circle that teleports those who activate it
+    Duration: 10 min./level
+    Saving Throw: None
+    Spell Resistance: Yes
+
+    You create a circle on the floor or other horizontal surface that teleports, as greater teleport,
+    any creature who stands on it to a designated spot. Once you designate the destination for the
+    circle, you can’t change it. The spell fails if you attempt to set the circle to teleport
+    creatures into a solid object, to a place with which you are not familiar and have no clear
+    description, or to another plane.
+
+    The circle itself is subtle and nearly impossible to notice. If you intend to keep creatures from
+    activating it accidentally, you need to mark the circle in some way.
+
+    Teleportation circle can be made permanent with a permanency spell. A permanent teleportation circle
+    that is disabled becomes inactive for 10 minutes, then can be triggered again as normal.
+
+    Note: Magic traps such as teleportation circle are hard to detect and disable. A rogue (only) can
+    use the Search skill to find the circle and Disable Device to thwart it. The DC in each case is
+    25 + spell level, or 34 in the case of teleportation circle.
+
+    Material Component: Amber dust to cover the area of the circle (cost 1,000 gp).
+
+    @author Ornedan
+    @date   Created - 24.06.2005
+*/
+//:://////////////////////////////////////////////
+//:://////////////////////////////////////////////
+
+#include "spinc_telecircle"
+
+
+const int SPELLID_VISIBLE = 2878;
+const int SPELLID_HIDDEN  = 2879;
+
+//PRC_TELECIRCLE_TRIG_VISIBLE_ORIG
+//PRC_TELECIRCLE_TRIG_HIDDEN_ORIG
+
 
 void main()
 {
-    if (!X2PreSpellCastCode()) return;
+    // Set the spell school
+    SPSetSchool(SPELL_SCHOOL_CONJURATION);
+    // Spellhook
+    if(!X2PreSpellCastCode()) return;
 
     object oCaster = OBJECT_SELF;
-    if (GetArea(oCaster) == GetArea(GetWaypointByTag(WAYPOINT_FUGUE)))
+
+    if (GetArea(oCaster)==GetArea(GetObjectByTag(WAYPOINT_FUGUE)))
         return;
 
-    location lDestino = RDO_TP_destino(oCaster);
-    if (!GetIsObjectValid(GetAreaFromLocation(lDestino)))
-    {
-        SendMessageToPC(oCaster, "No tienes ninguna runa activada: el conjuro se desvanece.");
-        return;
-    }
-    if (!RDO_TP_puede(oCaster, lDestino))
-        return;
+    int nCasterLvl = PRCGetCasterLevel();
+    int bVisible   = PRCGetSpellId() == SPELLID_VISIBLE;
+    int bExtended  = CheckMetaMagic(PRCGetMetaMagicFeat(), METAMAGIC_EXTEND);
 
-    float fDuracion = PRCGetCasterLevel(oCaster) * 600.0;
-    if (GetMetaMagicFeat() == METAMAGIC_EXTEND)
-        fDuracion = fDuracion * 2;
+    TeleportationCircle(oCaster, nCasterLvl, bVisible, bExtended);
 
-    // El circulo queda delante del conjurador, para que no lo pise al conjurarlo
-    float fAngulo = GetFacing(oCaster);
-    float fDistancia = FeetToMeters(5.0) + 0.2;
-    vector vPos = GetPosition(oCaster);
-    vPos.x += cos(fAngulo) * fDistancia;
-    vPos.y += sin(fAngulo) * fDistancia;
-    location lCirculo = Location(GetArea(oCaster), vPos, fAngulo);
-
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY,
-        EffectAreaOfEffect(AOE_PER_TELEPORTATIONCIRCLE, "rdo_telecirc_a", "****", "****"),
-        lCirculo, fDuracion);
-    object oCirculo = GetNearestObjectToLocation(OBJECT_TYPE_AREA_OF_EFFECT, lCirculo);
-    SetLocalLocation(oCirculo, RDO_TP_DESTINO_VN, lDestino);
-
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, EffectVisualEffect(463), lCirculo);
-    if (GetSpellId() == RDO_TP_CIRCULO_VISIBLE)
-    {
-        object oLuz = CreateObject(OBJECT_TYPE_PLACEABLE, "plc_magicblue", lCirculo);
-        AssignCommand(GetModule(), DelayCommand(fDuracion, DestroyObject(oLuz)));
-    }
+    SPSetSchool();
 }

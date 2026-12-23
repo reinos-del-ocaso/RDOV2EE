@@ -45,15 +45,3 @@
 Dote 3646 de `feat.2da` -> hechizo 840 de `spells.2da` -> `hide_in_plain2.nss` (antes 1089/823, que chocan con PRC8). Las tablas viven en `rdo_top_v1e.hak`, fuera del repo.
 La dan `cls_feat_shadow` (nivel 1) y `cls_feat_rang` (nivel 17) en lugar de la 433 del juego; `RdlC_cambiarEsconderse` convierte a los personajes ya creados.
 Si al mezclar con PRC8 otra clase de jugador recibe la 433, cambiarla por la 3646.
-
-## Teletransporte propio (12/2026)
-
-- `rdo_tp_inc.nss` es comun a `sp_teleport` (nivel 5), `sp_grtr_teleport` (7) y `sp_telecircle` (9, OnEnter `rdo_telecirc_a`). Destino: la ultima runa activada (`mod_onactivate`, campana `Teleport`/`loc`).
-- No usar los de PRC (`spinc_teleport`, `prc_inc_teleport`, lugares de Teleport Options): se van con PRC8.
-- Frenos en `RDO_TP_puede`: conjuros 2889/2898, variable `PRC_DISABLE_CREATURE_TELEPORT` en la criatura, `PRC_DISABLE_TELEPORTATION_IN_AREA` en el area (1 = no salir, 2 = no llegar), disparadores `PHS_SPELL_NO_TELEPORT`.
-- Los ImpactScript (spells.2da 2878, 2879, 2894, 2895) estan en `rdo_top_v1e.hak`.
-- Pendiente: Dimensional Anchor (2889) y Lock (2898) no tienen ImpactScript y sus `sp_dimens_*` no compilan.
-
-## Idioma
-
-- Todo texto que vea el jugador va en espanol (mensajes de script y TLK).

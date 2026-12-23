@@ -53,12 +53,8 @@ void TimeStop( effect eTimeStop, float durationLeft, object oCaster )
                     if (!GetHasEffectByType( EFFECT_TYPE_CUTSCENE_PARALYZE, objetoIterado ))
                     {
                         ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eTimeStop, objetoIterado, durationLeft);
-                        // (12/2026) quien ya era plot (NPC de mision) lo sigue siendo al terminar
-                        if (!GetPlotFlag( objetoIterado ))
-                        {
-                            SetPlotFlag( objetoIterado, TRUE );
-                            DelayCommand(durationLeft, SetPlotFlag( objetoIterado, FALSE ));
-                        }
+                        SetPlotFlag( objetoIterado, TRUE );
+                        DelayCommand(durationLeft, SetPlotFlag( objetoIterado, FALSE ));
                     }
                 }
                 objetoIterado = GetNextObjectInArea( area );
