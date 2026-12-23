@@ -1079,6 +1079,15 @@ void QST_correrHacia( object oNpc, object oDest, float fDist = 2.0 ) {
     AssignCommand( oNpc, ActionForceMoveToObject( oDest, TRUE, fDist, 20.0 ) );
 }
 
+// (12/2026) Quien no puede caminar no da misiones: velocidad "Immobile" (WalkRate 1) o una apariencia sin distancia al correr (Armor Stand).
+int QST_puedeCaminar( object o );
+int QST_puedeCaminar( object o ) {
+    if( GetMovementRate( o ) == 1 )
+        return FALSE;
+    string sCorre = Get2DAString( "appearance", "RUNDIST", GetAppearanceType( o ) );
+    return sCorre == "" || StringToFloat( sCorre ) > 0.0;
+}
+
 int QST_esNpcDador( object o, object pc );
 int QST_esNpcDador( object o, object pc ) {
     return GetIsObjectValid( o )
@@ -1090,6 +1099,7 @@ int QST_esNpcDador( object o, object pc ) {
         && GetTag( o ) != RS_CRIATURA_TAG
         && !GetIsEnemy( pc, o )
         && !IsInConversation( o )
+        && QST_puedeCaminar( o )
         && GetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DIALOGUE ) != "";
 }
 

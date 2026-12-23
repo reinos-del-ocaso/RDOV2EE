@@ -11,6 +11,7 @@ retirar lo mismo queda en cero. El retiro se resuelve en CIB_retirarDelGremio (c
 
 #include "grm_inc"
 #include "CIB_frente"
+#include "rdo_oro_inc"
 
 // Reescribe en la base lo que hay en el contenedor.
 void GRM_sincronizar( object oCofre );
@@ -128,6 +129,10 @@ void GRM_cofreCambio() {
     int bMiembro = GRM_de( oPJ ) == nGrm;
 
     if( GetInventoryDisturbType() == INVENTORY_DISTURB_TYPE_ADDED ) {
+        if( RDO_oroDevolverDelBaul( oPJ, oItem ) ) {
+            GRM_guardarCofre();
+            return;
+        }
         if( !GetLocalInt( oItem, "GRMen" ) ) { // con la marca es uno del cofre que vuelve
             string sNo = "";
             if( !bMiembro )

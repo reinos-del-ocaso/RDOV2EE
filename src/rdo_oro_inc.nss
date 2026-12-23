@@ -10,6 +10,42 @@ const float  RDO_ORO_RADIO = 8.0;    // metros alrededor del PJ donde se busca
 const float  RDO_ORO_ESPERA = 0.3;   // segundos hasta mirar si aparecio el oro
 const string RDO_ORO_MARCA_VN = "RDOoroV";
 
+// (12/2026) El oro no se guarda en los baules del banco (personal ni de gremio): se devuelve en el acto. TRUE si oItem era oro.
+int RDO_oroDevolverDelBaul( object oPj, object oItem );
+int RDO_oroDevolverDelBaul( object oPj, object oItem ) {
+    if( GetBaseItemType( oItem ) != BASE_ITEM_GOLD )
+        return FALSE;
+    if( !GetLocalInt( oItem, "RDOdevuelto" ) ) {
+        SetLocalInt( oItem, "RDOdevuelto", TRUE );
+        SetLocalInt( oItem, "PPISrech", TRUE ); // que no se guarde en el baul
+        int nMonto = GetItemStackSize( oItem );
+        DestroyObject( oItem );
+        GiveGoldToCreature( oPj, nMonto );
+        SendMessageToPC( oPj, "No se puede guardar oro en el baúl del banco. Se te devolvió." );
+    }
+    return TRUE;
+}
+
+// Por si el baul no aviso del cambio: mira los baules abiertos cerca (estan bajo el piso, fuera del radio de RDO_oroRecorrer).
+int RDO_oroRevisarBaules( object oPj );
+int RDO_oroRevisarBaules( object oPj ) {
+    int bDevuelto = FALSE;
+    int n = 1;
+    object o = GetNearestObject( OBJECT_TYPE_PLACEABLE, oPj, n );
+    while( GetIsObjectValid( o ) && GetDistanceBetween( o, oPj ) <= 20.0 ) {
+        if( GetResRef( o ) == "ppis_invis_store" ) {
+            object oIt = GetFirstItemInInventory( o );
+            while( GetIsObjectValid( oIt ) ) {
+                if( RDO_oroDevolverDelBaul( oPj, oIt ) )
+                    bDevuelto = TRUE;
+                oIt = GetNextItemInInventory( o );
+            }
+        }
+        o = GetNearestObject( OBJECT_TYPE_PLACEABLE, oPj, ++n );
+    }
+    return bDevuelto;
+}
+
 // Recorre los "Gold Piece" del suelo y de los contenedores cercanos. nMonto == 0 => solo anota su cantidad actual.
 // Con nMonto > 0 reemplaza el primero nuevo (o el que crecio en nMonto) por una bolsa del sistema. Devuelve TRUE si reemplazo.
 int RDO_oroRecorrer( object oPj, int nMonto );
@@ -31,7 +67,7 @@ int RDO_oroRecorrer( object oPj, int nMonto ) {
                 }
             }
         }
-        else if( GetHasInventory( o ) ) {
+        else if( GetHasInventory( o ) && GetResRef( o ) != "ppis_invis_store" ) {
             object oIt = GetFirstItemInInventory( o );
             while( GetIsObjectValid( oIt ) ) {
                 if( GetBaseItemType( oIt ) == BASE_ITEM_GOLD ) {
@@ -62,6 +98,6 @@ int RDO_oroRecorrer( object oPj, int nMonto ) {
 
 void RDO_oroResolver( object oPj, int nMonto );
 void RDO_oroResolver( object oPj, int nMonto ) {
-    if( GetIsObjectValid( oPj ) && RDO_oroRecorrer( oPj, nMonto ) )
+    if( GetIsObjectValid( oPj ) && !RDO_oroRevisarBaules( oPj ) && RDO_oroRecorrer( oPj, nMonto ) )
         CIB_Oro_ajustarTrueque( oPj, -nMonto ); // (12/2026) lo tirado no cuenta como entregado en un intercambio
 }
