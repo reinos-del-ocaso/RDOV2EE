@@ -1,5 +1,6 @@
 // OnInventoryDisturbed del contenedor del baul personal (ppis_invis_store). Ver kpb_ppis_inc.
 #include "kpb_ppis_inc"
+#include "rdo_oro_inc"
 
 void main() {
     object oPC = GetLastDisturbed();
@@ -9,6 +10,10 @@ void main() {
         return;
     }
     if( GetInventoryDisturbType() == INVENTORY_DISTURB_TYPE_ADDED ) {
+        if( RDO_oroDevolverDelBaul( oPC, oItem ) ) {
+            PPIS_guardarLuego();
+            return;
+        }
         string sNo = "";
         if( GetResRef( oItem ) == CIB_Oro_item_RR || GetItemStackSize( oItem ) > 1 )
             sNo = "No se puede guardar Oro ni objetos apilados aquí.";
