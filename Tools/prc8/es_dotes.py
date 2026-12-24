@@ -250,3 +250,110 @@ for _f,(_p,_o) in _SIMB.items():
     if _f in FT.rows:
         _par(_f,'Marca maligna: %s'%_p,_a('Alineamiento maligno. Necesaria para Amado por los liches.','en tu %s llevás un símbolo que te señala como siervo del mal. Si está a la vista (sin nada equipado en la ranura de %s) ganás +2 a Intimidar y Persuasión.'%(_p,_o),'Vil','maligno')); _n4+=1
 print('dotes traducidas tanda 4',_n4)
+
+# ---- tanda 5: dotes de clase y raciales cortas (se aplica a las filas con la misma descripcion) ----
+def _c(t,req,ben,sel=False):
+    return 'Tipo de dote: %s\n'%t+('Requisitos: %s\n'%req if req else '')+'\nBeneficio: '+ben+'\n\n'+('Uso: se activa.' if sel else 'Uso: automático.')
+_CL='De clase'; _RA='Racial'; _LE='Legado'; _AD='Aura dracónica'
+_ES5={
+2960:('Urdimbre sombría',_c('General','Adorar a Shar (los clérigos necesitan dos de los dominios Oscuridad, Mal y Fuego).','+1 a la CD y a superar la resistencia a conjuros con Encantamiento, Ilusión, Nigromancia y conjuros de oscuridad. Con Evocación y Transmutación (salvo oscuridad) tu nivel de lanzador baja en 1. No podés lanzar conjuros de luz.\n\nUn clérigo sin esos dominios tendrá que rehacer sus dotes, o no podrá subir si es de nivel 1.')),
+3163:('Estigmas',_c('Exaltada','Nimbo de luz, alineamiento bueno.','como acción gratuita sufrís daño temporal de Constitución (2, 4, 6 u 8). Por cada 2 puntos, tocando a un aliado le curás 1 punto de daño de Constitución por nivel que tenga y sus enfermedades; podés tocar a un aliado por cada punto sufrido. Las heridas sangran durante 1 hora y hasta entonces la Constitución no se recupera.\n\nPodés elegirla sin ser bueno, pero no te dará ningún beneficio.',True)),
+3165:('Nimbo de luz',_c('Exaltada','Alineamiento bueno.','te envuelve una luz que te señala como campeón del bien: +2 de circunstancia a Persuasión y Averiguar intenciones con criaturas buenas. Ilumina 1,5 metros con luz brillante y 3 metros en penumbra; podés apagarla y encenderla como acción gratuita.\n\nPodés elegirla sin ser bueno, pero no te dará ningún beneficio.')),
+4261:('Caballeros del Círculo Medio','Caballero del Círculo Medio.'),
+2914:('Volver a la forma verdadera','Usalo para volver a tu forma verdadera.'),
+2915:(None,'Las casillas de cambio rápido te permiten transformarte al instante en formas elegidas de antemano.'),
+4148:('Aumento de armadura dracónica','Tus escamas siguen engrosándose en niveles épicos y te dan más CA.'),
+4149:('Resistencia a conjuros dracónica','Tu sangre dracónica te da resistencia a conjuros 20 + nivel de Discípulo del dragón.'),
+2371:('Engendro de la escarcha','Curtido por los inviernos de Rashemen, el bersérker de las runas gana resistencia al frío 5.'),
+4130:('Inmunidad dracónica','Ganás una inmunidad según tu tipo de Discípulo del dragón. No todos la reciben.'),
+27137:('Canción de libertad','Esta canción quita los encantamientos a tu público como Romper encantamiento.'),
+1891:('Aura dracónica adicional: sentidos',_c(_AD,'','vos y tus aliados sumáis a Avistar y Escuchar el nivel del aura.',True)),
+1892:('Aura dracónica adicional: aguante',_c(_AD,'','vos y tus aliados sumáis a Fortaleza el nivel del aura.',True)),
+1884:('Aura dracónica adicional: perspicacia',_c(_AD,'','vos y tus aliados sumáis el nivel del aura a Saber y a Conocimiento de conjuros.',True)),
+1894:('Aura dracónica adicional: dureza',_c(_AD,'','vos y tus aliados ganáis reducción de daño igual al nivel del aura.',True)),
+1840:('Aura dracónica adicional: poder mágico',_c(_AD,'','vos y tus aliados sumáis el nivel del aura para superar la resistencia a conjuros.',True)),
+1885:('Aura dracónica adicional: presencia',_c(_AD,'','vos y tus aliados sumáis el nivel del aura a Persuasión, Engañar e Intimidar.',True)),
+1890:('Aura dracónica adicional: determinación',_c(_AD,'','vos y tus aliados sumáis el nivel del aura a Concentración y a las salvaciones contra miedo.',True)),
+2343:('Aura de miedo','Los enemigos cercanos al Devastador sufren -2 a todas las salvaciones durante 3 asaltos, más 1 por nivel de Devastador.'),
+4612:('Reunir horda I',_c(_CL,'Señor de la guerra orco 1.','invocás 2 orcos que luchan a tu lado.',True)),
+4613:('Reunir horda II',_c(_CL,'Señor de la guerra orco 3.','invocás 4 orcos que luchan a tu lado.',True)),
+24040:('Soltura con conjuros (frío)',_c('General','','+1 a la CD de tus conjuros de frío.')),
+24041:('Soltura mayor con conjuros (frío)',_c('General','Soltura con conjuros (frío).','+2 a la CD de tus conjuros de frío.')),
+8800:('Invertir esencia',_c('Encarnum','Encarnum.','permite al moldeador de almas repartir esencia.',True)),
+5214:('Lámpara viva',_c(_RA,'Asherati.','podés brillar como una fuente de luz intensa.',True)),
+2461:('Detectar el mal',_c(_CL,'Verdugo de Domiel 1.','como el conjuro Detectar el mal, a voluntad.',True)),
+3137:('Curación rápida 1',_c(_CL,'Soldado de la luz 7, Señor verde 5 o Maestro del bosque 10.','regenerás 1 punto de golpe por asalto.')),
+3138:('Curación rápida 2',_c(_CL,'Soldado de la luz 10.','regenerás 2 puntos de golpe por asalto.')),
+3314:('Curación rápida 3',_c(_CL,'Soldado de la luz 20.','regenerás 3 puntos de golpe por asalto.')),
+3141:('Compañero energón',_c(_CL,'Soldado de la luz 4.','podés invocar un ajeno bueno.',True)),
+1862:('Cadencia del paso lejano',_c(_CL,'Acólito del ego 2.','podés usar Puerta dimensional como el conjuro.',True)),
+4679:('Alterar el propio aspecto',_c(_RA,'Fey\'ri.','podés tomar la forma de un elfo a voluntad.',True)),
+2518:('Resistencia a las llamas',_c(_CL,'Acólito de la piel 2.','resistencia al fuego 20.')),
+2522:('Resistencia al frío',_c(_CL,'Acólito de la piel 6.','resistencia al frío 20.')),
+2530:('Resistencia al ácido',_c(_CL,'Acólito de la piel 14.','resistencia al ácido 20.')),
+2531:('Resistencia a la electricidad',_c(_CL,'Acólito de la piel 18.','resistencia a la electricidad 20.')),
+2517:('Vestir al infernal',_c(_CL,'Acólito de la piel 1.','+1 de armadura natural, +2 a Destreza y visión en la oscuridad.')),
+2521:('Adaptación de la piel',_c(_CL,'Acólito de la piel 5.','+2 de armadura natural y +2 a Constitución.')),
+2525:('Invocar infernal',_c(_CL,'Acólito de la piel 9.','invocás un vrock una vez por día.',True)),
+4513:('Cambiar de forma (canino)',_c(_RA,'Arconte canino.','podés tomar la forma de un perro normal.',True)),
+5384:('Salto',_c(_RA,'Hybsil.','como el conjuro Salto, una vez por día (nivel de lanzador 1).',True)),
+5382:('Imagen múltiple',_c(_RA,'Hybsil.','como el conjuro Imagen múltiple, una vez por día (nivel de lanzador 1).',True)),
+5383:('Luces danzantes',_c(_RA,'Hybsil.','como el conjuro Luces danzantes, una vez por día (nivel de lanzador 1).',True)),
+5028:('El caminante invisible','Se obtiene al lanzar el conjuro épico Caminante invisible: podés volverte invisible o visible a voluntad.'),
+2360:('Ritos del caminante de sombras','Contactás con los Señores de las sombras y sacrificás 10000 monedas de oro para poder tomar la clase de prestigio Señor de las sombras.'),
+2932:('Daño sin armas',_c(_CL,'Puño sagrado 1.','tus niveles de Puño sagrado se suman a los de monje para el daño sin armas.')),
+5419:('Lanzar rocas',_c(_RA,'Turlemoi.','podés lanzar rocas como ataque a distancia.',True)),
+3575:('Terminar proyección',_c(_CL,'Baelnorn 3.','terminás la proyección cuando quieras.',True)),
+3243:('Inmunidad a la electricidad',_c(_CL,'Señor de la tormenta 9.','sos inmune a la electricidad.')),
+3240:('Resistencia a la electricidad 10',_c(_CL,'Señor de la tormenta 1.','resistencia a la electricidad 10.')),
+3241:('Resistencia a la electricidad 15',_c(_CL,'Señor de la tormenta 4.','resistencia a la electricidad 15.')),
+3242:('Resistencia a la electricidad 20',_c(_CL,'Señor de la tormenta 7.','resistencia a la electricidad 20.')),
+3247:('Conflagración elemental',_c(_CL,'Señor de la tormenta 10.','una vez por día invocás un elemental enorme.',True)),
+22798:('Buscadragones',_c(_LE,'Ritual de legado menor.','a voluntad lanzás Detectar dragones (nivel de lanzador 5).',True)),
+22802:('Maximizar súbito',_c(_LE,'Ritual de legado intermedio.','3 veces por día maximizás el próximo conjuro que lances.',True)),
+22817:('Luz del día',_c(_LE,'Ritual de legado intermedio.','desde el nivel 12 lanzás Luz del día a voluntad (nivel de lanzador 10).',True)),
+22867:('Detectar magia',_c(_LE,'Ritual de legado menor.','desde el nivel 5 detectás magia a voluntad (nivel de lanzador 5).',True)),
+22838:('Avivar las llamas',_c(_LE,'Ritual de legado intermedio.','desde el nivel 15 usás a voluntad la maniobra de avivar las llamas.',True)),
+22876:(None,_c(_LE,'Ritual de legado mayor.','desde el nivel 19 te teletransportás una vez por día (nivel de lanzador 20).',True)),
+22743:('Parlamento de peces',_c(_LE,'Ritual de legado menor.','desde el nivel 5 lanzás Hechizar animal a voluntad (nivel de lanzador 5).',True)),
+22775:('Percibir infernales',_c(_LE,'Ritual de legado menor.','desde el nivel 6 podés detectar el mal (nivel de lanzador 5).',True)),
+2344:('Corte cruel','Al impactar hacés además 1d4 de daño temporal de Constitución.'),
+2345:('Semblante del terror','Una vez por día, con un ataque de toque, provocás un efecto como Asesino fantasmal (CD 14 + niveles de Devastador).'),
+2406:('Oído de Milil',_c(_CL,'Maestro arpista 6.','+4 a Escuchar.')),
+2408:('Orel de Deneir',_c(_CL,'Maestro arpista 8.','+4 a Conocimiento de conjuros.')),
+2403:('Fabricar objeto de maestro arpista',_c(_CL,'Maestro arpista 2.','una vez por día podés preparar una poción mágica.',True)),
+5173:('Luchador legendario',_c('Épica','Golpe sin armas mejorado, Fuerza 21, Destreza 21.','+10 a todas las pruebas de presa.')),
+4563:('Cambio rápido',_c(_RA,'Cambiante.','hacés el cambio de forma menor como acción de movimiento.',True)),
+4809:('Salto mental',_c('Psiónica','Fuerza 13, Saltar 5.','gastás tu concentración psiónica para saltar con +10.',True)),
+2643:('Defensor del Zulkir',_c(_CL,'Caballero de Thay 2.','+2 al ataque y al daño contra cualquier monstruo que te ataque.')),
+4409:('Invocar muerto viviente menor',_c(_CL,'Siervo de Orcus 5.','una vez por día invocás un mohrg.',True)),
+4412:('Invocar muerto viviente mayor',_c(_CL,'Siervo de Orcus 9.','una vez por día invocás una momia mayor.',True)),
+1859:('Cadencia de la fortaleza viviente',_c(_CL,'Acólito del ego 10.','sos inmune a los críticos durante un asalto por nivel de clase.',True)),
+2833:('Ampliar súbito',_c('Metamágica','','una vez por día aplicás Ampliar conjuro al próximo conjuro que lances.',True)),
+2831:('Prolongar súbito',_c('Metamágica','','una vez por día aplicás Prolongar conjuro al próximo conjuro que lances.',True)),
+24730:('Aura de desesperación','Desde el nivel 3, el guardia negro irradia un aura maligna: los enemigos a 3 metros sufren -2 a todas las salvaciones.'),
+1826:('Sangre helada',_c(_CL,'Furioso de la escarcha 1.','sos inmune a las armas hirientes y a desangrarte.')),
+3327:('Inmunidad elemental',_c(_CL,'Invocador vinculado 9.','ganás inmunidad a la energía elegida.')),
+4641:('Respirar bajo el agua',_c(_RA,'Según la raza.','podés dar a una criatura la capacidad de respirar agua durante 24 horas.',True)),
+4521:('Resistencia elan',_c(_RA,'Elan.','gastás 1 punto de poder para ganar +4 a todas las salvaciones durante un asalto.',True)),
+4432:('Toque electrizante','Un mechanatrix puede usar Toque electrizante una vez por día como un hechicero de nivel 1 o de su nivel de personaje, lo que sea mayor.'),
+2333:('Saber de artefactos',_c('General','Discípulo de Dispater 1.','+2 a Desarmar trampas.')),
+4273:('Zona de profanación mayor',_c(_CL,'Nigromante verdadero 5.','tu aura crece a 3 metros por nivel.')),
+4092:('Retener la carga: ataque de toque',_c('Especial','Lanzador de conjuros.','implementa los ataques de toque de los conjuros cuando retenés la carga.',True)),
+5195:('Maniobras de combate',_c('General','Se otorga a todos al crear el personaje.','permite usar las maniobras de Presa y Desarme.',True)),
+}
+_t5={f:_txt3(FT.rows[f]) for f in list(_ES5)+[7904,7908,7901,2933,1886,1828,2532,2527] if f in FT.rows}
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_n5=0
+def _grupo(f): return _porTexto.get(_t5.get(f),[]) if _t5.get(f) else []
+for _f,(_n,_t) in _ES5.items():
+    for _g in _grupo(_f): _par(_g,_n or _nom3(FT.rows[_g]),_t); _n5+=1
+for _f,_cat in ((7904,'exótica'),(7908,'simple'),(7901,'marcial')):
+    for _g in _grupo(_f): _par(_g,_nom3(FT.rows[_g]),_c('Competencia','','sos competente con el arma %s indicada en el nombre.'%_cat)); _n5+=1
+for _g in _grupo(2933): _par(_g,_nom3(FT.rows[_g]).replace('Sacred AC','CA sagrada'),_c(_CL,'Puño sagrado 1.','+1 a la CA cada 5 niveles.')); _n5+=1
+for _f,_ben in ((1886,'vos y tus aliados ganáis resistencia a la energía del aura igual a 5 veces su nivel.'),(1828,'vos y tus aliados sumáis el nivel del aura a la CD de las aptitudes de esa energía.')):
+    for _g in _grupo(_f): _par(_g,_nom3(FT.rows[_g]).replace('Bonus Draconic Aura','Aura dracónica adicional'),_c(_AD,'',_ben,True)); _n5+=1
+for _f,_nm,_ben in ((2532,'Poder mental','+2 a Inteligencia en los niveles 16 y 26.'),(2527,'Poder físico','+2 a Constitución en los niveles 11, 21 y 30.')):
+    for _g in _grupo(_f): _par(_g,_nm+' '+_nom3(FT.rows[_g]).split()[-1],_c('Épica de clase','Acólito de la piel épico.',_ben)); _n5+=1
+print('dotes traducidas tanda 5',_n5)
