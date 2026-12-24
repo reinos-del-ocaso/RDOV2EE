@@ -28,6 +28,7 @@ Once you have used this ability, you cannot do so again for 5 rounds.
 Spirits of the City: You can animate objects, as the spell, as a caster of your binder level. Once you have used this ability, you must wait 5 rounds after the effect has expired before you can do so again.
 */
 
+#include "rdo_saber_inc"
 #include "bnd_inc_bndfunc"
 
 void main()
@@ -36,7 +37,7 @@ void main()
     
     effect eLink = EffectLinkEffects(EffectVisualEffect(VFX_DUR_PROT_PRC_CIRCLEROCK), EffectPact(oBinder));
     
-	if (!GetIsVestigeExploited(oBinder, VESTIGE_DESHARIS_CITY_DWELLER)) eLink = EffectLinkEffects(eLink, EffectSkillIncrease(SKILL_LORE, 6));
+	if (!GetIsVestigeExploited(oBinder, VESTIGE_DESHARIS_CITY_DWELLER)) eLink = EffectLinkEffects(eLink, RDO_SaberEfecto(6));
 	if (!GetIsVestigeExploited(oBinder, VESTIGE_DESHARIS_TELEPORT))     IPSafeAddItemProperty(GetPCSkin(oBinder), ItemPropertyBonusFeat(IP_CONST_VESTIGE_DESHARIS_TELEPORT), HoursToSeconds(24), X2_IP_ADDPROP_POLICY_KEEP_EXISTING);
 	if (!GetIsVestigeExploited(oBinder, VESTIGE_DESHARIS_SMITE))        IPSafeAddItemProperty(GetPCSkin(oBinder), ItemPropertyBonusFeat(IP_CONST_VESTIGE_DESHARIS_SMITE),    HoursToSeconds(24), X2_IP_ADDPROP_POLICY_KEEP_EXISTING);
 	if (!GetIsVestigeExploited(oBinder, VESTIGE_DESHARIS_ANIMATE))   	IPSafeAddItemProperty(GetPCSkin(oBinder), ItemPropertyBonusFeat(IP_CONST_VESTIGE_DESHARIS_ANIMATE),  HoursToSeconds(24), X2_IP_ADDPROP_POLICY_KEEP_EXISTING);

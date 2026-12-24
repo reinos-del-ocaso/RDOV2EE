@@ -11,6 +11,7 @@
 */
 //////////////////////////////////////////////////////////
 
+#include "rdo_saber_inc"
 #include "moi_inc_moifunc"
 #include "prc_inc_clsfunc"
 #include "psi_inc_core"
@@ -576,7 +577,7 @@ void PRCFeat_AddMagicalBonuses(object oPC, object oSkin)
     {
         eFeat = EffectLinkEffects(eFeat, EffectSavingThrowIncrease(SAVING_THROW_ALL, 2, SAVING_THROW_TYPE_FEAR));
         eFeat = EffectLinkEffects(eFeat, EffectSavingThrowIncrease(SAVING_THROW_ALL, 2, SAVING_THROW_TYPE_DEATH));
-        SetCompositeBonus(GetPCSkin(oPC), "RiteWaking", 2, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+        RDO_SaberBono(GetPCSkin(oPC), "RiteWaking", 2);
     }
     // Speed Increase Item Property
     int iSpeed = GetLocalInt(oPC, "player_speed_increase");
@@ -903,7 +904,7 @@ void PRCFeat_AddCompositeBonuses(object oPC, object oSkin)
     }   
     if(GetHasFeat(FEAT_VREMYONNI_TRAINING, oPC))
     {
-        SetCompositeBonus(oSkin, "VremyonniL", 2, ITEM_PROPERTY_SKILL_BONUS,SKILL_LORE);
+        RDO_SaberBono(oSkin, "VremyonniL", 2);
         SetCompositeBonus(oSkin, "VremyonniS", 2, ITEM_PROPERTY_SKILL_BONUS,SKILL_SPELLCRAFT);
     }    
     if(GetHasFeat(FEAT_INVESTIGATOR, oPC))
@@ -1018,7 +1019,7 @@ void PRCFeat_AddCompositeBonuses(object oPC, object oSkin)
         SetCompositeBonus(oSkin, "FastHealing", iRegen * 3, ITEM_PROPERTY_REGENERATION);
 
     if(GetHasFeat(FEAT_OBSCURE_LORE, oPC))
-        SetCompositeBonus(oSkin, "ObscureLore", 4, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+        RDO_SaberBono(oSkin, "ObscureLore", 4);
 
     if(GetHasFeat(FEAT_HEAVY_LITHODERMS, oPC))
         SetCompositeBonus(oSkin, "HeavyLithoderms", 1, AC_NATURAL_BONUS, ITEM_PROPERTY_AC_BONUS);
@@ -1111,7 +1112,7 @@ void PRCFeat_AddCompositeBonuses(object oPC, object oSkin)
     }   
     if(GetHasFeat(FEAT_ECCLESIARCH, oPC))
     {
-       SetCompositeBonus(oSkin, "Ecclesiarch", 2, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+       RDO_SaberBono(oSkin, "Ecclesiarch", 2);
     } 
     if(GetHasFeat(FEAT_EYES_HAWK, oPC))
     {

@@ -2,6 +2,7 @@
 // Handle skin and other mods for races.
 // This file is where various content users can customize races.
 
+#include "rdo_saber_inc"
 #include "prc_inc_natweap"
 #include "inc_dynconv"
 #include "inc_nwnx_funcs"
@@ -306,7 +307,7 @@ void main()
             PRC_Funcs_AddFeat(oPC, FEAT_TRACKLESS_STEP);
         else
             IPSafeAddItemProperty(oSkin, ipIP, 0.0, X2_IP_ADDPROP_POLICY_REPLACE_EXISTING, FALSE, FALSE);
-        SetCompositeBonus(oSkin, "Bamboo_Spirit_Lore", 2, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+        RDO_SaberBono(oSkin, "Bamboo_Spirit_Lore", 2);
     }
     //Mountain Spirit Folk Bonuses
     if(GetHasFeat(FEAT_BONUS_MOUNTAIN))
@@ -378,7 +379,7 @@ void main()
     }  	
     if(GetRacialType(oPC) == RACIAL_TYPE_MECHANATRIX)  //:: Mechanatrix
     {
-        SetCompositeBonus(oSkin, "Mechanatrix_Lore", 4, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+        RDO_SaberBono(oSkin, "Mechanatrix_Lore", 4);
 		SetCompositeBonus(oSkin, "Mechanatrix_Spot", 2, ITEM_PROPERTY_SKILL_BONUS, SKILL_SPOT);
     } 	
 	if(GetRacialType(oPC) == RACIAL_TYPE_DROW_MALE || GetRacialType(oPC) == RACIAL_TYPE_DROW_FEMALE)
@@ -396,7 +397,7 @@ void main()
     }   
     if(GetRacialType(oPC) == RACIAL_TYPE_BHUKA)
     {
-        SetCompositeBonus(oSkin, "Bhuka_Lore", 2, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+        RDO_SaberBono(oSkin, "Bhuka_Lore", 2);
     }  
     if(GetRacialType(oPC) == RACIAL_TYPE_SKARN)
     {
@@ -419,7 +420,7 @@ void main()
 	if(GetRacialType(oPC) == RACIAL_TYPE_RILKAN)
 	{
 		int nLore = 1 + GetShapedMeldsCount(oPC)/2;
-		SetCompositeBonus(oSkin, "Rilkan_Racial_Knowledge", nLore, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+		RDO_SaberBono(oSkin, "Rilkan_Racial_Knowledge", nLore);
 	}
     if(GetRacialType(oPC) == RACIAL_TYPE_NEANDERTHAL)
     {
@@ -430,7 +431,7 @@ void main()
     {
         ipIP =ItemPropertyDamageResistance(IP_CONST_DAMAGETYPE_COLD, IP_CONST_DAMAGERESIST_5);
         IPSafeAddItemProperty(oSkin, ipIP, 0.0, X2_IP_ADDPROP_POLICY_REPLACE_EXISTING, FALSE, FALSE);
-        SetCompositeBonus(oSkin, "Uldra_Lore", 2, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+        RDO_SaberBono(oSkin, "Uldra_Lore", 2);
     }     
     if(GetRacialType(oPC) == RACIAL_TYPE_EXTAMINAAR)
     {
@@ -835,7 +836,7 @@ void main()
     // PSA to Lore and Spellcraft
     if(GetHasFeat(FEAT_PSA_LORESPELL))
     {
-        SetCompositeBonus(oSkin, "PSA_Lorespell_Lore", 1, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+        RDO_SaberBono(oSkin, "PSA_Lorespell_Lore", 1);
         SetCompositeBonus(oSkin, "PSA_Lorespell_Spell", 1, ITEM_PROPERTY_SKILL_BONUS, SKILL_SPELLCRAFT);
     }
     
@@ -931,11 +932,11 @@ void main()
         SetCompositeBonus(oSkin, "SA_Tech_GuildA", 1, ITEM_PROPERTY_SKILL_BONUS, SKILL_CRAFT_ARMOR);
         SetCompositeBonus(oSkin, "SA_Tech_GuildW", 1, ITEM_PROPERTY_SKILL_BONUS, SKILL_CRAFT_WEAPON);
         SetCompositeBonus(oSkin, "SA_Tech_GuildT", 1, ITEM_PROPERTY_SKILL_BONUS, SKILL_CRAFT_TRAP);
-        SetCompositeBonus(oSkin, "SA_Tech_GuildL", 1, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+        RDO_SaberBono(oSkin, "SA_Tech_GuildL", 1);
     }
     else if(GetHasFeat(FEAT_SAGEGUILD))
     {
-        SetCompositeBonus(oSkin, "SA_Sage_Guild", 2, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+        RDO_SaberBono(oSkin, "SA_Sage_Guild", 2);
     }
 
     //"cheat" ac boosts to Warforged armor so it stacks properly

@@ -34,6 +34,7 @@ You gain blindsense.
 //:: Double Chakra Bind support added
 //::
 //::////////////////////////////////////////////////////////
+#include "rdo_saber_inc"
 #include "moi_inc_moifunc"
 
 void main()  
@@ -44,7 +45,7 @@ void main()
     int nBonus         = 4 + (2 * nEssentia);  
       
     effect eLink = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);  
-    eLink = EffectLinkEffects(eLink, EffectSkillIncrease(SKILL_LORE, nBonus));  
+    eLink = EffectLinkEffects(eLink, RDO_SaberEfecto(nBonus));  
     eLink = EffectLinkEffects(eLink, EffectSkillIncrease(SKILL_USE_MAGIC_DEVICE, nBonus));  
   
     // Crown bind (immunities + Intimidate) — check regular or double Crown  
@@ -81,7 +82,7 @@ void main()
     int nBonus    = 4 + (2 * nEssentia);
     
     effect eLink = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
-    eLink = EffectLinkEffects(eLink, EffectSkillIncrease(SKILL_LORE, nBonus));
+    eLink = EffectLinkEffects(eLink, RDO_SaberEfecto(nBonus));
     eLink = EffectLinkEffects(eLink, EffectSkillIncrease(SKILL_USE_MAGIC_DEVICE, nBonus));    
     if (GetIsMeldBound(oMeldshaper) == CHAKRA_CROWN) 
     {

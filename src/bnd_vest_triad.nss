@@ -41,6 +41,7 @@ Sense Motive Bonus: You gain a +5 bonus on Sense Motive checks.
 Weapon Proficiency: You gain proficiency in all simple, martial, and exotic weapons.
 */
 
+#include "rdo_saber_inc"
 #include "bnd_inc_bndfunc"
 #include "psi_inc_psifunc"
 
@@ -61,7 +62,7 @@ void main()
 		// Call to mind
 		IPSafeAddItemProperty(GetPCSkin(oBinder), ItemPropertyBonusFeat(12055),      HoursToSeconds(24), X2_IP_ADDPROP_POLICY_KEEP_EXISTING);
 		eLink = EffectLinkEffects(eLink, EffectSkillIncrease(SKILL_PSICRAFT, 5)); 
-		eLink = EffectLinkEffects(eLink, EffectSkillIncrease(SKILL_LORE, nBinderLevel)); 
+		eLink = EffectLinkEffects(eLink, RDO_SaberEfecto(nBinderLevel)); 
 	}	
 	if (!GetIsVestigeExploited(oBinder, VESTIGE_THE_TRIAD_RUJSHA          )) 
 	{

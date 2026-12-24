@@ -1,3 +1,4 @@
+#include "rdo_saber_inc"
 #include "prc_alterations"
 #include "prc_feat_const"
 #include "prc_spell_const"
@@ -63,7 +64,7 @@ void WeaponTempus(object oPC,object oSkin)
 void KnowledgeLore(object oPC, object oSkin, int iLevel)
 {
    if (GetLocalInt(oSkin,"Tempus_Lore")==iLevel) return;
-   SetCompositeBonus(oSkin, "Tempus_Lore", iLevel, ITEM_PROPERTY_SKILL_BONUS,SKILL_LORE);
+   RDO_SaberBono(oSkin, "Tempus_Lore", iLevel);
 }
 
 void BattleForger(object oPC, object oSkin)

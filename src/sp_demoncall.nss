@@ -22,6 +22,7 @@ Created:
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
+#include "rdo_saber_inc"
 #include "prc_inc_spells"
 
 void main()
@@ -33,7 +34,7 @@ void main()
 	PRCSetSchool(SPELL_SCHOOL_DIVINATION);
 	
 	object oPC = OBJECT_SELF;
-	effect eLore = EffectSkillIncrease(SKILL_LORE, 10);
+	effect eLore = RDO_SaberEfecto(10);
 	
 	SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLore, oPC, 3.0f);
 	

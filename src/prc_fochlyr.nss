@@ -1,3 +1,4 @@
+#include "rdo_saber_inc"
 #include "prc_alterations"
 #include "prc_class_const"
 
@@ -7,7 +8,7 @@ void Lore(object oPC ,object oSkin ,int iLevel)
    if(GetLocalInt(oSkin, "FochlucanLore") == iLevel)
 	   return;
 
-    SetCompositeBonus(oSkin, "FochlucanLore", iLevel, ITEM_PROPERTY_SKILL_BONUS,SKILL_LORE);
+    RDO_SaberBono(oSkin, "FochlucanLore", iLevel);
 }
 
 void main()

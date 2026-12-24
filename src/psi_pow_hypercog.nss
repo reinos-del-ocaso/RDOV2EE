@@ -33,6 +33,7 @@
                   skill increases by +2.
 */
 
+#include "rdo_saber_inc"
 #include "psi_inc_psifunc"
 #include "psi_inc_pwresist"
 #include "psi_spellhook"
@@ -69,7 +70,7 @@ void main()
     if(manif.bCanManifest)
     {
         int nBonus      = 20 + (2 * manif.nTimesAugOptUsed_1);
-        effect eLink    =                          EffectSkillIncrease(SKILL_LORE, nBonus);
+        effect eLink    =                          RDO_SaberEfecto(nBonus);
                eLink    = EffectLinkEffects(eLink, EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE));
                eLink    = EffectLinkEffects(eLink, EffectVisualEffect(VFX_IMP_MAGICAL_VISION));
         float fDuration = 6.0f * manif.nManifesterLevel;

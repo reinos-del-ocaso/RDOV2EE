@@ -25,6 +25,7 @@ Natural Lore (Su): At 19th level, you gain a +5 competence bonus on Lore checks.
 Savage Transformation (Su): Beginning at 20th level, once per day as a free action, you can enter a state of savagery lasting for 10 rounds. In this state, you are immune to poison, death effects, and fear effects. Any damage that would reduce you to –1 or fewer hit points is ignored.
 */
 
+#include "rdo_saber_inc"
 #include "prc_inc_template"
 
 void main()
@@ -41,7 +42,7 @@ void main()
     	SetCompositeBonus(oSkin, "Ur_Spot", 0, ITEM_PROPERTY_SKILL_BONUS, SKILL_SPOT);
     	SetCompositeBonus(oSkin, "Ur_MS", 0, ITEM_PROPERTY_SKILL_BONUS, SKILL_MOVE_SILENTLY);
     	SetCompositeBonus(oSkin, "Ur_Will", 0, ITEM_PROPERTY_SAVING_THROW_BONUS_SPECIFIC, IP_CONST_SAVEBASETYPE_WILL);
-    	SetCompositeBonus(oSkin, "Ur_Lore", 0, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+    	RDO_SaberBono(oSkin, "Ur_Lore", 0);
     	return;
     }	
     
@@ -123,7 +124,7 @@ void main()
         {
             nHPPen += 2;
             IPSafeAddItemProperty(oSkin, PRCItemPropertyBonusFeat(IP_CONST_FEAT_UR_HEALING), 0.0, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
-            SetCompositeBonus(oSkin, "Ur_Lore", 5, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+            RDO_SaberBono(oSkin, "Ur_Lore", 5);
         } 
         if(nHD >= 20)
         {

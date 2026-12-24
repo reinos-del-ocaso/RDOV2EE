@@ -24,6 +24,7 @@
              Your ally gains +10 to all Bluff checks.
 */
 
+#include "rdo_saber_inc"
 #include "true_inc_trufunc"
 #include "true_utterhook"
 //#include "prc_alterations"
@@ -63,7 +64,7 @@ void main()
         if (utter.nSpellId == UTTER_HIDDEN_TRUTH)
         {
         	// Lore
-        	utter.eLink = EffectLinkEffects(EffectSkillIncrease(SKILL_LORE, 10), EffectVisualEffect(VFX_DUR_SHIELD_OF_LAW));
+        	utter.eLink = EffectLinkEffects(RDO_SaberEfecto(10), EffectVisualEffect(VFX_DUR_SHIELD_OF_LAW));
         }
         // The REVERSE effect of the Utterance goes here
         else // UTTER_HIDDEN_TRUTH_R

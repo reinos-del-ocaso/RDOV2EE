@@ -1,3 +1,4 @@
+#include "rdo_saber_inc"
 #include "moi_inc_moifunc" 
 #include "inc_dynconv"
 
@@ -33,7 +34,7 @@ void main()
     	    	AddEventScript(oMeldshaper, EVENT_ONPLAYEREQUIPITEM,     "moi_spinemeld", TRUE, FALSE);
     	    }
     	    if (nClass >= 2) 
-				SetCompositeBonus(oSkin, "SpinemeldLore", nClass/2, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE); 
+				RDO_SaberBono(oSkin, "SpinemeldLore", nClass/2); 
     	}
     	else if(nEvent == EVENT_ONPLAYERREST_FINISHED && (PRCGetIsAliveCreature(oMeldshaper)|| GetHasFeat(FEAT_UNDEAD_MELDSHAPER, oMeldshaper)))    
     	{

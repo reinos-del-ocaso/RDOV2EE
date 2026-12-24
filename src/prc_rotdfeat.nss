@@ -15,6 +15,7 @@
 
 void dragonwrought(object oSkin);
 
+#include "rdo_saber_inc"
 #include "pnp_shft_poly"
 #include "prc_inc_natweap"
 #include "prc_x2_itemprop"
@@ -121,7 +122,7 @@ void main()
        || GetHasFeat(FEAT_KOB_DRAGONWROUGHT_BS, oPC))
     {
          dragonwrought(oSkin);
-         SetCompositeBonus(oSkin, "DA_Lore", 2, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+         RDO_SaberBono(oSkin, "DA_Lore", 2);
     }
     
     //+2 to Jump for Topaz, standing in for the +2 to Swim they should have

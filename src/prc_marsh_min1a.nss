@@ -1,3 +1,4 @@
+#include "rdo_saber_inc"
 #include "prc_spell_const"
 #include "prc_misc_const"
 
@@ -55,7 +56,7 @@ void main()
             case SPELL_MINAUR_BOOSTINT:{ //Boost Intelligence
                 eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_SPELLCRAFT, nAuraBonus));
                 eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_SEARCH, nAuraBonus));
-                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_LORE, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, RDO_SaberEfecto(nAuraBonus));
                 eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_DISABLE_TRAP, nAuraBonus));
                 eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_CRAFT_WEAPON, nAuraBonus));
                 eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_CRAFT_TRAP, nAuraBonus));

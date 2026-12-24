@@ -16,6 +16,7 @@
     - Appliation of Uncanny Dodge
 */
 
+#include "rdo_saber_inc"
 #include "tob_inc_tobfunc"
 #include "tob_inc_recovery"
 ////#include "prc_alterations"
@@ -29,14 +30,14 @@ void ApplyLore(object oInitiator)
         nBonus = (nBonus - nSkill >= 1) ? (nBonus - nSkill) : 0; // if blade guide won't help lore score, return
 
     if(GetLocalInt(oSkin, "EternalKnowledge") != nBonus && nBonus >= 1)
-    SetCompositeBonus(oSkin, "EternalKnowledge", nBonus, ITEM_PROPERTY_SKILL_BONUS,SKILL_LORE);
+    RDO_SaberBono(oSkin, "EternalKnowledge", nBonus);
     //if(DEBUG) DoDebug("nBonus lore: " + IntToString(nBonus));
 }
 
 void RemoveLore(object oInitiator)
 {
     object oSkin = GetPCSkin(oInitiator);
-    SetCompositeBonus(oSkin, "EternalKnowledge", 0, ITEM_PROPERTY_SKILL_BONUS,SKILL_LORE);
+    RDO_SaberBono(oSkin, "EternalKnowledge", 0);
 }
 
 void ApplyUncannyDodge(object oInitiator)

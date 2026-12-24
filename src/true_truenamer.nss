@@ -11,6 +11,7 @@
    Gives him the +3 (or greater) Lore bonus at the appropriate levels.
 */
 
+#include "rdo_saber_inc"
 #include "true_inc_trufunc"
 #include "inc_dynconv"
 
@@ -42,7 +43,7 @@ void main()
 	    else if (nClass >= 7 && nClass < 10) nLore = 6;
 	    else if (nClass >= 2 && nClass < 7) nLore = 3;
     
-    	SetCompositeBonus(oSkin, "TruenamerLore", nLore, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+    	RDO_SaberBono(oSkin, "TruenamerLore", nLore);
     }
     else if(nEvent == EVENT_ONPLAYERREST_FINISHED)    
     {

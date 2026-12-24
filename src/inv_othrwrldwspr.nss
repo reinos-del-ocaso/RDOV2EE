@@ -1,4 +1,5 @@
 
+#include "rdo_saber_inc"
 #include "prc_inc_spells"
 #include "inv_inc_invfunc"
 #include "inv_invokehook"
@@ -18,7 +19,7 @@ void main()
     object oTarget = PRCGetSpellTargetObject();
     effect eVis = EffectVisualEffect(VFX_IMP_IMPROVE_ABILITY_SCORE);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
-    effect eSkill = EffectSkillIncrease(SKILL_LORE, 6);
+    effect eSkill = RDO_SaberEfecto(6);
     effect eLink = EffectLinkEffects(eSkill, eDur);
 
     //Fire cast spell at event for the specified target

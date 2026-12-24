@@ -1,5 +1,6 @@
 // Killoren Aspect of the Ancient
 
+#include "rdo_saber_inc"
 #include "prc_alterations"
 
 void main()
@@ -10,7 +11,7 @@ void main()
     
     if (GetHasFeat(FEAT_KILLOREN_ANCIENT, oPC)) nBonus += 4;
 
-    effect eLore = SupernaturalEffect(EffectSkillIncrease(SKILL_LORE, nBonus));
+    effect eLore = SupernaturalEffect(RDO_SaberEfecto(nBonus));
     SetLocalInt(oPC, "KillorenAncient", TRUE);
 
     ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLore, oPC, HoursToSeconds(24));

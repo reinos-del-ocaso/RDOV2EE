@@ -25,6 +25,7 @@ Master Craftsman: While bound to Astaroth, you gain a +4 competence bonus on all
 Word of Astaroth: You may charm a single creature with your glowing words. You must wait 5 rounds before making another attempt.
 */
 
+#include "rdo_saber_inc"
 #include "bnd_inc_bndfunc"
 
 void main()
@@ -34,7 +35,7 @@ void main()
 	
     effect eLink = EffectLinkEffects(EffectVisualEffect(VFX_DUR_SYMB_PERS), EffectPact(oBinder));
     
-    if (!GetIsVestigeExploited(oBinder, VESTIGE_ASTAROTH_LORE))   eLink = EffectLinkEffects(eLink, EffectSkillIncrease(SKILL_LORE, nBinderLevel));
+    if (!GetIsVestigeExploited(oBinder, VESTIGE_ASTAROTH_LORE))   eLink = EffectLinkEffects(eLink, RDO_SaberEfecto(nBinderLevel));
 	if (!GetIsVestigeExploited(oBinder, VESTIGE_ASTAROTH_BREATH)) IPSafeAddItemProperty(GetPCSkin(oBinder), ItemPropertyBonusFeat(IP_CONST_VESTIGE_ASTAROTH_BREATH), HoursToSeconds(24), X2_IP_ADDPROP_POLICY_KEEP_EXISTING);
 	if (!GetIsVestigeExploited(oBinder, VESTIGE_ASTAROTH_TONGUE)) 
 	{

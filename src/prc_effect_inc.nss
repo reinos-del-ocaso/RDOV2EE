@@ -184,6 +184,7 @@ effect EffectAbilityBasedSkillDecrease(int iAbility, int iDecrease = 1);
 //////////////////////////////////////////////////
 /* Include section                              */
 //////////////////////////////////////////////////
+#include "rdo_saber_inc"
 #include "prc_inc_castlvl" // get prc_racial_const, prc_inc_nwscript, prc_inc_newip
 #include "inc_epicspelldef"
 
@@ -618,7 +619,7 @@ effect EffectAbilityBasedSkillIncrease(int iAbility, int iIncrease = 1)
             break;
         case ABILITY_INTELLIGENCE:
             eReturn = EffectSkillIncrease(SKILL_DISABLE_TRAP, iIncrease);
-            eReturn = EffectLinkEffects(eReturn, EffectSkillIncrease(SKILL_LORE, iIncrease));
+            eReturn = EffectLinkEffects(eReturn, RDO_SaberEfecto(iIncrease));
             eReturn = EffectLinkEffects(eReturn, EffectSkillIncrease(SKILL_SEARCH, iIncrease));
             eReturn = EffectLinkEffects(eReturn, EffectSkillIncrease(SKILL_SPELLCRAFT, iIncrease));
             eReturn = EffectLinkEffects(eReturn, EffectSkillIncrease(SKILL_APPRAISE, iIncrease));

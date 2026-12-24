@@ -11,6 +11,7 @@
 //:: Created On: Nov 16, 2007
 //:://////////////////////////////////////////////
 
+#include "rdo_saber_inc"
 #include "prc_inc_natweap"
 #include "prc_x2_itemprop"
 
@@ -108,7 +109,7 @@ void main()
         || GetHasFeat(FEAT_DRACONIC_HERITAGE_SA, oPC)
         || GetHasFeat(FEAT_DRACONIC_HERITAGE_BS, oPC))
         {
-             SetCompositeBonus(oSkin, "DH_Lore", 2, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+             RDO_SaberBono(oSkin, "DH_Lore", 2);
         }
         
         //+2 to Jump for Topaz, standing in for the +2 to Swim they should have
@@ -142,7 +143,7 @@ void main()
 /////////////////////////Draconic Knowledge///////////////////////
         if(GetHasFeat(FEAT_DRACONIC_KNOWLEDGE, oPC))
         {
-             SetCompositeBonus(oSkin, "DH_Knowledge", nPower, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+             RDO_SaberBono(oSkin, "DH_Knowledge", nPower);
         }
 ///////////////////////////Draconic Claw//////////////////////////
         if(GetHasFeat(FEAT_DRACONIC_CLAW, oPC))

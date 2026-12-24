@@ -13,6 +13,7 @@ of 10 +1 per caster level to their Lore skill.
 */
 //::///////////////////////////////////////////////
 
+#include "rdo_saber_inc"
 #include "inv_inc_invfunc"
 #include "inv_invokehook"
 
@@ -24,7 +25,7 @@ void main()
     object oCaster = OBJECT_SELF;
     int CasterLvl = GetInvokerLevel(oCaster, GetInvokingClass());
     int nBonus = 10 + CasterLvl;
-    effect eLore = EffectSkillIncrease(SKILL_LORE, nBonus);
+    effect eLore = RDO_SaberEfecto(nBonus);
     effect eVis = EffectVisualEffect(VFX_IMP_MAGICAL_VISION);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
     effect eLink = EffectLinkEffects(eVis, eDur);

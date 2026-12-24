@@ -21,6 +21,7 @@
     You gain a Lore bonus equal to your Truenamer level.
 */
 
+#include "rdo_saber_inc"
 #include "true_inc_trufunc"
 #include "true_utterhook"
 //#include "prc_alterations"
@@ -52,7 +53,7 @@ void main()
         // This is done so Speak Unto the Masses can read it out of the structure
         utter.fDur       = RoundsToSeconds(10);
         if(utter.bExtend) utter.fDur *= 2;
-        utter.eLink = EffectLinkEffects(EffectSkillIncrease(SKILL_LORE, utter.nTruespeakerLevel), EffectVisualEffect(VFX_DUR_CROWN_OF_GLORY));
+        utter.eLink = EffectLinkEffects(RDO_SaberEfecto(utter.nTruespeakerLevel), EffectVisualEffect(VFX_DUR_CROWN_OF_GLORY));
         utter.eLink2 = EffectVisualEffect(VFX_CONJ_MIND);
         
         SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, utter.eLink, oTarget, utter.fDur, TRUE, utter.nSpellId, utter.nTruespeakerLevel);

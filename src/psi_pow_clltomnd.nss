@@ -24,6 +24,7 @@
     Augment: For every additional power point you spend, the skill bonus gained increases by +1.
 */
 
+#include "rdo_saber_inc"
 #include "psi_inc_psifunc"
 #include "psi_inc_pwresist"
 #include "psi_spellhook"
@@ -63,7 +64,7 @@ void main()
         float fDur = 12.0f;
         if(manif.bExtend) fDur *= 2;
 
-        effect eLink =                          EffectSkillIncrease(SKILL_LORE, nBonus);
+        effect eLink =                          RDO_SaberEfecto(nBonus);
                eLink = EffectLinkEffects(eLink, EffectVisualEffect(VFX_IMP_MAGICAL_VISION));
                eLink = EffectLinkEffects(eLink, EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE));
         effect eVis  = EffectVisualEffect(VFX_IMP_MAGICAL_VISION);

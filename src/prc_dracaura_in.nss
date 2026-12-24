@@ -11,6 +11,7 @@
 //:: Created On: Apr 2, 2011
 //:://////////////////////////////////////////////
 
+#include "rdo_saber_inc"
 #include "moi_inc_moifunc"
 
 void DraconicAuraVigor(object oTarget, int nBonus);
@@ -82,7 +83,7 @@ void main()
             eVis   = EffectVisualEffect(VFX_IMP_SUPER_HEROISM);
             break;
         case SPELL_DRACONIC_AURA_INSIGHT:
-            eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_LORE, nAuraBonus));
+            eBonus = EffectLinkEffects(eBonus, RDO_SaberEfecto(nAuraBonus));
             eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_SPELLCRAFT, nAuraBonus));
             eVis   = EffectVisualEffect(VFX_IMP_MAGICAL_VISION);
             break;

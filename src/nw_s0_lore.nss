@@ -16,6 +16,7 @@
 //::             so potions work wit henchmen now
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
+#include "rdo_saber_inc"
 #include "prc_inc_spells"
 
 
@@ -46,7 +47,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nLevel = CasterLvl;
     int nBonus = 10 + (nLevel / 2);
-    effect eLore = EffectSkillIncrease(SKILL_LORE, nBonus);
+    effect eLore = RDO_SaberEfecto(nBonus);
     effect eVis = EffectVisualEffect(VFX_IMP_MAGICAL_VISION);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
     effect eLink = EffectLinkEffects(eLore, eDur);

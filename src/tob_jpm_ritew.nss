@@ -1,3 +1,4 @@
+#include "rdo_saber_inc"
 #include "prc_alterations"
 #include "tob_move_const"
 
@@ -6,7 +7,7 @@ void Lore(object oTarget, object oSkin, int nBonus)
 
    if(GetLocalInt(oSkin, "RiteWaking") == nBonus) return;
 
-    SetCompositeBonus(oSkin, "RiteWaking", nBonus, ITEM_PROPERTY_SKILL_BONUS,SKILL_LORE);
+    RDO_SaberBono(oSkin, "RiteWaking", nBonus);
 }
 
 void RiteWaking(object oTarget)

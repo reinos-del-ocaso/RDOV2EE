@@ -31,6 +31,7 @@ again for 5 rounds. Both uses of the ability channel positive energy and deal a 
 Track: You gain the Track feat.
 */
 
+#include "rdo_saber_inc"
 #include "bnd_inc_bndfunc"
 
 void main()
@@ -45,7 +46,7 @@ void main()
     if (!GetIsVestigeExploited(oBinder, VESTIGE_BUER_KNOWLEDGE))
     {
     	eLink = EffectLinkEffects(eLink, EffectSkillIncrease(SKILL_HEAL, 4));
-    	eLink = EffectLinkEffects(eLink, EffectSkillIncrease(SKILL_LORE, 4));
+    	eLink = EffectLinkEffects(eLink, RDO_SaberEfecto(4));
     	eLink = EffectLinkEffects(eLink, EffectSkillIncrease(SKILL_ANIMAL_EMPATHY, 4));
     }
     if (!GetIsVestigeExploited(oBinder, VESTIGE_BUER_PURITY))

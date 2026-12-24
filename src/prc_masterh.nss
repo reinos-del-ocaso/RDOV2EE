@@ -9,6 +9,7 @@
 //:: Created On: Feb 6, 2004
 //:://////////////////////////////////////////////
 
+#include "rdo_saber_inc"
 #include "prc_class_const"
 #include "prc_feat_const"
 #include "inc_item_props"
@@ -21,7 +22,7 @@ void main()
     int iHarperLevel = GetLevelByClass(CLASS_TYPE_MASTER_HARPER,oPC);
 
     // New skill to give the Master Harper a bonus to Lore from "Harper Knowledge" feat gained on level 1.
-    SetCompositeBonus(oSkin, "MHHarperKnowledge", iHarperLevel, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+    RDO_SaberBono(oSkin, "MHHarperKnowledge", iHarperLevel);
 
     if(GetHasFeat(FEAT_LYCANBANE, oPC))
         SetCompositeBonus(oSkin, "MHLycanbane", 5, ITEM_PROPERTY_AC_BONUS_VS_RACIAL_GROUP, IP_CONST_RACIALTYPE_SHAPECHANGER);
