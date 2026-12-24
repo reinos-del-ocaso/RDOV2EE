@@ -46,6 +46,8 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 
 - Deformidades aberrantes: `RDO_nomDeformidades` (`rdo_nom_inc`), al acercarse, una vez al dia por observador; el disfraz no vencido las tapa.
 
+- Nada sube Lore: usar `RDO_SaberEfecto` / `RDO_SaberBono` (`rdo_saber_inc`), incluido lo que se traiga de PRC8 en el futuro.
+
 ## Archmage y velocidad (12/2026)
 
 - `rdo_arcana_inc.nss`: cada High Arcana cuesta un espacio (Fuego arcano 9, Elementos 8, Formas 6, Poder de conjuro 5, Aptitud sortilega 5). Se re-gasta tras descansar/entrar/subir (`rdo_arcana`) y `inc_bat_hechizos` no lo devuelve.
