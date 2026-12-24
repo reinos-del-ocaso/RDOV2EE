@@ -1509,3 +1509,56 @@ for _f in set(_ADD):
 for _f,(_d,_n) in _cambios.items():
     for _g in _porTexto.get(_d,[]): _n19+=_p6(_g,_nom3(FT.rows[_g]),_n)
 print('dotes corregidas tanda 19',_n19,len(_cambios))
+
+# ---- tanda 20: fin de la revision ----
+_REP={
+25130:(' y otros.',', Capa del caos (8), Convocar criatura IX (9).'),
+25131:(' y otros.',', Escudo de la ley (8), Convocar criatura IX (9).'),
+25132:(' y otros.',', Desorientar (6), Retorno de conjuros (7), Momento de presciencia (8), Premonición (9).'),
+25133:(' y otros.',', Espada sagrada (5), Rayo de gloria (6), Rayo solar (7), Aura de gloria (8), Umbral (9).'),
+25134:(' y otros.',', Símbolo de locura (8), Horror extraño (9).'),
+25135:(' y otros.',', Desesperación aplastante (3), Mente en blanco menor (4), Debilidad mental (5), Niebla mental (6), Severa reprimenda de Nybor (7), Mente en blanco (8), Horror extraño (9).'),
+25136:(' y otros.',', Locura (7), Formas animales (8), Fuego lunar (9). Sin implementar: Rayo de luna, Hoja lunar, Buena esperanza, Senda lunar, Contraluna, Formas animales y Fuego lunar.'),
+}
+_ADD={k:'' for k in _REP}
+_ADD.update({
+24748:'La podés dar a vos o a un aliado a 9 metros, hasta tu próximo turno. Además, +1 al nivel de lanzador con abjuraciones.',
+24749:'También sufre -5 a Avistar durante 1 asalto. Además, +1 al nivel de lanzador con conjuros de oscuridad.',
+24753:'Si ya estaba estremecido, queda despavorido 1 minuto. Quien salva es inmune 24 horas. Además, +1 al nivel de lanzador con conjuros de muerte.',
+24754:'Queda exhausto 1 asalto (fatigado si salva Fortaleza) y después es inmune 24 horas. No afecta a quien respira agua o no respira. +1 al nivel de lanzador con conjuros de agua.',
+24755:'Exige un ataque a distancia normal; 1d4 por nivel del conjuro, 1,5 metros de alcance por nivel, y alcanza incorporales. +1 al nivel de lanzador con fuerza.',
+24757:'Alcance 1,5 metros y hasta 1 kg por nivel del conjuro. +1 al nivel de lanzador con convocaciones.',
+24758:'Tirás 1d20 + nivel del conjuro contra su Fuerza; si ganás lo empujás 1,5 metros. +1 al nivel de lanzador con conjuros de aire.',
+25636:'Vale cualquier conjuro de regeneración de igual nivel o menor; los de dominio no se pueden cambiar.',
+25640:'Sos también inmune a polimorfia, críticos y efectos mentales, y no sufrís nuevos penalizadores por envejecer.',
+25992:'Usa tu mayor nivel de lanzador divino.',
+25993:'3 + Carisma veces por día, con tu mayor nivel de lanzador divino.',
+25994:'Solo da beneficios si sos bueno, y no podés tener además Siervo de los cielos ni Caballero de las estrellas.',
+26004:'Puede superar la reducción de daño de algunos ajenos malignos.',
+26013:'CD 10 + la mitad de tu nivel + Sabiduría; inconsciente 1d3 asaltos.',
+26014:'Fortaleza CD 10 + la mitad de tu nivel + Sabiduría o queda ciego 1 asalto por nivel. Gasta un ataque aturdidor.',
+26018:'No afecta a inmunes al aturdimiento ni a criaturas más de una categoría de tamaño mayores.',
+26020:'Solo una vez por encuentro.',
+27141:'También con cimitarra.',
+27142:'Al nivel 6 aumenta en 2 y al 9 en 3.',
+27145:'Dura 3 + Carisma asaltos (mínimo 1). Una vez por día.',
+27146:'Solo con armadura ligera o sin armadura.',
+27147:'Solo con armadura ligera o sin armadura.',
+27148:'Solo con armadura ligera o sin armadura.',
+})
+_n20=0
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_cambios={}
+for _f in set(_ADD):
+    if _f not in FT.rows: continue
+    _d=_txt3(FT.rows[_f])
+    if not _d: continue
+    _d0=_d; _dn=_d
+    if _f in _REP: _dn=_d.replace(_REP[_f][0],_REP[_f][1])
+    _i=_dn.find('  Uso:')
+    _n=(_dn+(' '+_ADD[_f] if _ADD[_f] else '')) if _i<0 else (_dn[:_i]+(' '+_ADD[_f] if _ADD[_f] else '')+_dn[_i:])
+    if _n!=_d: _cambios[_f]=(_d,_n)
+for _f,(_d,_n) in _cambios.items():
+    for _g in _porTexto.get(_d,[]): _n20+=_p6(_g,_nom3(FT.rows[_g]),_n)
+print('dotes corregidas tanda 20',_n20,len(_cambios))
