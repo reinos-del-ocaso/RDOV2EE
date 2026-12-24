@@ -40,6 +40,8 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 
 - Volar, saltar y trepar usan `RDO_PuedeVolar` (`rdo_aire_inc`). Expeditious Dodge y Xaniqos: bucle de 6 s en `rdo_esquiva`. Durable Form: `rdo_durable` desde mod_onrest.
 
+- Maniobras (`prc_inc_combmove`): d20 + ataque contra `RDO_Sujetar` del defensor; el radial no incluye Trip ni Disarm de PRC8. `feat_charge` quedo sin uso.
+
 ## Archmage y velocidad (12/2026)
 
 - `rdo_arcana_inc.nss`: cada High Arcana cuesta un espacio (Fuego arcano 9, Elementos 8, Formas 6, Poder de conjuro 5, Aptitud sortilega 5). Se re-gasta tras descansar/entrar/subir (`rdo_arcana`) y `inc_bat_hechizos` no lo devuelve.
