@@ -11,6 +11,7 @@
 //:: Updated for NWN .35 by Jaysyn 2024/02/04
 
 
+#include "deity_core"
 #include "inc_epicspells"
 #include "prc_inc_sneak"
 #include "psi_inc_psifunc"
@@ -1800,6 +1801,115 @@ void UMagus(object oPC)
         SetLocalInt(oPC, "PRC_PrereqUMagus", 0);
 }
 
+// (12/2026) requisitos propios del modulo (se habian perdido al traer el script de PRC8)
+void RDO_ReqMonk( object oPC )
+{
+    if (GetClassByPosition(1, oPC) != CLASS_TYPE_MONK)
+        SetLocalInt(oPC, "RdO_AllowMonk", 1);
+}
+
+void RDO_ReqPaladin( object oPC )
+{
+    if (GetClassByPosition(1, oPC) != CLASS_TYPE_PALADIN)
+        SetLocalInt(oPC, "RdO_AllowPal", 1);
+}
+
+void RDO_ReqDragonDisciple( object oPC )
+{
+    //if (!GetIsObjectValid(GetItemPossessedBy(oPC, "hlslang_7")))
+        SetLocalInt(oPC, "X1_AllowDrDis", 1);
+}
+
+void RDO_ReqBladesinger( object oPC )
+{
+    if (!GetHasFeat(FEAT_DODGE, oPC) && !GetHasFeat(SWASH_DODGE_1, oPC))
+        SetLocalInt(oPC, "PRC_AllowBlades", 1);
+}
+
+void RDO_ReqRava(object oPC)
+{
+    SetLocalInt(oPC, "PRC_PreReq_Rava", 1);
+
+    if(GetAlignmentLawChaos(oPC) == ALIGNMENT_CHAOTIC && GetAlignmentGoodEvil(oPC) == ALIGNMENT_NEUTRAL)
+    {
+        SetLocalInt(oPC, "PRC_PreReq_Rava", 0);
+    }
+
+    if(GetAlignmentLawChaos(oPC) == ALIGNMENT_CHAOTIC && GetAlignmentGoodEvil(oPC) == ALIGNMENT_EVIL)
+    {
+        SetLocalInt(oPC, "PRC_PreReq_Rava", 0);
+    }
+
+    if(GetAlignmentLawChaos(oPC) == ALIGNMENT_NEUTRAL && GetAlignmentGoodEvil(oPC) == ALIGNMENT_EVIL)
+    {
+        SetLocalInt(oPC, "PRC_PreReq_Rava", 0);
+    }
+}
+
+void RDO_ReqMasterOfShrouds( object oPC )
+{
+    if (!GetHasFeat(FEAT_SPELL_FOCUS_CONJURATION, oPC) || GetWillSavingThrow(oPC) < 5)
+        SetLocalInt(oPC, "PRC_AllowShrouds", 1);
+}
+
+void RDO_ReqManAtArms(object oPC)
+{
+
+  int iWF;
+
+
+  iWF = GetHasFeat(FEAT_WEAPON_FOCUS_BASTARD_SWORD,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_BATTLE_AXE,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_CLUB,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_DAGGER,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_DART,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_DIRE_MACE,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_DOUBLE_AXE,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_DWAXE,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_GREAT_AXE,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_GREAT_SWORD,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_HALBERD,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_HAND_AXE,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_HEAVY_CROSSBOW,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_HEAVY_FLAIL,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_KAMA,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_TWO_BLADED_SWORD,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_LONG_SWORD,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_RAPIER,oPC);
+
+
+
+  iWF += GetHasFeat(FEAT_WEAPON_FOCUS_KATANA,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_KUKRI,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_LIGHT_CROSSBOW,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_LIGHT_FLAIL,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_LIGHT_HAMMER,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_LIGHT_MACE,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_LONGBOW,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_MORNING_STAR,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_SCIMITAR,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_SCYTHE,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_SHORT_SWORD,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_SHORTBOW,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_SHURIKEN,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_SICKLE,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_SLING,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_SPEAR,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_STAFF,oPC)+GetHasFeat(FEAT_WEAPON_FOCUS_THROWING_AXE,oPC)+
+        GetHasFeat(FEAT_WEAPON_FOCUS_WAR_HAMMER,oPC);//+GetHasFeat(FEAT_WEAPON_FOCUS_WHIP,oPC);
+
+
+     SetLocalInt(oPC, "PRC_PrereqMAA", 1);
+
+     if (iWF > 3)
+     {
+     SetLocalInt(oPC, "PRC_PrereqMAA", 0);
+     }
+     if (iWF>0)
+       SetLocalInt(oPC, "PRC_PrereqFH", 1);
+     else
+       SetLocalInt(oPC, "PRC_PrereqFH", 2);
+}
+
+void RDO_ReqFH(object oPC)
+{
+        int iRanger = GetLevelByClass(CLASS_TYPE_RANGER, oPC);
+        int iURanger = GetLevelByClass(CLASS_TYPE_ULTIMATE_RANGER, oPC);
+
+        int iPrereq = GetLocalInt(oPC, "PRC_PrereqFH");
+
+     if ( iRanger > 0 ||iURanger > 1 )
+     {
+          SetLocalInt(oPC, "PRC_PrereqFH", iPrereq-1);
+     }
+
+}
+
+void RDO_ReqChampionOfCorellon( object oPC )
+{
+    if (GetAlignmentGoodEvil(oPC)==ALIGNMENT_EVIL || GetDeityIndex(oPC)==-1 || GetDeity(oPC)!="Corellon Larethian")
+        SetLocalInt(oPC, "PRC_AllowCorel", 1);
+}
+
+
 void main()
 {
     //Declare Major Variables
@@ -2074,4 +2184,15 @@ void main()
         }
         
     } */
+    // (12/2026) requisitos propios del modulo
+    RDO_ReqMonk(oPC);
+    RDO_ReqPaladin(oPC);
+    RDO_ReqDragonDisciple(oPC);
+    RDO_ReqBladesinger(oPC);
+    RDO_ReqRava(oPC);
+    RDO_ReqMasterOfShrouds(oPC);
+    RDO_ReqManAtArms(oPC);
+    RDO_ReqFH(oPC);
+    RDO_ReqChampionOfCorellon(oPC);
+
 }

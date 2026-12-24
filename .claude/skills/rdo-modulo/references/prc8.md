@@ -77,3 +77,7 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 - Antes de dar por aplicada una decision sobre dotes, revisar las `cls_feat_*` de las clases base, no solo `feat.2da`.
 - Traducciones: en `rdo_v1.tlk` hay entradas desfasadas (texto de otra entrada); `_desfase` las descarta y quedan en ingles.
 
+
+## Scripts propios que PRC8 piso (12/2026)
+
+Al copiar los scripts de PRC8 se pisaron los propios: `nw_c2_default7` (perdio XP, oro y respawn), `nw_c2_default9/d`, `nw_ch_ac9/acd`, `nw_s0_fear`, `nw_s0_fireshld`, `sp_teleport`, `prc_prereq` (requisitos de 8 clases). Antes de traer scripts externos, comparar `git diff --diff-filter=M` contra la version anterior y no pisar los que incluyan `spc_`, `rs_`, `rdo_`, `deity_core`, etc.
