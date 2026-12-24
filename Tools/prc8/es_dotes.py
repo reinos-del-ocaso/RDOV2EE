@@ -1462,3 +1462,50 @@ for _f in set(_ADD):
 for _f,(_d,_n) in _cambios.items():
     for _g in _porTexto.get(_d,[]): _n18+=_p6(_g,_nom3(FT.rows[_g]),_n)
 print('dotes corregidas tanda 18',_n18,len(_cambios))
+
+# ---- tanda 19: quinta parte de la revision ----
+_REP={}
+_CL19='Si tenías varias clases de conjuros, elegís a cuál se suma.'
+_ADD={
+5412:'Si impacta, el objetivo salva contra CD 15 + Carisma o queda estremecido.',
+5413:'Exige una prueba de Saltar CD 20: si la superás, el rival cuenta como desprevenido y hacés 4d6; si no, es un ataque normal.',
+5415:'Hace 2d6 extra y reduce 6 metros la velocidad del objetivo.',
+5416:'La tirada reemplaza tu CA, si es mayor, hasta el fin del asalto.',
+5426:'En forma humanoide no usa telarañas ni veneno; en la híbrida puede usar armas y telarañas.',
+5469:'Un frenesí extra cada dos niveles después del 9, e Inspirar frenesí cada dos después del 10.',
+7720:'Cada vez que la tomás, la curación rápida sube además en 5.',
+8882:'Usos por día iguales a la esencia invertida, que queda fija 24 horas. Si podés atar un molde al chakra del alma, cura 4 por punto. Ganás 1 de esencia.',
+8884:'El coste nunca baja de 1 y no podés invertir más que el nivel del poder. La esencia queda fija 24 horas. Ganás 1 de esencia.',
+8887:'Se decide antes de atacar; si fallás igual perdés la concentración. La esencia queda fija 24 horas. Ganás 1 de esencia.',
+8891:'Una vez por asalto.',
+9136:'Después sufrís -10 en tu próxima prueba de vinculación y en la siguiente vez que convoques al vestigio expulsado.',
+13512:'Según tu alineamiento: maligno, vrock; neutral, slaad de la muerte; bueno, vengador celestial.',
+18236:_CL19,18238:_CL19,18246:_CL19,19087:_CL19,19091:_CL19,19093:_CL19,19104:_CL19,19109:_CL19,19111:_CL19,19114:_CL19,19143:_CL19,
+22716:'Si el disparo falla, se pierde el uso.',
+22741:'El Grito mayor tiene CD 22 (o 18 + Carisma) y nivel de lanzador 15.',
+22758:'CD 23, o 19 + Carisma; nivel de lanzador 17. Si fallás el ataque, se pierde el uso del día.',
+22863:'Dos veces por día, nivel de lanzador 5.',
+22865:'Los rayos secundarios alcanzan a otros a 9 metros. CD 19, o 16 + Carisma; nivel de lanzador 15.',
+22872:'La ocultación es total y dura 15 asaltos.',
+23549:'Quien salva queda inmune 24 horas. Retrasar o neutralizar veneno quita el efecto, y los inmunes al veneno no se ven afectados.',
+24029:'El penalizador es de -2 a Avistar y Buscar.',
+24038:'El bonificador se aplica a ataques, salvaciones o habilidades hasta el fin de tu siguiente turno.',
+24738:'Además, +1 de competencia al nivel de lanzador con conjuros de ácido.',
+24742:'El objetivo debe salvar Fortaleza o queda ensordecido 1 asalto. Además, +1 al nivel de lanzador con conjuros sónicos.',
+}
+_n19=0
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_cambios={}
+for _f in set(_ADD):
+    if _f not in FT.rows: continue
+    _d=_txt3(FT.rows[_f])
+    if not _d: continue
+    if _f in _REP: _d0=_d; _dn=_d.replace('sufre un efecto adicional',_REP[_f])
+    else: _d0=_d; _dn=_d
+    _i=_dn.find('  Uso:')
+    _n=(_dn+' '+_ADD[_f]) if _i<0 else (_dn[:_i]+' '+_ADD[_f]+_dn[_i:])
+    if _n!=_d: _cambios[_f]=(_d,_n)
+for _f,(_d,_n) in _cambios.items():
+    for _g in _porTexto.get(_d,[]): _n19+=_p6(_g,_nom3(FT.rows[_g]),_n)
+print('dotes corregidas tanda 19',_n19,len(_cambios))
