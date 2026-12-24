@@ -1345,3 +1345,57 @@ for _f in set(_ADD):
 for _f,(_d,_n) in _cambios.items():
     for _g in _porTexto.get(_d,[]): _n16+=_p6(_g,_nom3(FT.rows[_g]),_n)
 print('dotes corregidas tanda 16',_n16,len(_cambios))
+
+# ---- tanda 17: tercera parte de la revision ----
+_NM17='Las criaturas según el nivel: '
+_ADD={
+3988:'No se puede tener junto con Siervo de dragones.',
+4006:'Hace 3d6 de daño diabólico de fuego.',
+4009:'Hace 5d6 de daño diabólico de fuego.',
+4139:'Salvación de Reflejos CD 10 + Constitución + la mitad del nivel de discípulo; quien salva recibe la mitad.',
+4152:'También puede cambiar Fuerza, Destreza y Constitución, según la configuración del servidor.',
+4163:'Daño mordisco/garra: Pequeño 1d4/1d3, Mediano 1d6/1d4, Grande 1d8/1d6, Enorme 2d6/1d8, Gargantuesco 3d6/2d6, Colosal 4d6/3d6.',
+4188:'6 usos por día en el nivel 9 y uno más cada dos niveles.',
+4199:'Resistencia a conjuros 2 por DG (máximo 25). Resistencia a ácido, frío y electricidad y reducción de daño según DG: 1-3, 5 y ninguna; 4-7, 10 y 5/+1; 8-11, 15 y 5/+2; 12 o más, 20 y 10/+3.',
+4282:'Según el nivel (4, 7, 10, 13, 16, 19, 22, 25, 28): criaturas cada vez más poderosas, desde mohrg hasta Portador de la perdición.',
+4314:'No evita la muerte por conjuros como Matar viviente o Desintegrar.',
+4321:'Con arma ligera en la otra mano no tenés penalizadores; si no es ligera, -2 con ambas manos.',
+4322:'El daño extra se aplica aunque el enemigo sea inmune a críticos.',
+4323:'No se acumula con otras reducciones de daño del cazador.',
+4324:'Se suma a tu otra resistencia a conjuros.',
+4418:'Daño: 1d6, 1d8, 1d10, 1d10 y 2d6 en los niveles 1 a 5; se usa el mejor entre este y el de monje.',
+4419:'No funciona con kamas si tenés niveles de monje.',
+4471:'Además, Influencia seductora da el doble de tu Carisma o +6 (lo mayor) a Engañar, Persuasión e Intimidar.',
+4472:'El bonificador es el doble de tu Sabiduría o +6, lo que sea mayor.',
+4473:'También podés crear ilusiones cuasirreales que imitan conjuraciones, como el conjuro Sombras.',
+4484:'Podés usar Dominar monstruo sobre elementales y ganás resistencia 10 al ácido, frío, electricidad, fuego y sonido (o +10 donde ya la tengas por brujo).',
+4519:'Como acción de movimiento podés desplazarlo hasta 4,5 metros; el conjuro termina si sale del alcance.',
+4524:'Las criaturas que fallen caen derribadas y sufren 1d2 contundente, más 1d2 por punto de poder extra.',
+4546:'La hembra cura 2d6 a otra criatura, una vez cada 4 horas por criatura, y no puede usarlo en sí misma.',
+4566:'Ganás un uso diario más cada dos dotes de shifter.',
+4608:'Si la elegís a nivel 1 sin cumplir los requisitos no podrás subir de nivel.',
+4683:'No daña y apenas afecta a muertos vivientes o criaturas de la oscuridad.',
+4688:'Aunque el conjuro sea de área o rayo, solo afecta al objetivo. Usos por día: 3 en el nivel 4, 4 en el 6, 5 en el 8 y uno más en los niveles 14, 16, 18, 24, 26 y 28.',
+4697:'Se descargan en el orden en que los pusiste: dos conjuros en el nivel 10, tres en el 20 y cuatro en el 30.',
+4966:'Solo con alientos de energía; el daño se reduce a la mitad cada asalto. Suma un asalto de recarga por cada asalto elegido.',
+4967:'Quienes sigan en la nube salvan cada asalto. Suma dos asaltos de recarga por asalto de duración.',
+4973:'Suma dos asaltos a la recarga.',
+4976:'Hace el daño normal de tu aliento; si no es de energía hace fuego, y si no hace daño, 2d6 de fuego.',
+5030:'A cambio, tu Constitución baja a 3 mientras dure.',
+5034:'Todo el daño que recibas pasa al aliado. Los PNJ aceptan automáticamente; los jugadores deben aceptarlo.',
+5036:'Los afectados sueltan lo que empuñan y huyen, o deambulan confundidos.',
+}
+_n17=0
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_cambios={}
+for _f in set(_ADD):
+    if _f not in FT.rows: continue
+    _d=_txt3(FT.rows[_f])
+    if not _d: continue
+    _i=_d.find('  Uso:')
+    _n=(_d+' '+_ADD[_f]) if _i<0 else (_d[:_i]+' '+_ADD[_f]+_d[_i:])
+    if _n!=_d: _cambios[_f]=(_d,_n)
+for _f,(_d,_n) in _cambios.items():
+    for _g in _porTexto.get(_d,[]): _n17+=_p6(_g,_nom3(FT.rows[_g]),_n)
+print('dotes corregidas tanda 17',_n17,len(_cambios))
