@@ -393,6 +393,7 @@ FT.rows[2578].update({'spellid':str(_n),'targetself':'1','reqaction':'0'})
 _par(2578,'Cuerpo a tierra','Tipo de dote: General\n\nBeneficio: modo que prendés y apagás. Mientras está activo, al fallar una salvación de Reflejos la repetís, pero caés al suelo.')
 _par(2617,'Ilusión deslumbrante','Tipo de dote: General\n\nBeneficio: al lanzar un conjuro de ilusión, los enemigos a 9 metros quedan deslumbrados durante un asalto.')
 _par(4489,'Danza del copo de nieve','Tipo de dote: General\n\nBeneficio: gastás un uso de música de bardo y sumás tu modificador de Carisma al ataque con armas cortantes de una mano, tantos asaltos como rangos de Interpretar. Necesitás la otra mano libre, armadura y carga ligeras. Al terminar quedás fatigado 10 minutos.')
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'es_dotes.py'),encoding='utf-8').read())
 emit(FT,'feat'); emit(ST,'spells'); emit(CT,'classes')
 # ---------- referencias en otras tablas ----------
 def copy_ours(n):
