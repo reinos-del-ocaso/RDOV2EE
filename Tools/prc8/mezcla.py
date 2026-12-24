@@ -73,10 +73,15 @@ for p in glob.glob('ours/*.2da'):
 for k in range(min(len(oldprc),len(rdo))):
     a_,b_=txt(oldprc,k),txt(rdo,k)
     if a_ and b_ and ((len(a_)<60 and len(b_)>200) or (len(a_)>200 and len(b_)<60)): CUSTOM.add(k)
+# (12/2026) un "texto traducido" que es el ingles de OTRA entrada es un desfase, no una traduccion
+_INGLES={t[3].strip() for t in oldprc if t[3]}|{t[3].strip() for t in p8t if t[3]}
+def _desfase(a,b):
+    if b.startswith('Herencia Drac'.encode('cp1252')) and b'Heritage' not in a: return True   # hueco con texto propio
+    return bool(b) and a.strip()!=b.strip() and b.strip() in _INGLES
 tr={}
 for i in range(min(len(oldprc),len(rdo))):
     a,b=oldprc[i][3],rdo[i][3]
-    if a and b and a!=b and i not in CUSTOM: tr.setdefault(a.strip(),b)
+    if a and b and a!=b and i not in CUSTOM and not _desfase(a,b): tr.setdefault(a.strip(),b)
 if es:
     for i in range(min(len(den),len(es))):
         a,b=den[i][3],es[i][3]
@@ -89,7 +94,7 @@ def ref8(v):
     if n in cache: return cache[n]
     s=txt(p8t,n)
     if not s: r=v
-    elif txt(oldprc,n)==s and txt(rdo,n) and n not in CUSTOM: r=v
+    elif txt(oldprc,n)==s and txt(rdo,n) and n not in CUSTOM and not _desfase(s,txt(rdo,n)): r=v
     else:
         t=tr.get(s.strip())
         k=len(newtlk); fl,snd,ln,_=p8t[n]
@@ -456,3 +461,57 @@ for _p in glob.glob(OUT+'/cls_feat_*.2da'):
     _b=open(_p,'rb').read().split(b'\n')
     _b=[l for l in _b if not (len(l.split())>2 and l.split()[2]==b'2285')]
     open(_p,'wb').write(b'\n'.join(_b))
+
+# (12/2026) las listas de clase de PRC8 ofrecen dotes generales con ALLCLASSESCANUSE=0: quitar las nuevas sin "Activar"
+def _nombre(v):
+    if not v.isdigit(): return ''
+    n=int(v); a,i=(p8t,n-B0) if n>=B0 else (den,n)
+    return norm(txt(a,i).decode('cp1252','replace'))
+_P8=T_('p8','feat'); _FO=T_('ours','feat')
+def _aprobada(f):
+    r=FT.rows[f]; lab=r.get('label','')
+    return any(a in activar for a in (_nombre(_P8.rows.get(f,{}).get('feat',E)),norm(lab),norm(lab.lower().replace('feat_',''))))
+_antes=set()
+for a,r in _FO.rows.items():
+    if r.get('feat',E)==E: continue
+    if a in fmap: _antes.add(fmap[a])
+    elif norm(r.get('label'))==norm(FT.rows.get(a,{}).get('label')): _antes.add(a)
+def _out(n):
+    for p in glob.glob(OUT+'/*.2da'):
+        if os.path.basename(p)[:-4].lower()==n.lower(): return Tab(p)
+_jug=[c for c in CT.rows.values() if c.get('playerclass')=='1']
+_exige=set()
+for c in _jug:
+    t=_out(c.get('prereqtable',E))
+    if t:
+        _exige|={int(x['reqparam1']) for x in t.rows.values() if x.get('reqtype') in('FEAT','FEATOR') and x.get('reqparam1',E).isdigit()}
+_listas={c.get('featstable',E).lower() for c in _jug}
+_en=collections.defaultdict(set)
+for n in _listas:
+    t=_out(n)
+    for r in (t.rows.values() if t else ()):
+        if r.get('list') in('0','1') and r.get('featindex',E).isdigit(): _en[int(r['featindex'])].add(n)
+_VARIANTE={'0','1','2','4','9','10','11','12','13','15','85','86','87'}   # variantes por arma o habilidad
+_GRUPOS={'52','53','54','59','60','63','73','75','76','80','81','82','89','95','96','97','103','114'}
+_fuera=set()
+for f,r in FT.rows.items():
+    if f<1116 or f in _antes or r.get('label',E)==E or r.get('masterfeat') in _VARIANTE or _aprobada(f): continue
+    if r.get('allclassescanuse')=='1' or len(_en.get(f,()))>=3 or (r.get('masterfeat') in _GRUPOS and f in _en): _fuera.add(f)
+_fuera|={5184,5196,5269,5271,5272,5371,24040,24041,24243,25998}   # propias de una o dos clases, sin "Activar"
+_exigidas=sorted(_fuera&_exige); _fuera-=_exige
+_quitadas=0
+for p in glob.glob(OUT+'/cls_feat_*.2da'):
+    t=Tab(p)
+    q=[r for i,r in sorted(t.rows.items()) if not (r.get('list') in('0','1','2') and r.get('featindex',E).isdigit() and int(r['featindex']) in _fuera)]
+    if len(q)!=len(t.rows):
+        _quitadas+=len(t.rows)-len(q); t.rows=dict(enumerate(q)); t.write(p)
+_t=_out('feat')
+for r in _t.rows.values():   # Desarme mejorado de PRC8 queda fuera: vale el del juego base (9)
+    for c,v in r.items():
+        if c.startswith(('prereqfeat','orreqfeat')) and v=='5196': r[c]='9'
+for f in _fuera:
+    if f in _t.rows: _t.rows[f]['allclassescanuse']='0'
+_t.write(OUT+'/feat.2da')
+print('filtro: dotes fuera',len(_fuera),'filas quitadas',_quitadas)
+print('exigidas por una clase (quedan):',[(f,FT.rows[f]['label']) for f in _exigidas])
+json.dump(sorted(_fuera),open('fuera.json','w'))

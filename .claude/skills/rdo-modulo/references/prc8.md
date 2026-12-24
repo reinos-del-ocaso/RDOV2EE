@@ -70,3 +70,10 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 ## Personajes guardados y eventos
 - Si cambia el numero de fila de una dote o conjuro, los .bic conservan el viejo: `rdo_migrar.nss` (desde `mod_onenter`, una vez por PJ, NWNX) los traduce. Todo renumerado nuevo exige otra tabla y otra marca.
 - El OnPlayerTarget del modulo es `rdo_nom_tgt`; con `ONPLAYERTARGET_ACTION` deriva a `prc_onplaytarget` (salto, libro de conjuros).
+
+## Dotes ofrecidas al crear o subir nivel
+
+- `feat.2da ALLCLASSESCANUSE` no alcanza: las `cls_feat_*.2da` de PRC8 ofrecen dotes generales (List 0/1) con ese campo en 0. El final de `Tools/prc8/mezcla.py` las quita si son nuevas y no estan en `activar.json` (quedan las que exige una clase jugable).
+- Antes de dar por aplicada una decision sobre dotes, revisar las `cls_feat_*` de las clases base, no solo `feat.2da`.
+- Traducciones: en `rdo_v1.tlk` hay entradas desfasadas (texto de otra entrada); `_desfase` las descarta y quedan en ingles.
+
