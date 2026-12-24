@@ -381,6 +381,10 @@ _par(5277,'Escuela de Xaniqos','Tipo de dote: de estilo\n\nBeneficio: si en los 
 _par(5394,'Forma duradera','Tipo de dote: aberrante\n\nBeneficio: al completar un descanso ganás 2 puntos de golpe temporales por cada dote aberrante que tengas.')
 _par(24746,'Garra de tierra','Tipo de dote: de reserva\n\nBeneficio: mientras tengas preparado un conjuro de tierra, un enemigo que falle una salvación de Fortaleza reduce su velocidad durante 6 segundos: 5 pies de cada 30 por nivel de ese conjuro (quedan al menos 5 pies). No afecta a quien vuela o nada. Quien supera la salvación queda inmune durante 24 horas.')
 _par(24747,'Elevarse','Tipo de dote: de reserva\n\nBeneficio: mientras tengas preparado un conjuro de aire, podés saltar volando. No funciona con armadura o carga pesada, ni donde no se puede volar, saltar o trepar. Ganás +1 al nivel de lanzador con conjuros de aire.')
+# Maniobras: sin el Derribar ni el Desarmar de PRC8 (quedan los del juego base)
+for _f,_subs in ((3482,['3476','3477','3479','3480']),(3492,['3475','2344'])):
+    for _i in range(1,6):
+        ST.rows[_f]['subradspell%d'%_i]=_subs[_i-1] if _i<=len(_subs) else E
 emit(FT,'feat'); emit(ST,'spells'); emit(CT,'classes')
 # ---------- referencias en otras tablas ----------
 def copy_ours(n):

@@ -279,6 +279,12 @@ void TigerBlooded(object oInitiator, object oTarget);
 /*             Internal functions               */
 //////////////////////////////////////////////////
 
+// (12/2026) CD fija de toda maniobra: el Sujetar del defensor
+int RDO_Sujetar(object oCreature)
+{
+    return GetSkillRank(SKILL_DISCIPLINE, oCreature);
+}
+
 void _DoBullRushKnockBack(object oTarget, object oPC, float fFeet)
 {
             // Calculate how far the creature gets pushed
@@ -349,16 +355,16 @@ int _DoGrappleCheck(object oPC, object oTarget, int nExtraBonus, int nSwitch = -
         if((GetIsEthereal(oTarget) && !GetIsEthereal(oPC))
                 || GetIsIncorporeal(oTarget))
         {
-                FloatingTextStringOnCreature("You cannot grapple an Ethereal or Incorporeal creature",oPC, FALSE);
+                FloatingTextStringOnCreature("No podés apresar a una criatura etérea o incorpórea.",oPC, FALSE);
                 return FALSE;
         }
 
         int nPCCheck = nPCBAB + nPCStr + nPCBonus + d20();
-        int nTargetCheck = nTargetBAB + nTargetStr + nTargetBonus + d20();
+        int nTargetCheck = RDO_Sujetar(oTarget) + nTargetBonus;
         // Now roll the ability check
-        SendMessageToPC(oPC, "PC Grapple Check: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));
+        SendMessageToPC(oPC, "Presa: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));
         if (GetIsPC(oTarget))
-            SendMessageToPC(oTarget, "Enemy Grapple Check: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));
+            SendMessageToPC(oTarget, "Presa enemiga: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));
         if (nPCCheck >= nTargetCheck)
         {
                 return TRUE;
@@ -457,23 +463,23 @@ void _DoOverrunCheck(object oPC, object oTarget, location lTarget, int nGenerate
         DelayCommand(0.0, PerformAttack(oPC, oTarget, eNone, 0.0, 0, 0, 0, "Attack of Opportunity Hit", "Attack of Opportunity Miss"));  
         FloatingTextStringOnCreature(GetName(oTarget)+" Overrun Attack of Opportunity", oPC, FALSE);
     }
-    int nPCCheck = nPCStat + nPCBonus + nExtraBonus + d20();
-    int nTargetCheck = nTargetStat + nTargetBonus + d20();
+    int nPCCheck = GetBaseAttackBonus(oPC) + nPCStat + nPCBonus + nExtraBonus + d20();
+    int nTargetCheck = RDO_Sujetar(oTarget) + nTargetBonus;
 
     // The target has the option to avoid. Smaller targets will avoid if allowed.
     if (nPCBonus > nTargetBonus && nAvoid)
     {
-        FloatingTextStringOnCreature(GetName(oTarget) + " has successfully avoided you", oPC, FALSE);
+        FloatingTextStringOnCreature(GetName(oTarget) + " te esquivó.", oPC, FALSE);
         // You didn't knock down the target, but neither did it stop you. Keep on chugging.
         SetLocalInt(oPC, "Overrun", 2);
         AssignCommand(oPC, ActionForceMoveToLocation(lTarget, TRUE));
         return;
     }
     // Now roll the ability check
-    SendMessageToPC(oPC, "Overrun Check: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));
+    SendMessageToPC(oPC, "Arrollar: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));
     if (nPCCheck >= nTargetCheck)
     {
-        FloatingTextStringOnCreature("You have succeeded on your Overrun attempt",oPC, FALSE);
+        FloatingTextStringOnCreature("Arrollaste al objetivo.",oPC, FALSE);
         // Knock em down
         ApplyEffectToObject(DURATION_TYPE_TEMPORARY, ExtraordinaryEffect(EffectKnockdown()), oTarget, 6.0);
         nSucceed = TRUE;
@@ -489,15 +495,15 @@ void _DoOverrunCheck(object oPC, object oTarget, location lTarget, int nGenerate
     else // If you fail, enemy gets a counter Overrun attempt, using Strength
     {
         nTargetStat = GetAbilityModifier(ABILITY_STRENGTH, oTarget) + GetCombatMoveCheckBonus(oTarget, COMBAT_MOVE_OVERRUN, FALSE, TRUE);
-        FloatingTextStringOnCreature("You have failed on your Overrun attempt",oPC, FALSE);
+        FloatingTextStringOnCreature("No lograste arrollar.",oPC, FALSE);
         AssignCommand(oPC, ClearAllActions(TRUE));
         AssignCommand(oPC, JumpToLocation(GetLocation(oTarget)));
         // Roll counter Overrun attempt
-        nTargetCheck = nTargetStat + nTargetBonus + d20();
-        nPCCheck = nPCStat + nPCBonus + d20();
+        nTargetCheck = GetBaseAttackBonus(oTarget) + nTargetStat + nTargetBonus + d20();
+        nPCCheck = RDO_Sujetar(oPC) + nPCBonus;
         // If counters aren't allowed, don't knock em down
         // Its down here to allow the text message to go through
-        SendMessageToPC(oPC, "Enemy Overrun Counter Check: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));
+        SendMessageToPC(oPC, "Contraataque enemigo al arrollar: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));
         if (nTargetCheck >= nPCCheck && nCounter)
         {
             // Knock em down
@@ -634,9 +640,9 @@ void _DoBullrushCheck(object oPC, object oTarget, int nExtraBonus, int nMustFoll
     }    
     
     // Ability check
-    int nPCCheck = nPCStr + nPCBonus + d20();
-    int nTargetCheck = nTargetStr + nTargetBonus + d20();
-    SendMessageToPC(oPC, "Bull Rush Check: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));    
+    int nPCCheck = GetBaseAttackBonus(oPC) + nPCStr + nPCBonus + d20();
+    int nTargetCheck = RDO_Sujetar(oTarget) + nTargetBonus;
+    SendMessageToPC(oPC, "Embestida: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));    
     
     // Now roll the ability check
     if (nPCCheck >= nTargetCheck)
@@ -757,8 +763,8 @@ void _PostCharge(object oPC, object oTarget)
     if(GetLocalInt(oPC, "ShifterGore") && GetHasFeat(FEAT_GOREBRUTE_ELITE, oPC) && nSucceed)
     {
         //Knockdown check
-        int nEnemyStr = d20() + GetAbilityModifier(ABILITY_STRENGTH, oTarget);
-        int nYourStr = d20() + GetAbilityModifier(ABILITY_STRENGTH, oPC);
+        int nEnemyStr = RDO_Sujetar(oTarget);
+        int nYourStr = d20() + GetBaseAttackBonus(oPC) + GetAbilityModifier(ABILITY_STRENGTH, oPC);
         SendMessageToPC(oPC, "Opposed Knockdown Check: Rolled " + IntToString(nYourStr) + " vs " + IntToString(nEnemyStr));
         SendMessageToPC(oTarget, "Opposed Knockdown Check: Rolled " + IntToString(nEnemyStr) + " vs " + IntToString(nYourStr));
         if(nYourStr > nEnemyStr) 
@@ -1141,6 +1147,10 @@ void DoCharge(object oPC, object oTarget, int nDoAttack = TRUE, int nGenerateAoO
         SetIsCharging(oPC);
         
         nDamage += _ChargeDamage(oPC);
+        // (12/2026) como nuestra Carga: con lanza o Spirited Charge suma otro daño de arma
+        object oArma = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
+        if (GetIsObjectValid(oArma) && (GetBaseItemType(oArma) == BASE_ITEM_SHORTSPEAR || GetHasFeat(1088 /*Spirited Charge*/, oPC)))
+            nDamage += GetWeaponDamagePerRound(oTarget, oPC, oArma);
         nAttack = _ChargeAttack(oPC, oTarget, nAttack); // This now takes into account charge feats
         effect eNone;
 
@@ -1253,12 +1263,12 @@ void DoCharge(object oPC, object oTarget, int nDoAttack = TRUE, int nGenerateAoO
         if(nBullRush)
         {
             DoBullRush(oPC, oTarget, nExtraBonus, nBullAoO, nMustFollow);
-            FloatingTextStringOnCreature("You are bull rushing " + GetName(oTarget), oPC);
+            FloatingTextStringOnCreature("Embestís a " + GetName(oTarget), oPC);
         }
     }
     else
     {
-        FloatingTextStringOnCreature("You are too close to charge " + GetName(oTarget), oPC);
+        FloatingTextStringOnCreature("Estás demasiado cerca para cargar contra " + GetName(oTarget), oPC);
     }
 }
 
@@ -1346,8 +1356,8 @@ int DoTrip(object oPC, object oTarget, int nExtraBonus, int nGenerateAoO = TRUE,
         effect eNone;
         DelayCommand(0.0, PerformAttack(oPC, oTarget, eNone, 0.0, 0, 0, 0, "Attack of Opportunity Hit", "Attack of Opportunity Miss"));     
     }
-    int nPCCheck = nPCStat + nPCBonus + nExtraBonus + d20();
-    int nTargetCheck = nTargetStat + nTargetBonus + d20();
+    int nPCCheck = GetBaseAttackBonus(oPC) + nPCStat + nPCBonus + nExtraBonus + d20();
+    int nTargetCheck = RDO_Sujetar(oTarget) + nTargetBonus;
     
     int nTouch;
     if (nSkipTouch == TRUE) nTouch = TRUE;
@@ -1381,8 +1391,8 @@ int DoTrip(object oPC, object oTarget, int nExtraBonus, int nGenerateAoO = TRUE,
 				nTargetStat = GetAbilityModifier(ABILITY_STRENGTH, oTarget) + GetCombatMoveCheckBonus(oTarget, COMBAT_MOVE_TRIP, FALSE, TRUE);  
 				FloatingTextStringOnCreature("You have failed on your Trip attempt",oPC, FALSE);  
 				// Roll counter trip attempt  
-				nTargetCheck = nTargetStat + nTargetBonus + d20();  
-				nPCCheck = nPCStat + nPCBonus + d20();  
+				nTargetCheck = GetBaseAttackBonus(oTarget) + nTargetStat + nTargetBonus + d20();  
+				nPCCheck = RDO_Sujetar(oPC) + nPCBonus;  
 				// If counters aren't allowed, don't knock em down  
 				// Its down here to allow the text message to go through  
 				SendMessageToPC(oPC, "Enemy Counter Trip Check: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));  
@@ -1401,8 +1411,8 @@ int DoTrip(object oPC, object oTarget, int nExtraBonus, int nGenerateAoO = TRUE,
             nTargetStat = GetAbilityModifier(ABILITY_STRENGTH, oTarget) + GetCombatMoveCheckBonus(oTarget, COMBAT_MOVE_TRIP, FALSE, TRUE);
             FloatingTextStringOnCreature("You have failed on your Trip attempt",oPC, FALSE);
             // Roll counter trip attempt
-            nTargetCheck = nTargetStat + nTargetBonus + d20();
-            nPCCheck = nPCStat + nPCBonus + d20();
+            nTargetCheck = GetBaseAttackBonus(oTarget) + nTargetStat + nTargetBonus + d20();
+            nPCCheck = RDO_Sujetar(oPC) + nPCBonus;
             // If counters aren't allowed, don't knock em down
             // Its down here to allow the text message to go through
             SendMessageToPC(oPC, "Enemy Counter Trip Check: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));
@@ -2512,7 +2522,7 @@ void DoShieldCharge(object oPC, object oTarget, int nSlam = FALSE)
     }
     else
     {
-        FloatingTextStringOnCreature("You are too close to charge " + GetName(oTarget), oPC);
+        FloatingTextStringOnCreature("Estás demasiado cerca para cargar contra " + GetName(oTarget), oPC);
     }
 }
 
