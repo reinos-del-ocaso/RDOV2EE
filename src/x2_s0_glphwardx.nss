@@ -20,14 +20,25 @@
 //:://////////////////////////////////////////////
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "x0_i0_spells"
 
-void DoDamage(int nDamage, object oTarget)
+void DoDamage(int nDamage, int nDamageType, object oTarget)
 {
-    effect eVis = EffectVisualEffect(VFX_IMP_SONIC);
-    effect eDam = EffectDamage(nDamage, ChangedElementalDamage(GetAreaOfEffectCreator(), DAMAGE_TYPE_SONIC));
+    nDamageType = ChangedElementalDamage(GetAreaOfEffectCreator(), nDamageType);
+
+    effect eVis;
+    switch (nDamageType)
+    {
+        case DAMAGE_TYPE_ACID:       eVis = EffectVisualEffect(VFX_IMP_ACID_L);      break;
+        case DAMAGE_TYPE_COLD:       eVis = EffectVisualEffect(VFX_IMP_FROST_L);     break;
+        case DAMAGE_TYPE_ELECTRICAL: eVis = EffectVisualEffect(VFX_IMP_LIGHTNING_M); break;
+        case DAMAGE_TYPE_FIRE:       eVis = EffectVisualEffect(VFX_IMP_FLAME_M);     break;
+        case DAMAGE_TYPE_SONIC:      eVis = EffectVisualEffect(VFX_IMP_SONIC);       break;
+    }
+
+    effect eDam = PRCEffectDamage(oTarget, nDamage, nDamageType);
     if(nDamage > 0)
     {
         //Apply VFX impact and damage effect
@@ -38,46 +49,53 @@ void DoDamage(int nDamage, object oTarget)
 
 void main()
 {
-
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
 
-ActionDoCommand(SetAllAoEInts(SPELL_GLYPH_OF_WARDING,OBJECT_SELF, GetSpellSaveDC()));
+    int nSpellID = GetLocalInt(OBJECT_SELF,"X2_PLC_GLYPH_SPELLID");
 
-
-  //Declare major variables
+    //Declare major variables
     object oTarget = GetLocalObject(OBJECT_SELF,"X2_GLYPH_LAST_ENTER");
     location lTarget = GetLocation(OBJECT_SELF);
-    effect eDur = EffectVisualEffect(445);
-    int nDamage;
+    int nDamage, nDamageType, nSaveType, nVfx, nDice;
     int nCasterLevel =   GetLocalInt(OBJECT_SELF,"X2_PLC_GLYPH_CASTER_LEVEL");
     int nMetaMagic = GetLocalInt(OBJECT_SELF,"X2_PLC_GLYPH_CASTER_METAMAGIC");
-    object oCreator = GetLocalObject(OBJECT_SELF,"X2_PLC_GLYPH_CASTER") ;
+    object oCreator = GetLocalObject(OBJECT_SELF,"X2_PLC_GLYPH_CASTER");
 
-    int nPenetr = SPGetPenetrAOE(oCreator,nCasterLevel);
-    
+    int nPenetr = SPGetPenetrAOE(oCreator, nCasterLevel);
 
-
-    if ( GetLocalInt (OBJECT_SELF,"X2_PLC_GLYPH_PLAYERCREATED") == 0 )
-    {
+    if(!GetLocalInt(OBJECT_SELF,"X2_PLC_GLYPH_PLAYERCREATED"))
         oCreator = OBJECT_SELF;
-    }
 
-    if (!GetIsObjectValid(oCreator))
+    if(!GetIsObjectValid(oCreator))
     {
         DestroyObject(OBJECT_SELF);
         return;
     }
 
-    int nDice = nCasterLevel /2;
+    switch (nSpellID)
+    {
+        case SPELL_GLYPH_OF_WARDING_ACID:                nDamageType = DAMAGE_TYPE_ACID;       nSaveType = SAVING_THROW_TYPE_ACID;        nDice = PRCMin((nCasterLevel /2), 5);  nVfx = VFX_FNF_EXPLOSION_ACID; break;
+        case SPELL_GLYPH_OF_WARDING_COLD:                nDamageType = DAMAGE_TYPE_COLD;       nSaveType = SAVING_THROW_TYPE_COLD;        nDice = PRCMin((nCasterLevel /2), 5);  nVfx = VFX_FNF_EXPLOSION_COLD; break;
+        case SPELL_GLYPH_OF_WARDING_ELECTRICITY:         nDamageType = DAMAGE_TYPE_ELECTRICAL; nSaveType = SAVING_THROW_TYPE_ELECTRICITY; nDice = PRCMin((nCasterLevel /2), 5);  nVfx = VFX_FNF_ELECTRIC_EXPLOSION; break;
+        case SPELL_GLYPH_OF_WARDING_FIRE:                nDamageType = DAMAGE_TYPE_FIRE;       nSaveType = SAVING_THROW_TYPE_FIRE;        nDice = PRCMin((nCasterLevel /2), 5);  nVfx = VFX_FNF_FIREBALL; break;
+        case SPELL_GLYPH_OF_WARDING_SONIC:               nDamageType = DAMAGE_TYPE_SONIC;      nSaveType = SAVING_THROW_TYPE_SONIC;       nDice = PRCMin((nCasterLevel /2), 5);  nVfx = VFX_FNF_SOUND_BURST; break;
+        case SPELL_GREATER_GLYPH_OF_WARDING_ACID:        nDamageType = DAMAGE_TYPE_ACID;       nSaveType = SAVING_THROW_TYPE_ACID;        nDice = PRCMin((nCasterLevel /2), 10); nVfx = VFX_FNF_EXPLOSION_ACID; break;
+        case SPELL_GREATER_GLYPH_OF_WARDING_COLD:        nDamageType = DAMAGE_TYPE_COLD;       nSaveType = SAVING_THROW_TYPE_COLD;        nDice = PRCMin((nCasterLevel /2), 10); nVfx = VFX_FNF_EXPLOSION_COLD; break;
+        case SPELL_GREATER_GLYPH_OF_WARDING_ELECTRICITY: nDamageType = DAMAGE_TYPE_ELECTRICAL; nSaveType = SAVING_THROW_TYPE_ELECTRICITY; nDice = PRCMin((nCasterLevel /2), 10); nVfx = VFX_FNF_ELECTRIC_EXPLOSION; break;
+        case SPELL_GREATER_GLYPH_OF_WARDING_FIRE:        nDamageType = DAMAGE_TYPE_FIRE;       nSaveType = SAVING_THROW_TYPE_FIRE;        nDice = PRCMin((nCasterLevel /2), 10); nVfx = VFX_FNF_FIREBALL; break;
+        case SPELL_GREATER_GLYPH_OF_WARDING_SONIC:       nDamageType = DAMAGE_TYPE_SONIC;      nSaveType = SAVING_THROW_TYPE_SONIC;       nDice = PRCMin((nCasterLevel /2), 10); nVfx = VFX_FNF_SOUND_BURST; break;
+        case SPELL_ELDER_GLYPH_OF_WARDING_ACID:          nDamageType = DAMAGE_TYPE_ACID;       nSaveType = SAVING_THROW_TYPE_ACID;        nDice = PRCMin(nCasterLevel, 30);      nVfx = VFX_FNF_EXPLOSION_ACID; break;
+        case SPELL_ELDER_GLYPH_OF_WARDING_COLD:          nDamageType = DAMAGE_TYPE_COLD;       nSaveType = SAVING_THROW_TYPE_COLD;        nDice = PRCMin(nCasterLevel, 30);      nVfx = VFX_FNF_EXPLOSION_COLD; break;
+        case SPELL_ELDER_GLYPH_OF_WARDING_ELECTRICITY:   nDamageType = DAMAGE_TYPE_ELECTRICAL; nSaveType = SAVING_THROW_TYPE_ELECTRICITY; nDice = PRCMin(nCasterLevel, 30);      nVfx = VFX_FNF_ELECTRIC_EXPLOSION; break;
+        case SPELL_ELDER_GLYPH_OF_WARDING_FIRE:          nDamageType = DAMAGE_TYPE_FIRE;       nSaveType = SAVING_THROW_TYPE_FIRE;        nDice = PRCMin(nCasterLevel, 30);      nVfx = VFX_FNF_FIREBALL; break;
+        case SPELL_ELDER_GLYPH_OF_WARDING_SONIC:         nDamageType = DAMAGE_TYPE_SONIC;      nSaveType = SAVING_THROW_TYPE_SONIC;       nDice = PRCMin(nCasterLevel, 30);      nVfx = VFX_FNF_SOUND_BURST; break;
+    }
 
-    if (nDice > 5)
-        nDice = 5;
-    else if (nDice <1 )
-        nDice = 1;
+    nDice = nDice < 1 ? 1 : nDice;
 
     effect eDam;
-    effect eExplode = EffectVisualEffect(459);
+    effect eExplode = EffectVisualEffect(nVfx);
 
     //Check the faction of the entering object to make sure the entering object is not in the casters faction
 
@@ -89,37 +107,39 @@ ActionDoCommand(SetAllAoEInts(SPELL_GLYPH_OF_WARDING,OBJECT_SELF, GetSpellSaveDC
             if (spellsIsTarget(oTarget,SPELL_TARGET_STANDARDHOSTILE,oCreator))
             {
                 //Fire cast spell at event for the specified target
-                SignalEvent(oTarget, EventSpellCastAt(oCreator, GetSpellId()));
+                SignalEvent(oTarget, EventSpellCastAt(oCreator, PRCGetSpellId()));
                 //Make SR check
-                if (!MyPRCResistSpell(oCreator, oTarget,nPenetr))
+                if (!PRCDoResistSpell(oCreator, oTarget,nPenetr))
                 {
-                    int nDC = GetChangesToSaveDC(oTarget,oCreator);
+                    int nDC = PRCGetSaveDC(oTarget,oCreator);
                     nDamage = d8(nDice);
                     //Enter Metamagic conditions
 
-                    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                    if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                     {
-                        nDamage = 8 * 5;//Damage is at max
+                        nDamage = 8 * nDice;//Damage is at max
                     }
-                    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                    if ((nMetaMagic & METAMAGIC_EMPOWER))
                     {
                         nDamage = nDamage + (nDamage/2);//Damage/Healing is +50%
                     }
-
+                	// Acid Sheath adds +1 damage per die to acid descriptor spells
+                	if (GetHasDescriptor(GetSpellId(), DESCRIPTOR_ACID) && GetHasSpellEffect(SPELL_MESTILS_ACID_SHEATH, oCreator))
+                		nDamage += nDice;  
+					nDamage += SpellDamagePerDice(oCreator, nDice);
                     //Change damage according to Reflex, Evasion and Improved Evasion
-                    nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC()  + nDC), SAVING_THROW_TYPE_SONIC, oCreator);
-
+                    nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (nDC), nSaveType, oCreator);
 
                     //----------------------------------------------------------
                     // Have the creator do the damage so he gets feedback strings
                     //----------------------------------------------------------
                     if (oCreator != OBJECT_SELF)
                     {
-                        AssignCommand(oCreator, DoDamage(nDamage,oTarget));
+                        AssignCommand(oCreator, DoDamage(nDamage,nDamageType,oTarget));
                     }
                     else
                     {
-                        DoDamage(nDamage,oTarget);
+                        DoDamage(nDamage,nDamageType,oTarget);
                     }
 
                 }
@@ -127,7 +147,6 @@ ActionDoCommand(SetAllAoEInts(SPELL_GLYPH_OF_WARDING,OBJECT_SELF, GetSpellSaveDC
              //Get next target in the sequence
         oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, lTarget, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
     }
-
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Erasing the variable used to store the spell's spell school

@@ -15,72 +15,50 @@
 //:://////////////////////////////////////////////
 //:: Updated by: Andrew Nobbs
 //:: Updated on: March 28, 2003
-
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
-
-#include "nw_i0_spells"
-#include "x0_i0_spells"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
-/*
-  Spellcast Hook Code
-  Added 2003-07-07 by Georg Zoeller
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    if(!X2PreSpellCastCode()) return;
 
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables
-    object oTarget;
+    object oCaster = OBJECT_SELF;
+    location lTarget = GetLocation(oCaster);
+
     effect eVis = EffectVisualEffect(VFX_IMP_DEATH_WARD);
     effect eVis2 = EffectVisualEffect(VFX_FNF_METEOR_SWARM);
     effect eDamage;
     effect eLink;
     int nDamage;
+    float fDelay;
 
     //Apply Spell Effects
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis2, GetLocation(OBJECT_SELF));
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis2, lTarget);
 
     //ApplyDamage and Effects to all targets in area
-    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetLocation(OBJECT_SELF), FALSE, OBJECT_TYPE_CREATURE);
-    float fDelay;
+    object oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, lTarget);
     while(GetIsObjectValid(oTarget))
     {
-        fDelay = GetRandomDelay();
+        fDelay = PRCGetRandomDelay();
         //Fire cast spell at event for the specified target
-        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
+        SignalEvent(oTarget, EventSpellCastAt(oCaster, GetSpellId()));
         nDamage = d100();
-        if (nDamage < 30)
-        {
+        if(nDamage < 30)
             nDamage = 30;
-        }
+
         //Set damage type and amount
-        eDamage = EffectDamage(nDamage, DAMAGE_TYPE_DIVINE);
+        eDamage = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_DIVINE);
         //Link visual and damage effects
         eLink = EffectLinkEffects(eVis, eDamage);
         //Apply effects to oTarget
         DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eLink, oTarget));
 
         //Get next target in shape
-        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetLocation(OBJECT_SELF), FALSE, OBJECT_TYPE_CREATURE);
+        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, lTarget);
     }
-
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
+    PRCSetSchool();
 }

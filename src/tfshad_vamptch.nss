@@ -1,3 +1,4 @@
+#include "prc_inc_sp_tch"
 //::///////////////////////////////////////////////
 //:: Vampiric Touch
 //:: NW_S0_VampTch

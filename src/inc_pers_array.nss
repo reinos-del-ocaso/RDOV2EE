@@ -138,13 +138,12 @@ float persistant_array_get_float(object store, string name, int i);
 object persistant_array_get_object(object store, string name, int i);
 
 /**
- * Removes all entries the array with indexes greater than
- * the new size and sets the array size to be equal to the
- * new size.
+ * Removes all entries in the array with indexes greater than or equal to
+ * the new size and sets the array size to be equal to the new size.
  *
  * @param store    The creature holding the array
  * @param name     The name of the array
- * @param size_new The new highest index of elements in the array.
+ * @param size_new The new number of entries in the array
  * @return         SDL_SUCCESS on successful resize, SDL_ERROR_* on
  *                 error
  */
@@ -177,7 +176,7 @@ int persistant_array_exists(object store, string name);
 /////////////////////////////////////
 
 #include "inc_persist_loca"
-
+#include "prc_inc_array" // yes this is also got via inc_persist_loca if rather indirectly
 
 /////////////////////////////////////
 // Implementation
@@ -188,7 +187,7 @@ int persistant_array_create(object store, string name)
     // error checking
     if(!GetIsObjectValid(store))
         return SDL_ERROR_NOT_VALID_OBJECT;
-    else if(GetPersistantLocalInt(store,name))
+    else if(persistant_array_exists(store,name))
         return SDL_ERROR_ALREADY_EXISTS;
     else
     {
@@ -198,6 +197,22 @@ int persistant_array_create(object store, string name)
     }
 }
 
+void persistant_array_delete_loop(object store, string name, int nMin, int nMax)
+{
+    int i = nMin;
+    while(i < nMin + 250 && i < nMax)
+    {
+        DeletePersistantLocalString(store,name+"_"+IntToString(i));
+
+        // just in case, delete possible object names
+        DeletePersistantLocalObject(store,name+"_"+IntToString(i)+"_OBJECT");
+        i++;
+    }
+    // delay continuation to avoid TMI
+    if(i < nMax)
+        DelayCommand(0.0, persistant_array_delete_loop(store, name, i, nMax));
+}
+
 int persistant_array_delete(object store, string name)
 {
     // error checking
@@ -205,14 +220,7 @@ int persistant_array_delete(object store, string name)
     if (size==0)
         return SDL_ERROR_DOES_NOT_EXIST;
 
-    int i;
-    for (i=0; i<size+5; i++)
-    {
-        DeletePersistantLocalString(store,name+"_"+IntToString(i));
-
-        // just in case, delete possible object names
-        DeletePersistantLocalObject(store,name+"_"+IntToString(i)+"_OBJECT");
-    }
+    persistant_array_delete_loop(store, name, 0, size+5);
 
     DeletePersistantLocalInt(store,name);
 
@@ -290,24 +298,27 @@ object persistant_array_get_object(object store, string name, int i)
 
 int persistant_array_shrink(object store, string name, int size_new)
 {
-    // error checking
-    int size = GetPersistantLocalInt(store,name);
+    // Get the current size value
+    int size = GetPersistantLocalInt(store, name);
+    // Error check - non-existent array
     if(size == 0)
         return SDL_ERROR_DOES_NOT_EXIST;
-    if(size <= size_new)
+    // If the new number of elements is equal to or greater than the current number of elements, autosuccess
+    if((size - 1) <= size_new)
         return SDL_SUCCESS;
 
+    // Delete entries that are outside the new array bounds
     int i;
-    for (i=size_new; i<size; i++)
+    for(i = size_new; i < size; i++)
     {
-        DeletePersistantLocalString(store,name+"_"+IntToString(i));
+        DeletePersistantLocalString(store, name+"_"+IntToString(i));
 
-        // just in case, delete possible objects
-        DeletePersistantLocalObject(store,name+"_"+IntToString(i)+"_OBJECT");
-
+        // just in case, delete possible object names
+        DeletePersistantLocalObject(store, name+"_"+IntToString(i)+"_OBJECT");
     }
 
-    SetPersistantLocalInt(store,name,size_new+1);
+    // Store the new size, with the +1 existence marker
+    SetPersistantLocalInt(store, name, size_new + 1);
 
     return SDL_SUCCESS;
 }
@@ -319,10 +330,10 @@ int persistant_array_get_size(object store, string name)
 
 int persistant_array_exists(object store, string name)
 {
-    if (GetPersistantLocalInt(store,name)==0)
-        return FALSE;
-    else
+    if (GetPersistantLocalInt(store,name))
         return TRUE;
+    else
+        return FALSE;
 }
 
 // Test main

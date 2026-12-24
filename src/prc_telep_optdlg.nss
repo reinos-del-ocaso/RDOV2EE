@@ -1,6 +1,6 @@
 //:://////////////////////////////////////////////
 //:: Teleport options dialog
-//:: prc_telp_optdlg
+//:: prc_telep_optdlg
 //:://////////////////////////////////////////////
 /** @file
     This file builds the entries for the teleport
@@ -15,10 +15,8 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
-#include "prc_alterations"
-#include "prc_inc_teleport"
-#include "inc_utility"
 #include "inc_dynconv"
+#include "prc_inc_teleport"
 
 
 
@@ -56,8 +54,6 @@ const int STRREF_BACK_TO_MAIN = 16824794;  // "Back to main menu"
 //////////////////////////////////////////////////
 /* Function defintions                          */
 //////////////////////////////////////////////////
-
-
 
 
 
@@ -109,6 +105,7 @@ void main()
                 int i, nMax = GetNumberOfStoredTeleportTargetLocations(oPC);
                 string sToken;
                 struct metalocation mlocL;
+                object oArea;
                 for(i = 0; i < nMax; i++)
                 {
                     mlocL = GetNthStoredTeleportTargetLocation(oPC, i);
@@ -361,10 +358,4 @@ void main()
         // Store the stage value. If it has been changed, this clears out the choices
         SetStage(nStage, oPC);
     }
-}
-
-
-void main()
-{
-
 }

@@ -17,11 +17,11 @@
 //:: Last Update By: Andrew Nobbs May 01, 2003
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 #include "prc_spell_const"
 
-#include "x2_inc_spellhook"
-#include "x0_i0_spells"
+#include "prc_add_spell_dc"
+
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
@@ -48,9 +48,31 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nDuration = CasterLvl; 
     int nBonus = nDuration;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int nRandomDamage = DAMAGE_BONUS_1d6;
+
+    //Enter Metamagic conditions
+    if (nMetaMagic & METAMAGIC_MAXIMIZE)
+    {
+        nRandomDamage = 0;
+        CasterLvl += 6;
+
+        if (nMetaMagic & METAMAGIC_EMPOWER)//maximized and extended version (only with sudden metamagic)
+        {
+            CasterLvl += 3;
+        }
+    }
+    else if (nMetaMagic & METAMAGIC_EMPOWER)
+    {
+        nRandomDamage = DAMAGE_BONUS_2d4;
+    }
+    if (nMetaMagic & METAMAGIC_EXTEND)
+    {
+        nDuration = nDuration *2; //Duration is +100%
+    }
+
     object oTarget = OBJECT_SELF;
-    effect eShield = EffectDamageShield(d6(1) + nBonus, 0, ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_SONIC));
+    effect eShield = EffectDamageShield(CasterLvl, nRandomDamage, ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_SONIC));
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
 
     //Link effects
@@ -62,20 +84,14 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
 
     if (GetHasSpellEffect(GetSpellId()))
     {
-        RemoveSpellEffects(GetSpellId(),OBJECT_SELF,OBJECT_SELF);
+        PRCRemoveSpellEffects(GetSpellId(),OBJECT_SELF,OBJECT_SELF);
     }
     
     if(GetHasSpellEffect(SPELL_MINSTREL_SONG_WOUND_WHISP))
     {
-        RemoveSpellEffects(SPELL_MINSTREL_SONG_WOUND_WHISP,OBJECT_SELF,OBJECT_SELF);
+        PRCRemoveSpellEffects(SPELL_MINSTREL_SONG_WOUND_WHISP,OBJECT_SELF,OBJECT_SELF);
     }
 
-    //Enter Metamagic conditions
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
-    {
-        nDuration = nDuration *2; //Duration is +100%
-    }
-    
     if (GetHasSpellEffect(SPELL_MINSTREL_SONG_WOUND_WHISP, oTarget))
     {
         effect eCheck = GetFirstEffect(oTarget);

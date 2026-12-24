@@ -10,7 +10,8 @@
 //:: Modified On: 7.4.2006
 //:://////////////////////////////////////////////
 
-#include "prc_alterations"
+#include "inc_dispel"
+#include "prc_inc_combat"
 
 void main()
 {

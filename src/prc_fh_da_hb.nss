@@ -31,12 +31,12 @@ void main()
     // We must be counting down until we can apply the slay property
     // Assasain must not be seen
     if (!((GetStealthMode(oPC) == STEALTH_MODE_ACTIVATED) ||
-         (GetHasEffect(EFFECT_TYPE_INVISIBILITY,oPC)) ||
+         (PRCGetHasEffect(EFFECT_TYPE_INVISIBILITY,oPC)) ||
          !(GetIsInCombat(oPC)) ||
-         (GetHasEffect(EFFECT_TYPE_SANCTUARY,oPC))))
+         (PRCGetHasEffect(EFFECT_TYPE_SANCTUARY,oPC))))
     {
         FloatingTextStringOnCreature("Your target is aware of you, you can not perform a death attack", OBJECT_SELF);
-        DeleteLocalFloat(oPC, "PRC_ASSN_DEATHATTACK_APPLY");
+        DeleteLocalFloat(oPC, "PRC_FH_DEATHATTACK_APPLY");
         return;
     }
     
@@ -48,7 +48,7 @@ void main()
     // Times up, perform the death attack
     if (fApplyDATime <= 0.0)
     {
-        object oTarget = GetSpellTargetObject();
+        object oTarget = PRCGetSpellTargetObject();
         object oWeapR = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
         
         int bIsRangedAttack = GetWeaponRanged(oWeapR);

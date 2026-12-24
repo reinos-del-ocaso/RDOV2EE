@@ -1,12 +1,13 @@
-#include "nw_i0_spells"
+
+#include "prc_inc_spells"
 
 void main()
 {
     object oCastingObject = OBJECT_SELF;
-    object oPC = GetSpellTargetObject();
-    
+    object oPC = PRCGetSpellTargetObject();
+
     string sBonus = GetLocalString(oCastingObject, "SET_COMPOSITE_STRING");
-    
+
     int iVal     = GetLocalInt(oCastingObject, "SET_COMPOSITE_VALUE");
     int iSubType = GetLocalInt(oCastingObject, "SET_COMPOSITE_SUBTYPE");
 
@@ -15,7 +16,7 @@ void main()
     int iCur = GetLocalInt(oPC, sBonus);
     int iAB, iAP, iHand;
 
-    RemoveEffectsFromSpell(oPC, GetSpellId());
+    PRCRemoveEffectsFromSpell(oPC, GetSpellId());
 
     switch (iSubType)
     {
@@ -37,7 +38,7 @@ void main()
             if (iTotalL + iVal > 20) iVal = 20 - iTotalL;
             iTotalL += iVal;
             break;
-    }           
+    }
 
     if (iTotalR > iTotalL)
     {
@@ -51,10 +52,14 @@ void main()
         iAP = iTotalL - iTotalR;
         iHand = ATTACK_BONUS_ONHAND;
     }
-    
-    effect eAttackInc = EffectAttackIncrease(iAB);
-    effect eAttackDec = EffectAttackDecrease(iAP, iHand);
-    effect eAttack = EffectLinkEffects(eAttackInc, eAttackDec);
+
+    effect eAttack;
+    if (iAB > 0)
+        eAttack = EffectAttackIncrease(iAB);
+    else if (iAB < 0)
+        eAttack = EffectAttackDecrease(-1*iAB);
+
+    eAttack = EffectLinkEffects(eAttack, EffectAttackDecrease(iAP, iHand));
 
     eAttack = ExtraordinaryEffect(eAttack);
 
@@ -63,4 +68,5 @@ void main()
     SetLocalInt(oPC, "CompositeAttackBonusR", iTotalR);
     SetLocalInt(oPC, "CompositeAttackBonusL", iTotalL);
     SetLocalInt(oPC, sBonus, iVal);
+    UpdateUsedCompositeNamesList(oPC, "PRC_ComAttBon", sBonus);
 }

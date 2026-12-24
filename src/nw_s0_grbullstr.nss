@@ -13,10 +13,10 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "x2_inc_spellhook"
-#include "nw_i0_spells"
+
+
 
 void main()
 {
@@ -40,12 +40,12 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     effect eRaise;
     effect eVis = EffectVisualEffect(VFX_IMP_IMPROVE_ABILITY_SCORE);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
 
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nRaise = d4(2) + 1;
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nDuration = CasterLvl;
@@ -53,23 +53,23 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_GREATER_BULLS_STRENGTH, FALSE));
 
     //Enter Metamagic conditions
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+    if (nMetaMagic & METAMAGIC_MAXIMIZE)
     {
         nRaise = 9;//Damage is at max
     }
-    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+    if (nMetaMagic & METAMAGIC_EMPOWER)
     {
         nRaise = nRaise + (nRaise/2); //Damage/Healing is +50%
     }
-    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    if (nMetaMagic & METAMAGIC_EXTEND)
     {
         nDuration = nDuration *2; //Duration is +100%
     }
 
     //Apply effects and VFX to target
-    RemoveSpellEffects(SPELL_BULLS_STRENGTH, OBJECT_SELF, oTarget);
-    RemoveSpellEffects(SPELLABILITY_BG_BULLS_STRENGTH, OBJECT_SELF, oTarget);
-    RemoveSpellEffects(SPELL_GREATER_BULLS_STRENGTH, OBJECT_SELF, oTarget);
+    PRCRemoveSpellEffects(SPELL_BULLS_STRENGTH, OBJECT_SELF, oTarget);
+    PRCRemoveSpellEffects(SPELLABILITY_BG_BULLS_STRENGTH, OBJECT_SELF, oTarget);
+    PRCRemoveSpellEffects(SPELL_GREATER_BULLS_STRENGTH, OBJECT_SELF, oTarget);
 
     //Set Adjust Ability Score effect
     eRaise = EffectAbilityIncrease(ABILITY_STRENGTH, nRaise);

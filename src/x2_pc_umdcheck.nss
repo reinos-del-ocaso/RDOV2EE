@@ -30,67 +30,79 @@ Note: I am not using the effective level of the spell for DC calculation but
       will result in this function to return TRUE all the time
 
       User's can change this default implementation by modifing this file
-
-
-                                                                              */
+*/
 //------------------------------------------------------------------------------
 
-#include "x2_inc_switches"
-#include "x2_inc_itemprop"
+#include "prc_inc_spells"
+
+int DoCastingClassCheck(object oCaster, int nSpellID, int nClass)
+{
+    string sClass;
+    switch(nClass)
+    {
+        case CLASS_TYPE_CLERIC:  sClass = "Cleric";   break;
+        case CLASS_TYPE_DRUID:   sClass = "Druid";    break;
+        case CLASS_TYPE_PALADIN: sClass = "Paladin";  break;
+        case CLASS_TYPE_RANGER:  sClass = "Ranger";   break;
+        case CLASS_TYPE_WIZARD:  sClass = "Wiz_Sorc"; break;
+    }
+    if(sClass == "")
+        return RealSpellToSpellbookID(nClass, nSpellID) != -1;
+    else
+        return Get2DACache("Spells", sClass, nSpellID) != "";
+}
+
+int UMD_CheckCastingClass(object oCaster, int nSpellID)
+{
+    int i;
+    for(i = 1; i < 9; i++)
+    {
+        if(DoCastingClassCheck(oCaster, nSpellID, GetClassByPosition(i, oCaster)))
+            return TRUE;
+    }
+    return FALSE;
+}
 
 int X2_UMD()
 {
-
-    if (GetModuleSwitchValue(MODULE_SWITCH_ENABLE_UMD_SCROLLS) == FALSE)
-    {
+    if(!GetModuleSwitchValue(MODULE_SWITCH_ENABLE_UMD_SCROLLS))
         return TRUE;
-    }
 
-    object oItem = GetSpellCastItem();
-    // Spell not cast from an item, exit
-    if  (!GetIsObjectValid(oItem))
-    {
+    object oItem = PRCGetSpellCastItem();
+    if(!GetIsObjectValid(oItem))
         return TRUE; // Spell not cast by item, UMD not required
-    }
 
     // -------------------------------------------------------------------------
     // Only Scrolls are subject to our default UMD Check
     // -------------------------------------------------------------------------
-    int nBase = GetBaseItemType(oItem);
-    if ( nBase != BASE_ITEM_SPELLSCROLL)
-    {
+    if(GetBaseItemType(oItem) != BASE_ITEM_SPELLSCROLL)
         return TRUE; // spell not cast from a scroll
-    }
-
 
     // -------------------------------------------------------------------------
     // Ignore scrolls that have no use limitations (i.e. raise dead)
     // -------------------------------------------------------------------------
-    if (!IPGetHasUseLimitation(oItem))
-    {
+    if(!IPGetHasUseLimitation(oItem))
         return TRUE;
-    }
 
     object oCaster = OBJECT_SELF;
-    int nBard = GetLevelByClass(CLASS_TYPE_BARD,oCaster);
+    int nSpellID = PRCGetSpellId();
 
     // -------------------------------------------------------------------------
-    // Wizards and Sorcerors are supposed to cast scrolls via spellcraft   !! SO ARE CLERICS AND DRUIDS! (change - Lockindal)
+    // Check if caster has levels in class that can cast given spell
     // -------------------------------------------------------------------------
-    if (GetLevelByClass(CLASS_TYPE_WIZARD,oCaster) >0 ||GetLevelByClass(CLASS_TYPE_SORCERER,oCaster)  >0 || nBard>0 || GetLevelByClass(CLASS_TYPE_CLERIC, oCaster) > 0 || GetLevelByClass(CLASS_TYPE_DRUID, oCaster) > 0)
-    {
-        // -------------------------------------------------------------------------
-        // We only punish rogues, so other classes cast for free :)
-        // -------------------------------------------------------------------------
+    if(UMD_CheckCastingClass(oCaster, nSpellID))
         return TRUE;
-    }
 
     // -------------------------------------------------------------------------
     // If the caster used the item and has no UMD Skill and is not a rogue
     // thus we assume he must be allowed to use it because the engine
     // prevents people that are not capable of using an item from using it....
     // -------------------------------------------------------------------------
-    if (!GetHasSkill(SKILL_USE_MAGIC_DEVICE, oCaster) && (GetLevelByClass(CLASS_TYPE_ROGUE,oCaster) ==0 ) && (GetLevelByClass(CLASS_TYPE_ASSASSIN,oCaster) ==0 ) && (GetLevelByClass(CLASS_TYPE_SHADOWDANCER,oCaster) ==0 ))
+    if(!GetHasSkill(SKILL_USE_MAGIC_DEVICE, oCaster)
+    && !GetLevelByClass(CLASS_TYPE_ROGUE, oCaster)
+    && !GetLevelByClass(CLASS_TYPE_SHADOW_THIEF_AMN, oCaster)
+    && !GetLevelByClass(CLASS_TYPE_FACTOTUM, oCaster)	
+    && !GetLevelByClass(CLASS_TYPE_ASSASSIN, oCaster))
     {
         // ---------------------------------------------------------------------
         //SpeakString("I have no UMD, thus I can cast the spell... ");
@@ -98,40 +110,29 @@ int X2_UMD()
         return TRUE;
     }
 
-    int nSpellID = GetSpellId();
-
-    // -------------------------------------------------------------------------
-    // if we knew that spell we could also cast it from an item (may be redundant)
-    // -------------------------------------------------------------------------
-    if(GetHasSpell(nSpellID)>0)
-    {
-        //SpeakString("I have memorized this spell, I must be able to cast it without UMD ");
-        return TRUE;
-    }
-
-    string sPropID = Get2DAString("des_crft_spells","IPRP_SpellIndex",nSpellID);
-
-    // -------------------------------------------------------------------------
-    //I am using des_crft_spells.2da Innate Level column here, not (as would be correct)
-    //the IPPR_Spells.2da InnateLvl column, because some of the scrolls in
-    //the game (i.e. light) would not be useable (DC 30+)
-    // -------------------------------------------------------------------------
-    int nInnateLevel = StringToInt(Get2DAString("des_crft_spells","Level",nSpellID));
-    int nSkill = SKILL_USE_MAGIC_DEVICE;
-
-    int nPropID = StringToInt(sPropID);
-    if (nPropID == 0)
+    if(Get2DACache("des_crft_spells", "IPRP_SpellIndex", nSpellID) == "")
     {
         WriteTimestampedLogEntry("***X2UseMagicDevice (Warning): Found no property matching SpellID "+ IntToString(nSpellID));
         return TRUE;
     }
 
     // -------------------------------------------------------------------------
+    //I am using des_crft_spells.2da Innate Level column here, not (as would be correct)
+    //the IPPR_Spells.2da InnateLvl column, because some of the scrolls in
+    //the game (i.e. light) would not be useable (DC 30+)
+    // -------------------------------------------------------------------------
+    int nInnateLevel = StringToInt(Get2DACache("des_crft_spells","Level",nSpellID));
+    int nSkill = SKILL_USE_MAGIC_DEVICE;
+    //int nSkillRanks = GetSkillRank(SKILL_USE_MAGIC_DEVICE, oCaster);
+    if(GetLevelByClass(CLASS_TYPE_ARTIFICER, oCaster))
+        nInnateLevel -= 2;  //only scrolls are being checked, and arti gets scribe scroll at level 1, this instead of +2 to skill
+
+    // -------------------------------------------------------------------------
     // Base DC for casting a spell from a scroll is 25+SpellLevel
     // We do not have a way to check for misshaps here but GetIsSkillSuccessful
-    /// does not return the required information
+    // does not return the required information
     // -------------------------------------------------------------------------
-    if (GetIsSkillSuccessful(oCaster,nSkill, 25+ nInnateLevel))
+    if(GetPRCIsSkillSuccessful(oCaster, nSkill, 25+ nInnateLevel, (GetHasFeat(FEAT_DECEIVE_ITEM, oCaster) || GetHasFeat(FEAT_SKILL_MASTERY_ARTIFICER, oCaster)) ? 10 : -1))
     {
         return TRUE;
     }
@@ -148,15 +149,15 @@ void main()
     //--------------------------------------------------------------------------
     // Reset
     //--------------------------------------------------------------------------
-    if (GetLocalInt(GetModule(),"X2_L_STOP_EXPERTISE_ABUSE") == TRUE)
+    if(GetLocalInt(GetModule(),"X2_L_STOP_EXPERTISE_ABUSE"))
     {
-         SetActionMode(OBJECT_SELF,ACTION_MODE_EXPERTISE,FALSE);
-         SetActionMode(OBJECT_SELF,ACTION_MODE_IMPROVED_EXPERTISE,FALSE);
+         SetActionMode(OBJECT_SELF, ACTION_MODE_EXPERTISE, FALSE);
+         SetActionMode(OBJECT_SELF, ACTION_MODE_IMPROVED_EXPERTISE, FALSE);
     }
 
     //--------------------------------------------------------------------------
     // Do use magic device check
     //--------------------------------------------------------------------------
     int nRet = X2_UMD();
-    SetExecutedScriptReturnValue (nRet);
+    SetExecutedScriptReturnValue(nRet);
 }

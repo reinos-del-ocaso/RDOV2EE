@@ -16,57 +16,46 @@
 //:: Created On: Dec 04, 2002
 //:://////////////////////////////////////////////
 //:: Last Updated By: Andrew Nobbs 06/06/03
-
 //:: modified by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
-
-#include "NW_I0_SPELLS"
-#include "x2_i0_spells"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION);
-/*
-  Spellcast Hook Code
-  Added 2003-07-07 by Georg Zoeller
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    if (!X2PreSpellCastCode()) return;
 
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_TRANSMUTATION);
 
     //Declare major variables
-    effect eAOE = EffectAreaOfEffect(41);
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nDuration = CasterLvl;
+    object oCaster = OBJECT_SELF;
+    int nCasterLvl = PRCGetCasterLevel(oCaster);
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int nAOE = AOE_MOB_TIDE_OF_BATTLE;
+
     //Make nDuration at least 1 round.
-    if (nDuration < 1)
-    {
-        nDuration = 1;
-    }
-    int nMetaMagic = GetMetaMagicFeat();
+    if (nCasterLvl < 1)
+        nCasterLvl = 1;
+    float fDuration = RoundsToSeconds(nCasterLvl);
+
     //Make metamagic check for extend
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
-    {
-        nDuration = nDuration *2;   //Duration is +100%
-    }
-    //Create the AOE object at the selected location
-    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAOE, OBJECT_SELF, RoundsToSeconds(nDuration),TRUE,-1,CasterLvl);
+    if(nMetaMagic & METAMAGIC_EXTEND)
+        fDuration *= 2;   //Duration is +100%
 
+    effect eVis = EffectVisualEffect(VFX_IMP_HOLY_AID);
+    effect eLink = EffectSavingThrowIncrease(SAVING_THROW_ALL, 2);
+           eLink = EffectLinkEffects(eLink, EffectDamageIncrease(2));
+           eLink = EffectLinkEffects(eLink, EffectAttackIncrease(2));
+           eLink = EffectLinkEffects(eLink, EffectAreaOfEffect(nAOE));
+           eLink = EffectLinkEffects(eLink, EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE));
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
+    SignalEvent(oCaster, EventSpellCastAt(oCaster, SPELL_BATTLETIDE, FALSE));
 
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oCaster, fDuration, TRUE, SPELL_BATTLETIDE, nCasterLvl);
+    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oCaster);
+
+    //Setup Area Of Effect object
+    object oAoE = GetAreaOfEffectObject(GetLocation(oCaster), "VFX_MOB_BATTLETIDE");
+    SetAllAoEInts(SPELL_BATTLETIDE, oAoE, PRCGetSpellSaveDC(SPELL_BATTLETIDE, SPELL_SCHOOL_TRANSMUTATION), 0, nCasterLvl);
+
+    PRCSetSchool();
 }
-

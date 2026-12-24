@@ -82,7 +82,7 @@ void main()
         {
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_HARM));
-            if (!MyResistSpell(OBJECT_SELF, oTarget))
+            if (!PRCDoResistSpell(OBJECT_SELF, oTarget, PRCGetCasterLevel(OBJECT_SELF) + SPGetPenetr()))
             {
                 //nDamage = GetCurrentHitPoints(oTarget) - d4(1);
                 nDamage = nModPorNivel * nCasterLvl;

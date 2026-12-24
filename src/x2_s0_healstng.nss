@@ -1,55 +1,31 @@
-//::///////////////////////////////////////////////
-//:: Healing Sting
-//:: X2_S0_HealStng
-//:: Copyright (c) 2001 Bioware Corp.
-//:://////////////////////////////////////////////
 /*
+    x2_s0_healstng
+
     You inflict 1d6 +1 point per level damage to
     the living creature touched and gain an equal
     amount of hit points. You may not gain more
     hit points then your maximum with the Healing
     Sting.
+
+    By: Andrew Nobbs
+    Created: Nov 19, 2002
+    Modified: Jun 30, 2006
 */
-//:://////////////////////////////////////////////
-//:: Created By: Andrew Nobbs
-//:: Created On: Nov 19, 2002
-//:://////////////////////////////////////////////
-//:: Last Updated By: Georg Zoeller, 19/10/2003
 
-//:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_sp_func"
+#include "prc_inc_sp_tch"
+#include "prc_add_spell_dc"
 
-
-#include "NW_I0_SPELLS"
-
-#include "x2_inc_spellhook"
-
-void main()
+//Implements the spell impact, put code here
+//  if called in many places, return TRUE if
+//  stored charges should be decreased
+//  eg. touch attack hits
+//
+//  Variables passed may be changed if necessary
+int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
-/*
-  Spellcast Hook Code
-  Added 2003-07-07 by Georg Zoeller
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
-
-    //Declare major variables
-    object oTarget = GetSpellTargetObject();
-    //object oCaster = GetCurrentHitPoints(OBJECT_SELF);
-    int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nCasterLvl = nCasterLevel;
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage = d6(1) + nCasterLvl;
 
     //Enter Metamagic conditions
@@ -57,48 +33,80 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
     {
         nDamage = 6 + nCasterLvl;//Damage is at max
     }
-    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
     {
          nDamage += nDamage / 2;
     }
-
+	nDamage += SpellDamagePerDice(oCaster, 1);
     nCasterLvl +=SPGetPenetr();
 
 
     //Declare effects
-    effect eHeal = EffectHeal(nDamage);
+    effect eHeal = PRCEffectHeal(nDamage, oTarget);
     effect eVs = EffectVisualEffect(VFX_IMP_HEALING_M);
     effect eLink = EffectLinkEffects(eVs,eHeal);
 
-    effect eDamage = EffectDamage(nDamage, DAMAGE_TYPE_NEGATIVE);
     effect eVis = EffectVisualEffect(VFX_IMP_NEGATIVE_ENERGY);
-    effect eLink2 = EffectLinkEffects(eVis,eDamage);
-
+    int iAttackRoll = 0;
     if(GetObjectType(oTarget) == OBJECT_TYPE_CREATURE)
     {
         if(!GetIsReactionTypeFriendly(oTarget) &&
             MyPRCGetRacialType(oTarget) != RACIAL_TYPE_UNDEAD &&
-            MyPRCGetRacialType(oTarget) != RACIAL_TYPE_CONSTRUCT &&
+            !(GetHasFeat(FEAT_TOMB_TAINTED_SOUL, oTarget) && GetAlignmentGoodEvil(oTarget) != ALIGNMENT_GOOD) &&
+            (MyPRCGetRacialType(oTarget) != RACIAL_TYPE_CONSTRUCT || GetIsWarforged(oTarget)) &&
             !GetHasSpellEffect(SPELL_NEGATIVE_ENERGY_PROTECTION, oTarget))
         {
            //Signal spell cast at event
 
-            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
-            //Spell resistance
-            if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLvl))
+            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, PRCGetSpellId()));
+
+            iAttackRoll = PRCDoMeleeTouchAttack(oTarget);
+            if(iAttackRoll > 0)
             {
-                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_NEGATIVE))
-                {
-                    //Apply effects to target and caster
-                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eLink2, oTarget);
-                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eLink, OBJECT_SELF);
-                    SignalEvent(OBJECT_SELF, EventSpellCastAt(OBJECT_SELF, GetSpellId(), FALSE));
+                 //Spell resistance
+                 if(!PRCDoResistSpell(OBJECT_SELF, oTarget,nCasterLvl))
+                 {
+                    if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (PRCGetSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_NEGATIVE))
+                    {
+                        //Apply effects to target and caster
+                        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+                        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eLink, OBJECT_SELF);
+                        SignalEvent(OBJECT_SELF, EventSpellCastAt(OBJECT_SELF, GetSpellId(), FALSE));
+
+                        ApplyTouchAttackDamage(OBJECT_SELF, oTarget, iAttackRoll, nDamage, DAMAGE_TYPE_NEGATIVE);
+                    }
                 }
             }
         }
     }
 
+    return iAttackRoll;    //return TRUE if spell charges should be decremented
+}
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
+void main()
+{
+    object oCaster = OBJECT_SELF;
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    PRCSetSchool(GetSpellSchool(PRCGetSpellId()));
+    if (!X2PreSpellCastCode()) return;
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
+    if(!nEvent) //normal cast
+    {
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   //holding the charge, casting spell on self
+            SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges
+            return;
+        }
+        DoSpell(oCaster, oTarget, nCasterLevel, nEvent);
+    }
+    else
+    {
+        if(nEvent & PRC_SPELL_EVENT_ATTACK)
+        {
+            if(DoSpell(oCaster, oTarget, nCasterLevel, nEvent))
+                DecrementSpellCharges(oCaster);
+        }
+    }
+    PRCSetSchool();
 }

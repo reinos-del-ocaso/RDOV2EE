@@ -12,7 +12,7 @@
 //:: Created On: December 26, 2004
 //:://////////////////////////////////////////////
 
-#include "spinc_common"
+#include "prc_inc_spells"
 
 
 void main()
@@ -67,6 +67,6 @@ void main()
 		int nDam = d4();
 		//effect eDamage = EffectAbilityDecrease(ABILITY_CONSTITUTION, nDam);
 		//SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eDamage, OBJECT_SELF, 0.0f, FALSE, SPELL_PESTILENCE, nCasterLvl, oCaster);
-		ApplyAbilityDamage(OBJECT_SELF, ABILITY_CONSTITUTION, nDam, DURATION_TYPE_PERMANENT, TRUE, 0.0f, FALSE, SPELL_PESTILENCE, nCasterLvl, oCaster);
+		ApplyAbilityDamage(OBJECT_SELF, ABILITY_CONSTITUTION, nDam, DURATION_TYPE_PERMANENT, TRUE, 0.0f, FALSE, oCaster);
 	}// end else - failed save
 }

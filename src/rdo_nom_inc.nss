@@ -317,8 +317,19 @@ void RDO_nomGuardar( object oObs, object oObj, string sNombre ) {
 }
 
 // Un PJ se pone un disfraz nuevo: todos pasan a verlo "Desconocido" (o con su apodo, que se reinicia) y vuelven a tirar.
+void RDO_nomQuitarBono( object oPJ );
+void RDO_nomQuitarBono( object oPJ ) {
+    effect e = GetFirstEffect( oPJ );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectTag( e ) == "RDOCaras" )
+            RemoveEffect( oPJ, e );
+        e = GetNextEffect( oPJ );
+    }
+}
+
 void RDO_nomDisfrazActivar( object oPJ );
 void RDO_nomDisfrazActivar( object oPJ ) {
+    RDO_nomQuitarBono( oPJ ); // (12/2026) bono de Face-Changer
     if( !RDO_nomActivo() || GetIsDM( oPJ ) )
         return;
     RDO_nomTablas();
@@ -346,6 +357,7 @@ void RDO_nomDisfrazActivar( object oPJ ) {
 // El PJ se quita el disfraz: se borran sus apodos y las tiradas; cada uno vuelve a ver el nombre base (o Desconocido).
 void RDO_nomDisfrazQuitar( object oPJ );
 void RDO_nomDisfrazQuitar( object oPJ ) {
+    RDO_nomQuitarBono( oPJ ); // (12/2026) bono de Face-Changer
     if( !RDO_nomActivo() || GetIsDM( oPJ ) )
         return;
     RDO_nomTablas();
@@ -378,6 +390,62 @@ void RDO_nomCargaModulo() {
     SetEventScript( GetModule(), EVENT_SCRIPT_MODULE_ON_PLAYER_TARGET, "rdo_nom_tgt" ); // elegir jugador con el cursor (/nombre)
 }
 
+// (12/2026) Deformidades de las dotes aberrantes (filas 5387 a 5398): quien se acerca
+// las nota, mas cuantas mas dotes haya. Una vez por dia real por observador y PJ.
+string RDO_nomRasgo( int nFeat );
+string RDO_nomRasgo( int nFeat ) {
+    switch( nFeat ) {
+        case 5387: return "ojos que no son normales";
+        case 5388: return "brazos de proporciones extrañas";
+        case 5389: return "un cuerpo que parece segmentado";
+        case 5390: return "dedos anormalmente largos";
+        case 5391: return "una cola";
+        case 5392: return "una piel dura y bestial";
+        case 5393: return "tentáculos";
+        case 5394: return "una carne antinaturalmente resistente";
+        case 5395: return "una mirada que ve donde no debería";
+        case 5396: return "unas fauces que tragarían cualquier cosa";
+        case 5397: return "gestos de una mente retorcida";
+        case 5398: return "un cuerpo que no termina de tener una forma fija";
+    }
+    return "";
+}
+
+void RDO_nomDeformidades( object oPJ, object oObs );
+void RDO_nomDeformidades( object oPJ, object oObs ) {
+    string sLista; int nCant; int i;
+    for( i = 5387; i <= 5398; i++ ) {
+        if( !GetHasFeat( i, oPJ, TRUE ) )
+            continue;
+        nCant++;
+        sLista += (sLista == "" ? "" : ", ") + RDO_nomRasgo( i );
+    }
+    if( nCant == 0 )
+        return;
+
+    string sId = RDO_nomId( oPJ ), sObs = RDO_nomId( oObs );
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_aberr(pj TEXT, obs TEXT, t INTEGER, PRIMARY KEY(pj, obs));" );
+    SqlStep( q );
+    q = SqlPrepareQueryCampaign( RDO_NOM_DB, "SELECT 1 FROM nom_aberr WHERE pj = @p AND obs = @o AND t > CAST(strftime('%s','now') AS INTEGER) - 86400;" );
+    SqlBindString( q, "@p", sId );
+    SqlBindString( q, "@o", sObs );
+    if( SqlStep( q ) )
+        return;
+    q = SqlPrepareQueryCampaign( RDO_NOM_DB, "INSERT OR REPLACE INTO nom_aberr(pj, obs, t) VALUES(@p, @o, CAST(strftime('%s','now') AS INTEGER));" );
+    SqlBindString( q, "@p", sId );
+    SqlBindString( q, "@o", sObs );
+    SqlStep( q );
+
+    string sMsg;
+    if( nCant == 1 )
+        sMsg = "Notas algo raro en esa persona: hay un rasgo de su cuerpo que no parece del todo natural.";
+    else if( nCant == 2 )
+        sMsg = "Notas que esa persona tiene rasgos antinaturales. Alcanzas a distinguir " + GetSubString( sLista, 0, FindSubString( sLista, ", " ) ) + ".";
+    else
+        sMsg = "El cuerpo de esa persona está claramente deformado: " + sLista + ".";
+    SendMessageToPC( oObs, sMsg );
+}
+
 // Percepcion (heartbeat de oPJ): los demas jugadores que ven a oPJ dentro de 60 ft tiran Spot contra su disfraz (una sola vez por
 // disfraz) y reciben el aviso de /nombre (una vez por hora) si le ven como Desconocido.
 void RDO_nomPercibir( object oPJ );
@@ -408,6 +476,9 @@ void RDO_nomPercibir( object oPJ ) {
                     }
                 }
             }
+            // (12/2026) dotes aberrantes; el disfraz las tapa salvo que el observador lo haya vencido
+            if( sTok == "" || RDO_nomTirada( sId, RDO_nomId( d ) ) == 1 )
+                RDO_nomDeformidades( oPJ, d );
             // aviso de /nombre si lo ve como Desconocido
             if( GetLocalString( d, "RDOn_" + sId ) == "" && !GetLocalInt( d, "RDOnomAviso" ) ) {
                 SendMessageToPC( d, "Ves a alguien que no conoces. Para ponerle un nombre, escribe /nombre y elige al jugador con el cursor." );

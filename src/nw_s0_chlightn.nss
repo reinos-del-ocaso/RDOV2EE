@@ -27,7 +27,11 @@ bugfix by Kovi 2002.07.28
 
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
+
+
+
 
 void main()
 {
@@ -63,29 +67,30 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     int nDamage = d6(nCasterLevel);
     int nDamStrike;
     int nNumAffected = 0;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     //Declare lightning effect connected the casters hands
     effect eLightning = EffectBeam(VFX_BEAM_LIGHTNING, OBJECT_SELF, BODY_NODE_HAND);;
     effect eVis  = EffectVisualEffect(VFX_IMP_LIGHTNING_S);
     effect eDamage;
-    object oFirstTarget = GetSpellTargetObject();
+    object oFirstTarget = PRCGetSpellTargetObject();
     object oHolder;
     object oTarget;
     location lSpellLocation;
 
     //Enter Metamagic conditions
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+    if ((nMetaMagic & METAMAGIC_MAXIMIZE))
     {
         nDamage = 6 * nCasterLevel;//Damage is at max
     }
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+    if ((nMetaMagic & METAMAGIC_EMPOWER))
     {
         nDamage = nDamage + (nDamage/2); //Damage/is +50%
     }
+    nDamage += SpellDamagePerDice(OBJECT_SELF, nCasterLevel);
 
     CasterLvl +=SPGetPenetr();
 
-    int EleDmg = SPGetElementalDamageType(DAMAGE_TYPE_ELECTRICAL);
+    int EleDmg = ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_ELECTRICAL);
 
     //Damage the initial target
     if (spellsIsTarget(oFirstTarget, SPELL_TARGET_SELECTIVEHOSTILE, OBJECT_SELF))
@@ -93,17 +98,18 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
         //Fire cast spell at event for the specified target
         SignalEvent(oFirstTarget, EventSpellCastAt(OBJECT_SELF, SPELL_CHAIN_LIGHTNING));
         //Make an SR Check
-        if (!MyPRCResistSpell(OBJECT_SELF, oFirstTarget,CasterLvl))
+        if (!PRCDoResistSpell(OBJECT_SELF, oFirstTarget,CasterLvl))
         {
-           int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
+           int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
             //Adjust damage via Reflex Save or Evasion or Improved Evasion
-            nDamStrike = PRCGetReflexAdjustedDamage(nDamage, oFirstTarget, (GetSpellSaveDC()+ nDC), SPGetElementalSavingThrowType(SAVING_THROW_TYPE_ELECTRICITY));
+            nDamStrike = PRCGetReflexAdjustedDamage(nDamage, oFirstTarget, nDC, SAVING_THROW_TYPE_ELECTRICITY);
             //Set the damage effect for the first target
-            eDamage = EffectDamage(nDamStrike, EleDmg);
+            eDamage = PRCEffectDamage(oTarget, nDamStrike, EleDmg);
             //Apply damage to the first target and the VFX impact.
             if(nDamStrike > 0)
             {
                 SPApplyEffectToObject(DURATION_TYPE_INSTANT,eDamage,oFirstTarget);
+                PRCBonusDamage(oFirstTarget);
                 SPApplyEffectToObject(DURATION_TYPE_INSTANT,eVis,oFirstTarget);
             }
         }
@@ -138,26 +144,28 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_CHAIN_LIGHTNING));
             //Do an SR check
-            if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
+            if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
             {
-                int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
+                int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
                 nDamage = d6(nCasterLevel) ;
 
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                 {
                     nDamage = 6 * nCasterLevel;//Damage is at max
                 }
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                if ((nMetaMagic & METAMAGIC_EMPOWER))
                 {
                     nDamage = nDamage + (nDamage/2); //Damage/is +50%
                 }
+                nDamage += SpellDamagePerDice(OBJECT_SELF, nCasterLevel);
                 //Adjust damage via Reflex Save or Evasion or Improved Evasion
-                nDamStrike = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC() + nDC), SAVING_THROW_TYPE_ELECTRICITY);
+                nDamStrike = PRCGetReflexAdjustedDamage(nDamage, oTarget, nDC, SAVING_THROW_TYPE_ELECTRICITY);
                 //Apply the damage and VFX impact to the current target
-                eDamage = EffectDamage(nDamStrike /2, EleDmg);
+                eDamage = PRCEffectDamage(oTarget, nDamStrike /2, EleDmg);
                 if(nDamStrike > 0) //age > 0)
                 {
                     DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT,eDamage,oTarget));
+                    PRCBonusDamage(oTarget);
                     DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT,eVis,oTarget));
                 }
             }

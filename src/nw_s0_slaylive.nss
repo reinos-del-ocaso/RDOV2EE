@@ -1,96 +1,99 @@
-//::///////////////////////////////////////////////
-//:: [Slay Living]
-//:: [NW_S0_SlayLive.nss]
-//:: Copyright (c) 2000 Bioware Corp.
-//:://////////////////////////////////////////////
-//:: Caster makes a touch attack and if the target
-//:: fails a Fortitude save they die.
-//:://////////////////////////////////////////////
-//:: Created By: Preston Watamaniuk
-//:: Created On: January 22nd / 2001
-//:://////////////////////////////////////////////
-//:: Last Updated By: Preston Watamaniuk, On: April 11, 2001
-//:: VFX Pass By: Preston W, On: June 25, 2001
-
-//:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
-
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
-
-void main()
-{
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
-
 /*
-  Spellcast Hook Code
-  Added 2003-06-23 by GeorgZ
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    nw_s0_slaylive
 
+    Caster makes a touch attack and if the target
+        fails a Fortitude save they die.
+
+    By: Preston Watamaniuk
+    Created: Jan 22, 2001
+    Modified: Jun 28, 2006
+
+    Cleaned up slightly
 */
 
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
-
-    //Declare major variables
-    int nMetaMagic = GetMetaMagicFeat();
-    object oTarget = GetSpellTargetObject();
-    int nCasterLevel = PRCGetCasterLevel(OBJECT_SELF);
+#include "prc_sp_func"
+#include "prc_inc_sp_tch"
+#include "prc_add_spell_dc"
+//Implements the spell impact, put code here
+//  if called in many places, return TRUE if
+//  stored charges should be decreased
+//  eg. touch attack hits
+//
+//  Variables passed may be changed if necessary
+int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
+{
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
-    effect eDam;
-    effect eVis = EffectVisualEffect(VFX_IMP_DEATH);
     effect eVis2 = EffectVisualEffect(VFX_IMP_NEGATIVE_ENERGY);
-    
+
     nCasterLevel +=SPGetPenetr();
-    
-    if(!GetIsReactionTypeFriendly(oTarget))
+    int iAttackRoll;
+    if(!GetIsReactionTypeFriendly(oTarget) && PRCGetIsAliveCreature(oTarget))
     {
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_SLAY_LIVING));
         //Make SR check
-        if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLevel))
+        if(!PRCDoResistSpell(oCaster, oTarget,nCasterLevel))
         {
-            //Make melee touch attack
-            if(TouchAttackMelee(oTarget))
+            iAttackRoll = PRCDoMeleeTouchAttack(oTarget);
+            if(iAttackRoll)
             {
-                //Make Fort save
-                if  (!/*Fort Save*/ PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_DEATH))
+                if  (!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (PRCGetSaveDC(oTarget,oCaster)), SAVING_THROW_TYPE_DEATH))
                 {
                     DeathlessFrenzyCheck(oTarget);
-                    
-                    //Apply the death effect and VFX impact
                     SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDeath(), oTarget);
-                    //SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
                 }
+                else if (GetHasMettle(oTarget, SAVING_THROW_FORT))
+                {
+			// This script does nothing if it has Mettle, bail
+				return 0;
+		}
                 else
                 {
-                    //Roll damage
                     nDamage = d6(3)+ nCasterLevel;
-                    //Make metamagic checks
-                    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                    if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                     {
                         nDamage = 18 + nCasterLevel;
                     }
-                    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                    if ((nMetaMagic & METAMAGIC_EMPOWER))
                     {
                         nDamage = nDamage + (nDamage/2);
                     }
-                    //Apply damage effect and VFX impact
-                    eDam = EffectDamage(nDamage, DAMAGE_TYPE_NEGATIVE);
-                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
+                    nDamage += SpellDamagePerDice(oCaster, 3);
+                    ApplyTouchAttackDamage(oCaster, oTarget, iAttackRoll, nDamage, DAMAGE_TYPE_MAGICAL);
+                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget);
                 }
             }
         }
     }
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the integer used to hold the spells spell school
+    return iAttackRoll;    //return TRUE if spell charges should be decremented
+}
+
+void main()
+{
+    object oCaster = OBJECT_SELF;
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    PRCSetSchool(GetSpellSchool(PRCGetSpellId()));
+    if (!X2PreSpellCastCode()) return;
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
+    if(!nEvent) //normal cast
+    {
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   //holding the charge, casting spell on self
+            SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges
+            return;
+        }
+        DoSpell(oCaster, oTarget, nCasterLevel, nEvent);
+    }
+    else
+    {
+        if(nEvent & PRC_SPELL_EVENT_ATTACK)
+        {
+            if(DoSpell(oCaster, oTarget, nCasterLevel, nEvent))
+                DecrementSpellCharges(oCaster);
+        }
+    }
+    PRCSetSchool();
 }

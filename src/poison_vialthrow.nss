@@ -25,11 +25,8 @@
 //:: Updated On: 20.12.2004
 //:://////////////////////////////////////////////
 
+#include "prc_inc_sp_tch"
 #include "inc_poison"
-#include "spinc_common"
-
-#include "inc_utility"
-
 
 void main(){
     object oPC = OBJECT_SELF;
@@ -68,7 +65,7 @@ void main(){
     }
 
 
-    /** All is OK. Following mostly ripped from DoGrenade in x0_i0_spells **/
+    /** All is OK. Following mostly ripped from PRCDoGrenade in x0_i0_spells **/
 
     effect ePoison = EffectPoison(nPoisonIdx);
 

@@ -8,38 +8,34 @@
 //:: Created By: Stratovarius
 //:: Created On: March 4, 2006
 //:://////////////////////////////////////////////
-
-#include "nw_i0_spells"
+#include "prc_inc_spells"
 
 void main()
 {
     object oPC = PRCGetSpellTargetObject();
-    
-    // Removes effects
-    RemoveEffectsFromSpell(oPC, GetSpellId());
-    if(DEBUG) DoDebug("Shou Flurry Light: Removing Spell Effects");
-    
 
+    // Removes effects
+    PRCRemoveEffectsFromSpell(oPC, GetSpellId());
+
+    
           string nMesL = "";
           object oArmorL = GetItemInSlot(INVENTORY_SLOT_CHEST, oPC);
           object oWeapRL = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
           object oWeapLL = GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC);
 
           int armorTypeL = GetArmorType(oArmorL);
-          int iShouL = GetLevelByClass(CLASS_TYPE_SHOU, oPC);
-          int monkLevelL = GetLevelByClass(CLASS_TYPE_MONK, oPC);
           int numAddAttacksL = 0;
           int attackPenaltyL = 0;
 
 
-           if(iShouL >= 3 )
+          if(GetLevelByClass(CLASS_TYPE_SHOU, oPC) > 2)
           {
               numAddAttacksL = 1;
               attackPenaltyL = 2;
               if(DEBUG) DoDebug("Shou Flurry Light: Shou level is greater or equal to 3");
           }
 
-          if(monkLevelL > 0 && GetBaseItemType(oWeapRL) == BASE_ITEM_KAMA)
+          if(GetLevelByClass(CLASS_TYPE_MONK, oPC) && GetBaseItemType(oWeapRL) == BASE_ITEM_KAMA)
           {
               numAddAttacksL = 0;
               attackPenaltyL = 0;
@@ -64,7 +60,7 @@ void main()
 
             //check armor type
             if(armorTypeL < ARMOR_TYPE_MEDIUM)
-            {   
+            {
                 if(DEBUG) DoDebug("Shou Flurry Light: Armour is light");
                 effect addAttL = SupernaturalEffect( EffectModifyAttacks(numAddAttacksL) );
                 effect attPenL = SupernaturalEffect( EffectAttackDecrease(attackPenaltyL) );
@@ -80,7 +76,6 @@ void main()
     {
         nMesL = "*Invalid Weapon.  Ability Not Activated!*";
     }
-          
-    FloatingTextStringOnCreature(nMesL, oPC, FALSE);    
-    if(DEBUG) DoDebug("Shou Flurry Light: Exiting Script");
+
+    FloatingTextStringOnCreature(nMesL, oPC, FALSE);
 }

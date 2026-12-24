@@ -1,9 +1,5 @@
-#include "prc_alterations"
-#include "prc_feat_const"
-#include "prc_inc_clsfunc"
-#include "rdo_spinc"
-#include "Item_inc"
-#include "x2_inc_itemprop"
+#include "prc_inc_spells"
+#include "prc_inc_wpnrest"
 
 //DAMAGE_TYPE_BASE_WEAPON
 //GetAbilityModifier(ABILITY_INTELLIGENCE, oPC)
@@ -17,16 +13,28 @@
 
 //Applies Reflex Save bonus is the character is in light armor or less.
 //Still need to remove bonus when they are encumbered.
-void Grace(object oPC, object oSkin,int sGrace)
+void Grace(object oPC, object oSkin)
 {
    object oArmor=GetItemInSlot(INVENTORY_SLOT_CHEST,oPC);
    int iBase = GetBaseAC(oArmor);
-   int iMax = 4;
+   int iMax = 3;
+   int nGrace;
+   
+   int nClass = GetLevelByClass(CLASS_TYPE_SWASHBUCKLER, oPC);
+   
+   if (GetHasFeat(FEAT_DARING_OUTLAW, oPC))
+        nClass += GetLevelByClass(CLASS_TYPE_ROGUE, oPC);
+   
+   if (nClass > 37) nGrace = 5;
+   else if (nClass > 28) nGrace = 4;
+   else if (nClass > 19) nGrace = 3;
+   else if (nClass > 10) nGrace = 2;
+   else nGrace = 1; // Default
 
    if  (GetBaseAC(oArmor)>iMax )
      SetCompositeBonus(oSkin,"SwashGrace",0,ITEM_PROPERTY_SAVING_THROW_BONUS_SPECIFIC,IP_CONST_SAVEBASETYPE_REFLEX);
    else
-     SetCompositeBonus(oSkin,"SwashGrace",sGrace,ITEM_PROPERTY_SAVING_THROW_BONUS_SPECIFIC,IP_CONST_SAVEBASETYPE_REFLEX);
+     SetCompositeBonus(oSkin,"SwashGrace",nGrace,ITEM_PROPERTY_SAVING_THROW_BONUS_SPECIFIC,IP_CONST_SAVEBASETYPE_REFLEX);
 
 }
 
@@ -36,7 +44,7 @@ void Dodge(object oPC, object oSkin,int sDodge)
 {
    object oArmor=GetItemInSlot(INVENTORY_SLOT_CHEST,oPC);
    int iBase = GetBaseAC(oArmor);
-   int iMax = 4;
+   int iMax = 3;
 
    if  (GetBaseAC(oArmor)>iMax )
      SetCompositeBonus(oSkin,"SwashAC",0,ITEM_PROPERTY_AC_BONUS);
@@ -45,35 +53,83 @@ void Dodge(object oPC, object oSkin,int sDodge)
 
 }
 
-const string Swashbuckler_InsStrike_EFFECT_CREATOR = "Swash_InsStr_CREATOR";
-
 //Adds Int bonus to damage.
 //Make a special on-hit that heals your INT bonus if the target is immune to Sneak or Crits
 //Make this only apply to weapons useable with weapon finesse
 //make this not apply if you are wearing medium or heavy armor, or are encumbered.
 void SmartWound(object oPC, object oSkin, int iStrike, int iEquip)
 {
-    object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC);
-    int iLight;
-    switch (GetBaseItemType(oWeapon)) {
-        case BASE_ITEM_DAGGER:          iLight = TRUE; break;
-        case BASE_ITEM_HANDAXE:         iLight = TRUE; break;
-        case BASE_ITEM_KAMA:            iLight = TRUE; break;
-        case BASE_ITEM_KUKRI:           iLight = TRUE; break;
-        case BASE_ITEM_LIGHTHAMMER:     iLight = TRUE; break;
-        case BASE_ITEM_LIGHTMACE:       iLight = TRUE; break;
-        case BASE_ITEM_RAPIER:          iLight = TRUE; break;
-        case BASE_ITEM_SHORTSWORD:      iLight = TRUE; break;
-        case BASE_ITEM_SICKLE:          iLight = TRUE; break;
-        case BASE_ITEM_WHIP:            iLight = TRUE; break;
-        default:                        iLight = FALSE; break;
-    }
+	object oArmor=GetItemInSlot(INVENTORY_SLOT_CHEST,oPC);
+	int iBase = GetBaseAC(oArmor);
+	int iMax = 3;
 
-    object oCreator = RDO_GetCreatorByTag(Swashbuckler_InsStrike_EFFECT_CREATOR);
-    RDO_RemoveEffectsByCreator(oPC, oCreator);
-    if (GetBaseAC(GetItemInSlot(INVENTORY_SLOT_CHEST,oPC)) <= 4 && iLight == TRUE)
-        AssignCommand(oCreator, ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectDamageIncrease(IPGetDamageBonusConstantFromNumber(GetAbilityModifier(ABILITY_INTELLIGENCE, oPC)), Item_GetWeaponDamageType(oWeapon))), oPC));
+	int iLight = GetHasSwashbucklerWeapon(oPC);	   
+
+	if  (iBase > iMax ) PRCRemoveEffectsFromSpell(oPC, SPELL_SWASH_DAMAGE);
+
+	else if (iLight < 1) PRCRemoveEffectsFromSpell(oPC, SPELL_SWASH_DAMAGE);
+	
+	else
+	{
+		if (GetIsObjectValid(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC)))
+		{
+			ActionCastSpellOnSelf(SPELL_SWASH_DAMAGE);
+		}
+		else
+		{
+			PRCRemoveEffectsFromSpell(oPC, SPELL_SWASH_DAMAGE);
+		}
+	}
 }
+
+/* void SmartWound(object oPC, object oSkin, int iStrike, int iEquip)
+{
+   object oArmor=GetItemInSlot(INVENTORY_SLOT_CHEST,oPC);
+   int iBase = GetBaseAC(oArmor);
+   int iMax = 3;
+
+   int iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_DAGGER				? 1 : 0;
+	   iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_KATAR				? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_HANDAXE				? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_KAMA				? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_KUKRI				? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_LIGHTHAMMER			? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_LIGHTMACE			? 1 : iLight;
+	   iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_LIGHT_PICK			? 1 : iLight;	   
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_RAPIER				? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_SHORTSWORD			? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_SICKLE				? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_WHIP				? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_SAI					? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_SAP       			? 1 : iLight;	
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_NUNCHAKU			? 1 : iLight;	   
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_GOAD				? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_ELVEN_LIGHTBLADE	? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_ELVEN_THINBLADE		? 1 : iLight;
+       iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_EAGLE_CLAW			? 1 : iLight;	   
+     
+	 if (GetLevelByClass(CLASS_TYPE_IAIJUTSU_MASTER) > 0)
+	{
+		iLight = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))==BASE_ITEM_KATANA  ? 1 : iLight;
+	}
+   	
+
+   if  (iBase > iMax ) PRCRemoveEffectsFromSpell(oPC, SPELL_SWASH_DAMAGE);
+
+   else if (iLight < 1) PRCRemoveEffectsFromSpell(oPC, SPELL_SWASH_DAMAGE);
+   else
+   {
+          if (GetIsObjectValid(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC)))
+            {
+                ActionCastSpellOnSelf(SPELL_SWASH_DAMAGE);
+            }
+          else
+            {
+                PRCRemoveEffectsFromSpell(oPC, SPELL_SWASH_DAMAGE);
+            }
+   }
+}
+ */
 
 //This makes a unique on hit which calls on the "prc_swashweak" scripts
 //to simulate a critical hit roll percentage.  On success, it deals
@@ -93,7 +149,7 @@ void CritSTR(object oPC, object oSkin,int iStrike, int iEquip)
      }
   else if (iEquip==1)
      {
-     oItem=GetPCItemLastUnequipped();
+     oItem=GetItemLastUnequipped();
      RemoveSpecificProperty(oItem,ITEM_PROPERTY_ONHITCASTSPELL,IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER,0,1,"",-1,DURATION_TYPE_TEMPORARY);
      DeleteLocalInt(oItem,"CritHarm");
      }
@@ -117,7 +173,7 @@ void CritSTR(object oPC, object oSkin,int iStrike, int iEquip)
      }
   else if (iEquip==1)
      {
-     oItemb=GetPCItemLastUnequipped();
+     oItemb=GetItemLastUnequipped();
      RemoveSpecificProperty(oItemb,ITEM_PROPERTY_ONHITCASTSPELL,IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER,0,1,"",-1,DURATION_TYPE_TEMPORARY);
      DeleteLocalInt(oItemb,"CritHarm");
      }
@@ -140,12 +196,6 @@ void main()
 
     int iClass = GetLevelByClass(CLASS_TYPE_SWASHBUCKLER,oPC);
 
-    int sGrace = GetHasFeat(FEAT_SWASH_GRACE1, oPC) ? 1 : 0;
-        sGrace = GetHasFeat(FEAT_SWASH_GRACE2, oPC) ? 2 : sGrace;
-        sGrace = GetHasFeat(FEAT_SWASH_GRACE3, oPC) ? 3 : sGrace;
-        sGrace = GetHasFeat(FEAT_SWASH_GRACE4, oPC) ? 4 : sGrace;
-        sGrace = GetHasFeat(FEAT_SWASH_GRACE5, oPC) ? 5 : sGrace;
-
     int sDodge = GetHasFeat(SWASH_DODGE_1, oPC) ? 1 : 0;
         sDodge = GetHasFeat(SWASH_DODGE_2, oPC) ? 2 : sDodge;
         sDodge = GetHasFeat(SWASH_DODGE_3, oPC) ? 3 : sDodge;
@@ -161,8 +211,8 @@ void main()
     int WeakCrit = GetHasFeat(WEAKENING_CRITICAL, oPC);
     int WoundCrit = GetHasFeat(WOUNDING_CRITICAL, oPC);
 
-    if (sGrace>0) Grace(oPC,oSkin,sGrace);
-    if (sDodge>0) Dodge(oPC,oSkin,sDodge);
-    if (iStrike>0) SmartWound(oPC,oSkin,iStrike,iEquip);
-    if (iStrike>0) CritSTR(oPC,oSkin,iStrike,iEquip);
+    if (iClass>1) Grace(oPC, oSkin);
+    if (sDodge>0) Dodge(oPC, oSkin, sDodge);
+    if (iStrike>0) SmartWound(oPC, oSkin, iStrike, iEquip);
+    if (iStrike>0) CritSTR(oPC, oSkin, iStrike, iEquip);
 }

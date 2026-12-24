@@ -12,6 +12,7 @@
 //:://////////////////////////////////////////////
 
 #include "x2_inc_switches"
+#include "prc_alterations"
 
 void main()
 {
@@ -26,7 +27,7 @@ void main()
     {
         oItem  =  GetSpellCastItem();                  // The item casting triggering this spellscript
         object oSpellOrigin = OBJECT_SELF ;
-        object oSpellTarget = GetSpellTargetObject();
+        object oSpellTarget = PRCGetSpellTargetObject();
         oPC = OBJECT_SELF;
 
         if (!GetIsPC(oSpellTarget)) return;

@@ -6,6 +6,7 @@ Summons the demon for the player
 //:: Created By: Oni5115
 //:://////////////////////////////////////////////
 
+#include "rdo_invoc_inc"
 #include "prc_alterations"
 #include "x2_inc_spellhook"
 #include "inc_utility"
@@ -31,5 +32,6 @@ void main()
     if(GetPRCSwitch(PRC_SUMMON_ROUND_PER_LEVEL))
             fDuration = RoundsToSeconds(nDuration*GetPRCSwitch(PRC_SUMMON_ROUND_PER_LEVEL));
     
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, GetSpellTargetLocation(), fDuration);
+    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, PRCGetSpellTargetLocation(), fDuration);
+    RDO_ProgramarMejora(OBJECT_SELF);
 }

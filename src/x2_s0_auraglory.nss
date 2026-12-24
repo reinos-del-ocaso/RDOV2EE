@@ -16,12 +16,12 @@
 //:: VFX Pass By:
 
 //:: modified by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
 
-#include "X0_I0_SPELLS"
+#include "prc_alterations"
 
-#include "x2_inc_spellhook"
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -47,7 +47,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
     //Declare major variables
     object oTarget = OBJECT_SELF;
     effect eVis = EffectVisualEffect(VFX_IMP_IMPROVE_ABILITY_SCORE);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
 
     effect eChar = EffectAbilityIncrease(ABILITY_CHARISMA, 2);
 
@@ -55,7 +55,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
     effect eLink = EffectLinkEffects(eChar, eDur);
 
     int nDuration = PRCGetCasterLevel(OBJECT_SELF); // * Duration 1 turn/level
-     if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))    //Duration is +100%
+     if ((nMetaMagic & METAMAGIC_EXTEND))    //Duration is +100%
     {
          nDuration = nDuration * 2;
     }
@@ -70,10 +70,10 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
     float fDelay = 0.0;
     eVis = EffectVisualEffect(VFX_IMP_HEAD_HOLY);
     effect eFear = EffectSavingThrowIncrease(SAVING_THROW_ALL, 6, SAVING_THROW_TYPE_FEAR);
-    effect eHeal = EffectHeal(MyMaximizeOrEmpower(4,1, nMetaMagic));
+    effect eHeal = PRCEffectHeal(PRCMaximizeOrEmpower(4,1, nMetaMagic), oTarget);
     eLink = EffectLinkEffects(eFear, eHeal);
     eLink = EffectLinkEffects(eLink, eDur);
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, GetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, PRCGetSpellTargetLocation());
 
     //Get the first target in the radius around the caster
     oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetLocation(OBJECT_SELF));
@@ -81,7 +81,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
     {
         if(GetIsReactionTypeFriendly(oTarget) || GetFactionEqual(oTarget))
         {
-            fDelay = GetRandomDelay(0.4, 1.1);
+            fDelay = PRCGetRandomDelay(0.4, 1.1);
             //Fire spell cast at event for target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId(), FALSE));
             //Apply VFX impact and bonus effects

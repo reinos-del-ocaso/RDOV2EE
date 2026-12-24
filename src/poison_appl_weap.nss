@@ -65,9 +65,7 @@
 //:: Updated On: 09.01.2005
 //:://////////////////////////////////////////////
 #include "prc_alterations"
-#include "X2_inc_switches"
 #include "inc_poison"
-#include "inc_utility"
 
 
 void main()
@@ -76,17 +74,23 @@ void main()
     object oItem   = GetSpellCastItem();
     object oPC     = OBJECT_SELF;
     object oTarget = PRCGetSpellTargetObject();
-
-
+	
     // Make sure the target is an item
     if (oTarget == OBJECT_INVALID || GetObjectType(oTarget) != OBJECT_TYPE_ITEM)
     {
-        SendMessageToPCByStrRef(oPC, 83359);         //"Invalid target "
+        //SendMessageToPCByStrRef(oPC, 83359);         //"Invalid target "
+		SendMessageToPC(oPC, "Failure: You may only apply poisons to food & weapons.");
         return;
     }
-
+	
     // Make sure it's a weapon
     int nType = GetBaseItemType(oTarget);
+	if (DEBUG) DoDebug("x2_s2_poisonwp is running.");
+	if (DEBUG) DoDebug("Base Item Type: " + IntToString(nType));
+	if (DEBUG) DoDebug("Is Melee Weapon: " + IntToString(IPGetIsMeleeWeapon(oTarget)));  
+	if (DEBUG) DoDebug("Sharp Weapons Switch: " + IntToString(GetPRCSwitch(PRC_ALLOW_ONLY_SHARP_WEAPONS)));  
+	if (DEBUG) DoDebug("Is Bludgeoning: " + IntToString(IPGetIsBludgeoningWeapon(oTarget)));
+	
     if (!IPGetIsMeleeWeapon(oTarget) &&
         !IPGetIsProjectile(oTarget)  &&
         nType != BASE_ITEM_SHURIKEN  &&
@@ -96,7 +100,7 @@ void main()
         SendMessageToPCByStrRef(oPC, 83359);         //"Invalid target "
         return;
     }
-
+	
     // Make sure the weapon can be applied poison to
     if(GetPRCSwitch(PRC_ALLOW_ONLY_SHARP_WEAPONS) &&
        IPGetIsBludgeoningWeapon(oTarget))
@@ -152,7 +156,7 @@ void main()
 
         // Check for failure.
         int nFail;
-        if(GetPRCSwitch(PRC_USE_DEXBASED_WEAPON_POISONING_FAILURE_CHANCE))
+        if(GetPRCSwitch(PRC_DEXBASED_WEAPON_POISONING_FAILURE_CHANCE))
         {
             int nApplyDC = StringToInt(Get2DACache("poison", "Handle_DC", nRow));
             int nDex = GetAbilityModifier(ABILITY_DEXTERITY,oPC) ;

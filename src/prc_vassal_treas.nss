@@ -1,85 +1,52 @@
+//:: prc_vassal_treas.nss
 
-#include "inc_item_props"
-#include "prc_feat_const"
 #include "prc_class_const"
+#include "inc_persist_loca"
 
-void main()
-{
-    int nVassal = GetLevelByClass(CLASS_TYPE_VASSAL,OBJECT_SELF);
-    object oItem = GetItemInSlot(INVENTORY_SLOT_CHEST,OBJECT_SELF);
-    object oPC = OBJECT_SELF;
-    object oSkin = GetPCSkin(oPC);
-    object oArmor4 = GetItemPossessedBy(OBJECT_SELF, "PlatinumArmor4");
-    object oArmor6 = GetItemPossessedBy(OBJECT_SELF, "PlatinumArmor6");
-    object oArmor8 = GetItemPossessedBy(OBJECT_SELF, "PlatinumArmor8");
-    int bVassal = nVassal /2;
-    
-    // *Level 1
-    if (nVassal==1)
-    // *Give him the Platinum Armor+4
-    {
-    if ( GetLocalInt(OBJECT_SELF, "Level1") == 1) return ;
-    if ( GetLocalInt(oSkin, "Level1") == 1) return ;
-    
-    CreateItemOnObject("Platinumarmor4", OBJECT_SELF, 1);
-    SetLocalInt(OBJECT_SELF, "Level1", 1);
-    SetLocalInt(oSkin, "Level1", 1);
-    }
-
-    // *Level 2
-    if (nVassal==2)
-    // *Shared Trove
-    {
-    if ( GetLocalInt(OBJECT_SELF, "Level2") == 1) return ;
-    if ( GetLocalInt(oSkin, "Level2") == 1) return ;
-    {
-    GiveGoldToCreature(OBJECT_SELF, 20000);
-    SetLocalInt( OBJECT_SELF, "Level2", 1);
-    SetLocalInt( oSkin, "Level2", 1);
-    }
-    }
-
-
-    // *Level 5
-    if (nVassal==5)
-    // *Shared Trove
-    {
-    if ( GetLocalInt(OBJECT_SELF, "Level5") == 1) return ;
-    if ( GetLocalInt(oSkin, "Level5") == 1) return ;    
-    {
-    GiveGoldToCreature(OBJECT_SELF, 50000);
-    SetLocalInt( OBJECT_SELF, "Level5", 1);
-    SetLocalInt( oSkin, "Level5", 1);    
-    }
-    // *Platinum Armor +6
-    DestroyObject(oArmor4, 0.0f);
-    CreateItemOnObject("Platinumarmor6", OBJECT_SELF, 1);
-    SetLocalInt( OBJECT_SELF, "Level5", 1);
-    SetLocalInt( oSkin, "Level5", 1);    
-    }
-    
-    // *Level 8
-    if (nVassal==8)
-    {
-    // *Shared Trove
-    if ( GetLocalInt(OBJECT_SELF, "Level8") == 1) return ;
-    if ( GetLocalInt(oSkin, "Level8") == 1) return ;
-    {
-    GiveGoldToCreature(OBJECT_SELF, 80000);
-    SetLocalInt( OBJECT_SELF, "Level8", 1);
-    SetLocalInt( oSkin, "Level8", 1);
-    }
-    }
-
-    // *Level 10
-    if (nVassal==10)
-    {
-    // *platinum Armor +8
-    if ( GetLocalInt(OBJECT_SELF, "Level10") == 1) return ;
-    if ( GetLocalInt(oSkin, "Level10") == 1) return ;
-    DestroyObject(oArmor6, 0.0f);
-    CreateItemOnObject("Platinumarmor8", OBJECT_SELF, 1);
-    SetLocalInt( OBJECT_SELF, "Level10", 1);
-    SetLocalInt( oSkin, "Level10", 1);
-    }
+void main()  
+{  
+    object oPC = OBJECT_SELF;  
+    int nVassal = GetLevelByClass(CLASS_TYPE_VASSAL, oPC);  
+  
+    if(GetPersistantLocalInt(oPC, "VassalLvl") >= nVassal)  
+        return;  
+  
+    // *Level 8  
+    if(nVassal == 8)  
+    {  
+        // *Shared Trove  
+        GiveGoldToCreature(oPC, 80000);  
+        SetPersistantLocalInt(oPC, "VassalLvl", 8);  
+    }  
+    // *Level 5  
+    else if(nVassal == 5)  
+    {  
+        // *Shared Trove  
+        GiveGoldToCreature(oPC, 50000);  
+        SetPersistantLocalInt(oPC, "VassalLvl", 5);  
+    }  
+    // *Level 2  
+    else if(nVassal == 2)  
+    {  
+        // *Shared Trove  
+        GiveGoldToCreature(oPC, 20000);  
+        SetPersistantLocalInt(oPC, "VassalLvl", 2);  
+    }  
+    // *Level 1  
+    else if(nVassal == 1)  
+    {  
+        CreateItemOnObject("Platinumarmor8", oPC, 1);  
+        SetPersistantLocalInt(oPC, "VassalLvl", 1);  
+    }  
+    // *Epic levels - 30,000 gp every 3 levels (11, 14, 17, 20, 23, etc.)  
+    else if(nVassal >= 11)  
+    {  
+        // Check if this is an epic level that grants trove (every 3 levels)  
+        if((nVassal - 11) % 3 == 0)  
+        {  
+            // *Shared Trove - Epic  
+            GiveGoldToCreature(oPC, 30000);  
+            SetPersistantLocalInt(oPC, "VassalLvl", nVassal);  
+        }  
+    }  
 }

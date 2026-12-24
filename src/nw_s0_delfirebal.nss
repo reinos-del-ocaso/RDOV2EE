@@ -14,54 +14,39 @@
 //:: Created By: Preston Watamaniuk
 //:: Created On: July 27, 2001
 //:://////////////////////////////////////////////
-
-
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
+    if(!X2PreSpellCastCode()) return;
 
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables including Area of Effect Object
     effect eAOE = EffectAreaOfEffect(AOE_PER_DELAY_BLAST_FIREBALL);
-    location lTarget = GetSpellTargetLocation();
-    int nDuration = PRCGetCasterLevel(OBJECT_SELF) / 2;
+    location lTarget = PRCGetSpellTargetLocation();
+    int CasterLvl = PRCGetCasterLevel();
+    int nDuration = CasterLvl / 2;
     //Make sure the duration is at least one round
-    if (nDuration == 0)
-    {
+    if(nDuration == 0)
         nDuration = 1;
-    }
-    int nMetaMagic = GetMetaMagicFeat();
+
+    int nMetaMagic = PRCGetMetaMagicFeat();
     //Check Extend metamagic feat.
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    if (nMetaMagic & METAMAGIC_EXTEND)
     {
        nDuration = nDuration *2;//Duration is +100%
     }
     //Create an instance of the AOE Object using the Apply Effect function
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eAOE, lTarget, RoundsToSeconds(nDuration));
 
+    object oAoE = GetAreaOfEffectObject(lTarget, "VFX_PER_DELAY_BLAST_FIREBALL");
+    SetAllAoEInts(SPELL_DELAYED_BLAST_FIREBALL, oAoE, PRCGetSpellSaveDC(SPELL_DELAYED_BLAST_FIREBALL, SPELL_SCHOOL_EVOCATION), 0, CasterLvl);
+    SetLocalInt(oAoE, "DelayedBlastFireballDamage", ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_FIRE));
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
+    PRCSetSchool();
 }
 
 

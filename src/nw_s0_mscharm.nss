@@ -18,10 +18,11 @@
 //:: VFX Pass By: Preston W, On: June 22, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -43,7 +44,6 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
 
 // End of Spell Cast Hook
 
-
     object oTarget;
     effect eCharm = EffectCharmed();
     effect eMind = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_NEGATIVE);
@@ -54,37 +54,33 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     eLink = EffectLinkEffects(eLink, eDur);
 
     effect eVis = EffectVisualEffect(VFX_IMP_CHARM);
-    int nMetaMagic = GetMetaMagicFeat();
-    
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
-
-    
-
     int nCasterLevel = CasterLvl;
-    int nDuration = nCasterLevel/2;
+    int nDuration = nCasterLevel;
     int nHD = nCasterLevel;
     int nCnt = 0;
     int nRacial;
     float fDelay;
     int nAmount = nHD * 2;
     //Check for metamagic extend
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    if ((nMetaMagic & METAMAGIC_EXTEND))
     {
-        nDuration = nCasterLevel;
+        nDuration = nDuration * 2;
     }
-    
+
     int nPenetr = CasterLvl + SPGetPenetr();
 
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, GetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, PRCGetSpellTargetLocation());
 
-    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, GetSpellTargetLocation());
+    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, PRCGetSpellTargetLocation());
     while (GetIsObjectValid(oTarget) && nAmount > 0)
     {
-        if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
+        if (spellsIsTarget(oTarget, SPELL_TARGET_SELECTIVEHOSTILE, OBJECT_SELF))
         {
             nRacial = MyPRCGetRacialType(oTarget);
-            fDelay = GetRandomDelay();
+            fDelay = PRCGetRandomDelay();
             //Check that the target is humanoid or animal
             if  ((nRacial == RACIAL_TYPE_DWARF) ||
                 (nRacial == RACIAL_TYPE_ELF) ||
@@ -99,16 +95,16 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
                 (nRacial == RACIAL_TYPE_HUMANOID_REPTILIAN))
             {
                 //SpeakString(IntToString(nAmount) + " and HD of " + IntToString(GetHitDice(oTarget)));
-                if(nAmount > GetHitDice(oTarget))
+                if(nAmount >= GetHitDice(oTarget))
                 {
                     //Fire cast spell at event for the specified target
                     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_MASS_CHARM, FALSE));
                     //Make an SR check
-                    if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr))
+                    if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr))
                     {
-                        int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
+                        int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
                         //Make a Will save to negate
-                        if (!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC()+ nDC), SAVING_THROW_TYPE_MIND_SPELLS))
+                        if (!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (nDC), SAVING_THROW_TYPE_MIND_SPELLS))
                         {
                             //Apply the linked effects and the VFX impact
                             DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration),TRUE,-1,CasterLvl));
@@ -122,7 +118,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
             }
         }
         //Get next target in spell area
-        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, GetSpellTargetLocation());
+        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, PRCGetSpellTargetLocation());
     }
     
 

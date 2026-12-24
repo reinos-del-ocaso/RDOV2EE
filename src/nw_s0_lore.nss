@@ -16,9 +16,10 @@
 //::             so potions work wit henchmen now
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "rdo_saber_inc"
+#include "prc_inc_spells"
 
-#include "x2_inc_spellhook"
+
 
 void main()
 {
@@ -42,16 +43,16 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nLevel = CasterLvl;
     int nBonus = 10 + (nLevel / 2);
-    //effect eLore = EffectSkillIncrease(SKILL_LORE, nBonus);
+    effect eLore = RDO_SaberEfecto(nBonus);
     effect eVis = EffectVisualEffect(VFX_IMP_MAGICAL_VISION);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
-    //effect eLink = EffectLinkEffects(eLore, eDur);
+    effect eLink = EffectLinkEffects(eLore, eDur);
 
-    /*int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     //Meta-Magic checks
     if(CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
     {
@@ -59,15 +60,12 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
     }
     //Make sure the spell has not already been applied
     if(!GetHasSpellEffect(SPELL_IDENTIFY, oTarget) || !GetHasSpellEffect(SPELL_LEGEND_LORE, oTarget))
-    {*/
+    {
          SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_LEGEND_LORE, FALSE));
          //Apply linked and VFX effects
-         //SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nLevel),TRUE,-1,CasterLvl);
-         SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, OBJECT_SELF);
-    SendMessageToPC(OBJECT_SELF, "*Como recuerdos, imagenes de una antigua leyenda se te hacen presentes*");
-    SendMessageToAllDMs("El personaje "+GetName(OBJECT_SELF)+" ha usado el conjuro Legend Lore.");
-    SendMessageToAllDMs("Por ende, algun DM debe darle informacion detallada acerca de una leyenda.");
-    //}
+         SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nLevel),TRUE,-1,CasterLvl);
+         SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+    }
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Getting rid of the local integer storing the spellschool name

@@ -1,9 +1,6 @@
 void main()
 {
+    object oPC = OBJECT_SELF;
 
-object oPC;
-oPC = OBJECT_SELF;
-
-AssignCommand(oPC, ActionStartConversation(oPC, "tfshad_token", FALSE,FALSE));
-
+    AssignCommand(oPC, ActionStartConversation(oPC, "tfshad_token", FALSE, FALSE));
 }

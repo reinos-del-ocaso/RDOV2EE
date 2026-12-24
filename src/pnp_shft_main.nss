@@ -44,6 +44,17 @@ int GetIsCreatureHarmless(object oCreature);
 // based on the players RACIAL type
 int GetTrueForm(object oPC);
 
+/**
+* Checks if the target is mounted by checking the bX3_IS_MOUNTED variable (Bioware's default).
+* A duplicate of Bioware's HorseGetIsMounted() script with almost no changes. From x3_inc_horse.
+* Here because it's called most places ShifterCheck() is called, also added to CanShift()
+* Bioware's one not used to avoid circular include hell
+* @param oTarget
+* @return TRUE if oTarget is mounted
+*/
+int PRCHorseGetIsMounted(object oTarget);
+
+
 //is inventory full if yes then CanShift = false else CanShift = true
 int CanShift(object oPC);
 
@@ -51,6 +62,9 @@ int CanShift(object oPC);
 // Assumes oTarget is already a valid target
 // Return values: TRUE or FALSE
 int SetShiftEpic(object oPC, object oTarget);
+
+// helper function to SetVisualTrueForm() for DelayCommand() to work on
+void SetBodyPartTrueForm(object oPC, int i);
 // Transforms the oPC back to thier true form if they are shifted
 // Return values: TRUE or FALSE
 void SetShiftTrueForm(object oPC);
@@ -94,34 +108,12 @@ void SetShift_02(object oPC, object oTarget);
 
 
 // Generic includes
-#include "prcsp_engine"
-#include "inc_utility"
-#include "x2_inc_switches"
-#include "prc_feat_const"
-#include "prc_class_const"
-#include "prc_spell_const"
-#include "prc_racial_const"
-#include "prc_ipfeat_const"
-#include "prc_misc_const"
-
-// PRC Spell Engine Utility Functions
 #include "prc_inc_function"
-#include "nw_i0_spells"
-#include "lookup_2da_spell"
-#include "prc_inc_spells"
-#include "prcsp_reputation"
-#include "prcsp_archmaginc"
-#include "prcsp_spell_adjs"
-//#include "prc_inc_clsfunc"
-#include "prc_inc_racial"
-#include "inc_abil_damage"
-#include "NW_I0_GENERIC"
-#include "prc_alterations"
-#include "nw_o0_itemmaker"
+
 
 void StoreAppearance(object oPC)
 {
-    if (GetLocalInt(oPC, "shifting") == TRUE)
+    if (GetLocalInt(oPC, "shifting") || GetPersistantLocalInt(oPC, "nPCShifted"))
         return;
 
     int iIsStored = GetPersistantLocalInt( oPC, "AppearanceIsStored" );
@@ -146,14 +138,32 @@ void StoreAppearance(object oPC)
     }
 }
 
+// PURPOSE: Return whether oTarget is mounted
+int PRCHorseGetIsMounted(object oTarget)
+{
+    if(GetObjectType(oTarget) == OBJECT_TYPE_CREATURE)
+    {
+        //original function uses GetSkinInt() so we have to get creature skin here
+        object oSkin = GetIsPC(oTarget) ? GetItemInSlot(INVENTORY_SLOT_CARMOUR, oTarget) : oTarget;
+        if(GetLocalInt(oSkin, "bX3_IS_MOUNTED"))
+            return TRUE;
+    }
+    return FALSE;
+}
 
 int CanShift(object oPC)
 {
-
-
     int iOutcome = FALSE;
+    // stop if mounted
+    if(PRCHorseGetIsMounted(oPC))
+    {
+        // bio default poly floaty text
+        // "You cannot shapeshift while mounted."
+        if (GetIsPC(oPC)) FloatingTextStrRefOnCreature(111982,oPC,FALSE);
+        return iOutcome;
+    }
 
-    if (GetLocalInt(oPC, "shifting") == TRUE)
+    if (GetLocalInt(oPC, "shifting") || GetPersistantLocalInt(oPC, "nPCShifted"))
     {
         return iOutcome;
     }
@@ -238,7 +248,8 @@ void SetShift(object oPC, object oTarget)
 //     oTarget is destryed in this script if its from the convo
 void SetShift_02(object oPC, object oTarget)
 {
-
+	int nMaxBonus = GetPRCSwitch(PRC_PNP_SHIFTER_BONUS);
+	int nMaxPen = -10;
 
     //get all the creature items from the target
     object oHide = GetItemInSlot(INVENTORY_SLOT_CARMOUR,oTarget);
@@ -272,7 +283,7 @@ void SetShift_02(object oPC, object oTarget)
 
     // Set a flag on the PC to tell us that they are shifted
     // set this early to prevent alot of unequip code from firing and causing an overflow
-    SetLocalInt(oHidePC,"nPCShifted",TRUE);
+    SetPersistantLocalInt(oPC,"nPCShifted",TRUE);
 
 
     //copy targets right creature weapon
@@ -335,37 +346,37 @@ void SetShift_02(object oPC, object oTarget)
     int iRemainingCON;
     int iRemainingDEX;
 
-    // Cap max to +12 til they can fix it and -10 for the low value
+    // Cap max to +nMaxBonus til they can fix it and nMaxPen for the low value
     // get remaining bonus/penelty for later
-    if (nStrDelta > 12)
+    if (nStrDelta > nMaxBonus)
     {
-        iRemainingSTR = nStrDelta - 12;
-        nStrDelta = 12;
+        iRemainingSTR = nStrDelta - nMaxBonus;
+        nStrDelta = nMaxBonus;
     }
-    if (nStrDelta < -10)
+    if (nStrDelta < nMaxPen)
     {
         iRemainingSTR = nStrDelta + 10;
-        nStrDelta = -10;
+        nStrDelta = nMaxPen;
     }
-    if (nDexDelta > 12)
+    if (nDexDelta > nMaxBonus)
     {
-        iRemainingDEX = nDexDelta - 12;
-        nDexDelta = 12;
+        iRemainingDEX = nDexDelta - nMaxBonus;
+        nDexDelta = nMaxBonus;
     }
-    if (nDexDelta < -10)
+    if (nDexDelta < nMaxPen)
     {
         iRemainingDEX = nDexDelta + 10;
-        nDexDelta = -10;
+        nDexDelta = nMaxPen;
     }
-    if (nConDelta > 12)
+    if (nConDelta > nMaxBonus)
     {
-        iRemainingCON = nConDelta - 12;
-        nConDelta = 12;
+        iRemainingCON = nConDelta - nMaxBonus;
+        nConDelta = nMaxBonus;
     }
-    if (nConDelta < -10)
+    if (nConDelta < nMaxPen)
     {
         iRemainingCON = nConDelta + 10;
-        nConDelta = -10;
+        nConDelta = nMaxPen;
     }
 
     // Big problem with < 0 to abilities, if they have immunity to ability drain
@@ -525,7 +536,7 @@ void SetShift_02(object oPC, object oTarget)
     if (iRemainingCON > 0)
     {
         int iExtCONBon = FloatToInt(iRemainingCON/2.0);
-        effect eTemporaryHitpoints = EffectTemporaryHitpoints(iExtCONBon * GetCharacterLevel(oPC));
+        effect eTemporaryHitpoints = EffectTemporaryHitpoints(iExtCONBon * GetHitDice(oPC));
         ApplyEffectToObject(DURATION_TYPE_PERMANENT,SupernaturalEffect(eTemporaryHitpoints),oPC);
     }
 
@@ -780,33 +791,43 @@ void ShiftFromKnownArray(int nIndex, int iEpic, object oPC)
     }
 }
 
+// This is a duplicate of PRCRemoveEffectsFromSpell, it prevents calling unneeded includes
+void RemoveEffectsFromPoly(int SpellID, object oTarget)
+{
+  effect eLook = GetFirstEffect(oTarget);
+  while (GetIsEffectValid(eLook)) {
+    if (GetEffectSpellId(eLook) == SpellID)
+      RemoveEffect(oTarget, eLook);
+    eLook = GetNextEffect(oTarget);
+  }
+}
 
 // Remove "dangling" aura effects on trueform shift
 // Now only removes things it should remove (i.e., auras)
 void RemoveAuraEffect( object oPC )
 {
     if ( GetHasSpellEffect(SPELLABILITY_AURA_BLINDING, oPC) )
-        RemoveSpellEffects( SPELLABILITY_AURA_BLINDING, oPC, oPC );
+        RemoveEffectsFromPoly( SPELLABILITY_AURA_BLINDING, oPC);
     if ( GetHasSpellEffect(SPELLABILITY_AURA_COLD, oPC) )
-        RemoveSpellEffects( SPELLABILITY_AURA_COLD, oPC, oPC );
+        RemoveEffectsFromPoly( SPELLABILITY_AURA_COLD, oPC);
     if ( GetHasSpellEffect(SPELLABILITY_AURA_ELECTRICITY, oPC) )
-        RemoveSpellEffects( SPELLABILITY_AURA_ELECTRICITY, oPC, oPC );
+        RemoveEffectsFromPoly( SPELLABILITY_AURA_ELECTRICITY, oPC);
     if ( GetHasSpellEffect(SPELLABILITY_AURA_FEAR, oPC) )
-        RemoveSpellEffects( SPELLABILITY_AURA_FEAR, oPC, oPC );
+        RemoveEffectsFromPoly( SPELLABILITY_AURA_FEAR, oPC);
     if ( GetHasSpellEffect(SPELLABILITY_AURA_FIRE, oPC) )
-        RemoveSpellEffects( SPELLABILITY_AURA_FIRE, oPC, oPC );
+        RemoveEffectsFromPoly( SPELLABILITY_AURA_FIRE, oPC);
     if ( GetHasSpellEffect(SPELLABILITY_AURA_MENACE, oPC) )
-        RemoveSpellEffects( SPELLABILITY_AURA_MENACE, oPC, oPC );
+        RemoveEffectsFromPoly( SPELLABILITY_AURA_MENACE, oPC);
     if ( GetHasSpellEffect(SPELLABILITY_AURA_PROTECTION, oPC) )
-        RemoveSpellEffects( SPELLABILITY_AURA_PROTECTION, oPC, oPC );
+        RemoveEffectsFromPoly( SPELLABILITY_AURA_PROTECTION, oPC);
     if ( GetHasSpellEffect(SPELLABILITY_AURA_STUN, oPC) )
-        RemoveSpellEffects( SPELLABILITY_AURA_STUN, oPC, oPC );
+        RemoveEffectsFromPoly( SPELLABILITY_AURA_STUN, oPC);
     if ( GetHasSpellEffect(SPELLABILITY_AURA_UNEARTHLY_VISAGE, oPC) )
-        RemoveSpellEffects( SPELLABILITY_AURA_UNEARTHLY_VISAGE, oPC, oPC );
+        RemoveEffectsFromPoly( SPELLABILITY_AURA_UNEARTHLY_VISAGE, oPC);
     if ( GetHasSpellEffect(SPELLABILITY_AURA_UNNATURAL, oPC) )
-        RemoveSpellEffects( SPELLABILITY_AURA_UNNATURAL, oPC, oPC );
+        RemoveEffectsFromPoly( SPELLABILITY_AURA_UNNATURAL, oPC);
     if ( GetHasSpellEffect(SPELLABILITY_DRAGON_FEAR, oPC) )
-        RemoveSpellEffects( SPELLABILITY_DRAGON_FEAR, oPC, oPC );
+        RemoveEffectsFromPoly( SPELLABILITY_DRAGON_FEAR, oPC);
 }
 
 
@@ -1663,7 +1684,7 @@ void SetItemSpellPowers(object oItem, object oCreature)
 
 // Determines the level of the shifter class needed to take on
 // oTargets shape.
-// Returns 1-10 for Shifter level
+// Returns 1nMaxPen for Shifter level
 // 1000 means they can never take the shape
 int GetShifterLevelRequired(object oTarget)
 {
@@ -1948,10 +1969,11 @@ int GetCanFormCast(object oCreature)
     case RACIAL_TYPE_BEAST:
     case RACIAL_TYPE_ANIMAL:
     case RACIAL_TYPE_OOZE:
-//    case RACIAL_TYPE_PLANT:
-        // These forms can't cast spells
+	//case RACIAL_TYPE_PLANT:  
+  // These forms can't cast spells
         return FALSE;
         break;
+		
     case RACIAL_TYPE_SHAPECHANGER:
     case RACIAL_TYPE_ELEMENTAL:
     case RACIAL_TYPE_DRAGON:
@@ -1968,6 +1990,7 @@ int GetCanFormCast(object oCreature)
     case RACIAL_TYPE_HALFORC:
     case RACIAL_TYPE_HUMAN:
     case RACIAL_TYPE_HUMANOID_ORC:
+    case RACIAL_TYPE_HUMANOID_GOBLINOID:
     case RACIAL_TYPE_HUMANOID_REPTILIAN:
     case RACIAL_TYPE_FEY:
         break;
@@ -2134,6 +2157,14 @@ int SetShiftFromTemplateValidate(object oPC, string sTemplate, int iEpic)
     return bRetValue;
 }
 
+// helper function to SetVisualTrueForm() for DelayCommand() to work on
+void SetBodyPartTrueForm(object oPC, int i)
+{
+    int nBodyPartValue = GetPersistantLocalInt(oPC,    "AppearanceStoredPart"+IntToString(i));
+    if(GetCreatureBodyPart(i) != nBodyPartValue) // if the stored and current values are different
+        SetCreatureBodyPart(i, nBodyPartValue, oPC);
+}
+
 //returns the PC to their original form
 //purely visual
 void SetVisualTrueForm(object oPC)
@@ -2148,9 +2179,7 @@ void SetVisualTrueForm(object oPC)
         int i;
         for(i=0;i<=20;i++)
         {
-            DelayCommand(1.0,
-                SetCreatureBodyPart(i,
-                    GetPersistantLocalInt(oPC,    "AppearanceStoredPart"+IntToString(i)), oPC));
+            DelayCommand(1.0, SetBodyPartTrueForm(oPC, i));
         }
     }
     else
@@ -2183,27 +2212,27 @@ void SetShiftTrueForm(object oPC)
     if (GetIsObjectValid(oWeapCR))
     {
         //remove creature weapons
-        DelayCommand(0.90, ClearCreatureItem(oPC, oWeapCR));
+        ClearCreatureItem(oPC, oWeapCR);
         //AssignCommand(oPC,ActionUnequipItem(oWeapCR));
     }
     if (GetIsObjectValid(oWeapCL))
     {
         //remove creature weapons
-        DelayCommand(0.90, ClearCreatureItem(oPC, oWeapCL));
+        ClearCreatureItem(oPC, oWeapCL);
         //AssignCommand(oPC,ActionUnequipItem(oWeapCL));
 
     }
     if (GetIsObjectValid(oWeapCB))
     {
         //remove creature weapons
-        DelayCommand(0.90, ClearCreatureItem(oPC, oWeapCB));
+        ClearCreatureItem(oPC, oWeapCB);
         //AssignCommand(oPC,ActionUnequipItem(oWeapCB));
     }
     // if the did an epic form remove the special powers
     object oEpicPowersItem = GetItemPossessedBy(oPC,"EpicShifterPowers");
     if (GetIsObjectValid(oEpicPowersItem))
     {
-        DelayCommand(0.90, ClearCreatureItem(oPC, oEpicPowersItem));
+        ClearCreatureItem(oPC, oEpicPowersItem);
         //RemoveAllItemProperties(oEpicPowersItem);
         RemoveAuraEffect( oPC );
     }
@@ -2253,7 +2282,7 @@ void SetShiftTrueForm(object oPC)
     SetLocalInt(oPC, "RACIAL_TYPE", 0);
 
     // Reset shifted state
-    SetLocalInt(oHide, "nPCShifted", FALSE);
+    SetPersistantLocalInt(oPC, "nPCShifted", FALSE);
 
 }
 

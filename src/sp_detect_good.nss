@@ -54,41 +54,22 @@ of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood or dir
 blocks it.
 
 */
-/*******************************************************************************
-12/03/07 - Script By Dragoncin
-Conjuro Detect good
-*******************************************************************************/
-
-#include "sp_detect_inc"
-
-void main()
-{
-    int Metamagia = GetMetaMagicFeat();
-    Detect_Round1(OBJECT_SELF, ALIGNMENT_GOOD, Metamagia);
-}
-
-
-/*Script del PRC:
 
 #include "prc_inc_s_det"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
+    if(!X2PreSpellCastCode()) return;
 
+    PRCSetSchool(SPELL_SCHOOL_DIVINATION);
 
-    if (!X2PreSpellCastCode())
-    {
-        // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
+    object oCaster = OBJECT_SELF;
+    int nLevel = PRCGetCasterLevel(oCaster);
+    float fDuration = TurnsToSeconds(nLevel) * 10;
 
-    location lTarget = PRCGetSpellTargetLocation();
-    if(GetIsObjectValid(PRCGetSpellTargetObject()))
-        lTarget = GetLocation(PRCGetSpellTargetObject());
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_DETECT), oCaster, fDuration);
 
-    //                                                   "good"
-    DetectAlignmentRound(0, lTarget, ALIGNMENT_GOOD, -1, GetStringByStrRef(4959), VFX_BEAM_HOLY);
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-}        */
+    DetectAlignmentRound(0, GetLocation(oCaster), ALIGNMENT_GOOD, -1, GetStringByStrRef(4959)/*"good"*/, VFX_BEAM_HOLY);
+
+    PRCSetSchool();
+}

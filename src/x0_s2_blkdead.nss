@@ -11,15 +11,9 @@
 //:: Created On:
 //:://////////////////////////////////////////////
 
-#include "prc_inc_clsfunc"
-
 void main()
 {
-
-
-
-
-   int nLevel = GetLevelByClass(CLASS_TYPE_BLACKGUARD, OBJECT_SELF);
+    int nLevel = GetLevelByClass(CLASS_TYPE_BLACKGUARD, OBJECT_SELF);
     effect eSummon;
     float fDelay = 3.0;
     int nDuration = nLevel;
@@ -28,8 +22,5 @@ void main()
     else
      eSummon = EffectSummonCreature("NW_S_GHAST",VFX_FNF_SUMMON_UNDEAD);
 
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, GetSpellTargetLocation(), HoursToSeconds(nDuration));
-//       object oSummon = GetAssociate(ASSOCIATE_TYPE_SUMMONED);
-//   CorpseCrafter(OBJECT_SELF, oSummon); 
-    
+    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, GetSpellTargetLocation(), HoursToSeconds(nDuration));  
 }

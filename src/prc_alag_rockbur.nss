@@ -1,3 +1,4 @@
+#include "prc_inc_sp_tch"
 #include "spinc_common"
 
 void main()
@@ -40,7 +41,7 @@ void main()
             if (!SPResistSpell(OBJECT_SELF, oTarget,nPenetr))
             {
                 // Make touch attack, saving result for possible critical
-                int nTouchAttack = PRCDoRangedTouchAttack(oTarget);;
+                int nTouchAttack = PRCDoRangedTouchAttack(oTarget);
                 if (nTouchAttack > 0)
                 {
                     // Roll the damage of (1d6+1) / level, doing double damage on a crit.

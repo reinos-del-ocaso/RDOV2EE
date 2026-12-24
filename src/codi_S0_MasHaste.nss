@@ -4,9 +4,7 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
-#include "prc_alterations"
-#include "prc_class_const"
-#include "prc_spell_const"
+#include "prc_inc_spells"
 
 void main()
 {

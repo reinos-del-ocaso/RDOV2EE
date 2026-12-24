@@ -16,11 +16,12 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -45,18 +46,18 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     effect eVis = EffectVisualEffect(VFX_IMP_DOOM);
-    effect eLink = CreateDoomEffectsLink();
+    effect eLink = EffectShaken();
 
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
     int nLevel = CasterLvl;
     int nPenetr= CasterLvl + SPGetPenetr();
-    
-    int nMetaMagic = GetMetaMagicFeat();
+
+    int nMetaMagic = PRCGetMetaMagicFeat();
     //Meta-Magic checks
-    if(CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    if(nMetaMagic & METAMAGIC_EXTEND)
     {
         nLevel *= 2;
     }
@@ -67,7 +68,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
 
         //* GZ Engine fix for mind affecting spell
 
-        int nResult = WillSave(oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_MIND_SPELLS);
+        int nResult = WillSave(oTarget, (PRCGetSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_MIND_SPELLS);
         if (nResult == 2)
         {
             if (GetIsPC(OBJECT_SELF)) // only display immune feedback for PCs
@@ -76,12 +77,12 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
             }
             return;
         }
-	  else if (nResult == 1)
-	  {
-		return;
-	  }
+      else if (nResult == 1)
+      {
+        return;
+      }
 
-        nResult = (nResult || MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr));
+        nResult = (nResult || PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr));
         if (!nResult)
         {
             SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);

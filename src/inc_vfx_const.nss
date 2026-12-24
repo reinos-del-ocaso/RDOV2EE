@@ -35,7 +35,6 @@ const int VFX_IMP_PULSE_BOMB            = 469;
 const int VFX_IMP_SILENCE_NO_SOUND      = 470;
 
 const int VFX_BEAM_FLAME                = 444;
-// const int VFX_BEAM_DISINTEGRATE    = 447; // ya la define NWN:EE en nwscript.nss con el mismo valor
 
 const int VFX_DUR_GHOSTLY_PULSE_QUICK   = 295;
 const int VFX_DUR_PROT_ACIDSHIELD       = 448;
@@ -103,7 +102,6 @@ const int WELL                      = 358;
 
 const int NORMAL_ARROW              = 357;
 const int NORMAL_DART               = 359;
-
 
 
 
@@ -264,14 +262,14 @@ const int VFX_IMP_MAG_SOUNDFX                    = 1142;
 
 
 // tornadoheal VFX recolored
-const int VFX_IMP_TORNADO_L_SILENT               = 1146;
-const int VFX_IMP_TORNADO_L_MAG                  = 1147;
-const int VFX_IMP_TORNADO_L_ORA                  = 1148;
-const int VFX_IMP_TORNADO_L_LAW                  = 1149;
-const int VFX_IMP_TORNADO_L_SPR                  = 1150;
-const int VFX_IMP_TORNADO_L_VIO                  = 1151;
-const int VFX_IMP_TORNADO_L_RED                  = 1152;
-const int VFX_IMP_TORNADO_L_SOUNDFX              = 1153;
+const int VFX_IMP_TORNADO_L_SILENT               = 990;
+const int VFX_IMP_TORNADO_L_MAG                  = 991;
+const int VFX_IMP_TORNADO_L_ORA                  = 992;
+const int VFX_IMP_TORNADO_L_LAW                  = 993;
+const int VFX_IMP_TORNADO_L_SPR                  = 994;
+const int VFX_IMP_TORNADO_L_VIO                  = 995;
+const int VFX_IMP_TORNADO_L_RED                  = 996;
+const int VFX_IMP_TORNADO_L_SOUNDFX              = 997;
 
 
 // recolored flame_M effects
@@ -348,9 +346,109 @@ const int VFX_IMP_REDUCE_ABILITY_SCORE_BLU       = 1226;
 const int VFX_IMP_REDUCE_ABILITY_SCORE_PUR       = 1227;
 const int VFX_IMP_REDUCE_ABILITY_SCORE_SOUNDFX   = 1228;
 
-//Baelnorn eyes by Tenjac
-const int VFX_BAELN_EYES            = 808;
+// Nother Set of Shadguy/DN VFX
+const int TOF_VFX_ALARM_AUDIBLE                    = 1229;
+const int TOF_VFX_ALARM_MENTAL                     = 1230;
+const int VFX_COM_HIT_NEGATIVE2                    = 1231;
+const int VFX_COM_HIT_POSITIVE                     = 1232;
+const int VFX_IMP_UNSUMMON_RED                     = 1233;
+const int VFX_IMP_UNSUMMON_YEL                     = 1234;
+const int VFX_FNF_LOS_GREEN_10                     = 1235;
+const int VFX_FNF_LOS_GREEN_20                     = 1236;
+const int VFX_FNF_LOS_GREEN_30                     = 1237;
+const int VFX_FNF_LOS_BLUE_10                      = 1238;
+const int VFX_FNF_LOS_BLUE_20                      = 1239;
+const int VFX_FNF_LOS_BLUE_30                      = 1240;
+const int TOF_VFX_FNF_ALARM_DINGDONG               = 1241;
+const int VFX_IMP_LONGSTRIDER                      = 1242;
+const int VFX_FNF_RUSTING_GRASP                    = 1243;
+const int VFX_IMP_EXPRETREAT                       = 1244;
+const int VFX_DUR_ROOTED_TO_SPOT                   = 1245;
+const int VFX_IMP_DAWN                             = 1246;
+const int VFX_DUR_MARK_OF_THE_HUNTER               = 1247;
+const int VFX_DUR_HEARD                            = 1248;
+const int VFX_DUR_SEEN                             = 1249;
+const int VFX_IMP_SOUND_SYMBOL_NEC                 = 1250;
+const int VFX_IMP_SOUND_SYMBOL_EVO                 = 1251;
+const int VFX_IMP_SOUND_SYMBOL_ENC                 = 1252;
+const int VFX_IMP_SOUND_SYMBOL_DEATH               = 1253;
+const int VFX_IMP_SOUND_SYMBOL_INSANITY            = 1254;
+const int VFX_IMP_SOUND_SYMBOL_WEAKNESS            = 1255;
+const int VFX_IMP_SOUND_SYMBOL_STUNNING            = 1256;
+const int VFX_IMP_SOUND_SYMBOL_FEAR                = 1257;
+const int VFX_IMP_SOUND_SYMBOL_SLEEP               = 1258;
+const int VFX_IMP_SOUND_SYMBOL_PAIN                = 1259;
+const int VFX_FNF_MASS_CURE                        = 1260;
+const int VFX_FNF_MASS_INFLICT                     = 1261;
+const int VFX_IMP_HEALING_X_UNDEAD                 = 1262;
+const int VFX_IMP_BONUS_STRENGTH                   = 1263;
+const int VFX_IMP_BONUS_DEXTERITY                  = 1264;
+const int VFX_IMP_BONUS_CONSTITUTION               = 1265;
+const int VFX_IMP_BONUS_INTELLIGENCE               = 1266;
+const int VFX_IMP_BONUS_WISDOM                     = 1267;
+const int VFX_IMP_BONUS_CHARISMA                   = 1268;
+const int VFX_DUR_BRIGHT_LIGHT_WHITE               = 1269;
+const int VFX_DUR_BRIGHT_LIGHT_RED                 = 1270;
+const int VFX_DUR_BRIGHT_LIGHT_ORANGE              = 1271;
+const int VFX_DUR_BRIGHT_LIGHT_YELLOW              = 1272;
+const int VFX_DUR_BRIGHT_LIGHT_GREEN               = 1273;
+const int VFX_DUR_BRIGHT_LIGHT_BLUE                = 1274;
+const int VFX_DUR_BRIGHT_LIGHT_MAGENTA             = 1275;
+const int VFX_DUR_BRIGHT_LIGHT_RED_TO_ORANGE       = 1276;
+const int VFX_DUR_BRIGHT_LIGHT_ORANGE_TO_YELLOW    = 1277;
+const int VFX_DUR_BRIGHT_LIGHT_YELLOW_TO_GREEN     = 1278;
+const int VFX_DUR_BRIGHT_LIGHT_GREEN_TO_BLUE       = 1279;
+const int VFX_DUR_BRIGHT_LIGHT_BLUE_TO_MAGENTA     = 1280;
+const int VFX_DUR_BRIGHT_LIGHT_MAGENTA_TO_RED      = 1281;
+const int VFX_DUR_BRIGHT_LIGHT_CYAN                = 1282;
+const int VFX_DUR_BRIGHT_LIGHT_WHITE_PULSE_SLOW    = 1283;
+const int VFX_DUR_BRIGHT_LIGHT_RED_PULSE_SLOW      = 1284;
+const int VFX_DUR_BRIGHT_LIGHT_ORANGE_PULSE_SLOW   = 1285;
+const int VFX_DUR_BRIGHT_LIGHT_YELLOW_PULSE_SLOW   = 1286;
+const int VFX_DUR_BRIGHT_LIGHT_GREEN_PULSE_SLOW    = 1287;
+const int VFX_DUR_BRIGHT_LIGHT_BLUE_PULSE_SLOW     = 1288;
+const int VFX_DUR_BRIGHT_LIGHT_INDIGO_PULSE_SLOW   = 1289;
+const int VFX_DUR_BRIGHT_LIGHT_CYAN_PULSE_SLOW     = 1290;
+const int VFX_DUR_BRIGHT_LIGHT_WHITE_PULSE_FAST    = 1291;
+const int VFX_DUR_BRIGHT_LIGHT_RED_PULSE_FAST      = 1292;
+const int VFX_DUR_BRIGHT_LIGHT_ORANGE_PULSE_FAST   = 1293;
+const int VFX_DUR_BRIGHT_LIGHT_YELLOW_PULSE_FAST   = 1294;
+const int VFX_DUR_BRIGHT_LIGHT_GREEN_PULSE_FAST    = 1295;
+const int VFX_DUR_BRIGHT_LIGHT_BLUE_PULSE_FAST     = 1296;
+const int VFX_DUR_BRIGHT_LIGHT_INDIGO_PULSE_FAST   = 1297;
+const int VFX_DUR_BRIGHT_LIGHT_CYAN_PULSE_FAST     = 1298;
+const int VFX_DUR_BRIGHT_LIGHT_RED_ORANGE_DISCO    = 1299;
+const int VFX_DUR_BRIGHT_LIGHT_ORANGE_YELLOW_DISCO = 1300;
+const int VFX_DUR_BRIGHT_LIGHT_YELLOW_GREEN_DISCO  = 1301;
+const int VFX_DUR_BRIGHT_LIGHT_GREEN_BLUE_DISCO    = 1302;
+const int VFX_DUR_BRIGHT_LIGHT_BLUE_MAGENTA_DISCO  = 1303;
+const int VFX_DUR_BRIGHT_LIGHT_MAGENTA_RED_DISCO   = 1304;
+const int VFX_DUR_BRIGHT_LIGHT_DISCO_DISCO_DISCO   = 1305;
+const int VFX_DUR_BRIGHT_LIGHT_WHITE_PULSE_STROBE  = 1306;
+const int VFX_DUR_BRIGHT_LIGHT_RED_PULSE_STROBE    = 1307;
+const int VFX_DUR_BRIGHT_LIGHT_ORANGE_PULSE_STROBE = 1308;
+const int VFX_DUR_BRIGHT_LIGHT_YELLOW_PULSE_STROBE = 1309;
+const int VFX_DUR_BRIGHT_LIGHT_GREEN_PULSE_STROBE  = 1310;
+const int VFX_DUR_BRIGHT_LIGHT_BLUE_PULSE_STROBE   = 1311;
+const int VFX_DUR_BRIGHT_LIGHT_INDIGO_PULSE_STROBE = 1312;
+const int VFX_DUR_BRIGHT_LIGHT_CYAN_PULSE_STROBE   = 1313;
+const int VFX_DUR_BRIGHT_LIGHT_BRASS               = 1314;
+const int VFX_DUR_BRIGHT_LIGHT_GOLD                = 1315;
+const int VFX_DUR_BRIGHT_LIGHT_LIME                = 1316;
+const int VFX_DUR_BRIGHT_LIGHT_TURQUOISE           = 1317;
+const int VFX_DUR_BRIGHT_LIGHT_INDIGO              = 1318;
+const int VFX_DUR_BRIGHT_LIGHT_VIOLET              = 1319;
+const int VFX_FNF_LOS_WHITE_10                     = 1320;
+const int VFX_FNF_LOS_WHITE_20                     = 1321;
+const int VFX_FNF_LOS_WHITE_30                     = 1322;
+const int VFX_FNF_LOS_PURPLE_10                    = 1323;
+const int VFX_FNF_LOS_PURPLE_20                    = 1324;
+const int VFX_FNF_LOS_PURPLE_30                    = 1325;
+const int VFX_DUR_BRIGHT_LIGHT_DISCO_SINGLE        = 1326;
+const int VFX_FNF_LOS_PURPLE_30_SILENT             = 1327;
 
+//Baelnorn eyes by Tenjac
+const int VFX_DUR_BAELN_EYES            = 808;
 
 //Supamans Custom VFX for psionics & epic spells
 const int VFX_IMP_EPIC_GEM_EMERALD      = 809;
@@ -364,8 +462,214 @@ const int PSI_DUR_SHADOW_BODY           = 816;
 const int PSI_FNF_PSYCHIC_CRUSH         = 817;
 const int EPIC_DUR_FLEETNESS_OF_FOOT    = 818;
 const int PSI_DUR_ENERGY_ADAPTATION_ALL = 819;
+const int PSI_DUR_BURST               = 823;
+const int PSI_FNF_CRISIS_OF_LIFE      = 824;
+const int PSI_FNF_RECALL_AGONY        = 825;
+const int PSI_DUR_SYNESTHETE          = 826;
+const int PSI_IMP_CONCUSSION_BLAST    = 827;
+const int PSI_FNF_PSYCHIC_CHIRURGY    = 829;
+const int PSI_FNF_ASTRAL_SEED         = 830;
+const int PSI_DUR_INTELLECT_FORTRESS  = 831;
+const int PSI_DUR_DISPELLING_BUFFER   = 832;
 //Spellfire
-const int VFX_FNF_SPELLF_EXP   =  820;
-const int VFX_IMP_SPELLF_FLAME =  821;
-const int VFX_IMP_SPELLF_HEAL  =  822;
-const int VFX_BEAM_SPELLFIRE   =  823;
+const int VFX_FNF_SPELLF_EXP   =  797;
+const int VFX_IMP_SPELLF_FLAME =  798;
+const int VFX_IMP_SPELLF_HEAL  =  799;
+const int VFX_BEAM_SPELLFIRE   =  800;
+
+const int VFX_DUR_STONE3 = 834;
+const int VFX_DUR_STONE4 = 835;
+const int VFX_DUR_STONE5 = 836;
+const int VFX_DUR_AIR1   = 837;
+const int VFX_DUR_AIR2   = 838;
+
+//split-effects
+const int VFX_DUR_PROT_PRC_STONESKIN     = 839;
+const int VFX_DUR_PROT_PRC_CIRCLEROCK    = 840;
+const int VFX_DUR_PROT_PRC_SHADOW_ARMOR  = 841;
+const int VFX_DUR_PROT_PRC_CIRCLESHAD    = 842;
+
+//////////////////////////////////////////////////
+/* Soopaman's VFX from SMP (Granted to us now)  */
+//////////////////////////////////////////////////
+
+const int VFX_FNF_TORNADO                      = 851;
+const int VFX_IMP_PWBLIND                      = 852;
+const int VFX_IMP_RED_MISSLE                   = 853;
+const int VFX_IMP_MAGRED_SMP                   = 854;
+const int VFX_IMP_ICEWHIP                      = 855;
+const int VFX_IMP_GRN_MISSLE                   = 856;
+const int VFX_IMP_NEGBLAST_ENERGY              = 857;
+const int VFX_DUR_PRISMATIC_SPHERE             = 858;
+const int VFX_FNF_NEWWORD                      = 859;
+const int VFX_DUR_BIGBYS_BIGBLUE_HAND2         = 860;
+const int VFX_FNF_AWAKEN                       = 861;
+const int VFX_FNF_CHAOSHAMMER                  = 862;
+const int VFX_FNF_OTIL_COLDSPHERE              = 863;
+const int VFX_DUR_MAZE                         = 864;
+const int VFX_DUR_CHILL_SHIELD                 = 865;
+const int VFX_FNF_DRAGON_STRIKE                = 866;
+const int VFX_DUR_SHADOWS_ANTILIGHT            = 867;
+const int VFX_DUR_PROTECTION_ARROWS            = 868;
+const int VFX_FNF_HELLFIRE                     = 869;
+const int VFX_FNF_HELLFIRESTORM                = 870;
+const int VFX_DUR_BLUESHIELDPROTECT            = 871;
+const int VFX_IMP_REGENERATE_IMPACT            = 872;
+const int VFX_FNF_BATSGIB                      = 873;
+const int VFX_DUR_STORM_OF_VENGEANCE           = 874;
+const int VFX_IMP_FREEDOM                      = 875;
+const int VIM_IMP_DIMENSIONDOOR_IN             = 876;
+const int VIM_IMP_DIMENSIONDOOR_OUT            = 877;
+const int VFX_DUR_ANTILIFE_SHELL               = 878;
+const int VFX_DUR_LIGHTNING_SHELL              = 879;
+const int VFX_IMP_DISENTIGRATION               = 880;
+const int VFX_IMP_DIMENSIONANCHOR              = 881;
+const int VFX_IMP_DIMENSIONLOCK                = 882;
+const int VFX_FNF_GLITTERDUST                  = 883;
+const int VFX_FNF_INSANITY                     = 884;
+const int VFX_IMP_IMPRISONMENT                 = 885;
+const int VFX_DUR_PROTECTION_ENERGY_ACID       = 886;
+const int VFX_DUR_PROTECTION_ENERGY_COLD       = 887;
+const int VFX_DUR_PROTECTION_ENERGY_FIRE       = 888;
+const int VFX_DUR_PROTECTION_ENERGY_ELECT      = 889;
+const int VFX_DUR_PROTECTION_ENERGY_SONIC      = 890;
+const int VFX_DUR_PRISMATIC_WALL               = 891;
+const int VFX_FNF_FEEBLEMIND                   = 892;
+const int VFX_FNF_SUMMON_NATURES_ALLY_1        = 893;
+const int VFX_FNF_MAGIC_WEAPON                 = 894;
+const int VFX_FNF_DEATH_WATCH                  = 895;
+const int VFX_IMP_FAERIE_FIRE                  = 896;
+const int VFX_DUR_RESISTANCE                   = 897;
+const int VFX_IMP_EPIC_GEM_EMERALD_SMP         = 898;
+const int VFX_IMP_EPIC_GEM_SAPPHIRE_SMP        = 899;
+const int VFX_IMP_EPIC_GEM_DIAMOND_SMP         = 900;
+const int VFX_PERM_ELEMENTAL_SAVANT_WATER      = 901;
+const int VFX_PERM_ELEMENTAL_SAVANT_FIRE       = 902;
+const int VFX_FNF_SOUL_TRAP                    = 903;
+const int VFX_DUR_AURA_LAW                     = 904;
+const int VFX_DUR_SHIELD_OF_FAITH              = 905;
+const int VFX_FNF_CALM_ANIMALS                 = 906;
+const int VFX_DUR_ENTROPIC_SHIELD              = 907;
+const int VFX_DUR_FLOATING_DISK                = 908;
+const int VFX_DUR_OBSCURING_MIST               = 909;
+const int VFX_IMP_MAGIC_ROCK                   = 910;
+const int VFX_IMP_SHILLELAGH                   = 911;
+const int VFX_FNF_METEORSWARM_IMPACT           = 912;
+const int VFX_FNF_SMP_GATE                     = 913;
+const int VFX_FNF_ARMAGEDDON                   = 914;
+const int VFX_DUR_SPHERE_OF_ANHILIATION        = 915;
+const int VFX_DUR_CHAOS_CLOAK                  = 916;
+const int VFX_AOE_DESECRATE_20                 = 917;
+const int VFX_AOE_DESECRATE_100                = 918;
+const int VFX_FNF_INVISIBILITY_SPHERE          = 919;
+const int VFX_DUR_DAYLIGHT                     = 920;
+const int VFX_DUR_FLAMING_SPHERE               = 921;
+const int VFX_FNF_VAMPIRIC_DRAIN_PRC           = 922;
+const int VFX_FNF_BLASPHEMY                    = 923;
+const int VFX_DUR_SHIELD_OF_LAW                = 924;
+const int VFX_DUR_UNHOLY_AURA_SMP              = 925;
+const int VFX_DUR_HOLY_AURA_SMP                = 926;
+const int VFX_DUR_PROT_IRON_SKIN               = 927;
+const int VFX_FNF_EARTHQUAKE_FISSURE           = 928;
+const int VFX_FNF_ORDERS_WRATH                 = 929;
+const int VFX_DUR_RAINBOW_PATTERN              = 930;
+const int VFX_FNF_HOLY_SMITE_BATMAN            = 931;
+const int VFX_FNF_P2P_TESTER_OF_D3WM           = 932;
+const int VFX_FNF_PYRO_FIREWORKS_REDORANGE     = 933;
+const int VFX_DUR_BLOOD_FOUNTAIN               = 934;
+const int VFX_IMP_DISENTIGRATION_SMP           = 935;
+const int VFX_IMP_SPARKS                       = 936;
+const int VFX_AOE_FORBIDDANCE                  = 937;
+const int VFX_DUR_CROWN_OF_GLORY               = 938;
+const int VFX_DUR_ARMOR_OF_DARKNESS            = 939;
+const int VFX_FNF_MAGIC_VESTAMENT              = 940;
+const int VFX_DUR_FREEDOM_MOVEMENT             = 941;
+const int VFX_PRC_FNF_EARTHQUAKE_SMP           = 942;
+const int VFX_DUR_TEMPORAL_STASIS              = 943;
+const int VFX_DUR_RESILIENT_SPHERE             = 944;
+const int VFX_DUR_DEATHWARD                    = 945;
+const int VFX_DUR_PHASE_DOOR                   = 946;
+const int VFX_FNF_SCINTILLATING_PATTERN        = 947;
+const int VFX_IMP_DRAGONBLAST                  = 948;
+const int VFX_FNF_DEEP_SLUMBER                 = 949;
+const int VFX_AOE_ZONE_OF_TRUTH                = 950;
+
+const int VFX_IMP_FAERIE_FIRE_BLUE             = 951;
+const int VFX_IMP_FAERIE_FIRE_GREEN            = 952;
+const int VFX_IMP_FAERIE_FIRE_VIOLET           = 953;
+
+//Tenser's Floating discs
+const int VFX_DUR_FLOATING_DISK_BLUE          = 954;
+const int VFX_DUR_FLOATING_DISK_GREEN         = 955;
+const int VFX_DUR_FLOATING_DISK_YELLOW        = 956;
+const int VFX_DUR_FLOATING_DISK_ORANGE        = 957;
+const int VFX_DUR_FLOATING_DISK_RED           = 958;
+const int VFX_DUR_FLOATING_DISK_PURPLE        = 959;
+const int VFX_DUR_FLOATING_DISK_GREY          = 960;
+
+//Recolored Dragon Disciple breath weapon
+const int VFX_FNF_DRAGBREATHACID              = 961;
+const int VFX_FNF_DRAGBREATHCOLD              = 962;
+const int VFX_FNF_DRAGBREATHELEC              = 963;
+const int VFX_FNF_DRAGBREATHSONIC             = 964;
+const int VFX_FNF_DRAGBREATHHOLY              = 965;
+const int VFX_FNF_DRAGBREATHGAS               = 966;
+const int VFX_FNF_DRAGBREATHMIND              = 967;
+const int VFX_FNF_DRAGBREATHODD               = 968;
+
+//Consecrate/Desecrate Effects
+const int VFX_TN_DES_20                      = 801;
+const int VFX_TN_DES_100                     = 802;
+const int VFX_CON_20                         = 803;
+const int VFX_DES_20                         = 804;
+
+//ioun stones
+const int VFX_IOUN_STONE_GREY                = 969;
+const int VFX_IOUN_STONE_ROSE                = 970;
+const int VFX_IOUN_STONE_CLEAR               = 971;
+const int VFX_IOUN_STONE_PALEBLUE            = 972;
+const int VFX_IOUN_STONE_SCARLETBLUE         = 973;
+const int VFX_IOUN_STONE_INCANBLUE           = 974;
+const int VFX_IOUN_STONE_RED                 = 975;
+const int VFX_IOUN_STONE_PINK                = 976;
+const int VFX_IOUN_STONE_PINKGREEN           = 977;
+const int VFX_IOUN_STONE_BLUE                = 978;
+const int VFX_IOUN_STONE_PURPLE              = 979;
+const int VFX_IOUN_STONE_IRIDESCENT          = 980;
+const int VFX_IOUN_STONE_PALEGREEN           = 981;
+const int VFX_IOUN_STONE_WHITE               = 982;
+const int VFX_IOUN_STONE_LAVENDER            = 983;
+const int VFX_IOUN_STONE_LAVENDERGREEN       = 984;
+
+const int VFX_FNF_ACIDSTORM                  = 1014;
+const int VFX_FNF_EXPLOSION_ACID             = 821;
+const int VFX_FNF_EXPLOSION_COLD             = 822;
+const int VFX_DUR_SYMB_DEATH                 = 783;
+const int VFX_DUR_SYMB_FEAR                  = 784;
+const int VFX_DUR_SYMB_INSAN                 = 785;
+const int VFX_DUR_SYMB_PAIN                  = 786;
+const int VFX_DUR_SYMB_PERS                  = 787;
+const int VFX_DUR_SYMB_SLEEP                 = 788;
+const int VFX_DUR_SYMB_STUN                  = 789;
+const int VFX_DUR_SYMB_WEAK                  = 790;
+const int VFX_DUR_GLYPH_OF_WARDING_BLUE      = 791;
+const int VFX_DUR_GLYPH_OF_WARDING_COLD      = 792;
+const int VFX_DUR_GLYPH_OF_WARDING_RED       = 793;
+const int VFX_DUR_GLYPH_OF_WARDING_VIOLET    = 794;
+const int VFX_DUR_GLYPH_OF_WARDING_WHITE     = 795;
+const int VFX_DUR_GLYPH_OF_WARDING_YELLOW    = 796;
+
+const int VFX_DUR_AURA_CHAOS     = 752;//violet
+const int VFX_DUR_AURA_EVIL      = 753;//red
+const int VFX_DUR_AURA_GOOD      = 754;//yellow
+const int VFX_DUR_AURA_LAW2      = 755;//blue
+const int VFX_DUR_AURA_UNDEAD    = 756;//?
+const int VFX_DUR_GR_AURA_CHAOS  = 757;
+const int VFX_DUR_GR_AURA_EVIL   = 758;
+const int VFX_DUR_GR_AURA_GOOD   = 759;
+const int VFX_DUR_GR_AURA_LAW    = 760;
+const int VFX_DUR_GR_AURA_UNDEAD = 761;
+const int VFX_DUR_DETECT         = 762;
+const int VFX_IMP_DIVINE_STRIKE_ACID = 764;
+const int VFX_IMP_DIVINE_STRIKE_COLD = 765;
+const int VFX_IMP_DIVINE_STRIKE_SONIC = 766;

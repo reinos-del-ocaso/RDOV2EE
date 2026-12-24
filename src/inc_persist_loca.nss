@@ -18,6 +18,11 @@
 */
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
+//:: Adapted by ebonfowl to fix the Beamdog local variable bug
+//:: Functions all still intuitively work the same way
+//:: Only difference is the variables all run through SQL rather than via the hide token
+//:: Dedicated to Edgar, the real Ebonfowl
+//:://////////////////////////////////////////////
 
 //////////////////////////////////////////////////
 /* Function prototypes                          */
@@ -27,12 +32,15 @@
  * Gets the token item inside the given creature's hide, on which the persistant
  * variables are stored on.
  * If a token does not exist already, one is created.
- * WARNING: Behaviour is not determined if this is called on a non-creature object.
+ * WARNING: If called on a non-creature object, returns the object itself.
  *
  * @param oPC The creature whose storage token to get
+ * @param bAMS - TRUE will return special token for alternate magic system buckup info
  * @return    The creature's storage token
+ *
+ * GetNSBToken - special token for New Spellbook System information
  */
-object GetHideToken(object oPC);
+//object GetHideToken(object oPC, int bAMS = FALSE);
 
 /**
  * Set a local string variable on the creature's storage token.
@@ -182,24 +190,34 @@ void DeletePersistantLocalObject(object oPC, string sName);
 /*                  Includes                    */
 //////////////////////////////////////////////////
 
-#include "inc_item_props"
+#include "prc_inc_skin"
+
+// SQL include
+#include "inc_persistsql"
 
 
 //////////////////////////////////////////////////
 /* Function defintions                          */
 //////////////////////////////////////////////////
 
-object GetHideToken(object oPC)
+object GetHideToken(object oPC, int bAMS = FALSE)
 {
+    string sCache = bAMS ? "PRC_AMSTokenCache" : "PRC_HideTokenCache";
+    string sTag = bAMS ? "AMS_Token" : "HideToken";
+
+    // Creatureness check - non-creatures don't get persistent storage from here
+    if(!(GetObjectType(oPC) == OBJECT_TYPE_CREATURE))
+        return oPC; // Just return a reference to the object itself
+
     object oHide = GetPCSkin(oPC);
-    object oToken = GetLocalObject(oPC, "PRC_HideTokenCache");
+    object oToken = GetLocalObject(oPC, sCache);
 
     if(!GetIsObjectValid(oToken))
     {
         object oTest = GetFirstItemInInventory(oHide);
         while(GetIsObjectValid(oTest))
         {
-            if(GetTag(oTest) == "HideToken")
+            if(GetTag(oTest) == sTag)
             {
                 oToken = oTest;
                 break;//exit while loop
@@ -208,30 +226,22 @@ object GetHideToken(object oPC)
         }
         if(!GetIsObjectValid(oToken))
         {
-            oTest = GetFirstItemInInventory(oPC);
-            while(GetIsObjectValid(oTest))
-            {
-                if(GetTag(oTest) == "HideToken")
-                {
-                    oToken = oTest;
-                    break;//exit while loop
-                }
-                oTest = GetNextItemInInventory(oPC);
-            }
+            oToken = GetItemPossessedBy(oPC, sTag);
 
             // Move the token to hide's inventory
             if(GetIsObjectValid(oToken))
                 AssignCommand(oHide, ActionTakeItem(oToken, oPC)); // Does this work? - Ornedan
-        }
-        if(!GetIsObjectValid(oToken))
-        {
-    //        oToken = CreateItemOnObject("hidetoken", oPC);
-    //        AssignCommand(oHide, ActionTakeItem(oToken, oPC));
-            oToken = CreateItemOnObject("hidetoken", oHide);
+            else
+            {
+                //oToken = CreateItemOnObject("hidetoken", oPC);
+                //AssignCommand(oHide, ActionTakeItem(oToken, oPC));
+                oToken = CreateItemOnObject("hidetoken", oHide, 1, sTag);
+            }
         }
 
+        AssignCommand(oToken, SetIsDestroyable(FALSE));
         // Cache the token so that there needn't be multiple loops over an inventory
-        SetLocalObject(oPC, "PRC_HideTokenCache", oToken);
+        SetLocalObject(oPC, sCache, oToken);
         //- If the cache reference is found to break under any conditions, uncomment this.
         //looks like logging off then back on without the server rebooting breaks it
         //I guess because the token gets a new ID, but the local still points to the old one
@@ -243,93 +253,184 @@ object GetHideToken(object oPC)
 
 void SetPersistantLocalString(object oPC, string sName, string sValue)
 {
-    object oToken = GetHideToken(oPC);
-    SetLocalString(oToken, sName, sValue);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        SQLocalsPlayer_SetString(oPC, sName, sValue);
+    }
+    else
+    {
+        SetLocalString(oPC, sName, sValue);
+    }
 }
+
+/* void SetPersistantLocalString(object oPC, string sName, string sValue)
+{
+    if(GetIsPC(oPC))
+    {
+        SQLocalsPlayer_SetString(oPC, sName, sValue);
+    }
+    else
+    {
+        SetLocalString(oPC, sName, sValue);
+    }
+} */
 
 void SetPersistantLocalInt(object oPC, string sName, int nValue)
 {
-    object oToken = GetHideToken(oPC);
-    SetLocalInt(oToken, sName, nValue);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        SQLocalsPlayer_SetInt(oPC, sName, nValue);
+    }
+    else
+    {
+        SetLocalInt(oPC, sName, nValue);
+    }
 }
 
 void SetPersistantLocalFloat(object oPC, string sName, float fValue)
 {
-    object oToken = GetHideToken(oPC);
-    SetLocalFloat(oToken, sName, fValue);
+	if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        SQLocalsPlayer_SetFloat(oPC, sName, fValue);
+    }
+    else
+    {
+        SetLocalFloat(oPC, sName, fValue);
+    }
 }
 
 void SetPersistantLocalLocation(object oPC, string sName, location lValue)
 {
-    object oToken = GetHideToken(oPC);
-    SetLocalLocation(oToken, sName, lValue);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        SQLocalsPlayer_SetLocation(oPC, sName, lValue);
+    }
+    else
+    {
+        SetLocalLocation(oPC, sName, lValue);
+    }
 }
 
 void SetPersistantLocalObject(object oPC, string sName, object oValue)
 {
-    object oToken = GetHideToken(oPC);
-    SetLocalObject(oToken, sName, oValue);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        SQLocalsPlayer_SetObject(oPC, sName, oValue);
+    }
+    else
+    {
+        SetLocalObject(oPC, sName, oValue);
+    }
 }
 
 string GetPersistantLocalString(object oPC, string sName)
 {
-    object oToken = GetHideToken(oPC);
-    return GetLocalString(oToken, sName);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        return SQLocalsPlayer_GetString(oPC, sName);
+    }
+    return GetLocalString(oPC, sName);
 }
 
 int GetPersistantLocalInt(object oPC, string sName)
 {
-    object oToken = GetHideToken(oPC);
-    return GetLocalInt(oToken, sName);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        return SQLocalsPlayer_GetInt(oPC, sName);
+    }
+    return GetLocalInt(oPC, sName);
 }
 
 float GetPersistantLocalFloat(object oPC, string sName)
 {
-    object oToken = GetHideToken(oPC);
-    return GetLocalFloat(oToken, sName);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        return SQLocalsPlayer_GetFloat(oPC, sName);
+    }
+    return GetLocalFloat(oPC, sName);
 }
 
 location GetPersistantLocalLocation(object oPC, string sName)
 {
-    object oToken = GetHideToken(oPC);
-    return GetLocalLocation(oToken, sName);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        return SQLocalsPlayer_GetLocation(oPC, sName);
+    }
+    return GetLocalLocation(oPC, sName);
 }
 
 object GetPersistantLocalObject(object oPC, string sName)
 {
-    object oToken = GetHideToken(oPC);
-    return GetLocalObject(oToken, sName);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        // Additional check since the OID returned may be invalid, but not actually OBJECT_INVALID
+        object oReturn = SQLocalsPlayer_GetObject(oPC, sName);
+        if(GetIsObjectValid(oReturn)) return oReturn;
+        return OBJECT_INVALID;
+    }
+    return GetLocalObject(oPC, sName);
 }
 
 void DeletePersistantLocalString(object oPC, string sName)
 {
-    object oToken = GetHideToken(oPC);
-    DeleteLocalString(oToken, sName);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        SQLocalsPlayer_DeleteString(oPC, sName);
+    }
+    else
+    {
+        DeleteLocalString(oPC, sName);
+    }
 }
 
 void DeletePersistantLocalInt(object oPC, string sName)
 {
-    object oToken = GetHideToken(oPC);
-    DeleteLocalInt(oToken, sName);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        SQLocalsPlayer_DeleteInt(oPC, sName);
+    }
+    else
+    {
+        DeleteLocalInt(oPC, sName);
+    }
 }
 
 void DeletePersistantLocalFloat(object oPC, string sName)
 {
-    object oToken = GetHideToken(oPC);
-    DeleteLocalFloat(oToken, sName);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        SQLocalsPlayer_DeleteFloat(oPC, sName);
+    }
+    else
+    {
+        DeleteLocalFloat(oPC, sName);
+    }
 }
 
 void DeletePersistantLocalLocation(object oPC, string sName)
 {
-    object oToken = GetHideToken(oPC);
-    DeleteLocalLocation(oToken, sName);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        SQLocalsPlayer_DeleteLocation(oPC, sName);
+    }
+    else
+    {
+        DeleteLocalLocation(oPC, sName);
+    }
 }
 
 void DeletePersistantLocalObject(object oPC, string sName)
 {
-    object oToken = GetHideToken(oPC);
-    DeleteLocalObject(oToken, sName);
+    if(GetIsPC(oPC) == TRUE && GetMaster(oPC) == OBJECT_INVALID && !GetIsDMPossessed(oPC))
+    {
+        SQLocalsPlayer_DeleteObject(oPC, sName);
+    }
+    else
+    {
+        DeleteLocalObject(oPC, sName);
+    }
 }
 
 // Test main
-//svoid main(){}
+
+// void main() {}

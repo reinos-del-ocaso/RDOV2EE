@@ -1,14 +1,14 @@
-#include "spinc_common"
-
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 void main()
 {
     // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
     if (!X2PreSpellCastCode()) return;
 
-    SPSetSchool(SPELL_SCHOOL_NECROMANCY);
-    object oTarget = GetSpellTargetObject();
+    PRCSetSchool(SPELL_SCHOOL_NECROMANCY);
+    object oTarget = PRCGetSpellTargetObject();
     int nCasterLvl = PRCGetCasterLevel();
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
         int nPenetr = nCasterLvl + SPGetPenetr();
 
     int nMissiles = nCasterLvl/2;
@@ -17,8 +17,8 @@ void main()
     float fDelay2, fTime;
     int nCnt;
 
-        effect eBolt = EffectBeam(VFX_BEAM_BLACK, OBJECT_SELF, BODY_NODE_HAND);
-    effect eMissile = EffectVisualEffect(VFX_BEAM_BLACK);
+        effect eBolt = EffectBeam(VFX_BEAM_EVIL, OBJECT_SELF, BODY_NODE_HAND);
+    effect eMissile = EffectVisualEffect(VFX_BEAM_EVIL);
     effect eVis = EffectVisualEffect(VFX_IMP_NEGATIVE_ENERGY);
     effect eDazed=EffectDazed();
 
@@ -31,7 +31,7 @@ void main()
         if (nMissiles > 7) nMissiles = 7;
 
         //Make SR Check
-        if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr))
+        if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr))
         {
             //Apply a single damage hit for each missile instead of as a single mass
             for (nCnt = 1; nCnt <= nMissiles; nCnt++)
@@ -39,27 +39,28 @@ void main()
                 //Roll damage
                 int nDam = d8(2);
                 //Enter Metamagic conditions
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                 {
                       nDam = 16;//Damage is at max
                 }
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                if ((nMetaMagic & METAMAGIC_EMPOWER))
                 {
                       nDam = nDam + nDam/2; //Damage/Healing is +50%
                 }
-
+				nDam += SpellDamagePerDice(OBJECT_SELF, 2);
                fTime = fDelay;
                fDelay2 += 0.1;
                fTime += fDelay2;
 
                //Set damage effect
-                effect eDam = EffectDamage(nDam, DAMAGE_TYPE_MAGICAL);
+                effect eDam = PRCEffectDamage(oTarget, nDam, DAMAGE_TYPE_MAGICAL);
 
               SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eBolt, oTarget, 1.0,FALSE);
 
                 if(MyPRCGetRacialType(oTarget) != RACIAL_TYPE_UNDEAD)
                 {
                    DelayCommand(fTime, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
+                   PRCBonusDamage(oTarget);
                    DelayCommand(fTime, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eVis, oTarget,0.0,FALSE));
                    //DelayCommand(fDelay2, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eBolt, oTarget,1.0));
 
@@ -68,7 +69,7 @@ void main()
 
             }
              //Make reflex save
-                if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, GetSpellSaveDC()+GetChangesToSaveDC(oTarget,OBJECT_SELF)))
+                if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, PRCGetSaveDC(oTarget,OBJECT_SELF)))
                 {
                    DelayCommand(fTime, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eVis, oTarget,6.0));
 
@@ -90,6 +91,6 @@ void main()
         }
 
 
-        SPSetSchool();
+        PRCSetSchool();
 
 }

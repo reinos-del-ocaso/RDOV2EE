@@ -18,10 +18,10 @@
 //:: Last Updated By: Preston Watamaniuk, On: May 8, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_alterations"
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -46,10 +46,10 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
 
     //Declare major variables  ( fDist / (3.0f * log( fDist ) + 2.0f) )
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nDamage = 0;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nCnt;
     effect eMissile = EffectVisualEffect(VFX_IMP_MIRV);
     effect eVis = EffectVisualEffect(VFX_IMP_MAGBLUE);
@@ -67,7 +67,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
             nMissiles = 15;
         }
         //Make SR Check
-        if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLvl+SPGetPenetr(), fDelay))
+        if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nCasterLvl+SPGetPenetr(), fDelay))
         {
             //Apply a single damage hit for each missile instead of as a single mass
             for (nCnt = 1; nCnt <= nMissiles; nCnt++)
@@ -75,22 +75,29 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
                 //Roll damage
                 int nDam = d4(1) + 1;
                 //Enter Metamagic conditions
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                 {
                       nDam = 5;//Damage is at max
                 }
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                if ((nMetaMagic & METAMAGIC_EMPOWER))
                 {
                       nDam = nDam + nDam/2; //Damage/Healing is +50%
+                }
+                nDam += SpellDamagePerDice(OBJECT_SELF, 1);
+                if(nCnt == 1) 
+                {	
+                	//nDam += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF);
+                	PRCBonusDamage(oTarget);
                 }
                 fTime = fDelay;
                 fDelay2 += 0.1;
                 fTime += fDelay2;
 
                 //Set damage effect
-                effect eDam = EffectDamage(nDam, DAMAGE_TYPE_MAGICAL);
+                effect eDam = PRCEffectDamage(oTarget, nDam, DAMAGE_TYPE_MAGICAL);
                 //Apply the MIRV and damage effect
                 DelayCommand(fTime, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
+                
                 DelayCommand(fTime, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eVis, oTarget,0.0f,FALSE));
                 DelayCommand(fDelay2, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eMissile, oTarget));
              }

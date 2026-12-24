@@ -426,7 +426,10 @@ void CIB_ponerMarcaPropietarioYMostrarMensajeAdquisicion( object acquiredBy, obj
     SetLocalInt( acquiredItem, CIB_estado_VN, CIB_estado_POSEIDO );
     SetLocalString( acquiredItem, CIB_nombrePropietario_VN, GetName(acquiredBy, TRUE) );
     SetLocalObject( acquiredItem, CIB_refPropietario_VN, acquiredBy );
-    CIB_avisarEquipo( acquiredBy, "", acquiredBy, " toma un/a "+GetName(acquiredItem) );
+    if( GetLocalInt( acquiredItem, "RDOdevArma" ) ) // (12/2026) arma recuperada tras un desarme: sin aviso
+        DeleteLocalInt( acquiredItem, "RDOdevArma" );
+    else
+        CIB_avisarEquipo( acquiredBy, "", acquiredBy, " toma un/a "+GetName(acquiredItem) );
 }
 
 // funcion privada

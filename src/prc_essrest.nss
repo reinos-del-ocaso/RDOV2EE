@@ -6,7 +6,7 @@
 void RestMeUp(object oPC)
 {
     FloatingTextStringOnCreature("*You feel refreshed*", oPC, FALSE);
-    ForceRest(oPC);
+    ForceRest(oPC); DelayCommand( 2.0, ExecuteScript( "rdo_arcana", oPC ) );
     if (GetIsEpicCleric(oPC) || GetIsEpicDruid(oPC) ||
         GetIsEpicSorcerer(oPC) || GetIsEpicWizard(oPC))
     {

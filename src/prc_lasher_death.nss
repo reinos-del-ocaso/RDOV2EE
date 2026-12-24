@@ -10,9 +10,7 @@
 //:: Modified: Nov 5, 2005
 //:://////////////////////////////////////////////
 
-//compiler would completely crap itself unless this include was here
-#include "inc_2dacache"
-#include "spinc_common"
+#include "prc_inc_combat"
 
 void main()
 {

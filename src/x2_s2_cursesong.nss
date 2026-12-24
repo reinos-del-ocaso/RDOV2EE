@@ -14,8 +14,6 @@
 //:://////////////////////////////////////////////
 //:: Last Updated By: Andrew Nobbs May 20, 2003
 
-#include "x2_i0_spells"
-#include "prc_class_const"
 #include "prc_inc_clsfunc"
 
 void main()
@@ -27,16 +25,21 @@ void main()
         return;
    }
 
-    if (GetHasEffect(EFFECT_TYPE_SILENCE,OBJECT_SELF))
+    if (PRCGetHasEffect(EFFECT_TYPE_SILENCE,OBJECT_SELF))
     {
         FloatingTextStrRefOnCreature(85764,OBJECT_SELF); // not useable when silenced
         return;
     }
 
     //RemoveOldSongEffects(OBJECT_SELF,GetSpellId());
-    
+
     //Declare major variables
-    int nLevel = GetLevelByClass(CLASS_TYPE_BARD) + GetLevelByClass(CLASS_TYPE_MINSTREL_EDGE)/2;
+    int nLevel = GetLevelByClass(CLASS_TYPE_BARD) +
+                 GetLevelByClass(CLASS_TYPE_DIRGESINGER) +
+				 GetLevelByClass(CLASS_TYPE_FOCHLUCAN_LYRIST) +
+				 GetLevelByClass(CLASS_TYPE_SUBLIME_CHORD) +
+                 GetLevelByClass(CLASS_TYPE_VIRTUOSO);
+
     int nRanks = GetSkillRank(SKILL_PERFORM);
     if (GetHasFeat(FEAT_DRAGONSONG, OBJECT_SELF)) nRanks+= 2;
     int nPerform = nRanks;
@@ -257,7 +260,7 @@ void main()
         nAC = 3;
         nSkill = 2;
     }
-    else if(nPerform >= 18 && nLevel >= 12)
+    else if(nPerform >= 18 && nLevel >= 11)
     {
         nAttack = 2;
         nDamage = 2;
@@ -326,7 +329,7 @@ void main()
     effect eVis = EffectVisualEffect(VFX_IMP_DOOM);
 
     eAttack = EffectAttackDecrease(nAttack);
-    eDamage = EffectDamageDecrease(nDamage, DAMAGE_TYPE_SLASHING);
+    eDamage = EffectDamageDecrease(nDamage, DAMAGE_TYPE_BLUDGEONING|DAMAGE_TYPE_PIERCING|DAMAGE_TYPE_SLASHING);
     effect eLink = EffectLinkEffects(eAttack, eDamage);
 
     if(nWill > 0)
@@ -343,12 +346,6 @@ void main()
     {
         eReflex = EffectSavingThrowDecrease(SAVING_THROW_REFLEX, nReflex);
         eLink = EffectLinkEffects(eLink, eReflex);
-    }
-    if(nHP > 0)
-    {
-        //SpeakString("HP Bonus " + IntToString(nHP));
-        eHP = EffectDamage(nHP, DAMAGE_TYPE_SONIC, DAMAGE_POWER_NORMAL);
-//        eLink = EffectLinkEffects(eLink, eHP);
     }
     if(nAC > 0)
     {
@@ -383,24 +380,35 @@ void main()
         if(spellsIsTarget(oTarget, SPELL_TARGET_SELECTIVEHOSTILE, OBJECT_SELF))
         {
              // * GZ Oct 2003: If we are deaf, we do not have negative effects from curse song
-            if (!GetHasEffect(EFFECT_TYPE_DEAF,oTarget))
+            if (!PRCGetHasEffect(EFFECT_TYPE_SILENCE,oTarget) && !PRCGetHasEffect(EFFECT_TYPE_DEAF,oTarget))
             {
-                    RemoveSongEffects(GetSpellId(),OBJECT_SELF,oTarget);
+                RemoveSongEffects(GetSpellId(),OBJECT_SELF,oTarget);
+                int nRace = MyPRCGetRacialType(oTarget);
 
-                    if (nHP > 0 && !GetLocalInt(oTarget, sCurseSongHP))
-                    {
-                        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_SONIC), oTarget);
-                        DelayCommand(0.01, ApplyEffectToObject(DURATION_TYPE_INSTANT, eHP, oTarget));
-                        SetLocalInt(oTarget, sCurseSongHP, TRUE);
-                        DelayCommand(RoundsToSeconds(nDuration),DeleteLocalInt(oTarget, sCurseSongHP));
-                    }
+                // Undead and Constructs are immune to mind effecting abilities.
+                // A bard with requiem can effect undead
+                if ((nRace == RACIAL_TYPE_UNDEAD && GetHasFeat(FEAT_REQUIEM, OBJECT_SELF)) || nRace != RACIAL_TYPE_UNDEAD && nRace != RACIAL_TYPE_CONSTRUCT || GetIsWarforged(oTarget))
+                {
+                    // Even with requiem, they have half duration
+                    if (nRace == RACIAL_TYPE_UNDEAD) nDuration /= 2;
 
-                    if (!GetIsDead(oTarget))
-                    {
-                        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration));
-                        DelayCommand(GetRandomDelay(0.1,0.5),ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
-                        //StoreSongRecipient(oTarget, OBJECT_SELF, GetSpellId(), nDuration);
-                   }
+                        if (nHP > 0 && !GetLocalInt(oTarget, sCurseSongHP))
+                        {
+                            eHP = PRCEffectDamage(oTarget, nHP, DAMAGE_TYPE_SONIC, DAMAGE_POWER_NORMAL);
+                            ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_SONIC), oTarget);
+                            DelayCommand(0.01, ApplyEffectToObject(DURATION_TYPE_INSTANT, eHP, oTarget));
+                            SetLocalInt(oTarget, sCurseSongHP, TRUE);
+                            DelayCommand(RoundsToSeconds(nDuration),DeleteLocalInt(oTarget, sCurseSongHP));
+                        }
+
+                        if (!GetIsDead(oTarget))
+                        {
+                            ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration));
+                            DelayCommand(PRCGetRandomDelay(0.1,0.5), ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
+                            //StoreSongRecipient(oTarget, OBJECT_SELF, GetSpellId(), nDuration);
+                        }
+                        
+                }
             }
             else
             {

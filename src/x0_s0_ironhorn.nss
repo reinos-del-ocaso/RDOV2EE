@@ -17,16 +17,16 @@
 
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "X0_I0_SPELLS"
+#include "prc_alterations"
 
-#include "x2_inc_spellhook"
+#include "prc_add_spell_dc"
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
+SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION);
 /*
   Spellcast Hook Code
   Added 2003-06-20 by Georg
@@ -50,14 +50,14 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     int nCasterLvl = CasterLvl;
     int nPenetr =  CasterLvl + SPGetPenetr();
     
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     float fDelay;
     float nSize =  RADIUS_SIZE_COLOSSAL;
     effect eExplode = EffectVisualEffect(VFX_FNF_HOWL_WAR_CRY);
     effect eVis = EffectVisualEffect(VFX_IMP_HEAD_NATURE);
     effect eShake = EffectVisualEffect(VFX_FNF_SCREEN_BUMP);
     //Get the spell target location as opposed to the spell target.
-    location lTarget = GetSpellTargetLocation();
+    location lTarget = PRCGetSpellTargetLocation();
     //Limit Caster level for the purposes of damage
     if (nCasterLvl > 20)
     {
@@ -78,7 +78,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 436));
             //Get the distance between the explosion and the target to calculate delay
             fDelay = GetDistanceBetweenLocations(lTarget, GetLocation(oTarget))/20;
-            if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr, fDelay))
+            if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr, fDelay))
             {
                 effect eTrip = EffectKnockdown();
                 // * DO a strength check vs. Strength 20

@@ -14,64 +14,49 @@
 //:://////////////////////////////////////////////
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "x2_inc_spellhook"
+#include "prc_add_spell_dc"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    if(!X2PreSpellCastCode()) return;
 
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables including Area of Effect Object
-    //change from AOE_PER_FOGMIND to AOE_MOB_CIRCGOOD
-    effect eAOE = EffectAreaOfEffect(AOE_MOB_CIRCGOOD, "x0_s0_dirgeEN", "x0_s0_dirgeHB", "x0_s0_dirgeEX");
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nDuration = CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
-    effect eImpact = EffectVisualEffect(257);
-    effect eCaster = EffectVisualEffect(VFX_DUR_BARD_SONG);
+    object oCaster = OBJECT_SELF;
+    location lTarget = GetLocation(oCaster);
+    int nCasterLvl = PRCGetCasterLevel(oCaster);
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int nAoE = AOE_MOB_CIRCGOOD;
 
-    effect eFNF = EffectVisualEffect(VFX_FNF_SOUND_BURST);
-    //Apply the FNF to the spell location
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT,eFNF, GetLocation(OBJECT_SELF));
-
-
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, GetLocation(OBJECT_SELF));
     //Make sure duration does no equal 0
-    if (nDuration < 1)
-    {
-        nDuration = 1;
-    }
+    if(nCasterLvl < 1)
+        nCasterLvl = 1;
+
+    float fDuration = RoundsToSeconds(nCasterLvl);
     //Check Extend metamagic feat.
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
-    {
-       nDuration = nDuration *2;    //Duration is +100%
-    }
+    if(nMetaMagic & METAMAGIC_EXTEND)
+       fDuration *= 2;    //Duration is +100%
+
+    //change from AOE_PER_FOGMIND to AOE_MOB_CIRCGOOD
+    effect eAOE = EffectAreaOfEffect(nAoE, "x0_s0_dirgeEN", "x0_s0_dirgeHB", "x0_s0_dirgeEX");
+
+    PRCRemoveEffectsFromSpell(oCaster, SPELL_DIRGE);
+
+    //Fire cast spell at event for the target
+    SignalEvent(oCaster, EventSpellCastAt(oCaster, SPELL_DIRGE, FALSE));
+
     //Create an instance of the AOE Object using the Apply Effect function
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAOE, oCaster, fDuration, TRUE, SPELL_DIRGE, nCasterLvl);
+    //Apply the FNF to the spell location
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_FNF_SOUND_BURST), lTarget);
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, EffectVisualEffect(257), lTarget);
 
-    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAOE, OBJECT_SELF, RoundsToSeconds(nDuration),TRUE,-1,CasterLvl);
+    //Setup Area Of Effect object
+    object oAoE = GetAreaOfEffectObject(GetLocation(oCaster), GetAreaOfEffectTag(nAoE));
+    SetAllAoEInts(SPELL_DIRGE, oAoE, PRCGetSpellSaveDC(SPELL_DIRGE, SPELL_SCHOOL_EVOCATION), 0, nCasterLvl);
 
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
-
+    PRCSetSchool();
 }
-
-

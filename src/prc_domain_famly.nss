@@ -10,15 +10,18 @@
 //:: Modified On: 19.12.2005
 //:://////////////////////////////////////////////
 
-#include "prc_feat_const"
-#include "prc_alterations"
+#include "prc_inc_spells"
+#include "prc_inc_domain"
 
 void main()
 {
-    DecrementRemainingFeatUses(OBJECT_SELF, FEAT_DOMAIN_POWER_FAMILY);
-
     object oPC = OBJECT_SELF;
-    effect eLink    = EffectLinkEffects(EffectACIncrease(4), EffectVisualEffect(VFX_DUR_GLOBE_MINOR));
+
+    // Used by the uses per day check code for bonus domains
+    if (!DecrementDomainUses(PRC_DOMAIN_FAMILY, oPC)) return;
+
+    effect eLink = EffectLinkEffects(EffectACIncrease(4), EffectVisualEffect(VFX_DUR_GLOBE_MINOR));
+           eLink = SupernaturalEffect(eLink);
     float fDur = RoundsToSeconds(GetHitDice(oPC));
     // Already used up the minimum one target to affect the caster
     int nExtraTargets = GetAbilityModifier(ABILITY_CHARISMA, oPC) - 1;
@@ -36,8 +39,7 @@ void main()
             // Only affect friends, and don't affect yourself again
             if(GetIsFriend(oAreaTarget, oPC) && oAreaTarget != oPC)
             {
-
-        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oAreaTarget, fDur);
+                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oAreaTarget, fDur);
                 // Use up a target slot only if we actually did something to it
                 nExtraTargets -= 1;
             }

@@ -16,9 +16,13 @@
 
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "prc_alterations"
-#include "PHS_INC_SPELLS"
-#include "x2_inc_spellhook"
+//:: modified by Ornedan Dec 22, 2004 to PnP rules
+
+
+
+
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -43,24 +47,26 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
 
     //Declare major variables
     effect eAOE = EffectAreaOfEffect(AOE_PER_FOGKILL);
-    location lTarget = GetSpellTargetLocation();
-    int nDuration = PRCGetCasterLevel(OBJECT_SELF) / 2;
+    location lTarget = PRCGetSpellTargetLocation();
+    int CasterLvl = PRCGetCasterLevel();
+    int nDuration = CasterLvl;
     effect eImpact = EffectVisualEffect(258);
-    effect eVis = EffectVisualEffect(PHS_VFX_IMP_INSANITY);
-    effect eLink = EffectLinkEffects(eImpact, eVis);
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eLink, lTarget);
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, lTarget);
     if(nDuration < 1)
     {
         nDuration = 1;
     }
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
         //Metamagic checks for entend
-        if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+        if ((nMetaMagic & METAMAGIC_EXTEND))
         {
             nDuration = nDuration *2;   //Duration is +100%
         }
     //Apply the AOE object to the specified location
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eAOE, lTarget, RoundsToSeconds(nDuration));
+    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eAOE, lTarget, MinutesToSeconds(nDuration));
+
+    object oAoE = GetAreaOfEffectObject(lTarget, "VFX_PER_FOGKILL");
+    SetAllAoEInts(SPELL_CLOUDKILL, oAoE, PRCGetSpellSaveDC(SPELL_CLOUDKILL, SPELL_SCHOOL_CONJURATION), 0, CasterLvl);
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Getting rid of the local integer storing the spellschool name

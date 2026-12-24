@@ -13,59 +13,43 @@
 //:: Created On: Feb 25, 2002
 //:://////////////////////////////////////////////
 //:: Last Updated By: Georg Zoeller Oct 1, 2003
-/*
-bugfix by Kovi 2002.07.30
-- loosing temporary hp resulted in loosing the other bonuses
-*/
 
-#include "x0_i0_spells"
-#include "spinc_common"
-#include "prc_class_const"
 #include "prc_inc_clsfunc"
-
-void RemoveOldSongs()
-{
-   if (GetHasSpellEffect(SPELL_DSL_SONG_STRENGTH)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_STRENGTH);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_COMPULSION)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_COMPULSION);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_SPEED)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_SPEED);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_FEAR)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_FEAR);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_HEALING)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_HEALING);
-
-}
-
 
 void main()
 {
-   if (!GetHasFeat(FEAT_DRAGONSONG_STRENGTH, OBJECT_SELF))
-   {
-        FloatingTextStringOnCreature("This ability is tied to your dragons song ability, which has no more uses for today.",OBJECT_SELF); // no more bardsong uses left
-        return;
-   }
+    object oPC = OBJECT_SELF;
 
-    if (GetHasEffect(EFFECT_TYPE_SILENCE,OBJECT_SELF))
+    if(!GetHasFeat(FEAT_DRAGONSONG_STRENGTH, oPC))
     {
-        FloatingTextStrRefOnCreature(85764,OBJECT_SELF); // not useable when silenced
+        FloatingTextStringOnCreature("This ability is tied to your dragons song ability, which has no more uses for today.", oPC, FALSE); // no more bardsong uses left
         return;
     }
 
-    if (GetHasEffect(EFFECT_TYPE_DEAF,OBJECT_SELF) && d100(1) <= 20)
+    if(PRCGetHasEffect(EFFECT_TYPE_SILENCE, oPC))
     {
-        FloatingTextStringOnCreature("Your deafness has caused you to fail.",OBJECT_SELF);
-        DecrementRemainingFeatUses(OBJECT_SELF, FEAT_DRAGONSONG_STRENGTH);
+        FloatingTextStrRefOnCreature(85764, oPC, FALSE); // not useable when silenced
+        return;
+    }
+
+    if(PRCGetHasEffect(EFFECT_TYPE_DEAF, oPC) && d100(1) <= 20)
+    {
+        FloatingTextStringOnCreature("Your deafness has caused you to fail.", oPC, FALSE);
+        DecrementRemainingFeatUses(oPC, FEAT_DRAGONSONG_STRENGTH);
         return;
     }
 
     effect eFNF = EffectVisualEffect(VFX_FNF_LOS_NORMAL_30);
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eFNF, GetLocation(OBJECT_SELF));
-       
-    RemoveOldSongEffects(OBJECT_SELF,SPELL_DSL_SONG_FEAR);
-    RemoveOldSongs();
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eFNF, GetLocation(oPC));
+
+    RemoveOldSongEffects(oPC, SPELL_DSL_SONG_FEAR);
+    RemoveOldSongs(oPC);
 
     //Set and apply AOE object
-    effect eAOE = EffectAreaOfEffect(AOE_MOB_DRAGON_FEAR,"dslyr_songfeara","dslyr_songfearb");
-    SPApplyEffectToObject(DURATION_TYPE_PERMANENT,eAOE, OBJECT_SELF,0.0,FALSE);
-    StoreSongRecipient(OBJECT_SELF, OBJECT_SELF, GetSpellId(), 0);
-    
-    DecrementRemainingFeatUses(OBJECT_SELF, FEAT_DRAGONSONG_STRENGTH);
-    SetLocalInt(OBJECT_SELF, "SpellConc", 1);   
+    effect eAOE = EffectAreaOfEffect(AOE_MOB_DRAGON_FEAR, "dslyr_songfeara", "dslyr_songfearb");
+    SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eAOE, oPC, 0.0, FALSE);
+    StoreSongRecipient(oPC, oPC, SPELL_DSL_SONG_FEAR);
+
+    DecrementRemainingFeatUses(oPC, FEAT_DRAGONSONG_STRENGTH);
+    SetLocalInt(oPC, "SpellConc", 1);
 }

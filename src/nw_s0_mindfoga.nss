@@ -15,27 +15,27 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
- ActionDoCommand(SetAllAoEInts(SPELL_MIND_FOG,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     object oTarget = GetEnteringObject();
+    object oCaster = GetAreaOfEffectCreator();
     effect eVis = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_NEGATIVE);
     effect eLower = EffectSavingThrowDecrease(SAVING_THROW_WILL, 10);
     effect eLink = EffectLinkEffects(eVis, eLower);
     int bValid = FALSE;
-    float fDelay = GetRandomDelay(1.0, 2.2);
+    float fDelay = PRCGetRandomDelay(1.0, 2.2);
     int nPenetr = SPGetPenetrAOE(GetAreaOfEffectCreator());
 
-    if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, GetAreaOfEffectCreator()))
+    if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, oCaster))
     {
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_MIND_FOG));
@@ -46,7 +46,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
             while (GetIsEffectValid(eAOE))
             {
                 //If the effect was created by the Mind_Fog then remove it
-                if (GetEffectSpellId(eAOE) == SPELL_MIND_FOG && GetAreaOfEffectCreator() == GetEffectCreator(eAOE))
+                if (GetEffectSpellId(eAOE) == SPELL_MIND_FOG && oCaster == GetEffectCreator(eAOE))
                 {
                     if(GetEffectType(eAOE) == EFFECT_TYPE_SAVING_THROW_DECREASE)
                     {
@@ -62,20 +62,26 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
         }
         if(bValid == FALSE)
         {
-            if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr))
+            if(!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr))
             {
                 //Make Will save to negate
-                if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_MIND_SPELLS))
+                if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, PRCGetSaveDC(oTarget, oCaster), SAVING_THROW_TYPE_MIND_SPELLS))
                 {
                     //Apply VFX impact and lowered save effect
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oTarget,0.0f,FALSE));
+                    if ( GetIsImmune(oTarget, IMMUNITY_TYPE_MIND_SPELLS, oCaster) == FALSE )
+                    {
+                        DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oTarget,0.0f,FALSE));
+                    }
                 }
             }
         }
         else
         {
-            //Apply VFX impact and lowered save effect
-            SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oTarget,0.0f,FALSE);
+            if ( GetIsImmune(oTarget, IMMUNITY_TYPE_MIND_SPELLS, oCaster) == FALSE )
+            {
+                //Apply VFX impact and lowered save effect
+                SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oTarget,0.0f,FALSE);
+            }
         }
     }
 

@@ -44,7 +44,7 @@ void main()
 
     if(GetGold() >= RESURRECTION_GOLD_COST || GetIsPC(OBJECT_SELF) == FALSE)
     {
-        object oTarget = GetSpellTargetObject();
+        object oTarget = PRCGetSpellTargetObject();
         ResurrectCreature( oTarget, RESURRECTION_GOLD_COST, Muerte_REVIVIDO_CON_RESURRECTION );
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_RESURRECTION, FALSE));
     }

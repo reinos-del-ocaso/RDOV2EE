@@ -2,7 +2,7 @@
     Dirgesinger's Song of Grief
 */
 
-#include "prc_alterations"
+#include "prc_inc_spells"
 
 void main()
 {
@@ -25,7 +25,7 @@ void main()
     int nDuration = 10;
     int nDC = 10 + GetSkillRank(SKILL_PERFORM, oPC);
     effect eVis = EffectVisualEffect(VFX_IMP_CONFUSION_S);
-    effect eConfuse = EffectConfused();
+    effect eConfuse = PRCEffectConfused();
     effect eLink = EffectLinkEffects(eVis, eConfuse);
     eLink = ExtraordinaryEffect(eLink);
 

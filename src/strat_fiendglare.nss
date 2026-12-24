@@ -1,61 +1,57 @@
-//#include "prc_alterations"
-#include "nw_i0_spells"
+#include "prc_inc_spells"
 
 void main()
 {
 
     //Declare major variables
-    //ject oTarget = PRCGetSpellTargetObject();
-    effect eLink = CreateDoomEffectsLink();
+    object oTarget = PRCGetSpellTargetObject();
+    effect eLink = EffectShaken();
     effect eStun = EffectStunned();
-    location targetLocation = PRCGetSpellTargetLocation();
+    int nLevel = 10;
 
-    int glareDC = 10 + GetLevelByClass(CLASS_TYPE_ACOLYTE) + GetAbilityModifier(ABILITY_CHARISMA);
 
-    object oTarget = GetFirstObjectInShape(SHAPE_SPELLCONE, 30.0, targetLocation, TRUE);
-    while (GetIsObjectValid(oTarget))
+    //Meta-Magic checks
+    if(!GetIsReactionTypeFriendly(oTarget))
     {
-        if(!GetIsReactionTypeFriendly(oTarget))
+        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_DOOM));
+        //Spell Resistance and Saving throw
+
+        //* GZ Engine fix for mind affecting spell
+
+        int nResult =       WillSave(oTarget, 20, SAVING_THROW_TYPE_MIND_SPELLS);
+        if (nResult == 2)
         {
-            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_DOOM));
-            //Spell Resistance and Saving throw
-
-            //* GZ Engine fix for mind affecting spell
-
-            int nResult =       WillSave(oTarget, glareDC, SAVING_THROW_TYPE_MIND_SPELLS);
-            if (nResult == 2)
+            if (GetIsPC(OBJECT_SELF)) // only display immune feedback for PCs
             {
-                if (GetIsPC(OBJECT_SELF)) // only display immune feedback for PCs
-                {
-                    FloatingTextStrRefOnCreature(84525, oTarget,FALSE); // * Target Immune
-                }
-                return;
+                FloatingTextStrRefOnCreature(84525, oTarget,FALSE); // * Target Immune
             }
+            return;
+        }
 
-            nResult = (nResult && MyPRCResistSpell(OBJECT_SELF, oTarget,10+SPGetPenetr()));
-            if (!nResult)
+        nResult = (nResult && PRCDoResistSpell(OBJECT_SELF, oTarget,10+SPGetPenetr()));
+        if (!nResult)
+        {
+            ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink , oTarget, TurnsToSeconds(nLevel));
+            if ( GetMaxHitPoints( oTarget) < 51)
             {
-                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink , oTarget, TurnsToSeconds(1));
-                int targetHitPoints = GetMaxHitPoints( oTarget);
-                if ( targetHitPoints < 51)
+                int nRoll = d4( 3);
+                ApplyEffectToObject( DURATION_TYPE_TEMPORARY, eStun , oTarget, RoundsToSeconds(nRoll));
+            }
+            else
+
+                if ( GetMaxHitPoints( oTarget) < 101)
                 {
-                    ApplyEffectToObject( DURATION_TYPE_TEMPORARY, eStun , oTarget, RoundsToSeconds(10));
-                }
-                else if ( targetHitPoints < 101)
-                {
-                    ApplyEffectToObject( DURATION_TYPE_TEMPORARY, eStun , oTarget, RoundsToSeconds(3));
-                }
-                else if ( targetHitPoints < 151)
-                {
-                    ApplyEffectToObject( DURATION_TYPE_TEMPORARY, eStun , oTarget, RoundsToSeconds(2));
+                    int nRoll = d4( 2);
+                    ApplyEffectToObject( DURATION_TYPE_TEMPORARY, eStun , oTarget, RoundsToSeconds(nRoll));
                 }
                 else
-                {
-                    ApplyEffectToObject( DURATION_TYPE_TEMPORARY, eStun , oTarget, RoundsToSeconds(1));
-                }
-            }
+
+                    if ( GetMaxHitPoints( oTarget) < 151)
+                    {
+                        int nRoll = d4( 1);
+                        ApplyEffectToObject( DURATION_TYPE_TEMPORARY, eStun , oTarget, RoundsToSeconds(nRoll));
+                    }
         }
-    oTarget = GetNextObjectInShape(SHAPE_SPELLCONE, 30.0, targetLocation, TRUE);
     }
 
 

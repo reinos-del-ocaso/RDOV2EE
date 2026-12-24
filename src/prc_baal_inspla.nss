@@ -11,7 +11,7 @@
 
 float SpellDelay (object oTarget, int nShape);
 
-#include "X0_I0_SPELLS"
+
 #include "x2_inc_spellhook"
 
 void main()
@@ -35,28 +35,27 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
         if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
         {
      // March 2003. Removed this as part of the reputation pass
-     //            if((GetSpellId() == 340 && !GetIsFriend(oTarget)) || GetSpellId() == 25)
+     //            if((PRCGetSpellId() == 340 && !GetIsFriend(oTarget)) || PRCGetSpellId() == 25)
             {
                 //Fire cast spell at event for the specified target
                 //SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_CONE_OF_COLD));
                 //Get the distance between the target and caster to delay the application of effects
                 fDelay = GetDistanceBetween(OBJECT_SELF, oTarget)/20.0;
                 //Make SR check, and appropriate saving throw(s).
-               // if(!MyPRCResistSpell(OBJECT_SELF, oTarget, fDelay) && (oTarget != OBJECT_SELF))
+               // if(!PRCDoResistSpell(OBJECT_SELF, oTarget, fDelay) && (oTarget != OBJECT_SELF))
                // {
                     //Detemine damage
                     nDamage = d3(1);
 
 
                     //Adjust damage according to Reflex Save, Evasion or Improved Evasion
-                  //  nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(OBJECT_SELF)), SAVING_THROW_TYPE_DISEASE);
 
                     // Apply effects to the currently selected target.
                     effect eBite = EffectDamage(nDamage,DAMAGE_TYPE_MAGICAL);
                     effect eVis = EffectVisualEffect(VFX_IMP_DISEASE_S);
                     effect eSkill = EffectSkillDecrease(SKILL_ALL_SKILLS, 10);
                     effect eLink = EffectLinkEffects(eBite,eVis);
-                    if(PRCMySavingThrow(SAVING_THROW_FORT,oTarget,20,SAVING_THROW_TYPE_DISEASE) == 0)
+                    if(!PRCMySavingThrow(SAVING_THROW_FORT,oTarget,20,SAVING_THROW_TYPE_DISEASE))
                     //if(nDamage > 0)
                     {
                         //Apply delayed effects

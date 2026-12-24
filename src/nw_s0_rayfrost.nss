@@ -1,11 +1,24 @@
- //::///////////////////////////////////////////////
+//::///////////////////////////////////////////////
 //:: Ray of Frost
 //:: [NW_S0_RayFrost.nss]
 //:: Copyright (c) 2000 Bioware Corp.
-//:://////////////////////////////////////////////
+//::///////////////////////////////////////////////
 /*
-    If the caster succeeds at a ranged touch attack
-    the target takes 1d4 damage.
+Evocation [Cold]
+Level:            Sor/Wiz 0
+Components:       V, S
+Casting Time:     1 standard action
+Range:            Close (25 ft. + 5 ft./2 levels)
+Effect:           Ray
+Duration:         Instantaneous
+Saving Throw:     None
+Spell Resistance: Yes
+
+A ray of freezing air and ice projects from your
+pointing finger. You must succeed on a ranged
+touch attack with the ray to deal damage to a
+target. The ray deals 1d3 points of cold damage.
+
 */
 //:://////////////////////////////////////////////
 //:: Created By: Preston Watamaniuk
@@ -14,74 +27,72 @@
 //:: Bug Fix: Andrew Nobbs, April 17, 2003
 //:: Notes: Took out ranged attack roll.
 //:://////////////////////////////////////////////
-
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+//:: added hold ray functionality - HackyKid
 
+#include "prc_inc_sp_tch"
+#include "prc_sp_func"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
-
-void main()
+int DoSpell(object oCaster, object oTarget, int nCasterLevel)
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
-
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
-    int nMetaMagic = GetMetaMagicFeat();
-    int nCasterLevel = PRCGetCasterLevel(OBJECT_SELF);
-    int nDam = d4(1) + 1;
-    effect eDam;
+    int nPenetr = nCasterLevel + SPGetPenetr();
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int EleDmg = ChangedElementalDamage(oCaster, DAMAGE_TYPE_COLD);
+    int iAttackRoll = 0;//placeholder
     effect eVis = EffectVisualEffect(VFX_IMP_FROST_S);
-    effect eRay = EffectBeam(VFX_BEAM_COLD, OBJECT_SELF, BODY_NODE_HAND);
-
-    nCasterLevel +=SPGetPenetr();
 
     if(!GetIsReactionTypeFriendly(oTarget))
     {
         //Fire cast spell at event for the specified target
-        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_RAY_OF_FROST));
-        eRay = EffectBeam(VFX_BEAM_COLD, OBJECT_SELF, BODY_NODE_HAND);
-        //Make SR Check
-        if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLevel))
+        SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_RAY_OF_FROST));
+
+        iAttackRoll = PRCDoRangedTouchAttack(oTarget);
+        if(iAttackRoll > 0)
         {
-            //Enter Metamagic conditions
-            if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+            //Make SR Check
+            if(!PRCDoResistSpell(oCaster, oTarget, nPenetr))
             {
-                nDam = 5 ;//Damage is at max
-            }
-            else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
-            {
-                nDam = nDam + nDam/2; //Damage/Healing is +50%
-            }
-            //Set damage effect
-            eDam = EffectDamage(nDam, SPGetElementalDamageType(DAMAGE_TYPE_COLD));
-            //Apply the VFX impact and damage effect
-            SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
-            SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
+                 int nDamage = PRCMaximizeOrEmpower(3, 1, nMetaMagic);
+				 nDamage += SpellDamagePerDice(oCaster, 1);
+                 //Apply the VFX impact and damage effect
+                 SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+
+                 // perform ranged touch attack and apply sneak attack if any exists
+                 ApplyTouchAttackDamage(oCaster, oTarget, iAttackRoll, nDamage, EleDmg);
+             }
+        }
+        effect eRay = EffectBeam(VFX_BEAM_COLD, oCaster, BODY_NODE_HAND, !iAttackRoll);
+        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eRay, oTarget, 1.7, FALSE);
+    }
+    return iAttackRoll;    //return TRUE if spell charges should be decremented
+}
+
+void main()
+{
+    if (!X2PreSpellCastCode()) return;
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
+    if(!nEvent) //normal cast
+    {
+        if (GetLocalInt(oCaster, PRC_SPELL_HOLD) && GetHasFeat(FEAT_EF_HOLD_RAY, oCaster) && oCaster == oTarget)
+        {   //holding the charge, casting spell on self
+            SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges
+            return;
+        }
+        if (oCaster != oTarget) //cant target self with this spell, only when holding charge
+            DoSpell(oCaster, oTarget, nCasterLevel);
+    }
+    else
+    {
+        if(nEvent & PRC_SPELL_EVENT_ATTACK)
+        {
+            if(DoSpell(oCaster, oTarget, nCasterLevel))
+                DecrementSpellCharges(oCaster);
         }
     }
-    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eRay, oTarget, 1.7,FALSE);
-
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the integer used to hold the spells spell school
-
+    PRCSetSchool();
 }

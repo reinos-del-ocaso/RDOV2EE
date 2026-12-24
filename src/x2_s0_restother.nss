@@ -14,72 +14,52 @@
 //:: Created By: Keith Warner
 //:: Created On: Jan 3/03
 //:://////////////////////////////////////////////
-//::
-
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-/*
-  Spellcast Hook Code
-  Added 2003-07-07 by Georg Zoeller
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    if(!X2PreSpellCastCode()) return;
 
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_CONJURATION);
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
     effect eVisual = EffectVisualEffect(VFX_IMP_RESTORATION);
     int bValid;
-    if (oTarget != OBJECT_SELF)
+    if(oTarget != oCaster)
     {
         effect eBad = GetFirstEffect(oTarget);
         //Search for negative effects
         while(GetIsEffectValid(eBad))
         {
-            if (GetEffectType(eBad) == EFFECT_TYPE_ABILITY_DECREASE ||
-                GetEffectType(eBad) == EFFECT_TYPE_AC_DECREASE ||
-                GetEffectType(eBad) == EFFECT_TYPE_ATTACK_DECREASE ||
-                GetEffectType(eBad) == EFFECT_TYPE_DAMAGE_DECREASE ||
-                GetEffectType(eBad) == EFFECT_TYPE_DAMAGE_IMMUNITY_DECREASE ||
-                GetEffectType(eBad) == EFFECT_TYPE_SAVING_THROW_DECREASE ||
-                GetEffectType(eBad) == EFFECT_TYPE_SPELL_RESISTANCE_DECREASE ||
-                GetEffectType(eBad) == EFFECT_TYPE_SKILL_DECREASE ||
-                GetEffectType(eBad) == EFFECT_TYPE_BLINDNESS ||
-                GetEffectType(eBad) == EFFECT_TYPE_DEAF ||
-                GetEffectType(eBad) == EFFECT_TYPE_PARALYZE ||
-                GetEffectType(eBad) == EFFECT_TYPE_NEGATIVELEVEL)
-                {
-                    //Remove effect if it is negative.
-                    RemoveEffect(oTarget, eBad);
-                }
+            int nEffType = GetEffectType(eBad);
+            if(nEffType == EFFECT_TYPE_ABILITY_DECREASE
+            || nEffType == EFFECT_TYPE_AC_DECREASE
+            || nEffType == EFFECT_TYPE_ATTACK_DECREASE
+            || nEffType == EFFECT_TYPE_DAMAGE_DECREASE
+            || nEffType == EFFECT_TYPE_DAMAGE_IMMUNITY_DECREASE
+            || nEffType == EFFECT_TYPE_SAVING_THROW_DECREASE
+            || nEffType == EFFECT_TYPE_SPELL_RESISTANCE_DECREASE
+            || nEffType == EFFECT_TYPE_SKILL_DECREASE
+            || nEffType == EFFECT_TYPE_BLINDNESS
+            || nEffType == EFFECT_TYPE_DEAF
+            || nEffType == EFFECT_TYPE_PARALYZE
+            || nEffType == EFFECT_TYPE_NEGATIVELEVEL)
+            {
+                //Remove effect if it is negative.
+                RemoveEffect(oTarget, eBad);
+            }
             eBad = GetNextEffect(oTarget);
         }
         //Fire cast spell at event for the specified target
-        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_RESTORATION, FALSE));
+        SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_RESTORATION, FALSE));
 
         SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVisual, oTarget);
 
         //Apply Damage Effect to the Caster
-        SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(5), OBJECT_SELF);
+        SPApplyEffectToObject(DURATION_TYPE_INSTANT, PRCEffectDamage(oTarget, 5), oCaster);
     }
-
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
+    PRCSetSchool();
 }

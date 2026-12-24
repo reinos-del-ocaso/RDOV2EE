@@ -207,46 +207,27 @@
 void main()
 {
     object oPC = OBJECT_SELF;
+    string sString = "Demi-lich template: ";
     SetExecutedScriptReturnValue(X2_EXECUTE_SCRIPT_CONTINUE);
-    
+
+    if(!GetHasTemplate(TEMPLATE_LICH))
+    {
+        SendMessageToPC(oPC, PRC_TEXT_RED+sString+"You need to gain Lich template first!");
+        SetExecutedScriptReturnValue(X2_EXECUTE_SCRIPT_END);
+    }
+
     if(GetAlignmentGoodEvil(oPC) != ALIGNMENT_EVIL)
+    {
+        SendMessageToPC(oPC, PRC_TEXT_RED+sString+"Not evil");
         SetExecutedScriptReturnValue(X2_EXECUTE_SCRIPT_END);
-    
-    int nCasterLevel = GetCasterLvl(TYPE_ARCANE, oPC);
-    if(nCasterLevel < 21)
+    }
+
+    int nArcCasterLevel = GetPrCAdjustedCasterLevelByType(TYPE_ARCANE, oPC, TRUE);
+    int nDivCasterLevel = GetPrCAdjustedCasterLevelByType(TYPE_DIVINE, oPC, TRUE);
+    if(nArcCasterLevel < 21 && nDivCasterLevel < 21)
+    {
+        SendMessageToPC(oPC, PRC_TEXT_RED+sString+"Arcane Caster Level = "+IntToString(nArcCasterLevel));
+        SendMessageToPC(oPC, PRC_TEXT_RED+sString+"Divine Caster Level = "+IntToString(nDivCasterLevel));
         SetExecutedScriptReturnValue(X2_EXECUTE_SCRIPT_END);
-        
-    if(!GetHasFeat(FEAT_CRAFT_WONDROUS, oPC))
-        SetExecutedScriptReturnValue(X2_EXECUTE_SCRIPT_END);
-        
-            
-    int nRace = MyPRCGetRacialType(oPC);
-    if(nRace != RACIAL_TYPE_DWARF
-        && nRace != RACIAL_TYPE_ELF
-        && nRace != RACIAL_TYPE_GNOME
-        && nRace != RACIAL_TYPE_HALFLING
-        && nRace != RACIAL_TYPE_HALFELF
-        && nRace != RACIAL_TYPE_HALFORC
-        && nRace != RACIAL_TYPE_HUMAN
-        && nRace != RACIAL_TYPE_HUMANOID_GOBLINOID
-        && nRace != RACIAL_TYPE_HUMANOID_MONSTROUS
-        && nRace != RACIAL_TYPE_HUMANOID_ORC
-        && nRace != RACIAL_TYPE_HUMANOID_REPTILIAN
-        //&& nRace != RACIAL_TYPE_ABERRATION
-        //&& nRace != RACIAL_TYPE_ANIMAL
-        //&& nRace != RACIAL_TYPE_BEAST
-        //&& nRace != RACIAL_TYPE_ANIMAL
-        //&& nRace != RACIAL_TYPE_DRAGON
-        && nRace != RACIAL_TYPE_FEY
-        && nRace != RACIAL_TYPE_GIANT
-        //&& nRace != RACIAL_TYPE_MAGICAL_BEAST
-        //&& nRace != RACIAL_TYPE_VERMIN
-        //&& nRace != RACIAL_TYPE_CONSTRUCT
-        //&& nRace != RACIAL_TYPE_ELEMENTAL
-        //&& nRace != RACIAL_TYPE_OUTSIDER
-        && nRace != RACIAL_TYPE_SHAPECHANGER
-        //&& nRace != RACIAL_TYPE_UNDEAD
-        //&& nRace != RACIAL_TYPE_OOZE
-        )
-        SetExecutedScriptReturnValue(X2_EXECUTE_SCRIPT_END);
+    }
 }

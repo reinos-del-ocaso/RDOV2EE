@@ -1,155 +1,149 @@
 //::///////////////////////////////////////////////
-//:: Melf's Acid Arrow
-//:: MelfsAcidArrow.nss
+//:: Name      Melf's Acid Arrow
+//::           Greater Shadow Conjuration: Melf's Acid Arrow
+//:: FileName  nw_s0_acidarrow.nss
 //:: Copyright (c) 2000 Bioware Corp.
+/*:://////////////////////////////////////////////
+Melf's Acid Arrow
+Conjuration (Creation) [Acid]
+Level:            Sor/Wiz 2
+Components:       V, S, M, F
+Casting Time:     1 standard action
+Range:            Long (400 ft. + 40 ft./level)
+Effect:           One arrow of acid
+Duration:         1 round + 1 round per three levels
+Saving Throw:     None
+Spell Resistance: No
+
+A magical arrow of acid springs from your hand and
+speeds to its target. You must succeed on a ranged
+touch attack to hit your target. The arrow deals
+2d4 points of acid damage with no splash damage.
+For every three caster levels (to a maximum of 18th),
+the acid, unless somehow neutralized, lasts for
+another round, dealing another 2d4 points of damage
+in that round.
+
+Material Component
+Powdered rhubarb leaf and an adder’s stomach.
+
+Focus
+A dart.
 //:://////////////////////////////////////////////
-/*
-    An acidic arrow springs from the caster's hands
-    and does 3d6 acid damage to the target.  For
-    every 3 levels the caster has the target takes an
-    additional 1d6 per round.
-*/
-/////////////////////////////////////////////////////////
-//:://////////////////////////////////////////////
-//:: Created By: Aidan Scanlan
-//:: Created On: 01/09/01
-//:://////////////////////////////////////////////
-//:: Rewritten: Georg Zoeller, Oct 29, 2003
-//:: Now uses VFX to track its own duration, cutting
-//:: down the impact on the CPU to 1/6th
-//:://////////////////////////////////////////////
+//:: Created By: xwarren
+//:: Created On: 2011-01-07
+//::*/////////////////////////////////////////////
 
+#include "prc_inc_sp_tch"
 
-//:: modified by mr_bumpkin Dec 4, and 15, 2003
-#include "spinc_common"
-#include "x2_i0_spells"
-
-
-
-void RunImpact(object oTarget, object oCaster, int nMetamagic,int EleDmg);
+void ArrowImpact(object oTarget, object oCaster, int nDuration, int nMetaMagic, int iAttackRoll, int nSpellID);
+void PerRoundDamage(object oTarget, object oCaster, int nDuration, int nMetamagic, int EleDmg, int nSpellID);
 
 void main()
 {
+    if(!X2PreSpellCastCode()) return;
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
+    int nSpellID = PRCGetSpellId();
+    int nSchool;
 
-   object oTarget = GetSpellTargetObject();
-
-    //--------------------------------------------------------------------------
-    // Spellcast Hook Code
-    // Added 2003-06-20 by Georg
-    // If you want to make changes to all spells, check x2_inc_spellhook.nss to
-    // find out more
-    //--------------------------------------------------------------------------
-    if (!X2PreSpellCastCode())
+    switch(nSpellID)
     {
-        return;
-    }
-    // End of Spell Cast Hook
-
-    //--------------------------------------------------------------------------
-    // This spell no longer stacks. If there is one of that type, thats ok
-    //--------------------------------------------------------------------------
-
-
-    //--------------------------------------------------------------------------
-    // Calculate the duration
-    //--------------------------------------------------------------------------
-    int nMetaMagic = GetMetaMagicFeat();
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int EleDmg = SPGetElementalDamageType(DAMAGE_TYPE_ACID);
-        CasterLvl +=SPGetPenetr();
-    int nDuration = (CasterLvl/3);
-
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
-    {
-       nDuration = nDuration * 2;
+        case SPELL_MELFS_ACID_ARROW: nSchool = SPELL_SCHOOL_CONJURATION; break;
+        case SPELL_GREATER_SHADOW_CONJURATION_ACID_ARROW: nSchool = SPELL_SCHOOL_ILLUSION; break;
     }
 
-    if (nDuration < 1)
+    PRCSetSchool(nSchool);
+
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int CasterLvl = PRCGetCasterLevel(oCaster);
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    effect eArrow = EffectVisualEffect(VFX_DUR_MIRV_ACID);
+
+    int nDuration = (CasterLvl / 3);
+    if(nDuration > 6) nDuration = 6;
+    if(nMetaMagic & METAMAGIC_EXTEND)
+        nDuration *= 2;
+
+    CasterLvl += SPGetPenetr();
+
+    if(!GetIsReactionTypeFriendly(oTarget, oCaster))
     {
-        nDuration = 1;
-    }
+        SignalEvent(oTarget, EventSpellCastAt(oCaster, nSpellID));
 
-
-    //--------------------------------------------------------------------------
-    // Setup VFX
-    //--------------------------------------------------------------------------
-    effect eVis      = EffectVisualEffect(VFX_IMP_ACID_L);
-    effect eDur      = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
-    effect eArrow = EffectVisualEffect(245);
-
-
-    //--------------------------------------------------------------------------
-    // Set the VFX to be non dispelable, because the acid is not magic
-    //--------------------------------------------------------------------------
-    eDur = ExtraordinaryEffect(eDur);
-     // * Dec 2003- added the reaction check back i
-    if (GetIsReactionTypeFriendly(oTarget) == FALSE)
-    {
-        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
-
-        float fDist = GetDistanceToObject(oTarget);
-        float fDelay = (fDist/25.0);//(3.0 * log(fDist) + 2.0);
-
-
-        if(MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl) == FALSE)
+        int iAttackRoll = PRCDoRangedTouchAttack(oTarget);
+        if(iAttackRoll > 0)
         {
-            //----------------------------------------------------------------------
-            // Do the initial 3d6 points of damage
-            //----------------------------------------------------------------------
-            int nDamage = MyMaximizeOrEmpower(6,3,nMetaMagic);
-            effect eDam = EffectDamage(nDamage, EleDmg);
+            float fDelay = GetDistanceToObject(oTarget) / 25.0f;
 
-            DelayCommand(fDelay,SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
-            DelayCommand(fDelay,SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
-
-            //----------------------------------------------------------------------
-            // Apply the VFX that is used to track the spells duration
-            //----------------------------------------------------------------------
-            DelayCommand(fDelay,SPApplyEffectToObject(DURATION_TYPE_TEMPORARY,eDur,oTarget,RoundsToSeconds(nDuration),FALSE));
-            object oSelf = OBJECT_SELF; // because OBJECT_SELF is a function
-            DelayCommand(6.0f,RunImpact(oTarget, oSelf,nMetaMagic,EleDmg));
-        }
-        else
-        {
-            //----------------------------------------------------------------------
-            // Indicate Failure
-            //----------------------------------------------------------------------
-            effect eSmoke = EffectVisualEffect(VFX_IMP_REFLEX_SAVE_THROW_USE);
-            DelayCommand(fDelay+0.1f,SPApplyEffectToObject(DURATION_TYPE_INSTANT,eSmoke,oTarget));
-        }
+            if(!PRCDoResistSpell(oCaster, oTarget, CasterLvl, fDelay))
+            {
+                DelayCommand(fDelay, ArrowImpact(oTarget, oCaster, nDuration, nMetaMagic, iAttackRoll, nSpellID));
+            }
+            else
+            {
+                // Indicate Failure
+                effect eSmoke = EffectVisualEffect(VFX_IMP_REFLEX_SAVE_THROW_USE);
+                DelayCommand(fDelay+0.1f, ApplyEffectToObject(DURATION_TYPE_INSTANT, eSmoke, oTarget));
+            }
+         }
     }
     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eArrow, oTarget);
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
-
+    PRCSetSchool();
 }
 
-
-void RunImpact(object oTarget, object oCaster, int nMetaMagic,int EleDmg)
+void ArrowImpact(object oTarget, object oCaster, int nDuration, int nMetaMagic, int iAttackRoll, int nSpellID)
 {
-    //--------------------------------------------------------------------------
-    // Check if the spell has expired (check also removes effects)
-    //--------------------------------------------------------------------------
-    if (GZGetDelayedSpellEffectsExpired(SPELL_MELFS_ACID_ARROW,oTarget,oCaster))
-    {
-        return;
-    }
+    int EleDmg = ChangedElementalDamage(oCaster, DAMAGE_TYPE_ACID);
 
-    if (GetIsDead(oTarget) == FALSE)
-    {
-        //----------------------------------------------------------------------
-        // Calculate Damage
-        //----------------------------------------------------------------------
-        int nDamage = MyMaximizeOrEmpower(6,1,nMetaMagic);
-        effect eDam = EffectDamage(nDamage, EleDmg);
-        effect eVis = EffectVisualEffect(VFX_IMP_ACID_S);
-        eDam = EffectLinkEffects(eVis,eDam); // flare up
-        SPApplyEffectToObject (DURATION_TYPE_INSTANT,eDam,oTarget);
-        DelayCommand(6.0f,RunImpact(oTarget,oCaster,nMetaMagic,EleDmg));
-    }
+    // Setup VFX
+    effect eVis   = EffectVisualEffect(VFX_IMP_ACID_L);
+    effect eDur   = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
+    // Set the VFX to be non dispelable, because the acid is not magic
+           eDur   = ExtraordinaryEffect(eDur);
+
+    // Calculate damage
+    int nDamage = d4(2);
+    if(nMetaMagic & METAMAGIC_MAXIMIZE)
+        nDamage = 8;
+    if(nMetaMagic & METAMAGIC_EMPOWER)
+        nDamage += nDamage / 2;
+                // Acid Sheath adds +1 damage per die to acid descriptor spells
+                if (GetHasDescriptor(nSpellID, DESCRIPTOR_ACID) && GetHasSpellEffect(SPELL_MESTILS_ACID_SHEATH, oCaster))
+                	nDamage += 2;         
+	nDamage += SpellDamagePerDice(oCaster, 2);
+    // Apply the VFX and initial damage
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eDur, oTarget, RoundsToSeconds(nDuration), FALSE);
+    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+    ApplyTouchAttackDamage(oCaster, oTarget, iAttackRoll, nDamage, EleDmg);
+    PRCBonusDamage(oTarget);
+
+    nDuration--;
+    DelayCommand(6.0f, PerRoundDamage(oTarget, oCaster, nDuration, nMetaMagic, EleDmg, nSpellID));
 }
 
+void PerRoundDamage(object oTarget, object oCaster, int nDuration, int nMetaMagic, int EleDmg, int nSpellID)
+{
+    if(GetIsDead(oTarget))
+        return;
+
+    // Calculate damage
+    int nDamage = d4(2);
+    if(nMetaMagic & METAMAGIC_MAXIMIZE)
+        nDamage = 8;
+    if(nMetaMagic & METAMAGIC_EMPOWER)
+        nDamage += nDamage / 2;
+                // Acid Sheath adds +1 damage per die to acid descriptor spells
+                if (GetHasDescriptor(nSpellID, DESCRIPTOR_ACID) && GetHasSpellEffect(SPELL_MESTILS_ACID_SHEATH, oCaster))
+                	nDamage += 2;         
+	nDamage += SpellDamagePerDice(oCaster, 2);
+    effect eVis = EffectVisualEffect(VFX_IMP_ACID_S);
+    effect eDam = PRCEffectDamage(oTarget, nDamage, EleDmg);
+           eDam = EffectLinkEffects(eVis, eDam);
+
+    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
+
+    if(nDuration--)
+        DelayCommand(6.0f, PerRoundDamage(oTarget, oCaster, nDuration, nMetaMagic, EleDmg, nSpellID));
+}

@@ -8,6 +8,7 @@
 //:://////////////////////////////////////////////
 
 #include "psi_inc_ac_const"
+#include "prc_feat_const"
 
 //////////////////////////////////////////////////
 /* Function prototypes                          */
@@ -80,16 +81,23 @@ int GetTotalNumberOfSlotsUsed(object oPC)
 }
 
 
-int GetMaxSlotsForLevel(int nLevel)
+int GetMaxSlotsForLevel(int nLevel, object oManifester)
 {
+	int multiplier = 1;
+
+	if (GetHasFeat(FEAT_BOOST_CONSTRUCT, oManifester))
+	{
+		multiplier = 2;
+	}
+
 	switch(nLevel)
 	{
 		case 1: case 2: case 3:
-			return 1;
+			return 1 * multiplier;
 		case 4: case 5: case 6:
-			return 2;
+			return 2 * multiplier;
 		case 7: case 8: case 9:
-			return 4;
+			return 4 * multiplier;
 
 		default:
 			WriteTimestampedLogEntry("Invalid nLevel value passed to GetMaxFlagsForLevel");

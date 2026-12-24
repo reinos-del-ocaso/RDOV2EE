@@ -4,6 +4,38 @@
 //:: Copyright (c) 2002 Bioware Corp.
 //:://////////////////////////////////////////////
 /*
+
+	Evocation [Fire]
+	Level: Sorcerer 5, Wizard 5,
+	Components: V, S, M,
+	Casting Time: 1 standard action
+	Range: Medium (100 ft. + 10 ft./level)
+	Area: One 5-ft.-radius burst/level (S)
+	Duration: Instantaneous
+	Saving Throw: Reflex half
+	Spell Resistance: Yes
+
+	The flask of alchemist's fire vanishes from you hand and the 
+	ground erupts beneath your foes, shooting multiple fountains 
+	of fiery liquid upward.
+
+	Each burst deals 1d6 points of damage per caster level 
+	(maximum 10d6) to all creatures within the area. All 
+	subjects hit by the burst in the round the spell is 
+	cast or within the area in the following round take 1d6 
+	points of fire damage per two caster levels (maximum 5d6). 
+	A character struck in the round the spell is cast can 
+	attempt to extinguish the flames on itself as a 
+	full-round action with a successful DC 15 Reflex 
+	save.
+
+	Burst effects that overlap do not deal additional 
+	damage (a creature can be affected by only one burst).
+
+	Material Component: A flask of alchemist's fire 
+	(worth 20 gp).
+
+
 // * Fires a flame arrow to every target in a
 // * colossal area
 // * Each target explodes into a small fireball for
@@ -21,14 +53,12 @@
 //
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
-
-void DoFirebrand(int CasterLvl,int nD6Dice, int nCap, int nSpell,
-    int nMIRV = VFX_IMP_MIRV, int nVIS = VFX_IMP_MAGBLUE,
-    int nDAMAGETYPE = DAMAGE_TYPE_MAGICAL, int nONEHIT = FALSE);
+void DoFirebrand(int CasterLvl,int nD6Dice, int nCap, int nSpell, 
+     int nMIRV = VFX_IMP_MIRV, int nVIS = VFX_IMP_MAGBLUE, 
+     int nDAMAGETYPE = DAMAGE_TYPE_MAGICAL, int nONEHIT = FALSE);
 
 void main()
 {
@@ -58,8 +88,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
 
 
-    // Changed to local function to add reflex save.
-    DoFirebrand(CasterLvl,nDamage, 15, SPELL_FIREBRAND, VFX_IMP_MIRV_FLAME, VFX_IMP_FLAME_M, SPGetElementalDamageType(DAMAGE_TYPE_FIRE), TRUE);
+     // Changed to local function to add reflex save.
+    DoFirebrand(CasterLvl,nDamage, 15, SPELL_FIREBRAND, VFX_IMP_MIRV_FLAME, VFX_IMP_FLAME_M, ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_FIRE), TRUE);
 
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
@@ -85,14 +115,14 @@ void DoFirebrand(int CasterLvl,int nD6Dice, int nCap, int nSpell, int nMIRV = VF
 {
     object oTarget = OBJECT_INVALID;
     int nDamage = 0;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nCnt = 1;
     effect eMissile = EffectVisualEffect(nMIRV);
     effect eVis = EffectVisualEffect(nVIS);
     float fDist = 0.0;
     float fDelay = 0.0;
     float fDelay2, fTime;
-    location lTarget = GetSpellTargetLocation(); // missile spread centered around caster
+    location lTarget = PRCGetSpellTargetLocation(); // missile spread centered around caster
     int nMissiles = CasterLvl;
 
     if (nMissiles > nCap)
@@ -108,7 +138,7 @@ void DoFirebrand(int CasterLvl,int nD6Dice, int nCap, int nSpell, int nMIRV = VF
        */
     int nEnemies = 0;
     int nCasterlvl = CasterLvl +SPGetPenetr();
-
+    
 
 
     oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_GARGANTUAN, lTarget, TRUE, OBJECT_TYPE_CREATURE);
@@ -176,39 +206,41 @@ void DoFirebrand(int CasterLvl,int nD6Dice, int nCap, int nSpell, int nMIRV = VF
                 //     not one check per missile, which would rip spell mantels
                 //     apart
                 //--------------------------------------------------------------
-                if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterlvl, fDelay))
+                if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nCasterlvl, fDelay))
                 {
-                    int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
+                    int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
                     for (i=1; i <= nExtraMissiles + nRemainder; i++)
                     {
                         //Roll damage
                         int nDam = d6(nD6Dice);
                         //Enter Metamagic conditions
-                        if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                        if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                         {
                              nDam = nD6Dice*6;//Damage is at max
                         }
-                        if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                        if ((nMetaMagic & METAMAGIC_EMPOWER))
                         {
                               nDam = nDam + nDam/2; //Damage/Healing is +50%
                         }
+                        nDam += SpellDamagePerDice(OBJECT_SELF, nD6Dice);
+                        if(i == 1) //nDam += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF);
                         fTime = fDelay;
                         fDelay2 += 0.1;
                         fTime += fDelay2;
 
-                        // Adjust damage for reflex save / evasion / imp evasion
-                        nDam = PRCGetReflexAdjustedDamage(nDam, oTarget,
-                            GetSpellSaveDC() + nDC, SAVING_THROW_TYPE_FIRE);
+                              // Adjust damage for reflex save / evasion / imp evasion
+                              nDam = PRCGetReflexAdjustedDamage(nDam, oTarget, 
+                                   nDC, SAVING_THROW_TYPE_FIRE);
 
-                        // Always apply missle but only apply impact/damage if we really have damage.
-                        DelayCommand(fDelay2, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eMissile, oTarget));
-                        if (nDam > 0)
-                        {
-                            //Set damage effect
-                            effect eDam = EffectDamage(nDam, nDAMAGETYPE);
-                            //Apply the MIRV and damage effect
-                            DelayCommand(fTime, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eVis, oTarget,0.0f,TRUE,-1,CasterLvl));
-                            DelayCommand(fTime, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
+                              // Always apply missle but only apply impact/damage if we really have damage.
+                              DelayCommand(fDelay2, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eMissile, oTarget));
+                              if (nDam > 0)
+                              {
+                                   //Set damage effect
+                                   effect eDam = PRCEffectDamage(oTarget, nDam, nDAMAGETYPE);
+                                   //Apply the MIRV and damage effect
+                                   DelayCommand(fTime, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eVis, oTarget,0.0f,TRUE,-1,CasterLvl));
+                                   DelayCommand(fTime, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
                         }
                     }
                 } // for

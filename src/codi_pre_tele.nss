@@ -8,10 +8,7 @@
 //:: Created By: James Stoneburner
 //:: Created On: 2003-11-30
 //:://////////////////////////////////////////////
-#include "prc_alterations"
-#include "prc_feat_const"
-#include "prc_class_const"
-#include "prc_spell_const"
+#include "prc_inc_sp_tch"
 
 void MoveTarget(object oTarget, vector vAwayFrom, float fDistance);
 
@@ -116,7 +113,7 @@ void main()
         if (GetLocked(oTarget) && !GetLockKeyRequired(oTarget))
         {
             int iDC = GetLockUnlockDC(oTarget);
-            if(d20(1) + GetClassByPosition(CLASS_TYPE_OCULAR) >= iDC)
+            if(d20(1) + GetLevelByClass(CLASS_TYPE_OCULAR, oCaster) >= iDC)
             {
                 SetLocked(oTarget, FALSE);
                 AssignCommand(oTarget, SpeakString("**Click**"));
@@ -140,7 +137,7 @@ void main()
         if (GetLocked(oTarget) && GetLockKeyRequired(oTarget))
         {
             int iDC = GetLockUnlockDC(oTarget);
-            if(d20(1) + GetClassByPosition(CLASS_TYPE_OCULAR) >= iDC)
+            if(d20(1) + GetLevelByClass(CLASS_TYPE_OCULAR, oCaster) >= iDC)
             {
                 SetLocked(oTarget, FALSE);
                 AssignCommand(oTarget, SpeakString("**Click**"));

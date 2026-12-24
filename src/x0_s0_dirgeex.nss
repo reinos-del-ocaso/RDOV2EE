@@ -12,52 +12,39 @@
 //:: Created On:
 //:://////////////////////////////////////////////
 //:: Update Pass By:
-
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
-ActionDoCommand(SetAllAoEInts(SPELL_DIRGE,OBJECT_SELF, GetSpellSaveDC()));
-
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables
     //Get the object that is exiting the AOE
     object oTarget = GetExitingObject();
-    effect eAOE;
- //   SpawnScriptDebugger();
+    object oCaster = GetAreaOfEffectCreator();
+
+    //bugfix - caster should not leave AOE that is centered on his body
+    if(oTarget == oCaster)
+        return;
+
     if(GetHasSpellEffect(SPELL_DIRGE, oTarget))
     {
-        DeleteLocalInt(oTarget, "X0_L_LASTPENALTY");
-
         //Search through the valid effects on the target.
-        eAOE = GetFirstEffect(oTarget);
-
-        while (GetIsEffectValid(eAOE) )
+        effect eAOE = GetFirstEffect(oTarget);
+        while(GetIsEffectValid(eAOE))
         {
-            if (GetEffectCreator(eAOE) == GetAreaOfEffectCreator())
+            //If the effect was created by the Dirge spell then remove it
+            if(GetEffectCreator(eAOE) == oCaster
+            && GetEffectSpellId(eAOE) == SPELL_DIRGE)
             {
-                //If the effect was created by the Dirge spell then remove it
-                if(GetEffectSpellId(eAOE) == SPELL_DIRGE)
-                {
-                    RemoveEffect(oTarget, eAOE);
-                    //bValid = TRUE;
-                }
+                RemoveEffect(oTarget, eAOE);
+                DeleteLocalInt(oTarget, "X0_L_LASTPENALTY");
             }
             //Get next effect on the target
             eAOE = GetNextEffect(oTarget);
         }
     }
-
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
+    PRCSetSchool();
 }
-
-
-

@@ -14,10 +14,9 @@
 //:: VFX Pass By: Preston W, On: June 22, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"  
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
 
 void main()
 {
@@ -61,7 +60,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
 
     effect eNegAttack = EffectAttackDecrease(nBonus);
     effect eNegSave = EffectSavingThrowDecrease(SAVING_THROW_ALL, nBonus);
-    effect eNegDam = EffectDamageDecrease(nBonus, DAMAGE_TYPE_SLASHING);
+    effect eNegDam = EffectDamageDecrease(nBonus, DAMAGE_TYPE_BLUDGEONING|DAMAGE_TYPE_PIERCING|DAMAGE_TYPE_SLASHING);
     effect eNegSkill = EffectSkillDecrease(SKILL_ALL_SKILLS, nBonus);
     effect eNegDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
 
@@ -75,7 +74,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
 
 
     int nDuration = CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     //Metamagic duration check
     if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
     {
@@ -84,7 +83,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
 
     int nPenetr = CasterLvl + SPGetPenetr();
     //Apply Impact
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, GetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, PRCGetSpellTargetLocation());
 
     //Get the first target in the radius around the caster
     oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetLocation(OBJECT_SELF));
@@ -98,11 +97,11 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
             SPApplyEffectToObject(DURATION_TYPE_INSTANT, ePosVis, oTarget);
             SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, ePosLink, oTarget,RoundsToSeconds(nDuration),TRUE,-1,CasterLvl);
         }
-        else if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
+        else if (spellsIsTarget(oTarget, SPELL_TARGET_SELECTIVEHOSTILE, OBJECT_SELF))
         {
             //Fire spell cast at event for target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_PRAYER));
-            if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr))
+            if(!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr))
             {
                 //Apply VFX impact and bonus effects
                 SPApplyEffectToObject(DURATION_TYPE_INSTANT, eNegVis, oTarget);

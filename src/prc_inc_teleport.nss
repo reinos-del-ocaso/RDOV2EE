@@ -18,9 +18,8 @@
 //:: Created On: 29.05.2005
 //:://////////////////////////////////////////////
 
-#include "inc_utility"
+#include "prc_inc_combat"
 #include "inc_dynconv"
-
 
 ///////////////////////
 /* Public Constants  */
@@ -233,12 +232,12 @@ void TeleportLocationsToMapPins(object oPC);
  * @param lTarget   The location the creature is going to teleport to.
  * @param bInform   If this is true, the creature is sent a message if
  *                  it is not allowed to teleport.
- * @param bPublic   Only relevant if BInform is TRUE. If this is TRUE
- *                  the notice is delivered as floating text. Otherwise,
- *                  it's delivered as a message.
+ * @param bPublic   Used as the bBroadcastToFaction parameter of
+ *                  FloatingTextStringOnCreature() when informing oCreature
+ *                  of error.
  * @return          TRUE if the creature can teleport, FALSE if it can't.
  */
-int GetCanTeleport(object oCreature, location lTarget, int bInform = FALSE, int bPublic = FALSE);
+int GetCanTeleport(object oCreature, location lTarget, int bMovesCreature = FALSE, int bInform = FALSE, int bPublic = FALSE);
 
 /**
  * Common code for teleportation spells that:
@@ -248,7 +247,7 @@ int GetCanTeleport(object oCreature, location lTarget, int bInform = FALSE, int 
  *     1 / 3 caster|manifester levels.
  *
  * The results will be stored in a local array on the caster,
- * retrievable using functions from inc_array.
+ * retrievable using functions from prc_inc_array.
  * The name of the array is contained within the constant PRC_TELEPORTING_OBJECTS_ARRAY.
  *
  * @param oCaster      The object casting the teleportation spell
@@ -258,6 +257,23 @@ int GetCanTeleport(object oCreature, location lTarget, int bInform = FALSE, int 
  *                     only the caster is teleported.
  */
 void GetTeleportingObjects(object oCaster, int nCasterLvl, int bSelfOrParty);
+
+/**
+ * Determines whether the given teleportation target location can be used, or whether
+ * the effect causing the teleportation errors, changing the target location.
+ * Any inter-area teleportation effects should use this check even if they normally
+ * always work correctly.
+ *
+ * @param lOriginal         The original destination of the teleport.
+ * @param oUser             The user of the teleportation causing effect.
+ * @param bNormallyErroless Whether the effect causing the teleprotation can normally
+ *                          error. May be overridden by variables set on the target area.
+ * @param bRecursing        Whether the function was called again due to Mishap being
+ *                          rolled or not. This should always be left FALSE.
+ *
+ * @return                  Either lOrignal, or another location based on the error roll.
+ */
+location GetTeleportError(location lOriginal, object oUser, int bNormallyErroless = FALSE, int bRecursing = FALSE);
 
 /**
  * Increments a marker on the target that will cause it to be unable to be
@@ -283,6 +299,12 @@ void DisallowTeleport(object oTarget);
  */
 void AllowTeleport(object oTarget, int bClearAll = FALSE);
 
+/**
+ * Performs full attack on eligible target at the end of a teleport sequence
+ *
+ * @param oPC    The caller
+ */
+void ShadowPounce(object oPC);
 
 //////////////////////////////////////////////////
 /* Internal Constants - nothing to see here :D  */
@@ -311,22 +333,59 @@ void ChooseTeleportTargetLocation(object oPC, string sCallbackScript, string sCa
     // Make sure the PC has the feats for marking locations
     ExecuteScript("prc_tp_mgmt_eval", oPC);
 
+    int nSpellID = GetSpellId();
+
+    // Handle Word of Recall spell
+    if(nSpellID == SPELL_WORD_OF_RECALL_SELF
+    || nSpellID == SPELL_WORD_OF_RECALL_PARTY)
+    {
+        struct metalocation mlocL = GetLocalMetalocation(oPC, "PRC_WordOfRecall");
+
+        if(GetIsMetalocationInModule(mlocL))
+        {
+            // Store the return value under the requested name and as the requested type
+            if(bMeta)
+                SetLocalMetalocation(oPC, sCallbackVar, mlocL);
+            else
+                SetLocalLocation(oPC, sCallbackVar, MetalocationToLocation(mlocL));
+
+            // Break the script execution association between this one and the callback script
+            // by delaying it. Probably unnecessary, but it will clear potential interference
+            // caused by things done in this execution
+            DelayCommand(0.2f, ExecuteScript(sCallbackScript, oPC));
+        }
+        else
+        {
+            FloatingTextStrRefOnCreature(16789977, oPC, FALSE);
+        }
+    }
     // Handle possible quickselection
-    if(GetHasTeleportQuickSelection(oPC, PRC_TELEPORT_ACTIVE_QUICKSELECTION))
+    else if(GetHasTeleportQuickSelection(oPC, PRC_TELEPORT_ACTIVE_QUICKSELECTION))
     {
         // Get the quickselected metalocation and clear it
         struct metalocation mlocL = GetActiveTeleportQuickSelection(oPC, TRUE);
+        int bTransViaPlants = GetLocalInt(oPC, "PRC_TransportViaPlants");
+        DeleteLocalInt(oPC, "PRC_TransportViaPlants");
+        object oArea = GetAreaFromMetalocation(mlocL);
 
-        // Store the return value under the requested name and as the requested type
-        if(bMeta)
-            SetLocalMetalocation(oPC, sCallbackVar, mlocL);
+        if((bTransViaPlants && GetIsAreaNatural(oArea) && !GetIsAreaInterior(oArea))
+        || !bTransViaPlants)
+        {
+            // Store the return value under the requested name and as the requested type
+            if(bMeta)
+                SetLocalMetalocation(oPC, sCallbackVar, mlocL);
+            else
+                SetLocalLocation(oPC, sCallbackVar, MetalocationToLocation(mlocL));
+
+            // Break the script execution association between this one and the callback script
+            // by delaying it. Probably unnecessary, but it will clear potential interference
+            // caused by things done in this execution
+            DelayCommand(0.2f, ExecuteScript(sCallbackScript, oPC));
+        }
         else
-            SetLocalLocation(oPC, sCallbackVar, MetalocationToLocation(mlocL));
-
-        // Break the script execution association between this one and the callback script
-        // by delaying it. Probably unnecessary, but it will clear potential interference
-        // caused by things done in this execution
-        DelayCommand(0.2f, ExecuteScript(sCallbackScript, oPC));
+        {
+            SendMessageToPCByStrRef(oPC, 16789931);
+        }
     }
     // We have to go look at the stored array, so make sure it contains at least one entry
     else if(!GetPersistantLocalInt(oPC, PRC_TELEPORT_ARRAY_NAME))
@@ -565,19 +624,34 @@ void TeleportLocationsToMapPins(object oPC)
 }
 
 
-int GetCanTeleport(object oCreature, location lTarget, int bInform = FALSE, int bPublic = FALSE)
+int GetCanTeleport(object oCreature, location lTarget, int bMovesCreature = FALSE, int bInform = FALSE, int bPublic = FALSE)
 {
     int bReturn = TRUE;
     // First, check global switch to turn off teleporting
     if(GetPRCSwitch(PRC_DISABLE_TELEPORTATION))
         bReturn = FALSE;
 
-    // Check forbiddance variable on the current area
-    if(GetLocalInt(GetArea(oCreature), PRC_DISABLE_TELEPORTATION_IN_AREA) & PRC_DISABLE_TELEPORTATION_FROM_AREA)
-        bReturn = FALSE;
-    // Check forbiddance variable on the target area
-    if(GetLocalInt(GetAreaFromLocation(lTarget), PRC_DISABLE_TELEPORTATION_IN_AREA) & PRC_DISABLE_TELEPORTATION_TO_AREA)
-        bReturn = FALSE;
+    // If the creature would be actually moved around, do some extra tests
+    if(bMovesCreature)
+    {
+        // Check area-specific variables
+        object oSourceArea = GetArea(oCreature);
+        object oTargetArea = GetAreaFromLocation(lTarget);
+        // Teleportation is between areas
+        if(oSourceArea != oTargetArea)
+        {
+            // Check forbiddance variable on the current area
+            if(GetLocalInt(oSourceArea, PRC_DISABLE_TELEPORTATION_IN_AREA) & PRC_DISABLE_TELEPORTATION_FROM_AREA)
+                bReturn = FALSE;
+            // Check forbiddance variable on the target area
+            if(GetLocalInt(oTargetArea, PRC_DISABLE_TELEPORTATION_IN_AREA) & PRC_DISABLE_TELEPORTATION_TO_AREA)
+                bReturn = FALSE;
+        }
+        // Teleportation within an area
+        else if(GetLocalInt(oSourceArea, PRC_DISABLE_TELEPORTATION_IN_AREA) & PRC_DISABLE_TELEPORTATION_WITHIN_AREA)
+            bReturn = FALSE;
+    }
+
 
     // Check forbiddance variable on the creature
     if(GetLocalInt(oCreature, PRC_DISABLE_CREATURE_TELEPORT))
@@ -586,10 +660,8 @@ int GetCanTeleport(object oCreature, location lTarget, int bInform = FALSE, int 
     // Tell the creature about failure, if necessary
     if(bInform & !bReturn)
     {
-        if(bPublic)
-            FloatingTextStrRefOnCreature(16825298, oCreature, FALSE); // "Something prevents your extra-dimensional movement!"
-        else
-            SendMessageToPCByStrRef(oCreature, 16825298); // "Something prevents your extra-dimensional movement!"
+        // "Something prevents your extra-dimensional movement!"
+        FloatingTextStrRefOnCreature(16825298, oCreature, bPublic);
     }
 
     return bReturn;
@@ -617,13 +689,15 @@ void GetTeleportingObjects(object oCaster, int nCasterLvl, int bSelfOrParty)
         int nMaxCarry = nCasterLvl / 3,
             nCarry    = 0,
             nIncrease;
+            
+        nMaxCarry += GetLevelByClass(CLASS_TYPE_WAYFARER_GUIDE, oCaster);
 
         location lSelf = GetLocation(oCaster);
         object oTarget = GetFirstObjectInShape(SHAPE_SPHERE, FeetToMeters(10.0f), lSelf);
         while(GetIsObjectValid(oTarget))
         {
             // Check if the target is member of the same faction as the caster. If it is, teleport it along.
-            if(GetFactionLeader(oTarget) == GetFactionLeader(oCaster) && oTarget != oCaster)
+            if(GetFactionEqual(oCaster, oTarget) && oTarget != oCaster)
             {
                 // Calculate how many carry slots the creature would take
                 nIncrease = GetCreatureSize(oTarget) == CREATURE_SIZE_HUGE ? 4 :
@@ -651,10 +725,10 @@ void GetTeleportingObjects(object oCaster, int nCasterLvl, int bSelfOrParty)
         object oTarget = PRCGetSpellTargetObject();
         if(GetIsHostile())
         {
-            SPRaiseSpellCastAt(oTarget, TRUE, nSpellID); // Let the target know it was cast a spell at
+            PRCSignalSpellEvent(oTarget, TRUE, nSpellID); // Let the target know it was cast a spell at
 
             //SR
-            if(!MyPRCResistSpell(oCaster, oTarget, nCasterLevel + SPGetPenetr()))
+            if(!PRCDoResistSpell(oCaster, oTarget, nCasterLevel + SPGetPenetr()))
             {
                 // Will save
                 if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, PRCGetSaveDC(oTarget, oCaster), SAVING_THROW_TYPE_SPELL))
@@ -664,26 +738,57 @@ void GetTeleportingObjects(object oCaster, int nCasterLvl, int bSelfOrParty)
         // Not hostile, just add it to the list.
         else
         {
-            SPRaiseSpellCastAt(oTarget, FALSE, nSpellID); // Let the target know it was cast a spell at
+            PRCSignalSpellEvent(oTarget, FALSE, nSpellID); // Let the target know it was cast a spell at
             array_set_object(oCaster, PRC_TELEPORTING_OBJECTS_ARRAY, i++, oTarget);
         }
     }
     */
 }
 
-location GetTeleportError(location lOriginal, object oUser, int bErrored = FALSE)
+location GetTeleportError(location lOriginal, object oUser, int bNormallyErroless = FALSE, int bRecursing = FALSE)
 {
     if(DEBUG) DoDebug("prc_inc_teleport: GetTeleportError():\n"
                     + "lOriginal = " + DebugLocation2Str(lOriginal) + "\n"
                     + "oUser = " + DebugObject2Str(oUser) + "\n"
-                    + "bErrored = " + BooleanToString(bErrored) + "\n"
+                    + "bNormallyErroless = " + DebugBool2String(bNormallyErroless) + "\n"
+                    + "bRecursing = " + DebugBool2String(bRecursing) + "\n"
                       );
+
+    int nOverrideValue = GetLocalInt(GetAreaFromLocation(lOriginal), PRC_FORCE_TELEPORTATION_RESULT);
+
+    // If the effect cannot normally error and there is no override active, just return lOriginal
+    if(bNormallyErroless && !nOverrideValue)
+        return lOriginal;
+
     // Roll for the result. If recursing from a mishap, roll d20 + 80, otherwise roll d100
-    int nRoll = bErrored ?
-                 d20() + 80 :
-                 d100()
-                 ;
-    if(DEBUG) DoDebug("prc_inc_teleport: GetTeleportError(): Roll is " + IntToString(nRoll));
+    int nRoll = bRecursing ? d20() + 80 : d100();
+    
+    if (GetLevelByClass(CLASS_TYPE_WAYFARER_GUIDE, oUser) >= 3)
+    {
+        // Roll twice, take the better roll
+        int nRoll2 = bRecursing ? d20() + 80 : d100();
+        if (nRoll > nRoll2) nRoll = nRoll2;
+    }
+    
+    // If an override value is specified, force the roll value. Override only applies in the first call, not on subsequent times
+    if(nOverrideValue && !bRecursing)
+    {
+        switch(nOverrideValue)
+        {
+            case PRC_FORCE_TELEPORTATION_RESULT_ONTARGET:     nRoll = 1;  break;
+            case PRC_FORCE_TELEPORTATION_RESULT_OFFTARGET:    nRoll = 91; break;
+            case PRC_FORCE_TELEPORTATION_RESULT_WAYOFFTARGET: nRoll = 95; break;
+            case PRC_FORCE_TELEPORTATION_RESULT_MISHAP:       nRoll = 99; break;
+        }
+    }
+    
+    if (GetLocalInt(GetAreaFromLocation(lOriginal), "BlackLabyrinthTeleport")) nRoll = 91;
+    
+    int nLabyrinth = GetLocalInt(oUser, "BlackLabyrinthTeleport");
+    if(!PRCMySavingThrow(SAVING_THROW_WILL, oUser, nLabyrinth, SAVING_THROW_TYPE_SPELL) && nLabyrinth) nRoll = 99;
+    else if (nLabyrinth) nRoll = 91;
+    
+    if(DEBUG) DoDebug("prc_inc_teleport: GetTeleportError(): Roll is " + IntToString(nRoll) + ", forced = " + DebugBool2String(nOverrideValue));
 
     /* On Target Off Target Way Off Target Mishap
      * 01–90     91–94      95–98          99–100
@@ -717,7 +822,7 @@ location GetTeleportError(location lOriginal, object oUser, int bErrored = FALSE
         location lReplacement = MetalocationToLocation(GetNthStoredTeleportTargetLocation(oUser, nRand));
 
         if(DEBUG) DoDebug("prc_inc_teleport: GetTeleportError(): Way Off Target - Replacement location rolled: " + DebugLocation2Str(lReplacement) + "\n"
-                        + "Replacement location is useable: " + BooleanToString(!(nLocs == 0 || lReplacement == lOriginal))
+                        + "Replacement location is useable: " + DebugBool2String(!(nLocs == 0 || lReplacement == lOriginal))
                           );
 
         if(nLocs == 0 || lReplacement == lOriginal)
@@ -732,7 +837,6 @@ location GetTeleportError(location lOriginal, object oUser, int bErrored = FALSE
     else
     {
         if(DEBUG) DoDebug("prc_inc_teleport: GetTeleportError(): Mishap - damaging people");
-        // Loop over the targets, checking if they can teleport. Redundant check on the caster, but shouldn't cause any trouble
         object oTarget;
         int i;
         for(i = 0; i < array_get_size(oUser, PRC_TELEPORTING_OBJECTS_ARRAY); i++)
@@ -741,14 +845,14 @@ location GetTeleportError(location lOriginal, object oUser, int bErrored = FALSE
             ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(d10(), DAMAGE_TYPE_MAGICAL), oTarget);
         }
 
-        return GetTeleportError(lOriginal, oUser, TRUE);
+        return GetTeleportError(lOriginal, oUser, bNormallyErroless, TRUE);
     }
 }
 
 void DisallowTeleport(object oTarget)
 {
     if(DEBUG) DoDebug("DisallowTeleport():\n"
-                    + "oTarget = '" + DebugObject2Str(oTarget) + "\n"
+                    + "oTarget = " + DebugObject2Str(oTarget) + "\n"
                     + "\n"
                     + "New blocking variable value: " + IntToString(GetLocalInt(oTarget, PRC_DISABLE_CREATURE_TELEPORT) + 1) + "\n"
                       );
@@ -760,8 +864,8 @@ void DisallowTeleport(object oTarget)
 void AllowTeleport(object oTarget, int bClearAll = FALSE)
 {
     if(DEBUG) DoDebug("AllowTeleport():\n"
-                    + "oTarget = '" + DebugObject2Str(oTarget) + "\n"
-                    + "bClearAll = " + BooleanToString(bClearAll) + "\n"
+                    + "oTarget = " + DebugObject2Str(oTarget) + "\n"
+                    + "bClearAll = " + DebugBool2String(bClearAll) + "\n"
                     + "\n"
                     + "Old blocking variable value: " + IntToString(GetLocalInt(oTarget, PRC_DISABLE_CREATURE_TELEPORT))
                       );
@@ -773,4 +877,25 @@ void AllowTeleport(object oTarget, int bClearAll = FALSE)
 
     if(DEBUG) DoDebug("New blocking variable value: " + (((nValue > 0) && !bClearAll) ? IntToString(nValue) : "Deleted"));
 }
-//void main(){} // Test main
+
+void ShadowPounce(object oPC)
+{
+	if (GetHasFeat(FEAT_SHADOW_POUNCE, oPC))
+	{
+        location lTarget = GetLocation(oPC);
+        // Use the function to get the closest creature as a target
+        object oAreaTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_SMALL, lTarget, TRUE, OBJECT_TYPE_CREATURE);
+        while(GetIsObjectValid(oAreaTarget))
+        {
+            if(oAreaTarget != oPC && // Not you
+               GetIsInMeleeRange(oPC, oAreaTarget) && // They must be in melee range
+               GetIsEnemy(oAreaTarget, oPC)) // Only enemies
+            {
+                PerformAttackRound(oAreaTarget, oPC, EffectVisualEffect(VFX_IMP_NEGATIVE_ENERGY), 0.0, 0, 0, 0, TRUE, "Shadow Pounce Hit", "Shadow Pounce Miss", FALSE, FALSE, TRUE);
+                break; //End loop
+            }
+        //Select the next target within the spell shape.
+        oAreaTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_SMALL, lTarget, TRUE, OBJECT_TYPE_CREATURE);
+        }		
+	}
+}

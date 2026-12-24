@@ -16,15 +16,16 @@
 
 
 //////////////////////////////////////////////////
-/*                 Constants                    */
+/*                  Globals                     */
 //////////////////////////////////////////////////
 
 /**
  * Prefix all your debug calls with an if(DEBUG) so that they get stripped away
  * during compilation as dead code when this is turned off.
  */
-const int DEBUG = FALSE;
-
+//const int DEBUG = FALSE;
+#include "prc_inc_switch"
+int DEBUG = GetPRCSwitch(PRC_DEBUG);
 
 //////////////////////////////////////////////////
 /*             Function prototypes              */
@@ -75,6 +76,47 @@ void Assert(int bAssertion, string sAssertion, string sMessage = "", string sFil
  */
 void Die();
 
+/**
+ * Converts data about a given object into a string of the following format:
+ * "'GetName' - 'GetTag' - 'GetResRef' - ObjectToString"
+ *
+ * @param o Object to convert into a string
+ * @return  A string containing identifying data about o
+ */
+string DebugObject2Str(object o);
+
+/**
+ * Converts the given location into a string representation.
+ *
+ * @param loc Location to convert into a string
+ * @return    A string representation of loc
+ */
+string DebugLocation2Str(location loc);
+
+/**
+ * Converts the given itemproperty into a string representation.
+ *
+ * @param iprop Itemproperty to convert into a string
+ * @return      A string representation of iprop
+ */
+string DebugIProp2Str(itemproperty iprop);
+
+/**
+ * Converts a boolean to a string. Quick debug version.
+ * @see BooleanToString to use the tlkified one
+ *
+ * @param bool The boolean value to convert. 0 is considered false
+ *             and everything else is true.
+ */
+string DebugBool2String(int bool);
+
+/**
+ * Converts the given effect into a string representation.
+ *
+ * @param eEffect   effect to convert into a string
+ * @return          A string representation of effect
+ */
+string DebugEffect2String(effect eEffect);
 
 //////////////////////////////////////////////////
 /*             Function definitions             */
@@ -92,6 +134,7 @@ void Assert(int bAssertion, string sAssertion, string sMessage = "", string sFil
 {
     if(bAssertion == FALSE)
     {
+        //SpawnScriptDebugger();
         string sErr = "Assertion failed: " + sAssertion;
 
         if(sMessage != "" || sFileName != "" || sFunction != "")
@@ -122,5 +165,54 @@ void Assert(int bAssertion, string sAssertion, string sMessage = "", string sFil
 
 void Die()
 {
-    while(TRUE) {} // bucle infinito a propósito (corta el script); EE no acepta "while(...);"
+    while(TRUE) {;}
+}
+
+string DebugObject2Str(object o)
+{
+    return o == OBJECT_INVALID ?
+            "OBJECT_INVALID" :   // Special case
+            "'" + GetName(o) + "' - '" + GetTag(o) + "' - '" + GetResRef(o) + "' - " + ObjectToString(o);
+}
+
+string DebugLocation2Str(location loc)
+{
+    object oArea = GetAreaFromLocation(loc);
+    vector vPos = GetPositionFromLocation(loc);
+    string sX, sY, sZ, sF;
+    // 3 decimal places and no leading whitespace
+    sX = FloatToString(vPos.x,0,3);
+    sY = FloatToString(vPos.y,0,3);
+    sZ = FloatToString(vPos.z,0,3);
+    sF = FloatToString(GetFacingFromLocation(loc),0,3);
+
+    return "Area: Name = '" + GetName(oArea) + "', Tag = '" + GetTag(oArea) + "'; Position: (" + sX + ", " + sY + ", " + sZ + ",); Facing: " + sF;
+}
+
+string DebugIProp2Str(itemproperty iprop)
+{
+    return "Type: " + IntToString(GetItemPropertyType(iprop)) + "; "
+         + "Subtype: " + IntToString(GetItemPropertySubType(iprop)) + "; "
+         + "Duration type: " + (GetItemPropertyDurationType(iprop) == DURATION_TYPE_INSTANT ?   "DURATION_TYPE_INSTANT"   :
+                                GetItemPropertyDurationType(iprop) == DURATION_TYPE_TEMPORARY ? "DURATION_TYPE_TEMPORARY" :
+                                GetItemPropertyDurationType(iprop) == DURATION_TYPE_PERMANENT ? "DURATION_TYPE_PERMANENT" :
+                                IntToString(GetItemPropertyDurationType(iprop))) + "; "
+         + "Param1: " + IntToString(GetItemPropertyParam1(iprop)) + "; "
+         + "Param1 value: " + IntToString(GetItemPropertyParam1Value(iprop)) + "; "
+         + "Cost table: " + IntToString(GetItemPropertyCostTable(iprop)) + "; "
+         + "Cost table value: " + IntToString(GetItemPropertyCostTableValue(iprop));
+}
+
+string DebugBool2String(int bool)
+{
+    return bool ? "True" : "False";
+}
+
+string DebugEffect2String(effect eEffect)
+{
+    return "Effect; Type = " + IntToString(GetEffectType(eEffect))
+          + ", SpellID: "     + IntToString(GetEffectSpellId(eEffect))
+          + ", Subtype: "     + IntToString(GetEffectSubType(eEffect))
+          + ", Duration: "    + IntToString(GetEffectDurationType(eEffect))
+          + ", Creator: "     + GetName(GetEffectCreator(eEffect));
 }

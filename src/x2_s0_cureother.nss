@@ -12,10 +12,10 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_inc_sp_tch"
+#include "prc_inc_function"
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -40,10 +40,10 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nHeal;
     int nDamage = d8(4);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     effect eVis = EffectVisualEffect(VFX_IMP_SUNSTRIKE);
     effect eVis2 = EffectVisualEffect(VFX_IMP_SUPER_HEROISM);
     effect eHeal, eDam;
@@ -66,35 +66,37 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
 
     CasterLvl +=SPGetPenetr();
     //Make metamagic checks
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+    int iBlastFaith = BlastInfidelOrFaithHeal(OBJECT_SELF, oTarget, DAMAGE_TYPE_POSITIVE, TRUE);
+    if ((nMetaMagic & METAMAGIC_MAXIMIZE) || iBlastFaith)
     {
-        nDamage = 8 + nExtraDamage;
+        nDamage = 32 + nExtraDamage;
         // * if low or normal difficulty then MAXMIZED is doubled.
         if(GetIsPC(OBJECT_SELF) && GetGameDifficulty() < GAME_DIFFICULTY_CORE_RULES)
         {
             nDamage = nDamage + nExtraDamage;
         }
     }
-    if (nMetaMagic == METAMAGIC_EMPOWER || GetHasFeat(FEAT_HEALING_DOMAIN_POWER))
+    if (nMetaMagic & METAMAGIC_EMPOWER)
     {
         nDamage = nDamage + (nDamage/2);
     }
 
 
-    if (MyPRCGetRacialType(oTarget) != RACIAL_TYPE_UNDEAD)
+    if (MyPRCGetRacialType(oTarget) != RACIAL_TYPE_UNDEAD
+    && !(GetHasFeat(FEAT_TOMB_TAINTED_SOUL, oTarget) && GetAlignmentGoodEvil(oTarget) != ALIGNMENT_GOOD))
     {
         if (oTarget != OBJECT_SELF)
         {
             //Figure out the amount of damage to heal
             nHeal = nDamage;
             //Set the heal effect
-            eHeal = EffectHeal(nHeal);
+            eHeal = PRCEffectHeal(nHeal, oTarget);
             //Apply heal effect and VFX impact
             SPApplyEffectToObject(DURATION_TYPE_INSTANT, eHeal, oTarget);
             SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget);
 
             //Apply Damage Effect to the Caster
-            SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(5), OBJECT_SELF);
+            SPApplyEffectToObject(DURATION_TYPE_INSTANT, PRCEffectDamage(oTarget, 5), OBJECT_SELF);
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 31, FALSE));
         }
@@ -103,23 +105,24 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     //Check that the target is undead
     else
     {
-        int nTouch = TouchAttackMelee(oTarget);
+        int nTouch = PRCDoMeleeTouchAttack(oTarget);;
         if (nTouch > 0)
         {
             if(!GetIsReactionTypeFriendly(oTarget))
             {
                 //Fire cast spell at event for the specified target
                 SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 31));
-                if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl))
+                if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl))
                 {
-                    eDam = EffectDamage(nDamage,DAMAGE_TYPE_NEGATIVE);
+                	nDamage += SpellDamagePerDice(OBJECT_SELF, 4);
+                    eDam = PRCEffectDamage(oTarget, nDamage,DAMAGE_TYPE_NEGATIVE);
                     //Apply the VFX impact and effects
                     DelayCommand(1.0, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
                     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
                 }
             }
             //Apply Damage Effect to the Caster
-            SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(5), OBJECT_SELF);
+            SPApplyEffectToObject(DURATION_TYPE_INSTANT, PRCEffectDamage(oTarget, 5), OBJECT_SELF);
         }
     }
 

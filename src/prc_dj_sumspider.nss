@@ -16,14 +16,13 @@ Drow Judicator
 
 effect SetSummonEffect(int nSpellID);
 
-#include "prc_class_const"
-#include "prc_spell_const"
+#include "prc_inc_spells"
 
 void main()
 {
 
     //Declare major variables
-    int nSpellID = GetSpellId();
+    int nSpellID = PRCGetSpellId();
 
     //Debug
     //SpeakString("Spell ID:"+IntToString(nSpellID));
@@ -31,8 +30,8 @@ void main()
     effect eSummon = SetSummonEffect(nSpellID);
 
     //Apply the VFX impact and summon effect
-
-    ApplyEffectAtLocation(DURATION_TYPE_PERMANENT, eSummon, GetSpellTargetLocation());
+    MultisummonPreSummon(OBJECT_SELF);
+    ApplyEffectAtLocation(DURATION_TYPE_PERMANENT, eSummon, PRCGetSpellTargetLocation());
 }
 
 
@@ -101,7 +100,7 @@ effect SetSummonEffect(int nSpellID)
     }
 
     //effect eVis = EffectVisualEffect(nFNF_Effect);
-    //ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, GetSpellTargetLocation());
+    //ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, PRCGetSpellTargetLocation());
     effect eSummonedMonster = EffectSummonCreature(sSummon, nFNF_Effect, 0.0f, TRUE);
     return eSummonedMonster;
 }

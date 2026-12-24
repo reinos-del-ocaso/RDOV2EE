@@ -3,7 +3,7 @@
 //:: prc_door_death
 //:://////////////////////////////////////////////
 
-#include "inc_utility"
+#include "inc_eventhook"
 void main()
 {
     ExecuteAllScriptsHookedToEvent(OBJECT_SELF, EVENT_DOOR_ONDEATH);

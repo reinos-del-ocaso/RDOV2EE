@@ -16,71 +16,7 @@
 /*                 Constants                    */
 //////////////////////////////////////////////////
 
-/// No metapsionics
-const int METAPSIONIC_NONE          = 0x0;
-/// Chain Power
-const int METAPSIONIC_CHAIN         = 0x2;
-/// Empower Power
-const int METAPSIONIC_EMPOWER       = 0x4;
-/// Extend Power
-const int METAPSIONIC_EXTEND        = 0x8;
-/// Maximize Power
-const int METAPSIONIC_MAXIMIZE      = 0x10;
-/// Split Psionic Ray
-const int METAPSIONIC_SPLIT         = 0x20;
-/// Twin Power
-const int METAPSIONIC_TWIN          = 0x40;
-/// Widen Power
-const int METAPSIONIC_WIDEN         = 0x80;
-/// Quicken Power
-const int METAPSIONIC_QUICKEN       = 0x100;
-
-/// How much PP Chain Power costs to use
-const int METAPSIONIC_CHAIN_COST    = 6;
-/// How much PP Empower Power costs to use
-const int METAPSIONIC_EMPOWER_COST  = 2;
-/// How much PP Extend Power costs to use
-const int METAPSIONIC_EXTEND_COST   = 2;
-/// How much PP Maximize Power costs to use
-const int METAPSIONIC_MAXIMIZE_COST = 4;
-/// How much PP Split Psionic Ray costs to use
-const int METAPSIONIC_SPLIT_COST    = 2;
-/// How much PP Twin Power costs to use
-const int METAPSIONIC_TWIN_COST     = 6;
-/// How much PP Widen Power costs to use
-const int METAPSIONIC_WIDEN_COST    = 4;
-/// How much PP Quicken Power costs to use
-const int METAPSIONIC_QUICKEN_COST  = 6;
-
-/// Internal constant. Value is equal to the lowest metapsionic constant. Used when looping over metapsionic flag variables
-const int METAPSIONIC_MIN           = 0x2;
-/// Internal constant. Value is equal to the highest metapsionic constant. Used when looping over metapsionic flag variables
-const int METAPSIONIC_MAX           = 0x100;
-
-/// Chain Power variable name
-const string METAPSIONIC_CHAIN_VAR     = "PRC_PsiMeta_Chain";
-/// Empower Power variable name
-const string METAPSIONIC_EMPOWER_VAR   = "PRC_PsiMeta_Empower";
-/// Extend Power variable name
-const string METAPSIONIC_EXTEND_VAR    = "PRC_PsiMeta_Extend";
-/// Maximize Power variable name
-const string METAPSIONIC_MAXIMIZE_VAR  = "PRC_PsiMeta_Maximize";
-/// Split Psionic Ray variable name
-const string METAPSIONIC_SPLIT_VAR     = "PRC_PsiMeta_Split";
-/// Twin Power variable name
-const string METAPSIONIC_TWIN_VAR      = "PRC_PsiMeta_Twin";
-/// Widen Power variable name
-const string METAPSIONIC_WIDEN_VAR     = "PRC_PsiMeta_Widen";
-/// Quicken Power variable name
-const string METAPSIONIC_QUICKEN_VAR   = "PRC_PsiMeta_Quicken";
-
-/// The name of the array targets returned by EvaluateChainPower will be stored in
-const string PRC_CHAIN_POWER_ARRAY  = "PRC_ChainPowerTargets";
-
-/// The name of a marker variable that tells that the power being manifested had Quicken Power used on it
-const string PRC_POWER_IS_QUICKENED = "PRC_PowerIsQuickened";
-
-
+// Constants are provided via psi_inc_core
 
 //////////////////////////////////////////////////
 /*             Function prototypes              */
@@ -173,10 +109,8 @@ object GetSplitPsionicRayTarget(struct manifestation manif, object oPrimaryTarge
 /*                  Includes                    */
 //////////////////////////////////////////////////
 
-#include "inc_utility"
-#include "psi_inc_focus"
-#include "psi_inc_manifest"
-
+#include "psi_inc_core"
+#include "psi_inc_psifunc"
 
 //////////////////////////////////////////////////
 /*             Internal functions               */
@@ -194,7 +128,7 @@ int _GetMetaPsiPPCost(int nCost, int nIMPsiRed, int bUseSum)
             nCost :
              bUseSum ? nCost :
              // When calculating Improved Metapsionics separately, it cannot make the cost of a single metapsionic use go below 1
-             max(nCost - nIMPsiRed, 1);
+             PRCMax(nCost - nIMPsiRed, 1);
 }
 
 /** Internal function.
@@ -206,6 +140,19 @@ int _GetMetaPsiPPCost(int nCost, int nIMPsiRed, int bUseSum)
 void _DeleteChainArray(object oManifester)
 {
     array_delete(oManifester, PRC_CHAIN_POWER_ARRAY);
+}
+
+/** Internal function.
+ * Calculates whether adding a metapsi with the given cost would cause ML cap to be exceeded.
+ */
+int _GetWillExceedCap(struct manifestation manif, int nTotal, int nCost, int nIMPsiRed, int bUseSum)
+{
+    return (manif.nManifesterLevel
+             - (manif.nPPCost
+              + (bUseSum ? (_GetMetaPsiPPCost(nTotal + nCost, nIMPsiRed, FALSE)) : (nTotal + _GetMetaPsiPPCost(nCost, nIMPsiRed, FALSE)))
+                )
+            )
+            >= 0;
 }
 
 
@@ -221,9 +168,11 @@ struct manifestation EvaluateMetapsionics(struct manifestation manif, int nMetaP
     int bIgnoreConstr = (DEBUG) ? GetLocalInt(manif.oManifester, PRC_DEBUG_IGNORE_CONSTRAINTS) : FALSE;
     // A switch value that governs how Improved Metapsionics epic feat works
     int bUseSum = GetPRCSwitch(PRC_PSI_IMP_METAPSIONICS_USE_SUM);
+    // A personal switch values that determines whether we should make an effort to attempt not to exceed PP cap
+    int bAvoidCap = GetPersistantLocalInt(manif.oManifester, PRC_PLAYER_SWITCH_AUTOMETAPSI) && !bIgnoreConstr;
     // Epic feat Improved Metapsionics - 2 PP per.
     int nImpMetapsiReduction, i = FEAT_IMPROVED_METAPSIONICS_1;
-    while(i < FEAT_IMPROVED_METAPSIONICS_10 && GetHasFeat(i, manif.oManifester))
+    while(i <= FEAT_IMPROVED_METAPSIONICS_10 && GetHasFeat(i, manif.oManifester))
     {
         nImpMetapsiReduction += 2;
         i++;
@@ -246,63 +195,70 @@ struct manifestation EvaluateMetapsionics(struct manifestation manif, int nMetaP
         DeleteLocalInt(manif.oManifester, PRC_POWER_IS_QUICKENED);
     }
 
-    if((nMetaPsiFlags & METAPSIONIC_CHAIN)            && // The power allows this metapsionic to apply
+    if((nMetaPsiFlags & METAPSIONIC_CHAIN)                   && // The power allows this metapsionic to apply
        GetLocalInt(manif.oManifester, METAPSIONIC_CHAIN_VAR) && // The manifester is using the metapsionic
-       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)    // The manifester can pay the psionic focus expenditure
+       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)        && // The manifester can pay the psionic focus expenditure
+       (!bAvoidCap || _GetWillExceedCap(manif, nMetaPsiPP, METAPSIONIC_CHAIN_COST, nImpMetapsiReduction, bUseSum)) // ML cap won't be exceeded. Or we don't care about exceeding it
        )
     {
         nMetaPsiPP += _GetMetaPsiPPCost(METAPSIONIC_CHAIN_COST, nImpMetapsiReduction, bUseSum);
         manif.bChain = TRUE;
         manif.nPsiFocUsesRemain--;
     }
-    if((nMetaPsiFlags & METAPSIONIC_EMPOWER)             &&
+    if((nMetaPsiFlags & METAPSIONIC_EMPOWER)                    &&
         GetLocalInt(manif.oManifester, METAPSIONIC_EMPOWER_VAR) &&
-        (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)
+        (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)          &&
+        (!bAvoidCap || _GetWillExceedCap(manif, nMetaPsiPP, METAPSIONIC_EMPOWER_COST, nImpMetapsiReduction, bUseSum))
         )
     {
         nMetaPsiPP += _GetMetaPsiPPCost(METAPSIONIC_EMPOWER_COST, nImpMetapsiReduction, bUseSum);
         manif.bEmpower = TRUE;
         manif.nPsiFocUsesRemain--;
     }
-    if((nMetaPsiFlags & METAPSIONIC_EXTEND)            &&
+    if((nMetaPsiFlags & METAPSIONIC_EXTEND)                   &&
        GetLocalInt(manif.oManifester, METAPSIONIC_EXTEND_VAR) &&
-       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)
+       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)         &&
+       (!bAvoidCap || _GetWillExceedCap(manif, nMetaPsiPP, METAPSIONIC_EXTEND_COST, nImpMetapsiReduction, bUseSum))
        )
     {
         nMetaPsiPP += _GetMetaPsiPPCost(METAPSIONIC_EXTEND_COST, nImpMetapsiReduction, bUseSum);
         manif.bExtend = TRUE;
         manif.nPsiFocUsesRemain--;
     }
-    if((nMetaPsiFlags & METAPSIONIC_MAXIMIZE)       &&
+    if((nMetaPsiFlags & METAPSIONIC_MAXIMIZE)                   &&
        GetLocalInt(manif.oManifester, METAPSIONIC_MAXIMIZE_VAR) &&
-       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)
+       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)           &&
+       (!bAvoidCap || _GetWillExceedCap(manif, nMetaPsiPP, METAPSIONIC_MAXIMIZE_COST, nImpMetapsiReduction, bUseSum))
        )
     {
         nMetaPsiPP += _GetMetaPsiPPCost(METAPSIONIC_MAXIMIZE_COST, nImpMetapsiReduction, bUseSum);
         manif.bMaximize = TRUE;
         manif.nPsiFocUsesRemain--;
     }
-    if((nMetaPsiFlags & METAPSIONIC_SPLIT)            &&
+    if((nMetaPsiFlags & METAPSIONIC_SPLIT)                   &&
        GetLocalInt(manif.oManifester, METAPSIONIC_SPLIT_VAR) &&
-       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)
+       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)        &&
+       (!bAvoidCap || _GetWillExceedCap(manif, nMetaPsiPP, METAPSIONIC_SPLIT_COST, nImpMetapsiReduction, bUseSum))
        )
     {
         nMetaPsiPP += _GetMetaPsiPPCost(METAPSIONIC_SPLIT_COST, nImpMetapsiReduction, bUseSum);
         manif.bSplit = TRUE;
         manif.nPsiFocUsesRemain--;
     }
-    if((nMetaPsiFlags & METAPSIONIC_TWIN)            &&
+    if((nMetaPsiFlags & METAPSIONIC_TWIN)                   &&
        GetLocalInt(manif.oManifester, METAPSIONIC_TWIN_VAR) &&
-       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)
+       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)       &&
+       (!bAvoidCap || _GetWillExceedCap(manif, nMetaPsiPP, METAPSIONIC_TWIN_COST, nImpMetapsiReduction, bUseSum))
        )
     {
         nMetaPsiPP += _GetMetaPsiPPCost(METAPSIONIC_TWIN_COST, nImpMetapsiReduction, bUseSum);
         manif.bTwin = TRUE;
         manif.nPsiFocUsesRemain--;
     }
-    if((nMetaPsiFlags & METAPSIONIC_WIDEN)            &&
+    if((nMetaPsiFlags & METAPSIONIC_WIDEN)                   &&
        GetLocalInt(manif.oManifester, METAPSIONIC_WIDEN_VAR) &&
-       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)
+       (manif.nPsiFocUsesRemain > 0 || bIgnoreConstr)        &&
+       (!bAvoidCap || _GetWillExceedCap(manif, nMetaPsiPP, METAPSIONIC_WIDEN_COST, nImpMetapsiReduction, bUseSum))
        )
     {
         nMetaPsiPP += _GetMetaPsiPPCost(METAPSIONIC_WIDEN_COST, nImpMetapsiReduction, bUseSum);
@@ -475,6 +431,7 @@ int MetaPsionicsDamage(struct manifestation manif, int nDieSize, int nNumberOfDi
             else
                 nBonusDamage += 2;
        }
+       if(GetHasSpellEffect(MELD_PSYCHIC_FOCUS, manif.oManifester)) nBonusDamage += GetEssentiaInvested(manif.oManifester, MELD_PSYCHIC_FOCUS) + 1;
     }
 
     // Apply metapsionics
@@ -511,7 +468,7 @@ void EvaluateChainPower(struct manifestation manif, object oPrimaryTarget, int b
         if(DEBUG) DoDebug("EvaluateChainPower(): ERROR: Cannot create target array!\n"
                         + "manif = " + DebugManifestation2Str(manif) + "\n"
                         + "oPrimaryTarget = " + DebugObject2Str(oPrimaryTarget) + "\n"
-                        + "bAutoDelete = " + BooleanToString(bAutoDelete) + "\n"
+                        + "bAutoDelete = " + DebugBool2String(bAutoDelete) + "\n"
                           );
 
 	// Add the primary target to the array
@@ -521,7 +478,7 @@ void EvaluateChainPower(struct manifestation manif, object oPrimaryTarget, int b
 	if(manif.bChain)
 	{
 	    // It is, determine amount of secondary targets and range to look for the over
-	    int nMaxTargets = min(manif.nManifesterLevel, 20); // Chain Power maxes out at 20 secondary targets
+	    int nMaxTargets = PRCMin(manif.nManifesterLevel, 20); // Chain Power maxes out at 20 secondary targets
 	    float fRange = FeetToMeters(30.0f);
 	    location lTarget = GetLocation(oPrimaryTarget);
 	    object oSecondaryTarget;

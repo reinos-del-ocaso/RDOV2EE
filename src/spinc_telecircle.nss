@@ -7,17 +7,14 @@
     Teleportation Circle -type spells, powers
     and SLAs.
 
-    @note At this time, the circle does not act as a trap, merely as a normal area of effect.
-          This means that though it can be dispelled, it cannot be disarmed. Due to this, the
-          option to have the circle be hidden is also disabled.
-
     @author Ornedan
-    @date   Created - 2005.11.12
+    @date   Created  - 2005.11.12
+    @date   Modified - 2006.06.04
 */
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
-#include "spinc_common"
+#include "prc_inc_spells"
 #include "prc_inc_teleport"
 
 
@@ -31,6 +28,8 @@ const string TC_ISVISIBLE        = "PRC_TeleportCircle_IsVisible";
 const string TC_ISEXTENDED       = "PRC_TeleportCircle_Extended";
 const string TC_FIRSTSTAGE_DONE  = "PRC_TeleportCircle_FirstPartDone";
 const string TC_LOCATION         = "PRC_TeleportCircle_TargetLocation";
+
+const int TC_NUM_TRAPS = 4;
 
 //////////////////////////////////////////////////
 /* Function prototypes                          */
@@ -98,7 +97,7 @@ void TeleportationCircleAux(object oCaster)
                           fDuration
                           );
     // Get an object reference to the newly created AoE
-    object oAoE = GetFirstObjectInShape(SHAPE_SPHERE, 1.0f, lTarget, FALSE, OBJECT_TYPE_AREA_OF_EFFECT);
+    object oAoE = MyFirstObjectInShape(SHAPE_SPHERE, 1.0f, lTarget, FALSE, OBJECT_TYPE_AREA_OF_EFFECT);
     while(GetIsObjectValid(oAoE))
     {
         // Test if we found the correct AoE
@@ -109,7 +108,7 @@ void TeleportationCircleAux(object oCaster)
             break;
         }
         // Didn't find, get next
-        oAoE = GetNextObjectInShape(SHAPE_SPHERE, 1.0f, lTarget, FALSE, OBJECT_TYPE_AREA_OF_EFFECT);
+        oAoE = MyNextObjectInShape(SHAPE_SPHERE, 1.0f, lTarget, FALSE, OBJECT_TYPE_AREA_OF_EFFECT);
     }
     if(DEBUG) if(!GetIsObjectValid(oAoE)) DoDebug("ERROR: Can't find area of effect for Teleportation Circle!");
 
@@ -138,8 +137,8 @@ void TeleportationCircle(object oCaster, int nCasterLvl, int bVisible, int bExte
     if(DEBUG) DoDebug("spinc_telecircle: Running TeleportationCircle()" + (GetLocalInt(oCaster, TC_FIRSTSTAGE_DONE) ? ": ERROR: Called while in second stage!":"") + "\n"
                     + "oCaster = " + DebugObject2Str(oCaster) + "\n"
                     + "nCasterLvl = " + IntToString(nCasterLvl) + "\n"
-                    + "bVisible = " + BooleanToString(bVisible) + "\n"
-                    + "bExtended = " + BooleanToString(bExtended) + "\n"
+                    + "bVisible = " + DebugBool2String(bVisible) + "\n"
+                    + "bExtended = " + DebugBool2String(bExtended) + "\n"
                       );
 
     // Get whether we are executing the first or the second part of the script
@@ -148,7 +147,7 @@ void TeleportationCircle(object oCaster, int nCasterLvl, int bVisible, int bExte
         // Store the caster level
         SetLocalInt(oCaster, TC_CASTERLEVEL, nCasterLvl);
         // Store the spellID
-        SetLocalInt(oCaster, TC_ISVISIBLE, TRUE/*bVisible*/); ///FIXME
+        SetLocalInt(oCaster, TC_ISVISIBLE, bVisible);
         // Store whether the spell is extended
         SetLocalInt(oCaster, TC_ISEXTENDED, bExtended);
         // Mark the first part done

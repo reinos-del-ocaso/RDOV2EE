@@ -2,6 +2,7 @@
 Feather Fall
 ***********************************/
 
+#include "prc_inc_spells"
 #include "Jump_inc"
 #include "x2_inc_spellhook"
 
@@ -22,7 +23,7 @@ void main()
     }
 
     object oTarget = GetSpellTargetObject();
-    int nCasterLevel = GetCasterLevel(OBJECT_SELF);
+    int nCasterLevel = PRCGetCasterLevel(OBJECT_SELF);
 
     if (GetIsObjectValid(oTarget))
     {

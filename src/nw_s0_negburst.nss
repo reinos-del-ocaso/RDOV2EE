@@ -18,10 +18,9 @@
 //::Added code to maximize for Faith Healing and Blast Infidel
 //::Aaon Graywolf - Jan 7, 2004
 
-#include "spinc_common"
-
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
+#include "prc_inc_function"
 
 void main()
 {
@@ -50,8 +49,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
 
 
 
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
+    int nAdditionalLevelDamage;
     float fDelay;
     effect eExplode = EffectVisualEffect(VFX_FNF_LOS_EVIL_20); //Replace with Negative Pulse
     effect eVis = EffectVisualEffect(VFX_IMP_NEGATIVE_ENERGY);
@@ -62,19 +62,24 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
     {
         nStr = 1;
     }
+    nAdditionalLevelDamage = CasterLvl;
+    if ( nAdditionalLevelDamage > 20 )
+    {
+       nAdditionalLevelDamage = 20;
+    }
     effect eStr = EffectAbilityIncrease(ABILITY_STRENGTH, nStr);
-    effect eStr_Low = EffectAbilityDecrease(ABILITY_STRENGTH, nStr);
+    //effect eStr_Low = EffectAbilityDecrease(ABILITY_STRENGTH, nStr);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
     effect eDur2 = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
 
     effect eGood = EffectLinkEffects(eStr, eDur);
-    effect eBad = EffectLinkEffects(eStr_Low, eDur2);
+    //effect eBad = EffectLinkEffects(eStr_Low, eDur2);
 
     int nPenetr = CasterLvl + SPGetPenetr();
 
 
     //Get the spell target location as opposed to the spell target.
-    location lTarget = GetSpellTargetLocation();
+    location lTarget = PRCGetSpellTargetLocation();
     //Apply the explosion at the location captured above.
     ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eExplode, lTarget);
     //Declare the spell shape, size and the location.  Capture the first target object in the shape.
@@ -82,56 +87,69 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
     //Cycle through the targets within the spell shape until an invalid object is captured.
     while (GetIsObjectValid(oTarget))
     {
-            int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
-            //Roll damage for each target
-            nDamage = d8() + CasterLvl;
-            //Resolve metamagic
-            int iBlastFaith = BlastInfidelOrFaithHeal(OBJECT_SELF, oTarget, DAMAGE_TYPE_NEGATIVE, FALSE);
-            if (nMetaMagic == METAMAGIC_MAXIMIZE || iBlastFaith)
-            {
-                nDamage = 8 + CasterLvl;
-            }
-            if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
-            {
-               nDamage = nDamage + (nDamage / 2);
-            }
-            //Get the distance between the explosion and the target to calculate delay
-            fDelay = GetDistanceBetweenLocations(lTarget, GetLocation(oTarget))/20;
+        int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
+        //Roll damage for each target
+        nDamage = d8() + nAdditionalLevelDamage;
+        //Resolve metamagic
+        int iBlastFaith = BlastInfidelOrFaithHeal(OBJECT_SELF, oTarget, DAMAGE_TYPE_NEGATIVE, FALSE);
+        if ((nMetaMagic & METAMAGIC_MAXIMIZE) || iBlastFaith)
+        {
+            nDamage = 8 + nAdditionalLevelDamage;
+        }
+        if ((nMetaMagic & METAMAGIC_EMPOWER))
+        {
+           nDamage = nDamage + (nDamage / 2);
+        }
+        //Get the distance between the explosion and the target to calculate delay
+        fDelay = GetDistanceBetweenLocations(lTarget, GetLocation(oTarget))/20;
 
-            // * any undead should be healed, not just Friendlies
-            if (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD)
+        // * any undead should be healed, not just Friendlies
+        if (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD ||
+        (GetHasFeat(FEAT_TOMB_TAINTED_SOUL, oTarget) && GetAlignmentGoodEvil(oTarget) != ALIGNMENT_GOOD) && !GetLocalInt(oTarget, "AcererakHealing"))
+        {
+            //Fire cast spell at event for the specified target
+            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_NEGATIVE_ENERGY_BURST, FALSE));
+            //Set the heal effect
+            eHeal = PRCEffectHeal(nDamage, oTarget);
+            DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eHeal, oTarget));
+            //This visual effect is applied to the target object not the location as above.  This visual effect
+            //represents the flame that erupts on the target not on the ground.
+            DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVisHeal, oTarget));
+            //DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eGood, oTarget,0.0f,TRUE,-1,CasterLvl));
+        }
+        else
+        if(spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
+        {
+            //Fire cast spell at event for the specified target
+            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_NEGATIVE_ENERGY_BURST));
+
+            if(MyPRCGetRacialType(oTarget) != RACIAL_TYPE_UNDEAD
+            && !(GetHasFeat(FEAT_TOMB_TAINTED_SOUL, oTarget) && GetAlignmentGoodEvil(oTarget) != ALIGNMENT_GOOD))
             {
-                //Fire cast spell at event for the specified target
-                SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_NEGATIVE_ENERGY_BURST, FALSE));
-                //Set the heal effect
-                eHeal = EffectHeal(nDamage);
-                DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eHeal, oTarget));
-                //This visual effect is applied to the target object not the location as above.  This visual effect
-                //represents the flame that erupts on the target not on the ground.
-                DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVisHeal, oTarget));
-                DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eGood, oTarget,0.0f,TRUE,-1,CasterLvl));
-            }
-            else
-            if(spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
-            {
-                if(PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC()+ nDC), SAVING_THROW_TYPE_NEGATIVE, OBJECT_SELF, fDelay))
+                if(!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr, fDelay))
                 {
-                    nDamage /= 2;
+                	nDamage += SpellDamagePerDice(OBJECT_SELF, 1);
+                    if(PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (nDC), SAVING_THROW_TYPE_NEGATIVE, OBJECT_SELF, fDelay))
+                    {
+                        nDamage /= 2;
+                        if (GetHasMettle(oTarget, SAVING_THROW_WILL)) // Ignores partial effects
+                        {
+                            nDamage = 0;
+                        }
                     }
-                if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr, fDelay))
-                {
-                    //Fire cast spell at event for the specified target
-                    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_NEGATIVE_ENERGY_BURST));
                     //Set the damage effect
-                    eDam = EffectDamage(nDamage, DAMAGE_TYPE_NEGATIVE);
+                    eDam = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_NEGATIVE);
                     // Apply effects to the currently selected target.
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
+                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
+                    PRCBonusDamage(oTarget);
                     //This visual effect is applied to the target object not the location as above.  This visual effect
                     //represents the flame that erupts on the target not on the ground.
                     DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eBad, oTarget,0.0f,TRUE,-1,CasterLvl));
+                    //DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eDur2, oTarget,0.0f,TRUE,-1,CasterLvl));
+                    //DelayCommand(fDelay, ApplyAbilityDamage(oTarget, ABILITY_STRENGTH, nStr, DURATION_TYPE_PERMANENT, TRUE, 0.0f, TRUE));
                 }
             }
+        }
 
        //Select the next target within the spell shape.
        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_HUGE, lTarget);

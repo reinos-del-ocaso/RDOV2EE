@@ -2,11 +2,11 @@
 // penalty to compensate for attack bonuses on the creature weapon.  If the character is attacking
 // with gloves that give an attack bonus, the offset penalty may not exist.
 
-#include "nw_i0_spells"
+#include "prc_inc_spells"
 
 void main ()
 {
-    object oPC = GetSpellTargetObject();
+    object oPC = PRCGetSpellTargetObject();
     
     int iPen = GetLocalInt(oPC, "UnarmedEnhancement") - GetLocalInt(oPC, "UnarmedEnhancementGlove");
     int iFin = GetLocalInt(oPC, "UnarmedWeaponFinesseBonus");
@@ -17,7 +17,7 @@ void main ()
     ePen = EffectLinkEffects(ePen, EffectAttackIncrease(iFin)); // weapon finesse bonus
     ePen = SupernaturalEffect(ePen);
 
-    RemoveEffectsFromSpell(oPC, GetSpellId());
+    PRCRemoveEffectsFromSpell(oPC, GetSpellId());
     
     ApplyEffectToObject(DURATION_TYPE_PERMANENT, ePen, oPC);
     

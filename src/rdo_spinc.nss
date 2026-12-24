@@ -80,15 +80,3 @@ void RDO_RemoveEffectsByCreator( object oPC, object oCreator )
 // Devuelve un efecto de Shaken
 // A shaken character takes a –2 penalty on attack rolls, saving throws, skill checks, and ability checks.
 // Shaken is a less severe state of fear than frightened or panicked.
-effect EffectShaken();
-effect EffectShaken()
-{
-    effect eShaken = EffectAttackDecrease(2);
-    eShaken = EffectLinkEffects(eShaken, EffectSavingThrowDecrease(SAVING_THROW_ALL, 2));
-    int i;
-    for (i=0; i<50; i++) {
-        eShaken = EffectLinkEffects(eShaken, EffectSkillDecrease(i, 2));
-    }
-    eShaken = EffectLinkEffects(eShaken, EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE));
-    return eShaken;
-}

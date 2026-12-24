@@ -14,10 +14,11 @@
 //:: Update Pass By: Preston W, On: Aug 1, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -41,11 +42,11 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nMeta = GetMetaMagicFeat();
+    int nMeta = PRCGetMetaMagicFeat();
     int nDuration = CasterLvl;
-    nDuration = GetScaledDuration(nDuration, oTarget);
+    nDuration = PRCGetScaledDuration(nDuration, oTarget);
     effect eParal = EffectParalyze();
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
     effect eDur2 = EffectVisualEffect(VFX_DUR_PARALYZED);
@@ -62,13 +63,13 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_HOLD_MONSTER));
        //Make SR check
-       if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr))
+       if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr))
        {
             //Make Will save
-            if (!/*Will Save*/ PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF))))
+            if (!/*Will Save*/ PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (PRCGetSaveDC(oTarget,OBJECT_SELF))))
             {
                 //Check for metamagic extend
-                if (nMeta == METAMAGIC_EXTEND)
+                if (CheckMetaMagic(nMeta, METAMAGIC_EXTEND))
                 {
                     nDuration = nDuration * 2;
                 }

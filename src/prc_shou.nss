@@ -9,8 +9,7 @@
 //:: Created On: June 28, 2004
 //:://////////////////////////////////////////////
 
-#include "inc_item_props"
-#include "nw_i0_spells"
+#include "prc_alterations"
 #include "prc_inc_unarmed"
 
 
@@ -25,37 +24,37 @@ it_crewpb016 - 2d6
 void DodgeBonus(object oPC, object oSkin)
 {
 
-//SendMessageToPC(OBJECT_SELF, "DodgeBonus is called");
+    //SendMessageToPC(OBJECT_SELF, "DodgeBonus is called");
 
-     int ACBonus = 0;
-     int iShou = GetLevelByClass(CLASS_TYPE_SHOU, oPC);
+    int ACBonus = 0;
+    int iShou = GetLevelByClass(CLASS_TYPE_SHOU, oPC);
 
-//SendMessageToPC(OBJECT_SELF, "Shou Class Level: " + IntToString(iShou));
+    //SendMessageToPC(OBJECT_SELF, "Shou Class Level: " + IntToString(iShou));
 
-     if(iShou > 0 && iShou < 2)
-     {
-          ACBonus = 1;
-     }
-     else if(iShou >= 2 && iShou < 4)
-     {
-          ACBonus = 2;
-     }
-     else if(iShou >= 4)
-     {
-          ACBonus = 3;
-     }
+    if(iShou > 0 && iShou < 2)
+    {
+        ACBonus = 1;
+    }
+    else if(iShou >= 2 && iShou < 4)
+    {
+        ACBonus = 2;
+    }
+    else if(iShou >= 4)
+    {
+        ACBonus = 3;
+    }
 
-//SendMessageToPC(OBJECT_SELF, "Dodge Bonus to AC: " + IntToString(ACBonus));
+    //SendMessageToPC(OBJECT_SELF, "Dodge Bonus to AC: " + IntToString(ACBonus));
 
-     SetCompositeBonus(oSkin, "ShouDodge", ACBonus, ITEM_PROPERTY_AC_BONUS);
-     SetLocalInt(oPC, "HasShouDodge", 2);
+    SetCompositeBonus(oSkin, "ShouDodge", ACBonus, ITEM_PROPERTY_AC_BONUS);
+    SetLocalInt(oPC, "HasShouDodge", 2);
 }
 
 
 void RemoveDodge(object oPC, object oSkin)
 {
-     SetCompositeBonus(oSkin, "ShouDodge", 0, ITEM_PROPERTY_AC_BONUS);
-     SetLocalInt(oPC, "HasShouDodge", 1);
+    SetCompositeBonus(oSkin, "ShouDodge", 0, ITEM_PROPERTY_AC_BONUS);
+    SetLocalInt(oPC, "HasShouDodge", 1);
 }
 
 void main()
@@ -65,51 +64,60 @@ void main()
     object oSkin = GetPCSkin(oPC);
     object oArmor = GetItemInSlot(INVENTORY_SLOT_CHEST, oPC);
 
-    object oWeapR = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
-    object oWeapL = GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC);
-    
-    int iBase = GetBaseItemType(oWeapL);
+    object oWeapRL = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
+    object oWeapLL = GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC);
+
+    int iBaseL = GetBaseItemType(oWeapLL);
+    int iBaseR = GetBaseItemType(oWeapRL);
     int iEquip = GetLocalInt(oPC,"ONEQUIP");
     string nMes = "";
 
-SendMessageToPC(OBJECT_SELF, "prc_shou is called");
+    //SendMessageToPC(OBJECT_SELF, "prc_shou is called");
 
-    if( GetBaseAC(oArmor)>3 )
+    if( GetBaseAC(oArmor) > 3 )
     {
-         RemoveDodge(oPC, oSkin);
+        RemoveDodge(oPC, oSkin);
 
-         if(GetHasSpellEffect(SPELL_MARTIAL_FLURRY, oPC) )
-         {
-              RemoveSpellEffects(SPELL_MARTIAL_FLURRY, oPC, oPC);
-         }
+        if(GetHasSpellEffect(SPELL_MARTIAL_FLURRY_LIGHT, oPC) || GetHasSpellEffect(SPELL_MARTIAL_FLURRY_ALL, oPC))
+        {
+          PRCRemoveEffectsFromSpell(oPC, SPELL_MARTIAL_FLURRY_LIGHT);
+          PRCRemoveEffectsFromSpell(oPC, SPELL_MARTIAL_FLURRY_ALL);
+        }
 
-         SendMessageToPC(OBJECT_SELF, "*Shou Disciple Abilities Disabled Due To Equipped Armor*");
+        FloatingTextStringOnCreature("*Shou Disciple Abilities Disabled Due To Equipped Armour*", oPC);
     }
-    else if(iBase == BASE_ITEM_SMALLSHIELD || iBase == BASE_ITEM_LARGESHIELD || iBase == BASE_ITEM_TOWERSHIELD)
+    else if(iBaseL == BASE_ITEM_SMALLSHIELD || iBaseL == BASE_ITEM_LARGESHIELD || iBaseL == BASE_ITEM_TOWERSHIELD)
     {
-         RemoveDodge(oPC, oSkin);
+        RemoveDodge(oPC, oSkin);
 
-         if(GetHasSpellEffect(SPELL_MARTIAL_FLURRY, oPC) )
-         {
-              RemoveSpellEffects(SPELL_MARTIAL_FLURRY, oPC, oPC);
-         }
+        if(GetHasSpellEffect(SPELL_MARTIAL_FLURRY_LIGHT, oPC) || GetHasSpellEffect(SPELL_MARTIAL_FLURRY_ALL, oPC))
+        {
+          PRCRemoveEffectsFromSpell(oPC, SPELL_MARTIAL_FLURRY_LIGHT);
+          PRCRemoveEffectsFromSpell(oPC, SPELL_MARTIAL_FLURRY_ALL);
+        }
 
-         SendMessageToPC(OBJECT_SELF, "*Shou Disciple Abilities Disabled Due To Equipped Shield*");
+        FloatingTextStringOnCreature("*Shou Disciple Abilities Disabled Due To Equipped Shield*", oPC);
+    }
+    // This checks to make sure he doesnt have a non-light weapon equipped for Martial Flurry Light
+    else if(StringToInt(Get2DACache("baseitems", "WeaponSize", iBaseL)) > 2 || StringToInt(Get2DACache("baseitems", "WeaponSize", iBaseR)) > 2)
+    {
+        PRCRemoveEffectsFromSpell(oPC, SPELL_MARTIAL_FLURRY_LIGHT);
+        FloatingTextStringOnCreature("*Martial Flurry Light Disabled Due to Equipped Weapons*", oPC);
     }
     else
     {
-          if(GetLevelByClass(CLASS_TYPE_SHOU, oPC) > 1 )
-          {
-               RemoveDodge(oPC, oSkin);
-               DodgeBonus(oPC, oSkin);
-          }
-     }
+        if(GetLevelByClass(CLASS_TYPE_SHOU, oPC) > 1 )
+        {
+            RemoveDodge(oPC, oSkin);
+            DodgeBonus(oPC, oSkin);
+        }
+    }
 
     //Evaluate The Unarmed Strike Feats
-    UnarmedFeats(oPC);
+    //UnarmedFeats(oPC);
+    SetLocalInt(OBJECT_SELF, CALL_UNARMED_FEATS, TRUE);
 
     //Evaluate Fists
-    UnarmedFists(oPC);
-
-
+    //UnarmedFists(oPC);
+    SetLocalInt(OBJECT_SELF, CALL_UNARMED_FISTS, TRUE);
 }

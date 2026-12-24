@@ -20,7 +20,8 @@
     Modifed from psionic version by Primogenitor
 */
 
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -46,10 +47,10 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     object oCaster = OBJECT_SELF;
     object oTarget = PRCGetSpellTargetObject();
 
-    int nDC = GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF);
+    int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
     int nCaster = PRCGetCasterLevel(OBJECT_SELF);
     effect eVis = EffectVisualEffect(VFX_IMP_CONFUSION_S);
-    effect eConfuse = EffectConfused();
+    effect eConfuse = PRCEffectConfused();
     effect eMind = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_DISABLED);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
     effect eLink = EffectLinkEffects(eMind, eConfuse);
@@ -57,10 +58,10 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     eLink = SupernaturalEffect(eLink);
 
     //Fire cast spell at event for the specified target
-    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
+    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_INSANITY));
     if(spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
     {
-        if (!MyPRCResistSpell(OBJECT_SELF, oTarget, nCaster+SPGetPenetr()))
+        if (!PRCDoResistSpell(OBJECT_SELF, oTarget, nCaster+SPGetPenetr()))
         {
             if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, nDC, SAVING_THROW_TYPE_MIND_SPELLS))
             {

@@ -8,5 +8,7 @@ void main()
         return;
     if(oTarget == GetAreaOfEffectCreator())
         return;
+    if(oTarget == GetLocalObject(GetAreaOfEffectCreator(), "PRC_WRT_TARGET"))
+        return;
     ApplyTSToObject(oTarget);
 }

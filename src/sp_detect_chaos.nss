@@ -55,39 +55,21 @@ blocks it.
 
 */
 
-/*******************************************************************************
-12/03/07 - Script By Dragoncin
-Conjuro Detect chaos
-*******************************************************************************/
-
-#include "sp_detect_inc"
-
-void main()
-{
-    int Metamagia = GetMetaMagicFeat();
-    Detect_Round1(OBJECT_SELF, ALIGNMENT_CHAOTIC, Metamagia);
-}
-
-
-/*Script del PRC:
-
 #include "prc_inc_s_det"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
+    if(!X2PreSpellCastCode()) return;
 
+    PRCSetSchool(SPELL_SCHOOL_DIVINATION);
 
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-    location lTarget = PRCGetSpellTargetLocation();
-    if(GetIsObjectValid(PRCGetSpellTargetObject()))
-        lTarget = GetLocation(PRCGetSpellTargetObject());
-    //                                                      "chaotic"
-    DetectAlignmentRound(0, lTarget, -1, ALIGNMENT_CHAOTIC, GetStringByStrRef(4956), VFX_BEAM_ODD);
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-}*/
+    object oCaster = OBJECT_SELF;
+    int nLevel = PRCGetCasterLevel(oCaster);
+    float fDuration = TurnsToSeconds(nLevel) * 10;
+
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_DETECT), oCaster, fDuration);
+
+    DetectAlignmentRound(0, GetLocation(oCaster), -1, ALIGNMENT_CHAOTIC, GetStringByStrRef(4956)/*"chaotic"*/, VFX_BEAM_ODD);
+
+    PRCSetSchool();
+}

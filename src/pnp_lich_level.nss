@@ -19,169 +19,127 @@
 #include "NW_I0_GENERIC"
 
 
-void LichLevelUpVFX(object oPC)
+void LichLevelUpVFX(object oPC, int nPowerLevel)
 {
     // make some fancy fireworks for when the lich levels up
     // VFX for the increase of powers
-    effect eFx = EffectVisualEffect(VFX_FNF_GAS_EXPLOSION_EVIL);
-    ApplyEffectToObject(DURATION_TYPE_INSTANT,eFx,oPC);
-    eFx = EffectVisualEffect(VFX_FNF_HOWL_WAR_CRY);
-    ApplyEffectToObject(DURATION_TYPE_INSTANT,eFx,oPC);
-    eFx = EffectVisualEffect(VFX_IMP_RAISE_DEAD);
-    ApplyEffectToObject(DURATION_TYPE_INSTANT,eFx,oPC);
+    if (nPowerLevel < 10)
+    {
+        effect eFx = EffectVisualEffect(VFX_FNF_GAS_EXPLOSION_EVIL);
+        ApplyEffectToObject(DURATION_TYPE_INSTANT,eFx,oPC);
+        eFx = EffectVisualEffect(VFX_FNF_HOWL_WAR_CRY);
+        ApplyEffectToObject(DURATION_TYPE_INSTANT,eFx,oPC);
+        eFx = EffectVisualEffect(VFX_IMP_RAISE_DEAD);
+        ApplyEffectToObject(DURATION_TYPE_INSTANT,eFx,oPC);
+    }
+    else
+    {
+        effect eFx = EffectVisualEffect(VFX_FNF_WAIL_O_BANSHEES);
+        ApplyEffectToObject(DURATION_TYPE_INSTANT,eFx,oPC);
+    }
+}
+
+int GetSoulGemCount(object oPC)
+{
+    int nNumSoulGems = 0;
+    object oItem = GetFirstItemInInventory(oPC);
+    while (GetIsObjectValid(oItem))
+    {
+        if (GetResRef(oItem) == "soul_gem") nNumSoulGems++;
+        oItem = GetNextItemInInventory(oPC);
+    }
+    return nNumSoulGems;
+}
+
+int DeterminePowerLevel(object oPC)
+{
+    int nLichLevel = GetLevelByClass(CLASS_TYPE_LICH,oPC);
+    if (DEBUG) Assert(nLichLevel > 0, "nLichLevel > 0", "Creature has no levels in Lich class!", "pnp_lich_level", "DeterminePowerLevel()");
+
+    object oAmulet = GetItemPossessedBy(oPC,"lichamulet");
+
+    // The amulet's level represents the number of upgrades performed on it.
+    int nAmuletLevel = GetAmuletLevel(oAmulet);
+    if (DEBUG) DoDebug("lich amulet level = " + IntToString(nAmuletLevel));
+
+    // Maximum possible power level of the PC, capped at ten. Power level can never exceed the lich level.
+    int nMaxPowerLevel = nLichLevel < 10 ? nLichLevel : 10;
+    // Maximum power level allowed by the amulet level and soul gem count respectively.
+    int nAmuletPowerLevel = nMaxPowerLevel, nSoulGemPowerLevel = nMaxPowerLevel;
+    // Number of additional soul gems needed to reach a new power level.
+    int nRemainingSoulGems = 0;
+
+    // Note: A "new" power level as referred to in this function is a power level above that of what the player has.
+    //       A level 6 lich that has a power level of 5 will have a "new" power level of 6 provided they meet the requirements.
+    //       A level 6 lich that has a power level of 1 will have a "new" power level of 2-6 provided they meet the requirements.
+
+    // Power level can also never exceed the amulet level. Player is informed further down if it does.
+    if (nAmuletLevel < nMaxPowerLevel)
+        // Power level supported with the current amulet level.
+        nAmuletPowerLevel = nAmuletLevel;
+
+    // Soul gems are used to attain power levels beyond four.
+    if (nMaxPowerLevel > 4)
+    {
+        // Number of soul gems in the player's inventory.
+        int nNumSoulGems = GetSoulGemCount(oPC);
+        if (DEBUG) DoDebug("lich soul gem count = " + IntToString(nNumSoulGems));
+
+        // Maximum number of soul gems that can ever be required.
+        // Safer to use than nNumSoulGems. A player may have thirty gems when they only need eight and end up confusing the algorithm.
+        int nMaxRequiredSoulGems = nNumSoulGems < 5 ? nNumSoulGems + 1 : 8;
+
+        // Total number of soul gems required for a new power level.
+        int nRequiredSoulGems;
+        if (nLichLevel < 10) nRequiredSoulGems = nMaxPowerLevel - 4 < nMaxRequiredSoulGems ? nMaxPowerLevel - 4 : nMaxRequiredSoulGems;
+        else                 nRequiredSoulGems = nMaxRequiredSoulGems;
+
+        // Additional number of soul gems required for a new power level.
+        nRemainingSoulGems = nRequiredSoulGems - (nNumSoulGems < nRequiredSoulGems ? nNumSoulGems : nRequiredSoulGems);
+        if (nRemainingSoulGems > 0)
+            // Power level supported with the current number of soul gems.
+            nSoulGemPowerLevel = nRequiredSoulGems <= 5 ? 4 + nRequiredSoulGems - 1 : 9;
+    }
+
+    int nNewPowerLevel = nAmuletPowerLevel < nSoulGemPowerLevel ? nAmuletPowerLevel : nSoulGemPowerLevel;
+
+    // Inform the player of what he needs to do if his power level is being restricted.
+    if (nNewPowerLevel < nMaxPowerLevel)
+    {
+        string sMessage = "Power fills your senses... but first you must ";
+        if (nAmuletPowerLevel <= nSoulGemPowerLevel) sMessage += "improve your phylactery";
+        if (nAmuletPowerLevel == nSoulGemPowerLevel) sMessage += " and ";
+        if (nAmuletPowerLevel >= nSoulGemPowerLevel) sMessage += "obtain " + IntToString(nRemainingSoulGems) + " soul gem(s)";
+        FloatingTextStringOnCreature(sMessage += ".", oPC);
+    }
+    return nNewPowerLevel;
+}
+
+void TryLichLevelUp(object oPC)
+{
+    // If they are polymorphed dont run this code
+    // this should fix the HOTU sensi amulet bug
+    if (PRCGetHasEffect(EFFECT_TYPE_POLYMORPH,oPC))
+        return;
+
+    int nPowerLevel = GetPowerLevel(oPC);
+    int nNewPowerLevel = DeterminePowerLevel(oPC);
+
+    if (DEBUG) DoDebug("lich power level = " + IntToString(nPowerLevel));
+    if (DEBUG) DoDebug("lich new power level = " + IntToString(nNewPowerLevel));
+
+    object oHide = GetPCSkin(oPC);
+    LevelUpHide(oPC, oHide, nNewPowerLevel);
+
+    // Only create a visual effect if a power level was gained.
+    if (nNewPowerLevel > nPowerLevel)
+        LichLevelUpVFX(oPC, nNewPowerLevel);
 }
 
 void main()
 {
     // being called by EvalPRCFeats
     object oPC = OBJECT_SELF;
-    int nLichLevel = GetLevelByClass(CLASS_TYPE_LICH,oPC);
 
-    // If they are polymorphed dont run this code
-    // this should fix the HOTU sensi amulet bug
-    if (GetHasEffect(EFFECT_TYPE_POLYMORPH,oPC))
-        return;
-
-
-    //************************************************
-    // Lich items
-    // The amulet is the phlycatery that is required to become a lich
-    object oAmulet = GetItemPossessedBy(oPC,"lichamulet");
-    int nAmuletLevel = GetAmuletLevel(oAmulet);
-    //SendMessageToPC(oPC,"amulet level = " + IntToString(nAmuletLevel));
-
-    object oHide = GetPCSkin(oPC);
-    int nHideLevel = GetHideLevel(oHide);
-    //SendMessageToPC(oPC,"hide level = " + IntToString(nHideLevel));
-    //debug code to inspect the hide props
-    //CopyItem(oHide,oPC,TRUE);
-
-    // Find the number of soul gems on the lich
-    int nNumSoulGems = 0;
-    object oItem = GetFirstItemInInventory(oPC);
-    while (GetIsObjectValid(oItem) == TRUE)
-    {
-        if (GetResRef(oItem) == "soul_gem")
-            nNumSoulGems++;
-        oItem = GetNextItemInInventory(oPC);
-    }
-    //SendMessageToPC(oPC,"num soul gems = " + IntToString(nNumSoulGems));
-    // Lich items
-    //************************************************
-
-    // Evalutation EVENT Hook.
-    // Check to see if they have the amulet, find out what level it is,
-    // and adjust the hide to match the amulet level.  If they loose the amulet
-    // they need to do everything all over from scratch.
-    // Make sure they dont get a hide above the lich level
-    effect eFx;
-
-    switch(nLichLevel)
-    {
-        case 0:
-            return;
-        case 1:
-        case 2:
-        case 3:
-            if ((nAmuletLevel >= nLichLevel) && (nHideLevel < nLichLevel))
-            {
-                LevelUpHide(oPC, oHide, nLichLevel);
-                LichLevelUpVFX(oPC);
-                return;
-            }
-            else
-            { // indicate the problem
-                if (nAmuletLevel < nLichLevel)
-                {
-                    FloatingTextStringOnCreature("You need to upgrade your phylactery in order to gain more lich powers",oPC);
-                    // make sure we give them the highest hide they can get
-                    if (nHideLevel < nAmuletLevel)
-                        LevelUpHide(oPC, oHide, nAmuletLevel);
-                }
-                return;
-            }
-            break;
-        case 4:
-            if ((nAmuletLevel >= nLichLevel) && (nHideLevel < nLichLevel))
-            {
-                LevelUpHide(oPC, oHide, nLichLevel);
-                // they are now a full lich, make them look like one
-                LichLevelUpVFX(oPC);
-                //let Alter Self code take care of this
-                //SetCreatureAppearanceType(oPC,APPEARANCE_TYPE_LICH);
-                return;
-            }
-            else
-            { // indicate the problem
-                if (nAmuletLevel < nLichLevel)
-                {
-                    FloatingTextStringOnCreature("You need to upgrade your phylactery in order to gain more lich powers",oPC);
-                    // make sure we give them the highest hide they can get
-                    if (nHideLevel < nAmuletLevel)
-                        LevelUpHide(oPC, oHide, nAmuletLevel);
-                }
-                return;
-            }
-            break;
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-            // for the demilich levels we need soul gems
-            if ((nAmuletLevel >= nLichLevel) && (nHideLevel < nLichLevel) && (nNumSoulGems >= (nLichLevel-4)))
-            {
-                LevelUpHide(oPC, oHide, nLichLevel);
-                LichLevelUpVFX(oPC);
-                return;
-            }
-            else
-            { // indicate the problem
-                if (nAmuletLevel < nLichLevel)
-                    FloatingTextStringOnCreature("You need to upgrade your phylactery in order to gain more lich powers",oPC);
-                if (nNumSoulGems < nLichLevel-4)
-                    FloatingTextStringOnCreature("You need to make more soul gems in order to gain more lich powers",oPC);
-
-                // Determine what hide they should get
-                int nLowestHideLevel = nLichLevel;
-                if (nAmuletLevel < nLowestHideLevel)
-                    nLowestHideLevel = nAmuletLevel;
-                if (nNumSoulGems+4 < nLowestHideLevel)
-                    nLowestHideLevel = nNumSoulGems+4;
-                if (nHideLevel < nLowestHideLevel)
-                    LevelUpHide(oPC, oHide, nLowestHideLevel);
-            }
-            break;
-        case 10:
-            // at 10th level we need 8 gems
-            if ((nAmuletLevel >= nLichLevel) && (nNumSoulGems >= 8) && (nHideLevel < nLichLevel))
-            {
-                LevelUpHide(oPC, oHide, nLichLevel);
-                LichLevelUpVFX(oPC);
-                eFx = EffectVisualEffect(VFX_FNF_WAIL_O_BANSHEES);
-                ApplyEffectToObject(DURATION_TYPE_INSTANT,eFx,oPC);                
-                //let Alter Self code take care of this
-                //SetCreatureAppearanceType(oPC,430);
-            }
-            else
-            { // indicate the problem
-                if (nAmuletLevel < nLichLevel)
-                    FloatingTextStringOnCreature("You need to upgrade your phylactery in order to gain more lich powers",oPC);
-                if (nNumSoulGems < 8)
-                    FloatingTextStringOnCreature("You need 8 soul gems in order to gain more lich powers",oPC);
-                // Determine what hide they should get
-                int nLowestHideLevel = nLichLevel;
-                if (nAmuletLevel < nLowestHideLevel)
-                    nLowestHideLevel = nAmuletLevel;
-                if (nNumSoulGems+4 < nLowestHideLevel)
-                    nLowestHideLevel = nNumSoulGems+4;
-                // they need 8 gems at 10 so.. need to plug up this hole
-                if (nLowestHideLevel >= 10)
-                    nLowestHideLevel = 9;
-                if (nHideLevel < nLowestHideLevel)
-                    LevelUpHide(oPC, oHide, nLowestHideLevel);
-            }
-            break;
-    }
-    return;
+    DelayCommand(0.0f, TryLichLevelUp(oPC));
 }

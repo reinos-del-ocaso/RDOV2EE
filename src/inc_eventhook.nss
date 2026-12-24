@@ -87,6 +87,8 @@ const int EVENT_ONPLAYERUNEQUIPITEM         = 16;
 const int EVENT_ONPLAYERRESPAWN             = 17;
 /// Module event - On Unacquire Item
 const int EVENT_ONUNAQUIREITEM              = 18;
+/// Module event - On Player Chat
+const int EVENT_ONPLAYERCHAT                = 49;
 
 /**
  * Module Event - On Userdefined
@@ -145,6 +147,25 @@ const int EVENT_VIRTUAL_ONSPAWNED           = 43;
 /// WARNING: Event detection may be inaccurate
 const int EVENT_VIRTUAL_ONSPELLCASTAT       = 44;
 
+/// Virtual event - On Death
+/// WARNING: Event detection may be inaccurate
+const int EVENT_VIRTUAL_ONDEATH             = 45;
+
+/// Virtual event - On Rested
+/// WARNING: Event detection may be inaccurate
+const int EVENT_VIRTUAL_ONRESTED            = 46;
+
+/// Virtual event - On User Defined
+/// WARNING: Event detection may be inaccurate
+const int EVENT_VIRTUAL_ONUSERDEFINED       = 47;
+
+/// Virtual event - On Heartbeat
+/// WARNING: Event detection may be inaccurate
+const int EVENT_VIRTUAL_ONHEARTBEAT         = 48;
+
+/// Virtual event - On Player Chat
+/// WARNING: Event detection may be inaccurate
+const int EVENT_VIRTUAL_ONPLAYERCHAT        = 50;
 
 // NPC events
 /// NPC event - On Blocked
@@ -186,6 +207,66 @@ const int EVENT_ITEM_ONUNAQUIREITEM         = 1004;
 /// Requires OnHitCastSpell: Unique on the item used to hit
 const int EVENT_ITEM_ONHIT                  = 1005;
 
+/* Placeable events */
+//Note these will only fire for placeables using the
+//prc_plc_* scriptset
+
+// Placeable event - OnClick (1.67 or later only)
+const int EVENT_PLACEABLE_ONCLICK           = 3001;
+// Placeable event - OnClose
+const int EVENT_PLACEABLE_ONCLOSE           = 3002;
+// Placeable event - OnDamaged
+const int EVENT_PLACEABLE_ONDAMAGED         = 3003;
+// Placeable event - OnDeath
+const int EVENT_PLACEABLE_ONDEATH           = 3004;
+// Placeable event - OnHeartbeat
+const int EVENT_PLACEABLE_ONHEARTBEAT       = 3005;
+// Placeable event - OnDisturbed
+const int EVENT_PLACEABLE_ONDISTURBED       = 3006;
+// Placeable event - OnLock
+const int EVENT_PLACEABLE_ONLOCK            = 3007;
+// Placeable event - OnPhysicalAttacked
+const int EVENT_PLACEABLE_ONATTACKED        = 3008;
+// Placeable event - OnOpen
+const int EVENT_PLACEABLE_ONOPEN            = 3009;
+// Placeable event - OnSpellCastAt
+const int EVENT_PLACEABLE_ONSPELL           = 3010;
+// Placeable event - OnUnLock
+const int EVENT_PLACEABLE_ONUNLOCK          = 3011;
+// Placeable event - OnUsed
+const int EVENT_PLACEABLE_ONUSED            = 3012;
+// Placeable event - OnUserDefined
+const int EVENT_PLACEABLE_ONUSERDEFINED     = 3013;
+
+/* Door events */
+//Note these will only fire for doors using the
+//Note that placeable doors use the placeable set
+//prc_door_* scriptset
+// Door event - OnAreaTransitionClick
+const int EVENT_DOOR_ONTRANSITION           = 4001;
+// Door event - OnClose
+const int EVENT_DOOR_ONCLOSE                = 4002;
+// Door event - OnDamaged
+const int EVENT_DOOR_ONDAMAGED              = 4003;
+// Door event - OnDeath
+const int EVENT_DOOR_ONDEATH                = 4004;
+// Door event - OnFailToOpen
+const int EVENT_DOOR_ONFAILTOOPEN           = 4005;
+// Door event - OnHeartbeat
+const int EVENT_DOOR_ONHEARTBEAT            = 4006;
+// Door event - OnLock
+const int EVENT_DOOR_ONLOCK                 = 4007;
+// Door event - OnPhysicalAttacked
+const int EVENT_DOOR_ONATTACKED             = 4008;
+// Door event - OnOpen
+const int EVENT_DOOR_ONOPEN                 = 4009;
+// Door event - OnSpellCastAt
+const int EVENT_DOOR_ONSPELL                = 4010;
+// Door event - OnUnLock
+const int EVENT_DOOR_ONUNLOCK               = 4011;
+// Door event - OnUserDefined
+const int EVENT_DOOR_ONUSERDEFINED          = 4012;
+
 
 
 /* Callback hooks */
@@ -222,7 +303,7 @@ const string PERMANENCY_SUFFIX = "_permanent";
  * @param oObject          The object that the script is to be fired for
  * @param nEvent           One of the EVENT_* constants defined in "inc_eventhook",
  *                         (or any number, but then need to be a bit more careful, since the system won't complain if you typo it)
- * @param sScript          The script to be fired on the event
+ * @param sScript          The script to be fired on the event. Special case: "" will not be stored.
  * @param bPermanent       Unless this is set, the script will be only fired once, after which it
  *                         is removed from the list
  *
@@ -230,7 +311,7 @@ const string PERMANENCY_SUFFIX = "_permanent";
  *                         the same name is already queued for the event and avoids adding a
  *                         duplicate. This will not remove duplicates already present, though.
  */
-void AddEventScript(object oObject, int nEvent, string sScript, int bPermanent = FALSE, int bAllowDuplicate = TRUE);
+int AddEventScript(object oObject, int nEvent, string sScript, int bPermanent = FALSE, int bAllowDuplicate = TRUE);
 
 /**
  * Removes all instances of the given script from the given eventhook
@@ -313,7 +394,9 @@ int GetRunningEvent();
 /* Include section                              */
 //////////////////////////////////////////////////
 
-#include "inc_utility"
+//#include "inc_utility"
+//#include "prc_inc_array"
+#include "inc_pers_array"  // link higher than prc_inc_array
 
 
 
@@ -324,8 +407,7 @@ int GetRunningEvent();
 /// Internal function. Returns the name matching the given integer constant
 string EventTypeIdToName(int nEvent);
 
-/// Internal function. Prints a list of scripts hooked into the given event for the object.
-void DebugPrintHookedScripts(object oObject, int nEvent);
+string _GetMarkerLocalName(string sScript, string sArrayName);
 
 /// Internal function - Array wrapper
 int wrap_array_create(object store, string name);
@@ -345,7 +427,7 @@ int wrap_array_exists(object store, string name);
 //////////////////////////////////////////////////
 
 
-void AddEventScript(object oObject, int nEvent, string sScript, int bPermanent = FALSE, int bAllowDuplicate = TRUE){
+int AddEventScript(object oObject, int nEvent, string sScript, int bPermanent = FALSE, int bAllowDuplicate = TRUE){
     // If an eventhook is running, place the call into queue
     if(GetLocalInt(GetModule(), "prc_eventhook_running")){
         int nQueue = GetLocalInt(GetModule(), "prc_eventhook_pending_queue") + 1;
@@ -354,14 +436,14 @@ void AddEventScript(object oObject, int nEvent, string sScript, int bPermanent =
         SetLocalObject(GetModule(), "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_target", oObject);
         SetLocalInt(GetModule(),    "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_event", nEvent);
         SetLocalString(GetModule(), "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_script", sScript);
-        SetLocalInt(GetModule(),    "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_flags", ((!!bPermanent) << 1) | (!!bAllowDuplicate));
-        return;
+        SetLocalInt(GetModule(),    "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_flags", ((!(!bPermanent)) << 1) | (!(!bAllowDuplicate)));
+        return FALSE; //TODO: What should this really be?
     }
 
     string sArrayName = EventTypeIdToName(nEvent);
 
-    // Abort if the object given / event isn't valid
-    if(!GetIsObjectValid(oObject) || sArrayName == "") return;
+    // Abort if the object given / event / script isn't valid
+    if(!GetIsObjectValid(oObject) || sArrayName == "" || sScript == "") return FALSE;
 
 
     sArrayName += bPermanent ? PERMANENCY_SUFFIX : "";
@@ -375,13 +457,16 @@ void AddEventScript(object oObject, int nEvent, string sScript, int bPermanent =
     int bAdd = TRUE;
     if(!bAllowDuplicate){
         // Check if a marker is present.
-        if(GetLocalInt(oObject, "prc_eventhook_script:" + sScript + ";array:" + sArrayName))
+        if(GetLocalInt(oObject, _GetMarkerLocalName(sScript, sArrayName)))
             bAdd = FALSE;
+        // Since this might be the first time it is looked up, loop through the whole list anyway
         else
         {
-            int i = 0;
-            for(; i <= wrap_array_get_size(oObject, sArrayName); i++){
+            int i, nMax = wrap_array_get_size(oObject, sArrayName);
+            for(i = 0; i < nMax; i++){
                 if(wrap_array_get_string(oObject, sArrayName, i) == sScript){
+                    // Add a marker that the script is present
+                    SetLocalInt(oObject, _GetMarkerLocalName(sScript, sArrayName), TRUE);
                     bAdd = FALSE;
                     break;
     }   }   }   }
@@ -390,8 +475,9 @@ void AddEventScript(object oObject, int nEvent, string sScript, int bPermanent =
     {
         wrap_array_set_string(oObject, sArrayName, wrap_array_get_size(oObject, sArrayName), sScript);
         // Add a marker that the script is present
-        SetLocalInt(oObject, "prc_eventhook_script:" + sScript + ";array:" + sArrayName, TRUE);
+        SetLocalInt(oObject, _GetMarkerLocalName(sScript, sArrayName), TRUE);
     }
+    return bAdd;
 }
 
 
@@ -404,54 +490,28 @@ void RemoveEventScript(object oObject, int nEvent, string sScript, int bPermanen
         SetLocalObject(GetModule(), "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_target", oObject);
         SetLocalInt(GetModule(),    "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_event", nEvent);
         SetLocalString(GetModule(), "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_script", sScript);
-        SetLocalInt(GetModule(),    "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_flags", ((!!bPermanent) << 1) | (!!bIgnorePermanency));
+        SetLocalInt(GetModule(),    "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_flags", ((!(!bPermanent)) << 1) | (!(!bIgnorePermanency)));
         return;
     }
 
     string sArrayNameBase = EventTypeIdToName(nEvent),
            sArrayName;
 
-    // Abort if the object given / event isn't valid
-    if(!GetIsObjectValid(oObject) || sArrayNameBase == "") return;
+    // Abort if the object given / event / script isn't valid
+    if(!GetIsObjectValid(oObject) || sArrayNameBase == "" || sScript == "") return;
 
     // Go through one-shot array
     if(!bPermanent || bIgnorePermanency){
         sArrayName = sArrayNameBase;
         // First, check if there is an array to look through at all and that the script is in the array
-        if(wrap_array_exists(oObject, sArrayName) &&
-           GetLocalInt(oObject, "prc_eventhook_script:" + sScript + ";array:" + sArrayName)
+        if(wrap_array_exists(oObject, sArrayName)/* &&
+           GetLocalInt(oObject, _GetMarkerLocalName(sScript, sArrayName))*/
            ){
             int nMoveBackBy = 0;
             int i = 0;
+            int nArraySize = wrap_array_get_size(oObject, sArrayName);
             // Loop through the array elements
-            for(; i <= wrap_array_get_size(oObject, sArrayName); i++){
-                // See if we have an entry to remove
-                if(wrap_array_get_string(oObject, sArrayName, i) == sScript){
-                    nMoveBackBy++;
-                }
-                // Move the entris in the array back by an amount great enough to overwrite entries containing sScript
-                else if(nMoveBackBy){
-                    wrap_array_set_string(oObject, sArrayName, i - nMoveBackBy,
-                                          wrap_array_get_string(oObject, sArrayName, i));
-            }   }
-            // Shrink the array by the number of entries removed
-            wrap_array_shrink(oObject, sArrayName, wrap_array_get_size(oObject, sArrayName) + 1 - nMoveBackBy);
-
-            // Remove the script presence marker
-            DeleteLocalInt(oObject, "prc_eventhook_script:" + sScript + ";array:" + sArrayName);
-    }   }
-
-    // Go through the permanent array
-    if(bPermanent || bIgnorePermanency){
-        sArrayName = sArrayNameBase + PERMANENCY_SUFFIX;
-        // First, check if there is an array to look through at all and that the script is in the array
-        if(wrap_array_exists(oObject, sArrayName) &&
-           GetLocalInt(oObject, "prc_eventhook_script:" + sScript + ";array:" + sArrayName)
-           ){
-            int nMoveBackBy = 0;
-            int i = 0;
-            // Loop through the array elements
-            for(; i <= wrap_array_get_size(oObject, sArrayName); i++){
+            for(; i < nArraySize; i++){
                 // See if we have an entry to remove
                 if(wrap_array_get_string(oObject, sArrayName, i) == sScript){
                     nMoveBackBy++;
@@ -461,11 +521,43 @@ void RemoveEventScript(object oObject, int nEvent, string sScript, int bPermanen
                     wrap_array_set_string(oObject, sArrayName, i - nMoveBackBy,
                                           wrap_array_get_string(oObject, sArrayName, i));
             }   }
-            // Shrink the array by the number of entries removed
-            wrap_array_shrink(oObject, sArrayName, wrap_array_get_size(oObject, sArrayName) + 1 - nMoveBackBy);
+
+            // Shrink the array by the number of entries removed, if any
+            if(nMoveBackBy)
+                wrap_array_shrink(oObject, sArrayName, wrap_array_get_size(oObject, sArrayName) - nMoveBackBy);
 
             // Remove the script presence marker
-            DeleteLocalInt(oObject, "prc_eventhook_script:" + sScript + ";array:" + sArrayName);
+            DeleteLocalInt(oObject, _GetMarkerLocalName(sScript, sArrayName));
+    }   }
+
+    // Go through the permanent array
+    if(bPermanent || bIgnorePermanency){
+        sArrayName = sArrayNameBase + PERMANENCY_SUFFIX;
+        // First, check if there is an array to look through at all and that the script is in the array
+        if(wrap_array_exists(oObject, sArrayName)/* &&
+           GetLocalInt(oObject, _GetMarkerLocalName(sScript, sArrayName))*/
+           ){
+            int nMoveBackBy = 0;
+            int i = 0;
+            int nArraySize = wrap_array_get_size(oObject, sArrayName);
+            // Loop through the array elements
+            for(; i < nArraySize; i++){
+                // See if we have an entry to remove
+                if(wrap_array_get_string(oObject, sArrayName, i) == sScript){
+                    nMoveBackBy++;
+                }
+                // Move the entries in the array back by an amount great enough to overwrite entries containing sScript
+                else if(nMoveBackBy){
+                    wrap_array_set_string(oObject, sArrayName, i - nMoveBackBy,
+                                          wrap_array_get_string(oObject, sArrayName, i));
+            }   }
+
+            // Shrink the array by the number of entries removed, if any
+            if(nMoveBackBy)
+                wrap_array_shrink(oObject, sArrayName, wrap_array_get_size(oObject, sArrayName) - nMoveBackBy);
+
+            // Remove the script presence marker
+            DeleteLocalInt(oObject, _GetMarkerLocalName(sScript, sArrayName));
     }   }
 }
 
@@ -478,7 +570,7 @@ void ClearEventScriptList(object oObject, int nEvent, int bPermanent = FALSE, in
         SetLocalInt(GetModule(), "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_operation", 3);
         SetLocalObject(GetModule(), "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_target", oObject);
         SetLocalInt(GetModule(), "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_event", nEvent);
-        SetLocalInt(GetModule(), "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_flags", ((!!bPermanent) << 1) | (!!bIgnorePermanency));
+        SetLocalInt(GetModule(), "prc_eventhook_pending_queue_" + IntToString(nQueue) + "_flags", ((!(!bPermanent)) << 1) | (!(!bIgnorePermanency)));
         return;
     }
 
@@ -496,8 +588,7 @@ void ClearEventScriptList(object oObject, int nEvent, int bPermanent = FALSE, in
             // Remove all markers
             int i = 0;
             for(; i <= wrap_array_get_size(oObject, sArrayName); i++){
-                DeleteLocalInt(oObject, "prc_eventhook_script:" + wrap_array_get_string(oObject, sArrayName, i)
-                                        + ";array:" + sArrayName);
+                DeleteLocalInt(oObject, _GetMarkerLocalName(wrap_array_get_string(oObject, sArrayName, i), sArrayName));
             }
             // Shrink the array to 0
             wrap_array_shrink(oObject, sArrayName, 0);
@@ -511,8 +602,7 @@ void ClearEventScriptList(object oObject, int nEvent, int bPermanent = FALSE, in
             // Remove all markers
             int i = 0;
             for(; i <= wrap_array_get_size(oObject, sArrayName); i++){
-                DeleteLocalInt(oObject, "prc_eventhook_script:" + wrap_array_get_string(oObject, sArrayName, i)
-                                        + ";array:" + sArrayName);
+                DeleteLocalInt(oObject, _GetMarkerLocalName(wrap_array_get_string(oObject, sArrayName, i), sArrayName));
             }
             // Shrink the array to 0
             wrap_array_shrink(oObject, sArrayName, 0);
@@ -528,8 +618,11 @@ string GetFirstEventScript(object oObject, int nEvent, int bPermanent){
 
     sArrayName += bPermanent ? PERMANENCY_SUFFIX : "";
 
-    SetLocalInt(oObject, sArrayName + "_index", 1);
-    DelayCommand(0.0f, DeleteLocalInt(oObject, sArrayName + "_index"));
+    // DelayCommand is somewhat expensive, so do this bit only if there is actually an array to iterate over
+    if(wrap_array_exists(oObject, sArrayName)) {
+        SetLocalInt(oObject, sArrayName + "_index", 1);
+        DelayCommand(0.0f, DeleteLocalInt(oObject, sArrayName + "_index"));
+    }
 
     return wrap_array_get_string(oObject, sArrayName, 0);
 }
@@ -563,12 +656,8 @@ void ExecuteAllScriptsHookedToEvent(object oObject, int nEvent){
     SetLocalInt(GetModule(), "prc_eventhook_running", nEvent);
     SetLocalString(GetModule(), "prc_eventhook_running_sArrayName", EventTypeIdToName(nEvent));
 
-    if(PRINT_EVENTHOOKS &&
-       DEBUG
-       ){
-        DoDebug("Executing eventhook for event " + IntToString(nEvent) + ". Hooked scripts:");
-        DebugPrintHookedScripts(oObject, nEvent);
-    }
+    if(PRINT_EVENTHOOKS && DEBUG)
+        DoDebug("Executing eventhook for event " + IntToString(nEvent) + "; object = " + DebugObject2Str(oObject) + ". Hooked scripts:");
 
     // Loop through the scripts to be fired only once
     string sScript = GetFirstEventScript(oObject, nEvent, FALSE);
@@ -576,7 +665,10 @@ void ExecuteAllScriptsHookedToEvent(object oObject, int nEvent){
     while(sScript != ""){
         bNeedClearing = TRUE;
 
+        if(PRINT_EVENTHOOKS && DEBUG)
+            DoDebug("\nOneshot: '" + sScript + "'");
         ExecuteScript(sScript, OBJECT_SELF);
+
         sScript = GetNextEventScript(oObject, nEvent, FALSE);
     }
 
@@ -587,7 +679,10 @@ void ExecuteAllScriptsHookedToEvent(object oObject, int nEvent){
     // Loop through the persistent scripts
     sScript = GetFirstEventScript(oObject, nEvent, TRUE);
     while(sScript != ""){
+        if(PRINT_EVENTHOOKS && DEBUG)
+            DoDebug("\nPermanent: '" + sScript + "'");
         ExecuteScript(sScript, OBJECT_SELF);
+
         sScript = GetNextEventScript(oObject, nEvent, TRUE);
     }
 
@@ -744,39 +839,44 @@ string EventTypeIdToName(int nEvent){
     //return ""; // Never going to reach this, but the compiler doesn't realize that :P
 }
 
+string _GetMarkerLocalName(string sScript, string sArrayName)
+{
+    return "prc_eventhook_script:" + sScript + ";array:" + sArrayName;
+}
+
 
 int wrap_array_create(object store, string name){
-    if(GetObjectType(store) == OBJECT_TYPE_CREATURE)
+    if(GetIsPC(store))
         return persistant_array_create(store, name);
     else
         return array_create(store, name);
 }
 int wrap_array_set_string(object store, string name, int i, string entry){
-    if(GetObjectType(store) == OBJECT_TYPE_CREATURE)
+    if(GetIsPC(store))
         return persistant_array_set_string(store, name, i, entry);
     else
         return array_set_string(store, name, i, entry);
 }
 string wrap_array_get_string(object store, string name, int i){
-    if(GetObjectType(store) == OBJECT_TYPE_CREATURE)
+    if(GetIsPC(store))
         return persistant_array_get_string(store, name, i);
     else
         return array_get_string(store, name, i);
 }
 int wrap_array_shrink(object store, string name, int size_new){
-    if(GetObjectType(store) == OBJECT_TYPE_CREATURE)
+    if(GetIsPC(store))
         return persistant_array_shrink(store, name, size_new);
     else
         return array_shrink(store, name, size_new);
 }
 int wrap_array_get_size(object store, string name){
-    if(GetObjectType(store) == OBJECT_TYPE_CREATURE)
+    if(GetIsPC(store))
         return persistant_array_get_size(store, name);
     else
         return array_get_size(store, name);
 }
 int wrap_array_exists(object store, string name){
-    if(GetObjectType(store) == OBJECT_TYPE_CREATURE)
+    if(GetIsPC(store))
         return persistant_array_exists(store, name);
     else
         return array_exists(store, name);

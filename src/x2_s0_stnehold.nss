@@ -12,56 +12,37 @@
 //:: Created By: Andrew Nobbs
 //:: Created On: December 03, 2002
 //:://////////////////////////////////////////////
-
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "prc_alterations"
-
-#include "NW_I0_SPELLS"
-#include "x0_i0_spells"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-/*
-  Spellcast Hook Code
-  Added 2003-07-07 by Georg Zoeller
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    if(!X2PreSpellCastCode()) return;
 
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_CONJURATION);
 
     //Declare major variables
-    effect eAOE = EffectAreaOfEffect(42);
-    location lTarget = GetSpellTargetLocation();
-    int nDuration = PRCGetCasterLevel(OBJECT_SELF);
-    effect eImpact = EffectVisualEffect(VFX_FNF_GAS_EXPLOSION_NATURE);
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, lTarget);
-    if (nDuration < 1)
-    {
-        nDuration = 1;
-    }
-    int nMetaMagic = GetMetaMagicFeat();
+    object oCaster = OBJECT_SELF;
+    location lTarget = PRCGetSpellTargetLocation();
+    int nCasterLvl = PRCGetCasterLevel(oCaster);
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int nAoE = AOE_PER_STONEHOLD;
+    if(nCasterLvl < 1)
+        nCasterLvl = 1;
+
+    float fDuration = RoundsToSeconds(nCasterLvl);
     //Make metamagic check for extend
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
-    {
-        nDuration = nDuration *2;   //Duration is +100%
-    }
+    if(nMetaMagic & METAMAGIC_EXTEND)
+        fDuration *= 2;   //Duration is +100%
+
     //Create the AOE object at the selected location
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eAOE, lTarget, RoundsToSeconds(nDuration));
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_FNF_GAS_EXPLOSION_NATURE), lTarget);
+    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, EffectAreaOfEffect(nAoE), lTarget, fDuration);
 
+    //Setup Area Of Effect object
+    object oAoE = GetAreaOfEffectObject(lTarget, "VFX_PER_STONEHOLD");
+    SetAllAoEInts(SPELL_STONEHOLD, oAoE, PRCGetSpellSaveDC(SPELL_STONEHOLD, SPELL_SCHOOL_CONJURATION), 0, nCasterLvl);
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
+    PRCSetSchool();
 }
-

@@ -14,11 +14,8 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "prc_alterations"
-
-#include "x2_inc_spellhook"
-
-const int AOE_PER_WALLDISPEL = 116;
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -44,13 +41,14 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     //Declare Area of Effect object using the appropriate constant
     effect eAOE = EffectAreaOfEffect(AOE_PER_WALLDISPEL);
     //Get the location where the wall is to be placed.
-    location lTarget = GetSpellTargetLocation();
-    int nDuration = PRCGetCasterLevel(OBJECT_SELF) / 2;
+    location lTarget = PRCGetSpellTargetLocation();
+    int nCasterLevel = PRCGetCasterLevel();
+    int nDuration = nCasterLevel / 2;
     if(nDuration == 0)
     {
         nDuration = 1;
     }
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
 
         //Check fort metamagic
         if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
@@ -59,6 +57,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
         }
     //Create the Area of Effect Object declared above.
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eAOE, lTarget, TurnsToSeconds(nDuration));
+
+    object oAoE = GetAreaOfEffectObject(lTarget, "VFX_PER_WALLDISPEL");
+    SetAllAoEInts(SPELL_GREAT_WALL_OF_DISPEL, oAoE, PRCGetSpellSaveDC(SPELL_GREAT_WALL_OF_DISPEL, SPELL_SCHOOL_ABJURATION), 0, nCasterLevel);
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Getting rid of the integer used to hold the spells spell school

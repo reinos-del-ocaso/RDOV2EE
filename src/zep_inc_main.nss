@@ -1,26 +1,28 @@
+#include "prc_inc_newip"
+#include "prc_misc_const"
 #include "zep_inc_scrptdlg"
 
-const int ITEM_PROPERTY_USE_LIMITATION_GENDER = 150;
+// PRC8 const int ITEM_PROPERTY_USE_LIMITATION_GENDER = 150;
 
 //Baseitem: New Weapon Types
 const int BASE_ITEM_TRIDENT_1H = 300;
 const int BASE_ITEM_HEAVYPICK = 301;
 const int BASE_ITEM_LIGHTPICK = 302;
-const int BASE_ITEM_SAI = 303;
-const int BASE_ITEM_NUNCHAKU = 304;
+// PRC8 const int BASE_ITEM_SAI = 303;
+// PRC8 const int BASE_ITEM_NUNCHAKU = 304;
 const int BASE_ITEM_FALCHION1 = 305;
-const int BASE_ITEM_SAP = 308;
+// PRC8 const int BASE_ITEM_SAP = 308;
 const int BASE_ITEM_DAGGERASSASSIN = 309;
-const int BASE_ITEM_KATAR = 310;
+// PRC8 const int BASE_ITEM_KATAR = 310;
 const int BASE_ITEM_LIGHTMACE2 = 312;
 const int BASE_ITEM_KUKRI2 = 313;
 const int BASE_ITEM_FALCHION2 = 316;
 const int BASE_ITEM_HEAVYMACE = 317;
-const int BASE_ITEM_MAUL = 318;
+// PRC8 const int BASE_ITEM_MAUL = 318;
 const int BASE_ITEM_MERCURIALLONGSWORD = 319;
 const int BASE_ITEM_MERCURIALGREATSWORD = 320;
 const int BASE_ITEM_DOUBLESCIMITAR = 321;
-const int BASE_ITEM_GOAD = 322;
+// PRC8 const int BASE_ITEM_GOAD = 322;
 const int BASE_ITEM_WINDFIREWHEEL = 323;
 
 

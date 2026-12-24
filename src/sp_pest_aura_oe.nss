@@ -18,14 +18,23 @@
 //:: Created On: December 26, 2004
 //:://////////////////////////////////////////////
 
-#include "spinc_common"
+#include "prc_inc_spells"
+
+void SetupPestilenceAura(object oTarget, object oCaster, int nCasterLevel, int nDC)
+{
+    effect eAoE = EffectAreaOfEffect(AOE_MOB_PESTILENCE);
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAoE, oTarget, HoursToSeconds(24) /*+10*/, FALSE, SPELL_PESTILENCE, nCasterLevel, oCaster);
+
+    object oAoE = GetAreaOfEffectObject(GetLocation(oTarget), "VFX_MOB_PESTILENCE");
+    SetAllAoEInts(SPELL_PESTILENCE, oAoE, nDC, 1, nCasterLevel);
+}
 
 
 void main()
 {
     //SpawnScriptDebugger();
     
-SPSetSchool(SPELL_SCHOOL_NECROMANCY);
+PRCSetSchool(SPELL_SCHOOL_NECROMANCY);
 
     object oTarget = GetEnteringObject();
     object oCarrier, oCaster;
@@ -69,8 +78,6 @@ SPSetSchool(SPELL_SCHOOL_NECROMANCY);
         DeleteLocalInt(oCarrier, "SPELL_PESTILENCE_SPELLPENETRATION");
         //DeleteLocalObject(oCarrier, "SPELL_PESTILENCE_CASTER");
         
-        ActionDoCommand(SetAllAoEInts(SPELL_PESTILENCE, OBJECT_SELF, nDC, 1 /* This really shouldn't be dispellable, so let's make it as hard as possible*/, nCasterLvl));
-        
         // Mark the initialization being done
         DeleteLocalInt(oCarrier, "SPELL_PESTILENCE_DO_ONCE");
         SetLocalInt(OBJECT_SELF, "INIT_DONE", TRUE);
@@ -88,11 +95,11 @@ SPSetSchool(SPELL_SCHOOL_NECROMANCY);
      * this effect to be present on the carrier even if it has been
      * cured.
      */
-    if(!GetHasEffect(EFFECT_TYPE_DISEASE, oCarrier))
+    if(!PRCGetHasEffect(EFFECT_TYPE_DISEASE, oCarrier))
     {
         // It isn't, so do a paranoia cleanup of the carrier and delete self
         DeleteLocalInt(oCarrier, "SPELL_PESTILENCE_SAVED");
-        DeleteLocalInt(oCarrier, "SPELL_PESTILENCE_DC");            
+        DeleteLocalInt(oCarrier, "SPELL_PESTILENCE_DC");
         DeleteLocalInt(oCarrier, "SPELL_PESTILENCE_CASTERLVL");
         DeleteLocalInt(oCarrier, "SPELL_PESTILENCE_SPELLPENETRATION");
         DeleteLocalInt(oCarrier, "SPELL_PESTILENCE_DO_ONCE");
@@ -106,13 +113,13 @@ SPSetSchool(SPELL_SCHOOL_NECROMANCY);
     
     // Do not try to re-infect the carrier or a target that is already.
     // diseased. That'd just cause extra spam.
-    if(!(oTarget == oCarrier || GetHasEffect(EFFECT_TYPE_DISEASE, oTarget)))
+    if(!(oTarget == oCarrier || PRCGetHasEffect(EFFECT_TYPE_DISEASE, oTarget)))
     {
         //Make sure the target is a living one
-        if(MyPRCGetRacialType(oTarget) != RACIAL_TYPE_CONSTRUCT && MyPRCGetRacialType(oTarget) != RACIAL_TYPE_UNDEAD)
+        if(PRCGetIsAliveCreature(oTarget))
         {
             //Make SR Check
-            if (!MyPRCResistSpell(oCaster, oTarget, nPenetr))
+            if (!PRCDoResistSpell(oCaster, oTarget, nPenetr))
             {
                 if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_DISEASE))
                 {
@@ -130,14 +137,14 @@ SPSetSchool(SPELL_SCHOOL_NECROMANCY);
                     // Delayed a bit. Seems like the presence of the disease effect may
                     // not register immediately, resulting in the AoE killing itself
                     // right away due to that check failing.
-                    DelayCommand(0.4f, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAoE, oTarget, HoursToSeconds(24) /*+10*/, FALSE, SPELL_PESTILENCE, nCasterLvl, oCaster));
+                    DelayCommand(0.4f, SetupPestilenceAura(oTarget, oCaster, nCasterLvl, nDC));
             }// end if - fort save
             }// end if - spell resistance
         }// end if - only living targets
     }// end if - do not affect the carrier
 
 // Clean up the spell local
-SPSetSchool();
+PRCSetSchool();
 }
 
 /*

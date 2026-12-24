@@ -5,7 +5,7 @@
 //:://////////////////////////////////////////////
 /*
     Fires a cluster of quills at a target. Ranged Attack.
-    2d8 + 1 point /2 levels (max 5)
+    1d8 + 1 point /2 levels (max 5)
 
 */
 //:://////////////////////////////////////////////
@@ -15,10 +15,10 @@
 //:: Last Updated By: Andrew Nobbs May 02, 2003
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_alterations"
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -42,11 +42,11 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
 
 
     //Declare major variables  ( fDist / (3.0f * log( fDist ) + 2.0f) )
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nCasterLvl = CasterLvl;
     int nDamage = 0;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nCnt;
     effect eVis = EffectVisualEffect(VFX_IMP_ACID_S);
 
@@ -58,17 +58,17 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
         //Make SR Check
         {
             // BK: No spell resistance for quillfire
-            //if(!MyPRCResistSpell(OBJECT_SELF, oTarget, fDelay))
+            //if(!PRCDoResistSpell(OBJECT_SELF, oTarget, fDelay))
             {
                 //eMissile = EffectVisualEffect(VFX_IMP_MIRV_FLAME);
                 //Roll damage
                 int nDam = d8(1);
                 //Enter Metamagic conditions
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                 {
                       nDam = 8;//Damage is at max
                 }
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                if ((nMetaMagic & METAMAGIC_EMPOWER))
                 {
                       nDam = nDam + nDam/2; //Damage/Healing is +50%
                 }
@@ -79,7 +79,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
                     nBonus = 5;
                 }
                 nDam = nDam + nBonus;
-                effect eDam = EffectDamage(nDam, DAMAGE_TYPE_MAGICAL);
+                nDam += SpellDamagePerDice(OBJECT_SELF, 1);
+                //nDam += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF);
+                effect eDam = PRCEffectDamage(oTarget, nDam, DAMAGE_TYPE_MAGICAL);
                 SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
                 SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eVis, oTarget,0.0f,TRUE,-1,CasterLvl);
                 // * also applies poison damage

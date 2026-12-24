@@ -18,12 +18,9 @@
 //::            - Spell is now much less cpu expensive
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
-
-
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
-#include "x2_i0_spells"
+#include "prc_inc_spells"
+#include "prc_alterations"
+#include "prc_add_spell_dc"
 
 void RunImpact(object oTarget, object oCaster, int nMetamagic,int EleDmg);
 
@@ -35,7 +32,7 @@ void main()
 
 
 
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
 
     //--------------------------------------------------------------------------
     // Spellcast Hook Code
@@ -61,14 +58,14 @@ void main()
     //--------------------------------------------------------------------------
     // Calculate the duration
     //--------------------------------------------------------------------------
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int EleDmg = SPGetElementalDamageType(DAMAGE_TYPE_FIRE);
+    int EleDmg = ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_FIRE);
 
     int nDuration = CasterLvl ;
     int nPenetr =  CasterLvl + SPGetPenetr();
 
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    if ((nMetaMagic & METAMAGIC_EXTEND))
     {
        nDuration = nDuration * 2;
     }
@@ -89,7 +86,7 @@ void main()
 
     float fDelay = GetDistanceBetween(oTarget, OBJECT_SELF)/13;
 
-    if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr))
+    if(!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr))
     {
         //----------------------------------------------------------------------
         // Engulf the target in flame
@@ -122,7 +119,7 @@ void RunImpact(object oTarget, object oCaster, int nMetaMagic,int EleDmg)
     //--------------------------------------------------------------------------
     // Check if the spell has expired (check also removes effects)
     //--------------------------------------------------------------------------
-    if (GZGetDelayedSpellEffectsExpired(446,oTarget,oCaster))
+    if (PRCGetDelayedSpellEffectsExpired(446,oTarget,oCaster))
     {
         return;
     }
@@ -132,8 +129,10 @@ void RunImpact(object oTarget, object oCaster, int nMetaMagic,int EleDmg)
         //----------------------------------------------------------------------
         // Calculate Damage
         //----------------------------------------------------------------------
-        int nDamage = MyMaximizeOrEmpower(6,2,nMetaMagic);
-        effect eDam = EffectDamage(nDamage, EleDmg);
+        int nDamage = PRCMaximizeOrEmpower(6,2,nMetaMagic);
+        nDamage += SpellDamagePerDice(oCaster, 2);
+        //nDamage += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF, FALSE);
+        effect eDam = PRCEffectDamage(oTarget, nDamage, EleDmg);
         effect eVis = EffectVisualEffect(VFX_IMP_FLAME_S);
         eDam = EffectLinkEffects(eVis,eDam); // flare up
         SPApplyEffectToObject (DURATION_TYPE_INSTANT,eDam,oTarget);

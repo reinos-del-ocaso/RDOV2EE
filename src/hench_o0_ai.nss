@@ -11,6 +11,13 @@ const float PAUSANIAS_DISTANCE_THRESHOLD = 5.0;
 
 
 
+// (12/2026) faltaba: oculto por invisibilidad o santuario
+int InvisibleTrue()
+{
+    return GetHasSpellEffect(SPELL_INVISIBILITY) || GetHasSpellEffect(SPELL_IMPROVED_INVISIBILITY)
+        || GetHasSpellEffect(SPELL_SANCTUARY) || GetHasSpellEffect(SPELL_ETHEREALNESS);
+}
+
 void main()
 {
     object oIntruder = GetLocalObject(OBJECT_SELF, "AIIntruderObj");

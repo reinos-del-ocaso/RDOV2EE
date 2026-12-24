@@ -13,7 +13,7 @@ Always recompile your module after modifying 'sbr_include' because it is an incl
 #5: Remember to always make sure you are using the options you want to use when running "Build Module"!
 */
 
-#include "inc_utility"
+#include "inc_logmessage"
 #include "nw_i0_plot"
 
 // ****************************************************************************
@@ -216,16 +216,8 @@ int iLogLevel = LOG_PC; // Log level used with LogMessage
 // to use but could not for any number of reasons.
 void CreateKit(object oPC, string sItemTag, int bOnGround = FALSE)
 {
-    string sResRef;
+    string sResRef = sItemTag == SBR_KIT_WOODLAND ? "supplykit001" : "supplykit002";
 
-    if ((sItemTag)==SBR_KIT_WOODLAND)
-    {
-        sResRef = "supplykit001";
-    }
-    else
-    {
-        sResRef = "supplykit002";
-    }
     //now give back the item the dumb player should not have tried to use :)
     if (bOnGround == TRUE)
     {

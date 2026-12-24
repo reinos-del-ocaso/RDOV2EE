@@ -1,3 +1,5 @@
+#include "prc_inc_spells"
+#include "rdo_invoc_inc"
 
 void sp_summon(string creature, int impactVfx)
 {
@@ -11,9 +13,10 @@ void sp_summon(string creature, int impactVfx)
     
     // Apply impact VFX and summon effects.
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, EffectVisualEffect(impactVfx), 
-		GetSpellTargetLocation());
+		PRCGetSpellTargetLocation());
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, EffectSummonCreature(creature), 
-		GetSpellTargetLocation(), fDuration);
+		PRCGetSpellTargetLocation(), fDuration);
+    RDO_ProgramarMejora(OBJECT_SELF); // (12/2026) Augment Summoning / Beckon the Frozen
 	
 	SPSetSchool();
 }

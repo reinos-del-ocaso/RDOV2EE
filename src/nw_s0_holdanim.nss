@@ -16,10 +16,11 @@
 //:: VFX Pass By: Preston W, On: June 20, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -43,9 +44,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nMeta = GetMetaMagicFeat();
+    int nMeta = PRCGetMetaMagicFeat();
     int nDuration = CasterLvl;
     effect eParal = EffectParalyze();
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
@@ -55,9 +56,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     effect eLink = EffectLinkEffects(eDur2, eDur);
     eLink = EffectLinkEffects(eLink, eParal);
     eLink = EffectLinkEffects(eLink, eDur3);
-    
+
     int nPenetr = CasterLvl +SPGetPenetr();
-    
+
     if(!GetIsReactionTypeFriendly(oTarget))
     {
         //Fire cast spell at event for the specified target
@@ -66,13 +67,13 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
         if (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_ANIMAL)
         {
             //Make SR check
-            if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr))
+            if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr))
             {
                 //Make Will Save
-                if (!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, ((GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF))+4)))
+                if (!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, ((PRCGetSaveDC(oTarget,OBJECT_SELF))+4)))
                 {
                     //Check metamagic extend
-                    if (nMeta == METAMAGIC_EXTEND)
+                    if (CheckMetaMagic(nMeta, METAMAGIC_EXTEND))
                     {
                         nDuration = nDuration * 2;
                     }

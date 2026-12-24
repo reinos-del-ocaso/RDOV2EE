@@ -12,16 +12,19 @@
 //:: Modified On: 19.12.2005
 //:://////////////////////////////////////////////
 
-#include "prc_feat_const"
-#include "prc_alterations"
+#include "inc_newspellbook"
+#include "prc_inc_domain"
 
 void main()
 {
-    DecrementRemainingFeatUses(OBJECT_SELF, FEAT_DOMAIN_POWER_NOBILITY);
+    object oPC = OBJECT_SELF;
 
-    if (GetHasEffect(EFFECT_TYPE_SILENCE, OBJECT_SELF))
+    // Used by the uses per day check code for bonus domains
+    if(!DecrementDomainUses(PRC_DOMAIN_NOBILITY, oPC)) return;
+
+    if(PRCGetHasEffect(EFFECT_TYPE_SILENCE, oPC))
     {
-        FloatingTextStrRefOnCreature(85764,OBJECT_SELF); // not useable when silenced
+        FloatingTextStrRefOnCreature(85764, oPC); // not useable when silenced
         return;
     }
 
@@ -31,24 +34,25 @@ void main()
     effect eSkill = EffectSkillIncrease(SKILL_ALL_SKILLS, 2);
 
     effect eLink = EffectLinkEffects(eAttack, eDamage);
-    eLink = EffectLinkEffects(eLink, eSave);
-    eLink = EffectLinkEffects(eLink, eSkill);
+           eLink = EffectLinkEffects(eLink, eSave);
+           eLink = EffectLinkEffects(eLink, eSkill);
+           eLink = SupernaturalEffect(eLink);
 
     effect eVis = EffectVisualEffect(VFX_IMP_MAGBLUE, FALSE);
 
-    object oTarget = GetFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetLocation(OBJECT_SELF));
-
-    while(GetIsObjectValid(oTarget) )
+    location lTarget = GetLocation(oPC);
+    object oTarget = GetFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, lTarget, TRUE, OBJECT_TYPE_CREATURE);
+    while(GetIsObjectValid(oTarget))
     {
          // Does not gain benefit if silenced or deaf
-         if (!GetHasEffect(EFFECT_TYPE_SILENCE, oTarget) && !GetHasEffect(EFFECT_TYPE_DEAF, oTarget))
+         if (!PRCGetHasEffect(EFFECT_TYPE_SILENCE, oTarget) && !PRCGetHasEffect(EFFECT_TYPE_DEAF, oTarget))
          {
-              if(GetIsFriend(oTarget) && oTarget != OBJECT_SELF)
+              if(GetIsFriend(oTarget) && oTarget != oPC)
               {
                     ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
-                    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(GetAbilityModifier(ABILITY_CHARISMA, OBJECT_SELF)));
+                    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(GetAbilityModifier(ABILITY_CHARISMA, oPC)));
               }
          }
-         oTarget = GetNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetLocation(OBJECT_SELF));
+         oTarget = GetNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, lTarget, TRUE, OBJECT_TYPE_CREATURE);
     }
 }

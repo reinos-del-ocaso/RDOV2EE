@@ -8,12 +8,13 @@
 //:: Created By: Wyz_sub10
 //:: Created On: Mar 3, 2004
 //:://////////////////////////////////////////////
+// x - moved to prc_feats.nss
 
-#include "inc_item_props"
+#include "prc_alterations"
 #include "prc_feat_const"
 
 // * Applies the Endurance (Vigilant prereq.) saving throw bonus as CompositeBonuses on the object's skin.
-void EnduranceBonus(object oPC, object oSkin, int iLevel, int iType)
+/*void EnduranceBonus(object oPC, object oSkin, int iLevel, int iType)
 {
     if(GetLocalInt(oSkin, "EnduranceBonus") == iLevel) return;
 
@@ -42,12 +43,12 @@ void Ethran(object oPC ,object oSkin ,int iLevel)
     SetCompositeBonus(oSkin, "EthranA", iLevel, ITEM_PROPERTY_SKILL_BONUS,SKILL_APPRAISE);
     SetCompositeBonus(oSkin, "EthranB", iLevel, ITEM_PROPERTY_SKILL_BONUS,SKILL_BLUFF);
     SetCompositeBonus(oSkin, "EthranI", iLevel, ITEM_PROPERTY_SKILL_BONUS,SKILL_INTIMIDATE);
-}
+}*/
 
 
 void main()
 {
-    object oPC = OBJECT_SELF;
+/*    object oPC = OBJECT_SELF;
     object oSkin = GetPCSkin(oPC);
 
     int bGen = GetGender(oPC);
@@ -59,4 +60,5 @@ void main()
     if(bTS > 0) TrackSkill(oPC, oSkin, bTS);
     if((bGen = 1) && (bEthran > 0)) Ethran(oPC, oSkin,bEthran);
     //if(bEthran>0) Ethran(oPC, oSkin,bEthran);
-    }
+*/
+}

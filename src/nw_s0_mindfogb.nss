@@ -15,15 +15,14 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "x2_inc_spellhook"
+
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
- ActionDoCommand(SetAllAoEInts(SPELL_MIND_FOG,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     effect eSave = EffectSavingThrowDecrease(SAVING_THROW_WILL, 10);
@@ -33,7 +32,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     eLink = EffectLinkEffects(eLink, eVis);
 
     int nDuration = d6(2);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int bValid = FALSE;
     //Get the object that is exiting the AOE
     object oTarget = GetExitingObject();
@@ -63,11 +62,11 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
         {
             nDuration = 12;
         }
-        else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+        if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
         {
             nDuration = nDuration + (nDuration/2); //Damage/Healing is +50%
         }
-        else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+        if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
         {
             nDuration = nDuration * 2; //Duration is +100%
         }

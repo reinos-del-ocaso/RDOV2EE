@@ -13,20 +13,12 @@
 //:: Created By: Preston Watamaniuk
 //:: Created On: Jan 7, 2002
 //:://////////////////////////////////////////////
-
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
-
-#include "NW_I0_SPELLS"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
-
- ActionDoCommand(SetAllAoEInts(SPELL_SILENCE,OBJECT_SELF, GetSpellSaveDC()));
+    PRCSetSchool(SPELL_SCHOOL_ILLUSION);
 
     object oCaster = GetAreaOfEffectCreator();
     if(GetIsDead(oCaster) || !GetIsObjectValid(oCaster))
@@ -34,7 +26,5 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
         DestroyObject(OBJECT_SELF, 0.0);
     }
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the integer used to hold the spells spell school
+    PRCSetSchool();
 }
-

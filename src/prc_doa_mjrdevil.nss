@@ -11,12 +11,13 @@
 //:: Created On: 27.2.2006
 //:://////////////////////////////////////////////
 
-#include "prc_alterations"
+#include "prc_inc_spells"
 
 void main()
 {
     //Declare major variables
     object oPC = OBJECT_SELF;
+    if(DEBUG) DoDebug("prc_doa_mjrdevil: Begin");
     
     effect eVis = EffectVisualEffect(VFX_FNF_SUMMON_GATE);
     float fDuration = HoursToSeconds(24);
@@ -27,7 +28,7 @@ void main()
         
     if (PRCGetSpellId() == SPELL_DISCIPLE_ASMODEUS_DEVIL_CORN) sSummon = "prc_sum_cornugon";
     else if (PRCGetSpellId() == SPELL_DISCIPLE_ASMODEUS_DEVIL_GEL) sSummon = "prc_sum_gelugon";
-    else if (PRCGetSpellId() == SPELL_DISCIPLE_ASMODEUS_DEVIL_GLAB) sSummon = "prc_sum_glabrezu";
+    else if (PRCGetSpellId() == SPELL_DISCIPLE_ASMODEUS_DEVIL_GLAB) sSummon = "twinfiend_demon";  //:; This was a Glabrezu for some stupid reason.  Glabrezu are Demons, not Devils.
     else if (PRCGetSpellId() == SPELL_DISCIPLE_ASMODEUS_DEVIL_HAM) sSummon = "prc_sum_hamatula";
     else if (PRCGetSpellId() == SPELL_DISCIPLE_ASMODEUS_DEVIL_OSY) sSummon = "prc_sum_osyluth";
         
@@ -37,4 +38,5 @@ void main()
     MultisummonPreSummon(oPC);
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eVis, GetSpellTargetLocation());
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, GetSpellTargetLocation(), fDuration);
+    if(DEBUG) DoDebug("prc_doa_mjrdevil: End");
 }

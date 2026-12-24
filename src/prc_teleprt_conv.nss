@@ -16,7 +16,6 @@
 
 #include "prc_alterations"
 #include "prc_inc_teleport"
-#include "inc_dynconv"
 
 
 //////////////////////////////////////////////////
@@ -25,6 +24,8 @@
 
 const int STAGE_MAIN           = 0;
 const int STAGE_SELECTION_MADE = 1;
+
+const int ERROR_CODE_5_again =1 ;
 
 
 //////////////////////////////////////////////////
@@ -42,6 +43,7 @@ void main()
     object oPC = OBJECT_SELF;
     int nValue = GetLocalInt(oPC, DYNCONV_VARIABLE);
     int nStage = GetStage(oPC);
+    int bTransViaPlants = GetLocalInt(oPC, "PRC_TransportViaPlants");
 
     // Check which of the conversation scripts called the scripts
     if(nValue == 0) // All of them set the DynConv_Var to non-zero value, so something is wrong -> abort
@@ -63,6 +65,7 @@ void main()
 
                 int i;
                 struct metalocation mlocL;
+                object oArea;
                 // Print the quickselections up front
                 for(i = 1; i <= PRC_NUM_TELEPORT_QUICKSELECTS; i++)
                 {//          Quickselection
@@ -72,8 +75,13 @@ void main()
                     {
                         //mlocL = GetLocalMetalocation(oPC, "PRC_Teleport_QuickSelection_" + IntToString(i));
                         mlocL = GetTeleportQuickSelection(oPC, i);
-                        sToken += MetalocationToString(mlocL);
-                        AddChoice(sToken, -i, oPC);
+                        oArea = GetAreaFromMetalocation(mlocL);
+                        if((bTransViaPlants && GetIsAreaNatural(oArea) && !GetIsAreaInterior(oArea))
+                        || !bTransViaPlants)
+                        {
+                            sToken += MetalocationToString(mlocL);
+                            AddChoice(sToken, -i, oPC);
+                        }
                     }
                 }
 
@@ -82,8 +90,20 @@ void main()
                 for(i = 0; i < nMax; i++)
                 {
                     mlocL = GetNthStoredTeleportTargetLocation(oPC, i);
-                    if(GetIsMetalocationInModule(mlocL))
-                        AddChoice(MetalocationToString(mlocL), i, oPC);
+                    oArea = GetAreaFromMetalocation(mlocL);
+                    if(oArea != OBJECT_INVALID)
+                    {
+                        if((bTransViaPlants && GetIsAreaNatural(oArea) && !GetIsAreaInterior(oArea))
+                        || !bTransViaPlants)
+                            AddChoice(MetalocationToString(mlocL), i, oPC);
+                    }
+                }
+                
+                if (nMax == 0) // This ejects people from the conversation for having no locations
+                {
+                    FloatingTextStringOnCreature("You do not have any teleport locations stored, aborting teleport.", oPC, FALSE);
+                    // Mark the conversation as finished and allow exiting
+                    AllowExit(DYNCONV_EXIT_FORCE_EXIT);
                 }
 
                 MarkStageSetUp(STAGE_MAIN, oPC);
@@ -131,6 +151,7 @@ void main()
         DeleteLocalString(oPC, "PRC_TeleportTargetSelection_CallbackScript");
         DeleteLocalString(oPC, "PRC_TeleportTargetSelection_ReturnStoreName");
         DeleteLocalInt(oPC, "PRC_TeleportTargetSelection_ReturnAsMetalocation");
+        DeleteLocalInt(oPC, "PRC_TransportViaPlants");
     }
     // Conversation aborted
     else if(nValue == DYNCONV_ABORTED)
@@ -139,6 +160,7 @@ void main()
         DeleteLocalString(oPC, "PRC_TeleportTargetSelection_CallbackScript");
         DeleteLocalString(oPC, "PRC_TeleportTargetSelection_ReturnStoreName");
         DeleteLocalInt(oPC, "PRC_TeleportTargetSelection_ReturnAsMetalocation");
+        DeleteLocalInt(oPC, "PRC_TransportViaPlants");
     }
     else
     {

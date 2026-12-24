@@ -22,7 +22,7 @@ void main()
     } 
 	else if (Fly_GetCanFly())
     {
-        if (!GetIsAreaInterior(GetArea(OBJECT_SELF)))
+        if (RDO_PuedeVolar(OBJECT_SELF)) // (12/2026)
         {
 			if (!GetIsObjectValid(oTarget))
 			{
@@ -49,8 +49,6 @@ void main()
 				DelayCommand(tiempoDeVuelo, PerformAttack(oTarget, OBJECT_SELF, EffectVisualEffect(VFX_NONE), 0.0, 2, DAMAGE_BONUS_2, DAMAGE_TYPE_BLUDGEONING, "Dive Attack: HIT!", "Dive Attack: MISS!"));
 			}
 		}
-		else
-			FloatingTextStringOnCreature("No puedes volar aqui dentro", OBJECT_SELF, FALSE);
 	} 
 	else 
 	{

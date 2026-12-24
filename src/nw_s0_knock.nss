@@ -12,9 +12,9 @@
 //:://////////////////////////////////////////////
 //:: Last Updated By: Georg 2003/07/31 - Added signal event and custom door flags
 //:: VFX Pass By: Preston W, On: June 22, 2001
-#include "nw_i0_spells"
-#include "spinc_common"
-#include "x2_inc_spellhook"
+
+#include "prc_inc_spells"  
+
 
 
 void main()
@@ -42,13 +42,13 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
     effect eVis = EffectVisualEffect(VFX_IMP_KNOCK);
     oTarget = MyFirstObjectInShape(SHAPE_SPHERE, 50.0, GetLocation(OBJECT_SELF), FALSE, OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
     float fDelay;
-    int nResist;
+    int nResist; 
 
     while(GetIsObjectValid(oTarget))
     {
         SignalEvent(oTarget,EventSpellCastAt(OBJECT_SELF,GetSpellId()));
-        fDelay = GetRandomDelay(0.5, 2.5);
-        if(!GetLockKeyRequired(oTarget) && GetLocked(oTarget))
+        fDelay = PRCGetRandomDelay(0.5, 2.5);
+        if(!GetPlotFlag(oTarget) && GetLocked(oTarget))
         {
             nResist =  GetDoorFlag(oTarget,DOOR_FLAG_RESIST_KNOCK);
             if (nResist == 0)

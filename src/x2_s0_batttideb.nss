@@ -18,51 +18,39 @@
 //:: Last Updated By: Andrew Nobbs 06/06/03
 
 //:: modified by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
-
-
-#include "NW_I0_SPELLS"
-#include "x2_i0_spells"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION);
-ActionDoCommand(SetAllAoEInts(SPELL_BATTLETIDE,OBJECT_SELF, GetSpellSaveDC()));
+    PRCSetSchool(SPELL_SCHOOL_TRANSMUTATION);
 
     //Declare major variables
     //Get the object that is exiting the AOE
     object oTarget = GetExitingObject();
-    int bValid = FALSE;
-    effect eAOE;
-    if(GetHasSpellEffect(517, oTarget))
+    object oCaster = GetAreaOfEffectCreator();
+
+    //bugfix - caster should not leave AOE that is centered on his body
+    if(oTarget == oCaster)
+        return;
+
+    if(GetHasSpellEffect(SPELL_BATTLETIDE, oTarget))
     {
+        int bValid = FALSE;
         //Search through the valid effects on the target.
-        eAOE = GetFirstEffect(oTarget);
-        while (GetIsEffectValid(eAOE) && bValid == FALSE)
+        effect eAOE = GetFirstEffect(oTarget);
+        while(GetIsEffectValid(eAOE) && !bValid)
         {
-            if (GetEffectCreator(eAOE) == GetAreaOfEffectCreator())
+            //If the effect was created by the Battletide then remove it
+            if(GetEffectCreator(eAOE) == oCaster
+            && GetEffectSpellId(eAOE) == SPELL_BATTLETIDE)
             {
-                if(GetEffectType(eAOE) == EFFECT_TYPE_ATTACK_DECREASE ||
-                EFFECT_TYPE_DAMAGE_DECREASE || EFFECT_TYPE_SAVING_THROW_DECREASE)
-                {
-                    //If the effect was created by the Battletide then remove it
-                    if(GetEffectSpellId(eAOE) == 517)
-                    {
-                        RemoveEffect(oTarget, eAOE);
-                        bValid = TRUE;
-                    }
-                }
+                RemoveEffect(oTarget, eAOE);
+                bValid = TRUE;
             }
             //Get next effect on the target
             eAOE = GetNextEffect(oTarget);
         }
     }
-
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
-
+    PRCSetSchool();
 }

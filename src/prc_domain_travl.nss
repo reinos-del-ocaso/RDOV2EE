@@ -10,15 +10,17 @@
 //:: Modified On: 19.12.2005
 //:://////////////////////////////////////////////
 
-#include "prc_feat_const"
-#include "prc_alterations"
+#include "inc_newspellbook"
+#include "prc_inc_domain"
 
 void main()
 {
-    DecrementRemainingFeatUses(OBJECT_SELF, FEAT_TRAVEL_DOMAIN_POWER);
+    object oTarget = OBJECT_SELF;
+
+    // Used by the uses per day check code for bonus domains
+    if (!DecrementDomainUses(PRC_DOMAIN_TRAVEL, oTarget)) return;
 
     //Declare major variables
-    object oTarget = PRCGetSpellTargetObject();
     int nDuration = GetHitDice(oTarget);
     effect eParal = EffectImmunity(IMMUNITY_TYPE_PARALYSIS);
     effect eEntangle = EffectImmunity(IMMUNITY_TYPE_ENTANGLE);
@@ -29,10 +31,11 @@ void main()
 
     //Link effects
     effect eLink = EffectLinkEffects(eParal, eEntangle);
-    eLink = EffectLinkEffects(eLink, eSlow);
-    eLink = EffectLinkEffects(eLink, eVis);
-    eLink = EffectLinkEffects(eLink, eDur);
-    eLink = EffectLinkEffects(eLink, eMove);
+           eLink = EffectLinkEffects(eLink, eSlow);
+           eLink = EffectLinkEffects(eLink, eVis);
+           eLink = EffectLinkEffects(eLink, eDur);
+           eLink = EffectLinkEffects(eLink, eMove);
+           eLink = SupernaturalEffect(eLink);
 
     //Search for and remove the above negative effects
     effect eLook = GetFirstEffect(oTarget);

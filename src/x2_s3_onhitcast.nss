@@ -1,3 +1,4 @@
+#include "j_inc_constants"
 //::///////////////////////////////////////////////
 //:: User Defined OnHitCastSpell code
 //:: x2_s3_onhitcast
@@ -228,7 +229,7 @@ void SetRancorVar(object oPC)
      // Call again if the character is still in combat.
      // this allows the ability to keep running even if the
      // player does not score a rancor hit during the allotted time
-     if( GetIsFighting(oPC) )
+     if( PRCGetIsFighting(oPC) )
      {
           DelayCommand(6.0, SetRancorVar(oPC) );
      }

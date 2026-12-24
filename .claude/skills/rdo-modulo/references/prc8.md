@@ -1,0 +1,68 @@
+# PRC8: 2DA, TLK y haks (12/2026)
+
+## Numeracion (la de PRC8 gana en clases, dotes, razas y conjuros)
+- Dotes propias que chocaban (3646 y 5200-5350, salvo Carga 5322): viejo + 21800 (quedan en 27003-27150).
+- Conjuros propios que chocaban (840, 3300-3335, 4072-4091): desde 19596.
+- `iprp_feats` de PRC8 571-588 movidas a 20571+ (las filas 571-595 siguen siendo nuestros modificadores de CR).
+- Habilidades: orden propio; las tablas de PRC8 se reindexan {0:34,27:36,28:27,30:37,32:28,37:29,7:43}.
+- Tabla vieja -> nueva: `Tools/prc8/mapa.json`. Script de mezcla: `Tools/prc8/mezcla.py`.
+
+## Reglas de la mezcla
+- Celda nuestra si la habiamos cambiado respecto del PRC viejo; si no, la de PRC8.
+- Dotes generales nuevas de PRC8: ocultas (`ALLCLASSESCANUSE=0`) salvo las de `activar.json`.
+- TLK: parte de `rdo_v1`; se agregan textos de PRC8 traducidos con lo ya traducido o con el `dialog.tlk` EE en espanol; el resto queda en ingles.
+
+## Haks y modulo
+- Nuevos: `rdo_2da_prc8` (primero en la lista), `rdo_top_v1g`, `acpv40_rdo`, `cep2_add_sb_rdo` (copias sin scripts), `prc8_misc`, `prc8_textures`; TLK `rdo_prc8`.
+- Los haks no llevan scripts: todo script vive en `src/`.
+- Variables del modulo: `PRC_BARD_DISALLOW_NEWSPELLBOOK`, `PRC_SORC_DISALLOW_NEWSPELLBOOK`, `PRC_DISABLE_WOL_GAIN`.
+
+## Comprobar compilacion
+No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impacto desconocido, varios de sus usuarios (`rdo.py incluye`); en ultima instancia, esperar la GitHub Action.
+
+## Componentes materiales
+- No se piden objetos (switch `PRC_MATERIAL_COMPONENTS` apagado). El costo es en oro, en cada script, con `RDO_CobrarComponentes` (`rdo_coste_inc`).
+- Al actualizar PRC, volver a poner el cobro en: clarity, deaward, freemove, mindblk (30), negprot, prspells (10), stoneskn (50), sp_livund (150), sp_undetectali (10), x0_s0_clight (400), magcvest (10 por punto), magcweap, grmagweap y resurrecciones.
+
+## Conjuros propios que se conservan (invocaciones, resurrecciones, Time Stop, Fly, Bigby)
+- Usan los chequeos del PRC: `PRCGetCasterLevel`, `PRCGetMetaMagicFeat`, `PRCGetSpellTargetObject/Location`.
+- Dotes de invocacion (Augment Summoning, Beckon the Frozen): `rdo_invoc_inc`. Todo script nuevo de invocacion llama `RDO_MejorarCriatura` (CreateObject) o `RDO_ProgramarMejora` (EffectSummonCreature).
+- Summon Elemental / Dimensional Reach ya suman via `PRCGetCasterLevel`.
+
+## Switches en module.ifo
+`PRC_POWER_ATTACK=-1` (sin radiales de Power Attack del PRC; queda el del juego base).
+
+## Arreglos de dotes (12/2026)
+
+- Saber son las filas 43-52 de skills.2da (Lore esta apagada): conjuros epicos, Relic Hunter y Master of Knowledge usan Saber.
+- Improved Trip no se ofrece: vale Derribo mejorado (17). Mother Cyst y los conjuros necroticos estan apagados.
+- El Asesino es espontaneo (`inc_newspellbook`). Disipar areas usa +11, y Spell Girding mira a quien lanzo el efecto (`inc_dispel`).
+
+- Volar, saltar y trepar usan `RDO_PuedeVolar` (`rdo_aire_inc`). Expeditious Dodge y Xaniqos: bucle de 6 s en `rdo_esquiva`. Durable Form: `rdo_durable` desde mod_onrest.
+
+- Maniobras (`prc_inc_combmove`): d20 + ataque contra `RDO_Sujetar` del defensor; el radial no incluye Trip ni Disarm de PRC8. `feat_charge` quedo sin uso.
+
+- Sin dote PRC Options. Los conjuros epicos se manejan en el colocable `rdo_tomo_epico` (`rdo_tomo` abre `prc_switchesc`).
+
+- Deformidades aberrantes: `RDO_nomDeformidades` (`rdo_nom_inc`), al acercarse, una vez al dia por observador; el disfraz no vencido las tapa.
+
+- Nada sube Lore: usar `RDO_SaberEfecto` / `RDO_SaberBono` (`rdo_saber_inc`), incluido lo que se traiga de PRC8 en el futuro.
+
+- Dive For Cover: modo (`rdo_divecover`, fila de spells.2da nueva). Snowflake Wardance: `rdo_copo_inc` / `rdo_copo` desde OnEquip/OnUnEquip.
+
+- Face-Changer: `rdo_caras` (spells.2da 19391) usa el kit de disfraz y suma Disfrazarse como efecto `RDOCaras`; `RDO_nomQuitarBono` lo quita.
+- Nigromancia temible: `rdo_temible`, desde `PRCDoResistSpell` y `SPApplyEffectToObject`. Golpes Ki: `RDO_GolpeKi` en `ft_sanctmartial`.
+- Traducciones de dotes: `Tools/prc8/es_dotes.py` (lo ejecuta `mezcla.py`).
+- Dotes que la mezcla ocultaba porque PRC8 les cambio el nombre (Lanzador experto, etc.): `Tools/prc8/disp.py`. Al actualizar PRC8, comparar `allclassescanuse` contra la tabla anterior.
+- Dominio Animal: lo resuelve el configurador `summon.dlg` (ramas con condicion `rdo_sumdom` que ofrecen las criaturas del nivel siguiente; en nivel 9 `rdo_sumdom9` pone cantidad multiple). `nw_s0_summon.nss` no lo mira.
+- Traducciones de lo activo TERMINADAS (31 tandas en `es_dotes.py`, se aplican por texto original a todas las filas iguales): dotes de clases habilitadas y conjuros de sus listas. Quedan sin traducir a proposito los conjuros corruptos (desactivados), lo deshabilitado y el resto del TLK. Si se activa algo nuevo, traducirlo en el mismo PR. No probado en juego.
+- Baston sin encantar: `craft_staff.uti`, en `tiendadearticulo` y sus copias en areas. Appraise Magic Value: `prc_ft_apmagval`.
+
+## Archmage y velocidad (12/2026)
+
+- `rdo_arcana_inc.nss`: cada High Arcana cuesta un espacio (Fuego arcano 9, Elementos 8, Formas 6, Poder de conjuro 5, Aptitud sortilega 5). Se re-gasta tras descansar/entrar/subir (`rdo_arcana`) y `inc_bat_hechizos` no lo devuelve.
+- `rdo_arcana_cst.nss` + `rdo_ev_arcana.nss` (NWNX_ON_INPUT_CAST_SPELL_BEFORE): Fuego arcano y Aptitud sortilega son toggles sin accion que : Fuego arcano queda encendido; Aptitud sortilega gasta un uso y se apaga tras un conjuro; un conjuro por asalto.
+- Velocidad por raza: switch `PRC_PNP_RACIAL_SPEED` en module.ifo (columna Endurance de racialtypes.2da). El tamaño no cambia la velocidad (3.5).
+- Traducciones: las filas 10000-19500 de feat.2da son dotes-conjuro (descripcion del conjuro); se traducen junto con los conjuros, no con las dotes de clase (q12.py las excluye).
+- Alcance de las traducciones (responsable, 24/12/2026): solo lo activo. Dotes de las clases habilitadas y conjuros de sus listas; lo desactivado y los rituales de legado (no hay objetos de legado en el modulo) quedan en ingles. /tmp/m8/q17.py cuenta los conjuros activos pendientes.
+- OJO: q12.py corta cada descripcion a 330 caracteres (p(d,l,330)); traducir desde /tmp/m8/q19.py (texto completo). Revision contra texto completo terminada (367 descripciones, tandas 15-20).

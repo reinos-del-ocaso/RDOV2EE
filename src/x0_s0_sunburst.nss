@@ -20,10 +20,10 @@
 
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+#include "prc_add_spell_dc"
 
 float nSize =  RADIUS_SIZE_COLOSSAL;
 
@@ -56,7 +56,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
 
     int nCasterLvl = CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage = 0;
     float fDelay;
     effect eExplode = EffectVisualEffect(VFX_IMP_SUNSTRIKE);
@@ -65,7 +65,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     effect eLOS = EffectVisualEffect(VFX_FNF_LOS_HOLY_30);
     effect eDam;
     //Get the spell target location as opposed to the spell target.
-    location lTarget = GetSpellTargetLocation();
+    location lTarget = PRCGetSpellTargetLocation();
     //Limit Caster level for the purposes of damage
     if (nCasterLvl > 25)
     {
@@ -74,7 +74,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     int nPenetr = CasterLvl + SPGetPenetr();
     
     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, OBJECT_SELF);
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eLOS, GetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eLOS, PRCGetSpellTargetLocation());
     int bDoNotDoDamage = FALSE;
 
 
@@ -91,27 +91,31 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
             //represents the flame that erupts on the target not on the ground.
             SPApplyEffectToObject(DURATION_TYPE_INSTANT, eHitVis, oTarget);
 
-            if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr, fDelay))
+            if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr, fDelay))
             {
                 if (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD)
                 {
                     //Roll damage for each target
-                    nDamage = MyMaximizeOrEmpower(6, nCasterLvl, nMetaMagic);
+                    nDamage = PRCMaximizeOrEmpower(6, nCasterLvl, nMetaMagic);
+                    nDamage += SpellDamagePerDice(oCaster, nCasterLvl);
                 }
                 else
                 {
-                    nDamage = MyMaximizeOrEmpower(6, 6, nMetaMagic);
-               }
-                int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
+                    nDamage = PRCMaximizeOrEmpower(6, 6, nMetaMagic);
+                    nDamage += SpellDamagePerDice(oCaster, 6);
+                }
+                
+               //nDamage += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF, FALSE);
+                int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
                     
                 // * if a vampire then destroy it
                 if (GetAppearanceType(oTarget) == APPEARANCE_TYPE_VAMPIRE_MALE || GetAppearanceType(oTarget) == APPEARANCE_TYPE_VAMPIRE_FEMALE || GetStringLowerCase(GetSubRace(oTarget)) == "vampire" )
                 {
                     // SpeakString("I vampire");
                     // * if reflex saving throw fails no blindness
-                    if (!ReflexSave(oTarget, (GetSpellSaveDC() + nDC), SAVING_THROW_TYPE_SPELL))
+                    if (!ReflexSave(oTarget, (nDC), SAVING_THROW_TYPE_SPELL))
                     {
-                        effect eDead = EffectDamage(GetCurrentHitPoints(oTarget));
+                        effect eDead = PRCEffectDamage(oTarget, GetCurrentHitPoints(oTarget));
                         //SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_FLAME_M), oTarget);
 
                         //Apply epicenter explosion on caster
@@ -123,21 +127,22 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
                 }
                 if (bDoNotDoDamage == FALSE)
                     //Adjust the damage based on the Reflex Save, Evasion and Improved Evasion.
-                    nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_SPELL);
+                    nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, PRCGetSaveDC(oTarget, OBJECT_SELF), SAVING_THROW_TYPE_SPELL);
 
                 // * Do damage
                 if ((nDamage > 0) && (bDoNotDoDamage == FALSE))
                 {
                     //Set the damage effect
-                    eDam = EffectDamage(nDamage, DAMAGE_TYPE_MAGICAL);
+                    eDam = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_MAGICAL);
 
                     // Apply effects to the currently selected target.
                     DelayCommand(0.01, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
+                    PRCBonusDamage(oTarget);
 
 
 
                         // * if reflex saving throw fails apply blindness
-                        if (!ReflexSave(oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_SPELL))
+                        if (!ReflexSave(oTarget, PRCGetSaveDC(oTarget, OBJECT_SELF), SAVING_THROW_TYPE_SPELL))
                         {
                             effect eBlindness = EffectBlindness();
                             SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eBlindness, oTarget,0.0f,TRUE,-1,CasterLvl);

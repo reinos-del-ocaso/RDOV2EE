@@ -1,8 +1,7 @@
 int StartingConditional()
 {
-object oPC = GetPCSpeaker();
+    if(GetGold(GetPCSpeaker()) >= 10000)
+        return TRUE;
 
-if (!(GetGold(oPC) >= 10000)) return FALSE;
-
-return TRUE;
+    return FALSE;
 }

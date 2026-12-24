@@ -1,4 +1,5 @@
 #include "Phenos_inc"
+#include "rdo_aire_inc"
 #include "RdO_spell_const"
 #include "Horses_inc"
 
@@ -31,6 +32,9 @@ int Fly_GetIsHovering( object oPC = OBJECT_SELF )
 void Fly_StartHovering( object oPC = OBJECT_SELF );
 void Fly_StartHovering( object oPC = OBJECT_SELF )
 {
+    if (!RDO_PuedeVolar(oPC)) // (12/2026)
+        return;
+
     if (GetIsMounted(oPC))
         Horses_disMount(oPC);
 

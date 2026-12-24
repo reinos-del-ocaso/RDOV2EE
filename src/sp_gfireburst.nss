@@ -1,11 +1,11 @@
 /////////////////////////////////////////////////////////////////////
 //
-// Greater Firestorm - Burst of fire centered on the caster doing
+// Greater Firestorm - Burst of fire centered on the caster doing 
 // 1d8/lvl, max 15d8
 //
 /////////////////////////////////////////////////////////////////////
 
-#include "spinc_common"
+#include "prc_inc_spells"
 #include "spinc_burst"
 
 void main()
@@ -19,9 +19,6 @@ void main()
     int nDice = nCasterLvl;
     if (nDice > 15) nDice = 15;
 
-    int nDamageType = SPGetElementalDamageType(DAMAGE_TYPE_FIRE);
-    // Acid storm is a huge burst doing 1d6 / lvl acid damage (15 cap)
-    DoBurst (nCasterLvl,8, 0, nDice,
-        VFX_FNF_FIREBALL, VFX_IMP_FLAME_M,
-        RADIUS_SIZE_MEDIUM, nDamageType, nDamageType, SPGetElementalSavingThrowType(SAVING_THROW_TYPE_FIRE), TRUE);
+    DoBurst (nCasterLvl,8, 0, nDice, VFX_FNF_FIREBALL, VFX_IMP_FLAME_M, 4.0f,
+             DAMAGE_TYPE_FIRE, DAMAGE_TYPE_FIRE, SAVING_THROW_TYPE_FIRE, TRUE);
 }

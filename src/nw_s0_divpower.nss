@@ -21,97 +21,108 @@ bugfix by Kovi 2002.07.22
 still problem:
 ~ attacks are better still approximation (the additional attack is at full BAB)
 ~ attack/ability bonuses count against the limits
+*/
+//:: modified by mr_bumpkin Dec 4, 2003
+//:: modified by motu99 April 7, 2007
 
+#include "prc_inc_combat"
+
+/*
+#include "prc_inc_combat"
+#include "x2_inc_shifter"
+#include "pnp_shft_poly"
 */
 
-
-//:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
-
-#include "nw_i0_spells"
-
-
-#include "x2_inc_spellhook"
-
-int CalculateAttackBonus()
+void PnPDivinePowerPseudoHB()
 {
-   int iBAB = GetBaseAttackBonus(OBJECT_SELF);
-   int iHD = GetHitDice(OBJECT_SELF);
-   int iBonus = (iHD > 20) ? ((20 + (iHD - 19) / 2) - iBAB) : (iHD - iBAB); // most confusing line ever. :)
-   
-   return (iBonus > 0) ? iBonus : 0;
+    if(DEBUG) DoDebug("entered PnPDivinePowerPseudoHB");
+
+    object oPC = OBJECT_SELF;
+    // if we don't have the spell effect any more, do clean up
+    if(!GetHasSpellEffect(SPELL_DIVINE_POWER, oPC))
+    {
+        DeleteLocalInt(oPC, "AttackCount_DivinePower");
+
+        // now execute prc_bab_caller to set the base attack count to normal again
+        ExecuteScript("prc_bab_caller", oPC);
+
+        //end the pseudoHB
+        return;
+    }
+    // otherwise rerun the Pseudo HB until spell expires
+    DelayCommand(6.0, PnPDivinePowerPseudoHB());
 }
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
+    if(!X2PreSpellCastCode()) return;
 
-/*
-  Spellcast Hook Code
-  Added 2003-06-23 by GeorgZ
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nLevel = CasterLvl;
-    int nHP = nLevel;
-    int nAttack = CalculateAttackBonus();
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int iCasterLvl = PRCGetCasterLevel(oCaster);
+    int iBAB = GetBaseAttackBonus(oTarget);
+    int iHD = GetHitDice(oTarget);
+    int nHP = iCasterLvl;
+    float fDuration = RoundsToSeconds(iCasterLvl);
+    int bBiowareDP = GetPRCSwitch(PRC_BIOWARE_DIVINE_POWER);
+
+//DoDebug("nw_s0_divpower: " +GetName(OBJECT_SELF)+" is casting DivinePower with caster level " + IntToString(iCasterLvl)+" on "+GetName(oTarget));
+
+    int iFighterBAB = GetFighterBAB(iHD);
+    int iAttackBonus = iFighterBAB - iBAB;
+    if(iAttackBonus < 0) iAttackBonus = 0;
+
+    int iTotalAttackCount = GetAttacks(iFighterBAB, iHD);
+    int iBonusAttacks = iTotalAttackCount - GetAttacks(iBAB, iHD);
+
     int nStr = GetAbilityScore(oTarget, ABILITY_STRENGTH);
-    int nStrength = (nStr - 18) * -1;
-    if(nStrength < 0)
-    {
-        nStrength = 0;
-    }
-    int nMetaMagic = GetMetaMagicFeat();
-    effect eVis = EffectVisualEffect(VFX_IMP_SUPER_HEROISM);
-    effect eStrength = EffectAbilityIncrease(ABILITY_STRENGTH, nStrength);
-    effect eHP = EffectTemporaryHitpoints(nHP);
-    effect eAttack = EffectAttackIncrease(nAttack);
-    effect eAttackMod = EffectModifyAttacks(1);
-    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
+    int iStrengthBonus = 18 - nStr;
 
-    effect eLink = EffectLinkEffects(eAttack, eAttackMod);
-    eLink = EffectLinkEffects(eLink, eDur);
-
-//    effect eLink = EffectLinkEffects(eAttack, eHP);
-//    eLink = EffectLinkEffects(eLink, eDur);
-
-    //Make sure that the strength modifier is a bonus
-    if(nStrength > 0)
-    {
-        eLink = EffectLinkEffects(eLink, eStrength);
-    }
     //Meta-Magic
-    if(CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
-    {
-        nLevel *= 2;
-    }
-    RemoveEffectsFromSpell(oTarget, GetSpellId());
-    RemoveTempHitPoints();
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    if(nMetaMagic & METAMAGIC_EXTEND)
+        fDuration += fDuration;
+
+    effect eVis = EffectVisualEffect(VFX_IMP_SUPER_HEROISM);
+    effect eHP = EffectTemporaryHitpoints(nHP);
+
+    // begin effect link with visual duration effect
+    effect eLink = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
+
+    // make sure the attack bonus is a bonus, link it the the duration visual
+    if(iAttackBonus > 0)
+        eLink = EffectLinkEffects(eLink, EffectAttackIncrease(iAttackBonus));
+
+    // if there are any bonus attacks, link them in, but only if we have biowares Divine Power version
+    if(iBonusAttacks > 0 && bBiowareDP)
+        eLink = EffectLinkEffects(eLink, EffectModifyAttacks(iBonusAttacks));
+
+    //Make sure that the strength modifier is a bonus, and link it in
+    if(iStrengthBonus > 0)
+        eLink = EffectLinkEffects(eLink, EffectAbilityIncrease(ABILITY_STRENGTH, iStrengthBonus));
+
+    // remove any effects from any previous Divine Power Spell
+    PRCRemoveEffectsFromSpell(oTarget, SPELL_DIVINE_POWER);
 
     //Fire cast spell at event for the specified target
-    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_DIVINE_POWER, FALSE));
+    SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_DIVINE_POWER, FALSE));
 
     //Apply Link and VFX effects to the target
-    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nLevel),TRUE,-1,CasterLvl);
-    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eHP, oTarget, RoundsToSeconds(nLevel),TRUE,-1,CasterLvl);
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eHP, oTarget, fDuration, TRUE, SPELL_DIVINE_POWER, iCasterLvl);
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, fDuration, TRUE, SPELL_DIVINE_POWER, iCasterLvl);
     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
-}
+    // motu99: this must be executed *after* the spell effects are applied, otherwise prc_bab_caller will not change the base attack count!
+    if(!bBiowareDP)
+    {   // if we don't use Bioware's version of DP, set the additional # of attacks via prc_bab_caller
+        SetLocalInt(oTarget, "AttackCount_DivinePower", iTotalAttackCount);
+        ExecuteScript("prc_bab_caller", oTarget);
 
+        // put the pseudo heart beat on the target of the spell, to check whether spell expired
+        DelayCommand(6.0, AssignCommand(oTarget, PnPDivinePowerPseudoHB()));
+    }
+    PRCSetSchool();
+}

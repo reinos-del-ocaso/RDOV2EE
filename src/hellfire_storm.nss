@@ -1,6 +1,15 @@
 //::///////////////////////////////////////////////
 //:: HellFire
-//::
+/*Hellfire Storm
+Evocation [Evil]
+Level: Diabolic 7
+Range: Medium (100 ft. + 10 ft./level)
+Area:  20-ft.-radius spread
+
+As hellfire, except in area and range
+and that the spell deals 5d6 points of
+special diabolic fire damage.
+*/
 //:: Copyright (c) 2001 Bioware Corp.
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
@@ -67,7 +76,7 @@ void main()
             //{
                 //Get the distance between the explosion and the target to calculate delay
                 fDelay = GetDistanceBetweenLocations(lTarget, GetLocation(oTarget))/20;
-                if (!MyResistSpell(OBJECT_SELF, oTarget, fDelay))
+                if (!PRCDoResistSpell(OBJECT_SELF, oTarget, nCasterLvl))
                 {
                     //Roll damage for each target
                     nDamage = d6(5);

@@ -30,7 +30,10 @@ void main()
 
     // Assign the jump if the target can be teleported
     if(GetCanTeleport(oTarget, lTarget, TRUE))
+    {
         DelayCommand(1.0f, AssignCommand(oTarget, JumpToLocation(lTarget)));
+        DelayCommand(1.5, ShadowPounce(oTarget));    
+    }    
 
     /// @todo: Some neat VFX here. Maybe the conjuration pillar effect?
     // Some VFX at the location the creature suddenly disappears from

@@ -12,10 +12,8 @@
 //:://////////////////////////////////////////////
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "prc_alterations"
-
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -39,12 +37,12 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
-    if (MyPRCResistSpell(OBJECT_SELF,oTarget,nCasterLvl+SPGetPenetr()) <1)
+    if (PRCDoResistSpell(OBJECT_SELF,oTarget,nCasterLvl+SPGetPenetr()) <1)
     {
-       DoPetrification(nCasterLvl, OBJECT_SELF, oTarget, GetSpellId(), (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,OBJECT_SELF)));
+       PRCDoPetrification(nCasterLvl, OBJECT_SELF, oTarget, GetSpellId(), (PRCGetSaveDC(oTarget,OBJECT_SELF)));
      }
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");

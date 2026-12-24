@@ -13,10 +13,11 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -40,16 +41,16 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
 
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
 
-    int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
-    int EleDmg = SPGetElementalDamageType(DAMAGE_TYPE_FIRE);
+    int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
+    int EleDmg = ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_FIRE);
 
     int nCasterLevel = CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     if(nCasterLevel > 3)
     {
         nCasterLevel = (nCasterLevel-3)/3;
@@ -61,15 +62,15 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     int nDamage = d6(2 + nCasterLevel);
 
     //Enter Metamagic conditions
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+    if ((nMetaMagic & METAMAGIC_MAXIMIZE))
     {
         nDamage = 6 * (2 + nCasterLevel);//Damage is at max
     }
-    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+    if ((nMetaMagic & METAMAGIC_EMPOWER))
     {
         nDamage = nDamage + (nDamage/2); //Damage/Healing is +50%
     }
-
+	nDamage += SpellDamagePerDice(OBJECT_SELF, 2 + nCasterLevel);
     CasterLvl +=SPGetPenetr();
 
     effect eVis = EffectVisualEffect(VFX_IMP_FLAME_S);
@@ -80,10 +81,11 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     {
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_FLAME_LASH));
-        if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, 1.0))
+        if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, 1.0))
         {
-            nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC()+ nDC), SAVING_THROW_TYPE_FIRE);
-            effect eDam = EffectDamage(nDamage, EleDmg);
+            //nDamage += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF);
+            nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (nDC), SAVING_THROW_TYPE_FIRE);
+            effect eDam = PRCEffectDamage(oTarget, nDamage, EleDmg);
             if(nDamage > 0)
             {
                 //Apply the VFX impact and effects

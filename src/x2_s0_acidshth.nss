@@ -18,11 +18,9 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
 
-
-#include "x2_inc_spellhook"
-#include "x0_i0_spells"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -48,10 +46,10 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     //Declare major variables
     effect eVis = EffectVisualEffect(448);
     int nDuration = PRCGetCasterLevel(OBJECT_SELF);
-    int nDamage = nDuration * 2;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nDamage = PRCMin(nDuration * 2, 30);
+    int nMetaMagic = PRCGetMetaMagicFeat();
     object oTarget = OBJECT_SELF;
-    effect eShield = EffectDamageShield(nDamage, DAMAGE_BONUS_1d6, SPGetElementalDamageType(DAMAGE_TYPE_ACID));
+    effect eShield = EffectDamageShield(nDamage, 0, ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_ACID));
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
 
     //Link effects
@@ -68,7 +66,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     }
 
     // 2003-07-07: Stacking Spell Pass, Georg
-    RemoveEffectsFromSpell(oTarget, GetSpellId());
+    PRCRemoveEffectsFromSpell(oTarget, GetSpellId());
 
     //Apply the VFX impact and effects
     SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration));

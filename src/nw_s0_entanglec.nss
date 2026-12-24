@@ -14,27 +14,24 @@
 //::Updated Aug 14, 2003 Georg: removed some artifacts
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION);
- ActionDoCommand(SetAllAoEInts(SPELL_ENTANGLE,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     effect eHold = EffectEntangle();
     effect eEntangle = EffectVisualEffect(VFX_DUR_ENTANGLE);
     //Link Entangle and Hold effects
     effect eLink = EffectLinkEffects(eHold, eEntangle);
-    object oCreator;
-    int bValid;
 
     object aoeCreator = GetAreaOfEffectCreator();
-    int CasterLvl = PRCGetCasterLevel(aoeCreator);
+    int CasterLvl = GetLocalInt(OBJECT_SELF, "X2_AoE_Caster_Level");
 
     int nPenetr = SPGetPenetrAOE(aoeCreator,CasterLvl);
 
@@ -43,7 +40,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
 
     while(GetIsObjectValid(oTarget))
     {  // SpawnScriptDebugger();
-        if(!GetHasFeat(FEAT_WOODLAND_STRIDE, oTarget) &&(GetCreatureFlag(OBJECT_SELF, CREATURE_VAR_IS_INCORPOREAL) != TRUE) )
+        if(!GetHasFeat(FEAT_WOODLAND_STRIDE, oTarget) && !GetCreatureFlag(oTarget, CREATURE_VAR_IS_INCORPOREAL))
         {
             if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, aoeCreator))
             {
@@ -52,27 +49,23 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
                 //Make SR check
                 if(!GetHasSpellEffect(SPELL_ENTANGLE, oTarget))
                 {
-                    if(!MyPRCResistSpell(aoeCreator, oTarget,nPenetr))
-                    {
-                        if (!GetIsSkillSuccessful(oTarget, SKILL_ESCAPE_ARTIST, 20)) {
-                            //Make reflex save
-                            if(!PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,aoeCreator))))
-                            {
-                            //Apply linked effects
-                               SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(2),FALSE);
-                            } else {
-                               SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectMovementSpeedDecrease(50), oTarget, RoundsToSeconds(2),FALSE);
-                            }
+                    //if(!PRCDoResistSpell(aoeCreator, oTarget,nPenetr))
+                    //{
+                        //Make reflex save
+                        if(!PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, (PRCGetSaveDC(oTarget,aoeCreator))))
+                        {
+                           //Apply linked effects
+                           SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(2),FALSE);
                         }
-                    }
+                    //}
                 }
             }
         }
         //Get next target in the AOE
         oTarget = GetNextInPersistentObject();
     }
-
-
+    
+    
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Getting rid of the local integer storing the spellschool name
 }

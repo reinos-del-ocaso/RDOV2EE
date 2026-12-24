@@ -1,3 +1,4 @@
+#include "prc_x2_craft"
 // requires
 // #include "x2_inc_craft"
 #include "ips_inc"

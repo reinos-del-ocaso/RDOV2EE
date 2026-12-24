@@ -1,25 +1,40 @@
-#include "x0_i0_spells"
+#include "prc_class_const"
+#include "prc_feat_const"
+#include "prc_spell_const"
+#include "prc_misc_const"
+#include "prc_racial_const"
+#include "prc_inc_dragsham"
+
+void _SetupAura(object oPC, int nSpellID)
+{
+    object oAura = GetAuraObject(oPC, "VFX_MARSH_MAJ1");
+    int nAuraBonus = GetMarshalAuraPower(oPC);
+
+    SetLocalObject(oPC, "MajorAura", oAura);
+    SetLocalInt(oAura, "SpellID", nSpellID);
+    SetLocalInt(oAura, "AuraBonus", nAuraBonus);
+}
 
 void main()
 {
-     string sMes = "";
-     object oPC = OBJECT_SELF;
-                  
-     if(!GetHasSpellEffect(GetSpellId()))
-     { 
-        //Declare major variables including Area of Effect Object
-        object oTarget = GetSpellTargetObject();
-        
-        ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectAreaOfEffect(156), oTarget);
-        sMes = "*Major Aura Activated*";
-     }
-     else     
-     {
-        // Removes effects
-        RemoveSpellEffects(GetSpellId(), oPC, oPC);
-        sMes = "*Major Aura Deactivated*";
-        DeleteLocalInt(oPC,"MarshalMajor");
-     }
+    object oPC = OBJECT_SELF;
+    object oAura = GetLocalObject(oPC, "MajorAura");
+    int nSpellID = GetSpellId();
+    string sMes = "";
 
-     FloatingTextStringOnCreature(sMes, oPC, FALSE);
+    if(GetIsObjectValid(oAura))
+    {
+        sMes = "*Major Aura Deactivated*";
+        DestroyObject(oAura);
+        DeleteLocalObject(oPC, "MajorAura");
+    }
+    else
+    {
+        sMes = "*Major Aura Activated*";
+        effect eAura = ExtraordinaryEffect(EffectAreaOfEffect(AOE_MOB_MARSHAL_MAJOR_AURA));
+        ApplyEffectToObject(DURATION_TYPE_PERMANENT, eAura, oPC);
+        _SetupAura(oPC, nSpellID);
+    }
+
+    FloatingTextStringOnCreature(sMes, oPC, FALSE);
 }

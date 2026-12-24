@@ -16,11 +16,11 @@
 // 2/25/2004 - bleedingedge - Removed SR check per bioware 1.62 change.
 //
 //:: modified by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
-#include "X2_i0_spells"
+#include "prc_alterations"
+#include "prc_add_spell_dc"
+
 
 void DoCrumble (int nDam, object oCaster, object oTarget);
 
@@ -45,11 +45,11 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
     // End of Spell Cast Hook
 
     object oCaster  = OBJECT_SELF;
-    object oTarget  = GetSpellTargetObject();
+    object oTarget  = PRCGetSpellTargetObject();
     int  nCasterLvl =PRCGetCasterLevel(oCaster);
     int  nType      = GetObjectType(oTarget);
     int  nRacial    = MyPRCGetRacialType(oTarget);
-    int  nMetaMagic = GetMetaMagicFeat();
+    int  nMetaMagic = PRCGetMetaMagicFeat();
 
     //Minimum caster level of 1, maximum of 15.
     if(nCasterLvl == 0)
@@ -77,15 +77,16 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
 
     int nDam = d6(nCasterLvl);
 
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+    if ((nMetaMagic & METAMAGIC_MAXIMIZE))
     {
         nDam = 6*nCasterLvl;
     }
 
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+    if ((nMetaMagic & METAMAGIC_EMPOWER))
     {
         nDam = nDam + nDam/2;
     }
+    nDam += SpellDamagePerDice(oCaster, nCasterLvl);
 
     if (nDam>0)
     {
@@ -111,7 +112,7 @@ void DoCrumble (int nDam, object oCaster, object oTarget)
 {
     float  fDist = GetDistanceBetween(oCaster, oTarget);
     float  fDelay = fDist/(3.0 * log(fDist) + 2.0);
-    effect eDam = EffectDamage(nDam, SPGetElementalDamageType(DAMAGE_TYPE_SONIC));
+    effect eDam = PRCEffectDamage(oTarget, nDam, ChangedElementalDamage(oCaster, DAMAGE_TYPE_SONIC));
     effect eMissile = EffectVisualEffect(477);
     effect eCrumb = EffectVisualEffect(VFX_FNF_SCREEN_SHAKE);
     effect eVis = EffectVisualEffect(135);

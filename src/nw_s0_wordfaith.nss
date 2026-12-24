@@ -19,11 +19,7 @@
 
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
-
-
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"  
 
 void main()
 {
@@ -57,7 +53,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
         effect eBlind = EffectBlindness();
         effect eStun = EffectStunned();
-        effect eConfuse = EffectConfused();
+        effect eConfuse = PRCEffectConfused();
         effect eDeath = EffectDeath();
         effect eVis = EffectVisualEffect(VFX_IMP_DEATH);
         effect eSmite = EffectVisualEffect(VFX_FNF_WORD);
@@ -74,19 +70,19 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
         int nPenetr = CasterLvl + SPGetPenetr();
         
         //Apply the FNF VFX impact to the target location
-        ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eSmite, GetSpellTargetLocation());
+        ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eSmite, PRCGetSpellTargetLocation());
         //Get the first target in the spell area
-        oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetSpellTargetLocation());
+        oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, PRCGetSpellTargetLocation());
         while (GetIsObjectValid(oTarget))
         {
             //Make a faction check
             if (spellsIsTarget(oTarget, SPELL_TARGET_SELECTIVEHOSTILE, OBJECT_SELF))
             {
-                fDelay = GetRandomDelay(0.5, 2.0);
+                fDelay = PRCGetRandomDelay(0.5, 2.0);
                 //Fire cast spell at event for the specified target
                 SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_WORD_OF_FAITH));
                 //Make SR check
-                if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr, fDelay))
+                if(!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr, fDelay))
                 {
                     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eSonic, oTarget);
                     //----------------------------------------------------------
@@ -114,7 +110,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
                             }
                             else
                             {
-                                eKill  = EffectDamage(GetCurrentHitPoints(oTarget)+10);
+                                eKill  = PRCEffectDamage(oTarget, GetCurrentHitPoints(oTarget)+10);
                                 DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eKill, oTarget));
                             }
                          }
@@ -160,7 +156,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
                 }
             }
             //Get the next target in the spell area
-            oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetSpellTargetLocation());
+            oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, PRCGetSpellTargetLocation());
         }
         
 

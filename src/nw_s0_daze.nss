@@ -1,45 +1,69 @@
-//::///////////////////////////////////////////////
+/*::///////////////////////////////////////////////
 //:: [Daze]
 //:: [NW_S0_Daze.nss]
 //:: Copyright (c) 2000 Bioware Corp.
 //:://////////////////////////////////////////////
-//:: Will save or the target is dazed for 1 round
-//:://////////////////////////////////////////////
 //:: Created By: Preston Watamaniuk
 //:: Created On: Jan 15, 2001
-//:://////////////////////////////////////////////
 //:: Update Pass By: Preston W, On: July 27, 2001
-
-
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+//:: modified by xwarren Jul 22, 2010
+//:://////////////////////////////////////////////
+//::
+//:: Daze
+//::
+//:: Enchantment (Compulsion) [Mind-Affecting]
+//:: Level: Brd 0, Sor/Wiz 0
+//:: Components: V, S, M
+//:: Casting Time: 1 standard action
+//:: Range: Close (25 ft. + 5 ft./2 levels)
+//:: Target: One humanoid creature of 4 HD or less
+//:: Duration: 1 round
+//:: Saving Throw: Will negates
+//:: Spell Resistance: Yes
+//::
+//:: This enchantment clouds the mind of a humanoid
+//:: creature with 4 or fewer Hit Dice so that it
+//:: takes no actions. Humanoids of 5 or more HD are
+//:: not affected. A dazed subject is not stunned,
+//:: so attackers get no special advantage against it.
+//::
+//:: Material Component
+//:: A pinch of wool or similar substance.
+//::
+//:://////////////////////////////////////////////
+//::
+//:: Daze Monster
+//::
+//:: Enchantment (Compulsion) [Mind-Affecting]
+//:: Level: Beguiler 2, Brd 2, Sor/Wiz 2
+//:: Components: V, S, M
+//:: Casting Time: 1 standard action
+//:: Range: Medium (100 ft. + 10 ft./level)
+//:: Target: One living creature of 6 HD or less
+//:: Duration: 1 round
+//:: Saving Throw: Will negates
+//:: Spell Resistance: Yes
+//::
+//:: This enchantment clouds the mind of
+//:: a living creature with 6 or fewer Hit
+//:: Dice so that it takes no actions. Creatures
+//:: of 7 or more HD are not affected. A dazed
+//:: subject is not stunned, so attackers get no
+//:: special advantage against it.
+//::
+//:: Material Component
+//:: A pinch of wool or similar substance.
+//::
+//::////////////////////////////////////////////*/
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
+#include "prc_sp_func"
 
-void main()
+int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
-
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
     effect eMind = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_NEGATIVE);
     effect eDaze = EffectDazed();
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
@@ -48,42 +72,69 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     eLink = EffectLinkEffects(eLink, eDur);
 
     effect eVis = EffectVisualEffect(VFX_IMP_DAZED_S);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDuration = 2;
     //check meta magic for extend
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    if ((nMetaMagic & METAMAGIC_EXTEND))
     {
         nDuration = 4;
     }
-    
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nPenetr = CasterLvl + SPGetPenetr();
+    int nSpellID = GetSpellId();
+    int nMaxHD = nSpellID == SPELL_DAZE ? 4 : 6;
+    int nPenetr = nCasterLevel + SPGetPenetr();
 
-    //Make sure the target is a humaniod
-    if (AmIAHumanoid(oTarget) == TRUE)
+    //Make sure the target of Daze spell is a humaniod
+    if(nSpellID == SPELL_DAZE && PRCAmIAHumanoid(oTarget) != TRUE)
+        return TRUE;
+    //Make sure the target of Daze Monster spell is a living creature
+    if(nSpellID == SPELL_DAZE_MONSTER && PRCGetIsAliveCreature(oTarget) != TRUE)
+        return TRUE;
+    if(GetHitDice(oTarget) <= nMaxHD)
     {
-        if(GetHitDice(oTarget) <= 5)
+        if(!GetIsReactionTypeFriendly(oTarget))
         {
-            if(!GetIsReactionTypeFriendly(oTarget))
-            {
-                //Fire cast spell at event for the specified target
-                SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_DAZE));
-               //Make SR check
-               if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr))
-               {
-                    //Make Will Save to negate effect
-                    if (!/*Will Save*/ PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_MIND_SPELLS))
-                    {
-                        //Apply VFX Impact and daze effect
-                        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration),TRUE,-1,CasterLvl);
-                        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
-                    }
+            //Fire cast spell at event for the specified target
+            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, nSpellID));
+           //Make SR check
+           if (!PRCDoResistSpell(oCaster, oTarget,nPenetr))
+           {
+                //Make Will Save to negate effect
+                if (!/*Will Save*/ PRCMySavingThrow(SAVING_THROW_WILL, oTarget, PRCGetSaveDC(oTarget, oCaster), SAVING_THROW_TYPE_MIND_SPELLS))
+                {
+                    //Apply VFX Impact and daze effect
+                    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration),TRUE,-1,nCasterLevel);
+                    ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
                 }
             }
         }
     }
+    return TRUE;    //return TRUE if spell charges should be decremented
+}
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
-
+void main()
+{
+    PRCSetSchool(SPELL_SCHOOL_ENCHANTMENT);
+    if (!X2PreSpellCastCode()) return;
+    object oCaster = OBJECT_SELF;
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
+    if(!nEvent) //normal cast
+    {
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   //holding the charge, casting spell on self
+            SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges
+            return;
+        }
+        DoSpell(oCaster, oTarget, nCasterLevel, nEvent);
+    }
+    else
+    {
+        if(nEvent & PRC_SPELL_EVENT_ATTACK)
+        {
+            if(DoSpell(oCaster, oTarget, nCasterLevel, nEvent))
+                DecrementSpellCharges(oCaster);
+        }
+    }
+    PRCSetSchool();
 }

@@ -17,115 +17,96 @@
 //:: VFX Pass By: Preston W, On: June 20, 2001
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "prc_alterations"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
+#include "inc_npc"
+
+int PRCCanCreatureBeDestroyed(object oTarget)
+{
+    if (!GetPlotFlag(oTarget) && !GetImmortal(oTarget))
+        return TRUE;
+    return FALSE;
+}
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    if(!X2PreSpellCastCode()) return;
 
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_ABJURATION);
 
     //Declare major variables
+    object oCaster = OBJECT_SELF;
     object oMaster;
+    location lTarget = GetLocation(oCaster);
+    int CasterLvl = PRCGetCasterLevel(oCaster);
+    // * the pool is the number of hit dice of creatures that can be banished
+    int nPool = 2 * CasterLvl;
+    CasterLvl += SPGetPenetr();
+    int nSpellDC;
+
     effect eVis = EffectVisualEffect(VFX_IMP_UNSUMMON);
     effect eImpact = EffectVisualEffect(VFX_FNF_LOS_EVIL_30);
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, GetSpellTargetLocation());
-    int nSpellDC;
+
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, lTarget);
+
     //Get the first object in the are of effect
-    object oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetLocation(OBJECT_SELF));
-
-    // * the pool is the number of hit dice of creatures that can be banished
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-
-    int nPool = 2 * CasterLvl;
-    CasterLvl +=SPGetPenetr();
-
-                   
+    object oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, lTarget, TRUE, OBJECT_TYPE_CREATURE);
     while(GetIsObjectValid(oTarget))
     {
         //does the creature have a master.
-        oMaster = GetMaster(oTarget);
-        if (oMaster == OBJECT_INVALID)
-        {
-            oMaster = OBJECT_SELF;  // TO prevent problems with invalid objects
-                                    // passed into GetAssociate
-        }
+        oMaster = GetMasterNPC(oTarget);
+        int nAssociateType = GetAssociateTypeNPC(oTarget);
 
-        // * BK: Removed the master check, only applys to Dismissal not banishment
-        //Is that master valid and is he an enemy
-       // if(GetIsObjectValid(oMaster) && GetIsEnemy(oMaster))
+        // * Is the creature a summoned associate
+        // * or is the creature an outsider
+        // * and is there enough points in the pool
+        if(((GetIsObjectValid(oMaster) &&
+             (nAssociateType == ASSOCIATE_TYPE_SUMMONED &&
+              GetStringLeft(GetTag(oTarget), 14) != "psi_astral_con") ||
+              nAssociateType == ASSOCIATE_TYPE_FAMILIAR ||
+              nAssociateType == ASSOCIATE_TYPE_ANIMALCOMPANION ||
+              GetLocalInt(oTarget, "HenchPseudoSummon")) ||
+            MyPRCGetRacialType((oTarget)) == RACIAL_TYPE_OUTSIDER) &&
+            nPool > 0)
         {
-            // * Is the creature a summoned associate
-            // * or is the creature an outsider
-            // * and is there enough points in the pool
-            if(
-               (GetAssociate(ASSOCIATE_TYPE_SUMMONED, oMaster) == oTarget ||
-               GetAssociate(ASSOCIATE_TYPE_FAMILIAR, oMaster) == oTarget ||
-               GetTag(OBJECT_SELF)=="BONDFAMILIAR" ||
-               GetAssociate(ASSOCIATE_TYPE_ANIMALCOMPANION, oMaster) == oTarget ) ||
-               (MyPRCGetRacialType((oTarget)) == RACIAL_TYPE_OUTSIDER)  &&
-               (nPool > 0)
-               )
+            // * March 2003. Added a check so that 'friendlies' will not be
+            // * unsummoned.
+            if(spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, oCaster))
             {
-                // * March 2003. Added a check so that 'friendlies' will not be
-                // * unsummoned.
-                if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
+                SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_BANISHMENT));
+
+                // * Must be enough points in the pool to destroy target
+                if (nPool >= GetHitDice(oTarget))
                 {
-                    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 430));
-                    //Determine correct save
+                    nSpellDC = (PRCGetSaveDC(oTarget, oCaster));
 
-                    // * Must be enough points in the pool to destroy target
-                    if (nPool >= GetHitDice(oTarget))
+                    // * Make SR and will save checks
+                    if (!PRCDoResistSpell(oCaster, oTarget, CasterLvl) && !PRCMySavingThrow(SAVING_THROW_WILL, oTarget, nSpellDC))
                     {
-                          nSpellDC = (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,OBJECT_SELF)) ;// + 6;
-
-                     // * Make SR and will save checks
-                     if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl) && !PRCMySavingThrow(SAVING_THROW_WILL, oTarget, nSpellDC))
-                     {
-                         //Apply the VFX and delay the destruction of the summoned monster so
-                         //that the script and VFX can play.
-
-                         nPool = nPool - GetHitDice(oTarget);
-                         ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, GetLocation(oTarget));
-                         if (CanCreatureBeDestroyed(oTarget) == TRUE)
-                         {
-                             //bugfix: Simply destroying the object won't fire it's OnDeath script.
-                             //Which is bad when you have plot-specific things being done in that
-                             //OnDeath script... so lets kill it.
-                             effect eKill = EffectDamage(GetCurrentHitPoints(oTarget));
-                             //just to be extra-sure... :)
-                             effect eDeath = EffectDeath(FALSE, FALSE);
-                             DelayCommand(0.25, ApplyEffectToObject(DURATION_TYPE_INSTANT, eKill, oTarget));
-                             DelayCommand(0.25, ApplyEffectToObject(DURATION_TYPE_INSTANT, eDeath, oTarget));
-                         }
-                     }
+                        nPool = nPool - GetHitDice(oTarget);
+                        DeathlessFrenzyCheck(oTarget);
+                        //Apply the VFX and delay the destruction of the summoned monster so
+                        //that the script and VFX can play.
+                        ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, GetLocation(oTarget));
+                        if(PRCCanCreatureBeDestroyed(oTarget) == TRUE)
+                        {
+                            //bugfix: Simply destroying the object won't fire it's OnDeath script.
+                            //Which is bad when you have plot-specific things being done in that
+                            //OnDeath script... so lets kill it.
+                            effect eKill = PRCEffectDamage(oTarget, GetCurrentHitPoints(oTarget));
+                            //just to be extra-sure... :)
+                            effect eDeath = EffectDeath(FALSE, FALSE);
+                            DelayCommand(0.25, ApplyEffectToObject(DURATION_TYPE_INSTANT, eKill, oTarget));
+                            DelayCommand(0.25, ApplyEffectToObject(DURATION_TYPE_INSTANT, eDeath, oTarget));
+                        }
                     }
-                } // rep check
-            }
+                }
+            } // rep check
         }
         //Get next creature in the shape.
-        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetLocation(OBJECT_SELF));
+        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, lTarget, TRUE, OBJECT_TYPE_CREATURE);
     }
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
-
+    PRCSetSchool();
 }

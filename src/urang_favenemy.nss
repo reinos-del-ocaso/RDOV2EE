@@ -1,43 +1,9 @@
 
-#include "prc_alterations"
-#include "prc_class_const"
-#include "prc_feat_const"
-#include "nw_i0_spells"
-
-int BonusAtk(int iDmg)
-{
-  switch (iDmg)
-  {
-    case 1:  return DAMAGE_BONUS_1;
-    case 2:  return DAMAGE_BONUS_2;
-    case 3:  return DAMAGE_BONUS_3;
-    case 4:  return DAMAGE_BONUS_4;
-    case 5:  return DAMAGE_BONUS_5;
-    case 6:  return DAMAGE_BONUS_6;
-    case 7:  return DAMAGE_BONUS_7;
-    case 8:  return DAMAGE_BONUS_8;
-    case 9:  return DAMAGE_BONUS_9;
-    case 10:  return DAMAGE_BONUS_10;
-    case 11:  return DAMAGE_BONUS_11;
-    case 12:  return DAMAGE_BONUS_12;
-    case 13:  return DAMAGE_BONUS_13;
-    case 14:  return DAMAGE_BONUS_14;
-    case 15:  return DAMAGE_BONUS_15;
-    case 16:  return DAMAGE_BONUS_16;
-    case 17:  return DAMAGE_BONUS_17;
-    case 18:  return DAMAGE_BONUS_18;
-    case 19:  return DAMAGE_BONUS_19;
-    case 20:  return DAMAGE_BONUS_20;
- }
-    if (iDmg>20) return DAMAGE_BONUS_20;
-
-  return 0;
-}
-
+#include "prc_inc_combat"
 
 void FavEn(int iFeat,int iBonus ,int nLevel, int iDmgType, int iFEAC, int iFERE, int nRacial, int iBiowareFeat)
 {
-  object oPC = GetSpellTargetObject();
+  object oPC = PRCGetSpellTargetObject();
   if (!GetHasFeat(iFeat, oPC)) return ;
 
   if (GetHasFeat(iBiowareFeat)) return;  // make sure to punish people who take favored enemy twice with
@@ -52,9 +18,9 @@ void FavEn(int iFeat,int iBonus ,int nLevel, int iDmgType, int iFEAC, int iFERE,
   {
       iBaneDmgType = DAMAGE_TYPE_PIERCING;
   }
-   
+
   effect eLink;
-  
+
   eLink = VersusRacialTypeEffect(EffectDamageIncrease(iBonus,iDmgType) ,nRacial);
   eLink = EffectLinkEffects(eLink,VersusRacialTypeEffect(EffectSkillIncrease(nLevel,SKILL_BLUFF),nRacial));
   eLink = EffectLinkEffects(eLink,VersusRacialTypeEffect(EffectSkillIncrease(nLevel,SKILL_LISTEN),nRacial));
@@ -66,22 +32,22 @@ void FavEn(int iFeat,int iBonus ,int nLevel, int iDmgType, int iFEAC, int iFERE,
     eLink = EffectLinkEffects(eLink,VersusRacialTypeEffect( EffectDamageIncrease(DAMAGE_BONUS_2d6,iBaneDmgType) ,nRacial));
   }
  ApplyEffectToObject(DURATION_TYPE_PERMANENT,SupernaturalEffect(eLink),oPC);
- 
+
 }
 
 void main()
 {
-    object oPC = GetSpellTargetObject();
-    RemoveEffectsFromSpell(oPC,GetSpellId());   
+    object oPC = PRCGetSpellTargetObject();
+    PRCRemoveEffectsFromSpell(oPC,GetSpellId());
     int nLevel = (GetLevelByClass(CLASS_TYPE_ULTIMATE_RANGER,oPC)+3)/5;
     int iIFE= GetHasFeat(FEAT_IMPROVED_FAVORED_ENEMY, oPC) ? 3: 0;
-    
+
     int iDmgType = GetWeaponDamageType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC));
     if ( iDmgType == -1) iDmgType = DAMAGE_TYPE_BLUDGEONING;
 
     int iFEAC = GetHasFeat(FEAT_UR_DODGE_FE,oPC);
     int iFERE = GetHasFeat(FEAT_UR_RESIST_FE,oPC);
-    
+
     int iSpell;
     if (GetHasFeat(FEAT_FAVORED_POWER_ATTACK,oPC))
     {
@@ -97,9 +63,9 @@ void main()
         iSpell =  GetHasSpellEffect(SPELL_POWER_ATTACK10,oPC) ? 10: iSpell;
     //  iSpell =  GetHasSpellEffect(SPELL_SUPREME_POWER_ATTACK,oPC) ? 20: iSpell;
     }
-        
-    int iBonus = BonusAtk(nLevel+iIFE+iSpell);
-    
+
+    int iBonus = IPGetDamageBonusConstantFromNumber(nLevel+iIFE+iSpell);
+
     FavEn(FEAT_UR_FE_DWARF,iBonus,nLevel,iDmgType,iFEAC,iFERE,RACIAL_TYPE_DWARF, FEAT_FAVORED_ENEMY_DWARF);
     FavEn(FEAT_UR_FE_ELF,iBonus,nLevel,iDmgType,iFEAC,iFERE,RACIAL_TYPE_ELF, FEAT_FAVORED_ENEMY_ELF);
     FavEn(FEAT_UR_FE_GNOME,iBonus,nLevel,iDmgType,iFEAC,iFERE,RACIAL_TYPE_GNOME, FEAT_FAVORED_ENEMY_GNOME);
@@ -125,6 +91,6 @@ void main()
     FavEn(FEAT_UR_FE_UNDEAD,iBonus,nLevel,iDmgType,iFEAC,iFERE,RACIAL_TYPE_UNDEAD, FEAT_FAVORED_ENEMY_UNDEAD);
     FavEn(FEAT_UR_FE_VERMIN,iBonus,nLevel,iDmgType,iFEAC,iFERE,RACIAL_TYPE_VERMIN, FEAT_FAVORED_ENEMY_VERMIN);
 
- 
+
 
 }

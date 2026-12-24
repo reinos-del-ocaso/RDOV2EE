@@ -12,103 +12,77 @@
 //:: Created By: Andrew Nobbs
 //:: Created On: Nov, 22 2002
 //:://////////////////////////////////////////////
-
 //float SpellDelay (object oTarget, int nShape);
 //:: modified by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
-
-#include "NW_I0_SPELLS"
-#include "x0_i0_spells"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
+    if(!X2PreSpellCastCode()) return;
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
-/*
-  Spellcast Hook Code
-  Added 2003-07-07 by Georg Zoeller
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-
-    int EleDmg = SPGetElementalDamageType(DAMAGE_TYPE_ACID);
-
-    int nCasterLevel = CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
+    object oCaster = OBJECT_SELF;
+    location lTargetLocation = PRCGetSpellTargetLocation();
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    int nPenetr = nCasterLevel + SPGetPenetr();
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int EleDmg = ChangedElementalDamage(oCaster, DAMAGE_TYPE_ACID);
+    int nSaveType = ChangedSaveType(EleDmg);
     int nDamage;
     float fDelay;
-    location lTargetLocation = GetSpellTargetLocation();
-    object oTarget;
-    //Limit Caster level for the purposes of damage.
-    if (nCasterLevel > 10)
-    {
-        nCasterLevel = 10;
-    }
 
-     CasterLvl +=SPGetPenetr();
+    //Limit Caster level for the purposes of damage.
+    if(nCasterLevel > 10)
+        nCasterLevel = 10;
 
     //Declare the spell shape, size and the location.  Capture the first target object in the shape.
-    oTarget = MyFirstObjectInShape(SHAPE_SPELLCONE, 11.0, lTargetLocation, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
+    object oTarget = MyFirstObjectInShape(SHAPE_SPELLCONE, 11.0, lTargetLocation, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
     //Cycle through the targets within the spell shape until an invalid object is captured.
     while(GetIsObjectValid(oTarget))
     {
-        if(spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
+        if(spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, oCaster) && oTarget != oCaster)
         {
             //Fire cast spell at event for the specified target
-            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
+            SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_MESTILS_ACID_BREATH));
             //Get the distance between the target and caster to delay the application of effects
-            fDelay = GetDistanceBetween(OBJECT_SELF, oTarget)/20.0;
+            fDelay = GetDistanceBetween(oCaster, oTarget)/20.0;
             //Make SR check, and appropriate saving throw(s).
-            if(!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay) && (oTarget != OBJECT_SELF))
+            if(!PRCDoResistSpell(oCaster, oTarget, nPenetr, fDelay))
             {
-                int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
                 //Detemine damage
                 nDamage = d6(nCasterLevel);
                 //Enter Metamagic conditions
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
-                {
+                if(nMetaMagic & METAMAGIC_MAXIMIZE)
                     nDamage = 6 * nCasterLevel;//Damage is at max
-                }
-                else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
-                {
+                if(nMetaMagic & METAMAGIC_EMPOWER)
                     nDamage = nDamage + (nDamage/2); //Damage/Healing is +50%
-                }
-                //Adjust damage according to Reflex Save, Evasion or Improved Evasion
-                nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC() + nDC), SAVING_THROW_TYPE_ACID);
+                // Acid Sheath adds +1 damage per die to acid descriptor spells
+                if (GetHasDescriptor(GetSpellId(), DESCRIPTOR_ACID) && GetHasSpellEffect(SPELL_MESTILS_ACID_SHEATH, oCaster))
+                	nDamage += nCasterLevel;                      
+				nDamage += SpellDamagePerDice(oCaster, nCasterLevel);
+                int nDC = PRCGetSaveDC(oTarget, oCaster);
 
-                // Apply effects to the currently selected target.
-                effect eAcid = EffectDamage(nDamage, EleDmg);
-                effect eVis = EffectVisualEffect(VFX_IMP_ACID_L);
+                //Adjust damage according to Reflex Save, Evasion or Improved Evasion
+                nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, nDC, nSaveType);
+
                 if(nDamage > 0)
                 {
+                    // Apply effects to the currently selected target.
+                    effect eAcid = PRCEffectDamage(oTarget, nDamage, EleDmg);
+                    effect eVis = EffectVisualEffect(VFX_IMP_ACID_L);
+
                     //Apply delayed effects
                     DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
                     DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eAcid, oTarget));
+                    PRCBonusDamage(oTarget);
                 }
             }
         }
         //Select the next target within the spell shape.
-        oTarget = MyNextObjectInShape(SHAPE_SPELLCONE, 8.0, lTargetLocation, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
+        oTarget = MyNextObjectInShape(SHAPE_SPELLCONE, 11.0, lTargetLocation, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
     }
-
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
+    PRCSetSchool();
 }
-
-

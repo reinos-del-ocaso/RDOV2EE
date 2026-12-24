@@ -36,15 +36,10 @@
 
 #include "spinc_dimdoor"
 
-const int SPELLID_TELEPORT_SELF_ONLY         = 2891;
-const int SPELLID_TELEPORT_PARTY             = 2892;
-const int SPELLID_TELEPORT_SELF_ONLY_DIRDIST = 2896;
-const int SPELLID_TELEPORT_PARTY_DIRDIST     = 2897;
-
 
 void main()
 {
-    SPSetSchool(SPELL_SCHOOL_CONJURATION);
+    PRCSetSchool(SPELL_SCHOOL_CONJURATION);
     // Spellhook
     if(!X2PreSpellCastCode()) return;
 
@@ -52,17 +47,18 @@ void main()
     object oCaster   = OBJECT_SELF;
     int nCasterLvl   = PRCGetCasterLevel();
     int nSpellID     = PRCGetSpellId();
-    int bSelfOrParty = ((nSpellID == SPELLID_TELEPORT_PARTY) || (nSpellID == SPELLID_TELEPORT_PARTY_DIRDIST)) ?
-                        DIMENSIONDOOR_PARTY :
-                        DIMENSIONDOOR_SELF;
-    int bUseDirDist  = (nSpellID == SPELLID_TELEPORT_SELF_ONLY_DIRDIST) ||
-                       (nSpellID == SPELLID_TELEPORT_PARTY_DIRDIST);
+    int bSelfOrParty = ( (nSpellID == SPELL_DIMENSION_DOOR_PARTY) ||
+                         (nSpellID == SPELL_DIMENSION_DOOR_DIRDIST_PARTY) )
+                       ? DIMENSIONDOOR_PARTY
+                       : DIMENSIONDOOR_SELF;
+    int bUseDirDist  = (nSpellID == SPELL_DIMENSION_DOOR_DIRDIST_SELF) ||
+                       (nSpellID == SPELL_DIMENSION_DOOR_DIRDIST_PARTY);
 
     DimensionDoor(oCaster, nCasterLvl, nSpellID, "", bSelfOrParty, bUseDirDist);
 
 
     // Cleanup
-    SPSetSchool();
+    PRCSetSchool();
 }
 
 

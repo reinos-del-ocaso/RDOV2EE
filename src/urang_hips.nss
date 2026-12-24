@@ -1,20 +1,24 @@
-#include "NW_I0_SPELLS"
-#include "inc_utility"
+#include "prc_inc_spells"
+#include "x0_i0_modes"
 
 void main()
 {
+    object oPC = OBJECT_SELF;
 
-   object oTarget = GetSpellTargetObject();
+    if(GetIsAreaNatural(GetArea(oPC)) != AREA_NATURAL)
+    {
+        FloatingTextStringOnCreature("*You need natural surroundings to camouflage yourself in front of your foes.*", oPC, FALSE);
+        return;
+    }
 
-   object oSkin = GetPCSkin(oTarget);
+    object oSkin = GetPCSkin(oPC);
 
-   DelayCommand(0.2, SetActionMode(OBJECT_SELF, ACTION_MODE_STEALTH, TRUE));
-   DelayCommand(0.21, UseStealthMode());
-   DelayCommand(0.2, ActionUseSkill(SKILL_HIDE, OBJECT_SELF));
-   DelayCommand(0.2, ActionUseSkill(SKILL_MOVE_SILENTLY, OBJECT_SELF));
+    DelayCommand(0.2, SetActionMode(oPC, ACTION_MODE_STEALTH, TRUE));
+    DelayCommand(0.21, UseStealthMode());
+    DelayCommand(0.2, ActionUseSkill(SKILL_HIDE, oPC));
+    DelayCommand(0.2, ActionUseSkill(SKILL_MOVE_SILENTLY, oPC));
 
-   //AddItemProperty(DURATION_TYPE_TEMPORARY,PRCItemPropertyBonusFeat(31),oSkin,3.0f);
-   IPSafeAddItemProperty(oSkin, PRCItemPropertyBonusFeat(31), 3.0f, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
-   SetActionMode(oTarget,ACTION_MODE_STEALTH,TRUE);
-
+    //AddItemProperty(DURATION_TYPE_TEMPORARY,PRCItemPropertyBonusFeat(31),oSkin,3.0f);
+    AddSkinFeat(FEAT_HIDE_IN_PLAIN_SIGHT, IP_CONST_FEAT_HIDE_IN_PLAIN_SIGHT, oSkin, oPC, 3.0f);
+    SetActionMode(oPC, ACTION_MODE_STEALTH, TRUE);
 }

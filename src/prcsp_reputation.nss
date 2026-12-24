@@ -1,3 +1,4 @@
+#include "prc_feat_const"
 #include "x2_inc_switches"
 
 // * Generic reputation wrapper
@@ -81,6 +82,10 @@ HandleDispositionSTANDARDHOSTILE(object oTarget, object oSource)
                 || GetIsReactionTypeHostile(oMaster,oSource))
             return TRUE;
     }
+    
+    // Spiderfriend Magic means that spells never hurt neutral or allied vermin
+    if (GetHasFeat(FEAT_SPIDERFRIEND_MAGIC, oSource) && !GetIsReactionTypeHostile(oTarget, oSource) && GetRacialType(oTarget) == RACIAL_TYPE_VERMIN)
+        return FALSE;
 
     // Assumption: In Full PvP players, even if in same party, are Neutral
     // GZ: 2003-08-30: Patch to make creatures hurt each other in hardcore mode.
@@ -120,10 +125,13 @@ int spellsIsTarget(object oTarget, int nTargetType, object oSource)
     // GZ: Creatures with the same master will never damage each other
     object oTargetMaster = GetMaster(oTarget);
     object oSourceMaster = GetMaster(oSource);
-    if (GetIsObjectValid(oTargetMaster) && GetIsObjectValid(oSourceMaster)) {
-        if (!GetModuleSwitchValue(MODULE_SWITCH_ENABLE_MULTI_HENCH_AOE_DAMAGE)
-                && oTargetMaster == oSourceMaster)
-            return FALSE;
+    if (GetIsObjectValid(oTargetMaster) 
+        && GetIsObjectValid(oSourceMaster)
+        && !GetModuleSwitchValue(MODULE_SWITCH_ENABLE_MULTI_HENCH_AOE_DAMAGE)
+        && oTargetMaster == oSourceMaster
+        && nTargetType != SPELL_TARGET_ALLALLIES) 
+    {
+        return FALSE;
     }
 
     switch (nTargetType) {

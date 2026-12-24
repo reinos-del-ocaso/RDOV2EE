@@ -14,18 +14,18 @@
 
 // Modified 2004/01/30 (Brian Greinke)
 // Added disable/reenable support
-#include "nw_i0_spells"
+#include "prc_alterations"
 
 void main()
 {
     //first, look to see if effect is already activated
     if ( GetHasSpellEffect(SPELLABILITY_AURA_COLD, OBJECT_SELF) )
     {
-        RemoveSpellEffects( SPELLABILITY_AURA_COLD, OBJECT_SELF, OBJECT_SELF );
+        PRCRemoveSpellEffects( SPELLABILITY_AURA_COLD, OBJECT_SELF, OBJECT_SELF );
         return;
     }
 
     //Set and apply AOE effect
     effect eAOE = EffectAreaOfEffect(AOE_MOB_FROST);
-    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAOE, OBJECT_SELF, HoursToSeconds(100));
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAOE, OBJECT_SELF, HoursToSeconds(100));
 }

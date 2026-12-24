@@ -21,34 +21,26 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
+//#include "prc_alterations"
 #include "spinc_dimdoor"
 
 void main()
 {
     if(DEBUG) DoDebug("Running prc_dimdoor_aux");
 
-    // Is it called for the listener or for the PC?
-    if(!GetLocalInt(OBJECT_SELF, DD_FIRSTSTAGE_DONE))
-    {
-        string sNum = GetMatchedSubstring(0);
-        object oPC = GetLastSpeaker();
-        // I'm not sure how well the string parsing works, so try both direct conversion to float and conversion via integer
-        float fVal = StringToFloat(sNum);
-        if(fVal == 0.0f)
-            fVal = IntToFloat(StringToInt(sNum));
+    object oPC = OBJECT_SELF;
+    string sNum = GetLocalString(oPC, PRC_PLAYER_RESPONSE);
+    // I'm not sure how well the string parsing works, so try both direct conversion to float and conversion via integer
+    float fVal = StringToFloat(sNum);
+    if(fVal == 0.0f)
+        fVal = IntToFloat(StringToInt(sNum));
 
-        SetLocalFloat(oPC, DD_DISTANCE, fVal);
-        SetLocalInt(oPC, DD_FIRSTSTAGE_DONE, TRUE);
+    SetLocalFloat(oPC, DD_DISTANCE, fVal);
+    SetLocalInt(oPC, DD_FIRSTSTAGE_DONE, TRUE);
 
-        ExecuteScript("prc_dimdoor_aux", oPC);
+    // create decoy for Flee The Scene invocation
+    if(GetLocalInt(oPC, "FleeTheScene"))
+        ExecuteScript("inv_fts_decoy", oPC);
 
-        // Destroy the listener
-        DestroyListener(OBJECT_SELF);
-    }
-    // Called for the PC
-    else
-    {
-        object oPC = OBJECT_SELF;
-        DimensionDoorAux(oPC);
-    }
+    DimensionDoorAux(oPC);
 }

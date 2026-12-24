@@ -13,10 +13,11 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -42,47 +43,47 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables
     object oTarget;
-    effect eDeath;
-    effect eImplode = EffectVisualEffect(VFX_FNF_IMPLOSION);
+    effect eDeath = EffectDeath(TRUE);
+     if(!GetPRCSwitch(PRC_165_DEATH_IMMUNITY))
+        eDeath = SupernaturalEffect(eDeath);
+    effect eImplode= EffectVisualEffect(VFX_FNF_IMPLOSION);
     float fDelay;
-
+    
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
     CasterLvl +=SPGetPenetr();
-
-
-
-    //Apply the implose effect
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImplode, GetSpellTargetLocation());
+    
+	//Apply the implose effect
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImplode, PRCGetSpellTargetLocation());
     //Get the first target in the shape
-    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_MEDIUM, GetSpellTargetLocation());
+    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_MEDIUM, PRCGetSpellTargetLocation());
     while (GetIsObjectValid(oTarget))
     {
-        if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
+        if (oTarget != OBJECT_SELF
+            && spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
         {
            //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_IMPLOSION));
-           fDelay = GetRandomDelay(0.4, 1.2);
+           fDelay = PRCGetRandomDelay(0.4, 1.2);
            //Make SR check
-           if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
+           if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay) && !GetIsIncorporeal(oTarget))
            {
-                int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
-                //Make Fortitude save
-                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, ((GetSpellSaveDC()+ nDC)+3), SAVING_THROW_TYPE_DEATH, OBJECT_SELF, fDelay))
+                int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
+                //Make Reflex save
+                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_SPELL, OBJECT_SELF, fDelay))
                 {
                     DeathlessFrenzyCheck(oTarget);
-
+                    
                     //Apply death effect and the VFX impact
-                    eDeath = EffectDamage(GetCurrentHitPoints(oTarget)+11);
                     DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDeath, oTarget));
                 }
            }
         }
        //Get next target in the shape
-       oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_MEDIUM, GetSpellTargetLocation());
+       oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_MEDIUM, PRCGetSpellTargetLocation());
     }
-
-
+    
+    
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Getting rid of the local integer storing the spellschool name

@@ -3,15 +3,27 @@
 //:: NW_CH_AC9
 //:: Copyright (c) 2001 Bioware Corp.
 //:://////////////////////////////////////////////
+/*
+
+    2007-12-31: Deva Winblood
+    Modified to look for X3_HORSE_OWNER_TAG and if
+    it is defined look for an NPC with that tag
+    nearby or in the module (checks near first).
+    It will make that NPC this horse's master.
+
+*/
 //:://////////////////////////////////////////////
 //:: Created By: Preston Watamaniuk
 //:: Created On: Nov 19, 2001
 //:://////////////////////////////////////////////
 
+#include "prc_alterations"
 #include "X0_INC_HENAI"
 
 void main()
 {
+    string sTag;
+    object oNPC;
     SetAssociateListenPatterns();//Sets up the special henchmen listening patterns
 
     bkSetListeningPatterns();      // Goes through and sets up which shouts the NPC will listen to.
@@ -37,7 +49,27 @@ void main()
             break;
 
     }
-
+    sTag=GetLocalString(OBJECT_SELF,"X3_HORSE_OWNER_TAG");
+    if (GetStringLength(sTag)>0)
+    { // look for master
+        oNPC=GetNearestObjectByTag(sTag);
+        if (GetIsObjectValid(oNPC)&&GetObjectType(oNPC)==OBJECT_TYPE_CREATURE)
+        { // master found
+            AddHenchman(oNPC);
+        } // master found
+        else
+        { // look in module
+            oNPC=GetObjectByTag(sTag);
+            if (GetIsObjectValid(oNPC)&&GetObjectType(oNPC)==OBJECT_TYPE_CREATURE)
+            { // master found
+                AddHenchman(oNPC);
+            } // master found
+            else
+            { // master does not exist - remove X3_HORSE_OWNER_TAG
+                DeleteLocalString(OBJECT_SELF,"X3_HORSE_OWNER_TAG");
+            } // master does not exist - remove X3_HORSE_OWNER_TAG
+        } // look in module
+    } // look for master
 /*    if (GetAssociate(ASSOCIATE_TYPE_ANIMALCOMPANION, GetMaster()) == OBJECT_SELF  ||
         GetAssociate(ASSOCIATE_TYPE_DOMINATED, GetMaster()) == OBJECT_SELF  ||
         GetAssociate(ASSOCIATE_TYPE_FAMILIAR, GetMaster()) == OBJECT_SELF  ||
@@ -68,11 +100,13 @@ void main()
 */
     //SetSpawnInCondition(NW_FLAG_PERCIEVE_EVENT);         //OPTIONAL BEHAVIOR - Fire User Defined Event 1002
     //SetSpawnInCondition(NW_FLAG_ATTACK_EVENT);           //OPTIONAL BEHAVIOR - Fire User Defined Event 1005
-    //SetSpawnInCondition(NW_FLAG_DAMAGED_EVENT);          //OPTIONAL BEHAVIOR - Fire User Defined Event 1006
+    SetSpawnInCondition(NW_FLAG_DAMAGED_EVENT);          //OPTIONAL BEHAVIOR - Fire User Defined Event 1006
     //SetSpawnInCondition(NW_FLAG_DISTURBED_EVENT);        //OPTIONAL BEHAVIOR - Fire User Defined Event 1008
     //SetSpawnInCondition(NW_FLAG_END_COMBAT_ROUND_EVENT); //OPTIONAL BEHAVIOR - Fire User Defined Event 1003
     //SetSpawnInCondition(NW_FLAG_ON_DIALOGUE_EVENT);      //OPTIONAL BEHAVIOR - Fire User Defined Event 1004
     //SetSpawnInCondition(NW_FLAG_DEATH_EVENT);            //OPTIONAL BEHAVIOR - Fire User Defined Event 1007
-}
+	
+	ExecuteScript("prc_pw_ch_ac9");
+	}
 
 

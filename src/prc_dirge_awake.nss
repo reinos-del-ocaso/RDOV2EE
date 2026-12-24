@@ -9,19 +9,26 @@ void main()
 {
     string sSummon;
     object oCreature;
-    int nHD = GetHitDice(OBJECT_SELF);
+    object oPC = OBJECT_SELF;
+    int nHD = GetHitDice(oPC);
 
-    if (!GetHasFeat(FEAT_BARD_SONGS, OBJECT_SELF))
+    if (!GetHasFeat(FEAT_BARD_SONGS, oPC))
     {
-        FloatingTextStrRefOnCreature(85587,OBJECT_SELF); // no more bardsong uses left
+        FloatingTextStrRefOnCreature(85587,oPC); // no more bardsong uses left
         return;
     }
-
-    DecrementRemainingFeatUses(OBJECT_SELF, FEAT_BARD_SONGS);
-
-    if (PRCGetHasEffect(EFFECT_TYPE_SILENCE,OBJECT_SELF))
+    
+    if(GetHasSpellEffect(GetSpellId()))
     {
-        FloatingTextStrRefOnCreature(85764,OBJECT_SELF); // not useable when silenced
+        FloatingTextStringOnCreature("Only one awakened undead allowed at a time", oPC); 
+        return;
+    }    
+
+    DecrementRemainingFeatUses(oPC, FEAT_BARD_SONGS);
+
+    if (PRCGetHasEffect(EFFECT_TYPE_SILENCE,oPC))
+    {
+        FloatingTextStrRefOnCreature(85764,oPC); // not useable when silenced
         return;
     }
 
@@ -38,6 +45,7 @@ void main()
     effect eSummon = EffectSummonCreature(sSummon, VFX_FNF_SUMMON_UNDEAD);
     //Apply summon effect and VFX impact.
     MultisummonPreSummon();
-    CorpseCrafter(OBJECT_SELF, oCreature);
+    //CorpseCrafter(oPC, oCreature);
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, PRCGetSpellTargetLocation(), RoundsToSeconds(10));
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE), oPC, RoundsToSeconds(10));
 }

@@ -20,11 +20,11 @@ bugfix by Kovi 2002.07.28
 */
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -49,7 +49,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
 
     //Declare major variables
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nHP =  GetCurrentHitPoints(oTarget);
     effect eStun = EffectStunned();
     effect eMind = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_DISABLED);
@@ -57,10 +57,10 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
     effect eVis = EffectVisualEffect(VFX_IMP_STUN);
     effect eWord = EffectVisualEffect(VFX_FNF_PWSTUN);
     int nDuration;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nMeta;
     //Apply the VFX impact
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eWord, GetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eWord, PRCGetSpellTargetLocation());
     //Determine the number rounds the creature will be stunned
     if (nHP >= 151)
     {
@@ -88,11 +88,11 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
     {
         nDuration = nMeta;//Damage is at max
     }
-    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
     {
         nDuration = nDuration + (nDuration/2); //Damage/Healing is +50%
     }
-    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
     {
         nDuration = nDuration * 2;  //Duration is +100%
     }
@@ -102,7 +102,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_POWER_WORD_STUN));
         //Make an SR check
-        if(!MyPRCResistSpell(OBJECT_SELF, oTarget))
+        if(!PRCDoResistSpell(OBJECT_SELF, oTarget))
         {
             if (nDuration>0)
             {

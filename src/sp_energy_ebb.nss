@@ -35,49 +35,42 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
-
-#include "prc_alterations"
-#include "spinc_common"
 #include "prc_inc_spells"
-
+#include "prc_add_spell_dc"
 
 void Ebb(object oTarget, int nRounds)
 {
-    //check duration
-    if(nRounds < 1)
+    if(GetHasSpellEffect(SPELL_ENERGY_EBB, oTarget))
     {
-        return;
+        effect eLink = EffectLinkEffects(EffectNegativeLevel(1), EffectVisualEffect(VFX_IMP_PULSE_NEGATIVE));
+
+        //apply
+        ApplyEffectToObject(DURATION_TYPE_INSTANT, eLink, oTarget);
+
+        //decrement duration
+        nRounds--;
+
+        //check duration
+        if(nRounds)
+            //Reapply after 1 round
+            DelayCommand(6.0f, Ebb(oTarget, nRounds));
     }
-
-    effect eNegLev = EffectNegativeLevel(1);
-    effect eDur = EffectVisualEffect(VFX_IMP_PULSE_NEGATIVE);
-        effect eLink = EffectLinkEffects(eNegLev, eDur);
-
-    //apply
-    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eLink, oTarget);
-
-    //decrement duration
-    nRounds--;
-
-    //Reapply after 1 round
-    DelayCommand(6.0f, Ebb(oTarget, nRounds));
 }
 
 void main()
 {
-    SPSetSchool(SPELL_SCHOOL_NECROMANCY);
+    PRCSetSchool(SPELL_SCHOOL_NECROMANCY);
 
     //Spellhook
     if (!X2PreSpellCastCode()) return;
 
-    object oPC = OBJECT_SELF;
-    object oSkin = GetPCSkin(oPC);
-    object oTarget = GetSpellTargetObject();
-    int nMetaMagic = PRCGetMetaMagicFeat();
+    object oTarget = PRCGetSpellTargetObject();
 
     //if undead
     if(MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD)
     {
+        PRCSignalSpellEvent(oTarget, FALSE, SPELL_ENERGY_EBB, OBJECT_SELF);
+
         //roll temp hp
         int nHP = (d4(4) * 5);
 
@@ -85,27 +78,27 @@ void main()
         effect eHP = EffectTemporaryHitpoints(nHP);
         SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eHP, oTarget, 3600.00);
     }
-
     //not undead
     else
     {
-        int nDC = SPGetSpellSaveDC(oTarget, oPC);
-
-        //Get nLevel = rounds remaining
-        int nRounds = PRCGetCasterLevel(oPC);
-
-        if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+        PRCSignalSpellEvent(oTarget, TRUE, SPELL_ENERGY_EBB, OBJECT_SELF);
+        int nDC = PRCGetSaveDC(oTarget, OBJECT_SELF);
+        if(!GetIsImmune(oTarget, IMMUNITY_TYPE_NEGATIVE_LEVEL) && !PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_NEGATIVE))
         {
-        nRounds = (nRounds * 2);
-    }
+            //Get duration
+            int nLevel = PRCGetCasterLevel();
+            int nRounds = nLevel;
 
-        if (!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_NEGATIVE))
-        {
-        Ebb(oTarget, nRounds);
+            if(PRCGetMetaMagicFeat() & METAMAGIC_EXTEND)
+                nRounds *= 2;
+
+            SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, SupernaturalEffect(EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE)), oTarget, RoundsToSeconds(nRounds), TRUE, SPELL_ENERGY_EBB, nLevel);
+
+            Ebb(oTarget, nRounds);
         }
     }
 
     //SPEvilShift(oPC);
 
-    SPSetSchool();
+    PRCSetSchool();
 }

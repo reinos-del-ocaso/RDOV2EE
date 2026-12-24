@@ -8,7 +8,7 @@
     to a melee weapon or stack of arrows
 
     The exact details of the poison are loaded from
-    a 2da defined in x2_inc_itemprop X2_IP_POSIONWEAPON_2DA
+    a 2da defined in prc_x2_itemprop X2_IP_POSIONWEAPON_2DA
     taken from the row that matches the last three letters
     of GetTag(GetSpellCastItem())
 
@@ -32,7 +32,7 @@
 //:: Updated On: 2003-08-21
 //:://////////////////////////////////////////////
 #include "prc_alterations"
-#include "X2_inc_switches"
+#include "x2_inc_switches"
 #include "prc_ipfeat_const"
 #include "prc_class_const"
 

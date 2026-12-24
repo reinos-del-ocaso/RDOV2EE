@@ -5,8 +5,8 @@
 //:: Horrid Wilting type effect
 //:://////////////////////////////////////////////
 
-#include "prc_alterations"
-#include "x2_inc_spellhook"
+#include "inc_newspellbook"
+#include "prc_inc_core"
 
 void main()
 {

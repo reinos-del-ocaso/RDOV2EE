@@ -1,8 +1,12 @@
 #include "prc_alterations"
 #include "x2_inc_spellhook"
+#include "rdo_arcana_cst"
 
 void main()
 {
+    if( RDO_ArcanaFuego( OBJECT_SELF ) ) // (12/2026) modo sin accion
+        return;
+
     /* Dont activate twice */
     if (GetLocalInt(OBJECT_SELF, "arcane_fire_active") == 1)
     {
@@ -20,7 +24,7 @@ void main()
     PRCSetUserSpecificSpellScript("archmage_fire");
 
     /* Save the designed victi..erm..target */
-    SetLocalObject(OBJECT_SELF, "arcane_fire_target", GetSpellTargetObject());
+    SetLocalObject(OBJECT_SELF, "arcane_fire_target", PRCGetSpellTargetObject());
 
     FloatingTextStringOnCreature("Arcane Fire actived, now cast any spell(target does not matter).", OBJECT_SELF, FALSE);
 

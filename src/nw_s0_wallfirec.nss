@@ -13,10 +13,10 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
 
 void main()
 {
@@ -24,10 +24,8 @@ void main()
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
- ActionDoCommand(SetAllAoEInts(SPELL_WALL_OF_FIRE,OBJECT_SELF, GetSpellSaveDC()));
-
     //Declare major variables
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
     effect eDam;
     object oTarget;
@@ -47,9 +45,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     }
 
     int CasterLvl = PRCGetCasterLevel(GetAreaOfEffectCreator());
-
+    
     int nPenetr = SPGetPenetrAOE(GetAreaOfEffectCreator(),CasterLvl);
-    int EleDmg = SPGetElementalDamageType(DAMAGE_TYPE_FIRE, GetAreaOfEffectCreator());
+    int EleDmg = GetLocalInt(OBJECT_SELF, "Wall_Fire_Damage");
 
     oTarget = GetFirstInPersistentObject(OBJECT_SELF,OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
     //Declare the spell shape, size and the location.
@@ -60,27 +58,31 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_WALL_OF_FIRE));
             //Make SR check, and appropriate saving throw(s).
-            if(!MyPRCResistSpell(GetAreaOfEffectCreator(), oTarget,nPenetr))
+            if(!PRCDoResistSpell(GetAreaOfEffectCreator(), oTarget,nPenetr))
             {
                 //Roll damage.
                 nDamage = d6(4);
                 //Enter Metamagic conditions
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                 {
                    nDamage = 24;//Damage is at max
                 }
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                if ((nMetaMagic & METAMAGIC_EMPOWER))
                 {
                      nDamage = nDamage + (nDamage/2); //Damage/Healing is +50%
                 }
-                int nDC = GetChangesToSaveDC(oTarget,GetAreaOfEffectCreator());
+                
+                nDamage += SpellDamagePerDice(GetAreaOfEffectCreator(), 4);
+                
+                int nDC = PRCGetSaveDC(oTarget,GetAreaOfEffectCreator());
 
-                nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC() + nDC), SAVING_THROW_TYPE_FIRE);
+                nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (nDC), SAVING_THROW_TYPE_FIRE);
                 if(nDamage > 0)
                 {
                     // Apply effects to the currently selected target.
-                    eDam = EffectDamage(nDamage, EleDmg);
+                    eDam = PRCEffectDamage(oTarget, nDamage, EleDmg);
                     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
+                    PRCBonusDamage(oTarget);
                     SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eVis, oTarget, 1.0,FALSE);
                 }
             }
@@ -88,7 +90,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
         //Select the next target within the spell shape.
         oTarget = GetNextInPersistentObject(OBJECT_SELF,OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
     }
-
+    
 
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");

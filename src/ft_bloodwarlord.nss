@@ -2,9 +2,7 @@
     Blood of the Warlord: +2 to intimidate and persuade,
     +1 to attack rolls and will saving throws of allies.
 */
-
-#include "nw_i0_spells"
-#include "prc_racial_const"
+#include "prc_inc_spells"
 
 void main()
 {
@@ -35,11 +33,11 @@ void main()
         
         while (GetIsObjectValid(oCre))
         {
-            RemoveSpellEffects(GetSpellId(), OBJECT_SELF, oCre);
+            PRCRemoveSpellEffects(GetSpellId(), OBJECT_SELF, oCre);
             oCre = GetNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetLocation(OBJECT_SELF), FALSE);
         }
 
-        RemoveEffectsFromSpell(OBJECT_SELF, GetSpellId());
+        PRCRemoveEffectsFromSpell(OBJECT_SELF, GetSpellId());
         
         FloatingTextStringOnCreature("*Blood of the Warlord Deactivated*", OBJECT_SELF, FALSE);
     }

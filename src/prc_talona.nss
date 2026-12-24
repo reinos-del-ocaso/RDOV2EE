@@ -1,6 +1,6 @@
 const int DISEASE_TALONAS_BLIGHT = 52;
 
-#include "prc_alterations"
+#include "prc_inc_spells"
 
 void main()
 {
@@ -117,11 +117,11 @@ void main()
 
         	if (iCompLCA != ALIGNMENT_NEUTRAL)
         	{
-        	    AdjustAlignment(oCreature, ALIGNMENT_NEUTRAL, 50);
+        	    AdjustAlignment(oCreature, ALIGNMENT_NEUTRAL, 50, FALSE);
         	}
         	if (iCompGEA != ALIGNMENT_EVIL)
         	{
-        	    AdjustAlignment(oCreature, ALIGNMENT_EVIL, 80);
+        	    AdjustAlignment(oCreature, ALIGNMENT_EVIL, 80, FALSE);
         	}
     		// Blightspawned creatures do not normally attack Blightlords
     		DelayCommand(2.0, SetIsTemporaryNeutral(oCreature, oCreator));

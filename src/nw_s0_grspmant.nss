@@ -13,11 +13,11 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "nw_i0_spells"
 
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -41,27 +41,27 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     effect eVis = EffectVisualEffect(VFX_DUR_SPELLTURNING);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nDuration = CasterLvl;
     int nAbsorb = d12() + 10;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
 
-    RemoveEffectsFromSpell(oTarget, SPELL_LESSER_SPELL_MANTLE);
-    RemoveEffectsFromSpell(oTarget, SPELL_SPELL_MANTLE);
+    PRCRemoveEffectsFromSpell(oTarget, SPELL_LESSER_SPELL_MANTLE);
+    PRCRemoveEffectsFromSpell(oTarget, SPELL_SPELL_MANTLE);
 
     //Enter Metamagic conditions
     if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
     {
         nAbsorb = 22;//Damage is at max
     }
-    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
     {
         nAbsorb = nAbsorb + (nAbsorb/2); //Damage/Healing is +50%
     }
-    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
     {
         nDuration = nDuration *2; //Duration is +100%
     }
@@ -71,7 +71,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     eLink = EffectLinkEffects(eLink, eDur);
     //Fire cast spell at event for the specified target
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_GREATER_SPELL_MANTLE, FALSE));
-     RemoveEffectsFromSpell(oTarget, GetSpellId());
+     PRCRemoveEffectsFromSpell(oTarget, GetSpellId());
     //Apply the VFX impact and effects
     SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration),TRUE,-1,CasterLvl);
 

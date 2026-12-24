@@ -1,23 +1,22 @@
 // Written by Stratovarius
-// Turns Blood Component on and off.
+// Turns rune scribing on and off.
 
 void main()
 {
+    object oPC = OBJECT_SELF;
+    string nMes = "";
 
-     object oPC = OBJECT_SELF;
-     string nMes = "";
+    if(!GetLocalInt(oPC, "InscribeRune"))
+    {
+        SetLocalInt(oPC, "InscribeRune", TRUE);
+        nMes = "*Inscribe Rune Activated*";
+    }
+    else
+    {
+        // Removes effects
+        DeleteLocalInt(oPC, "InscribeRune");
+        nMes = "*Inscribe Rune Deactivated*";
+    }
 
-     if(!GetLocalInt(oPC, "InscribeRune"))
-     {    
-	SetLocalInt(oPC, "InscribeRune", TRUE);
-     	nMes = "*Inscribe Rune Activated*";
-     }
-     else     
-     {
-	// Removes effects
-	DeleteLocalInt(oPC, "InscribeRune");
-	nMes = "*Inscribe Rune Deactivated*";
-     }
-
-     FloatingTextStringOnCreature(nMes, oPC, FALSE);
+    FloatingTextStringOnCreature(nMes, oPC, FALSE);
 }

@@ -1,5 +1,5 @@
 /*
-Detect Evil
+Detect Law
 
 Divination
 Level: Clr 1, Rgr 2
@@ -13,11 +13,11 @@ minutes/level (D)
 Saving Throw: None
 Spell Resistance: No
 
-You can sense the presence of evil. The amount of information revealed depends
+You can sense the presence of law. The amount of information revealed depends
 on how long you study a particular area or subject:
-1st Round: Presence or absence of evil.
-2nd Round: Number of evil auras (creatures, objects, or spells) in the area and
-the strength of the strongest evil aura present. If you are of good alignment, the strongest evil aura’s strength is
+1st Round: Presence or absence of law.
+2nd Round: Number of lawful auras (creatures, objects, or spells) in the area and
+the strength of the strongest lawful aura present. If you are of chaotic alignment, the strongest lawful aura’s strength is
 "overwhelming" (see below), and the strength is at least twice your character
 level, you are stunned for 1 round and the spell ends. While you are stunned, you
 can’t act, you lose any Dexterity bonus to AC, and attackers gain +2 bonuses to attack
@@ -25,16 +25,15 @@ you.
 3rd Round: The strength and location of each aura. If an aura is outside your line of
 sight, then you discern its direction but not its exact location.
 
-Aura Strength: An aura’s evil power and strength depend on the type of evil
+Aura Strength: An aura’s lawful power and strength depend on the type of lawful
 creature or object that you’re detecting and its HD, caster level, or (in the case of a
 cleric) class level.
 
-Creature/Object     Evil Power
-Evil creature       HD / 5
-Undead creature     HD / 2
-Evil elemental       HD / 2
-Evil outsider       HD
-Cleric of an evil deity     Caster Level
+Creature/Object     Lawful Power
+Lawful creature       HD / 5
+Lawful elemental      HD / 2
+Lawful outsider       HD
+Cleric of a lawful deity     Caster Level
 
 Evil Power      Aura Strength
 Lingering       Dim
@@ -54,39 +53,22 @@ of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood or dir
 blocks it.
 
 */
-/*******************************************************************************
-12/03/07 - Script By Dragoncin
-Conjuro Detect law
-*******************************************************************************/
-
-#include "sp_detect_inc"
-
-void main()
-{
-    int Metamagia = GetMetaMagicFeat();
-    Detect_Round1(OBJECT_SELF, ALIGNMENT_LAWFUL, Metamagia);
-}
-
-/* Script del PRC:
 
 #include "prc_inc_s_det"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
+    if(!X2PreSpellCastCode()) return;
 
+    PRCSetSchool(SPELL_SCHOOL_DIVINATION);
 
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
+    object oCaster = OBJECT_SELF;
+    int nLevel = PRCGetCasterLevel(oCaster);
+    float fDuration = TurnsToSeconds(nLevel) * 10;
 
-    location lTarget = PRCGetSpellTargetLocation();
-    if(GetIsObjectValid(PRCGetSpellTargetObject()))
-        lTarget = GetLocation(PRCGetSpellTargetObject());
-    //                                                     "lawful"
-    DetectAlignmentRound(0, lTarget, -1, ALIGNMENT_LAWFUL, GetStringByStrRef(4954), VFX_BEAM_MIND);
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-}   */
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_DETECT), oCaster, fDuration);
+
+    DetectAlignmentRound(0, GetLocation(oCaster), -1, ALIGNMENT_LAWFUL, GetStringByStrRef(4954)/*"lawful"*/, VFX_BEAM_MIND);
+
+    PRCSetSchool();
+}

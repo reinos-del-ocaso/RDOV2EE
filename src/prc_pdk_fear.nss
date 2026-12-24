@@ -2,7 +2,8 @@
     Purple Dragon Knight's Fear
 */
 
-#include "prc_inc_clsfunc"
+#include "inc_newspellbook"
+#include "prc_inc_core"
 
 void main()
 {

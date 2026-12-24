@@ -15,10 +15,64 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "prc_alterations"
+#include "prc_inc_spells"
 
-#include "x0_i0_spells"
-#include "x2_inc_spellhook"
+//::///////////////////////////////////////////////
+//:: PRCDoAura
+//:: Copyright (c) 2001 Bioware Corp.
+//:://////////////////////////////////////////////
+/*
+    Used in the Alignment aura - unholy and holy
+    aura scripts fromthe original campaign
+    spells. Cleaned them up to be consistent.
+*/
+//:://////////////////////////////////////////////
+//:: Created By:
+//:: Created On:
+//:://////////////////////////////////////////////
+
+void PRCDoAura(int nAlign, int nVis1, int nVis2, int nDamageType)
+{
+    //Declare major variables
+    object oTarget = PRCGetSpellTargetObject();
+    int nDuration = PRCGetCasterLevel(OBJECT_SELF);
+
+    effect eVis = EffectVisualEffect(nVis1);
+    effect eAC = EffectACIncrease(4, AC_DEFLECTION_BONUS);
+    effect eSave = EffectSavingThrowIncrease(SAVING_THROW_ALL, 4);
+    //Change the effects so that it only applies when the target is evil
+    effect eImmune = EffectImmunity(IMMUNITY_TYPE_MIND_SPELLS);
+    effect eSR = EffectSpellResistanceIncrease(25); //Check if this is a bonus or a setting.
+    effect eDur = EffectVisualEffect(nVis2);
+    effect eDur2 = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
+    effect eEvil = EffectDamageShield(6, DAMAGE_BONUS_1d8, nDamageType);
+
+
+    // * make them versus the alignment
+
+    eImmune = VersusAlignmentEffect(eImmune, ALIGNMENT_ALL, nAlign);
+    eSR = VersusAlignmentEffect(eSR,ALIGNMENT_ALL, nAlign);
+    eAC =  VersusAlignmentEffect(eAC,ALIGNMENT_ALL, nAlign);
+    eSave = VersusAlignmentEffect(eSave,ALIGNMENT_ALL, nAlign);
+    eEvil = VersusAlignmentEffect(eEvil,ALIGNMENT_ALL, nAlign);
+
+
+    //Link effects
+    effect eLink = EffectLinkEffects(eImmune, eSave);
+    eLink = EffectLinkEffects(eLink, eAC);
+    eLink = EffectLinkEffects(eLink, eSR);
+    eLink = EffectLinkEffects(eLink, eDur);
+    eLink = EffectLinkEffects(eLink, eDur2);
+    eLink = EffectLinkEffects(eLink, eEvil);
+
+    //Fire cast spell at event for the specified target
+    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, PRCGetSpellId(), FALSE));
+
+    //Apply the VFX impact and effects
+    ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration));
+}
+
 
 void main()
 {
@@ -39,9 +93,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     }
 
 // End of Spell Cast Hook
-    RemoveSpellEffects(GetSpellId(),OBJECT_SELF,GetSpellTargetObject());
+    PRCRemoveSpellEffects(GetSpellId(),OBJECT_SELF,PRCGetSpellTargetObject());
 
-    doAura(ALIGNMENT_GOOD, VFX_DUR_PROTECTION_EVIL_MAJOR, VFX_DUR_PROTECTION_EVIL_MAJOR, DAMAGE_TYPE_NEGATIVE);
+    PRCDoAura(ALIGNMENT_GOOD, VFX_DUR_PROTECTION_EVIL_MAJOR, VFX_DUR_PROTECTION_EVIL_MAJOR, DAMAGE_TYPE_NEGATIVE);
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Getting rid of the integer used to hold the spells spell school

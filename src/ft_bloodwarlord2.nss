@@ -1,6 +1,5 @@
 // Blood of the Warlord - On Exit
-
-#include "nw_i0_spells"
+#include "prc_alterations"
 #include "prc_spell_const"
 
 void main()
@@ -10,7 +9,7 @@ void main()
 
     if (GetHasSpellEffect(SPELL_BLOOD_OF_THE_WARLORD, oExit))
     {
-        RemoveSpellEffects(SPELL_BLOOD_OF_THE_WARLORD, oCreator, oExit);
+        PRCRemoveSpellEffects(SPELL_BLOOD_OF_THE_WARLORD, oCreator, oExit);
     }
 }
 

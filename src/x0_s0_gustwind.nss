@@ -19,10 +19,10 @@
 //:://////////////////////////////////////////////
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -46,11 +46,12 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
 
     //Declare major variables
+    string sAOETag;
     object oCaster = OBJECT_SELF;
     
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nCasterLvl = CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
     float fDelay;
     effect eExplode = EffectVisualEffect(VFX_FNF_LOS_NORMAL_20);
@@ -61,7 +62,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     
    // effect eDam;
     //Get the spell target location as opposed to the spell target.
-    location lTarget = GetSpellTargetLocation();
+    location lTarget = PRCGetSpellTargetLocation();
 
     //Apply the fireball explosion at the location captured above.
     ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eExplode, lTarget);
@@ -76,14 +77,26 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     {
         if (GetObjectType(oTarget) == OBJECT_TYPE_AREA_OF_EFFECT)
         {
-            DestroyObject(oTarget);
+            // 1.69 change
+            // Gust of wind should only destroy "cloud/fog like" area of effect spells.
+            sAOETag = GetTag(oTarget);
+            if ( sAOETag == "VFX_PER_FOGACID" ||
+                 sAOETag == "VFX_PER_FOGKILL" ||
+                 sAOETag == "VFX_PER_FOGBEWILDERMENT" ||
+                 sAOETag == "VFX_PER_FOGSTINK" ||
+                 sAOETag == "VFX_PER_FOGFIRE" ||
+                 sAOETag == "VFX_PER_FOGMIND" ||
+                 sAOETag == "VFX_PER_CREEPING_DOOM")
+            {
+                DestroyObject(oTarget);
+            }
         }
         else
         if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
         {
             {
                 //Fire cast spell at event for the specified target
-                SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
+                SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, PRCGetSpellId()));
                 //Get the distance between the explosion and the target to calculate delay
                 fDelay = GetDistanceBetweenLocations(lTarget, GetLocation(oTarget))/20;
 
@@ -100,8 +113,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
                             AssignCommand(oTarget, ActionCloseDoor(oTarget));
                     }
                 }
-                int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
-                if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLvl) && !/*Fort Save*/ PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC() + nDC)))
+                int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
+                if(!PRCDoResistSpell(OBJECT_SELF, oTarget,nCasterLvl) 
+                    && !/*Fort Save*/ PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (nDC)))
                 {
 
                     effect eKnockdown = EffectKnockdown();

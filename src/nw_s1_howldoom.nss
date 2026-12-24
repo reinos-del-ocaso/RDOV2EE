@@ -11,7 +11,7 @@
 //:: Created By: Preston Watamaniuk
 //:: Created On: Jan 8, 2002
 //:://////////////////////////////////////////////
-#include "NW_I0_SPELLS"
+#include "prc_inc_spells"
 
 // Modified 2004/01/30 (Brian Greinke)
 // Removed resistance check (giving false negative)
@@ -21,7 +21,7 @@ void main()
     int nHD = GetHitDice(OBJECT_SELF);
     int nDC = 10 + (nHD/4);
     int nDuration = 1 + (nHD/4);
-    effect eLink = CreateDoomEffectsLink();
+    effect eLink = EffectShaken();
     effect eVis = EffectVisualEffect(VFX_IMP_DOOM);
     effect eImpact = EffectVisualEffect(VFX_FNF_HOWL_ODD);
     float fDelay;
@@ -38,8 +38,8 @@ void main()
             if( !PRCMySavingThrow(SAVING_THROW_WILL, oTarget, nDC))
             {
                 //Apply the VFX impact and effects
-                DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
-                DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration)));
+                DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
+                DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration)));
             }
         }
         //Get next target in spell area

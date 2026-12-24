@@ -12,15 +12,13 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "x2_inc_spellhook"
+
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION);
- ActionDoCommand(SetAllAoEInts(SPELL_ENTANGLE,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     //Get the object that is exiting the AOE
@@ -36,7 +34,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
             {
                 if(GetEffectType(eAOE) == EFFECT_TYPE_ENTANGLE)
                 {
-                    //If the effect was created by the Acid_Fog then remove it
+                    //If the effect was created by the Entagle then remove it
                     if(GetEffectSpellId(eAOE) == SPELL_ENTANGLE)
                     {
                         RemoveEffect(oTarget, eAOE);

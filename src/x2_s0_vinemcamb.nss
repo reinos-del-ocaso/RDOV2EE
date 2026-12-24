@@ -13,17 +13,16 @@
 //:://////////////////////////////////////////////
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "NW_I0_SPELLS"
+#include "prc_alterations"
 
-#include "x2_inc_spellhook"
+#include "prc_add_spell_dc"
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-ActionDoCommand(SetAllAoEInts(SPELL_VINE_MINE_CAMOUFLAGE,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     //Get the object that is exiting the AOE

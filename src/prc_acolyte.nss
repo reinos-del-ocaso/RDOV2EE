@@ -8,9 +8,8 @@
 //:: Created By: Aaon Graywolf
 //:: Created On: Dec 28, 2003
 //:://////////////////////////////////////////////
-
-#include "inc_item_props"
 #include "prc_feat_const"
+#include "inc_item_props"
 
 // * Applies the Acolyte's AC bonuses as CompositeBonuses on object's skin.
 // * iLevel = integer AC Bonus
@@ -38,40 +37,31 @@ void AcolyteSymbiosis(object oPC, object oSkin, int iLevel)
 void AcolyteDexBonus(object oPC, object oSkin, int iLevel)
 {
     string sFlag = "AcolyteStatBonusDex";
+    int iTest = GetPersistantLocalInt(oPC, "NWNX_AcolyteDex");
+    int nDiff = iLevel - iTest;
 
-    if(GetLocalInt(oSkin, sFlag) == iLevel) return;
-
-	if(iLevel > 0)
-	{
-        SetCompositeBonus(oSkin, sFlag, iLevel, ITEM_PROPERTY_ABILITY_BONUS, IP_CONST_ABILITY_DEX);
-        SetLocalInt(oSkin, sFlag, iLevel);
-	}
+    if(nDiff != 0)
+        SetCompositeBonus(oSkin, sFlag, nDiff, ITEM_PROPERTY_ABILITY_BONUS, IP_CONST_ABILITY_DEX);
 }
 
 void AcolyteConBonus(object oPC, object oSkin, int iLevel)
 {
     string sFlag = "AcolyteStatBonusCon";
+    int iTest = GetPersistantLocalInt(oPC, "NWNX_AcolyteCon");
+    int nDiff = iLevel - iTest;
 
-    if(GetLocalInt(oSkin, sFlag) == iLevel) return;
-
-	if(iLevel > 0)
-	{
-        SetCompositeBonus(oSkin, sFlag, iLevel, ITEM_PROPERTY_ABILITY_BONUS, IP_CONST_ABILITY_CON);
-        SetLocalInt(oSkin, sFlag, iLevel);
-	}
+    if(nDiff != 0)
+        SetCompositeBonus(oSkin, sFlag, nDiff, ITEM_PROPERTY_ABILITY_BONUS, IP_CONST_ABILITY_CON);
 }
 
 void AcolyteIntBonus(object oPC, object oSkin, int iLevel)
 {
     string sFlag = "AcolyteStatBonusInt";
+    int iTest = GetPersistantLocalInt(oPC, "NWNX_AcolyteInt");
+    int nDiff = iLevel - iTest;
 
-    if(GetLocalInt(oSkin, sFlag) == iLevel) return;
-
-	if(iLevel > 0)
-	{
-        SetCompositeBonus(oSkin, sFlag, iLevel, ITEM_PROPERTY_ABILITY_BONUS, IP_CONST_ABILITY_INT);
-        SetLocalInt(oSkin, sFlag, iLevel);
-	}
+    if(nDiff != 0)
+        SetCompositeBonus(oSkin, sFlag, nDiff, ITEM_PROPERTY_ABILITY_BONUS, IP_CONST_ABILITY_INT);
 }
 
 
@@ -123,12 +113,11 @@ void main()
 
     object oSkin = GetPCSkin(oPC);
 
-    if(bFSkin > 0) AcolyteFiendSkin(oPC, oSkin, bFSkin);
-    //NOT IMPLEMENTED if(bFKnow > 0) AcolyteFiendishKnowledge(oPC, oSkin, bFKnow);
+    //if(bFSkin > 0) AcolyteFiendSkin(oPC, oSkin, bFSkin);
     if(bSymbi > -1) AcolyteSymbiosis(oPC, oSkin, bSymbi);
-    if(bStCon > 0) AcolyteConBonus(oPC, oSkin, bStCon);
-    if(bStDex > 0) AcolyteDexBonus(oPC, oSkin, bStDex);
-    if(bStInt > 0) AcolyteIntBonus(oPC, oSkin, bStInt);
+    //if(bStCon > 0) AcolyteConBonus(oPC, oSkin, bStCon);
+    //if(bStDex > 0) AcolyteDexBonus(oPC, oSkin, bStDex);
+    //if(bStInt > 0) AcolyteIntBonus(oPC, oSkin, bStInt);
     if(bResCo) AcolyteResistance(oPC, oSkin, IP_CONST_DAMAGETYPE_COLD);
     if(bResFl) AcolyteResistance(oPC, oSkin, IP_CONST_DAMAGETYPE_FIRE);
     if(bResAc) AcolyteResistance(oPC, oSkin, IP_CONST_DAMAGETYPE_ACID);

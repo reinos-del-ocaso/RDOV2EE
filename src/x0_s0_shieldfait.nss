@@ -1,76 +1,63 @@
-//::///////////////////////////////////////////////
-//:: Shield of Faith
-//:: x0_s0_ShieldFait.nss
-//:: Copyright (c) 2002 Bioware Corp.
-//:://////////////////////////////////////////////
 /*
- +2 deflection AC bonus, +1 every 6 levels (max +5)
- Duration: 1 turn/level
+    x0_s0_shieldfait
+
+    +2 deflection AC bonus, +1 every 6 levels (max +5)
+    Duration: 1 turn/level
+
+    By: Brent Knowles
+    Created: Sep 6, 2002
+    Modified: Jun 29, 2006
 */
-//:://////////////////////////////////////////////
-//:: Created By: Brent Knowles
-//:: Created On: September 6, 2002
-//:://////////////////////////////////////////////
-//:: VFX Pass By:
 
-//:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_sp_func"
 
-#include "NW_I0_SPELLS"
+//Implements the spell impact, put code here
+//  if called in many places, return TRUE if
+//  stored charges should be decreased
+//  eg. touch attack hits
+//
+//  Variables passed may be changed if necessary
+int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
+{
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int nValue = 2 + (nCasterLevel)/6;
+    if(nValue > 5)
+        nValue = 5; // * Max of 5
+    effect eLink = EffectLinkEffects(EffectACIncrease(nValue, AC_DEFLECTION_BONUS), EffectVisualEffect(VFX_DUR_PROTECTION_GOOD_MINOR));
+    int nDuration = nCasterLevel; // * Duration 1 turn/level
+    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))    //Duration is +100%
+         nDuration *= 2;
+    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_SHIELD_OF_FAITH, FALSE));
+    SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_AC_BONUS), oTarget);
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nDuration),TRUE,-1,nCasterLevel);
 
-#include "x2_inc_spellhook"
+    return TRUE;    //return TRUE if spell charges should be decremented
+}
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
+    object oCaster = OBJECT_SELF;
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    PRCSetSchool(GetSpellSchool(PRCGetSpellId()));
+    if (!X2PreSpellCastCode()) return;
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
+    if(!nEvent) //normal cast
     {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   //holding the charge, casting spell on self
+            SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges
+            return;
+        }
+        DoSpell(oCaster, oTarget, nCasterLevel, nEvent);
     }
-
-// End of Spell Cast Hook
-
-
-    //Declare major variables
-    object oTarget = GetSpellTargetObject();
-    effect eVis = EffectVisualEffect(905);
-    int nMetaMagic = GetMetaMagicFeat();
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nCasterLvl = CasterLvl;
-
-    int nValue = 2 + (nCasterLvl)/6;
-    if (nValue > 5)
-     nValue = 5; // * Max of 5
-
-    effect eAC = EffectACIncrease(nValue, AC_DEFLECTION_BONUS);
-
-    effect eDur = EffectVisualEffect(VFX_DUR_PROTECTION_GOOD_MINOR);
-    effect eLink = EffectLinkEffects(eAC, eDur);
-
-    int nDuration = PRCGetCasterLevel(OBJECT_SELF); // * Duration 1 turn/level
-     if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))    //Duration is +100%
+    else
     {
-         nDuration = nDuration * 2;
+        if(nEvent & PRC_SPELL_EVENT_ATTACK)
+        {
+            if(DoSpell(oCaster, oTarget, nCasterLevel, nEvent))
+                DecrementSpellCharges(oCaster);
+        }
     }
-
-    //Fire spell cast at event for target
-    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 421, FALSE));
-    //Apply VFX impact and bonus effects
-    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
-    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nDuration),TRUE,-1,CasterLvl);
-
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
-
+    PRCSetSchool();
 }

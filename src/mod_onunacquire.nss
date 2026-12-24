@@ -12,6 +12,28 @@ ScripName: x2_mod_def_unaqu
 #include "Mercenario_inc"
 
 
+// (12/2026) desarme: un arma perdida en combate vuelve al inventario en lugar de quedar en el suelo.
+void devolverArmaPerdida( object oArma, object oPJ )
+{
+    // solo si sigue en el suelo (no la tiene otro, ni un contenedor, ni la ventana de trueque)
+    if( !GetIsObjectValid( oArma ) || !GetIsObjectValid( oPJ ) )
+        return;
+    if( GetIsObjectValid( GetItemPossessor( oArma ) ) || !GetIsObjectValid( GetArea( oArma ) ) )
+        return;
+
+    DeleteLocalInt( oArma, "pj" );              // no penalizar al duenio al recuperarla
+    SetLocalInt( oArma, "RDOdevArma", TRUE );   // sin aviso al party (cib_frente)
+    SetLocalInt( oArma, "RDOdevReciente", TRUE ); // evita un bucle si otro sistema la vuelve a tirar
+
+    object oCopia = CopyItem( oArma, oPJ, TRUE );
+    if( !GetIsObjectValid( oCopia ) )
+        return;
+    DestroyObject( oArma );
+    DelayCommand( 3.0, DeleteLocalInt( oCopia, "RDOdevReciente" ) );
+    FloatingTextStringOnCreature( "Recuperas tu arma: " + GetName( oCopia ), oPJ, FALSE );
+}
+
+
 void main()
 // Original por Zero. Emprolijado y agregados por Inquisidor
 {
@@ -39,6 +61,14 @@ void main()
             IPS_Pj_onUnacquire( oUser, oItem );
 
         InventarioReducido_onUnacquire( oUser, oItem );
+
+        // (12/2026) arma perdida en combate (p. ej. desarme)
+        if( GetIsInCombat( oUser )
+            && GetCurrentHitPoints( oUser ) > 0
+            && Get2DAString( "baseitems", "WeaponType", GetBaseItemType( oItem ) ) != ""
+            && !GetLocalInt( oItem, "RDOdevReciente" )
+        )
+            DelayCommand( 0.2, devolverArmaPerdida( oItem, oUser ) );
 
     } else if( GetIsObjectValid(GetMaster(oUser)) ) {
 

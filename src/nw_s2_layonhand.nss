@@ -13,11 +13,11 @@
 //:: Updated On: Oct 20, 2003
 //:://////////////////////////////////////////////
 
-#include "NW_I0_SPELLS"
+#include "prc_inc_sp_tch"
 void main()
 {
 
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nChr = GetAbilityModifier(ABILITY_CHARISMA);
 
     // Added by Starlight 2004-5-14
@@ -26,9 +26,9 @@ void main()
     // If yes, +2 to Charisma Score during casting Lay On Hands
     // i.e. +1 bonus to Charisma Modifier
     if (GetAlignmentGoodEvil(OBJECT_SELF) == ALIGNMENT_GOOD){
-       if (GetHasFeat(FEAT_HAND_HEALER)){
-          nChr = nChr + 1;
-       }
+        if (GetHasFeat(FEAT_HAND_HEALER)){
+            nChr = nChr + 1;
+        }
     }
     // End of Hand of Healer Code
 
@@ -41,12 +41,10 @@ void main()
     //--------------------------------------------------------------------------
     // July 2003: Add Divine Champion levels to lay on hands ability
     //--------------------------------------------------------------------------
-    nLevel = nLevel + GetLevelByClass(CLASS_TYPE_DIVINECHAMPION);
-
-    //--------------------------------------------------------------------------
-    // March 2004: Add Hospitaler levels to lay on hands ability
-    //--------------------------------------------------------------------------
-    nLevel = nLevel + GetLevelByClass(CLASS_TYPE_HOSPITALER);
+    nLevel += GetLevelByClass(CLASS_TYPE_DIVINECHAMPION);
+    nLevel += GetLevelByClass(CLASS_TYPE_HOSPITALER);
+    nLevel += GetLevelByClass(CLASS_TYPE_COC);
+	nLevel += GetEssentiaInvestedFeat(OBJECT_SELF, FEAT_AZURE_TOUCH);
 
     //--------------------------------------------------------------------------
     // Caluclate the amount to heal, min is 1 hp
@@ -67,24 +65,25 @@ void main()
 // evil paladins should not heal non-undead, they should do damage, and heal undead. ~ Lock
 
      if (GetAlignmentGoodEvil(OBJECT_SELF) == ALIGNMENT_EVIL)
-	{
-	 if(MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD || GetLevelByClass(CLASS_TYPE_UNDEAD,oTarget)>0)
-	 {
-	  SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELLABILITY_LAY_ON_HANDS, FALSE));
+    {
+     if(MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD || GetLevelByClass(CLASS_TYPE_UNDEAD,oTarget)>0
+     || (GetHasFeat(FEAT_TOMB_TAINTED_SOUL, oTarget) && GetAlignmentGoodEvil(oTarget) != ALIGNMENT_GOOD))
+     {
+      SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELLABILITY_LAY_ON_HANDS, FALSE));
         ApplyEffectToObject(DURATION_TYPE_INSTANT, eHeal, oTarget);
         ApplyEffectToObject(DURATION_TYPE_INSTANT, eEVis2, oTarget);
        }
        else
-	 {
+     {
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELLABILITY_LAY_ON_HANDS));
         //Make a ranged touch attack
-        nTouch = TouchAttackMelee(oTarget,TRUE);
+        nTouch = PRCDoMeleeTouchAttack(oTarget);;
 
         //----------------------------------------------------------------------
         // GZ: The PhB classifies Lay on Hands as spell like ability, so it is
         //     subject to SR. No more cheesy demi lich kills on touch, sorry.
         //----------------------------------------------------------------------
-        int nResist = MyResistSpell(OBJECT_SELF,oTarget);
+        int nResist = PRCDoResistSpell(OBJECT_SELF, oTarget, nLevel + SPGetPenetr());
         if (nResist == 0 )
         {
             if(nTouch > 0)
@@ -94,33 +93,34 @@ void main()
                     nHeal *= 2;
                 }
                 SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELLABILITY_LAY_ON_HANDS));
-                eDam = EffectDamage(nHeal, DAMAGE_TYPE_DIVINE);
+                eDam = PRCEffectDamage(oTarget, nHeal, DAMAGE_TYPE_DIVINE);
                 ApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
                 ApplyEffectToObject(DURATION_TYPE_INSTANT, eEVis, oTarget);
             }
         }
        }
-	}
+    }
 
     //--------------------------------------------------------------------------
     // A good-aligned paladin can use his lay on hands ability to damage undead creatures
     // having undead class levels qualifies as undead as well
     //--------------------------------------------------------------------------
- 
+
 if (GetAlignmentGoodEvil(OBJECT_SELF) == ALIGNMENT_GOOD || GetAlignmentGoodEvil(OBJECT_SELF) == ALIGNMENT_NEUTRAL)
-{   
-    if(MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD || GetLevelByClass(CLASS_TYPE_UNDEAD,oTarget)>0)
+{
+    if(MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD || GetLevelByClass(CLASS_TYPE_UNDEAD,oTarget)>0
+    || (GetHasFeat(FEAT_TOMB_TAINTED_SOUL, oTarget) && GetAlignmentGoodEvil(oTarget) != ALIGNMENT_GOOD))
     {
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELLABILITY_LAY_ON_HANDS));
         //Make a ranged touch attack
-        nTouch = TouchAttackMelee(oTarget,TRUE);
+        nTouch = PRCDoMeleeTouchAttack(oTarget);;
 
         //----------------------------------------------------------------------
         // GZ: The PhB classifies Lay on Hands as spell like ability, so it is
         //     subject to SR. No more cheesy demi lich kills on touch, sorry.
         //----------------------------------------------------------------------
-        int nResist = MyResistSpell(OBJECT_SELF,oTarget);
+        int nResist = PRCDoResistSpell(OBJECT_SELF, oTarget, nLevel + SPGetPenetr());
         if (nResist == 0 )
         {
             if(nTouch > 0)
@@ -130,7 +130,7 @@ if (GetAlignmentGoodEvil(OBJECT_SELF) == ALIGNMENT_GOOD || GetAlignmentGoodEvil(
                     nHeal *= 2;
                 }
                 SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELLABILITY_LAY_ON_HANDS));
-                eDam = EffectDamage(nHeal, DAMAGE_TYPE_DIVINE);
+                eDam = PRCEffectDamage(oTarget, nHeal, DAMAGE_TYPE_DIVINE);
                 ApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
                 ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget);
             }

@@ -150,8 +150,7 @@ void SetLocalMetalocation(object oObject, string sName, struct metalocation mloc
  *
  * @see inc_persist_loca
  */
-void SetPersistantLocalMetalocation(object oCreature, string sName,
-                                    struct metalocation mlocL);
+void SetPersistantLocalMetalocation(object oCreature, string sName, struct metalocation mlocL);
 
 /**
  * Retrieves the metalocation stored on the given object under the given name.
@@ -267,7 +266,10 @@ string MetalocationToString(struct metalocation mlocL);
 /* Include section                              */
 //////////////////////////////////////////////////
 
-#include "inc_utility"
+//#include "inc_utility"
+#include "inc_area"         // Area functions seperated from inc_itility
+#include "inc_persist_loca" // changed include as these are the only other
+                            // functions required from inc_utilities
 
 
 //////////////////////////////////////////////////
@@ -365,8 +367,7 @@ void SetLocalMetalocation(object oObject, string sName, struct metalocation mloc
     SetLocalString(oObject, "Metalocation_" + sName + "_Module",     mlocL.sModule);
 }
 
-void SetPersistantLocalMetalocation(object oCreature, string sName,
-                                    struct metalocation mlocL)
+void SetPersistantLocalMetalocation(object oCreature, string sName, struct metalocation mlocL)
 {
     // Persistant operations fail on non-creatures.
     if(GetObjectType(oCreature) != OBJECT_TYPE_CREATURE) return;
@@ -607,8 +608,10 @@ int GetIsMetalocationValid(struct metalocation mlocL)
 
 string MetalocationToString(struct metalocation mlocL)
 {
-    return mlocL.sName + " - " + GetName(GetAreaFromMetalocation(mlocL))
+    object oArea = GetAreaFromMetalocation(mlocL);
+    return mlocL.sName + " - " + GetName(oArea)
             + " (" + IntToString(FloatToInt(mlocL.fX)) + ", " + IntToString(FloatToInt(mlocL.fY)) + ", " + IntToString(FloatToInt(mlocL.fZ)) + ")"
+            + ((GetIsAreaNatural(oArea) && !GetIsAreaInterior(oArea)) ? "<c þ >*</c>": "")
             + (GetIsMetalocationInModule(mlocL) ? "" : (" " + GetStringByStrRef(16825269)/*" Not in module "*/));
 }
 

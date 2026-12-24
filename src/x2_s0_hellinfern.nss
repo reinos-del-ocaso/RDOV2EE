@@ -16,12 +16,9 @@
 //:://////////////////////////////////////////////
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
-
-
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
-#include "x2_i0_spells"
+#include "prc_inc_spells"
+#include "prc_alterations"
+#include "prc_add_spell_dc"
 
 
 void RunImpact(object oTarget, object oCaster);
@@ -32,7 +29,7 @@ void main()
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
 
     //--------------------------------------------------------------------------
     // Spellcast Hook Code
@@ -58,7 +55,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     //--------------------------------------------------------------------------
     // Calculate the duration
     //--------------------------------------------------------------------------
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
     int nDuration = CasterLvl/2;
@@ -87,14 +84,14 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
     float fDelay = GetDistanceBetween(oTarget, OBJECT_SELF)/13;
 
-    if(!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl))
+    if(!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl))
     {
         //----------------------------------------------------------------------
         // Engulf the target in flame
         //----------------------------------------------------------------------
         SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eRay, oTarget, 3.0f);
         effect eAttackDec = EffectAttackDecrease(4);
-        effect eDamageDec = EffectDamageDecrease(4);
+        effect eDamageDec = EffectDamageDecrease(4, DAMAGE_TYPE_BLUDGEONING|DAMAGE_TYPE_PIERCING|DAMAGE_TYPE_SLASHING);
         effect eLink = EffectLinkEffects(eAttackDec, eDamageDec);
         effect eDur = EffectVisualEffect(498);
         SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration));
@@ -123,7 +120,7 @@ void RunImpact(object oTarget, object oCaster)
     //--------------------------------------------------------------------------
     // Check if the spell has expired (check also removes effects)
     //--------------------------------------------------------------------------
-    if (GZGetDelayedSpellEffectsExpired(762,oTarget,oCaster))
+    if (PRCGetDelayedSpellEffectsExpired(762,oTarget,oCaster))
     {
         return;
     }
@@ -131,8 +128,8 @@ void RunImpact(object oTarget, object oCaster)
     if (GetIsDead(oTarget) == FALSE)
     {
         //* GZ: Removed Meta magic, does not work in delayed functions
-        effect eDam  = EffectDamage(d6(2), SPGetElementalDamageType(DAMAGE_TYPE_FIRE));
-        effect eDam2 = EffectDamage(d6(1), DAMAGE_TYPE_DIVINE);
+        effect eDam  = PRCEffectDamage(oTarget, d6(2), ChangedElementalDamage(oCaster, DAMAGE_TYPE_FIRE));
+        effect eDam2 = PRCEffectDamage(oTarget, d6(1), DAMAGE_TYPE_DIVINE);
         effect eVis = EffectVisualEffect(VFX_IMP_FLAME_S);
         eDam = EffectLinkEffects(eVis,eDam); // flare up
         SPApplyEffectToObject (DURATION_TYPE_INSTANT,eDam,oTarget);

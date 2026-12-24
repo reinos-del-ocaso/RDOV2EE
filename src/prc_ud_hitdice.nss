@@ -1,3 +1,4 @@
+#include "inc_item_props"
 //::///////////////////////////////////////////////
 //:: Name   Undead Hit Dice
 //:: FileName   prc_bn_hitdice

@@ -22,18 +22,17 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
-#include "prc_alterations"
-#include "inc_utility"
+#include "prc_inc_combat"
 
 void main()
 {
-    object oPC, oItem;
+    object oItem;
     int nEvent = GetRunningEvent();
 
     if(DEBUG) DoDebug("ft_lingdmg running, event: " + IntToString(nEvent));
 
     // We aren't being called from any event, instead from EvalPRCFeats, so set up the eventhooks
-    if(nEvent == FALSE)
+    /*if(nEvent == FALSE)
     {
         oPC = OBJECT_SELF;
         if(DEBUG) DoDebug("ft_lingdmg: Adding eventhooks");
@@ -43,23 +42,23 @@ void main()
         AddEventScript(oPC, EVENT_ONHIT, "ft_lingdmg", TRUE, FALSE);
     }
     // We're being called from the OnHit eventhook, so deal the damage
-    else if(nEvent == EVENT_ONHIT)
+    else */if(nEvent == EVENT_ONHIT)
     {
-        oPC = OBJECT_SELF;
+        object oPC = OBJECT_SELF;
         oItem = GetSpellCastItem();
         object oTarget = PRCGetSpellTargetObject();
         if(DEBUG) DoDebug("ft_lingdmg: OnHit:\n"
-                        + "oPC = " + DebugObject2Str(oPC) + "\n"
+                        + "oPC = " + DebugObject2Str(OBJECT_SELF) + "\n"
                         + "oItem = " + DebugObject2Str(oItem) + "\n"
                         + "oTarget = " + DebugObject2Str(oTarget) + "\n"
                           );
         // only run if called by a weapon
-        if(GetBaseItemType(oItem) != BASE_ITEM_ARMOR)
+        int iDamType  = GetWeaponDamageType(oItem);
+        if(oTarget != OBJECT_SELF && iDamType != -1)
         {
-            if( GetCanSneakAttack(oTarget, oPC) )
+            if(GetCanSneakAttack(oTarget, oPC))
             {
-                int iDam      = d6(GetTotalSneakAttackDice(oPC) );
-                int iDamType  = GetWeaponDamageType(oItem);
+                int iDam      = d6(GetTotalSneakAttackDice(oPC));
                 int iDamPower = GetDamagePowerConstant(oItem, oTarget, oPC);
                 if(DEBUG) DoDebug("Lingering Damage - iDam: " + IntToString(iDam) + "; iDamType: " + IntToString(iDamType) + "; iDamPower: " + IntToString(iDamPower));
                 effect eDam = EffectDamage(iDam, iDamType, iDamPower);
@@ -70,19 +69,17 @@ void main()
     // We are called from the OnPlayerEquipItem eventhook. Add OnHitCast: Unique Power to oPC's weapon
     else if(nEvent == EVENT_ONPLAYEREQUIPITEM)
     {
-        oPC = GetItemLastEquippedBy();
-        oItem = GetItemLastEquipped();
         if(DEBUG) DoDebug("ft_lingdmg - OnEquip");
-        if( GetWeaponRanged(oItem) || IPGetIsMeleeWeapon(oItem) )
+        oItem = GetItemLastEquipped();
+        if(GetIsWeapon(oItem))
             IPSafeAddItemProperty(oItem, ItemPropertyOnHitCastSpell(IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER, 1), 9999.0, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
     }
     // We are called from the OnPlayerUnEquipItem eventhook. Remove OnHitCast: Unique Power from oPC's weapon
     else if(nEvent == EVENT_ONPLAYERUNEQUIPITEM)
     {
-        oPC = GetItemLastUnequippedBy();
+        if(DEBUG) DoDebug("ft_lingdmg - OnUnequip");
         oItem = GetItemLastUnequipped();
-        if(DEBUG) DoDebug("ft_lingdmg - OnEquip");
-        if( GetWeaponRanged(oItem) || IPGetIsMeleeWeapon(oItem) )
+        if(GetIsWeapon(oItem))
             RemoveSpecificProperty(oItem, ITEM_PROPERTY_ONHITCASTSPELL, IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER, 0, 1, "", 1, DURATION_TYPE_TEMPORARY);
     }
 }

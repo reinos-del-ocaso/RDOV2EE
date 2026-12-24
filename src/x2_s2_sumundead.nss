@@ -13,7 +13,7 @@
 //:: Updated By: Georg Zoeller, Oct 2003
 //:://////////////////////////////////////////////
 
-#include "prc_inc_clsfunc"
+#include "prc_inc_spells"
 
 void PMUpgradeSummon(object oSelf, string sScript)
 {
@@ -57,9 +57,9 @@ void main()
         eSummon = EffectSummonCreature("X2_S_WRAITH",VFX_FNF_SUMMON_UNDEAD,0.0f,1);
     }
     // * Apply the summon visual and summon the two undead.
-    // * ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, GetSpellTargetLocation());
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT,EffectVisualEffect(VFX_FNF_LOS_EVIL_10),GetSpellTargetLocation());
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, GetSpellTargetLocation(), HoursToSeconds(nDuration));
+    MultisummonPreSummon();
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT,EffectVisualEffect(VFX_FNF_LOS_EVIL_10),PRCGetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, PRCGetSpellTargetLocation(), HoursToSeconds(nDuration));
 
     // * If the character has a special pale master item equipped (variable set via OnEquip)
     // * run a script on the summoned monster.

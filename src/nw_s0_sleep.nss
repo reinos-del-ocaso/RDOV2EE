@@ -4,7 +4,7 @@
 //:: Copyright (c) 2001 Bioware Corp.
 //:://////////////////////////////////////////////
 /*
-    Goes through the area and sleeps the lowest 2d4
+    Goes through the area and sleeps the lowest 4+d4
     HD of creatures first.
 */
 //:://////////////////////////////////////////////
@@ -15,10 +15,8 @@
 //:: VFX Pass By: Preston W, On: June 25, 2001
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
-
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -58,7 +56,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
 
     int bContinueLoop;
     int nHD = 4 + d4();
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nCurrentHD;
     int bAlreadyAffected;
     int nMax = 9;// maximun hd creature affected
@@ -68,27 +66,28 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     
 
     int nDuration = CasterLvl;
-    nDuration = 3 + GetScaledDuration(nDuration, oTarget);
+    int nScaledDuration;
+    nDuration = 3 + nDuration;
     int nPenetr = CasterLvl + SPGetPenetr();
 
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, GetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, PRCGetSpellTargetLocation());
     string sSpellLocal = "BIOWARE_SPELL_LOCAL_SLEEP_" + ObjectToString(OBJECT_SELF);
     //Enter Metamagic conditions
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+    if ((nMetaMagic & METAMAGIC_MAXIMIZE))
     {
         nHD = 8;//Damage is at max
     }
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+    if ((nMetaMagic & METAMAGIC_EMPOWER))
     {
         nHD = nHD + (nHD/2); //Damage/Healing is +50%
     }
-    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    if ((nMetaMagic & METAMAGIC_EXTEND))
     {
         nDuration = nDuration *2;   //Duration is +100%
     }
     nDuration += 2;
     //Get the first target in the spell area
-    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_HUGE, GetSpellTargetLocation());
+    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_HUGE, PRCGetSpellTargetLocation());
     //If no valid targets exists ignore the loop
     if (GetIsObjectValid(oTarget))
     {
@@ -100,12 +99,13 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
         nLow = nMax;
         bContinueLoop = FALSE;
         //Get the first creature in the spell area
-        oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_HUGE, GetSpellTargetLocation());
+        oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_HUGE, PRCGetSpellTargetLocation());
         while (GetIsObjectValid(oTarget))
         {
             //Make faction check to ignore allies
             if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF)
-                && MyPRCGetRacialType(oTarget) != RACIAL_TYPE_CONSTRUCT && MyPRCGetRacialType(oTarget) != RACIAL_TYPE_UNDEAD)
+                && MyPRCGetRacialType(oTarget) != RACIAL_TYPE_CONSTRUCT 
+                && MyPRCGetRacialType(oTarget) != RACIAL_TYPE_UNDEAD)
             {
                 //Get the local variable off the target and determined if the spell has already checked them.
                 bAlreadyAffected = GetLocalInt(oTarget, sSpellLocal);
@@ -115,7 +115,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
                      nCurrentHD = GetHitDice(oTarget);
                      //Check to see if the HD are lower than the current Lowest HD stored and that the
                      //HD of the monster are lower than the number of HD left to use up.
-                     if(nCurrentHD < nLow && nCurrentHD <= nHD && nCurrentHD < 6)
+                     if(nCurrentHD < nLow 
+                        && nCurrentHD <= nHD 
+                        && (nCurrentHD < 5 || GetPRCSwitch(PRC_SLEEP_NO_HD_CAP)))
                      {
                          nLow = nCurrentHD;
                          oLowest = oTarget;
@@ -124,25 +126,26 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
                 }
             }
             //Get the next target in the shape
-            oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, GetSpellTargetLocation());
+            oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, PRCGetSpellTargetLocation());
         }
         //Check to see if oLowest returned a valid object
         if(oLowest != OBJECT_INVALID)
         {
             //Fire cast spell at event for the specified target
-            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_SLEEP));
+            SignalEvent(oLowest, EventSpellCastAt(OBJECT_SELF, SPELL_SLEEP));
             //Make SR check
-            if (!MyPRCResistSpell(OBJECT_SELF, oLowest,nPenetr))
+            if (!PRCDoResistSpell(OBJECT_SELF, oLowest,nPenetr))
             {
-                int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
+                int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
                 //Make Fort save
-                if(!PRCMySavingThrow(SAVING_THROW_WILL, oLowest, (GetSpellSaveDC() + nDC), SAVING_THROW_TYPE_MIND_SPELLS))
+                if(!PRCMySavingThrow(SAVING_THROW_WILL, oLowest, (nDC), SAVING_THROW_TYPE_MIND_SPELLS))
                 {
                     //SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oLowest);
                     if (GetIsImmune(oLowest, IMMUNITY_TYPE_SLEEP) == FALSE)
                     {
                         effect eLink2 = EffectLinkEffects(eLink, eVis);
-                        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink2, oLowest, RoundsToSeconds(nDuration),TRUE,-1,CasterLvl);
+                        nScaledDuration = PRCGetScaledDuration(nDuration, oLowest);
+                        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink2, oLowest, RoundsToSeconds(nScaledDuration));
                     }
                     else
                     // * even though I am immune apply just the sleep effect for the immunity message

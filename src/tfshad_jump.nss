@@ -24,8 +24,7 @@
 //:://////////////////////////////////////////////
 
 
-#include "spinc_common"
-#include "prc_alterations"
+#include "prc_inc_combat"
 #include "prc_inc_sneak"
 #include "prc_inc_teleport"
 
@@ -95,7 +94,6 @@ void main()
         nCount--;
     }
 
-
     // Calculate the locations to apply the VFX at
     vOrigin = Vector(vOrigin.x + 2.0, vOrigin.y - 0.2, vOrigin.z);
     vDest   = Vector(vDest.x + 2.0, vDest.y - 0.2, vDest.z);
@@ -108,10 +106,8 @@ void main()
     DelayCommand(0.8, AssignCommand(oCaster, JumpToLocation(lTarget)));
 
     // Class level 4 gives the Shadow Pounce ability, which gives one a full attack at the end of a jump
-    if (iLevel >= 4)
+    if(iLevel >= 4)
     {
-        object oTarget = PRCGetSpellTargetObject();
-
         DelayCommand(1.0f, PerformAttackRound(oTarget, oCaster, EffectVisualEffect(-1), 0.0, 0, 0, 0, FALSE, "", "", FALSE, FALSE, TRUE));
     }
 }

@@ -12,11 +12,11 @@
 //:: Created On: May 25, 2001
 //:://////////////////////////////////////////////
 
-//#include "x2_inc_spellhook"
-//#include "x0_i0_spells"
+#include "prc_alterations"
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void BurstWeapon(object oWeapon, float fDur)
 {
@@ -43,9 +43,9 @@ void main()
     effect eVis = EffectVisualEffect(VFX_DUR_ELEMENTAL_SHIELD);
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nDuration = CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     object oTarget = OBJECT_SELF;
-    int nDamageType =  SPGetElementalDamageType(DAMAGE_TYPE_FIRE);
+    int nDamageType =  ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_FIRE);
 
     effect eShield = EffectDamageShield(nDuration, DAMAGE_BONUS_2d6, nDamageType);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
@@ -71,6 +71,9 @@ void main()
 
     SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAOE, OBJECT_SELF, RoundsToSeconds(nDuration),TRUE,-1,CasterLvl);
     //ExecuteScript(, OBJECT_SELF);
+
+    object oAoE = GetAreaOfEffectObject(GetLocation(OBJECT_SELF), "VFX_MOB_FIRE");
+    SetAllAoEInts(761, oAoE, PRCGetSpellSaveDC(761, SPELL_SCHOOL_EVOCATION), 0, CasterLvl);
 
     // weapon burst into flames... (with a little delay so enemies can see the weapon bursting).
     object oWeaponRight = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, OBJECT_SELF);

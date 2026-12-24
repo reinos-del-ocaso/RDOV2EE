@@ -13,43 +13,14 @@ Conceals the alignment of an object or a creature from all forms of divination.
 
 
 */
-/******************************************************************************
-12/03/07 - Script By Dragoncin
-Conjuro Alineamiento Indetectable
-******************************************************************************/
+
+#include "rdo_coste_inc"
+#include "prc_inc_spells"
 
 void main()
 {
-    object oTarget = GetSpellTargetObject();
-
-    if (oTarget==OBJECT_INVALID) return;
-
-    float fDuration = HoursToSeconds(24);
-    if(GetMetaMagicFeat() == METAMAGIC_EXTEND)
-        fDuration *= 2.0;
-
-    effect eVisual = EffectVisualEffect(VFX_IMP_DISPEL);
-
-    if (GetGold(OBJECT_SELF) < 10)
-        SendMessageToPC(OBJECT_SELF, "Este conjuro requiere el uso de materiales equivalentes a 10 monedas de oro.");
-    else {
-        if (GetMetaMagicFeat()!=METAMAGIC_STILL)
-            ApplyEffectToObject(DURATION_TYPE_INSTANT, eVisual, oTarget);
-        TakeGoldFromCreature(10, OBJECT_SELF, TRUE);
-        SetLocalInt(oTarget, "UndetectAlignment", TRUE);
-        DelayCommand(fDuration, DeleteLocalInt(oTarget, "UndetectAlignment"));
-    }
-}
-
-
-/*SCRIPT DEL PRC
-
-#include "spinc_common"
-
-void main()
-{
-    DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-    SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
+DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
+SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
 
 
     if (!X2PreSpellCastCode())
@@ -57,6 +28,8 @@ void main()
     // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
         return;
     }
+
+    if(!RDO_CobrarComponentes(10)) { DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR"); return; }
 
     object oTarget = PRCGetSpellTargetObject();
     //VFX alone cant be gotten later, so incrase & decrases a minor skill by 1 point
@@ -71,5 +44,5 @@ void main()
     //apply the effect
     SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eEffect, oTarget, fDuration);
 
-    DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-}*/
+DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
+}

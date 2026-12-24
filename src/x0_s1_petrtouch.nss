@@ -7,13 +7,23 @@
 //:: Created On: 11/14/2002
 //::///////////////////////////////////////////////////
 
-#include "x0_i0_spells"
+#include "prc_inc_spells"
 
 void main()
 {
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nHitDice = GetHitDice(oTarget);
-    
-    DoPetrification(nHitDice, OBJECT_SELF, oTarget, GetSpellId(), 15);
+	effect eImmune = EffectVisualEffect(VFX_IMP_MAGIC_RESISTANCE_USE);
+//:: Check for Immunity to Petrification 
+	int bImmune = GetHasFeat(FEAT_IMMUNE_PETRIFICATION, oTarget);
+
+	if (bImmune)
+	{ 
+		SendMessageToPC(OBJECT_SELF, "This creatrure is immune to petrification");
+		ApplyEffectToObject(DURATION_TYPE_INSTANT, eImmune, oTarget);
+		return;
+	}
+
+    PRCDoPetrification(nHitDice, OBJECT_SELF, oTarget, GetSpellId(), 15);
 }
 

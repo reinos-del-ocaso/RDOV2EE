@@ -1,13 +1,12 @@
 //
 //Sacred Vow, Vow of Obedience by Aser
 //
+//x - moved to prc_feats.nss
 
-#include "inc_item_props"
-   const int FEAT_SAC_VOW = 3388;
-   const int FEAT_VOW_OBED = 3389;
+#include "prc_alterations"
 
 ///Sacred Vow +2 on Persuade /////////
-void Sacred_Vow(object oPC ,object oSkin ,int iLevel)
+/*void Sacred_Vow(object oPC ,object oSkin ,int iLevel)
 {
    if(GetLocalInt(oSkin, "SacredVow") == iLevel) return;
 
@@ -20,11 +19,11 @@ void Vow_Obed(object oPC ,object oSkin ,int iLevel)
    if(GetLocalInt(oSkin, "VowObed") == iLevel) return;
 
     SetCompositeBonus(oSkin, "VowObed", iLevel, ITEM_PROPERTY_SAVING_THROW_BONUS_SPECIFIC,IP_CONST_SAVEBASETYPE_WILL);
-}
+}*/
 
 void main()
 {
-    object oPC = OBJECT_SELF;
+/*    object oPC = OBJECT_SELF;
     object oSkin = GetPCSkin(oPC);
   //  int bSacVow,bVowObed;
 
@@ -49,5 +48,5 @@ void main()
       {
       Vow_Obed(oPC, oSkin,0);
       }
-
+*/
 }

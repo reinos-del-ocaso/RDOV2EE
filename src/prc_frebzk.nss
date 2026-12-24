@@ -8,16 +8,7 @@
 //:: Created By: Oni5115
 //:: Created On: Feb 26, 2004
 //:://////////////////////////////////////////////
-
-#include "nw_i0_spells"
-
-#include "inc_item_props"
-
-#include "prc_feat_const"
-#include "prc_class_const"
-#include "prc_spell_const"
-
-#include "x2_inc_itemprop" // for checking if item is a weapon
+#include "prc_alterations" // for checking if item is a weapon
 
 void CheckSupremePowerAttack(object oPC, int iEquip)
 {
@@ -25,7 +16,7 @@ void CheckSupremePowerAttack(object oPC, int iEquip)
       
       if(iEquip == 2)       // On Equip
       {
-          object oWeapon = GetPCItemLastEquipped();
+          object oWeapon = GetItemLastEquipped();
           if(IPGetIsMeleeWeapon(oWeapon) || GetWeaponRanged(oWeapon) )
           {
                bIsWeapon = TRUE;
@@ -33,7 +24,7 @@ void CheckSupremePowerAttack(object oPC, int iEquip)
       }
       else if(iEquip == 1)  // Unequip
       {
-          object oWeapon = GetPCItemLastUnequipped();
+          object oWeapon = GetItemLastUnequipped();
           if(IPGetIsMeleeWeapon(oWeapon) || GetWeaponRanged(oWeapon) )
           {
                bIsWeapon = TRUE;
@@ -43,19 +34,30 @@ void CheckSupremePowerAttack(object oPC, int iEquip)
       if(GetHasFeatEffect(FEAT_SUPREME_POWER_ATTACK) && bIsWeapon)
       {    
           // Removes effects
-          RemoveSpellEffects(SPELL_SUPREME_POWER_ATTACK, oPC, oPC);
+          PRCRemoveSpellEffects(SPELL_SUPREME_POWER_ATTACK, oPC, oPC);
 
           string nMes = "*Supreme Power Attack Mode Deactivated*";
           FloatingTextStringOnCreature(nMes, OBJECT_SELF, FALSE);
       }
 }
 
-void ApplyAutoFrenzy(object oPC, object oArmor)
+void ApplyAutoFrenzy(object oPC, object oArmor)  
+{  
+     // Create the OnHitCastSpell property  
+     itemproperty ipFrenzy = ItemPropertyOnHitCastSpell(IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER, 1);  
+     // Tag it as protected to bypass Vow of Poverty restrictions  
+     ipFrenzy = TagItemProperty(ipFrenzy, "Tag_PRC_OnHitKeeper");  
+     // Apply the tagged property  
+     IPSafeAddItemProperty(oArmor, ipFrenzy, 9999.0, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);  
+     SetLocalInt(oPC, "AFrenzy", 2);  
+}
+
+/* void ApplyAutoFrenzy(object oPC, object oArmor)
 {
      IPSafeAddItemProperty(oArmor, ItemPropertyOnHitCastSpell(IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER, 1), 9999.0, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
      SetLocalInt(oPC, "AFrenzy", 2);
 }
-
+ */
 void RemoveAutoFrenzy(object oPC, object oArmor)
 {
      RemoveSpecificProperty(oArmor, ITEM_PROPERTY_ONHITCASTSPELL, IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER, 0, 1, "", -1, DURATION_TYPE_TEMPORARY);
@@ -82,7 +84,7 @@ void main()
         {
              // add bonus to armor
              object oArmor = GetItemInSlot(INVENTORY_SLOT_CHEST, oPC);
-             oItem = GetPCItemLastEquipped();
+             oItem = GetItemLastEquipped();
              
              if(oItem == oArmor)
              {
@@ -91,7 +93,7 @@ void main()
         }
         else if(iEquip == 1)  // Unequip
         {
-             oItem = GetPCItemLastUnequipped();
+             oItem = GetItemLastUnequipped();
              
              if(GetBaseItemType(oItem) == BASE_ITEM_ARMOR)
              {

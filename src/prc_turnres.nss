@@ -1,3 +1,4 @@
+#include "inc_item_props"
 //::///////////////////////////////////////////////
 //:: Name   Turn Resistance
 //:: FileName   prc_turnres

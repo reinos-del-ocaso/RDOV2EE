@@ -12,8 +12,7 @@
 //:://////////////////////////////////////////////
 
 int ApplyPrismaticEffect(int nEffect, object oTarget);
-
-#include "X0_I0_SPELLS"
+#include "prc_inc_spells"
 
 void main()
 {
@@ -135,7 +134,7 @@ int ApplyPrismaticEffect(int nEffect, object oTarget)
         case 6: //Confusion
             {
                 effect eMind = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_DISABLED);
-                ePrism = EffectConfused();
+                ePrism = PRCEffectConfused();
                 eLink = EffectLinkEffects(eMind, ePrism);
                 eLink = EffectLinkEffects(eLink, eDur);
 

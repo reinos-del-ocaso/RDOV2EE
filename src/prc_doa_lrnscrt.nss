@@ -10,13 +10,14 @@
 //:: Created On: 27.2.2006
 //:://////////////////////////////////////////////
 
+#include "rdo_saber_inc"
 #include "prc_alterations"
 
 void main()
 {
     	object oPC = OBJECT_SELF;
     
-    	effect eLore = EffectSkillIncrease(SKILL_LORE, 10);
+    	effect eLore = RDO_SaberEfecto(10);
     	effect eVis = EffectVisualEffect(VFX_IMP_MAGICAL_VISION);
     	effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
     	effect eLink = EffectLinkEffects(eVis, eDur);

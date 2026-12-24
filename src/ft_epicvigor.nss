@@ -1,7 +1,4 @@
-#include "x0_i0_spells"
-#include "x2_inc_itemprop"
-#include "prc_feat_const"
-#include "prc_spell_const"
+#include "prc_inc_spells"
 
 void main()
 {
@@ -12,7 +9,7 @@ void main()
         return;
    }
 
-   object oTarget = GetSpellTargetObject();
+   object oTarget = PRCGetSpellTargetObject();
 
    if (GetHasSpellEffect(GetSpellId(),oTarget)) return;
 
@@ -20,13 +17,13 @@ void main()
 
    if (!nTouch || GetHasSpellEffect(SPELL_DIVINE_VIGOR) == FALSE )
    {
-       RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DIVINE_VIGOR);
+       PRCRemoveEffectsFromSpell(OBJECT_SELF, SPELL_DIVINE_VIGOR);
        nTouch = GetAbilityModifier(ABILITY_CHARISMA)<1 ? 1 : GetAbilityModifier(ABILITY_CHARISMA);
        DecrementRemainingFeatUses(OBJECT_SELF, FEAT_TURN_UNDEAD);
        ActionCastSpellAtObject(SPELL_DIVINE_VIGOR,OBJECT_SELF,METAMAGIC_ANY,TRUE,0,PROJECTILE_PATH_TYPE_DEFAULT,TRUE);
    }
 
-   RemoveEffectsFromSpell(OBJECT_SELF, GetSpellId());
+   PRCRemoveEffectsFromSpell(OBJECT_SELF, GetSpellId());
    SetLocalInt(OBJECT_SELF,"EpicVigor",nTouch-1);
 
    if (nTouch<1)

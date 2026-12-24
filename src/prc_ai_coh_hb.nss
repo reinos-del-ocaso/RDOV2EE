@@ -1,10 +1,7 @@
 //Cohort HB script
 
-#include "inc_ecl"
-#include "inc_utility"
 #include "prc_alterations"
 #include "prc_inc_leadersh"
-
 void main()
 {
     object oCohort = OBJECT_SELF;
@@ -18,13 +15,15 @@ void main()
         //dont continue this script, allow next HB to kick in instead
         return;
     }
-    else if(!GetIsObjectValid(oPC) && GetIsObjectValid(oMaster))
+    else if(!GetIsObjectValid(oPC) && !GetIsObjectValid(oMaster))
     {
         //master no longer exists
         RemoveCohortFromPlayer(oCohort, oPC);
         return;
     }    
-        
+    //if it doesnt have a tag, abort
+    if(GetTag(OBJECT_SELF) == "")
+        return;
 
     //cohort XP gain
     //get the amount the PC has gained
@@ -88,35 +87,51 @@ void main()
             //custom
             //resummon it but dont decrease XP as much
             int nCohortID = GetLocalInt(oCohort, "CohortID");
-DoDebug("Test A");
+			
+			//Call creation of new cohort
             object oNewCohort = AddCohortToPlayer(nCohortID, oPC);
-            
-DoDebug("Test B");
+            object oTest;
             //copy its equipment & inventory
-            object oTest = GetFirstItemInInventory(oCohort);
-            while(GetIsObjectValid(oTest))
-            {
-                if(!GetLocalInt(oTest, "CohortCopied"))
-                    object oNewTest = CopyItem(oTest, oNewCohort, TRUE);
-                SetLocalInt(oTest, "CohortCopied", TRUE);
-                DestroyObject(oTest, 0.01);
-                oTest = GetNextItemInInventory(oCohort);
-            }
-DoDebug("Test C");
+            // object oTest = GetFirstItemInInventory(oCohort);
+           //  while(GetIsObjectValid(oTest))
+           //  {
+            //    if(!GetLocalInt(oTest, "CohortCopied"))
+            //        object oNewTest = CopyItem(oTest, oNewCohort, TRUE);
+            //    SetLocalInt(oTest, "CohortCopied", TRUE);
+            //    DestroyObject(oTest, 0.01);
+            //    oTest = GetNextItemInInventory(oCohort);
+            //}
+			
+			//Delete new cohorts items (todo: prevent having them added in first place)
+			object currItem = GetFirstItemInInventory(oNewCohort);
+			while(GetIsObjectValid(currItem)){
+				DestroyObject(currItem, 0.01);
+				currItem = GetNextItemInInventory(oNewCohort);
+			}
+			
+			//Copy Inventory Items
+			currItem = GetFirstItemInInventory(oCohort);
+			while(GetIsObjectValid(currItem)){
+				CopyItem(currItem,oNewCohort,TRUE);
+				DestroyObject(currItem, 0.01);
+				currItem = GetNextItemInInventory(oCohort);
+			}
+			
+			//Copy Equiped items (todo: fix equipping)
             int nSlot;
-            for(nSlot = 0;nSlot<14;nSlot++)
+			for(nSlot = 0;nSlot<14;nSlot++)
             {
                 oTest = GetItemInSlot(nSlot, OBJECT_SELF);  
                 object oTest2 = CopyItem(oTest, oNewCohort, TRUE);
+				//currently isn't equiping it
+				AssignCommand(oNewCohort, ClearAllActions());
                 AssignCommand(oNewCohort, ActionEquipItem(oTest2, nSlot));
                 DestroyObject(oTest, 0.01);
             }
-DoDebug("Test D");            
+			
             //destroy old cohort
             SetIsDestroyable(TRUE, FALSE, FALSE);
-DoDebug("Test E");
             DestroyObject(OBJECT_SELF, 0.1);
-DoDebug("Test F");
         }
     }/*
     

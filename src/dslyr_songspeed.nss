@@ -1,16 +1,4 @@
-#include "prc_alterations"
-#include "spinc_common"
 #include "prc_inc_clsfunc"
-
-void RemoveOldSongs()
-{
-   if (GetHasSpellEffect(SPELL_DSL_SONG_STRENGTH)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_STRENGTH);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_COMPULSION)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_COMPULSION);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_SPEED)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_SPEED);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_FEAR)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_FEAR);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_HEALING)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_HEALING);
-
-}
 
 void main()
 {
@@ -20,13 +8,13 @@ void main()
         return;
     }
 
-    if (GetHasEffect(EFFECT_TYPE_SILENCE,OBJECT_SELF))
+    if (PRCGetHasEffect(EFFECT_TYPE_SILENCE,OBJECT_SELF))
     {
        FloatingTextStrRefOnCreature(85764,OBJECT_SELF); // not useable when silenced
        return;
     }
 
-    if (GetHasEffect(EFFECT_TYPE_DEAF,OBJECT_SELF) && d100(1) <= 20)
+    if (PRCGetHasEffect(EFFECT_TYPE_DEAF,OBJECT_SELF) && d100(1) <= 20)
     {
         FloatingTextStringOnCreature("Your deafness has caused you to fail.",OBJECT_SELF);
         DecrementRemainingFeatUses(OBJECT_SELF, FEAT_DRAGONSONG_STRENGTH);
@@ -65,7 +53,7 @@ void main()
     location lSpell = PRCGetSpellTargetLocation();
 
     RemoveOldSongEffects(OBJECT_SELF,SPELL_DSL_SONG_SPEED);
-    RemoveOldSongs();
+    RemoveOldSongs(OBJECT_SELF);
 
     effect eVis = EffectVisualEffect(VFX_DUR_BARD_SONG);
     eLink = EffectLinkEffects(eLink, eVis);

@@ -1,3 +1,4 @@
+#include "inc_epicspells"
 /*
 
     Henchman Inventory And Battle AI

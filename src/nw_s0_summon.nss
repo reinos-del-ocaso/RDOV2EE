@@ -14,6 +14,7 @@ creature for the Summon Monster Series of spells
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin  Dec 4, 2003
+#include "rdo_invoc_inc"
 #include "prc_alterations"
 
 effect SetSummonEffect(int nSpellID);
@@ -126,7 +127,7 @@ void main()
 
     string sSumon = "summon"+sSummon;
     //SendMessageToPC(OBJECT_SELF, sSumon);
-    //ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, GetSpellTargetLocation());
+    //ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, PRCGetSpellTargetLocation());
 
     // Modificado por Vermis, para aplicar el summon natural solo cuando sea lanzado desde
     // el spellbook de un Druida/Ranger y no desde cualquier pj que tenga una clase de Druida/Ranger
@@ -158,19 +159,20 @@ void main()
 
 
     //Make metamagic check for extend
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
     {
         nDuration = nDuration *2;   //Duration is +100%
     }
     //Apply the VFX impact and summon effect
-    //ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eSummon, GetSpellTargetLocation());
+    //ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eSummon, PRCGetSpellTargetLocation());
     //SendMessageToPC(OBJECT_SELF, "Test");
 
     if(nNumero > 0)
     {
         //SendMessageToPC(OBJECT_SELF, "summon1");
-        object oSummon = CreateObject(OBJECT_TYPE_CREATURE, sSumon, GetSpellTargetLocation(), FALSE);
+        object oSummon = CreateObject(OBJECT_TYPE_CREATURE, sSumon, PRCGetSpellTargetLocation(), FALSE);
+        DelayCommand(0.5, RDO_MejorarCriatura(oSummon, OBJECT_SELF));
         DelayCommand(0.2, ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eSummon, GetLocation(oSummon)));
         DelayCommand(0.2, ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectCutsceneDominated()), oSummon));
         if(GetIsObjectValid(GetMaster(OBJECT_SELF)) == TRUE)
@@ -186,7 +188,8 @@ void main()
     {
         //SendMessageToPC(OBJECT_SELF, "2");
         //SendMessageToPC(OBJECT_SELF, "summon2");
-        object oSummon2 = CreateObject(OBJECT_TYPE_CREATURE, sSumon, GetSpellTargetLocation(), FALSE);
+        object oSummon2 = CreateObject(OBJECT_TYPE_CREATURE, sSumon, PRCGetSpellTargetLocation(), FALSE);
+        DelayCommand(0.5, RDO_MejorarCriatura(oSummon2, OBJECT_SELF));
         DelayCommand(0.2, ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eSummon, GetLocation(oSummon2)));
         DelayCommand(0.2, ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectCutsceneDominated()), oSummon2));
         if(GetIsObjectValid(GetMaster(OBJECT_SELF)) == TRUE)
@@ -200,7 +203,8 @@ void main()
     if(nNumero > 2)
     {
         //SendMessageToPC(OBJECT_SELF, "summon3");
-        object oSummon3 = CreateObject(OBJECT_TYPE_CREATURE, sSumon, GetSpellTargetLocation(), FALSE);
+        object oSummon3 = CreateObject(OBJECT_TYPE_CREATURE, sSumon, PRCGetSpellTargetLocation(), FALSE);
+        DelayCommand(0.5, RDO_MejorarCriatura(oSummon3, OBJECT_SELF));
         DelayCommand(0.2, ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eSummon, GetLocation(oSummon3)));
         DelayCommand(0.2, ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectCutsceneDominated()), oSummon3));
         //DelayCommand( nDuration, AssignCommand(oSummon3, ActionJumpToLocation(GetLocation(GetObjectByTag("outsider")))));
@@ -213,7 +217,8 @@ void main()
     }
     if(nNumero > 3)
     {
-        object oSummon4 = CreateObject(OBJECT_TYPE_CREATURE, sSumon, GetSpellTargetLocation(), FALSE);
+        object oSummon4 = CreateObject(OBJECT_TYPE_CREATURE, sSumon, PRCGetSpellTargetLocation(), FALSE);
+        DelayCommand(0.5, RDO_MejorarCriatura(oSummon4, OBJECT_SELF));
         DelayCommand(0.2, ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eSummon, GetLocation(oSummon4)));
         DelayCommand(0.2, ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectCutsceneDominated()), oSummon4));
         if(GetIsObjectValid(GetMaster(OBJECT_SELF)) == TRUE)
@@ -226,7 +231,8 @@ void main()
     }
     if(nNumero > 4)
     {
-        object oSummon5 = CreateObject(OBJECT_TYPE_CREATURE, sSumon, GetSpellTargetLocation(), FALSE);
+        object oSummon5 = CreateObject(OBJECT_TYPE_CREATURE, sSumon, PRCGetSpellTargetLocation(), FALSE);
+        DelayCommand(0.5, RDO_MejorarCriatura(oSummon5, OBJECT_SELF));
         DelayCommand(0.2, ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eSummon, GetLocation(oSummon5)));
         DelayCommand(0.2, ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectCutsceneDominated()), oSummon5));
         if(GetIsObjectValid(GetMaster(OBJECT_SELF)) == TRUE)

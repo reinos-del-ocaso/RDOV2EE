@@ -19,15 +19,7 @@
 //and fails the save, the onlooker becomes shaken for 1 round per GFK class
 //level.
 
-#include "prc_alterations"
-/*
-//#include "prc_inc_sneak"
-//#include "prc_inc_combat"
-//#include "prc_inc_spells"
-//#include "spinc_common"
-//#include "X0_I0_SPELLS"
-//#include "x2_inc_spellhook"
-*/
+#include "prc_inc_combat"
 
 void DoFrightfulAttack(object oPC, object oTarget);
 
@@ -51,7 +43,7 @@ void DelayFrightfulAttackCheck(object oPC, object oTarget) {
             }
          }
       }
-   }	
+   }    
 }
 
 void DoFrightfulAttack(object oPC, object oTarget) {
@@ -63,7 +55,7 @@ void DoFrightfulAttack(object oPC, object oTarget) {
    int iGFKClassLevel = GetLevelByClass(CLASS_TYPE_GHOST_FACED_KILLER, oPC);
 
    //What is the GFK character level?
-   int iGFKCharacterLevel = GetCharacterLevel(oPC);
+   int iGFKCharacterLevel = GetHitDice(oPC);
 
    //What is the Cha modifier?
    int iGFKCharModifier = GetAbilityModifier(ABILITY_CHARISMA, oPC);
@@ -108,7 +100,7 @@ void DoFrightfulAttack(object oPC, object oTarget) {
       if ( ! iTargetIF && ! iTargetIMA ) {
          if ( iTargetHD < iGFKCharacterLevel ) {
             //We use PerformAttack from prc_inc_combat to make this easier
-            //eShaken = CreateDoomEffectsLink();
+            //eShaken = EffectShaken();
             //eDeath = EffectDeath(TRUE,FALSE);
             int iSave = PRCMySavingThrow( SAVING_THROW_WILL, oTarget, 10 + iGFKClassLevel + iGFKCharModifier, SAVING_THROW_TYPE_FEAR);
             if ( iSave < 2 ) {
@@ -117,11 +109,11 @@ void DoFrightfulAttack(object oPC, object oTarget) {
                } 
                else if (GetHasMettle(oTarget, SAVING_THROW_WILL)) // Ignores partial effects
                {
-               	  eEffect = EffectVisualEffect(VFX_IMP_WILL_SAVING_THROW_USE);
+                  eEffect = EffectVisualEffect(VFX_IMP_WILL_SAVING_THROW_USE);
                }
                else
                {
-                  eEffect = CreateDoomEffectsLink();
+                  eEffect = EffectShaken();
                }
                PerformAttack(oTarget, oPC, eEffect, IntToFloat(iGFKClassLevel));
             } else {
@@ -140,7 +132,7 @@ void DoFrightfulAttack(object oPC, object oTarget) {
       } else {
          PerformAttack(oTarget, oPC, eEffect);
          //Replace all of these with FloatingTextStrRefOnCreature() later.
-	 //16832365
+     //16832365
          //FloatingTextStringOnCreature("Failed Frightful Attack: Target must not be immune to sneak attacks, mind affecting effects, or fear.", oPC, FALSE);
          FloatingTextStrRefOnCreature(16832365, oPC, FALSE);
       }
@@ -149,7 +141,7 @@ void DoFrightfulAttack(object oPC, object oTarget) {
       //int nDamage;
       effect eVis = EffectVisualEffect(VFX_IMP_FEAR_S);
       effect eFearE = EffectFrightened();
-      effect eShakenE = CreateDoomEffectsLink();
+      effect eShakenE = EffectShaken();
       effect eMind = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_FEAR);
       effect eImpact = EffectVisualEffect(VFX_FNF_LOS_NORMAL_20);
       effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
@@ -167,7 +159,7 @@ void DoFrightfulAttack(object oPC, object oTarget) {
       //Get first target in the spell cone
       oCurrentTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, GetSpellTargetLocation(), TRUE);
       while(GetIsObjectValid(oCurrentTarget)) {
-         fDelay = GetRandomDelay();
+         fDelay = PRCGetRandomDelay();
          //The victim (oTarget) the Ghost-Faced Killer (oPC), and allies of the Ghost-Faced Killer are unaffected.
          if((oCurrentTarget != oTarget) && (!GetIsFriend(oCurrentTarget, oPC)) && (oCurrentTarget != oPC)) {
             //Make a will save

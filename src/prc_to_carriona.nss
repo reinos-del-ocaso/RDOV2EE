@@ -11,15 +11,14 @@
 //:: Created On: July 11, 2004
 //:://////////////////////////////////////////////
 
-#include "NW_I0_SPELLS"
-#include "prc_class_const"
+#include "prc_inc_spells"
 
 void main()
 {
     //Declare major variables
     object oTarget = GetEnteringObject();
     effect eVis = EffectVisualEffect(VFX_IMP_DOOM);
-    effect eLink = CreateDoomEffectsLink();
+    effect eLink = EffectShaken();
 
     int nDC = (10 + GetLevelByClass(CLASS_TYPE_ORCUS, GetAreaOfEffectCreator()) + GetAbilityModifier(ABILITY_CONSTITUTION, GetAreaOfEffectCreator()));
     int nDur = GetLevelByClass(CLASS_TYPE_ORCUS, GetAreaOfEffectCreator());
@@ -29,9 +28,9 @@ void main()
                 //Make a saving throw check
                 if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_POISON))
                 {
-                   	//Apply the VFX impact and effects
-            		ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
-           		ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink , oTarget, RoundsToSeconds(nDur));
+                    //Apply the VFX impact and effects
+                    ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink , oTarget, RoundsToSeconds(nDur));
                 }
             }
 }

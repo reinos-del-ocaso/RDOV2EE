@@ -14,11 +14,28 @@
 //:://////////////////////////////////////////////
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
+// * returns true if oCreature does not have a mind
+int PRCIsMindless(object oCreature)
+{
+    int nRacialType = MyPRCGetRacialType(oCreature);
+    int nMindless;
+    switch(nRacialType)
+    {
+        case RACIAL_TYPE_ELEMENTAL:
+        case RACIAL_TYPE_UNDEAD:
+        case RACIAL_TYPE_VERMIN:
+        case RACIAL_TYPE_CONSTRUCT:
+        case RACIAL_TYPE_OOZE:
+        nMindless = TRUE;
+    }
+    if(GetAbilityScore(oCreature, ABILITY_INTELLIGENCE) > 3)
+        nMindless = FALSE;
 
-#include "x2_inc_spellhook"
+    return nMindless;
+}
 
 void main()
 {
@@ -42,11 +59,11 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
 
 
     //Declare major variables  ( fDist / (3.0f * log( fDist ) + 2.0f) )
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nCasterLvl = CasterLvl;
     int nDamage = 0;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nCnt;
     effect eVis = EffectVisualEffect(VFX_IMP_WILL_SAVING_THROW_USE);
 
@@ -72,11 +89,12 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     {
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_TASHAS_HIDEOUS_LAUGHTER));
- 
-        if (spellsIsMindless(oTarget) == FALSE)   {
-            if ( !GetIsImmune(oTarget,IMMUNITY_TYPE_MIND_SPELLS ))   {
 
-        if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLvl) && !/*Will Save*/ PRCMySavingThrow(SAVING_THROW_WILL, oTarget, ((GetSpellSaveDC() + GetChangesToSaveDC(oTarget,OBJECT_SELF))-nModifier), SAVING_THROW_TYPE_MIND_SPELLS))
+        if (PRCIsMindless(oTarget) == FALSE)   {
+            if ( !GetIsImmune(oTarget,IMMUNITY_TYPE_MIND_SPELLS,OBJECT_SELF ))   {
+
+        if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nCasterLvl)
+            && !/*Will Save*/ PRCMySavingThrow(SAVING_THROW_WILL, oTarget, ((PRCGetSaveDC(oTarget,OBJECT_SELF))-nModifier), SAVING_THROW_TYPE_MIND_SPELLS))
         {
             effect eDur = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_DISABLED);
 

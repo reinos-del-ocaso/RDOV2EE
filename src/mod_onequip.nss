@@ -28,6 +28,7 @@ int tieneEfectoPolymorph( object creature ) {
 }
 
 void main() {
+    DelayCommand(0.5, ExecuteScript("rdo_copo", GetPCItemLastEquippedBy())); // (12/2026) Snowflake Wardance
 
     object oItem = GetPCItemLastEquipped();
     object oPC   = GetPCItemLastEquippedBy();

@@ -17,11 +17,11 @@
 //:: Last Update By: Andrew Nobbs May 01, 2003
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "NW_I0_SPELLS"
 
-#include "x2_inc_spellhook"
+
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -47,9 +47,16 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     //Declare major variables
     object oTarget = OBJECT_SELF;
     effect eVis = EffectVisualEffect(VFX_IMP_AC_BONUS);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int nACBonus = 4;
+    int nLevel = GetLevelByClass(CLASS_TYPE_ABJURANT_CHAMPION);
+    
+    if(nLevel > 0)
+    {
+     nACBonus += nLevel;
+    }
 
-    effect eArmor = EffectACIncrease(4, AC_SHIELD_ENCHANTMENT_BONUS);
+    effect eArmor = EffectACIncrease(nACBonus, AC_SHIELD_ENCHANTMENT_BONUS);
     effect eSpell = EffectSpellImmunity(SPELL_MAGIC_MISSILE);
     effect eSpell2 = EffectSpellImmunity(SPELL_MAJOR_MAGIC_MISSILE);
     effect eDur = EffectVisualEffect(VFX_DUR_GLOBE_MINOR);
@@ -67,7 +74,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     //Fire spell cast at event for target
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 417, FALSE));
 
-    RemoveEffectsFromSpell(OBJECT_SELF, GetSpellId());
+    PRCRemoveEffectsFromSpell(OBJECT_SELF, GetSpellId());
 
     //Apply VFX impact and bonus effects
     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);

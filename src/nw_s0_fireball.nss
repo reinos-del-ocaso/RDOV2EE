@@ -19,56 +19,33 @@
 //:: Last Updated By: Preston Watamaniuk, On: May 25, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
+    if(!X2PreSpellCastCode()) return;
 
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables
     object oCaster = OBJECT_SELF;
-
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-
-
-    int EleDmg = SPGetElementalDamageType(DAMAGE_TYPE_FIRE);
-
-    int nCasterLvl = CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
+    location lTarget = PRCGetSpellTargetLocation();
+    int nCasterLvl = PRCGetCasterLevel(oCaster);
+    int EleDmg = ChangedElementalDamage(oCaster, DAMAGE_TYPE_FIRE);
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
     float fDelay;
     effect eExplode = EffectVisualEffect(VFX_FNF_FIREBALL);
     effect eVis = EffectVisualEffect(VFX_IMP_FLAME_M);
     effect eDam;
-    //Get the spell target location as opposed to the spell target.
-    location lTarget = GetSpellTargetLocation();
     //Limit Caster level for the purposes of damage
-    if (nCasterLvl > 10)
-    {
-        nCasterLvl = 10;
-    }
-    CasterLvl +=SPGetPenetr();
+    int nDice = PRCMin(10, nCasterLvl);
+
+    nCasterLvl += SPGetPenetr();
 
     //Apply the fireball explosion at the location captured above.
     ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eExplode, lTarget);
@@ -79,45 +56,41 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     {
         if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
         {
-                //Fire cast spell at event for the specified target
-                SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_FIREBALL));
-                //Get the distance between the explosion and the target to calculate delay
-                fDelay = GetDistanceBetweenLocations(lTarget, GetLocation(oTarget))/20;
-                if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
-                {
+            //Fire cast spell at event for the specified target
+            SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_FIREBALL));
+            //Get the distance between the explosion and the target to calculate delay
+            fDelay = GetDistanceBetweenLocations(lTarget, GetLocation(oTarget))/20;
+            if (!PRCDoResistSpell(oCaster, oTarget, nCasterLvl, fDelay))
+            {
+                //Resolve metamagic
+                if ((nMetaMagic & METAMAGIC_MAXIMIZE))
+                    nDamage = 6 * nDice;
+                else
                     //Roll damage for each target
-                    nDamage = d6(nCasterLvl);
-                    //Resolve metamagic
-                    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
-                    {
-                        nDamage = 6 * nCasterLvl;
-                    }
-                    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
-                    {
-                       nDamage = nDamage + nDamage / 2;
-                    }
-                    //Adjust the damage based on the Reflex Save, Evasion and Improved Evasion.
-                    nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_FIRE);
-                    //Set the damage effect
-                    eDam = EffectDamage(nDamage, EleDmg);
-                    if(nDamage > 0)
-                    {
-                        // Apply effects to the currently selected target.
-                        DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
-                        //This visual effect is applied to the target object not the location as above.  This visual effect
-                        //represents the flame that erupts on the target not on the ground.
-                        DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
-                    }
-                 }
+                    nDamage = d6(nDice);
+                if ((nMetaMagic & METAMAGIC_EMPOWER))
+                    nDamage += nDamage / 2;
 
+                nDamage += SpellDamagePerDice(OBJECT_SELF, nDice);
+                //Adjust the damage based on the Reflex Save, Evasion and Improved Evasion.
+                nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (PRCGetSaveDC(oTarget, oCaster)), SAVING_THROW_TYPE_FIRE);
+                if(nDamage > 0)
+                {
+                    //Set the damage effect
+                    eDam = PRCEffectDamage(oTarget, nDamage, EleDmg);
+                    // Apply effects to the currently selected target.
+                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
+                    PRCBonusDamage(oTarget);
+                    //This visual effect is applied to the target object not the location as above.  This visual effect
+                    //represents the flame that erupts on the target not on the ground.
+                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
+                }
+            }
         }
        //Select the next target within the spell shape.
        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_HUGE, lTarget, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
     }
 
-
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
+    PRCSetSchool();
 }
 

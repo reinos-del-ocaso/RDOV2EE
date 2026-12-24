@@ -13,20 +13,19 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
+#include "inc_dispel"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+#include "prc_add_spell_dc"
 
 void main()
 {
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
-ActionDoCommand(SetAllAoEInts(SPELL_GREAT_WALL_OF_DISPEL,OBJECT_SELF, GetSpellSaveDC(),GetHasFeat(FEAT_SHADOWWEAVE,GetAreaOfEffectCreator())));
 
     //Declare major variables
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
     effect eDam;
     object oTarget;

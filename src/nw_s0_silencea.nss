@@ -13,50 +13,33 @@
 //:: Created By: Preston Watamaniuk
 //:: Created On: Jan 7, 2002
 //:://////////////////////////////////////////////
-
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
-
-#include "X0_I0_SPELLS"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
-
- ActionDoCommand(SetAllAoEInts(SPELL_SILENCE,OBJECT_SELF, GetSpellSaveDC()));
+    PRCSetSchool(SPELL_SCHOOL_ILLUSION);
 
     //Declare major variables including Area of Effect Object
-    effect eDur1 = EffectVisualEffect(VFX_IMP_SILENCE);
-
-    effect eDur2 = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
-    effect eSilence = EffectSilence();
-    effect eImmune = EffectDamageImmunityIncrease(DAMAGE_TYPE_SONIC, 100);
-
-    effect eLink = EffectLinkEffects(eDur2, eSilence);
-    eLink = EffectLinkEffects(eLink, eImmune);
-
     object oTarget = GetEnteringObject();
     object oCaster = GetAreaOfEffectCreator();
-    int nPenetr = SPGetPenetrAOE(GetAreaOfEffectCreator());
+    int nPenetr = SPGetPenetrAOE(oCaster);
 
+    //effect eDur1 = EffectVisualEffect(VFX_IMP_SILENCE);
 
-    if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, oCaster))
+    if(spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, oCaster))
     {
-          int bHostile;
-          if(!MyPRCResistSpell(oCaster,oTarget,nPenetr))
-          {
-                bHostile = GetIsEnemy(oTarget);
-                //Fire cast spell at event for the specified target
-                SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_SILENCE,bHostile));
-                SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oTarget,0.0f,FALSE);
-          }
-     }
+        if(!PRCDoResistSpell(oCaster, oTarget, nPenetr))
+        {
+            effect eLink = EffectDamageImmunityIncrease(DAMAGE_TYPE_SONIC, 100);
+                   eLink = EffectLinkEffects(eLink, EffectSilence());
+                   eLink = EffectLinkEffects(eLink, EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE));
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the integer used to hold the spells spell school
+            //Fire cast spell at event for the specified target
+            SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_SILENCE, GetIsEnemy(oTarget, oCaster)));
 
+            SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oTarget, 0.0f, FALSE);
+        }
+    }
+    PRCSetSchool();
 }
-

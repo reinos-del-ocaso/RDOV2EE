@@ -3,8 +3,8 @@
 /*
 
   OnDialogue event handler for henchmen/associates.
-  
-  This is used by the Cohorts for the PRC to trigger a 
+
+  This is used by the Cohorts for the PRC to trigger a
   generic henchman conversation
 
  */
@@ -16,15 +16,16 @@
 
 
 #include "prc_alterations"
+#include "inc_dynconv"
 #include "x0_inc_henai"
 #include "x0_i0_henchman"
 
 //* GeorgZ - Put in a fix for henchmen talking even if they are petrified
 int AbleToTalk(object oSelf)
 {
-   if (GetHasEffect(EFFECT_TYPE_CONFUSED, oSelf) || GetHasEffect(EFFECT_TYPE_DOMINATED, oSelf) ||
-        GetHasEffect(EFFECT_TYPE_PETRIFY, oSelf) || GetHasEffect(EFFECT_TYPE_PARALYZE, oSelf)   ||
-        GetHasEffect(EFFECT_TYPE_STUNNED, oSelf) || GetHasEffect(EFFECT_TYPE_FRIGHTENED, oSelf)
+   if (PRCGetHasEffect(EFFECT_TYPE_CONFUSED, oSelf) || PRCGetHasEffect(EFFECT_TYPE_DOMINATED, oSelf) ||
+        PRCGetHasEffect(EFFECT_TYPE_PETRIFY, oSelf) || PRCGetHasEffect(EFFECT_TYPE_PARALYZE, oSelf)   ||
+        PRCGetHasEffect(EFFECT_TYPE_STUNNED, oSelf) || PRCGetHasEffect(EFFECT_TYPE_FRIGHTENED, oSelf)
     )
     {
         return FALSE;
@@ -32,10 +33,6 @@ int AbleToTalk(object oSelf)
 
    return TRUE;
 }
-
-
-#include "x0_i0_henchman"
-
 
 void main()
 {
@@ -76,8 +73,16 @@ void main()
             ClearActions(CLEAR_X0_CH_HEN_CONV_26);
 
 //PRC CHANGE
-            BeginConversation("prc_cohort");
-//PRC CHANGE            
+            //BeginConversation("prc_cohort");
+            //use a dynamic conversation instead
+
+            // Make sure we're not already inside the dynconvo
+            if(!GetLocalInt(OBJECT_SELF, "PRC_InCohortConvoMarker"))
+            {
+                SetLocalInt(OBJECT_SELF, "PRC_InCohortConvoMarker", TRUE);
+                StartDynamicConversation("prc_cohort_convo", oShouter, DYNCONV_EXIT_ALLOWED_SHOW_CHOICE, TRUE, FALSE, OBJECT_SELF);
+            }
+//PRC CHANGE
         }
     }
     else

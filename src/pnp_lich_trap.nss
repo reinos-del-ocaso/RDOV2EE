@@ -12,7 +12,7 @@
 //:://////////////////////////////////////////////
 // trap the soul spell for the lich class (demilich)
 
-#include "prc_alterations"
+#include "prc_inc_spells"
 
 void main()
 {
@@ -33,7 +33,7 @@ void main()
 
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
     // To use this is to be pure evil...
-    AdjustAlignment(OBJECT_SELF,ALIGNMENT_EVIL,20);
+    AdjustAlignment(OBJECT_SELF,ALIGNMENT_EVIL,20,FALSE);
 
     // Total character levels
     int nTotalHD = GetHitDice(OBJECT_SELF);
@@ -66,7 +66,7 @@ void main()
     eVis = EffectVisualEffect(VFX_COM_CHUNK_YELLOW_MEDIUM);
     ApplyEffectToObject(DURATION_TYPE_INSTANT,eVis,oTarget);
     // Give the PKill vis time to run
-    DelayCommand(0.5,ApplyEffectToObject(DURATION_TYPE_INSTANT,eDeath,oTarget));
+    DelayCommand(0.5, ApplyEffectToObject(DURATION_TYPE_INSTANT,eDeath,oTarget));
 
     return;
 }

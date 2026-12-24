@@ -15,9 +15,10 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
-#include "prc_alterations"
 #include "inc_dynconv"
-
+#include "inc_persist_loca"
+#include "prc_inc_switch"
+#include "inc_2dacache"
 
 //////////////////////////////////////////////////
 /* Constant defintions                          */
@@ -40,6 +41,7 @@ const int STAGE_SUMMON = 1;
 void main()
 {
     object oPC = GetPCSpeaker();
+    int bPnP = GetPRCSwitch(PRC_PNP_FAMILIARS);
     /* Get the value of the local variable set by the conversation script calling
      * this script. Values:
      * DYNCONV_ABORTED     Conversation aborted
@@ -65,24 +67,46 @@ void main()
         {
             if(nStage == STAGE_ENTRY)
             {
-                SetHeader("Please select a familiar.\nAll familiars will cost 100GP to summon.");
+                if(bPnP)
+                {
+                    SetHeader("Please select a familiar.\nAll familiars will cost 100GP to summon.");
 
-                AddChoice("Bat",    1, oPC);
-//                AddChoice("Cat",    2, oPC);
-                AddChoice("Hawk",   3, oPC);
-//                AddChoice("Lizard", 4, oPC);
-//                AddChoice("Owl",    5, oPC);
-//                AddChoice("Rat",    6, oPC);
-//                AddChoice("Raven",  7, oPC);
-//                AddChoice("Snake",  8, oPC);
-//                AddChoice("Toad",   9, oPC);
-//                AddChoice("Weasel", 10, oPC);
+                    int i;
+                    string sName;
+                    for(i = 0; i < 30; i++)
+                    {
+                        if(Get2DACache("prc_familiar", "BASERESREF", i) != "")
+                        {
+                            sName = GetStringByStrRef(StringToInt(Get2DACache("prc_familiar", "STRREF", i)));
+                            if(sName == "")
+                                sName = Get2DACache("prc_familiar", "NAME", i);
+                            AddChoice(sName, i, oPC);
+                        }
+                    }
+                }
+                else
+                {
+                    SetHeader("Please select a familiar.");
+
+                    int i;
+                    string sName;
+                    for(i = 0; i < 30; i++)
+                    {
+                        if(Get2DACache("hen_familiar", "BASERESREF", i) != "")
+                        {
+                            sName = GetStringByStrRef(StringToInt(Get2DACache("hen_familiar", "STRREF", i)));
+                            if(sName == "")
+                                sName = Get2DACache("hen_familiar", "NAME", i);
+                            AddChoice(sName, i, oPC);
+                        }
+                    }
+                }
 
                 MarkStageSetUp(nStage, oPC);
             }
             else if(nStage == STAGE_SUMMON)
             {
-                SetHeader("Familiar selected, summoning...");
+                SetHeader("Familiar selected. Use the feat again to summon your familiar.");
             }
         }
 
@@ -104,12 +128,22 @@ void main()
         if(nStage == STAGE_ENTRY)
         {
             nStage = STAGE_SUMMON;
-            SetPersistantLocalInt(oPC, "PnPFamiliarType", nValue);
-            ActionUseFeat(FEAT_SUMMON_FAMILIAR, OBJECT_SELF);
-            // Take 100 gold - the cost of obtaining a familiar as per PnP
-            TakeGoldFromCreature(100, oPC, TRUE);
+            if(bPnP && GetGold(oPC) >= 100)
+            {
+                SetPersistantLocalInt(oPC, "PnPFamiliarType", nChoice);
+                // Take 100 gold - the cost of obtaining a familiar as per PnP
+                TakeGoldFromCreature(100, oPC, TRUE);
+                //ExecuteScript("nw_s2_familiar", oPC);
+            }
+            else if(bPnP)
+                FloatingTextStringOnCreature("You don't have enough gold to summon familiar.", oPC, FALSE);
+            if(!bPnP)
+            {
+                nChoice++;
+                SetPersistantLocalInt(oPC, "FamiliarType", nChoice);
+                //ExecuteScript("nw_s2_familiar", oPC);
+            }
         }
-
         // Store the stage value. If it has been changed, this clears out the choices
         SetStage(nStage, oPC);
     }

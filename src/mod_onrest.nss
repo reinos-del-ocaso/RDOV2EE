@@ -75,7 +75,9 @@ void RestMeUp( int initialDamage ) {
         if(GetCampaignInt("PVP", "Carcel", subject) < 10)
             SetCampaignInt("PVP", "Assasin", 0, subject);
 
-        ExecuteScript("prc_rest", subject);  // ¿se debe aplicar solo a los PJs? Rta por dragoncin: no se
+        ExecuteScript("prc_rest", subject);
+        DelayCommand( 1.0, ExecuteScript( "rdo_durable", subject ) ); // (12/2026) Durable Form
+        DelayCommand( 2.0, ExecuteScript( "rdo_arcana", subject ) ); // (12/2026) High Arcana  // ¿se debe aplicar solo a los PJs? Rta por dragoncin: no se
 
         SetLocalInt( subject, "isExportPending", TRUE ); // Hace que se exporte el PJ en el proximo heartbeat.
 

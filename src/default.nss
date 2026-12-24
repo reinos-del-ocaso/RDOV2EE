@@ -42,33 +42,33 @@ int IsUserDefined();            // test GetUserDefinedEventNumber()
 /* Utility Function declarations */
 /*********************************/
 
-void ForceAddHenchman(object oHenchman);
-int IsLinkboyAttached();
-void GetLinkboy();
+//void ForceAddHenchman(object oHenchman);
+//int IsLinkboyAttached();
+//void GetLinkboy();
 int IsObjectChanged(object oTest, string sVarname);
 int IsIntChanged(int iTest, string sVarname);
 int IsStringChanged(string sTest, string sVarname);
-void RunScript(string sEvent);
-void SpawnRecallLocals(object oPC);
-void StartGroupDiscussion();
+void RunScript(int nEvent);
+//void SpawnRecallLocals(object oPC);
+//void StartGroupDiscussion();
 
 /*****************************/
 /* Implementation of Actions */
 /*****************************/
 
-void OnSpawn()            { RunScript("spawned");   }
-void OnDeath()            { RunScript("death");     }
-void OnRested()           { RunScript("rested");    }
-void OnHeartbeat()        { RunScript("heartbeat"); }
-void OnPerception()       { RunScript("perception");}
-void OnBlocked()          { RunScript("blockd");    }
-void OnCombatRoundEnd()   { RunScript("combat");    }
-void OnDisturbed()        { RunScript("disturbed"); }
-void OnPhysicalAttacked() { RunScript("attacked");  }
-void OnSpellCastAt()      { RunScript("spellcast"); }
-void OnDamaged()          { RunScript("damaged");   }
-void OnUserDefined()      { RunScript("user");      }
-void OnConversation()     { RunScript("conv");      }
+void OnSpawn()            { RunScript(EVENT_VIRTUAL_ONSPAWNED);          }
+void OnDeath()            { RunScript(EVENT_VIRTUAL_ONDEATH);            }
+void OnRested()           { RunScript(EVENT_VIRTUAL_ONRESTED);           }
+void OnHeartbeat()        { RunScript(EVENT_VIRTUAL_ONHEARTBEAT);        }
+void OnPerception()       { RunScript(EVENT_VIRTUAL_ONPERCEPTION);       }
+void OnBlocked()          { RunScript(EVENT_VIRTUAL_ONBLOCKED);          }
+void OnCombatRoundEnd()   { RunScript(EVENT_VIRTUAL_ONCOMBATROUNDEND);   }
+void OnDisturbed()        { RunScript(EVENT_VIRTUAL_ONDISTURBED);        }
+void OnPhysicalAttacked() { RunScript(EVENT_VIRTUAL_ONPHYSICALATTACKED); }
+void OnSpellCastAt()      { RunScript(EVENT_VIRTUAL_ONSPELLCASTAT);      }
+void OnDamaged()          { RunScript(EVENT_VIRTUAL_ONDAMAGED);          }
+void OnUserDefined()      { RunScript(EVENT_VIRTUAL_ONUSERDEFINED);      }
+void OnConversation()     { RunScript(EVENT_VIRTUAL_ONCONVERSATION);     }
 
 /******************/
 /* Main Procedure */
@@ -177,6 +177,10 @@ int IsDamaged()
         {
             if(LOCAL_DEBUG) DoDebug("default: Damage has changed:\n" + sNewDamage);
             SetLocalString(oCreature, "PRC_Event_OnDamaged_Data", sNewDamage);
+
+            // Update damage counter
+            SetLocalInt(oCreature, "PRC_LastDamageTaken", GetTotalDamageDealt());
+
             return TRUE;
         }
     }
@@ -186,14 +190,7 @@ int IsDamaged()
 
 int IsDeath()
 {
-    if(GetIsDead(OBJECT_SELF))
-    {
-        return TRUE;
-    }
-    else
-    {
-        return FALSE;
-    }
+    return GetIsDead(OBJECT_SELF);
 }
 
 int IsDisturbed()
@@ -407,67 +404,14 @@ int IsStringChanged(string sTest, string sName)
     }
 }
 
-void RunScript(string sEvent)
+void RunScript(int nEvent)
 {
     object oSelf = OBJECT_SELF;
 
-    if(LOCAL_DEBUG) DoDebug("default, event = " + sEvent);
+    if(LOCAL_DEBUG) DoDebug("default, event = " + IntToString(nEvent));
 
+    if(nEvent == EVENT_VIRTUAL_ONDAMAGED)
+        SignalEvent(oSelf, EventUserDefined(EVENT_DAMAGED));
     // Determine NPC script name and run generic eventhook
-    if(sEvent == "attacked")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONPHYSICALATTACKED);
-    }
-    else if(sEvent == "blocked")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONBLOCKED);
-    }
-    else if(sEvent == "combat")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONCOMBATROUNDEND);
-    }
-    else if(sEvent == "conv")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONCONVERSATION);
-    }
-    else if(sEvent == "damaged")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONDAMAGED);
-    }
-    else if(sEvent == "death")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONDEATH);
-        /*
-        if(!GetIsPC(oSelf))
-            ExecuteScript("prc_ondeath", oSelf);
-        */
-    }
-    else if(sEvent == "disturbed")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONDISTURBED);
-    }
-    else if(sEvent == "heartbeat")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONHEARTBEAT);
-    }
-    else if(sEvent == "perception")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONPERCEPTION);
-    }
-    else if(sEvent == "rested")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONRESTED);
-    }
-    else if(sEvent == "spawned")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONSPAWNED);
-    }
-    else if(sEvent == "spellcast")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONSPELLCASTAT);
-    }
-    else if(sEvent == "user")
-    {
-        ExecuteAllScriptsHookedToEvent(oSelf, EVENT_VIRTUAL_ONUSERDEFINED);
-    }
+    ExecuteAllScriptsHookedToEvent(oSelf, nEvent);
 }

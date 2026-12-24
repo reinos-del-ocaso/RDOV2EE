@@ -15,17 +15,15 @@
 
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-
- ActionDoCommand(SetAllAoEInts(SPELL_CREEPING_DOOM ,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     int nDamage;
@@ -59,20 +57,21 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     {
          if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, GetAreaOfEffectCreator()))
         {
-            fDelay = GetRandomDelay(1.0, 2.2);
+            fDelay = PRCGetRandomDelay(1.0, 2.2);
             //------------------------------------------------------------------
             // According to the book, SR Does not count against creeping doom
             //------------------------------------------------------------------
             //Spell resistance check
-//            if(!MyPRCResistSpell(GetAreaOfEffectCreator(), oTarget, fDelay))
+//            if(!PRCDoResistSpell(GetAreaOfEffectCreator(), oTarget, fDelay))
 //            {
-                SignalEvent(oTarget,EventSpellCastAt(GetAreaOfEffectCreator(), SPELL_CREEPING_DOOM));
+                SignalEvent(oTarget,EventSpellCastAt(GetAreaOfEffectCreator(), SPELL_CREEPING_DOOM, FALSE));
                 //Roll Damage
                 nDamage = d6(nSwarm);
+                nDamage += SpellDamagePerDice(GetAreaOfEffectCreator(), nSwarm);
                 //Set Damage Effect with the modified damage
-                eDam = EffectDamage(nDamage, DAMAGE_TYPE_PIERCING);
+                eDam = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_PIERCING);
                 //Apply damage and visuals
-                DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
+                DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
                 DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
                 nDamCount = nDamCount + nDamage;
 //            }

@@ -53,8 +53,12 @@ void TimeStop( effect eTimeStop, float durationLeft, object oCaster )
                     if (!GetHasEffectByType( EFFECT_TYPE_CUTSCENE_PARALYZE, objetoIterado ))
                     {
                         ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eTimeStop, objetoIterado, durationLeft);
-                        SetPlotFlag( objetoIterado, TRUE );
-                        DelayCommand(durationLeft, SetPlotFlag( objetoIterado, FALSE ));
+                        // (12/2026) quien ya era plot (NPC de mision) lo sigue siendo al terminar
+                        if (!GetPlotFlag( objetoIterado ))
+                        {
+                            SetPlotFlag( objetoIterado, TRUE );
+                            DelayCommand(durationLeft, SetPlotFlag( objetoIterado, FALSE ));
+                        }
                     }
                 }
                 objetoIterado = GetNextObjectInArea( area );
@@ -86,14 +90,14 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
 
     //Declare major variables
     object oCaster = OBJECT_SELF;
-    location lTarget = GetSpellTargetLocation();
+    location lTarget = PRCGetSpellTargetLocation();
     effect eVis = EffectVisualEffect(VFX_FNF_TIME_STOP);
     effect eTimeStop = EffectLinkEffects( EffectCutsceneParalyze(), EffectVisualEffect(VFX_DUR_FREEZE_ANIMATION) );
     int nRoll = 1 + d4();
 
     //Fire cast spell at event for the specified target
     SignalEvent(OBJECT_SELF, EventSpellCastAt(OBJECT_SELF, SPELL_TIME_STOP, FALSE));
-    int CasterLvl = GetCasterLevel(oCaster);
+    int CasterLvl = PRCGetCasterLevel(oCaster);
 
     //Applythe VFX impact and effects
     ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, lTarget);

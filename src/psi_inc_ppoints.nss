@@ -15,8 +15,7 @@
 /*                 Constants                    */
 //////////////////////////////////////////////////
 
-const string POWER_POINT_VARNAME = "PRC_PowerPoints";
-
+// Constants are provided via psi_inc_core
 
 //////////////////////////////////////////////////
 /*             Function prototypes              */
@@ -94,9 +93,8 @@ void GainPowerPoints(object oChar, int nGain, int bCanExceedMax = FALSE, int bIn
  * @param bInform   If TRUE, runs TellCharacterPowerPointStatus() on oChar
  *                  after making the modification.
  */
-/*
 void GainTemporaryPowerPoints(object oChar, int nGain, float fDuration, int bInform = TRUE);
-*/
+
 /**
  * Decreases the character's current power point count by up to the given
  * amount, limited to not going below 0.
@@ -124,7 +122,7 @@ void LoseAllPowerPoints(object oChar, int bInform = TRUE);
 /*                  Includes                    */
 //////////////////////////////////////////////////
 
-#include "psi_inc_focus"
+#include "psi_inc_core"
 
 
 //////////////////////////////////////////////////
@@ -135,20 +133,27 @@ void LoseAllPowerPoints(object oChar, int bInform = TRUE);
  * @param oChar Character whose feats to evaluate
  * @return      The amount of Power Points gained from Feats
  */
-int _GetFeatBonusPP(object oChar){
+int _GetFeatBonusPP(object oChar)
+{
     int nBonusPP = 0;
 
-    // Normal feats
+//:: Wild Talent
     if(GetHasFeat(FEAT_WILD_TALENT, oChar))
         nBonusPP += 2;
 
-    int i, nPsiTalents;
+//:: Hidden Talent
+    if(GetHasFeat(FEAT_HIDDEN_TALENT, oChar))
+        nBonusPP += 2;
+
+//:: Psionic Feats
+	int i;
+    int nPsiTalents;
     for(i = FEAT_PSIONIC_TALENT_1; i <= FEAT_PSIONIC_TALENT_10; i++)
         if(GetHasFeat(i, oChar)) nPsiTalents++;
 
     nBonusPP += nPsiTalents * (2 + nPsiTalents + 1) / 2;
 
-    // Epic feats
+//:: Epic feats
     int nImpManifestations;
     for(i = FEAT_IMPROVED_MANIFESTATION_1; i <= FEAT_IMPROVED_MANIFESTATION_10; i++)
         if(GetHasFeat(i, oChar)) nImpManifestations++;
@@ -156,6 +161,21 @@ int _GetFeatBonusPP(object oChar){
     nBonusPP += nImpManifestations * (18 + nImpManifestations);
 
     // Racial boni
+    if(GetHasFeat(FEAT_NATPSIONIC_1, oChar))
+        nBonusPP += 1;
+    if(GetHasFeat(FEAT_NATPSIONIC_2, oChar))
+        nBonusPP += 2;
+    if(GetHasFeat(FEAT_NATPSIONIC_3, oChar))
+        nBonusPP += 3;
+        
+    if(GetRacialType(oChar) == RACIAL_TYPE_KALASHTAR)
+        nBonusPP += GetHitDice(oChar);
+        
+    if(GetRacialType(oChar) == RACIAL_TYPE_EMPTY_VESSEL)
+        nBonusPP += GetHitDice(oChar);        
+        
+    if(GetHasFeat(FEAT_ABERRANT_WARPED_MIND, oChar))
+        nBonusPP += GetAberrantFeatCount(oChar);        
 
     return nBonusPP;
 }
@@ -169,16 +189,31 @@ int _GetModifierPP (object oChar, int nFirstPsiClass)
 {
     int nPP = 0;
     int nBonus;
-    int nPsion   = GetLevelByClass(CLASS_TYPE_PSION, oChar)
+	
+	int nPsion   = GetLevelByClass(CLASS_TYPE_PSION, oChar) + (GetPsionicPRCLevels(oChar, CLASS_TYPE_PSION));
+	
+    int nPsychic = GetLevelByClass(CLASS_TYPE_PSYWAR, oChar) + (GetPsionicPRCLevels(oChar, CLASS_TYPE_PSYWAR));
+	
+    int nRogue   = GetLevelByClass(CLASS_TYPE_PSYCHIC_ROGUE, oChar) + (GetPsionicPRCLevels(oChar, CLASS_TYPE_PSYCHIC_ROGUE));
+	
+    int nWilder  = GetLevelByClass(CLASS_TYPE_WILDER, oChar) + (GetPsionicPRCLevels(oChar, CLASS_TYPE_WILDER));
+	
+    int nZuoken  = GetLevelByClass(CLASS_TYPE_FIST_OF_ZUOKEN, oChar) + (GetPsionicPRCLevels(oChar, CLASS_TYPE_FIST_OF_ZUOKEN));
+	
+    int nWarmind = GetLevelByClass(CLASS_TYPE_WARMIND, oChar) + (GetPsionicPRCLevels(oChar, CLASS_TYPE_WARMIND));
+	
+/*     int nPsion   = GetLevelByClass(CLASS_TYPE_PSION, oChar)
                  + (nFirstPsiClass == CLASS_TYPE_PSION ? GetPsionicPRCLevels(oChar) : 0);
     int nPsychic = GetLevelByClass(CLASS_TYPE_PSYWAR, oChar)
                  + (nFirstPsiClass == CLASS_TYPE_PSYWAR ? GetPsionicPRCLevels(oChar) : 0);
+    int nRogue   = GetLevelByClass(CLASS_TYPE_PSYCHIC_ROGUE, oChar)
+                 + (nFirstPsiClass == CLASS_TYPE_PSYCHIC_ROGUE ? GetPsionicPRCLevels(oChar) : 0);                 
     int nWilder  = GetLevelByClass(CLASS_TYPE_WILDER, oChar)
                  + (nFirstPsiClass == CLASS_TYPE_WILDER ? GetPsionicPRCLevels(oChar) : 0);
     int nZuoken  = GetLevelByClass(CLASS_TYPE_FIST_OF_ZUOKEN, oChar)
                  + (nFirstPsiClass == CLASS_TYPE_FIST_OF_ZUOKEN ? GetPsionicPRCLevels(oChar) : 0);
     int nWarmind = GetLevelByClass(CLASS_TYPE_WARMIND, oChar)
-                 + (nFirstPsiClass == CLASS_TYPE_WARMIND ? GetPsionicPRCLevels(oChar) : 0);                 
+                 + (nFirstPsiClass == CLASS_TYPE_WARMIND ? GetPsionicPRCLevels(oChar) : 0); */
 
     if(nPsion > 0)
     {
@@ -192,6 +227,12 @@ int _GetModifierPP (object oChar, int nFirstPsiClass)
         nBonus = (nPsychic * GetAbilityModifier(ABILITY_WISDOM, oChar)) / 2;
         nPP += nBonus;
     }
+    if(nRogue > 0)
+    {
+        if(nRogue > 20) nRogue = 20;
+        nBonus = (nRogue * GetAbilityModifier(ABILITY_INTELLIGENCE, oChar)) / 2;
+        nPP += nBonus;
+    }    
     if(nWilder > 0)
     {
         if(nWilder > 20) nWilder = 20;
@@ -209,7 +250,7 @@ int _GetModifierPP (object oChar, int nFirstPsiClass)
         if(nWarmind > 10) nWarmind = 10;
         nBonus = (nWarmind * GetAbilityModifier(ABILITY_WISDOM, oChar)) / 2;
         nPP += nBonus;
-    }    
+    }
 
     return nPP;
 }
@@ -224,9 +265,10 @@ int _GetModifierPP (object oChar, int nFirstPsiClass)
 int _GetPPForClass (object oChar, int nClass, int nFirstPsiClass)
 {
     int nPP;
-    int nLevel = GetLevelByClass(nClass, oChar)
-               + (nFirstPsiClass == nClass ? GetPsionicPRCLevels(oChar) : 0);
-    string sPsiFile = GetPsionicFileName(nClass);
+    int nLevel = GetLevelByClass(nClass, oChar) + GetPsionicPRCLevels(oChar, nClass);
+	
+               //+ (nFirstPsiClass == nClass ? GetPsionicPRCLevels(oChar) : 0);
+    string sPsiFile = GetAMSKnownFileName(nClass);
     nPP = StringToInt(Get2DACache(sPsiFile, "PowerPoints", nLevel - 1)); // Index from 0
 
     return nPP;
@@ -250,11 +292,12 @@ int GetMaximumPowerPoints(object oChar)
     int nMaxPP;
 
     // The character's first psionic class is considered to be the one that +ML PrCs add to
-    int nFirstPsiClass = GetFirstPsionicClass(oChar);
+    int nFirstPsiClass = GetPrimaryPsionicClass(oChar);
 
     nMaxPP += _GetPPForClass(oChar, CLASS_TYPE_PSION, nFirstPsiClass);
     nMaxPP += _GetPPForClass(oChar, CLASS_TYPE_WILDER, nFirstPsiClass);
     nMaxPP += _GetPPForClass(oChar, CLASS_TYPE_PSYWAR, nFirstPsiClass);
+    nMaxPP += _GetPPForClass(oChar, CLASS_TYPE_PSYCHIC_ROGUE, nFirstPsiClass);
     nMaxPP += _GetPPForClass(oChar, CLASS_TYPE_FIST_OF_ZUOKEN, nFirstPsiClass);
     nMaxPP += _GetPPForClass(oChar, CLASS_TYPE_WARMIND, nFirstPsiClass);
 

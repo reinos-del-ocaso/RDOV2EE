@@ -10,18 +10,20 @@
 //:: Modified On: 19.12.2005
 //:://////////////////////////////////////////////
 
-//#include "prc_inc_domain"
-#include "prc_feat_const"
-#include "prc_alterations"
+#include "inc_newspellbook"
+#include "prc_inc_domain"
+#include "prc_inc_combat"
 
 void main()
 {
-    DecrementRemainingFeatUses(OBJECT_SELF, FEAT_DESTRUCTION_DOMAIN_POWER);
-
     object oPC = OBJECT_SELF;
+
+    // Used by the uses per day check code for bonus domains
+    if (!DecrementDomainUses(PRC_DOMAIN_DESTRUCTION, oPC)) return;
+
     object oTarget = PRCGetSpellTargetObject();
     effect eDummy = EffectVisualEffect(VFX_IMP_DIVINE_STRIKE_HOLY);
-    int nCleric = GetLevelByClass(CLASS_TYPE_CLERIC, oPC);
+    int nCleric = GetDomainCasterLevel(oPC);
 
-    PerformAttackRound(oTarget, oPC, eDummy, 0.0, 4, nCleric, DAMAGE_TYPE_BASE_WEAPON, FALSE, "Destruction Domain Power Hit", "Destruction Domain Power Miss");
+    PerformAttackRound(oTarget, oPC, eDummy, 0.0, 4, nCleric, DAMAGE_TYPE_DIVINE, FALSE, "Destruction Domain Power Hit", "Destruction Domain Power Miss");
 }

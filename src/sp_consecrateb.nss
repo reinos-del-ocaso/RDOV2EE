@@ -1,47 +1,23 @@
 //::///////////////////////////////////////////////
-//:: Invisibility Sphere: On Exit
-//:: NW_S0_InvSphA.nss
+//:: Consecrate On Exit
+//:: sp_consecrateb.nss
 //:: Copyright (c) 2001 Bioware Corp.
 //:://////////////////////////////////////////////
-/*
-    All allies within 15ft are rendered invisible.
+/* 
+    
 */
 //:://////////////////////////////////////////////
-//:: Created By: Preston Watamaniuk
-//:: Created On: Jan 7, 2002
+//:: Recreated By: Tenjac
+//:: Created On: Sept 16, 2008
 //:://////////////////////////////////////////////
-#include "spinc_common"
-#include "x2_inc_spellhook"
-
-#include "prc_spell_const"
+#include "prc_inc_spells"
 
 void main()
 {
-
-/*
-  Spellcast Hook Code
-  Added 2003-06-23 by GeorgZ
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-ActionDoCommand(SetAllAoEInts(SPELL_CONCECRATE,OBJECT_SELF, GetSpellSaveDC() ));
-
-
-    //Declare major variables
-    //Get the object that is exiting the AOE
     object oTarget = GetExitingObject();
 
     effect eAOE;
-    if(GetHasSpellEffect(SPELL_CONCECRATE, oTarget))
+    if(GetHasSpellEffect(SPELL_CONSECRATE, oTarget))
     {
         //Search through the valid effects on the target.
         eAOE = GetFirstEffect(oTarget);
@@ -49,25 +25,14 @@ ActionDoCommand(SetAllAoEInts(SPELL_CONCECRATE,OBJECT_SELF, GetSpellSaveDC() ));
         {
             if (GetEffectCreator(eAOE) == GetAreaOfEffectCreator())
             {
-
-                    //If the effect was created by the Invisibility Sphere then remove it
-                    if(GetEffectSpellId(eAOE) == SPELL_CONCECRATE)
-                    {
-                        RemoveEffect(oTarget, eAOE);
-
-                    }
-
+                //If the effect was created by consecrate then remove it
+                if(GetEffectSpellId(eAOE) == SPELL_CONSECRATE)
+                {
+                    RemoveEffect(oTarget, eAOE);
+                }
             }
             //Get next effect on the target
             eAOE = GetNextEffect(oTarget);
         }
     }
-    else if (MyPRCGetRacialType(oTarget)==RACIAL_TYPE_UNDEAD)
-    {
-        effect eVis = EffectVisualEffect(VFX_FNF_STRIKE_HOLY );
-        ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
-        DestroyObject(oTarget);   	
-    }
-
-
 }

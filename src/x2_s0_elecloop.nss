@@ -21,11 +21,11 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
 
-#include "x2_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+#include "prc_add_spell_dc"
 
 
 void main()
@@ -46,9 +46,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     // End of Spell Cast Hook
 
 
-    location lTarget    = GetSpellTargetLocation();
+    location lTarget    = PRCGetSpellTargetLocation();
     effect   eStrike    = EffectVisualEffect(VFX_IMP_LIGHTNING_S);
-    int      nMetaMagic = GetMetaMagicFeat();
+    int      nMetaMagic = PRCGetMetaMagicFeat();
     float    fDelay;
     effect   eBeam;
     int      nDamage;
@@ -63,8 +63,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
 
-
-    int EleDmg = SPGetElementalDamageType(DAMAGE_TYPE_ELECTRICAL);
+    
+    int EleDmg = ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_ELECTRICAL);
 
     int nNumDice = CasterLvl/2;
     if (nNumDice<1)
@@ -75,7 +75,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     {
         nNumDice = 5;
     }
-
+    
     CasterLvl +=SPGetPenetr();
 
     //--------------------------------------------------------------------------
@@ -87,7 +87,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     {
         if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
         {
-            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
+            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, PRCGetSpellId()));
 
             //------------------------------------------------------------------
             // Calculate delay until spell hits current target. If we are the
@@ -114,12 +114,14 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
                  DelayCommand(fDelay,SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eBeam,oTarget,1.5f));
             }
 
-            if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
+            if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
             {
 
-                int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
-                nPotential = MyMaximizeOrEmpower(6, nNumDice, nMetaMagic);
-                nDamage    = PRCGetReflexAdjustedDamage(nPotential, oTarget, (GetSpellSaveDC() + nDC), SAVING_THROW_TYPE_ELECTRICITY);
+                int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
+                nPotential = PRCMaximizeOrEmpower(6, nNumDice, nMetaMagic);
+                nPotential += SpellDamagePerDice(OBJECT_SELF, nNumDice);
+                //nPotential += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF);
+                nDamage    = PRCGetReflexAdjustedDamage(nPotential, oTarget, (nDC), SAVING_THROW_TYPE_ELECTRICITY);
 
                 //--------------------------------------------------------------
                 // If we failed the reflex save, we save vs will or are stunned
@@ -127,7 +129,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
                 //--------------------------------------------------------------
                 if (nPotential == nDamage || (GetHasFeat(FEAT_IMPROVED_EVASION,oTarget) &&  nDamage == (nPotential/2)))
                 {
-                    if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC() + nDC), SAVING_THROW_TYPE_MIND_SPELLS, OBJECT_SELF, fDelay))
+                    if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (nDC), SAVING_THROW_TYPE_MIND_SPELLS, OBJECT_SELF, fDelay))
                     {
                         DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY,eStun,oTarget, RoundsToSeconds(1)));
                     }
@@ -137,8 +139,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
                 if (nDamage >0)
                 {
-                    eDam = EffectDamage(nDamage, EleDmg);
+                    eDam = PRCEffectDamage(oTarget, nDamage, EleDmg);
                     DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
+                    PRCBonusDamage(oTarget);
                     DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eStrike, oTarget));
                  }
             }

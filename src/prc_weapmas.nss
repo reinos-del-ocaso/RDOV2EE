@@ -1,12 +1,13 @@
-#include "inc_item_props"
+
+#include "prc_alterations"
+#include "inc_utility"
 #include "prc_feat_const"
-#include "inc_combat2"
 
 void main()
 {
     object oPC = OBJECT_SELF;
     object oWeap ;
-    int iEquip = GetLocalInt(oPC,"ONEQUIP");
+    int iEquip = GetLocalInt(oPC, "ONEQUIP");
     int iLevel = (iEquip == 1) ? 0:1;
 
     SetCompositeAttackBonus(oPC, "WeoponMasteryBow", 0);
@@ -14,7 +15,7 @@ void main()
     SetCompositeAttackBonus(oPC, "WeoponMasteryShur", 0);
 
     if (iEquip ==1)
-      oWeap = GetPCItemLastUnequipped();
+      oWeap = GetItemLastUnequipped();
     else
       oWeap = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC);
 

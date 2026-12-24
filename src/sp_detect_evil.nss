@@ -54,43 +54,22 @@ of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood or dir
 blocks it.
 
 */
-/*******************************************************************************
-12/03/07 - Script By Dragoncin
-Conjuro Detect evil
-*******************************************************************************/
-
-#include "sp_detect_inc"
-
-void main()
-{
-    int metamagia = GetMetaMagicFeat();
-    if (GetLevelByClass(CLASS_TYPE_PALADIN, OBJECT_SELF) > 0)
-        metamagia = METAMAGIC_QUICKEN;
-
-    Detect_Round1(OBJECT_SELF, ALIGNMENT_EVIL, metamagia);
-}
-
-
-/*Script del PRC:
 
 #include "prc_inc_s_det"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
+    if(!X2PreSpellCastCode()) return;
 
+    PRCSetSchool(SPELL_SCHOOL_DIVINATION);
 
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
+    object oCaster = OBJECT_SELF;
+    int nLevel = PRCGetCasterLevel(oCaster);
+    float fDuration = TurnsToSeconds(nLevel) * 10;
 
-    location lTarget = PRCGetSpellTargetLocation();
-    if(GetIsObjectValid(PRCGetSpellTargetObject()))
-        lTarget = GetLocation(PRCGetSpellTargetObject());
-    //                                                   "evil"
-    DetectAlignmentRound(0, lTarget, ALIGNMENT_EVIL, -1, GetStringByStrRef(4960), VFX_BEAM_EVIL);
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-} */
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_DETECT), oCaster, fDuration);
+
+    DetectAlignmentRound(0, GetLocation(oCaster), ALIGNMENT_EVIL, -1, GetStringByStrRef(4960)/*"evil"*/, VFX_BEAM_EVIL);
+
+    PRCSetSchool();
+}

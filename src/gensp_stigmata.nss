@@ -20,18 +20,14 @@
 //:: Modified By: Ornedan
 //:: Modified On: 25.04.2005
 //:://////////////////////////////////////////////
-
-#include "prc_spell_const"
-#include "nw_i0_spells"
-#include "inc_utility"
-
+#include "prc_inc_spells"
 
 void main()
 {
     // Build main variables
     object oPC = OBJECT_SELF;
     object oSkin = GetPCSkin(oPC);
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nSpell = PRCGetSpellId();
     int nStigmataDamage;
 

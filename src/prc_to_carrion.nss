@@ -14,26 +14,24 @@
 
 #include "prc_feat_const"
 #include "prc_spell_const"
-#include "nw_i0_spells"
+#include "prc_alterations"
 
 void main()
 {
+    object oPC = OBJECT_SELF;
+    string nMes = "";
 
-     object oPC = OBJECT_SELF;
-     string nMes = "";
-
-     if(!GetHasSpellEffect(SPELL_TO_CARRION) )
-     {    
-     	effect eAOE = EffectAreaOfEffect(AOE_MOB_CARRION);
-     	ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAOE, OBJECT_SELF, HoursToSeconds(100));
-     	nMes = "*Carrion Stench Activated*";
-     }
-     else     
-     {
-	// Removes effects
-	RemoveSpellEffects(SPELL_TO_CARRION, oPC, oPC);
-	nMes = "*Carrion Stench Deactivated*";
-     }
-
-     FloatingTextStringOnCreature(nMes, oPC, FALSE);
+    if(!GetHasSpellEffect(SPELL_TO_CARRION, oPC))
+    {
+        effect eAOE = EffectAreaOfEffect(AOE_MOB_CARRION);
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAOE, oPC, HoursToSeconds(100));
+        nMes = "*Carrion Stench Activated*";
+    }
+    else
+    {
+        // Removes effects
+        PRCRemoveSpellEffects(SPELL_TO_CARRION, oPC, oPC);
+        nMes = "*Carrion Stench Deactivated*";
+    }
+    FloatingTextStringOnCreature(nMes, oPC, FALSE);
 }

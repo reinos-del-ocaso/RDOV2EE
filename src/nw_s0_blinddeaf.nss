@@ -1,80 +1,76 @@
 //::///////////////////////////////////////////////
-//:: Blindness and Deafness
+//:: Blindness/Deafness
 //:: [NW_S0_BlindDead.nss]
 //:: Copyright (c) 2000 Bioware Corp.
 //:://////////////////////////////////////////////
-//:: Causes the target creature to make a Fort
-//:: save or be blinded and deafened.
+/*
+Necromancy
+Level:            Brd 2, Clr 3, Sor/Wiz 2
+Components:       V
+Casting Time:     1 standard action
+Range:            Medium (100 ft. + 10 ft./level)
+Target:           One living creature
+Duration:         Permanent (D)
+Saving Throw:     Fortitude negates
+Spell Resistance: Yes
+
+You call upon the powers of unlife to render the
+subject blinded or deafened, as you choose.
+
+*/
 //:://////////////////////////////////////////////
 //:: Created By: Preston Watamaniuk
 //:: Created On: Jan 12, 2001
 //:://////////////////////////////////////////////
-
-
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+//TODO: convert to subradials
+
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
-/*
-  Spellcast Hook Code
-  Added 2003-06-23 by GeorgZ
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    if (!X2PreSpellCastCode()) return;
 
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_NECROMANCY);
 
     //Declare major varibles
-    object oTarget = GetSpellTargetObject();
-    int nMetaMagic = GetMetaMagicFeat();
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-
-    int nDuration = CasterLvl;
-    effect eBlind =  EffectBlindness();
-    effect eDeaf = EffectDeaf();
-    effect eVis = EffectVisualEffect(VFX_IMP_BLIND_DEAF_M);
-    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
-
-    effect eLink = EffectLinkEffects(eBlind, eDeaf);
-    eLink = EffectLinkEffects(eLink, eDur);
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int CasterLvl = PRCGetCasterLevel(oCaster);
     int nPenetr = CasterLvl + SPGetPenetr();
-            
+
+    float fDuration = RoundsToSeconds(CasterLvl);
+    //Metamagic check for duration
+    if(nMetaMagic & METAMAGIC_EXTEND)
+        fDuration *= 2;
+
+    effect eVis   = EffectVisualEffect(VFX_IMP_BLIND_DEAF_M);
+
+    effect eBlind = EffectBlindness();
+    effect eDeaf  = EffectDeaf();
+    effect eDur   = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
+    effect eLink  = EffectLinkEffects(eBlind, eDeaf);
+           eLink  = EffectLinkEffects(eLink, eDur);
+
     if(!GetIsReactionTypeFriendly(oTarget))
     {
         //Fire cast spell at event
-        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_BLINDNESS_AND_DEAFNESS));
+        SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_BLINDNESS_AND_DEAFNESS));
         //Do SR check
-        if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr))
+        if (!PRCDoResistSpell(oCaster, oTarget, nPenetr) && PRCGetIsAliveCreature(oTarget))
         {
             // Make Fortitude save to negate
-            if (!/*Fort Save*/ PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF))))
+            if (!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, PRCGetSaveDC(oTarget, oCaster)))
             {
-                //Metamagic check for duration
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
-                {
-                    nDuration = nDuration * 2;
-                }
+
                 //Apply visual and effects
-                SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration),TRUE,-1,CasterLvl);
+                SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, fDuration, TRUE, SPELL_BLINDNESS_AND_DEAFNESS, CasterLvl);
                 SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
             }
         }
     }
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
+    PRCSetSchool();
 }

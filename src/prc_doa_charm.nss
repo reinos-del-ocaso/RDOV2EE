@@ -10,7 +10,8 @@
 //:: Created On: 27.2.2006
 //:://////////////////////////////////////////////
 
-#include "prc_alterations"
+#include "inc_newspellbook"
+#include "prc_inc_core"
 
 void main()
 {

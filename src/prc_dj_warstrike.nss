@@ -20,7 +20,7 @@ void main()
 
 //Setup Variables
 object oPC      = OBJECT_SELF;
-object oTarget  = GetSpellTargetObject();
+object oTarget  = PRCGetSpellTargetObject();
 
 if(oPC == oTarget)
 {
@@ -40,6 +40,9 @@ int    nCon     = d6(2);
 if(FortitudeSave(oTarget, nFortDC, SAVING_THROW_FORT, oPC))
 {
     nCon = nCon/2;
+			if (GetHasMettle(oTarget, SAVING_THROW_FORT))
+			// This script does nothing if it has Mettle, bail
+				return;      
     //Debug
     //SpeakString("Debug Save Succeeded.  Damage Dealt ="+IntToString(nCon));
 }
@@ -57,7 +60,6 @@ effect eLink = EffectLinkEffects(eVis, eCon);
      string sSuccess = "";
      string sMiss = "";
      float fDistance = GetDistanceBetween(oPC, oTarget);
-     float fDelay = GetTimeToCloseDistance(fDistance, oPC, TRUE);
         
      // If they are not within 10 ft, they can't do a melee attack.
      if(!bIsRangedAttack &&  !GetIsInMeleeRange(oTarget, oPC) )
@@ -74,5 +76,5 @@ effect eLink = EffectLinkEffects(eVis, eCon);
            
      }        
      
-     DelayCommand(fDelay, PerformAttackRound(oTarget, oPC, eLink, 0.0, 0, 0, 0, FALSE, sSuccess, sMiss) );
+     PerformAttackRound(oTarget, oPC, eLink, 0.0, 0, 0, 0, FALSE, sSuccess, sMiss);
 }

@@ -1,3 +1,4 @@
+#include "prc_inc_switch"
 //------------------------------------------------------------------------------
 //   x2_inc_switches::   Interface for switching subsystem functionality
 //------------------------------------------------------------------------------
@@ -141,7 +142,7 @@ const string MODULE_SWITCH_NO_RANDOM_MONSTER_LOOT = "X2_L_NOTREASURE";
  * To activate set a object and an int on the module
  * The int must be TRUE
 */
-const string PRC_SPELL_TARGET_OBJECT_OVERRIDE        = "PRC_SPELL_TARGET_OBJECT_OVERRIDE";
+// PRC8 const string PRC_SPELL_TARGET_OBJECT_OVERRIDE        = "PRC_SPELL_TARGET_OBJECT_OVERRIDE";
 
 /*
  * Mostly internal, but builders may find a use for it
@@ -149,7 +150,7 @@ const string PRC_SPELL_TARGET_OBJECT_OVERRIDE        = "PRC_SPELL_TARGET_OBJECT_
  * To activate set a location and an int on the module
  * The int must be TRUE
 */
-const string PRC_SPELL_TARGET_LOCATION_OVERRIDE      = "PRC_SPELL_TARGET_LOCATION_OVERRIDE";
+// PRC8 const string PRC_SPELL_TARGET_LOCATION_OVERRIDE      = "PRC_SPELL_TARGET_LOCATION_OVERRIDE";
 
 //------------------------------------------------------------------------------
 //                             M I S C

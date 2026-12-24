@@ -15,6 +15,7 @@
 //:: Created On: Oct 16, 2001
 //:://////////////////////////////////////////////
 
+#include "prc_alterations"
 #include "nw_i0_generic"
 
 void main()
@@ -48,7 +49,7 @@ void main()
         if (!GetIsObjectValid(oAttacker)) {
             // Don't do anything, invalid attacker
 
-        } else if (!GetIsFighting(OBJECT_SELF)) {
+        } else if (!PRCGetIsFighting()) {
             // We're not fighting anyone else, so
             // start fighting the attacker
             if(GetBehaviorState(NW_FLAG_BEHAVIOR_SPECIAL)) {

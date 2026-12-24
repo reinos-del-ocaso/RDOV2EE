@@ -12,7 +12,7 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
-#include "spinc_common"
+#include "prc_inc_spells"
 #include "prc_inc_teleport"
 
 
@@ -99,8 +99,8 @@ void VFX_HB(object oCaster, location lCaster)
     if(GetLocalInt(oCaster, TP_FIRSTSTAGE_DONE) && GetLocation(oCaster) == lCaster)
     {
         // Draw to circles, going in the opposite directions
-        DrawCircle(DURATION_TYPE_INSTANT, VFX_IMP_CONFUSION_S, lCaster, FeetToMeters(10.0f), 0.0, 100, 1.0, 6.0, 0.0, "z");
-        DrawCircle(DURATION_TYPE_INSTANT, VFX_IMP_CONFUSION_S, lCaster, FeetToMeters(10.0f), 0.0, 100, 1.0, 6.0, 180.0, "z");
+        DrawCircle(DURATION_TYPE_INSTANT, VFX_IMP_CONFUSION_S, lCaster, FeetToMeters(10.0f), 0.0, 50, 1.0, 6.0, 0.0, "z");
+        DrawCircle(DURATION_TYPE_INSTANT, VFX_IMP_CONFUSION_S, lCaster, FeetToMeters(10.0f), 0.0, 50, 1.0, 6.0, 180.0, "z");
         DelayCommand(6.0f, VFX_HB(oCaster, lCaster));
     }
 }
@@ -108,18 +108,17 @@ void VFX_HB(object oCaster, location lCaster)
 void TeleportAux(object oCaster)
 {
     // Retrieve the target location from the variable
-    location lTarget = GetCampaignLocation("teleport", "loc", oCaster);
+    location lTarget = GetLocalLocation(oCaster, TP_LOCATION);
     location lCaster = GetLocation(oCaster);
     string sScriptToCall = GetLocalString(oCaster, TP_END_SCRIPT);
-    // If not errorless, run the location through the erroring code
-    if(!GetLocalInt(oCaster, TP_ERRORLESS))
-        lTarget = GetTeleportError(lTarget, oCaster);
+    // Teleportation error handling code
+    lTarget = GetTeleportError(lTarget, oCaster, GetLocalInt(oCaster, TP_ERRORLESS));
 
     int i;
     object oTarget;
 
     // Check if it's valid for the caster to teleport. If he can't go, no-one goes
-    if(GetCanTeleport(oCaster, lTarget, TRUE))
+    if(GetCanTeleport(oCaster, lTarget, TRUE, TRUE))
     {
         // VFX on the starting location
         ApplyEffectAtLocation(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_FNF_TELEPORT_OUT), lCaster);
@@ -128,7 +127,7 @@ void TeleportAux(object oCaster)
         for(i = 0; i < array_get_size(oCaster, PRC_TELEPORTING_OBJECTS_ARRAY); i++)
         {
             oTarget = array_get_object(oCaster, PRC_TELEPORTING_OBJECTS_ARRAY, i);
-            if(GetCanTeleport(oTarget, lTarget))
+            if(GetCanTeleport(oTarget, lTarget, TRUE))
             {
                 DelayCommand(1.0f, AssignTeleportCommands(oTarget, lTarget, sScriptToCall));
             }
@@ -151,6 +150,7 @@ void AssignTeleportCommands(object oJumpee, location lTarget, string sScriptToCa
     AssignCommand(oJumpee, JumpToLocation(lTarget));
     if(sScriptToCall != "")
         AssignCommand(oJumpee, ActionDoCommand(ExecuteScript(sScriptToCall, oJumpee)));
+    DelayCommand(0.5, ShadowPounce(oJumpee));    
 }
 
 void Teleport(object oCaster, int nCasterLvl, int bTeleportParty, int bErrorLess, string sScriptToCall = "")
@@ -158,8 +158,8 @@ void Teleport(object oCaster, int nCasterLvl, int bTeleportParty, int bErrorLess
     if(DEBUG) DoDebug("spinc_teleport: Running Teleport()" + /*(GetLocalInt(oCaster, TP_FIRSTSTAGE_DONE) ? ": ERROR: Called while in second stage!":*/("\n"
                     + "oCaster = " + DebugObject2Str(oCaster) + "\n"
                     + "nCasterLvl = " + IntToString(nCasterLvl) + "\n"
-                    + "bTeleportParty = " + BooleanToString(bTeleportParty) + "\n"
-                    + "bErrorLess = " + BooleanToString(bErrorLess) + "\n"
+                    + "bTeleportParty = " + DebugBool2String(bTeleportParty) + "\n"
+                    + "bErrorLess = " + DebugBool2String(bErrorLess) + "\n"
                     + "sScriptToCall = '" + sScriptToCall + "'\n"
                       /*)*/));
 

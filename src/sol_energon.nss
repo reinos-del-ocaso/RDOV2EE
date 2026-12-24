@@ -1,7 +1,5 @@
 
 #include "prc_alterations"
-#include "x0_i0_henchman"
-#include "prc_feat_const"
 
 void RemoveAllIP(object oItem)
 {
@@ -64,7 +62,7 @@ void main()
     if (nCount >= GetMaxHenchmen()) return;
 
 
-    oHench = CreateObject(OBJECT_TYPE_CREATURE,"xagya2",PRCGetSpellTargetLocation());
+    oHench = CreateObject(OBJECT_TYPE_CREATURE,"xagya2", GetSpellTargetLocation());
     AddHenchman(OBJECT_SELF,oHench);
 
 

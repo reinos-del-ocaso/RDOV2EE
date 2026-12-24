@@ -17,10 +17,11 @@
 //:: Updated By: Georg Z, On: Aug 21, 2003 - no longer affects placeables
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
 
-#include "x0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -45,9 +46,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
     effect eDam;
     effect eVis = EffectVisualEffect(VFX_IMP_DEATH_L);
@@ -58,14 +59,14 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
     {
         //GZ: I still signal this event for scripting purposes, even if a placeable
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_FINGER_OF_DEATH));
-         if (GetObjectType(oTarget) == OBJECT_TYPE_CREATURE)
+         if (GetObjectType(oTarget) == OBJECT_TYPE_CREATURE && PRCGetIsAliveCreature(oTarget))
         {
 
             //Make SR check
-            if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLvl))
+            if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nCasterLvl))
                {
                  //Make Forttude save
-                 if (!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_DEATH))
+                 if (!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (PRCGetSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_DEATH))
                  {
                     DeathlessFrenzyCheck(oTarget);
                     
@@ -75,22 +76,27 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
                  }
                  else
                  {
-                    //Roll damage
-                    nDamage = d6(3) + nCasterLvl;
-                    //Make metamagic checks
-                    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                    // Target shouldn't take damage if they are immune to death magic.
+                    if (!GetIsImmune( oTarget, IMMUNITY_TYPE_DEATH) && !(GetHasMettle(oTarget, SAVING_THROW_FORT)))
                     {
-                        nDamage = 18 + nCasterLvl;
+                        //Roll damage
+                        nDamage = d6(3) + nCasterLvl;
+                        //Make metamagic checks
+                        if ((nMetaMagic & METAMAGIC_MAXIMIZE))
+                        {
+                            nDamage = 18 + nCasterLvl;
+                        }
+                        if ((nMetaMagic & METAMAGIC_EMPOWER))
+                        {
+                            nDamage = nDamage + (nDamage/2);
+                        }
+                        nDamage += SpellDamagePerDice(OBJECT_SELF, 3);
+                        //Set damage effect
+                        eDam = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_NEGATIVE);
+                        //Apply damage effect and VFX impact
+                        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
+                        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget);
                     }
-                    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
-                    {
-                        nDamage = nDamage + (nDamage/2);
-                    }
-                    //Set damage effect
-                    eDam = EffectDamage(nDamage, DAMAGE_TYPE_NEGATIVE);
-                    //Apply damage effect and VFX impact
-                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
-                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget);
                 }
             }
         }

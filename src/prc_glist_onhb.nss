@@ -16,8 +16,14 @@
 //:: Created On: 19.06.2005
 //:://////////////////////////////////////////////
 
+#include "prc_alterations"
 #include "prc_inc_listener"
-#include "inc_utility"
+
+void ApplyEffects(object oListener)
+{
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_CUTSCENE_INVISIBILITY), oListener, 9999.0f);
+    ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectCutsceneGhost(), oListener);
+}
 
 void main()
 {
@@ -26,11 +32,16 @@ void main()
     if(GetLocalInt(oListener, "PRC_GenericListener_ListenToSingle"))
     {
         object oListeningTo = GetLocalObject(oListener, "PRC_GenericListener_ListeningTo");
-        if(!GetIsObjectValid(oListeningTo))
-            DestroyListener(oListener);
-
-        DoDebug("Listener distance to listened: " + FloatToString(GetDistanceBetween(oListener, oListeningTo))
+        if(GetIsObjectValid(oListeningTo))
+        {
+            ClearAllActions(TRUE);
+            AssignCommand(oListener, ActionJumpToLocation(GetLocation(oListeningTo)));
+            AssignCommand(oListener, ActionForceFollowObject(oListeningTo));
+            if (DEBUG) DoDebug("Listener distance to listened: " + FloatToString(GetDistanceBetween(oListener, oListeningTo))
                 + ". In the same area: " + (GetArea(oListener) == GetArea(oListeningTo) ? "TRUE":"FALSE"));
+        }
+        else
+            DestroyListener(oListener);
     }
     // An area. Just make sure the listener stays there
     else
@@ -40,19 +51,22 @@ void main()
     }
 
     // Handle timers
-    int nVFXTimer = GetLocalInt(oListener, "PRC_GenericListener_VFXRefreshTimer") - 1;
+    int nVFXTimer = 0;
     if(!nVFXTimer)
     {
         // Loop and remove the previous invisibility effect
         effect eTest = GetFirstEffect(oListener);
         while(GetIsEffectValid(eTest))
         {
-            if(GetEffectType(eTest) == EFFECT_TYPE_VISUALEFFECT)
+            int nEffectType = GetEffectType(eTest);
+            if(nEffectType == EFFECT_TYPE_VISUALEFFECT || nEffectType == EFFECT_TYPE_CUTSCENEGHOST)
                 RemoveEffect(oListener, eTest);
             eTest = GetNextEffect(oListener);
         }
-
-        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_CUTSCENE_INVISIBILITY), oListener, 9999.0f);
+        //Reapply effects
+        DelayCommand(0.0f, ApplyEffects(oListener));
+            //The RemoveEffect calls above don't take effect until this script has finished running, so delay reapplying the effects until after that happens.
+            //Otherwise, the effects that we add here may be deleted when the effects are actually removed later.
         nVFXTimer = 1500;
     }
     SetLocalInt(oListener, "PRC_GenericListener_VFXRefreshTimer", nVFXTimer);

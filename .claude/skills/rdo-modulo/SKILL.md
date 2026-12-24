@@ -32,6 +32,8 @@ Como se conectan: el **SGE** de una zona elige una tabla de `rs_ade` y llama a u
 al morir, el **SPC** reparte XP segun ese FAE, el CR y el nivel del party; **QST** reutiliza el RS (area `QSTsolo`, CR efectivo) y paga XP por su cuenta;
 **IPS** aporta nivel/CR de items al RS (`ips_basic_inc`) y las maldiciones se acoplan al SPC.
 
+PRC8 (2DA, TLK, haks y numeracion nueva de dotes/conjuros): `references/prc8.md`. Al comprobar compilacion, compilar solo lo tocado.
+
 ## Comandos (`python3 -I .claude/skills/rdo-modulo/scripts/rdo.py <cmd>`; todos aceptan `--json`)
 
 | comando | para que |
@@ -65,6 +67,16 @@ al morir, el **SPC** reparte XP segun ese FAE, el CR y el nivel del party; **QST
 Fama del gremio: solo lo ganado desde que cada miembro entra (`fama0`/`infamia0`). Las tablas `grm_*` ya existen en el servidor: toda columna nueva necesita `ALTER TABLE` en `GRM_tablas`.
 
 Cuenta personal del banco: ventana `kpb_cuenta` (`kpb_nui_inc`, la abre el dialogo `kpb_banker` con `kpb_nui_abrir`, clics desde `qst_nui`). Tributo en `kpb_trib_inc`: nada hasta el umbral (personal 50.000, gremio 1.000.000), 3% a 50% entre el umbral y el doble, 50% arriba. `kpb_predep*`/`kpb_depositar` ya no se usan.
+
+## Arma perdida en combate (12/2026)
+
+`mod_onunacquire` (`devolverArmaPerdida`): si un PJ en combate pierde un arma (baseitems `WeaponType`) y queda en el suelo (desarme), a los 0,2 s se copia de vuelta al inventario y se destruye la del suelo. Borra la marca `pj` antes de copiar; `RDOdevArma` calla el aviso "toma un/a" de `cib_frente`; `RDOdevReciente` (3 s) evita bucles con sistemas que tiran items (`Item_tirar`). Tambien vuelve un arma tirada a proposito en combate. Sin probar en el juego.
+
+## Scripts y haks (12/2026)
+
+- **Todo script va en `src/`, ninguno en un hak** (un hak pisa al modulo). No agregar haks de scripts al `module.ifo` (`prc8_scripts`, `prc8_spells`, `prc8_include`, etc.).
+- Los de los haks viejos ya estan copiados a `src/`; los que no compilan contra los includes del modulo estan en `Tools/compile_ignore.txt` y usan el `.ncs` original.
+- Pendiente: `rdo_top_v1e`, `acpv40` y `cep2_add_sb_v1` todavia traen scripts. Seis difieren del modulo y hoy manda el hak: `acp_chkdm`, `acp_s3_diffstyle`, `colors_inc`, `zep_cr_nocheat`, `zep_cr_stop_abrt`, `zep_inc_craft`. Sin revisar: `cep2_core0`, `rdo_visup_1`, `wsf10`.
 
 ## Que NO hace este skill
 
@@ -192,3 +204,13 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 ## Nombres en copias y cuerpos (12/2026)
 - NWNX Rename solo cubre PJs. La copia al desloguear (`salida_crearCopiaPJ`) y el cadáver (`Muerte_asociarCadaverConPj`) usan `RDO_nomMarcar` + `RDO_nomCopiaNueva` (`rdo_nom_inc`): nombre por observador con `NWNX_Player_SetCreatureNameOverride` (plugin Player, `NWNX_PLAYER_SKIP: "n"` en compose; sin él se ven como "Desconocido"). `GetName` no cambia con el plugin.
 - El item cuerpo se renombra según quien lo lleva (`RDO_nomCuerpoItem`, en `Muerte_onAcquire`). Al entrar y al poner un nombre se reaplica todo (`RDO_nomCopiasPara`). El disfraz es el que tenía al crearse la copia o al morir.
+
+## PRC8 en el modulo (12/2026)
+
+- `src/` trae los scripts de PRC8. `Tools/compile_ignore.txt` esta vacia: **todo tiene que compilar**; no agregues excepciones.
+- Numeracion de clases, dotes, razas y conjuros: manda PRC8. Habilidades y objetos base: la nuestra.
+- Nuestros y no se pisan al actualizar PRC: Time Stop, Fly, invocaciones, teleports con runas (`rdo_tp_inc`), manos de Bigby,
+  muerte y resurrecciones, y lo anotado en la hoja de decisiones. `x2_inc_spellhook` es el de PRC8 mas magia muerta y clerigos.
+- El compilador no acepta `0.5F` (usar `0.5f`). El CI compila todo archivo que mencione `void main(`, aunque este comentado.
+- Los haks y TLK de PRC8 todavia NO estan actualizados: hasta entonces no probar en el servidor.
+- Antes de cada push: `git fetch` y `git pull`, y mantener este skill y la descripcion del PR al dia.

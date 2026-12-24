@@ -16,14 +16,16 @@
 
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "rdo_coste_inc"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "x2_inc_spellhook"
+
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
+SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
 /*
   Spellcast Hook Code
   Added 2003-06-23 by GeorgZ
@@ -38,25 +40,27 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
         return;
     }
 
+    if(!RDO_CobrarComponentes(10)) { DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR"); return; }
+
 // End of Spell Cast Hook
 
 
     //Declare major variables
     effect eImm1 = EffectImmunity(IMMUNITY_TYPE_MIND_SPELLS);
-    effect eDam = EffectDamage(1, DAMAGE_TYPE_NEGATIVE);
     effect eVis = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_POSITIVE);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
 
     effect eLink = EffectLinkEffects(eImm1, eVis);
     eLink = EffectLinkEffects(eLink, eDur);
 
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
+    effect eDam = PRCEffectDamage(oTarget, 1, DAMAGE_TYPE_NEGATIVE);
     effect eSearch = GetFirstEffect(oTarget);
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nDuration = CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     //Enter Metamagic conditions
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    if (nMetaMagic & METAMAGIC_EXTEND)
     {
         nDuration = nDuration *2; //Duration is +100%
     }
@@ -65,47 +69,44 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
     //Fire cast spell at event for the specified target
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_CLARITY, FALSE));
     //Search through effects
-    if( !GetIsPC(OBJECT_SELF) || GetIsDMPossessed(OBJECT_SELF) || GetGold(OBJECT_SELF) > 9)
+    while(GetIsEffectValid(eSearch))
     {
-        TakeGoldFromCreature(10, OBJECT_SELF, TRUE);
-        while(GetIsEffectValid(eSearch))
+        bValid = FALSE;
+        //Check to see if the effect matches a particular type defined below
+        if (GetEffectType(eSearch) == EFFECT_TYPE_DAZED)
         {
-            bValid = FALSE;
-            //Check to see if the effect matches a particular type defined below
-            if (GetEffectType(eSearch) == EFFECT_TYPE_DAZED)
-            {
-                bValid = TRUE;
-            }
-            else if(GetEffectType(eSearch) == EFFECT_TYPE_CHARMED)
-            {
-                bValid = TRUE;
-            }
-            else if(GetEffectType(eSearch) == EFFECT_TYPE_SLEEP)
-            {
-                bValid = TRUE;
-            }
-            else if(GetEffectType(eSearch) == EFFECT_TYPE_CONFUSED)
-            {
-                bValid = TRUE;
-            }
-            else if(GetEffectType(eSearch) == EFFECT_TYPE_STUNNED)
-            {
-                bValid = TRUE;
-            }
-            //Apply damage and remove effect if the effect is a match
-            if (bValid == TRUE)
-            {
-                SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
-                RemoveEffect(oTarget, eSearch);
-                bVisual = TRUE;
-            }
-            eSearch = GetNextEffect(oTarget);
+            bValid = TRUE;
         }
-        float fTime = 30.0  + RoundsToSeconds(nDuration);
-        //After effects are removed we apply the immunity to mind spells to the target
-        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, fTime,TRUE,-1,CasterLvl);
+        else if(GetEffectType(eSearch) == EFFECT_TYPE_CHARMED)
+        {
+            bValid = TRUE;
+        }
+        else if(GetEffectType(eSearch) == EFFECT_TYPE_SLEEP)
+        {
+            bValid = TRUE;
+        }
+        else if(GetEffectType(eSearch) == EFFECT_TYPE_CONFUSED)
+        {
+            bValid = TRUE;
+        }
+        else if(GetEffectType(eSearch) == EFFECT_TYPE_STUNNED)
+        {
+            bValid = TRUE;
+        }
+        //Apply damage and remove effect if the effect is a match
+        if (bValid == TRUE)
+        {
+            SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
+            RemoveEffect(oTarget, eSearch);
+            bVisual = TRUE;
+        }
+        eSearch = GetNextEffect(oTarget);
     }
-    DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-    // Getting rid of the local integer storing the spellschool name
+    float fTime = 30.0  + RoundsToSeconds(nDuration);
+    //After effects are removed we apply the immunity to mind spells to the target
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, fTime,TRUE,-1,CasterLvl);
+
+DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
+// Getting rid of the local integer storing the spellschool name
 }
 

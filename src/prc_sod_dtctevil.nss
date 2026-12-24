@@ -1,3 +1,4 @@
+#include "prc_inc_core"
 //::///////////////////////////////////////////////
 //:: Slayer of Domiel Detect Evil
 //:: prc_sod_dtctevil.nss

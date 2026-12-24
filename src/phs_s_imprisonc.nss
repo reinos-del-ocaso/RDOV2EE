@@ -12,7 +12,7 @@
 //:: Created By: Jasperre
 //::////////////////////////////////////////////*/
 
-#include "PHS_INC_CONSTANTS"
+#include "phs_inc_constant"
 
 // Creates a random globe effect at a random location (using oWP, as the
 // center of the area)

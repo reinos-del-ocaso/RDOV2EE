@@ -1,8 +1,4 @@
-#include "inc_item_props"
-#include "prc_feat_const"
-#include "inc_combat"
 #include "prc_inc_clsfunc"
-#include "nw_i0_spells"
 
 void OnEquip(object oPC,object oSkin,int iLevel,object  oWeapR)
 {
@@ -37,13 +33,13 @@ void main()
 
     if (GetHasFeat(FEAT_LEGENDARY_PROWESS,oPC))
         SetCompositeBonus(oSkin,"ManArmsAC",2,ITEM_PROPERTY_AC_BONUS);
-   
+
     if (GetHasFeat(FEAT_MASTER_CRITICAL,oPC))
-        ImpCrit(oPC,GetPCSkin(oPC));
+        DelayCommand(6.0f, ImpCrit(oPC, oSkin));
 
     if (iEquip ==1)
     {
-       OnUnEquip(oPC,oSkin,iAtk,GetPCItemLastUnequipped());
+       OnUnEquip(oPC,oSkin,iAtk,GetItemLastUnequipped());
     }
     else
     {
@@ -57,6 +53,6 @@ void main()
     }
     else
     {
-        RemoveEffectsFromSpell(oPC, SPELL_MANATARMS_DAMAGE);
+        PRCRemoveEffectsFromSpell(oPC, SPELL_MANATARMS_DAMAGE);
     }
 }
