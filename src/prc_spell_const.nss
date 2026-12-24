@@ -832,7 +832,7 @@ const int SPELL_SEEKING_RAY                         = 1837;
 const int SPELL_SLASHING_DISPEL                     = 1838;
 const int SPELL_SONIC_SHIELD                        = 1839;
 const int SPELL_SURE_STRIKE                         = 1840;
-const int SPELL_TRUE_RESURRECTION                   = 3308;
+const int SPELL_TRUE_RESURRECTION                   = 19604;
 const int SPELL_CALM_EMOTIONS                       = 1852;
 const int SPELL_FROGS_AND_FISH                      = 2646;
 const int SPELL_REPULSION                           = 1853;
@@ -1735,7 +1735,7 @@ const int SPELL_CONCECRATE = 2167; // RDO
 
 const int SPELL_SOL_CONCECRATE = 2108; // RDO
 
-const int SPELL_MARTIAL_FLURRY = 1505; // RDO
+const int SPELL_MARTIAL_FLURRY = 3995; // RDO
 
 const int SPELL_FOM_DIVINE_SONG_BLESS = 2300; // RDO
 
@@ -1819,15 +1819,15 @@ const int SPELL_CORRUPTER_OWLS_WISDOM = 2067; // RDO
 
 const int SPELL_CORRUPTER_CATS_GRACE = 2064; // RDO
 
-const int SPELL_CORRUPTER_DESECRATE = 2065; // RDO
+const int SPELL_CORRUPTER_DESECRATE = 2342; // RDO
 
 const int SPELL_CORRUPTER_MAGIC_CIRCLE_AGAINST_GOOD = 2073; // RDO
 
-const int SPELL_CORELLON_DAM = 3311; // RDO
+const int SPELL_CORELLON_DAM = 19607; // RDO
 
-const int SPELL_CORELLON_AC = 3312; // RDO
+const int SPELL_CORELLON_AC = 19608; // RDO
 
-const int SPELL_CORELLON_WRATH = 3313; // RDO
+const int SPELL_CORELLON_WRATH = 19609; // RDO
 
 const int SPELL_CREATE_MAGIC_TATOO = 3166; // RDO
 

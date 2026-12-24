@@ -1,0 +1,21 @@
+# PRC8: 2DA, TLK y haks (12/2026)
+
+## Numeracion (la de PRC8 gana en clases, dotes, razas y conjuros)
+- Dotes propias que chocaban (3646 y 5200-5350, salvo Carga 5322): viejo + 21800 (quedan en 27003-27150).
+- Conjuros propios que chocaban (840, 3300-3335, 4072-4091): desde 19596.
+- `iprp_feats` de PRC8 571-588 movidas a 20571+ (las filas 571-595 siguen siendo nuestros modificadores de CR).
+- Habilidades: orden propio; las tablas de PRC8 se reindexan {0:34,27:36,28:27,30:37,32:28,37:29,7:43}.
+- Tabla vieja -> nueva: `Tools/prc8/mapa.json`. Script de mezcla: `Tools/prc8/mezcla.py`.
+
+## Reglas de la mezcla
+- Celda nuestra si la habiamos cambiado respecto del PRC viejo; si no, la de PRC8.
+- Dotes generales nuevas de PRC8: ocultas (`ALLCLASSESCANUSE=0`) salvo las de `activar.json`.
+- TLK: parte de `rdo_v1`; se agregan textos de PRC8 traducidos con lo ya traducido o con el `dialog.tlk` EE en espanol; el resto queda en ingles.
+
+## Haks y modulo
+- Nuevos: `rdo_2da_prc8` (primero en la lista), `rdo_top_v1g`, `acpv40_rdo`, `cep2_add_sb_rdo` (copias sin scripts), `prc8_misc`, `prc8_textures`; TLK `rdo_prc8`.
+- Los haks no llevan scripts: todo script vive en `src/`.
+- Variables del modulo: `PRC_BARD_DISALLOW_NEWSPELLBOOK`, `PRC_SORC_DISALLOW_NEWSPELLBOOK`, `PRC_DISABLE_WOL_GAIN`.
+
+## Comprobar compilacion
+No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impacto desconocido, varios de sus usuarios (`rdo.py incluye`); en ultima instancia, esperar la GitHub Action.

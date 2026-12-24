@@ -32,6 +32,8 @@ Como se conectan: el **SGE** de una zona elige una tabla de `rs_ade` y llama a u
 al morir, el **SPC** reparte XP segun ese FAE, el CR y el nivel del party; **QST** reutiliza el RS (area `QSTsolo`, CR efectivo) y paga XP por su cuenta;
 **IPS** aporta nivel/CR de items al RS (`ips_basic_inc`) y las maldiciones se acoplan al SPC.
 
+PRC8 (2DA, TLK, haks y numeracion nueva de dotes/conjuros): `references/prc8.md`. Al comprobar compilacion, compilar solo lo tocado.
+
 ## Comandos (`python3 -I .claude/skills/rdo-modulo/scripts/rdo.py <cmd>`; todos aceptan `--json`)
 
 | comando | para que |

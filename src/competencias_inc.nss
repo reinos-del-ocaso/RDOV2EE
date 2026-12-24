@@ -72,7 +72,7 @@ const int Item_WEAPON_PROFICIENCY_SIMPLE_DRUID_MONK_ROGUE           = 14;
 const int Item_WEAPON_PROFICIENCY_SHURIKEN                          = 15;
 
 // Linea del feats.2da a partir de la cual se suman los indices del baseitems.2da para cada tipo de arma exotica
-const int Item_WEAPON_PROFICIENCY_EXOTIC_BASEVALUE  = 5200;
+const int Item_WEAPON_PROFICIENCY_EXOTIC_BASEVALUE  = 27000;
 
 // Devuelve el tipo de proficiencia necesaria para usar oItem
 // con la forma Item_WEAPON_PROFICIENCY_* si no es exotica.
