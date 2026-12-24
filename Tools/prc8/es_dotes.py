@@ -952,3 +952,94 @@ for _f,(_n,_t) in _fam10.items():
         _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
         _n10+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
 print('dotes traducidas tanda 10',_n10)
+
+# ---- tanda 11 ----
+_ES11={
+4657:_K('Cambio de forma rakshasa','Según la raza.','tomás la forma de un humanoide hasta un tamaño mayor o menor; ganás sus armas naturales y tamaño, pero conservás tus aptitudes.',True,_RA),
+4546:_K('Saliva kapak','Kapak.','el macho envenena su arma lamiéndola (1d6 de Destreza, 3 asaltos, acción de asalto completo); la hembra segrega un agente curativo.',True,_RA),
+4565+1:_K('Transformación (shifter)','Shifter.','una vez por día asumís rasgos de tus ancestros: +2 a una característica y otro beneficio durante 3 + Constitución asaltos (más uno por dote de shifter).',True,_RA),
+4965:_K('Fuerza de dos','Kalashtar.','+1 a Voluntad mientras estés concentrado psiónicamente; gastando 1 punto de poder y la concentración sube a +5 un asalto.',True,_RA),
+5386:_K('Furia wildren','Wildren.','una vez por día, si recibiste daño, al empezar tu turno entrás en furia 1 asalto: +4 Fuerza y -2 CA.',True,_RA),
+4683:('Fuego feérico','Un resplandor rodea a los objetivos: pierden la ocultación por oscuridad, contorno borroso, desplazamiento o invisibilidad.'),
+25992:_K('Desafío vegetal','Poder detectar animales o plantas.','expulsás (sin destruir) criaturas vegetales como un clérigo bueno a los muertos vivientes, 3 + Carisma veces por día.',True,'General'),
+25993:_K('Control de plantas','Desafío vegetal, poder hablar con las plantas.','reprendés o comandás plantas como un clérigo maligno a los muertos vivientes.',True,'General'),
+3114:_K('Invocar ira divina','Saber 26, Expulsión adicional, conjuros de nivel 9, Castigar.','gastás una expulsión para fulminar a una criatura a 18 metros (Fortaleza CD 10 + la mitad del nivel de expulsión + Carisma).',True,'Épica'),
+3115:_K('Vigor divino épico','Carisma 19, Vigor divino, Gran constitución.','gastás una expulsión: +20% de velocidad y +6 Constitución durante tu Carisma turnos; podés darlo a quienes toques.',True,'Épica'),
+24025:_K('Presencia intimidante','Carisma 13, ataque base +1.','como acción estándar, un rival debe salvar Voluntad (CD 10 + la mitad de tu nivel + Carisma) o queda estremecido 10 minutos.',True,'General'),
+24038:_K('Elegido del mal','Constitución 13 y otra dote vil.','como acción inmediata sufrís 1 de daño de Constitución y ganás un bonificador de perspicacia igual a tus dotes viles.',True,'Vil'),
+5282:_K('Agonía profana','Expulsar, dominio de Muerte o Destrucción.','gastás una reprensión: una criatura a 9 metros sufre 3d6 y queda indispuesta 1 asalto (Fortaleza para resistir).',True,'General'),
+5370:_K('Golpe imponente','Fuerza 25, Ataque poderoso, tamaño Grande.','restás 4 al ataque; un rival más pequeño debe salvar Reflejos o sale despedido.',True,'General'),
+26013:_K('Llave estranguladora','Golpe sin arma mejorado, Presa mejorada, Puño aturdidor.','si inmovilizás a un rival 1 asalto completo, debe salvar Fortaleza o queda inconsciente.',False,'General'),
+24738:_K('Salpicadura ácida','Poder lanzar conjuros de nivel 2.','mientras tengas un conjuro de ácido de nivel 2 o más disponible, lanzás un orbe ácido (toque a distancia, 1,5 metros y 1d6 por nivel de ese conjuro).',True,'De reserva'),
+24749:_K('Velo de sombras','Poder lanzar conjuros de nivel 2.','mientras tengas un conjuro de oscuridad de nivel 2 o más, un objetivo a 9 metros que falle Voluntad ve a todos con ocultación.',True,'De reserva'),
+4472:_K('Visionario parangón','Conocimiento de conjuros 24 y sus invocaciones previas.','ves como con Visión verdadera y sumás el doble de tu Sabiduría a Escuchar, Averiguar intenciones y Avistar.',False,'Épica'),
+4473:_K('Maestro de las sombras','Conocimiento de conjuros 24 y sus invocaciones previas.','como acción estándar te envolvés en sombras: 50% de posibilidad de fallo contra vos.',True,'Épica'),
+3516:_K('Furia poderosa','Fuerza 21, Constitución 21, furia.','una furia más potente. No hace nada si no sumás al menos 15 niveles de bárbaro o clases afines.',False,'General'),
+3403:_K('Rayo: hechizar persona','Adepto ocular 1.','rayo de toque a distancia: Voluntad (CD 10 + la mitad del nivel + Carisma) o se vuelve amistoso por unos asaltos.',True),
+3409:_K('Rayo: telequinesis','Adepto ocular 7.','rayo: dos salvaciones de Voluntad; si falla la primera suelta lo que empuña, y la segunda agrega otro efecto.',True),
+3411:_K('Rayo: desintegrar','Adepto ocular 9.','rayo: Fortaleza o queda desintegrado y sus objetos caen al suelo.',True),
+2562:_K('Perfección elemental','Sabio elemental 10.','ganás los beneficios de un elemental (inmune a veneno, sueño, parálisis, aturdimiento, críticos y furtivos) y sus ataques especiales.'),
+2800:_K('Defensa astuta','Duelista 1 o Maestro de iaijutsu 1.','sumás Inteligencia a la CA sin armadura (el duelista, con el tope de su nivel).'),
+3419:_K('Enardecer','Sacerdote de guerra 2.','con un discurso, los oyentes ganan un bonificador de moral contra efectos mentales: +2, y +2 más cada nivel par.',True),
+3579:_K('Proyección','Baelnorn 3.','tres veces por día creás una proyección espectral con la que ves, oís, hablás y lanzás conjuros; sufrís la mitad de su daño.',True),
+2691:_K('Presencia espantosa','Puño de Hextor 3.','una vez por día asustás a quienes fallen la salvación durante 5d6 asaltos; los que salvan quedan estremecidos.',True),
+2758:_K('Censurar demonios','Caballero del Cáliz 1.','como expulsar: los demonios a 9 metros deben salvar Voluntad o quedan aturdidos 1 asalto.',True),
+4188:_K('Hoja brillante','Hoja brillante 9.','tu espada larga gana 1d6 eléctrico, 2d6 divino contra el mal y +20 al ataque durante tu nivel + Carisma asaltos.',True),
+4314:_K('Frenesí inmortal','Frenético 4.','en frenesí seguís luchando aunque tus puntos de golpe caigan a 0; los efectos se aplican al terminar.'),
+4322:_K('Rencor','Cazador de enemigos 1.','un golpe potente que suma de 1d6 a 5d6 de daño contra tu enemigo odiado.',True),
+4324:_K('Resistencia a conjuros contra el enemigo odiado','Cazador de enemigos 4.','contra sus conjuros tenés resistencia a conjuros 15 + tu nivel de clase.'),
+4321:_K('Ambidestreza absoluta','Tempestad 8.','con armadura ligera o sin armadura, los penalizadores por dos armas se reducen en 2 más.'),
+3000:_K('Maestría de los elementos (normal)','Archimago 1.','devuelve a su elemento original los conjuros de ácido, frío, fuego, electricidad o sonido.',True),
+4418:_K('Golpe sin armas','Discípulo shou 1.','mejorás tu daño sin armas según tu nivel (sumando niveles de monje) y podés usar Ráfaga marcial con él.'),
+3028:_K('Masa cenagosa','Maestro del cieno 2.','arrojás una masa del material de tus toques cenagosos, como arma arrojadiza con salpicadura.',True),
+27145:_K('Ira de Corellon','Campeón de Corellon 8.','como acción gratuita, un arma gana +2 sagrado al ataque y 2d6 de daño extra.',True),
+2913:('Opciones del cambiaformas','Elegí formas conocidas para Forma salvaje mayor o épica y asignalas a los espacios de cambio rápido.'),
+2900:_K('Forma salvaje mayor','Cambiaformas.','elegís una criatura y adoptás su forma; los usos por día y los tipos disponibles aumentan con el nivel.',True),
+2409:_K('Fabricar instrumentos musicales','Maestro arpista 5.','con la dote de fabricación de maestro arpista creás instrumentos mágicos.'),
+5415:_K('Hoja enredadora reth dekala','Cruzado 4, una maniobra de Espíritu devoto.','un tajo a las piernas que, si impacta, frena el movimiento del rival 1 asalto.',True,_RA),
+5412:_K('Golpe intimidante reth dekala','Cruzado 5, una maniobra de Espíritu devoto.','una llama azul cubre al rival golpeado durante 1 minuto (Voluntad niega).',True,_RA),
+5416:_K('Muro de hojas reth dekala','Hoja de guerra 2.','como acción rápida, bloqueás un ataque con una tirada de ataque propia.',True,_RA),
+5413:_K('Muerte desde arriba reth dekala','Maestro de la espada o hoja de guerra 4, una maniobra de Garra del tigre.','saltás y caés sobre el rival con un golpe demoledor.',True,_RA),
+22863:_LK('Dejar tonto',1,'desde el nivel 6, los Guanteletes del matón aplican Toque de idiotez al dañar; si fallás el ataque, se pierde el uso.'),
+22865:_LK('Puñetazo relámpago',3,'desde el nivel 19, una vez por día, cargás los guanteletes con Cadena de relámpagos para el siguiente golpe.'),
+22741:_LK('Alarido de batalla',2,'desde el nivel 14, una vez por día, usás Grito (CD 16, o 14 + Carisma; nivel de lanzador 11); desde el 17, Grito mayor.'),
+22758:_LK('Golpe aprisionador',3,'desde el nivel 20, una vez por día, aprisionás bajo tierra al enemigo golpeado (Voluntad niega).'),
+4059:_DOM('Familia','Familia','acción gratuita: protegés a tantas criaturas como tu Carisma con +4 a la CA 1 asalto por nivel','Protección divina (1) y otros'),
+4042:_DOM('Cieno','Cieno','reprender o comandar cienos 3 + Carisma veces por día (todavía no implementado)','Grasa (1) y otros'),
+4057:_DOM('Escamosos','Escamosos','reprender o comandar reptiles 3 + Carisma veces por día (todavía no implementado)','Colmillo mágico (1) y otros'),
+4055:_DOM('Nobleza','Nobleza','una vez por día, +2 a ataques, habilidades, daño y salvaciones de tus aliados durante tu Carisma asaltos','los de su lista'),
+2003:_DOM('Muerte','Muerte','un toque mortal por día: tirás 1d6 por nivel de clérigo y, si iguala sus puntos de golpe, muere','los de su lista'),
+4049:_DOM('Mediano','Mediano','una vez por día sumás Carisma a Saltar, Esconderse y Moverse sigilosamente durante 10 minutos','Camuflaje (1), Gracia felina y otros'),
+25140:('Poderes del dominio de Suerte','Ganás la dote Suerte de los héroes. Conjuros: Escudo entrópico (1), Lanzar maldición (2), Protección contra los elementos (3), Libertad de movimiento (4), Romper encantamiento (5) y otros.'),
+5038:_EP('Ráfaga de ánimas','Evocación de frío, alcance largo, 6 metros: 10d6 (Reflejos mitad). Hasta 10 enemigos que mueran pueden volver a servirte.'),
+5040:_EP('Ventisca de ánimas','Evocación de frío, alcance largo, 6 metros: 20d6 (Reflejos mitad). Hasta 5 enemigos que mueran pueden volver a servirte.'),
+5046:_EP('Salto de batalla','Teletransporte, 20 asaltos. Si un enemigo entra en tu aura de 3 metros, te alejás para seguir lanzando.'),
+5048:_EP('Consejo celestial','Adivinación. Consultás a un ser de los planos celestiales en busca de conocimiento.'),
+5082:_EP('Palabras diabólicas','Adivinación. Consultás a un ser del abismo en busca de conocimiento.'),
+5056:_EP('Sentido certero','Transmutación, toque, de 5 a 10 turnos. Mejora mucho la puntería en combate.'),
+5060:_EP('Invierno terrible','Evocación de frío, toda la zona, 20 horas. 2d6 de frío por asalto a las criaturas sin protección.'),
+5062:_EP('Caballero dragón','Conjuración de fuego. Convocás un dragón rojo adulto durante 20 asaltos.'),
+5068:_EP('Ladrón de magia','Abjuración, alcance medio. Robás el mejor conjuro de un lanzador y lo convertís en pergamino (Voluntad niega).'),
+5074:_EP('Repulsión épica','Abjuración, toque, 24 horas. Un tipo de criatura elegido no puede acercarse al protegido.'),
+5102:_EP('Potenciación hercúlea','Transmutación, toque, 20 horas. El objetivo gana los tres grandes atributos de Hércules.'),
+5106:_EP('Campo sanguijuela','Nigromancia, alcance largo, 12 metros, 1 asalto por nivel: 4d6 de energía negativa por asalto y lo perdido te cura (Voluntad niega).'),
+5108:_EP('Artesano legendario','Transmutación. Permite crear y mejorar objetos poderosos.'),
+5136:_EP('Salva psiónica','Encantamiento mental, alcance medio: la criatura que falle Voluntad cae en una debilidad mental creciente.'),
+5162:_EP('Diablos gemelos','Convocación maligna. Dos diablos de la sima avanzados te obedecen 1 turno por nivel.'),
+}
+_fam11={
+3898:('Gracia arcana dracónica',_c('Dracónica','Hechicero 1, Herencia dracónica.','sacrificás un conjuro espontáneo para ganar a las salvaciones su nivel durante 1 asalto. Requiere los libros de conjuros nuevos.',True)),
+4152:('Agrandamiento dracónico',_c(_CL,'Discípulo del dragón 15.','tu tamaño crece una categoría (y otra cada 10 niveles), hasta Colosal, con sus cambios de ataque, CA y daño.')),
+}
+_t11={f:_txt3(FT.rows[f]) for f in list(_ES11)+list(_fam11) if f in FT.rows}
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_n11=0
+def _grupo11(f): return _porTexto.get(_t11.get(f),[]) if _t11.get(f) else []
+for _f,(_n,_t) in _ES11.items():
+    for _g in _grupo11(_f): _n11+=_p6(_g,_n,_t)
+for _f,(_n,_t) in _fam11.items():
+    for _g in _grupo11(_f):
+        _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
+        _n11+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
+print('dotes traducidas tanda 11',_n11)
