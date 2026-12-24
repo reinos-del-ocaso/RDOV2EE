@@ -70,6 +70,12 @@ Cuenta personal del banco: ventana `kpb_cuenta` (`kpb_nui_inc`, la abre el dialo
 
 `mod_onunacquire` (`devolverArmaPerdida`): si un PJ en combate pierde un arma (baseitems `WeaponType`) y queda en el suelo (desarme), a los 0,2 s se copia de vuelta al inventario y se destruye la del suelo. Borra la marca `pj` antes de copiar; `RDOdevArma` calla el aviso "toma un/a" de `cib_frente`; `RDOdevReciente` (3 s) evita bucles con sistemas que tiran items (`Item_tirar`). Tambien vuelve un arma tirada a proposito en combate. Sin probar en el juego.
 
+## Scripts y haks (12/2026)
+
+- **Todo script va en `src/`, ninguno en un hak** (un hak pisa al modulo). No agregar haks de scripts al `module.ifo` (`prc8_scripts`, `prc8_spells`, `prc8_include`, etc.).
+- Los de los haks viejos ya estan copiados a `src/`; los que no compilan contra los includes del modulo estan en `Tools/compile_ignore.txt` y usan el `.ncs` original.
+- Pendiente: `rdo_top_v1e`, `acpv40` y `cep2_add_sb_v1` todavia traen scripts. Seis difieren del modulo y hoy manda el hak: `acp_chkdm`, `acp_s3_diffstyle`, `colors_inc`, `zep_cr_nocheat`, `zep_cr_stop_abrt`, `zep_inc_craft`. Sin revisar: `cep2_core0`, `rdo_visup_1`, `wsf10`.
+
 ## Que NO hace este skill
 
 No ejecuta el juego ni compila (eso lo hace el CI). Las calculadoras `fae` y `sobrenivel` replican el codigo NWScript a la fecha del indice: si cambian las constantes,
