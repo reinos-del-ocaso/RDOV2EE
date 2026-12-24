@@ -42,6 +42,8 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 
 - Maniobras (`prc_inc_combmove`): d20 + ataque contra `RDO_Sujetar` del defensor; el radial no incluye Trip ni Disarm de PRC8. `feat_charge` quedo sin uso.
 
+- Sin dote PRC Options. Los conjuros epicos se manejan en el colocable `rdo_tomo_epico` (`rdo_tomo` abre `prc_switchesc`).
+
 ## Archmage y velocidad (12/2026)
 
 - `rdo_arcana_inc.nss`: cada High Arcana cuesta un espacio (Fuego arcano 9, Elementos 8, Formas 6, Poder de conjuro 5, Aptitud sortilega 5). Se re-gasta tras descansar/entrar/subir (`rdo_arcana`) y `inc_bat_hechizos` no lo devuelve.
