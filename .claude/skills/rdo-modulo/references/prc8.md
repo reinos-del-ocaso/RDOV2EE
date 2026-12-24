@@ -55,7 +55,7 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 - Traducciones de dotes: `Tools/prc8/es_dotes.py` (lo ejecuta `mezcla.py`).
 - Dotes que la mezcla ocultaba porque PRC8 les cambio el nombre (Lanzador experto, etc.): `Tools/prc8/disp.py`. Al actualizar PRC8, comparar `allclassescanuse` contra la tabla anterior.
 - Dominio Animal: lo resuelve el configurador `summon.dlg` (ramas con condicion `rdo_sumdom` que ofrecen las criaturas del nivel siguiente; en nivel 9 `rdo_sumdom9` pone cantidad multiple). `nw_s0_summon.nss` no lo mira.
-- Traducciones en curso (el responsable pidio terminarlas sin preguntar): van 17 tandas en `es_dotes.py` (se aplican por texto original a todas las filas iguales). Faltan dotes de clase, despues conjuros y resto del TLK.
+- Traducciones en curso (el responsable pidio terminarlas sin preguntar): van 18 tandas en `es_dotes.py` (se aplican por texto original a todas las filas iguales). Faltan dotes de clase, despues conjuros y resto del TLK.
 - Baston sin encantar: `craft_staff.uti`, en `tiendadearticulo` y sus copias en areas. Appraise Magic Value: `prc_ft_apmagval`.
 
 ## Archmage y velocidad (12/2026)
@@ -65,4 +65,4 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 - Velocidad por raza: switch `PRC_PNP_RACIAL_SPEED` en module.ifo (columna Endurance de racialtypes.2da). El tamaño no cambia la velocidad (3.5).
 - Traducciones: las filas 10000-19500 de feat.2da son dotes-conjuro (descripcion del conjuro); se traducen junto con los conjuros, no con las dotes de clase (q12.py las excluye).
 - Alcance de las traducciones (responsable, 24/12/2026): solo lo activo. Dotes de las clases habilitadas y conjuros de sus listas; lo desactivado y los rituales de legado (no hay objetos de legado en el modulo) quedan en ingles. /tmp/m8/q17.py cuenta los conjuros activos pendientes.
-- OJO: q12.py corta cada descripcion a 330 caracteres (p(d,l,330)); traducir desde /tmp/m8/q19.py (texto completo). Revision contra texto completo en curso (/tmp/m8/trunc.json, 367 descripciones ordenadas por fila): revisadas hasta la fila 5036.
+- OJO: q12.py corta cada descripcion a 330 caracteres (p(d,l,330)); traducir desde /tmp/m8/q19.py (texto completo). Revision contra texto completo en curso (/tmp/m8/trunc.json, 367 descripciones ordenadas por fila): revisadas hasta la fila 5411.

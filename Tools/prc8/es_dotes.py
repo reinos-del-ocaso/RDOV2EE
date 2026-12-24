@@ -1399,3 +1399,66 @@ for _f in set(_ADD):
 for _f,(_d,_n) in _cambios.items():
     for _g in _porTexto.get(_d,[]): _n17+=_p6(_g,_nom3(FT.rows[_g]),_n)
 print('dotes corregidas tanda 17',_n17,len(_cambios))
+
+# ---- tanda 18: cuarta parte de la revision ----
+_REP={5289:'cae derribado',5290:'queda atontado 1 asalto'}
+_ADD={
+5038:'Esos muertos se levantan como esqueletos que te sirven indefinidamente.',
+5040:'Esos muertos se levantan como tumularios que te sirven indefinidamente.',
+5050:'Da inmunidad a derribo, conjuros mentales, críticos y ataques furtivos.',
+5056:'Otorga +20 al ataque.',
+5068:'El lanzador pierde ese espacio por el resto del día; vos podés usarlo ya o guardarlo.',
+5076:'Se puede disipar.',
+5080:'Cubre parálisis, enredar, inmovilizar persona, monstruo y animal, lentitud, aturdimiento y telaraña.',
+5086:'Necesitás una gema de valor suficiente; podés liberar después a la criatura, con la misma actitud que tenía.',
+5088:'Cuanto más distintos sean los alineamientos, más daño.',
+5098:'Son 10d6 de cada tipo y también daña objetos.',
+5100:'Exige haber investigado antes la versión individual. +1d4+5 a Fuerza, Destreza y Constitución.',
+5102:'+1d4+5 a Fuerza, Destreza y Constitución.',
+5106:'Los muertos vivientes, en cambio, se curan.',
+5112:'La erupción hace 20d8 de fuego (Reflejos mitad) y la lava 10d8 por asalto (Fortaleza mitad). Tras 5 asaltos dentro, Fortaleza o petrificado.',
+5114:'Conservan mente, nivel, puntos de golpe y aptitudes, con el cuerpo de un pingüino.',
+5116:'Mata al instante a criaturas de menos de 50 DG (Fortaleza CD 30 + característica; si salva, 3d6+20).',
+5120:'Dura hasta que muera o logre una salvación de Voluntad.',
+5124:'Las criaturas caóticas quedan aturdidas un tiempo. Cada uso puede mermar tus tendencias caóticas.',
+5126:'+50 a Avistar y Buscar durante 30 segundos.',
+5130:'La enfermedad es la Perdición viscosa.',
+5136:'Cada asalto, otra salvación o pierde 1 de Inteligencia y Sabiduría, hasta 3.',
+5138:'1d6 de fuego por asalto (Reflejos niega cada vez). La tormenta queda fija aunque te vayas.',
+5140:'Aparece una lista de jugadores muertos para elegir.',
+5146:'Pierde cada asalto un conjuro o espacio, del nivel más alto al más bajo, sin darse cuenta.',
+5148:'Cada barrera absorbe 1d12+10 niveles de conjuros antes de caer.',
+5150:'Puede traer drider, contemplador, illithid, mole sombría o 2-3 devoradores de batalla, con 1 DG extra cada 2 niveles de lanzador.',
+5156:'Tres salvaciones de Fortaleza por asalto; cada fallo quita 1 de Constitución, Fuerza o Destreza, sin bajar de 3.',
+5160:'Inmunidad permanente a veneno y enfermedad, regeneración +1 y +5 a Constitución.',
+5168:'Se activa desde el menú radial con Errar sin ser visto, las veces que quiera.',
+5170:'Recibís un látigo de Shar que ciega a los alcanzados; al terminar queda sin encantamientos.',
+5177:'No afecta a inmunes a críticos.',
+5178:'Si la iniciás tenés que desequipar el arma de una mano; con arma ligera podés seguir atacando sin el -4.',
+5179:'Alcance como piedras de honda, +1 a ataque y daño; cada piedra hace 1d6+1 (2d6+2 contra muertos vivientes).',
+5213:'CD 10 + la mitad de tu nivel + Carisma.',
+5269:'Es un efecto de miedo.',
+5282:'La salvación (CD 10 + la mitad de tu nivel + Carisma) evita el daño pero no el malestar.',
+5289:'CD 10 + la mitad de tu nivel + Fuerza.',
+5290:'CD 10 + la mitad de tu nivel + Fuerza.',
+5370:'CD de Reflejos igual al daño hecho; sale despedido 3 metros y cae derribado.',
+5386:'Se acumula con efectos similares, como la furia de bárbaro.',
+5410:'Cada golpe cura 2 puntos de golpe a vos o a un aliado a 9 metros.',
+5411:'Quien intente moverse cerca provoca un ataque de oportunidad.',
+}
+_n18=0
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_cambios={}
+for _f in set(_ADD):
+    if _f not in FT.rows: continue
+    _d=_txt3(FT.rows[_f])
+    if not _d: continue
+    if _f in _REP: _d0=_d; _dn=_d.replace('sufre un efecto adicional',_REP[_f])
+    else: _d0=_d; _dn=_d
+    _i=_dn.find('  Uso:')
+    _n=(_dn+' '+_ADD[_f]) if _i<0 else (_dn[:_i]+' '+_ADD[_f]+_dn[_i:])
+    if _n!=_d: _cambios[_f]=(_d,_n)
+for _f,(_d,_n) in _cambios.items():
+    for _g in _porTexto.get(_d,[]): _n18+=_p6(_g,_nom3(FT.rows[_g]),_n)
+print('dotes corregidas tanda 18',_n18,len(_cambios))
