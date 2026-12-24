@@ -110,6 +110,26 @@ void main()
 
     }
 
+    // (12/2026) Dominio Animal: invoca la criatura elegida para el nivel siguiente (misma cantidad).
+    if(GetHasFeat(FEAT_ANIMAL_DOMAIN_POWER, OBJECT_SELF))
+    {
+        int nNivel = 0;
+        if(nSpellID == SPELL_SUMMON_CREATURE_I) nNivel = 1;
+        else if(nSpellID == SPELL_SUMMON_CREATURE_II) nNivel = 2;
+        else if(nSpellID == SPELL_SUMMON_CREATURE_III) nNivel = 3;
+        else if(nSpellID == SPELL_SUMMON_CREATURE_IV) nNivel = 4;
+        else if(nSpellID == SPELL_SUMMON_CREATURE_V) nNivel = 5;
+        else if(nSpellID == SPELL_SUMMON_CREATURE_VI) nNivel = 6;
+        else if(nSpellID == SPELL_SUMMON_CREATURE_VII) nNivel = 7;
+        else if(nSpellID == SPELL_SUMMON_CREATURE_VIII) nNivel = 8;
+        if(nNivel > 0)
+        {
+            int nMayor = GetCampaignInt("summons", IntToString(nNivel + 1), OBJECT_SELF);
+            // Si no eligio criatura para ese nivel, queda la del nivel lanzado.
+            if(nMayor > 0) sSummon = IntToString(nMayor);
+        }
+    }
+
     if(StringToInt(sSummon) < 100)
     {
         sSummon = "0"+sSummon;
