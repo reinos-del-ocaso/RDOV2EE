@@ -1305,3 +1305,43 @@ for _f in set(_DOMS)|set(_ADD):
 for _f,(_d,_n) in _cambios.items():
     for _g in _porTexto.get(_d,[]): _n15+=_p6(_g,_nom3(FT.rows[_g]),_n)
 print('dotes corregidas tanda 15',_n15,len(_cambios))
+
+# ---- tanda 16: segunda parte de la revision ----
+_ADD={
+3139:'Solo afecta a muertos vivientes.',
+3163:'Podés sufrir tanto daño como quieras mientras sigas vivo y consciente. Cuando deje de sangrar podés volver a activarlo, aunque no hayas recuperado la Constitución.',
+3165:'Las criaturas buenas reconocen la luz como señal de tu pureza.',
+3236:'Usos por día iguales a tu bonificador de Carisma. El beso también atonta a quien lo recibe (salvación normal).',
+3238:'Una vez por día; no cuesta oro pero sí 6 puntos de experiencia.',
+3248:'Solo afecta a criaturas malignas.',
+3257:'No atonta a constructos, cienos, plantas, muertos vivientes, incorpóreos ni inmunes a críticos.',
+3353:'Si tomás la dote una segunda vez, el daño sube a 1d6.',
+3403:'Los asaltos son iguales a tu nivel de lanzador. Solo funciona contra humanoides.',
+3404:'Dura tantos asaltos como tu nivel de lanzador.',
+3408:'Dura tantos asaltos como tu nivel de lanzador.',
+3409:'Si falla la segunda, además sale despedido lejos de vos.',
+3411:'Si salva, sufre 5d6 de daño.',
+3419:'Dura 5 minutos más 1 por nivel de sacerdote de guerra, y vos también lo ganás.',
+3420:'Es una acción de movimiento y exige concentración. La muerte llega igual a -20 puntos de golpe, y al terminar se aplica todo el daño.',
+3516:'Al entrar en furia ganás +8 de Fuerza y Constitución y +4 de moral a Voluntad, en lugar de los bonos normales.',
+3531:'El bonificador es +1 en el nivel 1, +2 en el 4, +3 en el 6 y +4 en el 8; puede superar +5 pero el total del arma no pasa de +10. Solo funciona en tus manos.',
+3535:'Dura 1 asalto por nivel de duelista arcano y no se suma a Filo afilado ni a otros efectos similares.',
+3579:'La proyección puede empujar o levantar objetos pequeños, pero no cargarlos, y no tiene tus poderes especiales.',
+3897:'Con 2 dotes dracónicas o menos ganás visión en penumbra; con 3, visión en la oscuridad; con 4, además sentido ciego. El bonificador es igual a tu número de dotes dracónicas. Sin sangre de dragón ni Ala veloz perderás el nivel o no podrás subir.',
+3898:'Si sos bardo o hechicero y no usás los libros de conjuros nuevos, se te convertirá a ellos.',
+3899:'CD 10 + nivel del conjuro + Carisma. El aliento es cono con fuego, frío o sonido, y línea con ácido o electricidad.',
+}
+_n16=0
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_cambios={}
+for _f in set(_ADD):
+    if _f not in FT.rows: continue
+    _d=_txt3(FT.rows[_f])
+    if not _d: continue
+    _i=_d.find('  Uso:')
+    _n=(_d+' '+_ADD[_f]) if _i<0 else (_d[:_i]+' '+_ADD[_f]+_d[_i:])
+    if _n!=_d: _cambios[_f]=(_d,_n)
+for _f,(_d,_n) in _cambios.items():
+    for _g in _porTexto.get(_d,[]): _n16+=_p6(_g,_nom3(FT.rows[_g]),_n)
+print('dotes corregidas tanda 16',_n16,len(_cambios))
