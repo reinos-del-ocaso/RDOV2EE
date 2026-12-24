@@ -34,6 +34,13 @@ void main() {
     if( nClase != CLASS_TYPE_WIZARD && nClase != CLASS_TYPE_SORCERER && nClase != CLASS_TYPE_BARD )
         return; // no es un conjuro arcano: sigue normal y el modo queda activado
 
+    // Uno por asalto: al interceptarlo no se gasta accion y si no se podrian encadenar sin limite
+    if( GetLocalInt( oPC, "RDOarcanaEspera" ) ) {
+        NWNX_Events_SkipEvent();
+        FloatingTextStringOnCreature( "Todavía no: un conjuro por asalto.", oPC, FALSE );
+        return;
+    }
+
     int nMeta = StringToInt( NWNX_Events_GetEventData( "META_TYPE" ) );
     object oTarget = StringToObject( NWNX_Events_GetEventData( "TARGET" ) );
     int nNivel = StringToInt( Get2DACache( "spells", nClase == CLASS_TYPE_BARD ? "Bard" : "Wiz_Sorc", nSpell ) );
@@ -45,7 +52,12 @@ void main() {
             return;
         }
         NWNX_Events_SkipEvent();
-        DeleteLocalInt( oPC, RDO_FUEGO_VAR );
+        if( !LineOfSightObject( oPC, oTarget ) ) {
+            FloatingTextStringOnCreature( "No tenés línea de visión con el objetivo.", oPC, FALSE );
+            return;
+        }
+        SetLocalInt( oPC, "RDOarcanaEspera", TRUE );
+        DelayCommand( 6.0, DeleteLocalInt( oPC, "RDOarcanaEspera" ) );
         GastarConjuro( oPC, nClase, nSpell, nMeta );
         int nCantidad;
         nCantidad = GetLevelByClass( CLASS_TYPE_ARCHMAGE, oPC );
@@ -61,9 +73,15 @@ void main() {
         return;
     }
 
-    // Aptitud sortilega: el conjuro sale sin gastar espacio (el uso de la dote ya se desconto)
+    // Aptitud sortilega: el conjuro sale sin gastar espacio y gasta un uso de la dote
     NWNX_Events_SkipEvent();
-    DeleteLocalInt( oPC, RDO_SLA_VAR );
+    SetLocalInt( oPC, "RDOarcanaEspera", TRUE );
+    DelayCommand( 6.0, DeleteLocalInt( oPC, "RDOarcanaEspera" ) );
+    DecrementRemainingFeatUses( oPC, nSortilega );
+    if( !GetHasFeat( nSortilega, oPC ) ) { // sin usos: se apaga sola
+        DeleteLocalInt( oPC, RDO_SLA_VAR );
+        FloatingTextStringOnCreature( "Aptitud sortílega: sin usos, desactivada.", oPC, FALSE );
+    }
     int nNivelLanzador = GetPrCAdjustedCasterLevel( nClase, oPC, TRUE );
     int nAtributo = nClase == CLASS_TYPE_WIZARD ? ABILITY_INTELLIGENCE : ABILITY_CHARISMA;
     SetLocalInt( oPC, PRC_CASTERLEVEL_OVERRIDE, nNivelLanzador );

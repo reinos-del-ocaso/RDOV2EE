@@ -75,15 +75,15 @@ int RDO_ArcanaCalcular( object oPC ) {
     if( nClase == CLASS_TYPE_INVALID )
         return nClase;
 
-    RDO_ArcanaCobrar( oPC, nClase, 9, GetHasFeat( FEAT_ARCANE_FIRE, oPC ) );
-    RDO_ArcanaCobrar( oPC, nClase, 8, GetHasFeat( 3005, oPC ) );
-    RDO_ArcanaCobrar( oPC, nClase, 6, GetHasFeat( FEAT_MASTERY_SHAPES, oPC ) );
+    RDO_ArcanaCobrar( oPC, nClase, 9, GetHasFeat( FEAT_ARCANE_FIRE, oPC, TRUE ) );
+    RDO_ArcanaCobrar( oPC, nClase, 8, GetHasFeat( 3005, oPC, TRUE ) );
+    RDO_ArcanaCobrar( oPC, nClase, 6, GetHasFeat( FEAT_MASTERY_SHAPES, oPC, TRUE ) );
 
     int nCinco = 0;
     for( i = FEAT_SPELL_POWER_I; i <= FEAT_SPELL_POWER_V; i++ )
-        nCinco += GetHasFeat( i, oPC );
+        nCinco += GetHasFeat( i, oPC, TRUE );
     for( i = FEAT_SPELL_LIKE_ABILITY_1; i <= FEAT_SPELL_LIKE_ABILITY_5; i++ )
-        nCinco += GetHasFeat( i, oPC );
+        nCinco += GetHasFeat( i, oPC, TRUE );
     if( nCinco > nMago ) // las aptitudes sortilegas tambien pueden venir de Hierofante
         nCinco = nMago;
     RDO_ArcanaCobrar( oPC, nClase, 5, nCinco );
