@@ -66,6 +66,10 @@ Fama del gremio: solo lo ganado desde que cada miembro entra (`fama0`/`infamia0`
 
 Cuenta personal del banco: ventana `kpb_cuenta` (`kpb_nui_inc`, la abre el dialogo `kpb_banker` con `kpb_nui_abrir`, clics desde `qst_nui`). Tributo en `kpb_trib_inc`: nada hasta el umbral (personal 50.000, gremio 1.000.000), 3% a 50% entre el umbral y el doble, 50% arriba. `kpb_predep*`/`kpb_depositar` ya no se usan.
 
+## Arma perdida en combate (12/2026)
+
+`mod_onunacquire` (`devolverArmaPerdida`): si un PJ en combate pierde un arma (baseitems `WeaponType`) y queda en el suelo (desarme), a los 0,2 s se copia de vuelta al inventario y se destruye la del suelo. Borra la marca `pj` antes de copiar; `RDOdevArma` calla el aviso "toma un/a" de `cib_frente`; `RDOdevReciente` (3 s) evita bucles con sistemas que tiran items (`Item_tirar`). Tambien vuelve un arma tirada a proposito en combate. Sin probar en el juego.
+
 ## Que NO hace este skill
 
 No ejecuta el juego ni compila (eso lo hace el CI). Las calculadoras `fae` y `sobrenivel` replican el codigo NWScript a la fecha del indice: si cambian las constantes,
