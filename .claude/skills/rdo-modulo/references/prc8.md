@@ -44,6 +44,8 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 
 - Sin dote PRC Options. Los conjuros epicos se manejan en el colocable `rdo_tomo_epico` (`rdo_tomo` abre `prc_switchesc`).
 
+- Deformidades aberrantes: `RDO_nomDeformidades` (`rdo_nom_inc`), al acercarse, una vez al dia por observador; el disfraz no vencido las tapa.
+
 ## Archmage y velocidad (12/2026)
 
 - `rdo_arcana_inc.nss`: cada High Arcana cuesta un espacio (Fuego arcano 9, Elementos 8, Formas 6, Poder de conjuro 5, Aptitud sortilega 5). Se re-gasta tras descansar/entrar/subir (`rdo_arcana`) y `inc_bat_hechizos` no lo devuelve.
