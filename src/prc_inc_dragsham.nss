@@ -108,8 +108,6 @@ void ResetTouchOfVitality(object oPC)
         string sMes = "Healing power: " + IntToString(nVitPoints) + " points.";
         FloatingTextStringOnCreature(sMes, oPC, FALSE);
     }
-	if(GetHasFeat(FEAT_ABERRANT_DURABLE_FORM, oPC))  
-		ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectTemporaryHitpoints(GetAberrantFeatCount(oPC)), oPC);    
 }
 
 int GetMarshalAuraPower(object oPC)

@@ -69,7 +69,9 @@ void main()
 	object oPC= OBJECT_SELF;
     object oTarget = PRCGetSpellTargetObject();
 
-    int nBonus = 50 + (GetLocalInt(oPC, "ClutchOfEarthBonus")*5);
+    // (12/2026) 5 pies de 30 por nivel del conjuro; quedan al menos 5 pies
+    int nBonus = GetLocalInt(oPC, "ClutchOfEarthBonus")*17;
+    if (nBonus > 83) nBonus = 83;
     int nDC = 10 + GetLocalInt(oPC, "ClutchOfEarthBonus") + GetDCAbilityModForClass(GetPrimarySpellcastingClass(oPC), oPC);
     
     effect eVis = EffectVisualEffect(VFX_IMP_HEAD_NATURE);
@@ -78,25 +80,28 @@ void main()
 
     if (!GetLocalInt(oPC, "ClutchOfEarthBonus"))
     {
-        FloatingTextStringOnCreature("You do not have a spell available of adequate level or type", oPC, FALSE);
+        FloatingTextStringOnCreature("No tenés un conjuro disponible del nivel o tipo necesario.", oPC, FALSE);
         return;
     }
 
-    if (EFIsFlying(oTarget) == TRUE)
+    int nSuelo = GetSurfaceMaterial(GetLocation(oTarget));
+    if (EFIsFlying(oTarget) == TRUE || nSuelo == 6 || nSuelo == 17)
     {
-        FloatingTextStringOnCreature("Clutch of Earth does not affect flying enemies", oPC, FALSE);
+        FloatingTextStringOnCreature("Garra de tierra no afecta a quien vuela o nada.", oPC, FALSE);
         return;
     }
 
-    if (GetLocalInt(oTarget, "ClutchOfEarthSaved") == TRUE)
+    sqlquery q = SqlPrepareQueryObject(GetModule(), "SELECT CAST(strftime('%s','now') AS INTEGER);");
+    int nAhora = SqlStep(q) ? SqlGetInt(q, 0) : 0;
+    if (nAhora - GetLocalInt(oTarget, "ClutchOfEarthSaved") < 86400)
     {
-        FloatingTextStringOnCreature("This creature cannot be affected by Touch of Earth for 24 hours", oPC, FALSE);
+        FloatingTextStringOnCreature("Garra de tierra no puede afectar a esta criatura durante 24 horas.", oPC, FALSE);
         return;
     }
 
     if (!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC))
     {
-        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eEffect, oTarget, 1.0);
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eEffect, oTarget, 6.0);
     }
-    else SetLocalInt(oTarget, "ClutchOfEarthSaved", TRUE);
+    else SetLocalInt(oTarget, "ClutchOfEarthSaved", nAhora);
 }

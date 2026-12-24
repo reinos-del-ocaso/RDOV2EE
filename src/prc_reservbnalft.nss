@@ -11,9 +11,20 @@ void main()
 
     if (!GetLocalInt(oPC, "BorneAloftBonus"))
     {
-        FloatingTextStringOnCreature("You do not have a spell available of adequate level or type", oPC, FALSE);
+        FloatingTextStringOnCreature("No tenés un conjuro disponible del nivel o tipo necesario.", oPC, FALSE);
         return;
     }
+
+    // (12/2026) no con armadura pesada ni carga pesada
+    int nMax = StringToInt(Get2DAString("encumbrance", "Heavy", GetAbilityScore(oPC, ABILITY_STRENGTH)));
+    if (GetArmorType(GetItemInSlot(INVENTORY_SLOT_CHEST, oPC)) == ARMOR_TYPE_HEAVY
+        || (nMax > 0 && GetWeight(oPC) > nMax))
+    {
+        FloatingTextStringOnCreature("Con armadura o carga pesada no podés elevarte.", oPC, FALSE);
+        return;
+    }
+    if (!RDO_PuedeVolar(oPC))
+        return;
 
     // Make the Jump skill real high temporarily
     effect eJump = EffectSkillIncrease(SKILL_JUMP, 99);

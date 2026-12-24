@@ -372,6 +372,15 @@ for _s in range(2854,2862):                # conjuros necroticos: nadie los apre
         if _c in ST.rows[_s]: ST.rows[_s][_c]=E
 _txt(int(FT.rows[5268]['description'])-B0,'Tipo de dote: de clase\n\nBeneficio: +1 a todas las habilidades de Saber.')
 _txt(int(FT.rows[24054]['description'])-B0,'Tipo de dote: General\nRequisitos: Tasar 1, Saber (Historia) 1.\n\nBeneficio: +5 a Tasar y a Saber (Historia).')
+def _par(fila,nombre,desc):
+    r=FT.rows[fila]
+    if nombre: _txt(int(r['feat'])-B0,nombre)
+    _txt(int(r['description'])-B0,desc)
+_par(5202,'Esquiva expeditiva','Tipo de dote: General\n\nBeneficio: si en los últimos 6 segundos te moviste 12 metros o más, ganás +2 de esquiva a la CA durante 6 segundos.')
+_par(5277,'Escuela de Xaniqos','Tipo de dote: de estilo\n\nBeneficio: si en los últimos 6 segundos te moviste 3 metros o más, tus virotes de ballesta hacen +1d6 de daño durante 6 segundos.')
+_par(5394,'Forma duradera','Tipo de dote: aberrante\n\nBeneficio: al completar un descanso ganás 2 puntos de golpe temporales por cada dote aberrante que tengas.')
+_par(24746,'Garra de tierra','Tipo de dote: de reserva\n\nBeneficio: mientras tengas preparado un conjuro de tierra, un enemigo que falle una salvación de Fortaleza reduce su velocidad durante 6 segundos: 5 pies de cada 30 por nivel de ese conjuro (quedan al menos 5 pies). No afecta a quien vuela o nada. Quien supera la salvación queda inmune durante 24 horas.')
+_par(24747,'Elevarse','Tipo de dote: de reserva\n\nBeneficio: mientras tengas preparado un conjuro de aire, podés saltar volando. No funciona con armadura o carga pesada, ni donde no se puede volar, saltar o trepar. Ganás +1 al nivel de lanzador con conjuros de aire.')
 emit(FT,'feat'); emit(ST,'spells'); emit(CT,'classes')
 # ---------- referencias en otras tablas ----------
 def copy_ours(n):

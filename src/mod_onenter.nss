@@ -253,6 +253,7 @@ void main()
 
     ExecuteScript("prc_onenter", oPC);
     DelayCommand( 6.0, ExecuteScript( "rdo_arcana", oPC ) ); // (12/2026) High Arcana
+    DelayCommand( 6.0, ExecuteScript( "rdo_esquiva", oPC ) ); // (12/2026) Expeditious Dodge y Xaniqos
 }
 
 void prepararPersonajeNivel1( object oPC )

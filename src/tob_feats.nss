@@ -297,40 +297,7 @@ void XaniqosSchool(object oInitiator, object oTarget, object oItem, int nEvent)
             RemoveEventScript(oAmmo, EVENT_ITEM_ONHIT, "tob_feats", TRUE, FALSE);
         }    
     }    
-    else if(nEvent == EVENT_ONHEARTBEAT)
-    {            
-        // Check to see if the WP is valid
-        string sWPTag = "XaniqosWP_" + GetName(oInitiator);
-        object oTestWP = GetWaypointByTag(sWPTag);
-        if (!GetIsObjectValid(oTestWP))
-        {
-            // Create waypoint for the movement
-            CreateObject(OBJECT_TYPE_WAYPOINT, "nw_waypoint001", GetLocation(oInitiator), FALSE, sWPTag);
-            if(DEBUG) DoDebug("tob_feats: Xaniqos WP for " + DebugObject2Str(oInitiator) + " didn't exist, creating. Tag: " + sWPTag);
-        }
-        else // We have a test waypoint, now to check the distance
-        {
-            // Distance moved in the last round
-            float fDist = GetDistanceBetween(oInitiator, oTestWP);
-            // Distance needed to move
-            float fCheck = FeetToMeters(10.0);
-
-            // Now clean up the WP and create a new one for next round's check
-            DestroyObject(oTestWP);
-            CreateObject(OBJECT_TYPE_WAYPOINT, "nw_waypoint001", GetLocation(oInitiator), FALSE, sWPTag);
-
-            if(DEBUG) DoDebug("tob_feats: Moved enough: " + DebugBool2String(fDist >= fCheck));
-
-            // Moved the distance
-            if (fDist >= fCheck)
-            {
-                // We have moved far enough
-                SetLocalInt(oInitiator, "XaniqosSchool", TRUE);
-                // Only lasts for a round
-                DelayCommand(6.0, DeleteLocalInt(oInitiator, "XaniqosSchool"));
-            }
-        }
-    }    
+    // (12/2026) el movimiento lo mide rdo_esquiva    
 }
 
 void ShieldWall(object oInitiator)

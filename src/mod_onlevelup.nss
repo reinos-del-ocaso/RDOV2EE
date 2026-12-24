@@ -15,6 +15,7 @@ void main()
 
     ExecuteScript("prc_levelup", oPC);
     DelayCommand( 2.0, ExecuteScript( "rdo_arcana", oPC ) ); // (12/2026) High Arcana
+    DelayCommand( 3.0, ExecuteScript( "rdo_esquiva", oPC ) ); // (12/2026)
     RdlC_quitarRadialEstilos( oPC ); // (12/2026) la clase puede haber vuelto a dar la dote
     RdlC_cambiarEsconderse( oPC ); // (12/2026) Esconderse a simple vista propio
 

@@ -18,6 +18,7 @@ int PRCIsFlying(object oCreature);
 // * mount or not
 int PRCHasFlyingMount(object oCreature);
 
+#include "rdo_aire_inc"
 #include "prc_inc_clsfunc"
 #include "moi_inc_moifunc"
 #include "x3_inc_horse"
@@ -33,11 +34,8 @@ int PerformJump(object oPC, location lLoc, int bDoKnockDown = TRUE)
     object oArea = GetArea(oPC);
     int bCanFly = FALSE;
     // if jumping is disabled in this place.
-    if( GetLocalInt(oArea, "AreaJumpOff") == TRUE )
-    {
-        SendMessageToPC(oPC, "Jumping is not allowed in this area.");
+    if (!RDO_PuedeVolar(oPC)) // (12/2026) misma regla para volar, saltar y trepar
         return FALSE;
-    }
 
     // Simulate "leap of the clouds", or RDD's having wings can "fly"
     if((GetLevelByClass(CLASS_TYPE_MONK, oPC) >= 7
@@ -218,12 +216,8 @@ int DoClimb(object oPC, location lLoc, int bDoKnockDown = TRUE)
     if(HorseGetIsMounted(oPC))
         return FALSE; // abort
 
-    // if Climbing is disabled in this place.
-    if(GetLocalInt(GetArea(oPC), "AreaClimbOff") == TRUE)
-    {
-        SendMessageToPC(oPC, "Climbing is not allowed in this area.");
+    if (!RDO_PuedeVolar(oPC)) // (12/2026)
         return FALSE;
-    }
 
     // Immobilized creatures can't Climb
     effect eCheck = GetFirstEffect(oPC);
