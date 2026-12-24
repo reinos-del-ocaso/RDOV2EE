@@ -26,7 +26,7 @@ void RDO_MejorarCriatura(object oSummon, object oCaster)
     // Beckon the Frozen: subtipo frio
     if(GetHasFeat(FEAT_BECKON_THE_FROZEN, oCaster) && !GetLocalInt(oSummon, "BeckonTheFrozen"))
     {
-        effect eFrio = EffectVisualEffect(865) // VFX_DUR_CHILL_SHIELD;
+        effect eFrio = EffectVisualEffect(865); // VFX_DUR_CHILL_SHIELD
         eFrio = EffectLinkEffects(eFrio, EffectDamageImmunityDecrease(DAMAGE_TYPE_FIRE, 50));
         eFrio = EffectLinkEffects(eFrio, EffectDamageImmunityIncrease(DAMAGE_TYPE_COLD, 100));
         eFrio = EffectLinkEffects(eFrio, EffectDamageIncrease(DAMAGE_BONUS_1d6, DAMAGE_TYPE_COLD));
