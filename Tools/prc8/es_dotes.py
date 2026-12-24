@@ -357,3 +357,155 @@ for _f,_ben in ((1886,'vos y tus aliados ganáis resistencia a la energía del a
 for _f,_nm,_ben in ((2532,'Poder mental','+2 a Inteligencia en los niveles 16 y 26.'),(2527,'Poder físico','+2 a Constitución en los niveles 11, 21 y 30.')):
     for _g in _grupo(_f): _par(_g,_nm+' '+_nom3(FT.rows[_g]).split()[-1],_c('Épica de clase','Acólito de la piel épico.',_ben)); _n5+=1
 print('dotes traducidas tanda 5',_n5)
+
+# ---- tanda 6: legado y dotes de clase ----
+def _L(n,lv,uso,que,cl,rit,extra=''):
+    return (n,_c(_LE,'Ritual de legado %s.'%{1:'menor',2:'intermedio',3:'mayor'}[rit],'desde el nivel %d, %s podés usar %s como el conjuro%s.%s'%(lv,uso,que,' (nivel de lanzador %d)'%cl if cl else '',extra),True))
+_V='a voluntad,';_1='una vez por día';_2='dos veces por día';_3='tres veces por día'
+def _K(n,clase,ben,sel=False,t=_CL): return (n,_c(t,clase,ben,sel))
+def _p6(f,n,t):
+    r=FT.rows[f]
+    if int(r['description'])<B0: return 0      # texto del juego base: ya esta en espanol
+    _par(f,n if int(r['feat'])>=B0 else None,t); return 1
+_ES6={
+22819:_L('Romper encantamiento',16,_1,'Romper encantamiento',11,3),
+22809:_L('Localizar objeto',1,_3,'Localizar objeto',0,1),
+22840:_L('Detectar el mal',10,_V,'Detectar el mal',10,1),
+22879:_L('Corcel fantasmal',16,_1,'Corcel fantasmal',10,2),
+22880:_L('Contorno borroso',18,_3,'Contorno borroso',15,3),
+22789:_L('Gracia sanadora de los Poderes Verdes',18,'cuatro veces por día','Curar heridas críticas',10,3),
+22795:_L('Detectar seres vivos',9,_3,'Detectar seres vivos',5,1),
+22767:_L('Shillelagh',5,_1,'Shillelagh',5,1),
+22788:_L('Luz del día',9,_1,'Luz del día',5,1),
+22836:_L('Sacudir la tierra',19,_1,'Terremoto',17,3),
+22765:_L('Ráfaga de viento',6,_1,'Ráfaga de viento',5,1),
+22777:_L('Toque de vida',7,_3,'Curar heridas leves',5,1),
+22724:_L('Visión verdadera',18,_1,'Visión verdadera',13,3),
+22873:_L('Percibir demonios',5,_V,'Detectar el mal (ajenos malignos)',5,1),
+22739:_L('Virtud negada',6,_1,'Protección contra el bien',5,1),
+22751:_L('Sostener la moral',5,_1,'Bendecir',5,1),
+22834:_L('Colmillos de piedra',16,_2,'Estalagmita súbita',13,2),
+22770:_L('Perspicacia del búho',13,_1,'Perspicacia del búho',10,2),
+22835:_L('Alzar la tierra',17,_2,'Huesos de la tierra',15,3),
+22723:_L('Fisgón taimado',8,_1,'Empatía',5,1),
+22710:_L('Ojos de sombra',6,_1,'Visión en la oscuridad',5,1),
+22774:_L('Visión en la oscuridad',6,_1,'Visión en la oscuridad',5,1),
+22745:_L('Vástago del mar',14,_1,'Convocar aliado natural IV',10,2),
+22729:_L('Demostración de fuerza',5,_1,'Imagen múltiple',5,1),
+22734:_L('Piel pétrea',20,_1,'Piel pétrea',15,3),
+22772:_L('Furia salvaje',17,_3,'Furia',15,3),
+22744:_L('Ocultación del kraken',6,_3,'Oscuridad',3,1),
+22711:_L('Zancada larga',8,_3,'Zancada larga',5,1),
+22722:_L('Rayo del destino helado',19,_2,'Rayo polar',20,3),
+22761:_L('Campo antimagia',16,_1,'Campo antimagia',11,2),
+22786:_L('Desviar virotes',5,_1,'Protección contra flechas',5,1),
+22720:_L('Picadura de serpiente',5,_3,'Proyectil mágico',5,1),
+22763:_L('Inmunidad a conjuros mayor',20,_1,'Manto de conjuros mayor',20,3),
+22714:_L('Negar las Simas de la Red Demoníaca',16,_2,'Protección contra el mal',10,2),
+22762:_L('Contramagia',18,_1,'Disipar magia mayor',15,3),
+22828:_L('Agrandar persona',10,_V,'Agrandar persona sobre vos',5,1),
+22780:_L('Integridad corporal',18,_1,'Sanar, solo sobre vos,',15,3),
+22811:_L('Luces danzantes',5,_V,'Luces danzantes, Luz o Destello',5,1),
+22866:_L('Leer magia',5,_V,'Leer magia',5,1),
+22869:_L('Luz del día',7,_1,'Luz del día (la emite Durindana)',5,1),
+22748:_L('Tótem sanador',19,_2,'Curar heridas críticas (solo sobre vos)',15,3),
+22759:_L('Buscamagos',5,_V,'Detectar magia',5,1,' Por ahora no hace nada.'),
+22851:_L('Toque electrizante',6,_1,'Toque electrizante (activarlo es acción rápida)',5,1),
+22843:_K('Resistencia','Ritual de legado mayor.','desde el nivel 20, una vez por día ignorás el daño durante un asalto.',True,_LE),
+22845:_K('Hoja de la pesadilla de zafiro','Ritual de legado menor.','desde el nivel 5 usás esa maniobra cinco veces por día.',True,_LE),
+22839:_K('Llama del sierpe','Ritual de legado mayor.','desde el nivel 19 usás la maniobra de la llama del sierpe tres veces por día.',True,_LE),
+22837:_K('Hoja ardiente','Ritual de legado intermedio.','desde el nivel 12 usás la maniobra de la hoja ardiente hasta tres veces por día.',True,_LE),
+22846:_K('Aplomo psíquico','Ritual de legado menor.','desde el nivel 8, tres veces por día sumás Concentración a Equilibrio durante un asalto.',True,_LE),
+22725:_K('Presciencia del arco','Ritual de legado mayor.','desde el nivel 20, una vez por día sumás +15 de perspicacia a una tirada de ataque.',True,_LE),
+22718:_K('Vigor perdurable','Ritual de legado menor.','desde el nivel 5, una vez por día eliminás los penalizadores a una característica.',True,_LE),
+22864:_K('Recoger piedras','Ritual de legado intermedio.','desde el nivel 15 lanzás rocas que hacen 2d6 + Fuerza contundente.',True,_LE),
+22859:_K('Incorpóreo','Ritual de legado mayor.','desde el nivel 20, tres veces por día, como acción rápida, sos incorpóreo hasta tu próximo turno.',True,_LE),
+4274:_K('Consumir energía','Nigromante verdadero 10.','lanzás Consumir energía una vez por día.',True),
+27138:_K('Conjuros con armadura ligera','Bardo 1 y Cantor de la espada 1.','la armadura ligera no te da fallo de conjuro arcano.'),
+2816:_K('Maestro de la energía','Hierofante 1.','+4 a las pruebas y al daño de expulsión.'),
+1893:_K('Aura dracónica adicional: celeridad','','vos y tus aliados sumáis el nivel del aura a Saltar y ganáis 5% de velocidad por nivel del aura.',True,_AD),
+2410:_K('Saber arpista','Maestro arpista 1.','sumás tu nivel de clase a Saber.'),
+3322:_K('Resistencia elemental 5','Invocador vinculado 1.','resistencia 5 a la energía elegida.'),
+3323:_K('Resistencia elemental 10','Invocador vinculado 3.','resistencia 10 a la energía elegida.'),
+3324:_K('Resistencia elemental 15','Invocador vinculado 5.','resistencia 15 a la energía elegida.'),
+3325:_K('Resistencia elemental 20','Invocador vinculado 7.','resistencia 20 a la energía elegida.'),
+4611:_K('Liberar horda','Señor de la guerra orco.','despedís a la horda invocada; podés volver a llamarla más tarde.',True),
+2523:_K('Mirada del abismo','Acólito de la piel 7.','16d6 de daño por fuego a un objetivo. Una vez por día.',True),
+3315:_K('Maximizar expulsión','Soldado de la luz 16.','tu daño de expulsión se multiplica por 2.',False,'General'),
+4634:_K('Toque de la suerte','Según la raza.','+2 a las salvaciones para vos o un aliado a 9 metros durante un asalto.',True,_RA),
+2830:_K('Potenciar súbito','Una dote metamágica.','una vez por día aplicás Potenciar conjuro al próximo conjuro que lances.',True,'Metamágica'),
+2832:_K('Maximizar súbito','Una dote metamágica.','una vez por día aplicás Maximizar conjuro al próximo conjuro que lances.',True,'Metamágica'),
+2959:_K('Doble de sombra','Adepto de las sombras 10.','lanzás Proyectar imagen una vez por día; dura un asalto.',True),
+4405:_K('Toque de miedo','Siervo de Orcus 2.','tres veces por día lanzás Causar miedo.',True),
+1854:_K('Cadencia de la piel de hierro','Acólito del ego 2.','reducción de daño igual al doble de tus cadencias mórficas.',True),
+1856:_K('Cadencia del conjuro tragado','Acólito del ego 2.','resistencia a conjuros 15 + el doble de tus cadencias mórficas.',True),
+1853:_K('Cadencia del toro poderoso','Acólito del ego 2.','durante 1 minuto ganás en Fuerza un bono igual a tus cadencias mórficas.',True),
+1855:_K('Cadencia del corazón de oso','Acólito del ego 2.','durante 1 minuto ganás en Constitución un bono igual a tus cadencias mórficas.',True),
+1857:_K('Cadencia de la herida perdida','Acólito del ego 2.','curación rápida igual a tus cadencias mórficas, 1 asalto por nivel de clase.',True),
+4819:_K('Soltura con rayos','Ataque base +1.','+1 al ataque con conjuros de rayo.',False,'General'),
+26011:_K('Soltura con ataques de toque','Ataque base +1.','+1 al ataque con conjuros de toque.',False,'General'),
+4820:_K('Soltura épica con rayos','Nivel 21, Soltura con rayos.','+2 al ataque con conjuros de rayo.',False,'Épica'),
+26012:_K('Soltura épica con ataques de toque','Nivel 21, Soltura con ataques de toque.','+2 al ataque con conjuros de toque.',False,'Épica'),
+3340:_K('Tipo elemental','Invocador vinculado 10.','tu tipo pasa a Elemental y tu subraza a la de tu elemento.'),
+3338:_K('Forma elemental','Invocador vinculado 10.','una vez por día tomás la forma de un elemental (máximo 10 horas).',True),
+4434:_K('Martillo infernal','Maeluth.','una vez por día volvés impía un arma cuerpo a cuerpo durante 1 minuto.',True,_RA),
+5272:_K('Soltura con conjuros corruptos','No ser bueno.','+1 a la CD de tus conjuros con componente corrupto.',False,'General'),
+3111:_K('Aliento de dragón pleno','Semidragón, 6 DG, arma de aliento.','tu aliento deja de tener usos diarios: podés usarlo cada 1d4 asaltos.',False,'General'),
+3490:_K('Fabricar cetro épico','Saber (Arcanos) 32, Conocimiento de conjuros 32.','podés fabricar cetros que superan los límites normales.',False,'Épica'),
+3491:_K('Fabricar bastón épico','Saber (Arcanos) 35, Conocimiento de conjuros 35.','podés fabricar bastones que superan los límites normales.',False,'Épica'),
+3488:_K('Fabricar objeto maravilloso épico','Saber (Arcanos) 26, Conocimiento de conjuros 26.','podés fabricar objetos maravillosos que superan los límites normales.',False,'Épica'),
+3489:_K('Fabricar armas y armaduras mágicas épicas','Saber (Arcanos) 28, Conocimiento de conjuros 28.','podés fabricar armas y armaduras mágicas que superan los límites normales.',False,'Épica'),
+3528:_K('Forjar anillo épico','Forjar anillo, Saber (Arcanos) 35, Conocimiento de conjuros 35.','podés forjar anillos que superan los límites normales.',False,'Épica'),
+2000:_K('Ver casillas de dominio','Algún dominio adicional.','te dice qué dominio adicional está en cada casilla, para las dotes radiales de dominio.',True,'Dominio'),
+1827:_K('Absorber frío','Furioso de la escarcha 3.','en furia, los conjuros de frío te curan en lugar de ser anulados por tu inmunidad.'),
+5192:_K('Desarme a distancia','Disparo a bocajarro, Destreza 15, ataque base +5.','podés intentar desarmar a un objetivo a menos de 9 metros.',True,'General'),
+3299:_K('Encantar arma +1','Guardia de Tempus 2.','das al arma de Tempus una aptitud +1 durante un minuto por nivel.',True),
+3300:_K('Encantar arma +2','Guardia de Tempus 6.','das al arma de Tempus una aptitud +2 durante un minuto por nivel.',True),
+3301:_K('Encantar arma +3','Guardia de Tempus 10.','das al arma de Tempus una aptitud +3 durante un minuto por nivel.',True),
+3304:_K('Contorno de sombra','Señor de las sombras 2.','20% de ocultación en la oscuridad, bajo tierra o en un conjuro de oscuridad.'),
+24731:_K('Aura de desesperación mejorada','Carisma 25, aura de desesperación.','tu aura da -4 de moral a todas las salvaciones.',False,'Épica'),
+2340:_K('Piel de hierro','Discípulo de Dispater 7.','una vez por día, un efecto igual al conjuro Piel pétrea.',True,'General'),
+3887:_K('Piel dracónica','Hechicero 1, Herencia dracónica.','+1 a la CA.',False,'Dracónica'),
+2808:_K('Carga acrobática','Duelista 6.','cargás con libertad de movimiento contra enemigos a 3 metros o más.',True),
+2812:_K('Parada elaborada','Duelista 7.','al luchar a la defensiva sumás tu nivel de clase a la CA.',True),
+2803:_K('Garbo','Duelista 4.','+2 a Reflejos. No funciona con armadura.'),
+2898:_K('Maniobras de combate','Se otorga a todos al crear el personaje.','permite usar Embestida, Carga, Embestida a la carga, Arrollar y Derribo.',True,'General'),
+3127:_K('Disciplina del sol','Expulsar muertos vivientes, alineamiento bueno.','gastando dos intentos de expulsión, destruís a los muertos vivientes en lugar de expulsarlos.',True,'Divina'),
+3191:_K('Cantoconjuro menor','Cantor de la espada 2.','con espada larga o estoque y la otra mano libre, +5 a Concentración.'),
+4827:_K('Meditación psiónica','Sabiduría 13, Concentración 7.','recuperás la concentración psiónica con una acción de movimiento en lugar de asalto completo.',True,'Psiónica'),
+4818:_K('Concentración psiónica','Ser una criatura psiónica.','con una prueba de Concentración CD 20 quedás psiónicamente concentrado.',True,'Psiónica'),
+5323:_K('Señor de las sabandijas','Conocimiento de conjuros 24, Plaga tenaz, Convocar plaga.','como acción estándar lanzás Enjambre reptante o Dominar monstruo sobre sabandijas.',True,'Épica'),
+4410:_K('Palidez de muerte','Siervo de Orcus 6.','una vez por día creás un aura de miedo que dura 1 minuto por nivel de clase.',True),
+5435:_K('Bendición de batalla','Paladín.','mientras está activa podés apresurar un conjuro de paladín por asalto, pero no lanzar conjuros de otras clases.',True,'General'),
+22637:_K('Aura de miedo','Liche 2.','tus enemigos deben salvar Voluntad (CD 10 + la mitad de tu nivel + Carisma) o quedar presas del miedo.',True),
+3033:_K('Anatomía indiscernible','Maestro de los cienos 6.','sos inmune a críticos y ataques furtivos.'),
+4025:_K('Atravesar las montañas','Místico henshin 9.','te volvés etéreo como con Forma etérea, 2 asaltos por nivel y día.',True),
+4433:_K('Cambiar de forma (wispling)','Wispling.','una vez por día usás Alterar el propio aspecto como un hechicero de nivel 2; podés tomar la forma de cualquier humanoide a una categoría de tamaño de distancia.',True,_RA),
+2402:_K('Sonrisa de Tymora','Maestro arpista 9.','dos veces por día, vos o un objetivo ganáis +2 a todas las salvaciones durante 5 turnos.',True),
+2645:_K('Última resistencia','Caballero de Thay 4.','2d10 puntos de golpe temporales a los aliados a 9 metros durante tantos asaltos como tu nivel de clase + Carisma.',True),
+4309:_K('Cancelar frenesí','Frenético 1.','si superás Voluntad CD 20, terminás el frenesí.',True),
+2940:_K('Armadura interior','Puño sagrado 10.','+4 a la CA y a todas las salvaciones y resistencia a conjuros 25, tantos asaltos como tu modificador de Sabiduría.',True),
+3023:_K('Toque viscoso menor (hongo fosforescente)','Maestro de los cienos 1.','la zona tocada brilla con una luz violeta, como el conjuro Luz, hasta que se limpie el hongo.',True),
+}
+for _i,(_f,_n) in enumerate(((4284,1),(4285,2),(4286,3),(4287,4),(4288,5))):
+    _o,_x=(('300','30'),('800','80'),('3000','300'),('6750','675'),('12000','1200'))[_i]
+    _ES6[_f]=_K('Emplumado +%d'%_n,'Arquero sin par %d.'%(2*_n),'creás un montón de 99 flechas +%d por %s de oro y %s de experiencia.'%(_n,_o,_x),True)
+_fam6={2500:('Mejorar salvación: Reflejos',_c(_CL,'Mata magos 1.','+1 a Reflejos cada vez que se toma.')),
+ 2505:('Mejorar salvación: Fortaleza',_c(_CL,'Mata magos 1.','+1 a Fortaleza cada vez que se toma.')),
+ 2948:('Velocidad sagrada',_c(_CL,'Puño sagrado 3.','tu velocidad aumenta un 10% en el nivel 1, 20% en el 6 y 30% en el 8.')),
+ 3171:('Arma de Tempus',_c(_CL,'Soltura con el arma elegida.','el arma elegida por el Guardia de Tempus es el foco de todas sus aptitudes especiales.')),
+ 2553:('Resistencia',_c(_CL,'Sabio elemental 1.','resistencia al elemento elegido: 5 en el nivel 1, 10 en el 4 y 15 en el 7.')),
+ 7710:('Explosión sobrenatural épica',_c('Épica','Explosión sobrenatural 9d6.','tu explosión sobrenatural hace 1d6 más. Se puede tomar varias veces y se acumula.'))}
+_t6={f:_txt3(FT.rows[f]) for f in list(_ES6)+list(_fam6) if f in FT.rows}
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_n6=0
+def _grupo6(f): return _porTexto.get(_t6.get(f),[]) if _t6.get(f) else []
+for _f,(_n,_t) in _ES6.items():
+    for _g in _grupo6(_f): _n6+=_p6(_g,_n,_t)
+import re as _re6
+for _f,(_n,_t) in _fam6.items():
+    for _g in _grupo6(_f):
+        _m=_re6.search(r'(\([^)]*\)|\+?\d+|\d+%|[IVX]+)$',_nom3(FT.rows[_g]).strip())
+        _n6+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
+print('dotes traducidas tanda 6',_n6)
