@@ -141,6 +141,8 @@ void RemoveCombatDefenseAC(object oPC)
 //:: Blindsight helpers for Combat Awareness  
 void ApplyCombatAwarenessBlindsight(object oPC)  
 {  
+    // (12/2026) la vision ciega pide 3 o mas dotes de forma de combate
+    if (CountCombatFormFeats(oPC) < 3) return;
     effect eBlind = EffectBonusFeat(FEAT_BLINDSIGHT_5_FEET);  
     eBlind = TagEffect(eBlind, "CombatAwareness_Blindsight");  
     eBlind = SupernaturalEffect(eBlind);  
@@ -172,7 +174,7 @@ void ShowAdjacentHP(object oPC)
         {  
             int nHP = GetCurrentHitPoints(oTarget);  
             string sName = GetName(oTarget);  
-            FloatingTextStringOnCreature(sName + ": " + IntToString(nHP) + " HP", oPC);  
+            FloatingTextStringOnCreature(sName + ": " + IntToString(nHP) + " PG", oPC, FALSE);  
         }  
         oTarget = GetNextObjectInShape(SHAPE_SPHERE, 5.0f, lPC, FALSE, OBJECT_TYPE_CREATURE);  
     }  
@@ -198,7 +200,7 @@ void CombatFocus_EndAfterGrace(object oPC)
         RemoveEventScript(oPC, EVENT_ONHEARTBEAT, "prc_combatfocus", TRUE, FALSE);  
         DeleteLocalInt(oPC, "CmbtFocus_HB_Registered");  
     }  
-    FloatingTextStringOnCreature("Your Combat Focus fades", oPC);  
+    FloatingTextStringOnCreature("Se desvanece tu concentración de combate.", oPC, FALSE);  
 }
 
 void CombatFocus_DecayRounds(object oPC)  
@@ -253,5 +255,5 @@ void CombatFocus_OnAttackHit(object oPC)
 	if (GetHasFeat(FEAT_COMBAT_STABILITY, oPC) && !GetLocalInt(oPC, "CombatStability_Bonus"))  
         ApplyCombatStabilityBonus(oPC);
 	
-    FloatingTextStringOnCreature("Combat Focus gained", oPC, FALSE);  
+    FloatingTextStringOnCreature("Entrás en concentración de combate.", oPC, FALSE);  
 }

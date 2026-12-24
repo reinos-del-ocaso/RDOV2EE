@@ -48,6 +48,15 @@
 #include "prc_inc_cmbtform"  
 #include "inc_eventhook"  
   
+// (12/2026) tambien municion, armas arrojadizas y guantes (desarmado)
+int RDO_SirveParaFocus(object oItem)
+{
+    int nTipo = GetBaseItemType(oItem);
+    return IPGetIsMeleeWeapon(oItem) || nTipo == BASE_ITEM_GLOVES || nTipo == BASE_ITEM_ARROW
+        || nTipo == BASE_ITEM_BOLT || nTipo == BASE_ITEM_BULLET || nTipo == BASE_ITEM_DART
+        || nTipo == BASE_ITEM_SHURIKEN || nTipo == BASE_ITEM_THROWINGAXE;
+}
+
 void CombatFocus_AddOnHitToItem(object oItem)  
 {  
     if (!GetIsObjectValid(oItem)) return;  
@@ -131,7 +140,7 @@ void main()
         if (!GetIsObjectValid(oItem)) return;  
         // Skip VoP and Forsaker to avoid conflicts  
         if (GetHasFeat(FEAT_VOWOFPOVERTY, oPC) || GetLevelByClass(CLASS_TYPE_FORSAKER, oPC)) return;  
-        if (IPGetIsMeleeWeapon(oItem))  
+        if (RDO_SirveParaFocus(oItem))  
         {  
             CombatFocus_AddOnHitToItem(oItem);  
             // Also add to ammo if ranged  
@@ -147,7 +156,7 @@ void main()
     {  
         object oItem = GetItemLastUnequipped();  
         if (!GetIsObjectValid(oItem)) return;  
-        if (IPGetIsMeleeWeapon(oItem))  
+        if (RDO_SirveParaFocus(oItem))  
         {  
             CombatFocus_RemoveOnHitFromItem(oItem);  
             // Also remove from ammo if ranged  

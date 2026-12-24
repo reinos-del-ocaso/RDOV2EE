@@ -245,6 +245,13 @@ int PRCDoResistSpell(object oCaster, object oTarget, int nEffCasterLvl=0, float 
 {
     int nResist;
 
+    if (GetHasFeat(2646, oCaster)) // (12/2026) Nigromancia temible: afecta aunque supere la salvacion
+    {
+        SetLocalObject(oCaster, "RDOTemibleObj", oTarget);
+        SetLocalInt(oCaster, "RDOTemibleSpell", GetSpellId());
+        ExecuteScript("rdo_temible", oCaster);
+    }
+
     // Check if the archmage shape mastery applies to this target
     if (CheckSpellfire(oCaster, oTarget) || CheckMasteryOfShapes(oCaster, oTarget) || ExtraordinarySpellAim(oCaster, oTarget) || (GetLocalInt(oCaster, "WOL_DesertWindFireball") && GetSpellId() == SPELL_FIREBALL))
         nResist = SPELL_RESIST_MANTLE;

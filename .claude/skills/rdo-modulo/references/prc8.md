@@ -50,6 +50,10 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 
 - Dive For Cover: modo (`rdo_divecover`, fila de spells.2da nueva). Snowflake Wardance: `rdo_copo_inc` / `rdo_copo` desde OnEquip/OnUnEquip.
 
+- Face-Changer: `rdo_caras` (spells.2da 19391) usa el kit de disfraz y suma Disfrazarse como efecto `RDOCaras`; `RDO_nomQuitarBono` lo quita.
+- Nigromancia temible: `rdo_temible`, desde `PRCDoResistSpell` y `SPApplyEffectToObject`. Golpes Ki: `RDO_GolpeKi` en `ft_sanctmartial`.
+- Traducciones de dotes: `Tools/prc8/es_dotes.py` (lo ejecuta `mezcla.py`).
+
 ## Archmage y velocidad (12/2026)
 
 - `rdo_arcana_inc.nss`: cada High Arcana cuesta un espacio (Fuego arcano 9, Elementos 8, Formas 6, Poder de conjuro 5, Aptitud sortilega 5). Se re-gasta tras descansar/entrar/subir (`rdo_arcana`) y `inc_bat_hechizos` no lo devuelve.

@@ -309,19 +309,14 @@ void SPApplyEffectToObject(int nDurationType, effect eEffect, object oTarget, fl
     //if(GetLocalInt(OBJECT_SELF, "UsingActionCastSpell"))
     //    GZPRCRemoveSpellEffects(nSpellID, oTarget);
 
-    //Fearsome Necromancy check
+    //Fearsome Necromancy check (12/2026: tambien desde PRCDoResistSpell, sin acumular)
     if(GetHasFeat(FEAT_FEARSOME_NECROMANCY, oCaster))
     {
-        if(GetSpellSchool(nSpellID) == SPELL_SCHOOL_NECROMANCY)
-        {
-            if(GetIsEnemy(oTarget, oCaster)
-            && !GetIsImmune(oTarget, IMMUNITY_TYPE_MIND_SPELLS))
-            {
-                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectShaken(), oTarget, 6.0);
-            }
-        }
+        SetLocalObject(oCaster, "RDOTemibleObj", oTarget);
+        SetLocalInt(oCaster, "RDOTemibleSpell", nSpellID);
+        ExecuteScript("rdo_temible", oCaster);
     }
-    
+
     // Illusion Veil Meld
     if(GetHasSpellEffect(MELD_ILLUSION_VEIL, oCaster) && GetSpellSchool(nSpellID) == SPELL_SCHOOL_ILLUSION)
 		fDuration += GetEssentiaInvested(oCaster, MELD_ILLUSION_VEIL) * 6.0;  

@@ -19,6 +19,30 @@ int Vile_Feat_Wrapper(int nType, object oPC, object oItem)
 
 //const int SKILL_JUMP = 28; Moved to prc_misc_const
 
+// (12/2026) Golpe Ki santificado y Golpe Ki sagrado (PRC8), sobrenaturales.
+// Solo desarmado y con alineamiento bueno; si no, se quitan.
+void RDO_GolpeKi(object oPC)
+{
+    effect e = GetFirstEffect(oPC);
+    while (GetIsEffectValid(e))
+    {
+        if (GetEffectTag(e) == "RDOKiSagrado") RemoveEffect(oPC, e);
+        e = GetNextEffect(oPC);
+    }
+    if (GetAlignmentGoodEvil(oPC) != ALIGNMENT_GOOD || !GetIsUnarmed(oPC)) return;
+
+    effect eGolpe;
+    if (GetHasFeat(FEAT_HOLYKISTRIKE, oPC))
+        eGolpe = VersusAlignmentEffect(EffectDamageIncrease(DAMAGE_BONUS_2d6, DAMAGE_TYPE_DIVINE), ALIGNMENT_ALL, ALIGNMENT_EVIL);
+    else if (GetHasFeat(FEAT_SANCTIFYKISTRIKE, oPC))
+        eGolpe = EffectLinkEffects(
+            VersusAlignmentEffect(EffectDamageIncrease(DAMAGE_BONUS_1, DAMAGE_TYPE_DIVINE), ALIGNMENT_ALL, ALIGNMENT_EVIL),
+            VersusRacialTypeEffect(EffectDamageIncrease(DAMAGE_BONUS_1d4, DAMAGE_TYPE_DIVINE), RACIAL_TYPE_OUTSIDER));
+    else
+        return;
+    ApplyEffectToObject(DURATION_TYPE_PERMANENT, TagEffect(SupernaturalEffect(eGolpe), "RDOKiSagrado"), oPC);
+}
+
 void Sanctify()
 {
 
@@ -396,6 +420,7 @@ void Pwatk(object oPC)
 
 void main()
 {
+    RDO_GolpeKi(OBJECT_SELF); // (12/2026)
     object oPC = OBJECT_SELF;
 
     Pwatk(oPC);

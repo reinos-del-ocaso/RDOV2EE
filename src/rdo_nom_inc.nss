@@ -317,8 +317,19 @@ void RDO_nomGuardar( object oObs, object oObj, string sNombre ) {
 }
 
 // Un PJ se pone un disfraz nuevo: todos pasan a verlo "Desconocido" (o con su apodo, que se reinicia) y vuelven a tirar.
+void RDO_nomQuitarBono( object oPJ );
+void RDO_nomQuitarBono( object oPJ ) {
+    effect e = GetFirstEffect( oPJ );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectTag( e ) == "RDOCaras" )
+            RemoveEffect( oPJ, e );
+        e = GetNextEffect( oPJ );
+    }
+}
+
 void RDO_nomDisfrazActivar( object oPJ );
 void RDO_nomDisfrazActivar( object oPJ ) {
+    RDO_nomQuitarBono( oPJ ); // (12/2026) bono de Face-Changer
     if( !RDO_nomActivo() || GetIsDM( oPJ ) )
         return;
     RDO_nomTablas();
@@ -346,6 +357,7 @@ void RDO_nomDisfrazActivar( object oPJ ) {
 // El PJ se quita el disfraz: se borran sus apodos y las tiradas; cada uno vuelve a ver el nombre base (o Desconocido).
 void RDO_nomDisfrazQuitar( object oPJ );
 void RDO_nomDisfrazQuitar( object oPJ ) {
+    RDO_nomQuitarBono( oPJ ); // (12/2026) bono de Face-Changer
     if( !RDO_nomActivo() || GetIsDM( oPJ ) )
         return;
     RDO_nomTablas();

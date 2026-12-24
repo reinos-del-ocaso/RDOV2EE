@@ -2515,7 +2515,7 @@ int ReserveFeats()
 
     if (GetHasFeat(FEAT_FACECHANGER, oPC) && (nSpellLevelKnown < 3))
     {
-        FloatingTextStringOnCreature("You do not meet the prerequisites for Face-Changer", oPC, FALSE);
+        FloatingTextStringOnCreature("No cumplís los requisitos de Cambiacaras (conjuros de nivel 3).", oPC, FALSE);
         return TRUE;
     }
     return FALSE;
