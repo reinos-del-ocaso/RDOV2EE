@@ -1616,3 +1616,66 @@ _th(25944,'Piel engrosada','10 min/nivel: +1 de mejora natural a la CA. Potencia
 _th(25945,'Vigor','1 min/nivel: 5 puntos de golpe temporales, que reemplazan a los anteriores. Potenciar: +5 por punto extra.')
 _th(25946,'Puño de hierro','acción inmediata, 1 asalto/nivel: +4 a las pruebas de presa. Potenciar: +2 cada 4 puntos extra.')
 print('talentos ocultos',_n21)
+
+# ---- conjuros activos ----
+import json as _json
+_SPG={x[0][0]:x[0] for x in _json.load(open('/tmp/m8/spells.json'))}
+def _settxt(ref,text):
+    k=int(ref)-B0
+    if k<0: return 0
+    f,snd,ln,_=newtlk[k]; newtlk[k]=(f|1,snd,ln,text.encode('cp1252')); return 1
+_nSp=0
+def _sp(i,nom,esc,alc,dur,salv,rc,texto):
+    global _nSp
+    cab='Escuela: %s.  Alcance: %s.  Duración: %s.'%(esc,alc,dur)
+    if salv: cab+='  Salvación: %s.'%salv
+    if rc is not None: cab+='  Resistencia a conjuros: %s.'%('Sí' if rc else 'No')
+    for g in _SPG[i]:
+        r=ST.rows[g]
+        _nSp+=_settxt(r['spelldesc'],cab+'  '+texto)
+        if nom and r.get('name','').isdigit(): _settxt(r['name'],nom)
+_sp(8,None,'nigromancia','medio','1 asalto/nivel','Fortaleza niega',True,'El objetivo queda ciego y sordo.')
+_sp(23,None,'conjuración','medio','1 min/nivel','Fortaleza parcial',False,'Niebla venenosa: mata sin salvación a seres vivos de 3 DG o menos; los de 4 a 6 DG mueren si fallan Fortaleza (si salvan, pierden 1d4 de Constitución por asalto); los de más DG pierden 1d4 de Constitución por asalto (Fortaleza mitad). Contener la respiración no sirve; los inmunes a veneno no se ven afectados.')
+_sp(46,None,'encantamiento (mental)','medio','1 turno/nivel','Voluntad niega',True,'El objetivo sufre -2 a ataques, daño, salvaciones y pruebas de característica y habilidad.')
+_sp(67,None,'abjuración','medio','instantánea','ninguna',True,'Intenta disipar los efectos mágicos de una criatura, o el más poderoso de cada criatura de un grupo: 1d20 + nivel de lanzador (máx. +20) contra CD 11 + nivel de lanzador del efecto.')
+_sp(102,None,'conjuración (fuerza)','toque','1 hora/nivel',None,False,'El objetivo gana +4 de armadura a la CA.')
+_sp(115,None,'conjuración (ácido)','largo','1 asalto + 1 cada 3 niveles','ninguna',False,'Flecha de ácido (toque a distancia): 2d4 de ácido. Cada 3 niveles (hasta 18) dura un asalto más, con otros 2d4.')
+_sp(129,None,'nigromancia (veneno)','toque','instantánea','Fortaleza niega',True,'Con un toque cuerpo a cuerpo envenenás: 1d10 de daño de Constitución al momento y otro 1d10 un minuto después; cada uno se evita con Fortaleza CD 10 + la mitad de tu nivel + Sabiduría.')
+_sp(135,None,'evocación','cono de 18 metros','instantánea','según el rayo',True,'Siete rayos de colores. Criaturas de 8 DG o menos quedan ciegas 2d4 asaltos. Cada una sufre uno o más (1d8): 1 rojo, 20 de fuego (Reflejos mitad); 2 naranja, 40 de ácido (Reflejos mitad); 3 amarillo, 80 de electricidad (Reflejos mitad); 4 verde, veneno mortal (Fortaleza: solo 1d6 de Constitución); 5 azul, petrificación (Fortaleza niega); 6 índigo, locura (Voluntad niega); 7 violeta, enviado a otro plano (Voluntad niega); 8 dos efectos.')
+_sp(167,None,'evocación (sónico)','corto, 3 metros de radio','instantánea','Fortaleza parcial',True,'1d8 de daño sónico y, si falla Fortaleza, aturdido 1 asalto. Quien no oye no queda aturdido. Foco arcano: un instrumento musical.')
+_sp(185,None,'transmutación','personal','1d4+1 asaltos','ninguna',False,'El tiempo se detiene para los demás: podés lanzar, moverte y atacar con normalidad.')
+_sp(417,None,'abjuración','personal','1 turno/nivel','ninguna',False,'+4 de escudo a la CA e inmunidad a Proyectil mágico.')
+_sp(424,None,'conjuración (ácido)','corto','instantánea','ninguna',False,'Orbe de ácido (toque a distancia): 1d3 de ácido.')
+_sp(440,None,'evocación (fuego)','medio','instantánea','Reflejos mitad',True,'Una bola de fuego por nivel de lanzador golpea al azar a enemigos del área; si sobran enemigos, a los más cercanos, y las bolas sobrantes desaparecen. Cada una hace 1d6 por nivel (máx. 15d6).')
+_sp(461,None,'evocación','largo','1 asalto/nivel','ninguna',True,'Una mano gigante ataca; si impacta y gana la prueba de presa (d20 + ataque base + Fuerza + tamaño), el objetivo queda inmovilizado mientras dure.')
+_sp(463,None,'evocación','largo','1 asalto/nivel','Fortaleza',True,'Una mano gigante ataca; si impacta y gana la prueba de presa (d20 + ataque base + Fuerza + tamaño), inmoviliza al objetivo y le hace 2d6+12 por asalto.')
+_sp(525,'Vigor mayor','conjuración (curación)','toque','10 asaltos + 1/nivel (máx. 35)','Voluntad niega (inofensivo)',True,'Como Vigor menor, pero da curación rápida 4.')
+_sp(549,None,'abjuración','corto','permanente hasta activarse','Reflejos mitad',True,'Glifo casi invisible que daña a quien entre o abra lo protegido y a todos a 1,5 metros: 1d8 cada 2 niveles (máx. 5d8) de ácido, frío, fuego, electricidad o sónico, a elegir al lanzarlo. No lo activa quien pasa de forma etérea; se puede disipar. Material: incienso con polvo de diamante (200 po).')
+_sp(1499,None,'evocación (luz)','medio','1 minuto','ninguna',False,'Creás hasta cuatro luces dentro de un radio de 3 metros entre sí; una se apaga si se aleja más que el alcance.')
+_sp(1500,None,'adivinación','toque','instantánea',None,None,'Descifrás inscripciones mágicas en libros, pergaminos y objetos sin activarlas (salvo pergaminos malditos), lo que identifica el objeto. Foco: un prisma de cristal.')
+_sp(1502,'Bendición del artesano','transmutación','toque','1 semana','Voluntad niega (inofensivo)',True,'+10 de competencia a las pruebas de Artesanía; el trabajo es más rápido y mejor. Material arcano: virutas de madera y metal.')
+_sp(1503,'Maldición del artesano','transmutación','toque','1 semana','Voluntad niega',True,'-10 a las pruebas de Artesanía; fallar por 10 o más puede destruir materiales, perder el trabajo o causar heridas. La quitan Bendecir, Bendición del artesano, Levantar maldición o Romper encantamiento.')
+_sp(1504,'Aliado de los planos menor','conjuración (llamada)','corto','1 hora/nivel','ninguna',False,'Un ajeno acude a ayudarte según tu alineamiento: maligno, diablillo; neutral, slaad rojo; bueno, arconte linterna.')
+_sp(1508,'Arma de impacto','transmutación','corto','10 min/nivel','ninguna',False,'Un arma contundente cuerpo a cuerpo gana Afilada (más rango de crítico).')
+_sp(1510,'Atontar monstruo','encantamiento (mental)','medio','1 asalto','Voluntad niega',True,'Una criatura viva de 6 DG o menos no actúa. No cuenta como aturdida.')
+_sp(1511,'Maldecir agua','transmutación (maligno)','toque','instantánea','Voluntad niega (objeto)',True,'Convierte un frasco de agua en agua impía, que daña a ajenos buenos. Material: polvo de plata (25 po).')
+_sp(1512,'Engaño mayor','ilusión','corto (8 metros)','1 asalto/nivel; el doble, concentración + 3 asaltos','Voluntad descree si interactúa',False,'Te volvés invisible (invisibilidad mejorada) y aparece un doble ilusorio que vos dirigís: habla y gesticula, pero no ataca ni lanza. Como secuaz acepta Seguir, Quedarse y Fingir atacar.')
+_sp(1513,'Palabra de poder: cegar','encantamiento (mental)','corto','según puntos de golpe','ninguna',True,'Ciega a una criatura, oiga o no. Con 50 pg o menos, permanente; 51-100, 1d4+1 minutos; 101-200, 1d4+1 asaltos; con 201 o más no le afecta.')
+_sp(1567,'Retorno de conjuros','abjuración','personal','10 min/nivel',None,False,'Devuelve al lanzador los conjuros dirigidos a vos (no los de área, efecto ni toque), hasta 1d4+6 niveles de conjuro; si uno excede lo que queda, se devuelve en parte. Si ambos tienen retorno, se reparte el riesgo.')
+_sp(1568,None,'nigromancia (muerte, maligno)','toque','instantánea / 10 min por DG','Voluntad niega',True,'Tocás a un ser vivo con -1 pg o menos: muere y ganás 1d8 pg temporales, +2 a Fuerza y +1 al nivel de lanzador (sin conjuros nuevos), 10 minutos por DG de la víctima.')
+_sp(1741,'Poder animal','transmutación','toque','1 min/nivel','Voluntad niega (inofensivo)',True,'+2 de mejora a Fuerza, Destreza y Constitución.')
+_sp(1742,'Puño golpeador de Bigby','evocación (fuerza)','medio','instantánea','Reflejos mitad',True,'Un puño gigante golpea: ataque = nivel de lanzador + característica clave + 2; 1d6 no letal cada 2 niveles (máx. 5d6).')
+_sp(1743,'Mano derribadora de Bigby','evocación (fuerza)','medio','instantánea','Reflejos niega',True,'Una mano gigante intenta derribar sin provocar ataques de oportunidad: ataque = nivel de lanzador + característica clave + 2, con +1 al derribo cada 3 niveles (máx. +5 en el 15).')
+_sp(1744,'Hoja de sangre','nigromancia','toque','1 asalto/nivel o hasta descargarse','ninguna',False,'El próximo golpe del arma contra un ser vivo hace +1d6. Podés sufrir 5 de daño para sumar 2d6 más (3d6 en total). Se pierde si soltás el arma.')
+for _i,_n,_c,_l in ((1785,'Convocar muerto viviente II','un osgo zombi',2),(1786,'Convocar muerto viviente III','un ogro zombi',3),(1787,'Convocar muerto viviente IV','un wyvern zombi',4),(1788,'Convocar muerto viviente V','una momia',5)):
+    _sp(_i,_n,'conjuración (convocación, maligno)','corto','1 asalto/nivel','ninguna',False,'Convoca %s. No cuenta para el límite de DG de muertos vivientes que controlás, y no puede tener más DG que tu nivel de lanzador + 1.'%_c)
+_sp(1790,'Animar objetos','transmutación','medio','1 asalto/nivel','ninguna',False,'Da movilidad y apariencia de vida a objetos no mágicos que nadie lleve; atacan de inmediato a quien designes.')
+_sp(1791,'Toque gélido','nigromancia (frío)','toque','1d4 + 1 asalto/nivel','Fortaleza parcial',True,'Cada toque hace 1d6 de energía negativa y 1 de daño temporal de Fuerza (Fortaleza evita la pérdida de Fuerza), que dura 1d4 asaltos + 1 por nivel. Los muertos vivientes no sufren daño, pero si fallan Voluntad huyen 1d4 asaltos + 1 por nivel.')
+_sp(1796,'Potenciar familiar','transmutación','corto (tu familiar)','concentración + 1 asalto/nivel','Fortaleza niega (inofensivo)',True,'Tu familiar gana +4 de mejora a Fuerza, Destreza y Constitución, reducción de daño 5/+1 y +2 de resistencia a salvaciones.')
+_sp(1797,'Desviar','abjuración (fuerza)','personal','1 asalto o hasta usarse',None,None,'Acción inmediata: ganás CA de desvío contra un ataque igual a la mitad de tu nivel de lanzador.')
+_sp(1799,'Vida falsa','nigromancia','personal','1 hora/nivel o hasta agotarse',None,None,'Ganás 1d10 + 1 por nivel (máx. +10) puntos de golpe temporales.')
+_sp(1800,'Protección contra flechas','abjuración','toque','1 min/nivel','Voluntad niega (inofensivo)',True,'Reducción de daño 10/+1 contra armas a distancia; se agota al evitar 10 de daño por nivel (máx. 100).')
+_sp(1801,'Toque de idiotez','encantamiento (mental)','toque','10 min/nivel','ninguna',True,'Toque cuerpo a cuerpo: -1d6 a Inteligencia, Sabiduría y Carisma, sin bajar de 1.')
+_sp(1802,'Sueño profundo','encantamiento (mental)','medio, 3 metros de radio','1 min/nivel','Voluntad niega',True,'Duerme hasta 10 DG de criaturas vivas, las de menos DG primero y, a igualdad, las más cercanas al centro. Los DG que no alcancen se pierden.')
+_sp(1804,'Repeler sabandijas','abjuración','3 metros a tu alrededor','10 min/nivel','ninguna o Voluntad niega',True,'Barrera invisible: las sabandijas con menos de un tercio de tu nivel en DG no pasan; las demás necesitan salvar Voluntad, y al cruzar sufren 2d6.')
+print('conjuros traducidos',_nSp)
