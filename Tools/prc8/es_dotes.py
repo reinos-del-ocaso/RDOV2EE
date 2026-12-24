@@ -232,3 +232,21 @@ for _g in (_porTexto.get(_orig.get(5387),[]) if _orig.get(5387) else []):
     _nm=_nom3(FT.rows[_g]); _e=next((v for k,v in _RASGO.items() if k in _nm),None)
     if _e: _par(_g,'Sangre aberrante (%s)'%_e[0],_a('Humanoide.','tenés %s: %s.'%_e,'Aberrante')); _n3+=1
 print('dotes traducidas tanda 3',_n3)
+
+# ---- tanda 4 ----
+_SIMB={3390:('mano','guantes'),3391:('cabeza','casco'),3392:('pecho','armadura'),3393:('brazo','arma'),3394:('cuello','capa')}
+_ES4={
+3257:('Golpe brutal con escudo',_a('Carga con escudo, Golpe de escudo mejorado, ataque base +6.','como acción de asalto completo atacás con el escudo; además del daño, el objetivo debe salvar Fortaleza (CD 10 + la mitad de tu nivel + Fuerza) o queda atontado 1 asalto. Cuerpo a cuerpo hace un golpe de escudo y a distancia carga (con los beneficios de Carga con escudo). No atonta a constructos, cienos, plantas, muertos vivientes, incorpóreos ni inmunes a críticos.')),
+4975:('Exhalación enmarañante',_a('Subtipo Sangre de dragón, arma de aliento.','al activarla, tu aliento hace la mitad de daño y enmaraña 1d4 asaltos a los afectados. Si el aliento es de energía, sufren 1d6 de ese tipo por asalto mientras dure.\n\nSi no tenés sangre de dragón (por raza, Devoto de dragón, Discípulo del dragón, Toque de dragón o Herencia dracónica) y la elegís, perderás el nivel o no podrás subir.','Canalización de aliento')),
+24744:('Toque sanador',_res(2,'como acción estándar curás al tocar 3 puntos por nivel de tu mayor conjuro de conjuración (curación) disponible. Solo sirve con quien tenga la mitad de sus puntos de golpe o menos, y cura hasta esa mitad. No afecta a quien no puede curarse con conjuros de curar.','de conjuración (curación)')),
+24751:('Toque de distracción',_res(3,'como acción estándar nublás la mente de una criatura a 9 metros: -2 en su próxima tirada de ataque o salvación de Reflejos. Dura tantos asaltos como el nivel de tu mayor conjuro de encantamiento disponible y no se acumula. Es un efecto de compulsión que afecta la mente.','de encantamiento')),
+24752:('Sudario umbrío',_a(_RV%3,'mientras tengas disponible un conjuro de oscuridad de nivel 3 o más, como acción estándar nublás la visión de un enemigo a 9 metros: si falla Voluntad, sus ataques fallan un 5% por nivel de ese conjuro hasta tu próxima acción. No afecta a quien no depende de la vista, y Lucha a ciegas funciona como siempre.\n\nAdemás, ganás visión en la oscuridad hasta 3 metros (o +3 metros si ya la tenés).','Reserva')),
+26024:('Golpe de combate',_a('Concentración de combate, Sabiduría 13, otras dos dotes de forma de combate, ataque base +15.','como acción rápida podés terminar la concentración de combate para sumar al ataque y al daño, hasta el fin de tu turno, tu cantidad de dotes de forma de combate. Perdés enseguida los beneficios que dependen de mantener la concentración. Un guerrero puede elegirla como dote adicional.','Forma de combate')),
+}
+_n4=0
+for _f,(_n,_t) in _ES4.items():
+    if _f in FT.rows: _par(_f,_n,_t); _n4+=1
+for _f,(_p,_o) in _SIMB.items():
+    if _f in FT.rows:
+        _par(_f,'Marca maligna: %s'%_p,_a('Alineamiento maligno. Necesaria para Amado por los liches.','en tu %s llevás un símbolo que te señala como siervo del mal. Si está a la vista (sin nada equipado en la ranura de %s) ganás +2 a Intimidar y Persuasión.'%(_p,_o),'Vil','maligno')); _n4+=1
+print('dotes traducidas tanda 4',_n4)
