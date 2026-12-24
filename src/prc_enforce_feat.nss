@@ -976,7 +976,7 @@ int SkillRequirements()
 {
     if(GetHasFeat(FEAT_APPRAISE_MAGIC_VALUE) && GetSkillRank(SKILL_SPELLCRAFT, OBJECT_SELF, TRUE) < 5)
     {
-        FloatingTextStringOnCreature("You need at least 5 ranks of Spellcraft to select this feat", OBJECT_SELF, FALSE);
+        FloatingTextStringOnCreature("Necesitás al menos 5 rangos de Conocimiento de conjuros para elegir esta dote.", OBJECT_SELF, FALSE);
         return TRUE;
     }
     if(GetHasFeat(FEAT_DIVE_FOR_COVER) && GetReflexSavingThrow(OBJECT_SELF) < 4)

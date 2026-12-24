@@ -209,14 +209,14 @@ void SnapKick(object oInitiator, object oTarget)
     int nAttack = GetAttackRoll(oTarget, oInitiator, oWeap);
     if (nAttack > 0) // We hit
     {
-        FloatingTextStringOnCreature("Snap Kick Hit", oInitiator, FALSE);
+        FloatingTextStringOnCreature("Patada fulminante: acierto.", oInitiator, FALSE);
         int nCrit = FALSE;
         if (nAttack == 2) nCrit = TRUE;
         effect eDam = GetAttackDamage(oTarget, oInitiator, oWeap, GetWeaponBonusDamage(oWeap, oTarget), GetMagicalBonusDamage(oInitiator, oTarget), 1, 0, nCrit); //off-hand attack to get 1/2 strength bonus
         ApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget); 
     }
     else
-       FloatingTextStringOnCreature("Snap Kick Miss", oInitiator, FALSE); 
+       FloatingTextStringOnCreature("Patada fulminante: fallo.", oInitiator, FALSE); 
 }
 
 void ThreeMountains(object oInitiator, object oTarget)

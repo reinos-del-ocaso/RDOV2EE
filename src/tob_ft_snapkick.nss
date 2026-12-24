@@ -24,13 +24,13 @@ void main()
     
     if (nSwitch == TRUE)
     {
-        FloatingTextStringOnCreature("Deactivating Snap Kick", oInitiator, FALSE);
+        FloatingTextStringOnCreature("Desactivás Patada fulminante.", oInitiator, FALSE);
         DeleteLocalInt(oInitiator, "SnapKick");
         PRCRemoveEffectsFromSpell(OBJECT_SELF, SPELL_TOB_SNAP_KICK);
     }
     else
     {
-        FloatingTextStringOnCreature("Activating Snap Kick", oInitiator, FALSE);
+        FloatingTextStringOnCreature("Activás Patada fulminante.", oInitiator, FALSE);
         SetLocalInt(oInitiator, "SnapKick", TRUE);
         effect eLinkA = ExtraordinaryEffect(EffectAttackDecrease(2));
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, eLinkA, oInitiator); 
@@ -43,6 +43,16 @@ void main()
                 IPSafeAddItemProperty(oItem, ItemPropertyOnHitCastSpell(IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER, 1), 99999.0, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
                 AddEventScript(oItem, EVENT_ITEM_ONHIT, "tob_feats", TRUE, FALSE);                    
         }        
+    }
+    // (12/2026) sin armas: la propiedad va en los guantes
+    if (nSwitch != TRUE)
+    {
+        object oGuantes = GetItemInSlot(INVENTORY_SLOT_ARMS, oInitiator);
+        if (GetIsObjectValid(oGuantes) && GetBaseItemType(oGuantes) == BASE_ITEM_GLOVES)
+        {
+            IPSafeAddItemProperty(oGuantes, ItemPropertyOnHitCastSpell(IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER, 1), 99999.0, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
+            AddEventScript(oGuantes, EVENT_ITEM_ONHIT, "tob_feats", TRUE, FALSE);
+        }
     }
 }
 

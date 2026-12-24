@@ -103,3 +103,9 @@ _ES2={
 }
 for _f,(_n,_t) in _ES2.items(): _par(_f,_n,_t)
 print('dotes traducidas tanda 2',len(_ES2))
+_par(1998,'Tasar valor mágico','Tipo de dote: general\nRequisitos: Tasar 5, Saber (Arcanos) 5, Conocimiento de conjuros 5.\n\nBeneficio: identificás con Tasar las propiedades de un objeto mágico (dificultad 10 + nivel del objeto). Un intento por objeto hasta que ganes rangos de Tasar.')
+_par(3440,'Canto de dragón','Tipo de dote: general\nRequisitos: Carisma 13, Saber (Arcanos) 4, Interpretar 6.\n\nBeneficio: tu canto resuena con el poder de un dragón: +2 a las pruebas de Interpretar con canto y +2 a la dificultad de tus canciones.')
+for _f,_r in list(FT.rows.items()):
+    try: _nom=newtlk[int(_r['feat'])-B0][3].decode('cp1252')
+    except Exception: continue
+    if _nom=='Snap Kick': _par(_f,'Patada fulminante','Tipo de dote: general\n\nBeneficio: modo que se activa y desactiva. Al atacar cuerpo a cuerpo, armado o sin armas con guantes, sumás una patada por asalto con tu mejor bono de ataque, con -2 a todos tus ataques.')
