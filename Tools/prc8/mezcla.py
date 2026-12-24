@@ -440,3 +440,9 @@ with open('informe.txt','w') as f:
         f.write('== %s (%d)\n'%(k,len(v))+'\n'.join(v)+'\n')
 print('custom',len(CUSTOM));print('tablas',len(done),'tlk',len(rdo),'->',len(newtlk),'sin traducir',len(pend),'dialog es',bool(es))
 for k,v in rep.items(): print(k,len(v),v[:6] if k!='info' else v)
+
+# (12/2026) sin la dote PRC Options (2285)
+for _p in glob.glob(OUT+'/cls_feat_*.2da'):
+    _b=open(_p,'rb').read().split(b'\n')
+    _b=[l for l in _b if not (len(l.split())>2 and l.split()[2]==b'2285')]
+    open(_p,'wb').write(b'\n'.join(_b))

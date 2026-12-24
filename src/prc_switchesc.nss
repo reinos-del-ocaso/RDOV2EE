@@ -437,6 +437,12 @@ void main()
     // The stage is used to determine the active conversation node.
     // 0 is the entry node.
     int nStage = GetStage(oPC);
+    // (12/2026) abierto desde el tomo: directo a los conjuros epicos
+    if (nStage == 0 && GetLocalInt(oPC, "RDOTomo"))
+    {
+        nStage = 3; // STAGE_EPIC_SPELLS
+        SetStage(nStage, oPC);
+    }
 	
 	object oWeaponR	= GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
 	object oWeaponL	= GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC);
@@ -1720,6 +1726,7 @@ void main()
     }
     else if(nValue == DYNCONV_EXITED)
     {
+        DeleteLocalInt(oPC, "RDOTomo");
         //end of conversation cleanup
         array_delete(oPC, "StagesSetup");
         DeleteLocalString(oPC, "VariableName");
@@ -1736,6 +1743,7 @@ void main()
     }
     else if(nValue == DYNCONV_ABORTED)
     {
+        DeleteLocalInt(oPC, "RDOTomo");
         //abort conversation cleanup
         array_delete(oPC, "StagesSetup");
         DeleteLocalString(oPC, "VariableName");

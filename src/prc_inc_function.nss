@@ -754,7 +754,7 @@ void DelayedAddIPFeats(int nExpectedGeneration, object oPC)
 
     // Switch convo feat
     //Now everyone gets it at level 1, but just to be on the safe side
-    AddSkinFeat(FEAT_OPTIONS_CONVERSATION, 229, oSkin, oPC);
+    // (12/2026) sin dote PRC Options: los conjuros epicos se manejan en el tomo (rdo_tomo)
 
     //PnP familiars
     if(GetHasFeat(FEAT_SUMMON_FAMILIAR, oPC) && GetPRCSwitch(PRC_PNP_FAMILIARS))
