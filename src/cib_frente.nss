@@ -726,6 +726,10 @@ void CIB_onAcquire( object acquiredItem, int acquiredAmount, object acquiredFrom
         // si lo adquirido es un item
         if( GetIsObjectValid( acquiredItem ) ) {
 
+            // (12/2026) item fugaz "ignore" (ips_fleeting) que se crea y destruye para actualizar el peso, p. ej. en tiendas: ni aviso ni balanza
+            if( GetResRef(acquiredItem) == "ips_fleeting" )
+                return;
+
             // si lo adquirido es una bolsa de oro
             if( GetResRef(acquiredItem) == CIB_Oro_item_RR )
                 CIB_Oro_adquirir( acquiredItem, acquiredBy );
