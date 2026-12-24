@@ -50,6 +50,7 @@ Uso:
 - Al descansar:
     BatHechizosOnRest( oPC );
 ********************************************************************************************/
+#include "rdo_arcana_inc" // (12/2026) los espacios que cuestan los High Arcana no vuelven
 
 //////////////////////////// CONFIGURACION /////////////////////////////////////
 
@@ -191,7 +192,8 @@ int BatHzMaximo( object oPJ, int nClase, int nNivel, int bMemoriza ) {
 int BatHzFaltan( object oPJ, int nClase, int nNivel, int bMemoriza );
 int BatHzFaltan( object oPJ, int nClase, int nNivel, int bMemoriza ) {
     if( bMemoriza ) {
-        int nSlots = GetMemorizedSpellCountByLevel( oPJ, nClase, nNivel );
+        int nSlots = GetMemorizedSpellCountByLevel( oPJ, nClase, nNivel )
+                     - RDO_ArcanaPerdidos( oPJ, nClase, nNivel );
         int nGastados = 0;
         int i;
         for( i = 0; i < nSlots; i++ )
@@ -204,6 +206,9 @@ int BatHzFaltan( object oPJ, int nClase, int nNivel, int bMemoriza ) {
     if( nUsos < 0 )
         return 0;
     int nFaltan = BatHzMaximo( oPJ, nClase, nNivel, FALSE ) - nUsos;
+    int nPerdidos = RDO_ArcanaPerdidos( oPJ, nClase, nNivel );
+    if( nPerdidos > 0 ) // (12/2026) High Arcana: el tope es el maximo real menos lo perdido
+        nFaltan = RDO_ArcanaEspacios( oPJ, nClase, nNivel ) - nPerdidos - nUsos;
     if( nFaltan < 0 )
         nFaltan = 0;
     return nFaltan;
@@ -214,7 +219,8 @@ int BatHzFaltan( object oPJ, int nClase, int nNivel, int bMemoriza ) {
 int BatHzReponerUno( object oPJ, int nClase, int nNivel, int bMemoriza );
 int BatHzReponerUno( object oPJ, int nClase, int nNivel, int bMemoriza ) {
     if( bMemoriza ) {
-        int nIndice = GetMemorizedSpellCountByLevel( oPJ, nClase, nNivel ) - 1;
+        int nIndice = GetMemorizedSpellCountByLevel( oPJ, nClase, nNivel )
+                      - RDO_ArcanaPerdidos( oPJ, nClase, nNivel ) - 1;
         while( nIndice >= 0 ) {
             if( GetMemorizedSpellId( oPJ, nClase, nNivel, nIndice ) >= 0
                 && !GetMemorizedSpellReady( oPJ, nClase, nNivel, nIndice ) ) {

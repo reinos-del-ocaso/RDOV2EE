@@ -21,7 +21,7 @@ void RestMeUp( int vidaAnterior, int temporizador )
 
     } else {
 
-        ForceRest( OBJECT_SELF );
+        ForceRest( OBJECT_SELF ); DelayCommand( 2.0, ExecuteScript( "rdo_arcana", OBJECT_SELF ) );
         ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDamage( GetCurrentHitPoints(OBJECT_SELF) - vidaActual ), OBJECT_SELF );
         ExecuteScript("prc_rest", OBJECT_SELF);
 

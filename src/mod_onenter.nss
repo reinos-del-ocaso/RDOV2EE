@@ -252,6 +252,7 @@ void main()
     Muerte_destruirCuerposCargados(oPC);
 
     ExecuteScript("prc_onenter", oPC);
+    DelayCommand( 6.0, ExecuteScript( "rdo_arcana", oPC ) ); // (12/2026) High Arcana
 }
 
 void prepararPersonajeNivel1( object oPC )

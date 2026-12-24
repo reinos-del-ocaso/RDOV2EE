@@ -8,7 +8,7 @@
 void main()
 {
     //Declare major variables  ( fDist / (3.0f * log( fDist ) + 2.0f) )
-    object oTarget = GetLocalObject(OBJECT_SELF, "arcane_fire_target");
+    object oTarget = PRCGetSpellTargetObject(); // (12/2026) el objetivo del conjuro interceptado
     int nCasterLvl = GetLevelByClass(CLASS_TYPE_ARCHMAGE, OBJECT_SELF);
     int nDamage = 0;
     int nMetaMagic = PRCGetMetaMagicFeat();
@@ -35,14 +35,14 @@ void main()
     /* Only wizard/sorc spells */
     if (nSpellLevel == "")
     {
-        FloatingTextStringOnCreature("Arcane Fire can only consume arcane spells.", OBJECT_SELF, FALSE);
+        FloatingTextStringOnCreature("El fuego arcano solo puede consumir conjuros arcanos.", OBJECT_SELF, FALSE);
         return;
     }
 
     /* No item casting */
     if (GetIsObjectValid(GetSpellCastItem()))
     {
-        FloatingTextStringOnCreature("Arcane Fire may not be used with scrolls.", OBJECT_SELF, FALSE);
+        FloatingTextStringOnCreature("El fuego arcano no se puede usar con pergaminos ni objetos.", OBJECT_SELF, FALSE);
         return;
     }
 

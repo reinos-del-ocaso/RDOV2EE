@@ -70,6 +70,7 @@
 //:://////////////////////////////////////////////
 
 #include "prc_inc_clsfunc"
+#include "rdo_arcana_cst"
 
 int SLA_ID = 2;
 
@@ -77,6 +78,8 @@ void main()
 {
 
     object oPC = OBJECT_SELF;
+    if( GetLevelByClass( CLASS_TYPE_ARCHMAGE, oPC ) > 0 && RDO_ArcanaSortilega( oPC, FEAT_SPELL_LIKE_ABILITY_2 ) ) // (12/2026)
+        return;
     object oTarget = PRCGetSpellTargetObject();
     location lTarget = PRCGetSpellTargetLocation();
     DoArchmageHeirophantSLA(oPC, oTarget, lTarget, 2);

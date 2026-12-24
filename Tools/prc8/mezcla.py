@@ -339,6 +339,26 @@ rep['info'].append('dotes generales nuevas visibles %d, ocultas %d'%(shown,hidde
 rep['activar sin encontrar']=sorted(activar-found-{nm(r.get('feat',E)) for r in FT.rows.values()}-{norm(r.get('label')) for r in FT.rows.values()})
 
 FT.rows[2510]['allclassescanuse']='1'  # Augment Summoning (la pide Beckon the Frozen)
+# High Arcana (12/2026): sin accion los modos, nivel minimo y descripcion en espanol con el espacio que cuesta
+def _txt(idx,s):
+    f_,snd_,ln_,_=newtlk[idx]; newtlk[idx]=(f_|1,snd_,ln_,s.encode('cp1252'))
+def _pon(fila,nombre,desc,coste):
+    r=FT.rows[fila]
+    cuerpo='Tipo de dote: de clase (Archimago)\nCoste: al elegirla perdés de forma permanente un espacio de conjuro arcano de %s.\n\n%s'%(coste,desc)
+    if nombre: _txt(int(r['feat'])-B0,nombre)
+    _txt(int(r['description'])-B0,cuerpo)
+_pon(3005,'Maestría de los elementos','Beneficio: podés cambiar el elemento (ácido, frío, fuego, electricidad o sónico) de tus conjuros arcanos al lanzarlos.','nivel 8')
+_pon(3006,'Maestría de formas','Beneficio: tus conjuros de área o efecto (explosión, cono, cilindro, emanación o propagación) pueden dejar huecos que protegen a quien elijas.','nivel 6')
+_pon(3012,'Fuego arcano','Beneficio: convertís un conjuro arcano en un rayo de fuego arcano (ataque de toque a distancia) que hace 1d6 por nivel de Archimago más 1d6 por nivel del conjuro. Ignora la resistencia a conjuros.\n\nUso: se activa sin gastar acción; el siguiente conjuro arcano que lances sale al instante como fuego arcano.','nivel 9')
+for _f in (3007,3008,3009,3010,3011):
+    _pon(_f,None,'Beneficio: tu nivel de lanzador arcano aumenta en 1. Cada vez que se elige cuesta otro espacio.','nivel 5')
+_t='Tipo de dote: de clase (Archimago o Hierofante)\n\nArchimago: cuesta de forma permanente un espacio de conjuro arcano de nivel 5. Dos veces por descanso, activala (sin gastar acción) y el siguiente conjuro arcano sale al instante, sin ataques de oportunidad ni contraconjuro y sin gastar su espacio.\n\nHierofante: elegís un conjuro divino que queda como aptitud sortílega.'
+_txt(int(FT.rows[2825]['description'])-B0,_t)
+_txt(int(FT.rows[2825]['feat'])-B0,'Aptitud sortílega')
+for _f in (3012,2825,2826,2827,2828,2829):
+    FT.rows[_f]['reqaction']='0'; FT.rows[_f]['targetself']='1'
+for _f,_n in ((3012,9),(3005,8),(3006,6),(3007,5),(2825,5)):
+    FT.rows[_f]['minspelllvl']=str(_n)
 emit(FT,'feat'); emit(ST,'spells'); emit(CT,'classes')
 # ---------- referencias en otras tablas ----------
 def copy_ours(n):

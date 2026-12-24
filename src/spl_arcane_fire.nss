@@ -1,8 +1,12 @@
 #include "prc_alterations"
 #include "x2_inc_spellhook"
+#include "rdo_arcana_cst"
 
 void main()
 {
+    if( RDO_ArcanaFuego( OBJECT_SELF ) ) // (12/2026) modo sin accion
+        return;
+
     /* Dont activate twice */
     if (GetLocalInt(OBJECT_SELF, "arcane_fire_active") == 1)
     {
