@@ -1190,3 +1190,52 @@ for _f,(_n,_t) in _fam13.items():
         _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
         _n13+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
 print('dotes traducidas tanda 13',_n13)
+
+import os
+# ---- tanda 14 ----
+def _sangre(f):
+    d=_txt3(FT.rows[f]); 
+    if not d: return None
+    en=_dbo.get(f)
+    if not en: return None
+    tipo=_re6.search(r'blood of an? (.+?) Dragon courses',en).group(1)
+    T={'Red':'rojo','Gold':'de oro','Black':'negro','White':'blanco','Brass':'de latón','Brown':'pardo','Silver':'de plata','Copper':'de cobre','Ethereal':'etéreo','Styx':'del Estigia','Amethyst':'de amatista','Battle':'de batalla','Crystal':'de cristal','Green':'verde','Howling':'aullador','Emerald':'de esmeralda','Topaz':'de topacio','Blue':'azul','Sapphire':'de zafiro','Bronze':'de bronce','Oceanus':'oceánico','Fang':'colmilludo','Chaos':'del caos','Song':'del canto','Deep':'de las profundidades','Pyroclastic':'piroclástico','Shadow':'de las sombras','Rust':'de óxido','Radiant':'radiante','Tarterian':'del Tártaro'}
+    nom=T.get(tipo, tipo)
+    E_={'acid':'ácido','fire':'fuego','sonic':'sonido','cold':'frío','electricity':'electricidad','electrical':'electricidad','force':'fuerza','shadows':'sombras','light':'luz','acidic gas':'gas ácido','dehydration':'deshidratación','completely random energy':'energía totalmente aleatoria','corrosive gas':'gas corrosivo','half fire and half sonic damage':'mitad fuego y mitad sonido'}
+    p=['La sangre de un dragón '+nom+' corre por tus venas. Además de la progresión normal de Discípulo del dragón:']
+    if 'breath water' in en: p.append('en el nivel 10 respirás bajo el agua y sos inmune a los efectos de ahogamiento.')
+    m=_re6.search(r'total immunity to (acid|cold|electrical|fire|sonic|poison)( damage)?',en)
+    X={'poison':'al veneno'}
+    if m: p.append('En el nivel 10 sos inmune '+X.get(m.group(1),'al daño de '+E_.get(m.group(1),m.group(1)))+'.')
+    if 'as well as total immunity to poison' in en: p.append('También sos inmune al veneno.')
+    if 'You also receive total immunity to electrical energy' in en: p.append('También sos inmune a la electricidad y al veneno.')
+    if 'You also receive total immunity to fire.' in en: p.append('También sos inmune al fuego.')
+    if 'immunity to energy drain' in en: p.append('En el nivel 10 sos inmune al consumo de energía.')
+    if 'Disease and Poison' in en: p.append('En el nivel 10 sos inmune a enfermedades y venenos.')
+    if "'confusion'" in en: p.append('En el nivel 10 sos inmune a la confusión.')
+    if 'immunity to Charms' in en: p.append('En el nivel 10 sos inmune a los hechizos de encantamiento y tenés resistencia 10/- al fuego y al frío.')
+    if '50% immunity' in en: p.append('En el nivel 10 tenés 50% de inmunidad al fuego y al sonido.')
+    if 'do not gain any immunities' in en.lower() and '10 in' not in en: p.append('No ganás inmunidades.')
+    m=_re6.search(r'breath a (\d+) foot (cone|line) of ([a-z ]+?)( damage)* once per day',en)
+    if m:
+        largo={'30':'9','60':'18'}[m.group(1)]
+        forma='cono' if m.group(2)=='cone' else 'línea'
+        p.append('En el nivel 3 ganás un aliento en %s de %s metros de %s, una vez por día: 2d10 de daño, 4d10 en el nivel 7 y 6d10 en el 10, y mejora en niveles épicos.'%(forma,largo,E_.get(m.group(3).strip(),m.group(3))))
+    if 'negative level' in en: p.append('El cono impone 1 nivel negativo.')
+    if 'roar' in en: p.append('No ganás un aliento especial: podés rugir tres veces por día y ensordecés sin salvación a todos a 18 metros.')
+    if 'special bite attack' in en: p.append('No ganás arma de aliento: desde el nivel 3, tres veces por día, tu mordisco especial drena 1d4 de Constitución.')
+    return ('Sangre de dragón: '+nom, ' '.join(p))
+_dbo={}
+for _l in open(os.path.join(os.path.dirname(os.path.abspath('/home/claude/rdov2ee/Tools/prc8/es_dotes.py')),'dragon_blood_en.txt'),encoding='utf-8'):
+    _h,_t=_l.split('::',1); _dbo[int(_h.split()[0])]=_t.strip()
+_n14=0; _ej=None
+_res={_f:_sangre(_f) for _f in _dbo if _f in FT.rows}
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_t14={_f:_txt3(FT.rows[_f]) for _f in _res}
+for _f,_v in _res.items():
+    if not _v: continue
+    _ej=_v
+    for _g in _porTexto.get(_t14[_f],[]): _n14+=_p6(_g,_v[0],_v[1])
+print('dotes traducidas tanda 14',_n14, len(_res))
+print(_ej)
