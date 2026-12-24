@@ -54,6 +54,7 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 - Nigromancia temible: `rdo_temible`, desde `PRCDoResistSpell` y `SPApplyEffectToObject`. Golpes Ki: `RDO_GolpeKi` en `ft_sanctmartial`.
 - Traducciones de dotes: `Tools/prc8/es_dotes.py` (lo ejecuta `mezcla.py`).
 - Dotes que la mezcla ocultaba porque PRC8 les cambio el nombre (Lanzador experto, etc.): `Tools/prc8/disp.py`. Al actualizar PRC8, comparar `allclassescanuse` contra la tabla anterior.
+- Dominio Animal en Invocar criatura (`nw_s0_summon.nss`, lista elegida por el jugador): usa la criatura del nivel siguiente.
 - Baston sin encantar: `craft_staff.uti`, en `tiendadearticulo` y sus copias en areas. Appraise Magic Value: `prc_ft_apmagval`.
 
 ## Archmage y velocidad (12/2026)

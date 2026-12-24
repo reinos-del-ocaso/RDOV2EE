@@ -109,3 +109,126 @@ for _f,_r in list(FT.rows.items()):
     try: _nom=newtlk[int(_r['feat'])-B0][3].decode('cp1252')
     except Exception: continue
     if _nom=='Snap Kick': _par(_f,'Patada fulminante','Tipo de dote: general\n\nBeneficio: modo que se activa y desactiva. Al atacar cuerpo a cuerpo, armado o sin armas con guantes, sumás una patada por asalto con tu mejor bono de ataque, con -2 a todos tus ataques.')
+
+# ---- tanda 3 (se aplica a todas las filas que comparten la descripcion original) ----
+def _txt3(r):
+    try: return newtlk[int(r['description'])-B0][3].decode('cp1252')
+    except Exception: return None
+def _nom3(r):
+    try: return newtlk[int(r['feat'])-B0][3].decode('cp1252')
+    except Exception: return ''
+_U='Uso: automático.'
+_S='Uso: se activa.'
+def _r(t,req,ben,mal=None,extra=''):
+    return _a(req,ben+extra,t,mal)
+_ESC={'Abjuration':'Abjuración','Conjuration':'Conjuración','Divination':'Adivinación','Enchantment':'Encantamiento','Evocation':'Evocación','Illusion':'Ilusión','Necromancy':'Nigromancia','Transmutation':'Transmutación'}
+_RV='Capacidad de lanzar conjuros de nivel %d'
+_res=lambda n,ben,sec: _a(_RV%n,'mientras tengas disponible un conjuro %s de nivel %d o más, %s\n\nAdemás, +1 de competencia al nivel de lanzador con conjuros %s.'%(sec,n,ben,sec),'Reserva')
+_ES3={
+1842:('Asalto de fuego dracónico',_a('Fuerza 13, Carisma 11, subtipo Sangre de dragón, Ataque poderoso.','si esta dote está activada, el daño extra de Ataque poderoso es del elemento de tu ascendencia dracónica (fuego si no corresponde a ninguno de los cinco elementos).\n\nSi no tenés sangre de dragón (por raza, Devoto de dragón, Discípulo del dragón, Toque de dragón o Herencia dracónica) y la elegís, perderás el nivel o no podrás subir.','Dracónica')),
+2891:('Zona de animación',_a('Expulsar muertos vivientes, Carisma 25, Maestría sobre muertos vivientes.','podés usar un intento de reprender o comandar para animar cadáveres. Animás tantos DG como comandaría tu resultado, sin superar el máximo que podés comandar. Quedan bajo tu control, dentro de tu límite normal.','Épica')),
+3164:('Resplandor sagrado',_a('Carisma 15, Nimbo de luz, alineamiento bueno.','como acción gratuita intensificás tu luz: los muertos vivientes a 3 metros reciben 1d4 de daño por asalto mientras estén dentro.','Exaltada','bueno')),
+3258:('Compañero de escudo',_a('Ataque base +1.','usando un escudo que sabés manejar, los aliados adyacentes ganan +1 de escudo a la CA (+2 con escudo torre). Lo pierden si se alejan o si quedás apresado, aturdido, paralizado o sin poder actuar. No se suma a otros bonos de escudo.')),
+4018:('Carne endurecida',_a('Artesano de cadáveres.','los muertos vivientes que alzás o creás con nigromancia ganan +2 a la CA.')),
+4019:('Huesos ágiles',_a('Artesano de cadáveres.','los muertos vivientes que alzás o creás con nigromancia ganan Iniciativa mejorada y +3 metros de velocidad.')),
+4073:('Lanzamiento de conjuros épicos',_a('Saber (Arcanos) 24, Conocimiento de conjuros 24, lanzar conjuros arcanos o divinos de nivel 9.','podés desarrollar y lanzar conjuros épicos, tantos por día como tus rangos de saber divididos por 10.','Épica')),
+4145:('Curación rápida I',_a('Constitución 25.','ganás Regeneración +3.')),
+4146:('Curación rápida II',_a('Constitución 25, Curación rápida I.','ganás Regeneración +6.')),
+4147:('Curación rápida III',_a('Constitución 25, Curación rápida II.','ganás Regeneración +9.')),
+4151:('Sangre de dragón',_a('Solo a nivel 1.','te habilita a tomar la clase Discípulo del dragón aunque no seas hechicero ni bardo. Tenés que cumplir los demás requisitos.')),
+4182:('Magia de tormenta',_a('','cuando llueve o nieva en el área ganás +1 al nivel de lanzador.')),
+4247:('Llamar a los helados',_a('Aumentar convocación, Soltura con Conjuración.','las criaturas que convocás ganan el subtipo frío y sus ataques naturales suman 1d6 de daño por frío.')),
+4249:('Fe en la escarcha',_a('Expulsar o reprender, dominio de Frío o Invierno.','las criaturas que expulsás o reprendés reciben además daño por frío igual a tu modificador de Carisma.')),
+4297:('Golpe vengador',_a('Alineamiento bueno.','como acción rápida sumás tu bono de Carisma al ataque y al daño del próximo ataque cuerpo a cuerpo contra un ajeno maligno. Usos por día: tu bono de Carisma (mínimo 1).')),
+4299:('Asalto veloz',_a('Ataque base +1.','en el primer asalto de combate tus ataques hacen 1d6 de daño extra.')),
+4312:('Furia intimidante',_a('Furia.','al entrar en furia, el enemigo más cercano debe salvar Voluntad (CD 10 + la mitad de tu nivel + modificador de Carisma) o quedar estremecido (-2 a ataques, salvaciones y pruebas) mientras dure.')),
+4313:('Permanecer consciente',_a('Frenético 2.','con 0 puntos de golpe o menos podés seguir haciendo una acción parcial cada asalto hasta llegar a -10.','De clase')),
+4315:('Combate con dos armas mayor',_a('Combate con dos armas mejorado, Ambidextrismo, ataque base +15.','hacés un ataque adicional con la segunda mano, con -2 a todos los ataques. El Tempestad la gana gratis a nivel 5, solo con armadura ligera.')),
+4317:('Defensa con dos armas',_a('Destreza 15, Combate con dos armas.','+1 de esquiva a la CA mientras empuñás dos armas. El Tempestad la gana a nivel 2 y el bono sube a +2 en el 4 y +3 en el 7.')),
+4366:('Liderazgo épico',_a('Carisma 25, Liderazgo con puntuación 25.','atraés un seguidor de nivel (Liderazgo/2)+5. En lo demás funciona como Liderazgo.','Épica')),
+4367:('Comandante legendario',_a('Carisma 25, Liderazgo épico, Persuasión 30.','podés tener dos seguidores en lugar de uno.','Épica')),
+4386:('Golpe sin armas superior',_a('Golpe sin armas mejorado, ataque base +3.','si sos monje, tu daño sin armas es el de un monje cuatro niveles mayor. Si no, con tamaño mediano hacés 1d4 en el nivel 3, 1d6 del 4 al 7, 1d8 del 8 al 11, 1d10 del 12 al 15 y 2d6 desde el 16.')),
+4399:('Montañés',_a('','+2 a Trepar y Avistar.')),
+4406:('Deformidad (obeso)',_a('Siervo de Orcus 4 o Deformidad voluntaria, alineamiento maligno.','+2 a Constitución, -2 a Destreza, +2 a Intimidar y a las salvaciones contra veneno.','Vil','maligno')),
+4407:('Deformidad (demacrado)',_a('Siervo de Orcus 4 o Deformidad voluntaria, alineamiento maligno.','+2 a Destreza, -2 a Constitución y +2 a Intimidar, Esconderse y Moverse sigilosamente.','Vil','maligno')),
+4408:('Deformidad voluntaria',_a('Alineamiento maligno.','+2 a Intimidar.','Vil','maligno')),
+4608:('Sangre del señor de la guerra',_a('Orco o semiorco.','+2 a Persuasión e Intimidar contra orcos, y tus aliados ganan +1 de moral al ataque y a Voluntad.\n\nSi la elegís a nivel 1 sin cumplir los requisitos no podrás subir de nivel.')),
+4974:('Aliento de tempestad',_a('Fuerza 13, Ataque poderoso, arma de aliento con recarga.','al activarla, tu aliento empuja como un viento fuerte: las criaturas dos o más categorías de tamaño menores salvan Fortaleza o caen derribadas (CD según tu tamaño, 15 si es Grande). Suma un asalto a la recarga.','Metaaliento')),
+5177:('Abrazo de la tierra',_a('Golpe sin armas mejorado, Presa mejorada, Fuerza 15.','al inmovilizar en una presa hacés 1d12 extra por asalto. Tenés que quedarte quieto: los demás enemigos tienen +4 para atacarte. No afecta a inmunes a críticos.')),
+5181:('Magia de deriva',_a('Saber (Arcanos) 4.','los conjuros de tierra que lanzás ganan +1 al nivel de lanzador.')),
+5187:('Repetir a distancia',_a('Disparo a bocajarro, Soltura con rayos, Conocimiento de conjuros 4.','si fallás un ataque a distancia con un conjuro o aptitud sortílega a menos de 9 metros, podés repetirlo como acción rápida con -5. Tres veces por día.')),
+5188:('Disparo rápido mejorado',_a('Disparo múltiple.','al usar Disparo rápido no sufrís el -2 al ataque.')),
+5190:('Bastón veloz',_a('Pericia, Esquiva, Soltura con bastón.','usando Pericia con un bastón ganás +2 extra a la armadura.')),
+5191:('Robar y golpear',_a('Desarme mejorado, Combate con dos armas, Soltura con kukri y con estoque.','si desarmás con el estoque, hacés un ataque gratis con el kukri (en la mano izquierda) con tu mejor bono. Una vez por asalto.')),
+5194:('Luna creciente',_a('Desarme mejorado, Combate con dos armas mejorado, Soltura con daga y con una espada.','si en el mismo asalto golpeás a alguien con la espada y la daga (mano izquierda), podés intentar desarmarlo gratis.')),
+5264:('Luz de Aurifar',_a('Expulsar o reprender, dominio de Fuego o del Sol.','los muertos vivientes que expulsás reciben además 2d6 de daño por fuego.')),
+5266:('Resistencia al calor',_a('Salvación de Fortaleza base +2.','+2 a las salvaciones contra efectos de fuego.')),
+5267:('Voluntad antinatural',_a('Voluntad de hierro, Carisma 12.','sumás tu modificador de Carisma a las salvaciones de Voluntad contra el miedo.')),
+5273:('Muro de escudos',_a('Competencia con escudos.','si vos y un aliado adyacente usan escudo, tu bono de escudo a la CA sube en 2.')),
+5280:('Voto indecible',_a('','+2 a Intimidar.')),
+5283:('Intercesión divina',_a('Expulsar muertos vivientes, dominio de Viaje o Engaño.','gastando tres intentos de expulsión te teletransportás hasta 9 metros dentro de tu línea de visión, sin llevar a nadie.')),
+5285:('Escuela de Vae',_a('Pericia, Derribo mejorado, Soltura con látigo, ataque base +7.','una vez por asalto, al dañar con el látigo a un enemigo desprevenido o flanqueado, podés intentar derribarlo; si fallás no puede contraderribarte.')),
+5287:('Alabarda giratoria',_a('Combate con dos armas, Soltura con alabarda.','en un ataque completo con la alabarda ganás +1 de esquiva a la CA y un ataque extra a -5 que hace 1d6 + la mitad de tu Fuerza contundente.')),
+5288:('Espada arriba, hacha abajo',_a('Derribo mejorado, Combate con dos armas, Soltura con hacha y con espada.','si en el mismo asalto golpeás a alguien con la espada y el hacha, podés intentar derribarlo gratis.')),
+5291:('Arma y antorcha',_a('','con un arma a una mano y una antorcha encendida en la otra, como acción de asalto completo atacás con el arma; si impacta, pasás la antorcha por sus ojos: 1d6 de fuego y deslumbrado 1d4 asaltos.')),
+5292:('Ingeniero de trampas',_a('Saber (Arcanos) 4.','si desactivás una trampa con esta dote, ganás +2 a Buscar y Desarmar trampas durante una hora, y +4 a Reflejos para evitar trampas.')),
+5311:('Francotirador con ballesta',_a('Soltura con una ballesta, ataque base +1.','con esa ballesta sumás al daño la mitad de tu bono de Destreza. Con Escaramuza, su alcance máximo sube a 18 metros.')),
+5312:('Maestro de varitas',_a('Fabricar varita, Conocimiento de conjuros 15.','al activar una varita podés gastar un espacio de conjuro del nivel del conjuro en lugar de una carga. Si era la última carga, la varita igual se destruye.')),
+5313:('Portador temerario de varitas',_a('Fabricar varita, Usar objeto mágico 1.','gastando una carga más, la varita actúa con +2 al nivel de lanzador.')),
+5314:('Maestría con varitas',_a('Fabricar varita, nivel de lanzador 9.','tus varitas tienen +2 a la CD y +2 al nivel de lanzador.')),
+5316:('Golpe de varita',_a('Usar objeto mágico 4.','como acción estándar hacés un ataque de toque cuerpo a cuerpo con una varita: gastás una carga, hacés 1d6 de daño (sin extras) y la activás. Los conjuros de toque o rayo impactan automáticamente.')),
+5318:('Resistencia al frío',_a('Salvación de Fortaleza base +2.','+2 a las salvaciones contra efectos de frío.')),
+5319:('Persuasivo',_a('','+2 a Engañar e Intimidar.')),
+5392:('Piel bestial',_a('Sangre aberrante.','tu armadura natural mejora en 1 por cada dos dotes aberrantes que tengas.','Aberrante')),
+5393:('Engendro de las profundidades',_a('Sangre aberrante y otra dote aberrante.','te brotan dos tentáculos: dos ataques naturales secundarios de 1d4 (tamaño mediano), y +2 racial a las presas.','Aberrante')),
+5395:('Visión inhumana',_a('Sangre aberrante.','bono racial a Avistar igual a tu cantidad de dotes aberrantes, y visión en la oscuridad.','Aberrante')),
+5396:('Gaznate carroñero',_a('Sangre aberrante.','+4 racial a Fortaleza contra venenos y enfermedades.','Aberrante')),
+23555:('Alma manchada por la tumba',_a('Alineamiento no bueno.','la energía negativa te cura y la positiva te daña, como a un muerto viviente. No da otras ventajas ni penalizadores de ese tipo.')),
+24024:('Resolución del escorpión',_a('','+4 a las salvaciones contra conjuros y aptitudes que afectan la mente.')),
+24026:('Sanguijuela vital profana',_a('Reprender muertos vivientes.','como acción estándar gastás dos usos de reprender: todos los seres vivos a 9 metros reciben 1d6 de daño y te curás el total drenado, sin superar tu máximo. No daña constructos ni muertos vivientes.','Divina')),
+24027:('Vitalidad sagrada',_a('Expulsar muertos vivientes.','como acción estándar gastás un intento de expulsión para ser inmune durante 1 minuto al daño y drenaje de características y al drenaje de energía.','Divina')),
+24028:('Venganza sagrada',_a('Expulsar muertos vivientes.','como acción gratuita gastás un intento de expulsión: +2d6 de daño cuerpo a cuerpo contra muertos vivientes hasta el fin del asalto.','Divina')),
+24042:('Magia lunar de Cormanthor',_a('Conjuros de nivel 3, Saber (Arcanos) 4.','de noche tus conjuros ganan +2 al nivel de lanzador. No funciona de día, bajo tierra ni con tormenta.')),
+24043:('Pacto de Jergal',_a('Gran fortaleza, Saber (Arcanos) 4.','+2 a las salvaciones contra energía negativa.')),
+24049:('Furia temeraria',_a('Furia, Constitución 13.','al entrar en furia sufrís -2 extra a la CA y ganás +2 extra a Fuerza y Constitución. Se suman a la furia mayor y poderosa.')),
+24055:('Atleta ágil',_a('Saltar 1.','usás Destreza en lugar de Fuerza para saltar.')),
+24056:('Furia compartida',_a('Furia, compañero animal.','compartís tu furia con tu compañero animal si está a menos de 1,5 metros.')),
+24739:('Estallido ígneo',_res(2,'como acción estándar creás una explosión de 1,5 metros de radio a 9 metros: 1d6 de fuego por nivel de tu mayor conjuro de fuego disponible (Reflejos mitad).','de fuego')),
+24740:('Rayo de tormenta',_res(3,'como acción estándar lanzás una línea eléctrica de 6 metros: 1d6 por nivel de tu mayor conjuro de electricidad disponible (Reflejos mitad).','de electricidad')),
+24741:('Ráfaga invernal',_res(2,'podés crear un cono de frío de 4,5 metros: 1d4 por nivel de tu mayor conjuro de frío disponible (Reflejos mitad).','de frío')),
+24743:('Toque nauseabundo',_res(3,'los seres vivos que alcances con un toque cuerpo a cuerpo quedan indispuestos tantos asaltos como el nivel de tu mayor conjuro de nigromancia disponible (con Fortaleza, 1 asalto).','de nigromancia')),
+24745:('Salto dimensional',_res(4,'como acción estándar te teletransportás 1,5 metros por nivel de tu mayor conjuro de teletransporte disponible, a un lugar que veas, con tu carga pero sin otras criaturas (salvo el familiar).','de teletransporte')),
+24750:('Ojos de luz solar',_res(2,'como acción rápida ves con normalidad en cualquier iluminación, incluso oscuridad mágica, hasta 3 metros por nivel de tu mayor conjuro de luz disponible, durante 1 asalto.','de luz')),
+25995:('Enjambre de flechas',_a('Destreza 23, Disparo a bocajarro, Disparo rápido, Soltura con el arco usado.','como acción de asalto completo disparás una flecha con tu mejor bono a cada enemigo a 9 metros. Un guerrero puede elegirla como dote adicional.','Épica')),
+25997:('Investigador',_a('','+2 a Averiguar intenciones y Buscar.')),
+26005:('Puño de los cielos',_a('Golpe sin armas mejorado, Sabiduría 15, Golpe ki sagrado, alineamiento bueno.','tu Puño aturdidor tiene +2 a la CD contra malignos; si aturde, el asalto siguiente queda además tambaleante.','Exaltada','bueno')),
+26007:('Voto de castidad',_a('Voto sagrado.','+4 de perfección a Voluntad contra hechizos de embelesar y fantasmagorías.','Exaltada','bueno')),
+26008:('Don de la fe',_a('Sabiduría 13.','+2 a las salvaciones contra miedo, desesperación y efectos mentales parecidos (no contra hechizar ni compulsiones).','Exaltada','bueno')),
+26016:('Gran grito ki',_a('Grito ki, Carisma 13, ataque base +9.','con tu grito ki los enemigos quedan presas del pánico 2d6 asaltos si fallan Voluntad (CD 10 + la mitad de tu nivel + Carisma): -2 a ataques, salvaciones y pruebas, pueden soltar lo que sostienen y huyen.')),
+26017:('Grito ki',_a('Ataque base +1, Carisma 13.','como acción estándar, los enemigos a 9 metros con menos DG que vos pueden quedar estremecidos 1d6 asaltos (Voluntad CD 10 + la mitad de tu nivel + Carisma). Una vez por día.')),
+26019:('Golpe desequilibrante',_a('Golpe sin armas mejorado, Puño aturdidor o ataque aturdidor, Sabiduría 15.','contra un humanoide, tu ataque sin armas hace daño normal y, si falla Reflejos (CD 10 + la mitad de tu nivel + Sabiduría), queda desequilibrado 1 asalto: pierde la Destreza a la CA y quien lo ataca gana +2.')),
+26022:('Defensa de combate',_a('Concentración de combate, Esquiva, Destreza 13, Sabiduría 13, ataque base +6.','mientras mantenés la concentración de combate ganás +1 de esquiva a la CA (+2 con tres o más dotes de forma de combate). Un guerrero puede elegirla como dote adicional.','Forma de combate')),
+26023:('Estabilidad de combate',_a('Concentración de combate, Sabiduría 13, ataque base +3.','+4 para resistir embestidas, desarmes, presas, arrollamientos y derribos (+8 con tres o más dotes de forma de combate). Un guerrero puede elegirla como dote adicional.','Forma de combate')),
+26025:('Vigor de combate',_a('Concentración de combate, Sabiduría 13, ataque base +9.','mientras mantenés la concentración de combate tenés curación rápida 2 (4 con tres o más dotes de forma de combate). Un guerrero puede elegirla como dote adicional.','Forma de combate')),
+27136:('Tiro con arco montado',_a('Montar 4.','con arco o ballesta a caballo sufrís solo -2 al ataque en lugar de -4.')),
+}
+_orig={f:_txt3(FT.rows[f]) for f in list(_ES3)+[3128,4218,5387] if f in FT.rows}
+_porTexto={}
+for _f,_r_ in FT.rows.items():
+    _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_n3=0
+for _f,(_n,_t) in _ES3.items():
+    for _g in (_porTexto.get(_orig.get(_f),[]) if _orig.get(_f) else []): _par(_g,_n,_t); _n3+=1
+# familias: el nombre lleva la escuela o el rasgo
+for _f in (3128,4218):
+    for _g in (_porTexto.get(_orig.get(_f),[]) if _orig.get(_f) else []):
+        _nm=_nom3(FT.rows[_g]); _e=next((v for k,v in _ESC.items() if k in _nm),None)
+        if not _e: continue
+        if _f==3128: _par(_g,'Penetración de conjuros enfocada (%s)'%_e,_a('Soltura épica y Soltura con la escuela, Penetración de conjuros, conjuros de nivel 9.','+4 para superar la resistencia a conjuros con la escuela de %s. Se suma a los demás bonos.'%_e,'Épica'))
+        else: _par(_g,'Soltura con tatuajes: %s'%_e,_a('Lanzador arcano de nivel 1.','+1 a la CD y a la penetración de conjuros con %s. Además fija tu escuela de especialización como Mago Rojo.'%_e))
+        _n3+=1
+_RASGO={'Bulging':('ojos saltones','+2 a Avistar'),'Flexible':('miembros flexibles','+2 a las presas'),'Segmented':('ojos segmentados','+3 a Buscar'),'Sticky':('dedos pegajosos','+3 a Trepar'),'Tail':('cola','+4 a Equilibrio')}
+for _g in (_porTexto.get(_orig.get(5387),[]) if _orig.get(5387) else []):
+    _nm=_nom3(FT.rows[_g]); _e=next((v for k,v in _RASGO.items() if k in _nm),None)
+    if _e: _par(_g,'Sangre aberrante (%s)'%_e[0],_a('Humanoide.','tenés %s: %s.'%_e,'Aberrante')); _n3+=1
+print('dotes traducidas tanda 3',_n3)
