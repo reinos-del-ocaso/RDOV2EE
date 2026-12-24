@@ -650,3 +650,111 @@ for _f,(_n,_t) in _fam7.items():
         _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
         _n7+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
 print('dotes traducidas tanda 7',_n7)
+
+# ---- tanda 8 ----
+def _DOM(n,dom,poder,conj): return (n,_c('De dominio','Acceso al dominio de %s.'%dom,'%sconjuros adicionales: %s.'%(('poder concedido: %s. '%poder) if poder else '',conj)))
+_dodge=lambda k,lv:('Esquiva del espadachín %d'%k,_c(_CL,'Espadachín %d.'%lv,'+%d de esquiva a la CA contra tu objetivo o último atacante, con armadura ligera o ropa y sin sobrecarga.'%k))
+_ES8={
+4039:_DOM('Portal','Portal','','Transposición benigna (2), Puerta dimensional (4), Destierro (5), Portal (8)'),
+4056:_DOM('Castigo','Castigo','','Armadura mortal (2), Escudo elemental (4), Destrucción (7), Tormenta de venganza (8)'),
+4063:_DOM('Océano','Océano','','Bola de nieve de Snilloc (1), Enjambre de bolas de nieve (2), Ahogar (5), Ahogar en masa (8)'),
+4047:_DOM('Runa','Runa','Inscribir rollo de pergamino','Glifo custodio (3), Muro de disipación mayor (7), Bastón negro (8)'),
+4045:_DOM('Elfo','Elfo','Disparo a bocajarro','Impacto verdadero (1), Gracia felina (2), Gracia felina en masa (6), Explosión solar (8)'),
+4040:_DOM('Enano','Enano','Gran fortaleza','Glifo custodio (2), Piel pétrea (5), Protección contra conjuros (8)'),
+4053:_DOM('Ilusión','Ilusión','+1 al nivel de lanzador con Ilusión','Contorno borroso (2), Imagen múltiple (3), Asesino fantasmal (4), Escudo de sombra (8)'),
+4048:_DOM('Destino','Destino','Esquiva asombrosa','Lanzar maldición (2), Maldición de las hojas inminentes (3), Premonición (8)'),
+4058:_DOM('Gnomo','Gnomo','+1 al nivel de lanzador con Ilusión','Rociada de color (1), Contorno borroso (2), Imagen múltiple (3), Rociada prismática (7), Extrañeza (9)'),
+2250:('Dominio de prestigio del Portador de la plaga','Deidad: Talona. Poder concedido: reprender o comandar criaturas nacidas de la plaga y animales malignos, 3 + Carisma veces por día. Conjuros de dominio: Contagio (3), Cono de frío (5), Dedo de la muerte (6), Marchitamiento horrendo (8), Consumir energía (9).'),
+22796:_LK('Doblar a muerto',1,'desde el nivel 10, una vez por día lanzás Doblar a muerto; tres veces desde el 13 y sin límite desde el 17 (nivel de lanzador igual a tus DG).'),
+22821:_LK('Encabezar el ataque',1,'desde el nivel 5 usás esa maniobra cinco veces por día.'),
+22850:_LK('Viento de acero',1,'desde el nivel 5 usás la maniobra Viento de acero cinco veces por día; si ya la conocés, +1 al ataque al iniciarla.'),
+22728:_LK('Sobrevivir a cualquier extremo',2,'desde el nivel 11, a voluntad y como acción inmediata, resistencia 30 a una energía durante 1 minuto.'),
+22730:_LK('Furia del jabalí',3,'desde el nivel 20, una vez por día, como acción rápida y durante 10 asaltos: +6 a Fuerza y Constitución, +3 a Voluntad y -2 a la CA.'),
+22742:_LK('Aullido ruinoso',3,'desde el nivel 20, una vez por día, la criatura que golpees debe salvar o morir (CD 23, o 19 + Carisma si es mayor).'),
+22874:_LK('Obstruir convocaciones',1,'desde el nivel 10, como acción rápida, desterrás las criaturas de hasta 10 DG convocadas por un ajeno maligno, señalando al convocador; desde el 17, de cualquier ajeno maligno.'),
+22860:_LK('Carga',1,'desde el nivel 5, una vez por día, hacés un ataque adicional con Colmillo de tigre al final de una carga.'),
+22871:_LK('Terreno consagrado',3,'desde el nivel 18, una vez por día, clavás a Durindana en el suelo y creás un conjuro Consagrar con Luz del día.'),
+22856:_LK('Defensa desconcertante',2,'desde el nivel 14, tres veces por día, superás automáticamente Averiguar intenciones al usar Defensa desconcertante contra rivales más grandes.'),
+22886:_LK('Estrellas fugaces',2,'desde el nivel 11, dos veces por día, Lucero vespertino dispara cinco dardos de fuerza como Proyectil mágico (nivel de lanzador 10).'),
+22737:_L('Avivar las llamas',15,_1,'Bola de fuego (no te daña)',10,2,_CAR(14,13)),
+22793:_L('Proscripción de los Poderes Verdes',19,_1,'Destierro, pero sobre muertos vivientes',0,3,_CAR(20,17)),
+22719:_LK('Ralentizar',1,'desde el nivel 8, una vez por día, ralentizás como con el conjuro a quien dañes con Steadfast (CD 14, o 13 + Carisma si es mayor).'),
+22806:_LK('Potenciar súbito',2,'desde el nivel 16, tres veces por día, aplicás Potenciar conjuro sin subir el nivel ni prepararlo antes.'),
+22706:('Aura protectora','Como acción gratuita, el santo se rodea de un halo de 6 metros que actúa como un Círculo mágico contra el mal de doble potencia y un Globo menor de invulnerabilidad (nivel de lanzador igual a sus DG).'),
+2767:_K('Aura sagrada (contra demonios)','Caballero del Cáliz 10.','creás a voluntad un Aura sagrada que solo afecta a ajenos.',True),
+2892:_K('Estilos de combate variados','Nivel 1.','podés cambiar tu estilo de combate cada tanto (90 segundos), salvo con un fenotipo especial.',True,'Especial'),
+5211:_K('Aspecto del anciano','Killoren.','sumás tus DG a Saber y +2 a las salvaciones contra encantamiento durante todo el día. Solo un aspecto a la vez.',True,_RA),
+3035:_K('Uno con el cieno','Maestro de los cienos 10.','tu tipo pasa a Cieno, ganás Lucha a ciegas y sos inmune al veneno, la parálisis y los efectos mentales.',True),
+3237:_K('Voz de sirena','Custodio del corazón 6.','ganás Soltura mayor con Encantamiento y Penetración de conjuros, solo para conjuros con componente verbal.'),
+8896:_K('Infusión psicárnica','Constitución 13, Concentración 4.','gastás tu concentración psiónica: durante un asalto, el próximo alma ligada en el que inviertas esencia se llena hasta su capacidad máxima.',True,'General'),
+25998:_K('Encantar la flecha','Fata.','podés usar Carisma en lugar de Destreza al atacar con arco o ballesta. Un guerrero puede elegirla como dote adicional.',False,'General'),
+4165:('Cola dracónica','A nivel 17, el discípulo del dragón de tamaño Grande o mayor desarrolla una cola que da un ataque natural, además de las armas. Daño: Grande 1d6, Enorme 1d8, Gargantuesco 2d6, Colosal 3d6.'),
+4164:('Golpes de ala dracónicos','A nivel 12, el discípulo del dragón de tamaño Mediano o mayor gana 2 ataques con las alas, además de las armas. Daño: Mediano 1d3, Grande 1d4, Enorme 1d6, Gargantuesco 1d8, Colosal 2d6.'),
+4162:('Garras dracónicas','A nivel 2, el discípulo del dragón gana 2 garras como armas naturales; no se usan empuñando armas. Daño: Pequeño 1d3, Mediano 1d4, Grande 1d6, Enorme 1d8, Gargantuesco 2d6, Colosal 3d6.'),
+5417:_K('Recuperar maniobras reth dekala','Reth dekala.','recuperás tus maniobras descansando y meditando 5 minutos; usás cada una una vez por encuentro, sin prepararlas.',True,_RA),
+4271:_K('Nigromante','Nigromante verdadero 1.','sumás todos tus niveles de lanzador para los conjuros de nigromancia.'),
+4411:_K('Toque mortal','Siervo de Orcus 8.','la criatura viva que toques debe salvar Fortaleza (CD 10 + nivel de Siervo + Carisma) o morir.',True),
+4003:_K('Ráfaga de fuego infernal','Discípulo de Mefistófeles 3.','a voluntad lanzás fuego infernal: 4d6 de fuego con un ataque de toque a distancia de hasta 9 metros.',True),
+1867:_K('Estallido de energía positiva','Purificador sagrado 5.','gastando dos intentos de expulsión, los muertos vivientes a 9 metros reciben 10d6 (Reflejos CD 15 + Carisma, mitad).',True),
+3146:_K('Estallido de energía positiva','Soldado de la luz 8.','gastando dos intentos de expulsión, los muertos vivientes a 30 metros reciben 1d6 por nivel de Soldado de la luz (Reflejos CD 10 + nivel, mitad).',True),
+3316:_K('Estallido supremo de energía positiva','Soldado de la luz 24.','gastando un intento de expulsión, los muertos vivientes a 30 metros reciben 1d6 por nivel de Soldado de la luz (Reflejos CD 10 + nivel, mitad).',True),
+1865:_K('Expulsión mayor','Purificador sagrado 1.','una vez por día, tu expulsión destruye a los muertos vivientes en lugar de expulsarlos.',True),
+3548:_K('Escudo divino épico','Escudo divino, Expulsar muertos vivientes, Carisma 21, Fuerza 21, Ataque poderoso.','gastando un intento de expulsión sumás el doble de tu Carisma a la CA durante el doble de asaltos.',True,'Épica'),
+3120:_K('Poder divino épico','Poder divino, Expulsar muertos vivientes, Carisma 21, Fuerza 21, Ataque poderoso.','gastando un intento de expulsión sumás el doble de tu Carisma al daño con armas durante el doble de asaltos.',True,'Épica'),
+3117:_K('Resistencia divina','Expulsar muertos vivientes, Expulsión adicional, Purificación divina.','gastando un intento de expulsión, tus aliados a 18 metros ganan resistencia 5 a fuego, frío y electricidad durante un turno.',True,'General'),
+3119:_K('Resistencia divina épica','Expulsar muertos vivientes, Purificación y Resistencia divinas.','gastando un intento de expulsión, tus aliados a 18 metros ganan resistencia 30 a fuego, frío y electricidad tantos asaltos como tu Carisma.',True,'Épica'),
+4970:_K('Aliento maximizado','Constitución 17, arma de aliento con recarga.','al activarlo, los dados de tu aliento salen al máximo y tarda tres asaltos más en recargar.',True,'Metaaliento'),
+4972:_K('Moldear aliento','Constitución 13, arma de aliento con recarga.','cambia tu aliento de línea a cono del doble de tamaño, o de cono a línea a la mitad. Tarda un asalto más en recargar.',True,'Metaaliento'),
+1906:_dodge(1,5),1907:_dodge(2,10),1908:_dodge(3,15),1909:_dodge(4,20),1910:_dodge(5,25),1911:_dodge(6,30),1912:_dodge(7,35),1913:_dodge(8,40),
+5084:('Conjuro épico: Pies ligeros','Transmutación. Toque, 20 horas. El objetivo se mueve al doble de su velocidad normal.'),
+5044:('Conjuro épico: Audiencia de piedra','Transmutación. Alcance medio, explosión de 6 metros de radio. Las criaturas en la zona deben salvar Fortaleza o quedar petrificadas. Se aplica resistencia a conjuros.'),
+5152:('Conjuro épico: Disipación soberbia','Abjuración. Como Disipar magia mayor, pero el bono máximo a la prueba es +40 y sufrís 10d6 de daño de retroceso.'),
+4852:_K('Impacto profundo','Fuerza 13, Arma psiónica, ataque base +5.','gastás tu concentración psiónica para resolver un ataque cuerpo a cuerpo como ataque de toque.',True,'Psiónica'),
+4853:_K('Disparo certero psiónico','Destreza 13, Disparo psiónico, ataque base +5.','gastás tu concentración psiónica para resolver un ataque a distancia como ataque de toque.',True,'Psiónica'),
+4830:_K('Golpe ineludible','Fuerza 13, Puño psiónico, ataque base +5.','gastás tu concentración psiónica para resolver un golpe sin armas o natural como ataque de toque.',True,'Psiónica'),
+4825:_K('Disparo psiónico mayor','Disparo psiónico, ataque base +5.','gastás tu concentración psiónica: tu ataque a distancia hace 4d6 extra. Si fallás, igual la perdés.',True,'Psiónica'),
+4823:_K('Arma psiónica mayor','Fuerza 13, Arma psiónica, ataque base +5.','gastás tu concentración psiónica: tu ataque cuerpo a cuerpo hace 4d6 extra. Si fallás, igual la perdés.',True,'Psiónica'),
+4800:_K('Puño psiónico','Fuerza 13.','gastás tu concentración psiónica: tu golpe sin armas o natural hace 2d6 extra. Si fallás, igual la perdés.',True,'Psiónica'),
+5327:_K('Acometida de las sombras','Señor de las sombras de Telflamm 4 o Merodeador de las sombras crinti 5.','al completar un teletransporte podés hacer un ataque completo contra un enemigo al alcance.',True),
+2405:_K('Verdad de Mielikki','Maestro arpista 3.','una vez por día, sobre un animal: si es hostil pierde sus bonos, si fue convocado desaparece y si no, pierde las sobrecargas.',True),
+1841:_K('Uno-dos','Furioso de la escarcha 2.','sin armas hacés un ataque extra con tu mejor bono, pero todos los ataques del asalto tienen -2.',True),
+2597:_K('Ignorar componentes materiales','Prescindir de componentes, Conocimiento de conjuros 25, conjuros de nivel 9.','lanzás conjuros sin componentes materiales (los focos siguen haciendo falta).',False,'Épica'),
+3895:_K('Poder dracónico','Hechicero 1, Herencia dracónica.','+1 al nivel de lanzador y +1 a la CD de los conjuros del elemento de tu herencia.',False,'Dracónica'),
+5315:_K('Portador de dos varitas','Fabricar varita, Combate con dos armas.','con una varita en cada mano podés disparar la segunda al mismo objetivo; gasta 2 cargas en lugar de 1.',True,'General'),
+2920:_K('Fabricar constructo','Fabricar armas y armaduras mágicas, Fabricar objeto maravilloso.','podés fabricar constructos usando la dote sobre una receta, sin hacer tareas exigentes mientras tanto.',True,'General'),
+2925:_K('Fabricar objeto maravilloso','Lanzador de nivel 3.','podés fabricar objetos maravillosos usando la dote sobre una receta, sin hacer tareas exigentes mientras tanto.',True,'General'),
+2926:_K('Fabricar armas y armaduras mágicas','Lanzador de nivel 5.','podés fabricar armas y armaduras mágicas usando la dote sobre una receta, sin hacer tareas exigentes mientras tanto.',True,'General'),
+2958:_K('Caminar por las sombras','Adepto de las sombras 8 o Sombra nocturna 10.','una vez por día usás Esfera de invisibilidad y Santuario; dura 1 hora por nivel de lanzador o de clase.',True),
+2956:_K('Escudo de sombras','Adepto de las sombras 4.','como el conjuro Escudo: +4 a la CA, inmunidad a proyectiles mágicos y 20% de ocultación, tantos asaltos como tu nivel de lanzador. Una vez por día.',True),
+4024:_K('Hitsu-Do','Místico henshin 6.','tus manos y armas se envuelven en fuego (+1d6), 2 asaltos por nivel de místico y día.',True),
+4022:_K('Enigma de la interacción','Místico henshin 4.','Hechizar monstruo tres veces por día, y +4 a Engañar, Persuasión, Provocar e Intimidar.',True),
+4186:_K('Hoja sagrada','Hoja brillante 5.','tu arma gana +1d6 eléctrico y +2d6 divino contra el mal durante tu nivel de clase + Carisma asaltos; cuatro usos por día, cinco desde el nivel 7.',True),
+3422:_K('Aura de miedo','Sacerdote de guerra 6.','una vez por día, aura de miedo de 6 metros durante 1 asalto por nivel (Voluntad CD 10 + nivel + Carisma).',True),
+3429:_K('Aura de miedo','Sacerdote de guerra 9.','dos veces por día, aura de miedo de 6 metros durante 1 asalto por nivel (Voluntad CD 10 + nivel + Carisma).',True),
+4548:_K('Aura amenazadora','Según la raza.','quien falle Voluntad queda estremecido (CD 10 + 2 + la mitad de tus DG de ajeno + Carisma).',True,_RA),
+5284:_K('Escuela de Inlindl','Pericia, Sutileza con armas, competencia con escudos, Inteligencia 13.','sacrificás tu bono de escudo a la CA para sumar la mitad al ataque con armas ligeras.',True,'General'),
+2404:_K('Azote de licántropos','Maestro arpista 5.','+5 a la CA contra cambiaformas; una vez por día podés dar ese bono a un aliado.',True),
+4311:_K('Ataque poderoso supremo','Frenético 10.','+2 al daño cuerpo a cuerpo al usar Ataque poderoso; no se suma al daño propio de esa dote.'),
+}
+_fam8={4474:('Invocación adicional',_c('General','Una invocación menor de brujo.','aprendés una invocación más, de un nivel menor que el máximo que podés aprender. Se puede tomar varias veces.')),
+ 2720:('Habilidad ki',_c(_CL,'Vengador rojo 3.','sumás tu Sabiduría a todas las habilidades durante 2 asaltos; un uso por día cada 4 niveles.',True)),
+ 2740:('Grito letal',_c(_CL,'Vengador rojo 5.','ataque sónico en cono: 3d6 + Sabiduría (Fortaleza CD 15 + Sabiduría, mitad).',True)),
+ 2669:('Golpe brutal',_c(_CL,'Puño de Hextor 1.','+1 al ataque o al daño, +1 más cada vez que se toma.')),
+ 2556:('Concentración elemental',_c(_CL,'Sabio elemental 2.','+1 a la CD del elemento elegido en el nivel 2, +2 en el 5 y +3 en el 8; sigue subiendo cada 3 niveles épicos.')),
+ 2559:('Penetración elemental',_c(_CL,'Sabio elemental 3.','+1 a la penetración de conjuros del elemento elegido en el nivel 3, +2 en el 6 y +3 en el 9; sigue subiendo cada 3 niveles épicos.')),
+ 2628:('Defensa de especialista',_c(_CL,'Mago Rojo 1.','+1 a las salvaciones contra tu escuela elegida, +1 más en los niveles 3, 7, 9 y cada nivel épico impar.')),
+ 2801:('Golpe preciso',_c(_CL,'Duelista 5.','+1d6 de daño cada 5 niveles con un arma ligera perforante en la mano principal y la otra libre, contra enemigos vulnerables a críticos.')),
+ 2589:('Sentido de combate',_c(_CL,'Caballero del Círculo Medio 1.','elegís un enemigo y ganás +2 al ataque y a la CA contra su tipo racial durante tu nivel + 3 asaltos; +2 más cada 5 niveles.',True)),
+ 2677:('Impulso de fuerza',_c(_CL,'Puño de Hextor 2.','+4 a Fuerza durante 4 + tu nivel asaltos, una vez por día; más usos al subir.',True))}
+_t8={f:_txt3(FT.rows[f]) for f in list(_ES8)+list(_fam8) if f in FT.rows}
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_n8=0
+def _grupo8(f): return _porTexto.get(_t8.get(f),[]) if _t8.get(f) else []
+for _f,(_n,_t) in _ES8.items():
+    for _g in _grupo8(_f): _n8+=_p6(_g,_n,_t)
+for _f,(_n,_t) in _fam8.items():
+    for _g in _grupo8(_f):
+        _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
+        _n8+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
+print('dotes traducidas tanda 8',_n8)
