@@ -850,3 +850,105 @@ for _f,(_n,_t) in _fam9.items():
 for _g in _grupo9(4326):
     _n9+=_p6(_g,_nom3(FT.rows[_g]).replace('Hated Enemy','Enemigo odiado'),_c(_CL,'Cazador de enemigos 1.','elegís uno de tus enemigos predilectos como enemigo odiado; la elección es irreversible.'))
 print('dotes traducidas tanda 9',_n9)
+
+# ---- tanda 10 ----
+_RY=lambda n,niv,ef: _K('Rayo: '+n,'Adepto ocular '+str(niv)+'.','rayo de toque a distancia (CD 10 + la mitad del nivel de adepto + Carisma). '+ef,True)
+_NM=lambda n,niv,q: _K('Convocar muertos vivientes '+n,'Señor de los sudarios '+str(niv)+'.','convocás '+q+' un número de veces por día igual a 3 + Carisma (1 asalto por nivel). Fuera de combate pueden volverse contra vos si superan tu expulsión.',True)
+_ES10={
+19536:('Lanzamiento de jerofante (chamán espiritual)','Los niveles de jerofante no dan conjuros nuevos, pero suman para el nivel de lanzador.'),
+2815:_K('Curación por fe','Jerofante 1.','tus conjuros divinos que curan a un aliado de alineamiento parecido actúan como maximizados.'),
+2814:_K('Fulminar al infiel','Jerofante 1.','tus conjuros divinos que dañan a un enemigo de alineamiento opuesto actúan como maximizados.'),
+3415:('Maniobras de combate personales','Maniobras: terminar presa; luchar a la defensiva (+2 de esquiva a la CA y -4 a los ataques; con 5 rangos en Piruetas, +1 más).'),
+25635:_K('Sustento solar','Señor verde 2.','si pasás al menos 4 horas al aire libre no necesitás comer ese día (sí beber).'),
+2571:_K('Acompañante','Hathran 1.','ganás un acompañante como con Liderazgo: una raherni con Ethran o un rachemi con al menos un nivel de bárbaro.',True,'De clase'),
+4310:_K('Ataque poderoso mejorado (frenético)','Frenético 5.','con Ataque poderoso ganás +1,5 de daño (redondeado abajo) por cada -2 al ataque. No se suma al beneficio normal.'),
+2336:_K('Poder del hierro','Discípulo de Dispater 4.','con armas de hierro o acero: +1 a ataque y daño (+2 en el nivel 8) y rango de amenaza doblado. No se suma a Filo afilado, sí a Crítico mejorado.',False,'General'),
+4832:_K('Ataque hiriente','Ataque base +8.','gastás tu concentración psiónica: el golpe causa además 1 punto de daño de Constitución.',True,'Psiónica'),
+5414:_K('Golpe desarmador reth dekala','Reth dekala.','un ataque cuerpo a cuerpo que, si impacta, intenta desarmar al objetivo.',True,_RA),
+5424:_K('Mente maestra arcana','Arkamoi con +3 o más de Fuerza por magia.','una vez por asalto, como acción inmediata, das a un aliado +2 a su ataque.',True,_RA),
+3894:_K('Presencia dracónica','Hechicero 1, Herencia dracónica.','al lanzar un conjuro arcano, los rivales cercanos deben salvar Voluntad (CD 10 + nivel del conjuro + Carisma) o quedan estremecidos tantos asaltos como el nivel. Los dragones son inmunes.',False,'Dracónica'),
+3896:_K('Resistencia dracónica','Hechicero 1, Herencia dracónica.','resistencia al elemento de tu herencia igual a 2,5 por cada dote dracónica, redondeada hacia arriba de a 5.',False,'Dracónica'),
+5210:_K('Aspecto del destructor','Killoren.','castigo que suma Carisma al ataque y tu nivel al daño contra aberraciones, constructos, humanoides, cienos, ajenos y muertos vivientes, tantas veces como tu Carisma. Solo un aspecto a la vez.',True,_RA),
+4539:_K('Tormenta de cuchillas','Bladeling.','una vez por día, cono de 4,5 metros: 2d6 cortante (Reflejos CD 10 + Constitución, mitad). Tu armadura natural baja 2 durante 24 horas.',True,_RA),
+5372:_K('Ráfaga de hielo','Gente de la escarcha.','cono de 6 metros: 2d6 de frío (Reflejos CD 10 + la mitad de tus DG + Constitución, mitad). Recarga 1d4 asaltos.',True,_RA),
+4561:_K('Cambio de forma menor: general','Según la raza.','cambiás tu físico (30 cm de altura, peso o sexo) sin ganar miembros; desde acá aprendés y usás formas de PNJ y volvés a la tuya.',True,_RA),
+4633:_K('Paso arbóreo','Según la raza.','una vez por día (una más en el nivel 5 y cada 5 niveles) entrás en un árbol y salís por otro a 18 metros, solo en entornos naturales al aire libre.',True,_RA),
+4854:_K('Guerrero de la hoja del alma','Kalashtar, Cuchillo del alma 6.','manifestás la hoja mental como acción rápida y tu nivel para mejorarla cuenta 2 más. Si no sos kalashtar tendrás que reelegir dotes.',True,_RA),
+4855:_K('Fuerza espiritual','Kalashtar capaz de manifestar una hoja mental.','gastás tu concentración psiónica y la hoja suma tu Carisma al daño durante un asalto.',True,_RA),
+22764:_LK('Piedra aturdidora',1,'desde el nivel 5, tres veces por día, la piedra de tu honda aturde 1 asalto (Fortaleza CD 11, o 11 + Carisma, niega).'),
+22740:_LK('Beso de la muerte',1,'desde el nivel 9, dos veces por día, usás Toque de difuntos (CD 13, o 12 + Carisma; nivel de lanzador 5). Si funciona, la CD de las habilidades de Astillamentes sube 2 mientras dure.'),
+22872:_LK('Beneficencia deslumbrante de Pelor',3,'desde el nivel 19, como acción rápida, brillás como una antorcha con una luz dorada que te da ocultación.'),
+22716:_LK('Disparo electrizante',2,'desde el nivel 14, cinco veces por día, tu flecha del Arco del Arquero Negro hace 5d6 de electricidad extra.'),
+22757:_LK('Exorcismo',2,'desde el nivel 14, una vez por día, devolvés a una criatura a su plano como con Despedida (CD 16, o 14 + Carisma, ajustada por tu nivel y sus DG).'),
+22891:_LK('Relatos en el cielo',3,'desde el nivel 19, una vez por día y viendo las estrellas, usás Conocimiento de leyendas.'),
+24243:_K('Familiar (reglas de mesa)','Convocar familiar.','indicás a tu familiar que se esconda encima tuyo, donde no puede sufrir daño. Desde el nivel 13 podés escrutarlo una vez por día.',True,'General'),
+3248:_K('Castigar el mal','Puño de Raziel 1.','ataque especial contra criaturas malignas: sumás Carisma al ataque y tu nivel de clase al daño. Una vez por día.',True),
+3139:_K('Castigar muertos vivientes','Soldado de la luz 2.','ataque especial: sumás Sabiduría al ataque y tu nivel de clase al daño. 3 + Carisma veces por día.',True),
+3166:_K('Ataque intuitivo','Ataque base +1, alineamiento bueno.','con armas sencillas o naturales usás Sabiduría en lugar de Fuerza para atacar. Si no sos bueno no te sirve.',False,'Exaltada'),
+3418:_K('Reagrupar','Sacerdote de guerra 1.','como acción estándar, los aliados asustados a 18 metros repiten la salvación de Voluntad con un bonificador de moral.',True),
+1864:_K('Alterar el nombre verdadero','Acólito del ego 7.','cambiás tu nombre verdadero: los demás sufren -4 en Habla verdadera al usarlo (más en el nivel 9).'),
+1861:_K('Cadencia del dragón del trueno','Acólito del ego 2.','aliento en cono de 6 metros: 2d6 sónico por cadencia mórfica que conozcas (Reflejos, mitad).',True),
+1836:_K('Desgarrar','Furioso de la escarcha 5.','si golpeás dos veces sin armas al mismo enemigo en un asalto: 2d8 extra + 1,5 × Fuerza y 1d6 de frío (2d6 si sos Pequeño).'),
+2906:_K('Forma salvaje épica','Cambiaformas 11 y personaje 21.','elegís una criatura y adoptás su forma, con un objeto que da sus poderes. Usos por día: 1, 3, 5 o 7 según el nivel (11, 14, 17, 20).',True,'Épica'),
+24438:_K('Aprender forma','Cambiaformas.','elegís una criatura para aprender su forma y poder adoptarla después. Cada nivel habilita nuevos tipos de criatura.',True),
+7720:_K('Resiliencia diabólica épica','Resiliencia diabólica con curación rápida 5.','al usarla ganás curación rápida 25 durante 5 minutos. Se puede tomar varias veces (un uso más cada vez).',False,'Épica'),
+4009:_K('Tormenta de fuego infernal','Discípulo de Mefistófeles 8.','dos veces por día, como el conjuro Tormenta de fuego infernal (nivel de lanzador 15), con más alcance, radio y daño diabólico.',True),
+4006:_K('Fuego infernal','Discípulo de Mefistófeles 6.','tres veces por día, una explosión de azufre y fuego (nivel de lanzador 15).',True),
+4469:_K('Escultor sobrenatural','Una forma de descarga de cada rango, Conocimiento de conjuros 24.','lanzás dos descargas sobrenaturales con el doble de área; la cadena salta a 18 metros, el cono llega a 36 y ganás +2 al ataque.',False,'Épica'),
+2519:_K('Mirada diabólica','Acólito de la piel 3.','Voluntad CD 20 o -2 a ataques, daño y salvaciones 10 minutos; además aturde a las criaturas con pocos puntos de golpe.',True),
+4419:_K('Ráfaga marcial','Discípulo shou 3.','Ráfaga de golpes con cualquier arma ligera (+1 ataque, -2); desde el nivel 5, con todas las armas marciales.',True),
+4323:_K('Reducción de daño contra el enemigo odiado','Cazador de enemigos 2.','ignorás 3 puntos de daño de cada ataque suyo; sube 2 cada dos niveles hasta 11.'),
+2370:_K('Reducción de daño','Frenético rúnico 4.','restás 1 al daño de armas y ataques naturales (2 en el nivel 7 y 3 en el 10).'),
+27141:_K('Golpe elegante','Campeón de Corellon 2.','sumás tu Destreza al daño (además de la Fuerza) con espada larga, estoque y otras armas élficas.'),
+8891:_K('Toque de alma divino','Constitución 13, expulsar muertos vivientes.','gastás una expulsión, como acción gratuita, para ganar 1 punto de esencia y +1 a tu capacidad de esencia durante un asalto.',True,'Divina'),
+5289:_K('Filo del martillo','Embestida mejorada, Combate con dos armas, Solturas, Fuerza 15.','si golpeás con la espada y el martillo en el mismo asalto, el objetivo debe salvar Fortaleza o sufre un efecto adicional.',False,'General'),
+5290:_K('Yunque del trueno','Ataque poderoso, Combate con dos armas, Solturas, Fuerza 13.','si golpeás con el hacha y el martillo en el mismo asalto, el objetivo debe salvar Fortaleza o sufre un efecto adicional.',False,'General'),
+4973:_K('Aliento expansivo','Constitución 15, Dar forma al aliento.','tu aliento se expande como nube alrededor de tu cabeza (3 metros si sos Pequeño, 4,5 si sos Mediano). Aumenta la recarga.',True,'Metaaliento'),
+2596:_K('Prescindir de materiales','Ninguno.','lanzás sin el componente material si cuesta 1 moneda de oro o menos.',False,'General'),
+5374:('Toque de fatiga','Nigromancia de nivel 0. Toque: fatiga al objetivo 1 asalto por nivel (Fortaleza niega; se aplica resistencia a conjuros).'),
+2013:_DOM('Protección','Protección','una vez por día, acción gratuita, un bonificador a las salvaciones igual a tu nivel durante 1 asalto','Escudo (1), Vestidura mágica (2), Custodia contra la muerte (3) y otros'),
+4054:_DOM('Odio','Odio','una vez por día elegís una raza: +2 a ataques, salvaciones y CA contra ella durante 1 minuto','Lanzar maldición (2), Frenesí de sangre (3) y otros'),
+4041:_DOM('Orco','Orco','una vez por día, castigo que suma tu nivel de clérigo al daño (+4 al ataque contra elfos o enanos)','Plegaria (2), Poder divino (3) y otros'),
+4062:_DOM('Araña','Araña','reprender o comandar arañas 3 + Carisma veces por día (todavía no implementado)','Telaraña (2), Piel de araña y otros'),
+2049:_K('Lanzar conjuros de dominio','Algún dominio adicional.','lanzás los conjuros de tus dominios adicionales: elegí ranura y nivel y marcá el objetivo. Necesitás un conjuro de ese nivel memorizado.',True,'De dominio'),
+5032:_EP('Toda esperanza perdida','Encantamiento mental, 12 metros alrededor, 20 asaltos. Desesperación abrumadora (Voluntad niega).'),
+5066:_EP('Filos embotados','Abjuración, toque, nivel de lanzador + 10 asaltos. El objetivo ignora la mitad del daño cortante.'),
+5166:_EP('Sin impedimentos','Abjuración, toque, nivel de lanzador + 10 asaltos. El objetivo ignora la mitad del daño contundente.'),
+5104:_EP('Impenetrabilidad','Abjuración, toque, nivel de lanzador + 10 asaltos. El objetivo ignora la mitad del daño perforante.'),
+5072:_EP('Armadura de mago épica','Conjuración de fuerza, toque, 1 hora por nivel. Un campo de fuerza da +20 a la CA.'),
+5070:_EP('Esclavizar','Encantamiento, alcance corto, permanente. Convertís a una criatura viva en tu siervo con un vínculo telepático (Voluntad niega).'),
+5080:_EP('Libertad eterna','Abjuración, toque, permanente. Inmunidad a parálisis, enredar, inmovilizar y efectos similares.'),
+5094:_EP('Detener el tiempo mayor','Transmutación, personal, 2d4 asaltos. El tiempo se detiene para todos menos para vos.'),
+5096:_EP('Enviar al infierno','Teletransporte. Vos y tus aliados viajan al instante al abismo.'),
+5122:_EP('Deshacer la noche','Evocación de luz, toque, 12 metros de radio, permanente. Un resplandor que anula las sombras y disipa la oscuridad.'),
+5126:_EP('Caminos revelados','Adivinación. El entorno se te revela: mapa de la zona y bonificadores para avistar y encontrar secretos.'),
+5148:_EP('Manto de tormentas','Abjuración, 1 asalto por nivel. Barreras sobre vos y tus aliados cercanos que absorben los conjuros entrantes.'),
+3407:_RY('miedo',5,'Voluntad o el objetivo huye asustado.'),
+3404:_RY('dormir',2,'Voluntad o el objetivo cae dormido.'),
+3405:_RY('infligir heridas moderadas',3,'Voluntad: 2d8+10 de daño, mitad si salva.'),
+3406:_RY('lentitud',4,'Voluntad o el objetivo queda ralentizado.'),
+3408:_RY('hechizar monstruo',6,'Voluntad o el objetivo se vuelve amistoso por unos asaltos.'),
+3412:_RY('dedo de la muerte',10,'Fortaleza o muere; si salva, sufre 3d6 + nivel de daño.'),
+3501:_NM('I',3,'un muerto viviente'),
+3502:_NM('II',5,'dos muertos vivientes'),
+3503:_NM('III',7,'cuatro muertos vivientes'),
+3504:_NM('IV',9,'ocho muertos vivientes'),
+5411:_K('Matorral de hojas reth dekala','Cruzado 3, una maniobra de Espíritu devoto.','postura: castigás con un ataque a quien se mueva descuidado a tu alrededor.',True,_RA),
+}
+_fam10={
+25619:('Lanzamiento de señor verde (archivista)','Cada nivel de señor verde da conjuros como un nivel más de una clase divina que ya tenías, sin otros beneficios.'),
+19505:('Lanzamiento de hoja brillante de Heironeous (sohei)','Los niveles pares dan conjuros como un nivel más de una clase de conjuros divinos que ya tenías, sin otros beneficios.'),
+4210:('Escuela prohibida',_c(_CL,'Mago rojo 1.','dejás de poder lanzar conjuros de esta escuela. Una debe ser la opuesta a tu escuela de especialista.',True)),
+}
+_t10={f:_txt3(FT.rows[f]) for f in list(_ES10)+list(_fam10) if f in FT.rows}
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_n10=0
+def _grupo10(f): return _porTexto.get(_t10.get(f),[]) if _t10.get(f) else []
+for _f,(_n,_t) in _ES10.items():
+    for _g in _grupo10(_f): _n10+=_p6(_g,_n,_t)
+for _f,(_n,_t) in _fam10.items():
+    for _g in _grupo10(_f):
+        _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
+        _n10+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
+print('dotes traducidas tanda 10',_n10)

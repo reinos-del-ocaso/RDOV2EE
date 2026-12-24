@@ -55,7 +55,7 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 - Traducciones de dotes: `Tools/prc8/es_dotes.py` (lo ejecuta `mezcla.py`).
 - Dotes que la mezcla ocultaba porque PRC8 les cambio el nombre (Lanzador experto, etc.): `Tools/prc8/disp.py`. Al actualizar PRC8, comparar `allclassescanuse` contra la tabla anterior.
 - Dominio Animal: lo resuelve el configurador `summon.dlg` (ramas con condicion `rdo_sumdom` que ofrecen las criaturas del nivel siguiente; en nivel 9 `rdo_sumdom9` pone cantidad multiple). `nw_s0_summon.nss` no lo mira.
-- Traducciones en curso (el responsable pidio terminarlas sin preguntar): van 7 tandas en `es_dotes.py` (se aplican por texto original a todas las filas iguales). Faltan dotes de clase, despues conjuros y resto del TLK.
+- Traducciones en curso (el responsable pidio terminarlas sin preguntar): van 10 tandas en `es_dotes.py` (se aplican por texto original a todas las filas iguales). Faltan dotes de clase, despues conjuros y resto del TLK.
 - Baston sin encantar: `craft_staff.uti`, en `tiendadearticulo` y sus copias en areas. Appraise Magic Value: `prc_ft_apmagval`.
 
 ## Archmage y velocidad (12/2026)
@@ -63,4 +63,4 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 - `rdo_arcana_inc.nss`: cada High Arcana cuesta un espacio (Fuego arcano 9, Elementos 8, Formas 6, Poder de conjuro 5, Aptitud sortilega 5). Se re-gasta tras descansar/entrar/subir (`rdo_arcana`) y `inc_bat_hechizos` no lo devuelve.
 - `rdo_arcana_cst.nss` + `rdo_ev_arcana.nss` (NWNX_ON_INPUT_CAST_SPELL_BEFORE): Fuego arcano y Aptitud sortilega son toggles sin accion que : Fuego arcano queda encendido; Aptitud sortilega gasta un uso y se apaga tras un conjuro; un conjuro por asalto.
 - Velocidad por raza: switch `PRC_PNP_RACIAL_SPEED` en module.ifo (columna Endurance de racialtypes.2da). El tamaño no cambia la velocidad (3.5).
-
+- Traducciones: las filas 10000-19500 de feat.2da son dotes-conjuro (descripcion del conjuro); se traducen junto con los conjuros, no con las dotes de clase (q12.py las excluye).
