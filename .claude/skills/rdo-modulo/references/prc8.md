@@ -66,3 +66,27 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 - Traducciones: las filas 10000-19500 de feat.2da son dotes-conjuro (descripcion del conjuro); se traducen junto con los conjuros, no con las dotes de clase (q12.py las excluye).
 - Alcance de las traducciones (responsable, 24/12/2026): solo lo activo. Dotes de las clases habilitadas y conjuros de sus listas; lo desactivado y los rituales de legado (no hay objetos de legado en el modulo) quedan en ingles. /tmp/m8/q17.py cuenta los conjuros activos pendientes.
 - OJO: q12.py corta cada descripcion a 330 caracteres (p(d,l,330)); traducir desde /tmp/m8/q19.py (texto completo). Revision contra texto completo terminada (367 descripciones, tandas 15-20).
+
+## Personajes guardados y eventos
+- Si cambia el numero de fila de una dote o conjuro, los .bic conservan el viejo: `rdo_migrar.nss` (desde `mod_onenter`, una vez por PJ, NWNX) los traduce. Todo renumerado nuevo exige otra tabla y otra marca.
+- El OnPlayerTarget del modulo es `rdo_nom_tgt`; con `ONPLAYERTARGET_ACTION` deriva a `prc_onplaytarget` (salto, libro de conjuros).
+
+## Dotes ofrecidas al crear o subir nivel
+
+- `feat.2da ALLCLASSESCANUSE` no alcanza: las `cls_feat_*.2da` de PRC8 ofrecen dotes generales (List 0/1) con ese campo en 0. El final de `Tools/prc8/mezcla.py` las quita si son nuevas y no estan en `activar.json` (quedan las que exige una clase jugable).
+- Antes de dar por aplicada una decision sobre dotes, revisar las `cls_feat_*` de las clases base, no solo `feat.2da`.
+- Traducciones: en `rdo_v1.tlk` hay entradas desfasadas (texto de otra entrada); `_desfase` las descarta y quedan en ingles.
+
+
+## Scripts propios que PRC8 piso (12/2026)
+
+Al copiar los scripts de PRC8 se pisaron los propios: `nw_c2_default7` (perdio XP, oro y respawn), `nw_c2_default9/d`, `nw_ch_ac9/acd`, `nw_s0_fear`, `nw_s0_fireshld`, `sp_teleport`, `prc_prereq` (requisitos de 8 clases). Antes de traer scripts externos, comparar `git diff --diff-filter=M` contra la version anterior y no pisar los que incluyan `spc_`, `rs_`, `rdo_`, `deity_core`, etc.
+
+## Clases jugables (decision del responsable, 24/12/2026)
+
+75 en total: las del mod viejo con decision Mezclar/Tomar/Mantener en la planilla, mas Arcane Master Harper (176) y Elemental Savant (71). Fuera: las "Aceptar que se va", Champion of Bane (69), Champion of Corellon (251), Heartwarder (87), Verdant Lord (180) y Plant (164).
+Eye of Gruumsh usa la fila 39 y Shou Disciple la 40 (las de PRC8): sus filas viejas (180 y 164) son otras clases en PRC8. Al mezclar, comprobar que ninguna fila jugable propia haya quedado con otra clase encima.
+
+## Sin "Activar" no entra (24/12/2026)
+
+Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `Tools/prc8/mezcla.py` quita los conjuros que el modulo no daba a cada clase (ninguno de "Conjuros nuevos" esta marcado Activar), tambien de `cls_spell_*`/`cls_spcr_*` y dominios, los dominios nuevos, y los restos de invocadores, menu de monta, recetas y teletransporte. El Agente arpista queda sin conjuros. Si se marca algo "Activar", sumar la excepcion en ese bloque.

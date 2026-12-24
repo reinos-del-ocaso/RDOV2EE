@@ -69,6 +69,7 @@ void main()
     if( GetIsPC(oPC) && !GetIsDM(oPC) ) {
         if( !RDO_nombreIlegal( GetName( oPC ) ) )
             RDO_nomEntrar( oPC ); // (12/2026) nombres de jugadores (NWNX Rename)
+        DelayCommand( 2.0, ExecuteScript( "rdo_migrar", oPC ) ); // (12/2026) numeros de dotes y conjuros de PRC8
         if( !RDO_nombreIlegal( GetName( oPC ) ) )
             DelayCommand( 8.0, RDO_oficioCobrar( oPC ) ); // (12/2026) ingresos de Oficio por el tiempo desconectado
         if( !RDO_nombreIlegal( GetName( oPC ) ) )
