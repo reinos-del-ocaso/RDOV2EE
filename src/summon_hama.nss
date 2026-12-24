@@ -1,3 +1,4 @@
+#include "rdo_invoc_inc"
 #include "prc_inc_spells"
 //::///////////////////////////////////////////////
 //:: Summon Hamatula
@@ -39,6 +40,7 @@ void main()
     }
     //Apply the VFX impact and summon effect
     MultisummonPreSummon(OBJECT_SELF);
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eVis, GetSpellTargetLocation());
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, GetSpellTargetLocation(), TurnsToSeconds(nDuration));
+    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eVis, PRCGetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, PRCGetSpellTargetLocation(), TurnsToSeconds(nDuration));
+    RDO_ProgramarMejora(OBJECT_SELF);
 }

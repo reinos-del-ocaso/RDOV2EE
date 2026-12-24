@@ -33,7 +33,7 @@ void main()
 
     if(GetGold() >= RESURRECTION_GOLD_COST || GetIsPC(OBJECT_SELF) == FALSE || GetIsDM(OBJECT_SELF) == TRUE || GetIsDMPossessed(OBJECT_SELF) == TRUE)
     {
-        object oTarget = GetSpellTargetObject();
+        object oTarget = PRCGetSpellTargetObject();
         if (GetIsObjectValid(oTarget))
         {
             ResurrectCreature( oTarget, RESURRECTION_GOLD_COST, Muerte_REVIVIDO_CON_TRUERESURRECTION );
@@ -41,7 +41,7 @@ void main()
         }
         else
         {
-            SetLocalLocation(OBJECT_SELF, TrueResurrection_targetLocation_VN, GetSpellTargetLocation());
+            SetLocalLocation(OBJECT_SELF, TrueResurrection_targetLocation_VN, PRCGetSpellTargetLocation());
             ActionStartConversation(OBJECT_SELF, "true_resurrectio", TRUE, FALSE);
         }
     }

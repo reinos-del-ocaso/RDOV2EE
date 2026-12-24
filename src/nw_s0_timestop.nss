@@ -90,14 +90,14 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
 
     //Declare major variables
     object oCaster = OBJECT_SELF;
-    location lTarget = GetSpellTargetLocation();
+    location lTarget = PRCGetSpellTargetLocation();
     effect eVis = EffectVisualEffect(VFX_FNF_TIME_STOP);
     effect eTimeStop = EffectLinkEffects( EffectCutsceneParalyze(), EffectVisualEffect(VFX_DUR_FREEZE_ANIMATION) );
     int nRoll = 1 + d4();
 
     //Fire cast spell at event for the specified target
     SignalEvent(OBJECT_SELF, EventSpellCastAt(OBJECT_SELF, SPELL_TIME_STOP, FALSE));
-    int CasterLvl = GetCasterLevel(oCaster);
+    int CasterLvl = PRCGetCasterLevel(oCaster);
 
     //Applythe VFX impact and effects
     ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, lTarget);

@@ -15,6 +15,7 @@
 //:: Hold ability removed for cleric version of spell
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
+#include "rdo_invoc_inc"
 #include "prc_alterations"
 
 #include "NW_I0_SPELLS"
@@ -43,8 +44,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
-    int nMetaMagic = GetMetaMagicFeat();
+    object oTarget = PRCGetSpellTargetObject();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
     int nCasterLevel = CasterLvl;
@@ -84,8 +85,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
         break;
     }
     //Apply the summon effect and VFX impact
-    //ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eGate, GetSpellTargetLocation());
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, GetSpellTargetLocation(), HoursToSeconds(nDuration));
+    //ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eGate, PRCGetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, PRCGetSpellTargetLocation(), HoursToSeconds(nDuration));
+    RDO_ProgramarMejora(OBJECT_SELF);
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Erasing the variable used to store the spell's spell school

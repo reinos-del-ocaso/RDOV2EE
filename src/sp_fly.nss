@@ -17,9 +17,9 @@ void main()
         SendMessageToPC(OBJECT_SELF, "Conjuro desactivado.");
     else
     {*/
-        object oTarget = GetSpellTargetObject();
-        int nCasterLevel = GetCasterLevel(OBJECT_SELF);
-        int nMetaMagic = GetMetaMagicFeat();
+        object oTarget = PRCGetSpellTargetObject();
+        int nCasterLevel = PRCGetCasterLevel(OBJECT_SELF);
+        int nMetaMagic = PRCGetMetaMagicFeat();
         int nDuration = nCasterLevel;
 
         if (nMetaMagic == METAMAGIC_EXTEND)

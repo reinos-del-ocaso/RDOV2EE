@@ -28,6 +28,8 @@
 //:: Created On: Feb 05, 2003
 //:://////////////////////////////////////////////
 
+#include "prc_inc_spells"
+#include "rdo_invoc_inc"
 #include "prc_inc_clsfunc"
 
 void PMUpgradeSummon(object oSelf, string sScript)
@@ -108,10 +110,11 @@ void main()
     }
 
 
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT,EffectVisualEffect(VFX_FNF_LOS_EVIL_10),GetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT,EffectVisualEffect(VFX_FNF_LOS_EVIL_10),PRCGetSpellTargetLocation());
     //Apply the summon visual and summon the two undead.
-    //ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, GetSpellTargetLocation());
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, GetSpellTargetLocation(), HoursToSeconds(nDuration));
+    //ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, PRCGetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, PRCGetSpellTargetLocation(), HoursToSeconds(nDuration));
+    RDO_ProgramarMejora(OBJECT_SELF);
 
     // * If the character has a special pale master item equipped (variable set via OnEquip)
     // * run a script on the summoned monster.

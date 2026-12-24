@@ -6,6 +6,7 @@
  * Lockindal Linantal
  */
 
+#include "rdo_invoc_inc"
 #include "prc_alterations"
 #include "prc_inc_clsfunc"
 #include "inc_utility"
@@ -85,7 +86,8 @@ void main()
    int i;
    for(i=0;i<nCount;i++)
    {
-       object oSummon = CreateObject(OBJECT_TYPE_CREATURE, sSummon, GetSpellTargetLocation());
+       object oSummon = CreateObject(OBJECT_TYPE_CREATURE, sSummon, PRCGetSpellTargetLocation());
+       DelayCommand(0.5, RDO_MejorarCriatura(oSummon, OBJECT_SELF));
        ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eSummonB, GetLocation(oSummon));
        ChangeToStandardFaction(oSummon, STANDARD_FACTION_HOSTILE);
        SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eCommand, oSummon);

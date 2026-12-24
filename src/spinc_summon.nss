@@ -1,3 +1,4 @@
+#include "prc_inc_spells"
 
 void sp_summon(string creature, int impactVfx)
 {
@@ -11,9 +12,9 @@ void sp_summon(string creature, int impactVfx)
     
     // Apply impact VFX and summon effects.
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, EffectVisualEffect(impactVfx), 
-		GetSpellTargetLocation());
+		PRCGetSpellTargetLocation());
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, EffectSummonCreature(creature), 
-		GetSpellTargetLocation(), fDuration);
+		PRCGetSpellTargetLocation(), fDuration);
 	
 	SPSetSchool();
 }

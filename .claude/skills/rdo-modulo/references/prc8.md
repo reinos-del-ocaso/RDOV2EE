@@ -23,3 +23,11 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 ## Componentes materiales
 - No se piden objetos (switch `PRC_MATERIAL_COMPONENTS` apagado). El costo es en oro, en cada script, con `RDO_CobrarComponentes` (`rdo_coste_inc`).
 - Al actualizar PRC, volver a poner el cobro en: clarity, deaward, freemove, mindblk (30), negprot, prspells (10), stoneskn (50), sp_livund (150), sp_undetectali (10), x0_s0_clight (400), magcvest (10 por punto), magcweap, grmagweap y resurrecciones.
+
+## Conjuros propios que se conservan (invocaciones, resurrecciones, Time Stop, Fly, Bigby)
+- Usan los chequeos del PRC: `PRCGetCasterLevel`, `PRCGetMetaMagicFeat`, `PRCGetSpellTargetObject/Location`.
+- Dotes de invocacion (Augment Summoning, Beckon the Frozen): `rdo_invoc_inc`. Todo script nuevo de invocacion llama `RDO_MejorarCriatura` (CreateObject) o `RDO_ProgramarMejora` (EffectSummonCreature).
+- Summon Elemental / Dimensional Reach ya suman via `PRCGetCasterLevel`.
+
+## Switches en module.ifo
+`PRC_POWER_ATTACK=-1` (sin radiales de Power Attack del PRC; queda el del juego base).

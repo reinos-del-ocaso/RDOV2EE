@@ -46,7 +46,7 @@ void RunHandImpact(object oTarget, object oCaster)
         return;
     }
 
-    int nDam = PRCMaximizeOrEmpower(6,2,GetMetaMagicFeat(), 12);
+    int nDam = PRCMaximizeOrEmpower(6,2,PRCGetMetaMagicFeat(), 12);
     effect eDam = EffectDamage(nDam, DAMAGE_TYPE_BLUDGEONING);
     effect eVis = EffectVisualEffect(VFX_IMP_ACID_L);
     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
@@ -73,7 +73,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     }
     // End of Spell Cast Hook
 
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
 
     //--------------------------------------------------------------------------
     // This spell no longer stacks. If there is one hand, that's enough
@@ -87,7 +87,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nDuration = CasterLvl;
 
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
 
     //Check for metamagic extend
     if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND)) //Duration is +100%

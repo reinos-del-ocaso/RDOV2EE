@@ -1,3 +1,5 @@
+#include "prc_inc_spells"
+#include "rdo_invoc_inc"
 #include "prc_spell_const"
 #include "prc_class_const"
 
@@ -6,7 +8,7 @@ void main()
 
     //Declare major variables
     int nSpell = GetSpellId();
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
 
     string Elemental;
 
@@ -32,5 +34,6 @@ void main()
 
     effect Summon=EffectSummonCreature(Elemental,VFX_NONE,0.0,1);
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY,Summon,GetLocation(oTarget),RoundsToSeconds(Duration));
+    RDO_ProgramarMejora(OBJECT_SELF);
 }
 
