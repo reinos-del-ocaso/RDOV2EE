@@ -81,3 +81,8 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 ## Scripts propios que PRC8 piso (12/2026)
 
 Al copiar los scripts de PRC8 se pisaron los propios: `nw_c2_default7` (perdio XP, oro y respawn), `nw_c2_default9/d`, `nw_ch_ac9/acd`, `nw_s0_fear`, `nw_s0_fireshld`, `sp_teleport`, `prc_prereq` (requisitos de 8 clases). Antes de traer scripts externos, comparar `git diff --diff-filter=M` contra la version anterior y no pisar los que incluyan `spc_`, `rs_`, `rdo_`, `deity_core`, etc.
+
+## Clases jugables (decision del responsable, 24/12/2026)
+
+75 en total: las del mod viejo con decision Mezclar/Tomar/Mantener en la planilla, mas Arcane Master Harper (176) y Elemental Savant (71). Fuera: las "Aceptar que se va", Champion of Bane (69), Champion of Corellon (251), Heartwarder (87), Verdant Lord (180) y Plant (164).
+Eye of Gruumsh usa la fila 39 y Shou Disciple la 40 (las de PRC8): sus filas viejas (180 y 164) son otras clases en PRC8. Al mezclar, comprobar que ninguna fila jugable propia haya quedado con otra clase encima.

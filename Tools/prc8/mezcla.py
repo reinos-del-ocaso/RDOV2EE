@@ -237,11 +237,15 @@ rep['info'].append('Derribo mejorado=%s Improved Trip=%s'%(IK,IT))
 # ---------- clases ----------
 CO,CT,CB=T_('ours','classes'),p8tab('classes'),oldtab('classes')
 merged_cols(CT,CO)
-TAKE={176,30,52,180,31,83,167,51,91,133,118,120,56,71}
+TAKE={176,30,52,39,31,83,167,51,91,133,118,120,56,71}
 KEEP={28,36,82}
-GONE={113,125,156,69000,85,119,253,72,73,74,75,76,77,78,172}
+GONE={69,87,164,180,251,113,125,156,69000,85,119,253,72,73,74,75,76,77,78,172}
+# Eye of Gruumsh (180) y Shou Disciple (164) pasan a las filas 39 y 40 del PRC8 (las suyas quedan para Verdant Lord y Plant, apagadas)
+for a,b in ((180,39),(164,40)):
+    for T in (CO,CB):
+        if T and a in T.rows: T.rows[b]=dict(T.rows[a])
 enabled=set(i for i,r in CO.rows.items() if r.get('playerclass')=='1' and i not in GONE)|{176,71}
-keepwhole={69,251}
+keepwhole=set()
 for i,r in CT.rows.items():
     if i not in enabled: r['playerclass']='0'
 for i in sorted(enabled):
