@@ -1043,3 +1043,76 @@ for _f,(_n,_t) in _fam11.items():
         _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
         _n11+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
 print('dotes traducidas tanda 11',_n11)
+
+# ---- tanda 12 ----
+_LZ=lambda t: (t,'Los niveles de esta clase de prestigio dan conjuros nuevos por día (y conocidos) como un nivel más de una clase de conjuros divinos que ya tenías, según la progresión de la clase; no dan sus otros beneficios.')
+_ES12={
+25634:_K('Infusión experta','Señor verde 2.','identificás el conjuro y el nivel de lanzador de una infusión, y sumás tu nivel de señor verde a las pruebas de herboristería y plantas.'),
+5470:('Tempestad épica','Progresión épica de la Tempestad: dado de golpe d10, 2 + Inteligencia puntos de habilidad y una dote adicional cada dos niveles.'),
+3425:('Adepto ocular épico','Progresión épica del Adepto ocular: dado de golpe d8, 2 + Inteligencia puntos de habilidad y una dote adicional cada dos niveles.'),
+2753:('Vengador rojo épico','Progresión épica del Vengador rojo: dado de golpe d8, 4 + Inteligencia puntos de habilidad, una dote adicional cada cuatro niveles y más usos de ki.'),
+1915:_K('Crítico debilitante','Espadachín 14.','con un crítico hacés 2 de daño de Fuerza (no afecta a inmunes a críticos).'),
+1916:_K('Crítico hiriente','Espadachín 19.','con un crítico hacés además 2 de daño de Constitución (no afecta a inmunes a críticos).'),
+1905:_K('Golpe perspicaz','Espadachín 3.','sumás Inteligencia al daño (además de Fuerza) con armas ligeras o usadas con Sutileza con arma.'),
+4139:('Arma de aliento dracónico','La forma y el elemento dependen de tu tipo de discípulo del dragón: 2d10 en el nivel 3, 4d10 en el 7, 6d10 en el 10, y sigue subiendo cada tres niveles desde el 13.'),
+4163:_K('Mordisco y garras dracónicos','Discípulo del dragón 2.','ganás un mordisco (se usa además de tus armas) y dos garras (no junto con armas) como ataques naturales.'),
+4519:('Mano de mago','Transmutación de nivel 0. Levantás y movés a distancia un objeto no mágico y sin dueño de hasta 2,5 kg mientras te concentrás.'),
+22660:('Aliado de los planos mayor','Convocación de clérigo 8. Un ajeno acude a ayudarte; su tipo depende de tu alineamiento. 1 hora por nivel.'),
+26018:_K('Toque doloroso','Puño aturdidor, Sabiduría 15, ataque base +2.','las víctimas de tu ataque aturdidor quedan además con náuseas 1 asalto.',False,'General'),
+4471:_K('Sabio de los morfemas','Palabra ofensiva, Influencia seductora, Palabra de cambio, nivel 21.','usás Palabra de poder: matar o aturdir como acción estándar.',True,'Épica'),
+27147:_K('Estilo de combate mejorado','Explorador 6.','con arquería contás con Disparo múltiple; con dos armas, con Combate con dos armas mejorado, aunque no cumplas sus requisitos.',False,'General'),
+27148:_K('Maestría del estilo de combate','Explorador 11.','con arquería contás con Disparo perfecto; con dos armas, con Combate con dos armas mayor.',False,'General'),
+25999:_K('Acechador marcial','Poder ki, competencia con armas marciales.','tus niveles de guerrero y ninja se suman para tu reserva de ki y tu bonificador a la CA.',False,'General'),
+27142:_K('Defensa superior','Campeón de Corellon 3.','el máximo de Destreza de las armaduras medias y pesadas aumenta en 1.',False,'De clase'),
+4403:_K('Crear muerto viviente mayor','Nigromante auténtico 7.','lanzás Crear muerto viviente mayor una vez por día; las criaturas mejoran con el nivel.',True),
+4414:_K('Crear muerto viviente','Nigromante auténtico 4.','lanzás Crear muerto viviente una vez por día; las criaturas mejoran con el nivel.',True),
+5426:('Forma alternativa','La forma natural del aranea es una araña grande; puede tomar además una forma humanoide Mediana o una híbrida. Cambiar es una acción estándar y conserva sus características y conjuros.'),
+4977:_K('Exhalar inmunidad','Subtipo sangre de dragón y arma de aliento.','tu aliento, en vez de dañar, da al objetivo inmunidad a su energía (o al fuego) durante 1d4 asaltos.',True,'Canalización de aliento'),
+4967:_K('Aliento persistente','Constitución 15, Aliento adherente.','tu aliento permanece como nube con la misma forma y sigue afectando a quienes estén dentro.',True,'Metaaliento'),
+4966:_K('Aliento adherente','Constitución 13, arma de aliento con recarga.','quienes fallen la salvación siguen sufriendo cada asalto la mitad del daño anterior.',True,'Metaaliento'),
+1806:_K('Tirano de almas','Hobgoblin alma guerrera.','como acción rápida, matás a un hobgoblin voluntario herido a 9 metros: recuperás 1 punto de golpe por DG y ganás un bonificador a las salvaciones.',True,_RA),
+3238:_K('Lágrimas de Evergold','Custodio del corazón 8.','llorás lágrimas que equivalen a una poción de amor y sirven como agua bendita.',True),
+3236:_K('Labios de éxtasis','Custodio del corazón 4.','tu beso da +2 de moral a ataques, daño, pruebas y salvaciones (y +2 contra encantamientos) durante 5 asaltos.',True),
+2361:('Grabar cicatriz rúnica','Desde el nivel 1, el frenético rúnico graba en su piel cicatrices que guardan un conjuro, como un pergamino. Cuesta materiales, experiencia y 1d6 de daño.'),
+3004:_K('Fabricar talismán de calavera','Nivel de lanzador 6.','guardás en un talismán cualquier conjuro que tengas preparado, pagando oro y experiencia.',True,'De creación de objetos'),
+2224:('Rayo: desintegrar','Transmutación de hechicero o mago 6. Un rayo verde de toque a distancia desintegra al objetivo (Fortaleza parcial; se aplica resistencia a conjuros).'),
+3113:_K('Desgarro con dos armas','Destreza 15, ataque base +9, Combate con dos armas mejorado.','si impactás con ambas armas en un asalto, desgarrás: daño extra igual al del arma más pequeña más tu Fuerza.',False,'Épica'),
+5178:_K('Presa de escorpión','Golpe sin arma mejorado, Presa mejorada, Fuerza 13.','al impactar sin armas o con un arma ligera o de una mano, podés iniciar una presa como acción gratuita.',False,'General'),
+8887:_K('Hoja de psicarnio','Constitución 13, poder manifestar una hoja de alma.','una vez por día invertís esencia: gastando tu concentración psiónica, la hoja mental suma 1d6 de daño por punto.',True,'De encarnación'),
+8882:_K('Alma sanadora','Constitución 13, Sanar 1.','invertís esencia y, como acción rápida, te curás 2 puntos de golpe por punto invertido.',True,'De encarnación'),
+24742:_K('Estallido de trueno','Poder lanzar conjuros de nivel 3.','mientras tengas un conjuro sónico de nivel 3 o más, tocás como acción estándar y hacés 1d6 sónico por nivel de ese conjuro.',True,'De reserva'),
+24758:_K('Aliento huracanado','Poder lanzar conjuros de nivel 2.','mientras tengas un conjuro de aire de nivel 2 o más, empujás con viento a una criatura a 9 metros, como una embestida.',True,'De reserva'),
+24748:_K('Custodia protectora','Acceso al dominio de Protección.','mientras tengas una abjuración disponible, como acción estándar ganás CA sagrada o profana igual a su nivel.',True,'De reserva'),
+5034:_EP('Mártir aliado','Adivinación, toque, 20 horas. Un aliado voluntario pasa a ser tu fuente de salud y vitalidad.'),
+5050:_EP('Valor del campeón','Transmutación, toque, de 5 a 10 turnos. Otorga las virtudes de un campeón.'),
+5098:_EP('Bola infernal','Evocación, alcance medio, 12 metros: 10d6 de ácido, fuego, electricidad y sónico (Reflejos mitad).'),
+5100:_EP('Alianza hercúlea','Transmutación, 6 metros a tu alrededor, 20 horas. Versión para aliados de Potenciación hercúlea.'),
+5114:_EP('Pingüinos en masa','Transmutación, alcance largo, 20 horas: las criaturas Medianas o menores se vuelven pingüinos (Fortaleza niega).'),
+5116:_EP('Memento mori','Nigromancia de muerte, alcance medio, sin componentes: matás con el pensamiento (Fortaleza parcial).'),
+5128:_EP('Penitencia sin par','Evocación, 12 metros. Los dioses premian al penitente y castigan al hereje (Fortaleza mitad).'),
+5138:_EP('Lluvia de fuego','Evocación de fuego, 22 metros, 20 horas: una tormenta que llueve fuego sobre todo lo desprotegido.'),
+5140:_EP('Resucitado y reunido','Conjuración de curación. Resucitás a una criatura fallecida conocida, esté donde esté, y acude a vos.'),
+5146:_EP('Gusano de conjuros','Encantamiento, alcance corto: un lanzador que falle Voluntad gasta compulsivamente sus conjuros del día.'),
+5150:_EP('Convocar aberración','Convocación, alcance corto, 1 turno por nivel: una o más aberraciones pseudonaturales avanzadas.'),
+}
+_fam12={
+19508:_LZ('Lanzamiento de sacerdote de guerra (sohei)'),
+19553:_LZ('Lanzamiento de guardián de Tempus (chamán espiritual)'),
+19501:_LZ('Lanzamiento de puño sagrado (sohei)'),
+19574:_LZ('Lanzamiento de puño de Raziel (vasallo de Bahamut)'),
+19596:_LZ('Lanzamiento de señor de los sudarios (archivista)'),
+2512:('Ignorar fallo de conjuros',_c(_CL,'Espada de conjuros 1.','reducís el fallo de conjuros arcanos: 10%, 15%, 20%, 30% y 40% (45% y 50% en niveles épicos).')),
+4697:('Canalizar conjuros múltiples',_c(_CL,'Espada de conjuros 10.','canalizás más de un conjuro en tu arma; afectan al siguiente objetivo que golpees.',True)),
+}
+_t12={f:_txt3(FT.rows[f]) for f in list(_ES12)+list(_fam12) if f in FT.rows}
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_n12=0
+def _grupo12(f): return _porTexto.get(_t12.get(f),[]) if _t12.get(f) else []
+for _f,(_n,_t) in _ES12.items():
+    for _g in _grupo12(_f): _n12+=_p6(_g,_n,_t)
+for _f,(_n,_t) in _fam12.items():
+    for _g in _grupo12(_f):
+        _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
+        _n12+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
+print('dotes traducidas tanda 12',_n12)
