@@ -1116,3 +1116,77 @@ for _f,(_n,_t) in _fam12.items():
         _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
         _n12+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
 print('dotes traducidas tanda 12',_n12)
+
+# ---- tanda 13 ----
+_PD=lambda n,poder,conj: ('Poderes del dominio de '+n, poder+(' Conjuros de dominio: '+conj+' y otros.' if conj else ''))
+_RS=lambda n,req,ben: _K(n,req,ben,True,'De reserva')
+_ES13={
+25142:_PD('Locura','Expulsión aberrante: expulsás aberraciones como si fueran muertos vivientes.','Rociada de color (1), Atontar monstruo (2), Furia (3), Confusión (4), Niebla mental (5), Asesino fantasmal (6), Locura (7)'),
+25139:_PD('Ley','Lanzás conjuros legales con +1 al nivel de lanzador.','Protección contra el caos (1), Calmar emociones (2), Círculo mágico contra el caos (3), Martillo divino (4), Aliado de los planos (5), Inmovilizar monstruo (6), Dictamen (7)'),
+25138:_PD('Caos','Lanzás conjuros caóticos con +1 al nivel de lanzador.','Protección contra la ley (1), Rociada de color (2), Círculo mágico contra la ley (3), Confusión (4), Esfera del caos (5), Animar objetos (6), Palabra del caos (7)'),
+25144:_PD('Luna','Expulsión de licántropos: los expulsás o destruís como a muertos vivientes.','Fuego feérico (1), Rayo de luna (2), Hoja lunar (3), Buena esperanza (4), Senda lunar (5), Contraluna (6)'),
+25141:_PD('Gloria','Expulsión poderosa: +2 a la prueba de expulsión y +1d6 al daño de expulsión.','Trastornar muerto viviente (1), Bendecir arma (2), Luz abrasadora (3), Martillo de los dioses (4)'),
+25143:_PD('Mente','+2 a Engañar, Persuadir y Averiguar intenciones, y +2 a Voluntad contra encantamientos.','Recordatorio de Nybor (1), Ceguera (2)'),
+9136:_K('Expulsar vestigio','Poder vincular un vestigio.','una vez por día intentás expulsar antes de tiempo un vestigio vinculado, repitiendo su convocación.',True,'De vinculación'),
+4199:_K('Compañero exaltado','Compañero animal, alineamiento bueno.','tu compañero recibe la plantilla celestial: Castigar el mal 1 vez por día, resistencia a conjuros y visión en la oscuridad.',False,'Exaltada'),
+4235:('Opciones de teletransporte','Controles del teletransporte: marcar tu ubicación actual y abrir un diálogo para ver o borrar las ubicaciones guardadas.'),
+2472:_K('Sintonizar gema','Inteligencia 13, conjuros arcanos de nivel 2.','guardás en una gema un conjuro arcano que tengas preparado, pagando oro y experiencia.',True,'De creación de objetos'),
+4484:_K('Señor de los elementos','Conocimiento de conjuros 24 y sus invocaciones previas.','convocás un elemental anciano que te sirve tantos asaltos como tu nivel de lanzador.',True,'Épica'),
+25994:_K('Favorecido de los Compañeros','Alineamiento bueno.','una vez por día, +1 de suerte a daño, ataque y salvaciones durante 9 segundos.',True,'Exaltada'),
+2864:('Huesos de la tierra','Conjuración de druida 6. Cada asalto brota un pilar de piedra de 1,5 metros de diámetro (Reflejos niega).'),
+3535:_K('Falsa agudeza','Duelista arcano 7.','volvés afilada tu arma elegida una vez por día por nivel, a cambio de restar su rango de amenaza del ataque.',True),
+3420:_K('Enemigo implacable','Sacerdote de guerra 10.','tus aliados a 30 metros siguen luchando aun con heridas mortales mientras te concentrás.',True),
+25636:_K('Espontaneidad','Señor verde 3.','podés cambiar un conjuro preparado por ciertos conjuros de curación, como el lanzamiento espontáneo del clérigo.',True),
+25640:_K('Abrazo de Gaia','Señor verde 10.','te convertís en criatura vegetal: visión en penumbra e inmunidad a veneno, sueño, parálisis y aturdimiento.'),
+23549:_K('Hedor','Troglodita.','enfadado o asustado, las criaturas a 9 metros deben salvar Fortaleza o quedan indispuestas 10 asaltos.',False,_RA),
+26014:_K('Golpe de estrella fugaz','Golpe sin arma mejorado, Puño aturdidor, ataque base +4, Sabiduría 17.','un ataque sin armas contra un humanoide que puede cegarlo.',True,'General'),
+27146:_K('Estilo de combate','Explorador 2.','elegís arquería o combate con dos armas, que define las dotes que ganás sin requisitos.',False,'General'),
+24757:_RS('Alcance dimensional','Poder lanzar conjuros de nivel 3.','mientras tengas una conjuración de convocación de nivel 3 o más, traés a tu mano un objeto pequeño a la vista y sin dueño.'),
+24755:_RS('Aguja invisible','Poder lanzar conjuros de nivel 3.','mientras tengas un conjuro de fuerza de nivel 3 o más, arrojás una aguja de fuerza como ataque a distancia.'),
+24754:_RS('Mirada ahogadora','Poder lanzar conjuros de nivel 4.','mientras tengas un conjuro de agua de nivel 4 o más, llenás de agua los pulmones de un ser vivo a 9 metros.'),
+24753:_RS('Miasma sepulcral','Acceso al dominio de Muerte.','mientras tengas un conjuro de ese dominio de nivel 2 o más, un enemigo a 9 metros debe salvar Voluntad o queda estremecido 1 minuto.'),
+3897:_K('Sentidos dracónicos','Sangre de dragón, Carisma 11 o Ala veloz 2.','visión en penumbra o en la oscuridad y sentido ciego según tus dotes dracónicas, y bonificador a Escuchar, Buscar y Avistar.',False,'Dracónica'),
+8884:_K('Aumento de medianoche','Constitución 13, poderes de nivel 2.','una vez por día invertís esencia en un poder: gastando tu concentración, aumentarlo cuesta menos puntos.',True,'De encarnación'),
+4976:_K('Exhalar barrera','Sangre de dragón y arma de aliento.','tu aliento forma un muro de 3 metros durante 1d4 asaltos que daña a quien lo cruce.',True,'Canalización de aliento'),
+5179:('Piedra mágica','Transmutación de nivel 1. Encantás hasta tres guijarros como proyectiles de honda durante 30 minutos o hasta usarlos.'),
+3531:_K('Encantar arma elegida','Duelista arcano 2.','tu arma elegida actúa con un bonificador de mejora, que se suma al que ya tenga.',True),
+4524:('Pisotón de semigigante','Poder de guerrero psíquico 1. Un pisotón lanza una onda de choque en cono de 6 metros (Reflejos niega).'),
+2667:('Cazamagos épico','Progresión épica del Cazamagos: dado de golpe d4, puntos de habilidad y dotes adicionales propias.'),
+1917:('Espadachín épico','Progresión épica del Espadachín: dado de golpe d10, 4 + Inteligencia puntos de habilidad, una dote cada tres niveles; la Esquiva del espadachín sigue subiendo.'),
+5469:('Frenético épico','Progresión épica del Frenético: dado de golpe d12, 2 + Inteligencia puntos de habilidad, una dote cada tres niveles y más usos de frenesí.'),
+5030:_EP('Talón de Aquiles','Abjuración, personal, 20 asaltos. Te vuelve casi impenetrable a los conjuros.'),
+5036:_EP('Llamada de la anarquía','Evocación del caos, 12 metros: las criaturas legales pierden la vigilancia (Voluntad niega).'),
+5124:_EP('Orden restaurado','Evocación de la ley, 12 metros alrededor (Voluntad niega; efecto según alineamiento).'),
+5064:_EP('Paisaje onírico','Teletransporte. Vos y tu grupo viajan a la región de los sueños.'),
+5086:_EP('Jaula de gema','Transmutación, alcance corto: atrapás a la criatura en una gema que tengas (Voluntad niega).'),
+5088:_EP('Castigo divino','Evocación, alcance medio. La ira de los dioses cae sobre el objetivo según tu alineamiento y el suyo (Fortaleza mitad).'),
+5112:_EP('Erupción de magma','Evocación de fuego, alcance largo, 12 metros: una erupción volcánica que quema y petrifica.'),
+5132:_EP('Parlamento piadoso','Adivinación. Pedís consejo directo a tu deidad patrona.'),
+5156:_EP('El marchitamiento','Nigromancia, alcance medio, 20 asaltos: el objetivo pierde facultades físicas (Fortaleza niega).'),
+5168:_EP('Errante invisible','Ilusión, toque, permanente. El objetivo puede volverse invisible a voluntad.'),
+5170:_EP('Látigo de Shar','Evocación de sombra, personal, 1 turno por nivel: un don de la diosa Shar.'),
+}
+_LZ13=lambda t: (t,'Los niveles de esta clase de prestigio dan conjuros nuevos por día (y conocidos) como un nivel más de una clase de conjuros que ya tenías, según su progresión; no dan sus otros beneficios.')
+_fam13={
+19515:_LZ13('Lanzamiento de hospitalario (soldado de la luz)'),
+19518:_LZ13('Lanzamiento de maestro del cieno (soldado de la luz)'),
+19535:_LZ13('Lanzamiento de custodio del corazón (chamán espiritual)'),
+19551:_LZ13('Lanzamiento de señor de las tormentas (chamán espiritual)'),
+19517:_LZ13('Lanzamiento de teúrgo místico (soldado de la luz)'),
+19570:_LZ13('Lanzamiento de nigromante auténtico (ur-sacerdote)'),
+3899:('Aliento dracónico',_c('Dracónica','Hechicero 1, Herencia dracónica.','gastás un conjuro espontáneo en un aliento (cono de 9 metros o línea de 18): 2d6 por nivel del conjuro, Reflejos.',True)),
+2754:('Matademonios',_c(_CL,'Caballero del Cáliz 1.','ventajas contra ajenos malignos: bonificador de competencia al ataque (+1 al principio) y 1d6 o más de daño extra.')),
+4688:('Canalizar conjuro',_c(_CL,'Espada de conjuros 4.','canalizás un conjuro en tu arma; afecta al siguiente objetivo que golpees.',True)),
+}
+_t13={f:_txt3(FT.rows[f]) for f in list(_ES13)+list(_fam13) if f in FT.rows}
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_n13=0
+def _grupo13(f): return _porTexto.get(_t13.get(f),[]) if _t13.get(f) else []
+for _f,(_n,_t) in _ES13.items():
+    for _g in _grupo13(_f): _n13+=_p6(_g,_n,_t)
+for _f,(_n,_t) in _fam13.items():
+    for _g in _grupo13(_f):
+        _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
+        _n13+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
+print('dotes traducidas tanda 13',_n13)
