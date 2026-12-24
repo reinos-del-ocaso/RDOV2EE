@@ -519,3 +519,46 @@ _t.write(OUT+'/feat.2da')
 print('filtro: dotes fuera',len(_fuera),'filas quitadas',_quitadas)
 print('exigidas por una clase (quedan):',[(f,FT.rows[f]['label']) for f in _exigidas])
 json.dump(sorted(_fuera),open('fuera.json','w'))
+
+# (12/2026) "lo que no tiene Activar no entra": conjuros nuevos, dominios nuevos y restos de sistemas no traidos
+_QUITAR={38,1089,2919,4235,3263,3264,3265,3266,5323,25999}|set(range(4469,4485))|set(range(7700,7730))
+for p in glob.glob(OUT+'/cls_feat_*.2da'):
+    t=Tab(p)
+    q=[r for i,r in sorted(t.rows.items()) if not (r.get('featindex',E).isdigit() and int(r['featindex']) in _QUITAR)]
+    if len(q)!=len(t.rows): t.rows=dict(enumerate(q)); t.write(p)
+_t=_out('feat')
+for f in _QUITAR:
+    if f in _t.rows: _t.rows[f]['allclassescanuse']='0'
+_t.write(OUT+'/feat.2da')
+_C=('bard','cleric','druid','paladin','ranger','wiz_sorc')
+_tenia=collections.defaultdict(set)
+for i,o in SO.rows.items():
+    for c in _C:
+        if o.get(c,E)!=E: _tenia[smap.get(i,i)].add(c)
+_s=_out('spells'); _n=0
+for i,r in _s.rows.items():
+    for c in _C:
+        if r.get(c,E)!=E and c not in _tenia.get(i,()): r[c]=E; _n+=1
+_s.write(OUT+'/spells.2da')
+_BASE={'cls_spell_bard':'bard','cls_spcr_bard':'bard','cls_spell_sorc':'wiz_sorc','cls_spcr_sorc':'wiz_sorc','cls_spell_cler':'cleric'}
+_m=0
+for p in glob.glob(OUT+'/cls_spell_*.2da')+glob.glob(OUT+'/cls_spcr_*.2da'):
+    t=Tab(p); col=_BASE.get(os.path.basename(p)[:-4].lower()); ch=False
+    for r in t.rows.values():
+        v=r.get('realspellid',r.get('spellid',E))
+        if r.get('level',E)!=E and v.isdigit() and (int(v) not in _tenia or (col and col not in _tenia[int(v)])):
+            r['level']=E; ch=True; _m+=1
+    if ch: t.write(p)
+_d=_out('domains'); _od=T_('ours','domains')
+for i,r in _d.rows.items():
+    o=_od.rows.get(i)
+    if o is None or o.get('label',E)==E:
+        for c in r: r[c]=E
+    else:
+        for k in range(1,10): r['level_%d'%k]=sm(o.get('level_%d'%k,E))
+_d.write(OUT+'/domains.2da')
+_k=_out('classes')   # Agente arpista: la nuestra, sin conjuros
+for c in ('spellcaster','spellgaintable','spellknowntable','spelltablecolumn','epiclevel'):
+    _k.rows[28][c]=T_('ours','classes').rows[28].get(c,E)
+_k.write(OUT+'/classes.2da')
+print('sin Activar: celdas de conjuro',_n,'entradas en libros',_m)

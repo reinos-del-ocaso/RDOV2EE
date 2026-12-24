@@ -750,7 +750,8 @@ void DelayedAddIPFeats(int nExpectedGeneration, object oPC)
     object oSkin = GetPCSkin(oPC);
 
     //Horse menu
-    AddSkinFeat(FEAT_HORSE_MENU, 40, oSkin, oPC);
+    // (12/2026) sin el menu de monta de PRC: queda la monta propia
+    //AddSkinFeat(FEAT_HORSE_MENU, 40, oSkin, oPC);
 
     // Switch convo feat
     //Now everyone gets it at level 1, but just to be on the safe side

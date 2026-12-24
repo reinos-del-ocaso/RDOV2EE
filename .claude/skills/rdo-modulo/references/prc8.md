@@ -86,3 +86,7 @@ Al copiar los scripts de PRC8 se pisaron los propios: `nw_c2_default7` (perdio X
 
 75 en total: las del mod viejo con decision Mezclar/Tomar/Mantener en la planilla, mas Arcane Master Harper (176) y Elemental Savant (71). Fuera: las "Aceptar que se va", Champion of Bane (69), Champion of Corellon (251), Heartwarder (87), Verdant Lord (180) y Plant (164).
 Eye of Gruumsh usa la fila 39 y Shou Disciple la 40 (las de PRC8): sus filas viejas (180 y 164) son otras clases en PRC8. Al mezclar, comprobar que ninguna fila jugable propia haya quedado con otra clase encima.
+
+## Sin "Activar" no entra (24/12/2026)
+
+Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `Tools/prc8/mezcla.py` quita los conjuros que el modulo no daba a cada clase (ninguno de "Conjuros nuevos" esta marcado Activar), tambien de `cls_spell_*`/`cls_spcr_*` y dominios, los dominios nuevos, y los restos de invocadores, menu de monta, recetas y teletransporte. El Agente arpista queda sin conjuros. Si se marca algo "Activar", sumar la excepcion en ese bloque.
