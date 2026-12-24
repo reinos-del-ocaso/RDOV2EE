@@ -385,6 +385,14 @@ _par(24747,'Elevarse','Tipo de dote: de reserva\n\nBeneficio: mientras tengas pr
 for _f,_subs in ((3482,['3476','3477','3479','3480']),(3492,['3475','2344'])):
     for _i in range(1,6):
         ST.rows[_f]['subradspell%d'%_i]=_subs[_i-1] if _i<=len(_subs) else E
+# Dive For Cover: modo apagable (accion nueva sobre una copia de la fila de Snowflake)
+_n=max(ST.rows)+1
+ST.rows[_n]=dict(ST.rows[3499])
+ST.rows[_n].update({'label':'RDO_DiveForCover','impactscript':'rdo_divecover','featid':'2578','name':FT.rows[2578]['feat'],'spelldesc':FT.rows[2578]['description'],'conjtime':'0','casttime':'0'})
+FT.rows[2578].update({'spellid':str(_n),'targetself':'1','reqaction':'0'})
+_par(2578,'Cuerpo a tierra','Tipo de dote: General\n\nBeneficio: modo que prendés y apagás. Mientras está activo, al fallar una salvación de Reflejos la repetís, pero caés al suelo.')
+_par(2617,'Ilusión deslumbrante','Tipo de dote: General\n\nBeneficio: al lanzar un conjuro de ilusión, los enemigos a 9 metros quedan deslumbrados durante un asalto.')
+_par(4489,'Danza del copo de nieve','Tipo de dote: General\n\nBeneficio: gastás un uso de música de bardo y sumás tu modificador de Carisma al ataque con armas cortantes de una mano, tantos asaltos como rangos de Interpretar. Necesitás la otra mano libre, armadura y carga ligeras. Al terminar quedás fatigado 10 minutos.')
 emit(FT,'feat'); emit(ST,'spells'); emit(CT,'classes')
 # ---------- referencias en otras tablas ----------
 def copy_ours(n):

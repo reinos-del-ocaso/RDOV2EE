@@ -469,9 +469,6 @@ void main()
                     AddChoice("Manage Epic Spells.", 2);
                 AddChoice("Purchase general items, such as scrolls or crafting materials.", 3);
                 AddChoice("Attempt to identify everything in my inventory.", 4);
-                if(GetAlignmentGoodEvil(oPC) != ALIGNMENT_GOOD
-                    && !GetPersistantLocalInt(oPC, "shadowwalkerstok"))
-                    AddChoice("Join the Shadowlords as a prerequisite for the Teflammar Shadowlord class.", 5);
                 if(!GetPRCSwitch(PRC_DISABLE_REGISTER_COHORTS) && GetCanRegister(oPC))
                     AddChoice("Register this character as a cohort.", 6);
                 if(GetMaximumCohortCount(oPC))

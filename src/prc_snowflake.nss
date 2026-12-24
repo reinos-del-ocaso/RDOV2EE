@@ -24,56 +24,34 @@
 //:: Created On: Oct 30, 2018
 //:://////////////////////////////////////////////
 #include "prc_alterations"
-
-int GetIsOnehandedSlashingWeapon(object oWeapon)
-{
-    if (GetBaseItemType(oWeapon) == BASE_ITEM_LONGSWORD ||
-        GetBaseItemType(oWeapon) == BASE_ITEM_BATTLEAXE ||
-        GetBaseItemType(oWeapon) == BASE_ITEM_HANDAXE ||
-        GetBaseItemType(oWeapon) == BASE_ITEM_KAMA ||
-        GetBaseItemType(oWeapon) == BASE_ITEM_KUKRI ||
-        GetBaseItemType(oWeapon) == BASE_ITEM_SCIMITAR ||
-        GetBaseItemType(oWeapon) == BASE_ITEM_BASTARDSWORD ||
-        GetBaseItemType(oWeapon) == BASE_ITEM_SICKLE ||
-		GetBaseItemType(oWeapon) == BASE_ITEM_KATANA ||
-		GetBaseItemType(oWeapon) == BASE_ITEM_WHIP ||
-        GetBaseItemType(oWeapon) == BASE_ITEM_EAGLE_CLAW ||		
-        GetBaseItemType(oWeapon) == BASE_ITEM_DWARVENWARAXE)		
-    {
-        return TRUE;
-    }
-    
-    return FALSE;    
-}
+#include "rdo_copo_inc"
 
 void main()
 {
-   object oPC = OBJECT_SELF;
+    object oPC = OBJECT_SELF;
 
-    if (PRCGetHasEffect(EFFECT_TYPE_SILENCE,oPC))
+    if (PRCGetHasEffect(EFFECT_TYPE_SILENCE, oPC))
     {
-        FloatingTextStrRefOnCreature(85764,oPC); // not useable when silenced
+        FloatingTextStrRefOnCreature(85764, oPC); // not useable when silenced
         return;
     }
-    else if (!GetHasFeat(FEAT_BARD_SONGS, oPC))
+    if (!GetHasFeat(FEAT_BARD_SONGS, oPC))
     {
-        //SpeakStringByStrRef(40550);
-        FloatingTextStringOnCreature("You have no bardic music uses left", oPC, FALSE);
+        FloatingTextStringOnCreature("No te quedan usos de música de bardo.", oPC, FALSE);
         return;
     }
-    else
+    if (RDO_CopoActivo(oPC))
     {
-        object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
-        object oLefthand = GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC);  
-        object oArmor = GetItemInSlot(INVENTORY_SLOT_CHEST, oPC);
-        
-        if(4 > GetBaseAC(oArmor) && !GetIsObjectValid(oLefthand) && GetIsOnehandedSlashingWeapon(oWeapon))
-        {
-            DecrementRemainingFeatUses(oPC, FEAT_BARD_SONGS);
-            float fDur = RoundsToSeconds(GetSkillRank(SKILL_PERFORM, oPC, TRUE));
-            ApplyEffectToObject(DURATION_TYPE_TEMPORARY, ExtraordinaryEffect(EffectAttackIncrease(GetAbilityModifier(ABILITY_CHARISMA, oPC))), oPC, fDur);
-            DelayCommand(fDur, ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectFatigue(), oPC, 600.0));
-        }    
+        FloatingTextStringOnCreature("La danza del copo de nieve ya está activa.", oPC, FALSE);
+        return;
     }
+    if (!RDO_CopoValido(oPC))
+    {
+        FloatingTextStringOnCreature("Necesitás un arma cortante de una mano, la otra mano libre, armadura ligera y carga ligera.", oPC, FALSE);
+        return;
+    }
+    DecrementRemainingFeatUses(oPC, FEAT_BARD_SONGS);
+    float fDur = RoundsToSeconds(GetSkillRank(SKILL_PERFORM, oPC, TRUE));
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, TagEffect(ExtraordinaryEffect(EffectAttackIncrease(GetAbilityModifier(ABILITY_CHARISMA, oPC))), RDO_COPO_TAG), oPC, fDur);
+    DelayCommand(fDur, ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectFatigue(), oPC, 600.0));
 }
-

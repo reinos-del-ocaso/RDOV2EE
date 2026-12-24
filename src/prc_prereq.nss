@@ -345,9 +345,8 @@ void Shadowlord(object oPC, int iArcSpell)
     SetLocalInt(oPC, "PRC_PrereqTelflam", 1);
 
     if(iArcSpell > 3                                   //ability to cast Level 4 Arcane Spells
-    || GetLevelByClass(CLASS_TYPE_SHADOWDANCER, oPC)   //at least 1 lvl of shadowdancer
-    || GetPersistantLocalInt(oPC, "shadowwalkerstok")) //a token proving a donation of 10,000 gold to the Telflamm Guild
-  //|| GetHasItem(oPC, "shadowwalkerstok"))
+    || GetLevelByClass(CLASS_TYPE_SHADOWDANCER, oPC))  //at least 1 lvl of shadowdancer
+    // (12/2026) sin la via de la donacion
     {
         SetLocalInt(oPC, "PRC_PrereqTelflam", 0);
     }

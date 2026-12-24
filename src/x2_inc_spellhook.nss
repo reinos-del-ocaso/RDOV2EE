@@ -1381,7 +1381,7 @@ void DazzlingIllusion(object oCaster, int nSchool)
             //Cycle through the targets within the spell shape until an invalid object is captured.
             while(GetIsObjectValid(oTarget))
             {
-                if(!GetIsFriend(oTarget, oCaster) && !PRCGetHasEffect(EFFECT_TYPE_BLINDNESS, oTarget))
+                if(GetIsEnemy(oTarget, oCaster) && !PRCGetHasEffect(EFFECT_TYPE_BLINDNESS, oTarget)) // (12/2026) solo enemigos
                 {
                     DelayCommand(0.0, ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, 6.0));
                 }

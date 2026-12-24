@@ -1274,7 +1274,7 @@ int PRCMySavingThrow(int nSavingThrow, object oTarget, int nDC, int nSaveType = 
             if(nSavingThrow == SAVING_THROW_REFLEX)
             {
                 // Dive for Cover reroll
-                if(GetHasFeat(FEAT_DIVE_FOR_COVER, oTarget))
+                if(GetHasFeat(FEAT_DIVE_FOR_COVER, oTarget) && GetLocalInt(oTarget, "RDODiveCover")) // (12/2026) modo que se prende y apaga
                 {
                     // Reroll
                     nSaveRoll = BWSavingThrow(nSavingThrow, oTarget, nDC, nSaveType, oSaveVersus, fDelay);
