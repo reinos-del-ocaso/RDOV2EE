@@ -338,6 +338,7 @@ for j,r in FT.rows.items():
 rep['info'].append('dotes generales nuevas visibles %d, ocultas %d'%(shown,hidden))
 rep['activar sin encontrar']=sorted(activar-found-{nm(r.get('feat',E)) for r in FT.rows.values()}-{norm(r.get('label')) for r in FT.rows.values()})
 
+FT.rows[2510]['allclassescanuse']='1'  # Augment Summoning (la pide Beckon the Frozen)
 emit(FT,'feat'); emit(ST,'spells'); emit(CT,'classes')
 # ---------- referencias en otras tablas ----------
 def copy_ours(n):
@@ -383,6 +384,8 @@ for n in names:
             rep['fila en conflicto, queda la de PRC8 salvo baseitems'].append('%s %d nuestra=%s prc8=%s'%(n,i,r.get('label'),tr_.get('label')))
             if n=='baseitems': t.rows[i]={c:r.get(c,E) for c in t.low}
     emit(t,n)
+_i=int(FT.rows[2510]['description'])-B0
+f_,snd_,ln_,_=newtlk[_i]; newtlk[_i]=(f_,snd_,ln_,'Tipo de dote: General\nRequisitos: Soltura en Conjuración\n\nBeneficio: cada criatura que convoques con un conjuro de invocación gana +4 a Fuerza y Constitución mientras dure.\n\nUso: automático.'.encode('cp1252'))
 wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
 json.dump(pend,open('pendientes_trad.json','w'),ensure_ascii=False)
 json.dump({'feat':fmap,'spells':{k:v for k,v in smap.items() if k!=v}},open('mapa.json','w'))
