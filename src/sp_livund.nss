@@ -9,6 +9,7 @@
     Modified: Jul 2, 2006
 */
 
+#include "rdo_coste_inc"
 #include "prc_sp_func"
 
 //Implements the spell impact, put code here
@@ -41,6 +42,8 @@ void main()
     int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
     if(!nEvent) //normal cast
     {
+        if(!RDO_CobrarComponentes(150)) { DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR"); return; }
+
         if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
         {   //holding the charge, casting spell on self
             SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges

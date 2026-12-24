@@ -19,3 +19,7 @@
 
 ## Comprobar compilacion
 No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impacto desconocido, varios de sus usuarios (`rdo.py incluye`); en ultima instancia, esperar la GitHub Action.
+
+## Componentes materiales
+- No se piden objetos (switch `PRC_MATERIAL_COMPONENTS` apagado). El costo es en oro, en cada script, con `RDO_CobrarComponentes` (`rdo_coste_inc`).
+- Al actualizar PRC, volver a poner el cobro en: clarity, deaward, freemove, mindblk (30), negprot, prspells (10), stoneskn (50), sp_livund (150), sp_undetectali (10), x0_s0_clight (400), magcvest (10 por punto), magcweap, grmagweap y resurrecciones.

@@ -14,6 +14,7 @@ Conceals the alignment of an object or a creature from all forms of divination.
 
 */
 
+#include "rdo_coste_inc"
 #include "prc_inc_spells"
 
 void main()
@@ -27,6 +28,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
         return;
     }
+
+    if(!RDO_CobrarComponentes(10)) { DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR"); return; }
 
     object oTarget = PRCGetSpellTargetObject();
     //VFX alone cant be gotten later, so incrase & decrases a minor skill by 1 point

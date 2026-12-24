@@ -23,6 +23,7 @@
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
 
+#include "rdo_coste_inc"
 #include "prc_inc_spells"
 #include "prc_x2_craft"
 #include "prc_add_spell_dc"
@@ -41,6 +42,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
     {
         return;
     }
+
+    if(!RDO_CobrarComponentes(400)) { DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR"); return; }
     int nDuration;
     int nMetaMagic;
 

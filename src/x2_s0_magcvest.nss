@@ -8,6 +8,7 @@
     Created: Nov 28, 2002
     Modified: Jun 30, 2006
 */
+#include "rdo_coste_inc"
 #include "prc_sp_func"
 
 //Implements the spell impact, put code here
@@ -35,6 +36,8 @@ int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
     object oMyArmor = IPGetTargetedOrEquippedArmor(TRUE);
     if(GetIsObjectValid(oMyArmor))
     {
+        if(!RDO_CobrarComponentes(nAmount * 10, oCaster)) return TRUE;
+
         if(oTarget == oMyArmor)
             oTarget = GetItemPossessor(oMyArmor);
 
