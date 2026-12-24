@@ -35,6 +35,6 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 ## Archmage y velocidad (12/2026)
 
 - `rdo_arcana_inc.nss`: cada High Arcana cuesta un espacio (Fuego arcano 9, Elementos 8, Formas 6, Poder de conjuro 5, Aptitud sortilega 5). Se re-gasta tras descansar/entrar/subir (`rdo_arcana`) y `inc_bat_hechizos` no lo devuelve.
-- `rdo_arcana_cst.nss` + `rdo_ev_arcana.nss` (NWNX_ON_INPUT_CAST_SPELL_BEFORE): Fuego arcano y Aptitud sortilega son toggles sin accion que quedan encendidos (Aptitud sortilega gasta un uso por conjuro); un conjuro por asalto.
+- `rdo_arcana_cst.nss` + `rdo_ev_arcana.nss` (NWNX_ON_INPUT_CAST_SPELL_BEFORE): Fuego arcano y Aptitud sortilega son toggles sin accion que : Fuego arcano queda encendido; Aptitud sortilega gasta un uso y se apaga tras un conjuro; un conjuro por asalto.
 - Velocidad por raza: switch `PRC_PNP_RACIAL_SPEED` en module.ifo (columna Endurance de racialtypes.2da). El tamaño no cambia la velocidad (3.5).
 

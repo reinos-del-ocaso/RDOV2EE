@@ -1,6 +1,6 @@
 /*
 rdo_arcana_cst - Fuego arcano y Aptitud sortilega como modos (12/2026).
-Se prenden y apagan sin gastar accion; mientras estan prendidos, cada conjuro arcano se intercepta antes de lanzarse
+Se prenden y apagan sin gastar accion; mientras estan prendidos, el conjuro arcano se intercepta antes de lanzarse (la Aptitud se apaga al usarla)
 (NWNX_ON_INPUT_CAST_SPELL_BEFORE, lo atiende rdo_ev_arcana): sale al instante, sin contraconjuro
 ni ataque de oportunidad.
 */
@@ -23,7 +23,7 @@ int RDO_ArcanaFuego( object oPC ) {
 }
 
 // Prende o apaga la Aptitud sortilega de la dote nFeat. Encender y apagar no gastan usos (se devuelve
-// el que descuenta el motor al hacer clic); cada conjuro lanzado gasta uno y al acabarse se apaga.
+// el que descuenta el motor al hacer clic); al lanzar un conjuro gasta un uso y se apaga.
 int RDO_ArcanaSortilega( object oPC, int nFeat );
 int RDO_ArcanaSortilega( object oPC, int nFeat ) {
     if( !RDO_nwnxEventos() )
@@ -34,7 +34,7 @@ int RDO_ArcanaSortilega( object oPC, int nFeat ) {
         FloatingTextStringOnCreature( "Aptitud sortílega desactivada.", oPC, FALSE );
     } else {
         SetLocalInt( oPC, RDO_SLA_VAR, nFeat );
-        FloatingTextStringOnCreature( "Aptitud sortílega activada: tus conjuros arcanos gastan un uso en vez del espacio.", oPC, FALSE );
+        FloatingTextStringOnCreature( "Aptitud sortílega activada: el próximo conjuro arcano gasta un uso en vez del espacio.", oPC, FALSE );
     }
     return TRUE;
 }

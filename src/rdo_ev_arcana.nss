@@ -78,10 +78,8 @@ void main() {
     SetLocalInt( oPC, "RDOarcanaEspera", TRUE );
     DelayCommand( 6.0, DeleteLocalInt( oPC, "RDOarcanaEspera" ) );
     DecrementRemainingFeatUses( oPC, nSortilega );
-    if( !GetHasFeat( nSortilega, oPC ) ) { // sin usos: se apaga sola
-        DeleteLocalInt( oPC, RDO_SLA_VAR );
-        FloatingTextStringOnCreature( "Aptitud sortílega: sin usos, desactivada.", oPC, FALSE );
-    }
+    DeleteLocalInt( oPC, RDO_SLA_VAR ); // se apaga: para otro uso hay que volver a activarla
+    FloatingTextStringOnCreature( "Aptitud sortílega usada y desactivada.", oPC, FALSE );
     int nNivelLanzador = GetPrCAdjustedCasterLevel( nClase, oPC, TRUE );
     int nAtributo = nClase == CLASS_TYPE_WIZARD ? ABILITY_INTELLIGENCE : ABILITY_CHARISMA;
     SetLocalInt( oPC, PRC_CASTERLEVEL_OVERRIDE, nNivelLanzador );
