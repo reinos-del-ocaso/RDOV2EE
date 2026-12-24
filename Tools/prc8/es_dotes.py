@@ -1239,3 +1239,69 @@ for _f,_v in _res.items():
     for _g in _porTexto.get(_t14[_f],[]): _n14+=_p6(_g,_v[0],_v[1])
 print('dotes traducidas tanda 14',_n14, len(_res))
 print(_ej)
+
+# ---- tanda 15: detalles que faltaban (traducciones hechas desde texto cortado) ----
+_DOMS={
+310:'Miedo (3), Enervación (5), Matar viviente (6), Lamento de la banshee (9)',
+2013:'Escudo (1), Vestidura mágica (2), Custodia contra la muerte (3), Amortiguar energía (4), Piel pétrea mayor (6)',
+2025:'Grasa (1), Flecha ácida de Melf (2), Tentáculos negros de Evard (5), Ahogar (6), Ahogar en masa (9)',
+2028:'Telaraña (2), Piel de araña (3), Glóbulo viscoso (5), Condenación trepadora (8)',
+2034:'Protección divina (1), Escudo de la fe de legión (3), Protección contra conjuros (7)',
+2038:'Lanzar maldición (2), Frenesí de sangre (3), Poderío de la rectitud (4), Lamento de la banshee (9)',
+2039:'Camuflaje (1), Gracia felina (2), Libertad de movimiento (3), Invisibilidad mejorada (6)',
+2040:'Hechizar persona (2), Heroísmo (3), Heroísmo mayor (5), Dominar monstruo (9)',
+2042:'Plegaria (2), Poder divino (3), Dominar monstruo (8), Palabra de poder: matar (9)',
+2047:'Colmillo mágico (1), Suspiro de la serpiente (3), Colmillo mágico mayor (4), Glóbulo viscoso (5), Condenación trepadora (9)',
+}
+_ADD={
+1806:'Además, tu siguiente conjuro gana +2 a la CD y a la tirada de ataque, y si hace daño suma tus DG al daño.',
+1836:'Si sos Grande, el desgarro hace 3d8.',
+1864:'En el nivel 9 el penalizador es de -8.',
+1905:'No afecta a inmunes a furtivos o críticos, y se pierde con armadura media o pesada o con carga.',
+1915:'Se calcula aparte de tus críticos normales: a veces el crítico especial hace daño de Fuerza en lugar de daño extra.',
+1916:'Se calcula aparte de tus críticos normales: a veces el crítico especial hace daño de característica en lugar de daño extra.',
+1917:'Además, +1 a Reflejos en los niveles 29 y 39.',
+2049:'La dote de revisar ranuras de dominio te dice qué dominio está en cada una.',
+2224:'Hace 2d6 por nivel de lanzador (máximo 40d6); si salva la Fortaleza recibe 5d6.',
+2361:'Podés llevar hasta siete: dos en el pecho, dos en los brazos, dos en las manos y una en la cara. Solo te afectan a vos.',
+2370:'No se acumula con reducción de daño de otros rasgos de clase.',
+2441:'Sin ser drow ni semidrow no funciona y tendrás que rehacer el nivel.',
+2472:'Cuesta nivel de conjuro × nivel de lanzador × 50 de oro (la mitad del coste base), 1/25 en experiencia y una gema de 50 × nivel del conjuro. Dura hasta usarse y afecta a quien la activa. Si no podés pagar, se pierde el conjuro.',
+2519:'Aturde 3d4 asaltos a criaturas de hasta 50 puntos de golpe, 2d4 de 51 a 100 y 1d4 de 101 a 151.',
+2562:'Sos inmune al elemento elegido, pero recibís el doble de daño del elemento opuesto.',
+2571:'No cuenta contra los acompañantes de Liderazgo.',
+2616:'Si no sos maligno no te dará ningún beneficio.',
+2691:'CD 10 + nivel de clase + Carisma. Un uso más en los niveles 6, 9, 13, 16, 19, 23, 26 y 29.',
+2754:'Mejora: nivel 3, +2 y 2d6; nivel 6, +3, 2d6 y 1d6 divino; nivel 9, +4, 2d6 y 2d6 divino; nivel 11, +5, 3d6 y 2d6 divino, y el patrón sigue en épico.',
+2758:'Si el demonio tiene menos DG que el doble de tu nivel de clase, debe salvar otra vez o es destruido.',
+2800:'El maestro de iaijutsu no tiene tope, pero debe empuñar una katana.',
+2864:'Quien esté sobre el pilar sufre 4d6 y cae derribado 1 asalto (Reflejos niega). Se usa con la dote Huesos de la tierra del menú radial.',
+2900:'Tipos: 1 humanoides Pequeños y Medianos; 2 monstruosos y animales; 3 Grandes, Menudos y bestias; 4 gigantes y sabandijas; 5 bestias mágicas; 6 aberraciones y cienos; 7 enormes y dragones; 8 muertos vivientes y constructos; 9 elementales y ajenos; 10 sin límite de usos.',
+2906:'Sigue: 9 usos en el nivel 23, 11 en el 26 y 13 en el 29.',
+2913:'También podés borrar formas y activar la conversión de Forma salvaje de druida en Forma salvaje mayor.',
+2957:'Los asaltos no necesitan ser consecutivos.',
+3000:'Solo sirve si tenés otra dote de Maestría de los elementos, para revertirla.',
+3028:'Las criaturas a 1,5 metros sufren 1 punto de daño por salpicadura. Un uso por día en el nivel 2 y uno más cada dos niveles.',
+3099:'Sin Ataque furtivo +8d6 no te da ningún beneficio.',
+3113:'Suma 1,5 veces tu Fuerza (no solo tu Fuerza) y solo una vez por asalto.',
+3114:'Si falla, sufre 1d8 de daño por cada dos niveles de clase.',
+3115:'No podés potenciar a más criaturas que tu modificador de Carisma.',
+}
+_n15=0
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_cambios={}
+for _f in set(_DOMS)|set(_ADD):
+    if _f not in FT.rows: continue
+    _d=_txt3(FT.rows[_f])
+    if not _d: continue
+    _n=_d
+    if _f in _DOMS: _n=_re6.sub(r'(?i)conjuros adicionales: .*?\.(?=\s\s|\s*Uso|$)','conjuros adicionales: '+_DOMS[_f]+'.',_n)
+    if _f==3113: _n=_n.replace('más tu Fuerza.','más 1,5 veces tu Fuerza, una vez por asalto.')
+    elif _f in _ADD:
+        _i=_n.find('  Uso:')
+        _n=(_n+' '+_ADD[_f]) if _i<0 else (_n[:_i]+' '+_ADD[_f]+_n[_i:])
+    if _n!=_d: _cambios[_f]=(_d,_n)
+for _f,(_d,_n) in _cambios.items():
+    for _g in _porTexto.get(_d,[]): _n15+=_p6(_g,_nom3(FT.rows[_g]),_n)
+print('dotes corregidas tanda 15',_n15,len(_cambios))
