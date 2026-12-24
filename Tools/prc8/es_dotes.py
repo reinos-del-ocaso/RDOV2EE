@@ -758,3 +758,95 @@ for _f,(_n,_t) in _fam8.items():
         _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
         _n8+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
 print('dotes traducidas tanda 8',_n8)
+
+# ---- tanda 9 ----
+_EP=lambda n,txt: ('Conjuro épico: '+n,txt)
+_ES9={
+4050:_DOM('Tiempo','Tiempo','Iniciativa mejorada','Retirada expeditiva (1), Acelerar (4), Acelerar en masa (7), Premonición (9)'),
+4038:_DOM('Tormenta','Tormenta','resistencia a la electricidad 5/-','Llamar al relámpago (3), Ráfaga de viento (4), Tormenta de hielo (6), Tormenta de venganza (8)'),
+4043:_DOM('Tiranía','Tiranía','+2 a la CD de tus conjuros mentales','Lanzar maldición (2), Miedo (3), Mano agarradora de Bigby (7), Dominar monstruo (9)'),
+4061:_DOM('Muerte en vida','Muerte en vida','Expulsión adicional','Animar a los muertos (2), Controlar muertos vivientes (5), Crear muerto viviente mayor (7), Dedo de la muerte (8)'),
+4046:_DOM('Conjuros','Conjuros','+2 a Concentración y Conocimiento de conjuros','Romper conjuro menor (4), Manto de conjuros (5), Protección contra conjuros (7), Romper conjuro mayor (9)'),
+4037:_DOM('Metal','Metal','Competencia marcial y Soltura con el martillo que elijas','Arma mágica mayor (2), Filo afilado (3), Barrera de cuchillas (5), Cuerpo de hierro (8)'),
+4060:_DOM('Renovación','Renovación','una vez por día, acción gratuita, recuperás 1d8 + Carisma puntos de golpe','Restablecimiento menor (1), Restablecimiento (3), Revivir a los muertos (4), Resurrección (6)'),
+2006:_DOM('Mal','Mal','+1 al nivel de lanzador con conjuros malignos','Rayo de energía negativa (1), Explosión de energía negativa (3), Enervación (4), Dedo de la muerte (7), Consumir energía (8)'),
+3458:('Poderes del dominio de Oscuridad','Los clérigos con este dominio ganan conjuros adicionales: Ceguera o sordera (2), Luz negra (3), Armadura de oscuridad (4), Virote oscuro (5), Palabra de poder: aturdir (8).'),
+3295:_K('Poderes del ejército','Acceso al dominio de Ejército.','inspirás a los aliados a 9 metros: +2 a salvaciones, ataques, pruebas, habilidades y daño durante tu Carisma asaltos.',False,'De dominio'),
+2894:('Artesano legendario',_c('General','Una dote de creación de objetos.','reducís un 25% el coste de experiencia al crear objetos mágicos. Se puede tomar varias veces.')),
+2872:('Artesano excepcional',_c('General','Una dote de creación de objetos.','reducís un 25% el tiempo de fabricación. Se puede tomar varias veces.')),
+2875:('Artesano extraordinario',_c('General','Una dote de creación de objetos.','reducís un 25% el coste en oro de los materiales. Se puede tomar varias veces.')),
+2884:('Salto','Característica: Fuerza. Todas las clases, sin entrenamiento. Permite saltar fosos o vallas bajas. Los medianos tienen +2 racial. Con 5 rangos en Piruetas ganás +2 a Saltar, y viceversa.'),
+22785:_L('Rugido ensordecedor',19,_1,'Grito mayor',15,3,_CAR(22,18)),
+22783:_LK('Convocar león',1,'desde el nivel 8, una vez por día, convocás un león como con Convocar aliado natural III; desde el 12, un tigre terrible (nivel de lanzador 10).'),
+22883:_L('Luces cautivadoras',7,_3,'Patrón hipnótico',5,1,_CAR(11,11)),
+22884:_L('Rociada de color',8,_3,'Rociada de color (la lanza Lucero vespertino)',5,1,_CAR(11,11)),
+22885:_L('Destello cegador',10,_3,'Ceguera (destello de Lucero vespertino)',5,1,_CAR(13,12)),
+22890:_LK('Disipación estelar',3,'desde el nivel 18, una vez por día, Disipar magia mayor (nivel de lanzador 15), con +5 de noche y cielo despejado.'),
+22844:_LK('Fortaleza inmortal',2,'desde el nivel 16 podés adoptar la postura de fortaleza inmortal; si ya la tenés, te da puntos de golpe temporales por asalto iguales a tu nivel de cruzado.'),
+22727:_LK('Alcance alado',1,'desde el nivel 6, tres veces por día, prolongás conjuros arcanos de hasta nivel 3; desde el 12, de hasta nivel 6.'),
+22861:_LK('Fiebre de batalla',1,'desde el nivel 10, tres veces por día, como acción rápida, te curás 1d8; desde el 16, cinco veces y 2d8.'),
+22749:_LK('Transformación salvaje',3,'desde el nivel 20, una vez por día, durante 10 asaltos sos inmune al veneno, la muerte y el miedo, e ignorás el daño que te dejaría en -1 o menos.'),
+22760:_LK('Rompeconjuros',1,'desde el nivel 8, una vez por día, al acertar con el Martillo de brujas usás Disipar magia sobre el rival o el objeto (nivel de lanzador 10); dos veces desde el 11.'),
+4023:_K('Visión ciega','Místico henshin 6.','percibís tu entorno sin usar la vista: la invisibilidad y la oscuridad no te afectan (lo etéreo sí se te escapa).'),
+4560:_K('Cambio de forma menor: dinámico','Según la raza.','cambiás tu físico (30 cm de altura, peso o sexo) sin ganar miembros; elige una apariencia al azar.',True,_RA),
+4562:_K('Cambiar de forma','Según la raza.','tomás la forma de cualquier humanoide Pequeño, Mediano o Grande hasta que cambies o vuelvas a la tuya.',True,_RA),
+4522:_K('Resiliencia elan','Elan y una clase psiónica.','por cada punto de poder gastado ganás 2 puntos de golpe temporales durante un asalto.',True,_RA),
+5375:_K('Aliento nauseabundo','Marrulurk.','una vez por día, cono de 3 metros: las criaturas deben salvar Fortaleza (CD 10 + la mitad de tus DG + Constitución) o quedan con náuseas 1 asalto.',True,_RA),
+5409:_K('Ráfaga de fuego vil','Reth dekala.','ataque de toque a distancia: 1d8 (mitad ácido, mitad fuego); el ser vivo debe salvar Fortaleza o queda indispuesto 1 asalto.',True,_RA),
+5427:('Telaraña','En forma de araña o híbrida, el aranea lanza una telaraña hasta seis veces por día, como una red, hasta 15 metros y contra criaturas de hasta tamaño Grande, que quedan inmovilizadas.'),
+5213:_K('Deslumbrar','Asherati.','una vez por día, como acción gratuita, brillás tanto que deslumbrás 1 minuto a las criaturas a 9 metros que fallen Fortaleza.',True,_RA),
+3893:_K('Garra dracónica','Hechicero 1, Herencia dracónica.','ganás ataques de garra (1d6 si sos Mediano) y podés dar un zarpazo como acción rápida al lanzar conjuros.',False,'Dracónica'),
+3891:_K('Armadura dracónica','Hechicero 1, Herencia dracónica.','al lanzar un conjuro arcano ganás reducción de daño igual a su nivel contra +1.',False,'Dracónica'),
+4325:_K('Ataque mortal','Cazador de enemigos 10.','contra un enemigo odiado sin Destreza a la CA: debe salvar Fortaleza (CD 10 + nivel + Inteligencia) o muere.'),
+5184:_K('Golpe de mayal doble','Soltura con maza doble, Ataque poderoso.','si golpeás con los dos extremos en un asalto, el objetivo debe salvar Fortaleza o queda atontado 1 asalto.',False,'General'),
+1914:_K('Afortunado','Espadachín 11.','una vez por día repetís una salvación, ataque o prueba fallida. Todavía no funciona: es un marcador.'),
+1824:_K('Furia de escarcha','Furioso de la escarcha 1.','en furia ganás +4 de armadura natural y tus golpes sin armas hacen 1d6 + 1d4 de frío.'),
+1825:_K('Furia de escarcha mejorada','Furioso de la escarcha 4.','en furia ganás +6 de armadura natural y tus golpes sin armas hacen 1d8 + 1d6 de frío.'),
+25637:_K('Facilidad con las plantas','Señor verde 4.','reprendés o comandás plantas como si fueras tres niveles mayor.'),
+25638:_K('Forma salvaje de ent','Señor verde 6.','una vez por día tomás la forma de un ent con Forma salvaje; podés lanzar conjuros en ella.',True),
+3506:_K('Carga poderosa','Ataque base +1, tamaño Mediano o mayor.','si impactás al cargar, daño extra: 1d8 (Mediano), 2d6 (Grande), 3d6 (Enorme), 4d6 (Gargantuesco), 6d6 (Colosal).',False,'General'),
+2766:_K('Aura consagrada','Caballero del Cáliz 8.','ajenos malignos y muertos vivientes a 6 metros sufren -1 a ataques, salvaciones y CA.',True),
+2930:_K('Ataque mortal verdadero','Asesino 1.','tras estudiar al objetivo 3 asaltos tenés otros 3 para matarlo (CD 10 + nivel de Asesino + Inteligencia). Usarla rompe tu sigilo.'),
+4821:_K('Puño psiónico mayor','Fuerza 13, Puño psiónico, ataque base +5.','gastás tu concentración psiónica: tu golpe sin armas o natural hace 4d6 extra. Si fallás, igual la perdés.',True,'Psiónica'),
+1863:_K('Voz resonante','Acólito del ego 3.','la CD de Habla verdadera sube 5, pero si tenés éxito tus cadencias mórficas actúan como si tuvieras tres niveles más.',True),
+3410:_K('Rayo: de la carne a la piedra','Adepto ocular 8.','rayo de toque a distancia: el objetivo debe salvar Fortaleza (CD 10 + la mitad del nivel + Carisma) o queda petrificado.',True),
+4404:_K('Hedor a carroña','Siervo de Orcus 1.','los seres vivos a 3 metros deben salvar Fortaleza o sufren -2 a ataques, daño, salvaciones y habilidades 1 asalto por nivel.',True),
+3533:_K('Ataque diestro','Duelista arcano 3.','restás daño de tu arma elegida y lo sumás al ataque (el arma hace al menos 1 de daño).',True),
+3530:_K('Arma elegida','Duelista arcano 1.','imbuís un arma cuerpo a cuerpo como tu arma elegida para parecer más hábil con ella.',True),
+22638:_K('Toque de liche','Liche 1.','toque que daña a los vivos y puede paralizarlos (Fortaleza CD 10 + la mitad de tu nivel + Carisma). Daño de 1d6+5 (nivel 1) a 10d6+20 (nivel 8).',True),
+5410:_K('Espíritu marcial reth dekala','Reth dekala.','postura: cada golpe que acertás da vigor y curación a vos o a tus aliados.',True,_RA),
+2957:_K('Escudo de sombras mayor','Adepto de las sombras 8.','+4 a la CA, inmunidad a proyectiles mágicos, 20% de ocultación y resistencia a conjuros 12 + nivel; 1 asalto por nivel de lanzador, una vez por día.',True),
+4095:_K('Retener la carga: activar','Lanzador de conjuros.','activala y lanzá sobre vos un conjuro con cargas; después descargalo con las dotes de ataque de toque o a distancia.',True,'Especial'),
+24031:_K('Deformidad (parásito)','Deformidad voluntaria.','como acción inmediata anulás un veneno o enfermedad; en tu siguiente turno quedás inmovilizado.',True,'Vil'),
+24029:_K('Deformidad (ojos)','Deformidad voluntaria.','podés Ver lo invisible 1 minuto por día, a cambio de un penalizador a la vista.',True,'Vil'),
+5269:_K('Melodía inquietante','Música de bardo, Interpretar 9.','los enemigos a 9 metros deben salvar Voluntad (CD 10 + la mitad de tu nivel de bardo + Carisma) o quedan estremecidos tantos asaltos como tus rangos de Interpretar.',True,'General'),
+1860:_K('Cadencia de la mente temible','Acólito del ego 2.','asustás a tus enemigos como con Miedo (CD 10 + nivel + Carisma + cadencias), 1 asalto por nivel.',True),
+4969:_K('Aliento intensificado','Constitución 13, arma de aliento con recarga.','subís la CD de tu aliento hasta tu modificador de Constitución; cada punto suma un asalto de recarga.',True,'Metaaliento'),
+4020:_K('Enigma de la percepción','Místico henshin 1.','una vez por día, +4 de perspicacia a Escuchar, Buscar y Avistar durante 1 minuto por nivel.',True),
+4026:_K('Enigma de la invulnerabilidad','Místico henshin 10.','reducción de daño 20/+1.'),
+5078:_EP('Salvaguarda épica','Abjuración, personal. Reducción de daño 50/+20 hasta 50 puntos por nivel de lanzador, 1 asalto por nivel.'),
+5092:_EP('Resistencia a conjuros mayor','Transmutación, toque, 20 horas. Resistencia a conjuros 35.'),
+5076:_EP('Reflejo de conjuros épico','Abjuración, toque, 1 asalto por nivel. Protege contra los conjuros hostiles de nivel 1 a 9 dirigidos al objetivo.'),
+5130:_EP('Pestilencia','Nigromancia. Una oleada de 12 metros de radio contagia enfermedad a los seres vivos (Fortaleza niega; se aplica resistencia a conjuros).'),
+5120:_EP('Clavado en el cielo','Teletransporte. Alcance medio, un humanoide: queda suspendido en el cielo sufriendo 2d6 por asalto (Voluntad niega).'),
+5160:_EP('Vitalidad trascendente','Transmutación, toque, permanente. El objetivo gana inmunidad al veneno y otras flaquezas físicas.'),
+5118:_EP('Polvo de momia','Nigromancia maligna, alcance corto. Surge del polvo un guerrero momia que obedece tus órdenes.'),
+}
+_fam9={2763:('Valor celestial',_c(_CL,'Caballero del Cáliz 2.','inmune al miedo; desde el nivel 5 también a conjuros mentales; desde el 8 podés extenderlo a aliados a 6 metros.')),
+ 2730:('Curación ki',_c(_CL,'Vengador rojo 4.','imponiendo las manos curás tu nivel × tu Sabiduría; un uso por día cada 4 niveles.',True)),
+ 2700:('Grito aturdidor',_c(_CL,'Vengador rojo 1.','ataque sónico en cono: aturde 2 asaltos (Fortaleza CD 15 + Sabiduría niega); un uso por día cada 4 niveles.',True)),
+ 4306:('Inspirar frenesí',_c(_CL,'Frenético 6.','en frenesí, tus aliados a 3 metros deben salvar Voluntad (CD 10 + nivel + Carisma) o entran en frenesí.',True))}
+_t9={f:_txt3(FT.rows[f]) for f in list(_ES9)+list(_fam9)+[4326] if f in FT.rows}
+_porTexto={}
+for _f,_r_ in FT.rows.items(): _porTexto.setdefault(_txt3(_r_),[]).append(_f)
+_n9=0
+def _grupo9(f): return _porTexto.get(_t9.get(f),[]) if _t9.get(f) else []
+for _f,(_n,_t) in _ES9.items():
+    for _g in _grupo9(_f): _n9+=_p6(_g,_n,_t)
+for _f,(_n,_t) in _fam9.items():
+    for _g in _grupo9(_f):
+        _m=_re6.search(r'(\([^)]*\)|\+?\d+%?|[IVX]+)$',_nom3(FT.rows[_g]).strip())
+        _n9+=_p6(_g,_n+(' '+_m.group(1) if _m else ''),_t)
+for _g in _grupo9(4326):
+    _n9+=_p6(_g,_nom3(FT.rows[_g]).replace('Hated Enemy','Enemigo odiado'),_c(_CL,'Cazador de enemigos 1.','elegís uno de tus enemigos predilectos como enemigo odiado; la elección es irreversible.'))
+print('dotes traducidas tanda 9',_n9)
