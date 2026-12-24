@@ -1,4 +1,5 @@
 #include "faccion_inc"
+#include "rdo_nom_inc"
 
 // Controla la vida de la copia del PJ y la guarda en la base de datos
 void salida_controlarVidaCopiaPJ( object oCopiaPJ, string sID );
@@ -96,6 +97,8 @@ object salida_crearCopiaPJ( object oPC, location lDondeCrear )
     //CambiarFaccionConDestino(oCopia, STANDARD_FACTION_COMMONER, lDondeCrear);
     ChangeToStandardFaction(oCopia, STANDARD_FACTION_COMMONER);
     SetLootable(oCopia, FALSE);
+    RDO_nomMarcar( oCopia, oPC ); // (12/2026) cada jugador ve la copia con el nombre que le puso
+    RDO_nomCopiaNueva( oCopia );
     DelayCommand(4.0, AssignCommand(oCopia, ActionSpeakString("Deslogue", TALKVOLUME_TALK)));
 
     salida_controlarVidaCopiaPJ(oCopia, sID);

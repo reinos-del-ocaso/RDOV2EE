@@ -1,4 +1,5 @@
 #include "matasumon"
+#include "rdo_nom_inc"
 #include "sacahench"
 #include "location_tools"
 #include "CIB_Oro"
@@ -70,6 +71,13 @@ void Muerte_asociarCadaverConPj( object pjMuerto, object cuerpoItem, object cada
     SetLocalObject( cuerpoItem, Muerte_PJ_RELACIONADO, pjMuerto );
     SetLocalObject( pjMuerto, Muerte_ITEMCADAVER_RELACIONADO, cuerpoItem);
     SetLocalString( cuerpoItem, Muerte_PJ_RELACIONADO_NOMBRE, GetName( pjMuerto ) );
+    // (12/2026) nombres: el cadaver se muestra a cada jugador con el nombre que le puso a ese PJ
+    RDO_nomMarcar( cuerpoItem, pjMuerto );
+    if( GetLocalString( cuerpoItem, RDO_NOM_PJ_VN ) != "" ) {
+        SetLocalString( cadaver, RDO_NOM_PJ_VN, GetLocalString( cuerpoItem, RDO_NOM_PJ_VN ) );
+        SetLocalString( cadaver, RDO_NOM_DISF_VN, GetLocalString( cuerpoItem, RDO_NOM_DISF_VN ) );
+        RDO_nomCopiaNueva( cadaver );
+    }
     if( GetIsObjectValid( pjMuerto ) )
         SetLocalString( cuerpoItem, "INFclave", INF_clave( pjMuerto ) ); // (12/2026) para poder entregar el cuerpo aunque el dueño este desconectado
 }
@@ -564,6 +572,7 @@ void Muerte_onAcquire( object oUser, object itemCadaver ) {
     {
         string indiceTablaCadaveres = GetStringRight(tagItemCadaver, (GetStringLength(tagItemCadaver)-Muerte_PREFIJO_CADAVER_ITEM_LENGTH));
 
+        RDO_nomCuerpoItem( itemCadaver, oUser ); // (12/2026) "Cuerpo de <nombre que le puso el que lo lleva>"
         SetCampaignString(  Muerte_CadaveresLoc_FILE_NAME, Muerte_CadaveresLoc_PREFIJO_INDICE_AREA      + indiceTablaCadaveres, ""                       );
         SetCampaignVector(  Muerte_CadaveresLoc_FILE_NAME, Muerte_CadaveresLoc_PREFIJO_INDICE_POSICION  + indiceTablaCadaveres, GetPosition(itemCadaver) );
         SetCampaignFloat(   Muerte_CadaveresLoc_FILE_NAME, Muerte_CadaveresLoc_PREFIJO_INDICE_DIRECCION + indiceTablaCadaveres, GetFacing(itemCadaver)   );

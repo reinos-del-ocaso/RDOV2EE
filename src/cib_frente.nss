@@ -404,7 +404,7 @@ string CIB_nombreVisto( object oQuien, object oObservador ) {
     return s == "" ? RDO_NOM_DESCONOCIDO : s;
 }
 
-// (12/2026) Aviso flotante para todo el equipo de oRef (incluido el), con el nombre de oNombrado tal como lo ve cada miembro.
+// (12/2026) Aviso flotante para el equipo de oRef que esté en su área (incluido el), con el nombre de oNombrado tal como lo ve cada miembro.
 // Reemplaza a FloatingTextStringOnCreature(..., TRUE), que difundia el nombre real y rompia lo de "Desconocido".
 void CIB_avisarEquipo( object oRef, string sAntes, object oNombrado, string sDespues );
 void CIB_avisarEquipo( object oRef, string sAntes, object oNombrado, string sDespues ) {
@@ -412,7 +412,9 @@ void CIB_avisarEquipo( object oRef, string sAntes, object oNombrado, string sDes
     object oM = GetFirstFactionMember( oRef, TRUE );
     while( GetIsObjectValid( oM ) ) {
         bHubo = TRUE;
-        FloatingTextStringOnCreature( sAntes + CIB_nombreVisto( oNombrado, oM ) + sDespues, oM, FALSE );
+        // (12/2026) solo a quien esta en la misma area; el nombrado se entera siempre (puede ser su item repartido)
+        if( oM == oRef || oM == oNombrado || GetArea( oM ) == GetArea( oRef ) )
+            FloatingTextStringOnCreature( sAntes + CIB_nombreVisto( oNombrado, oM ) + sDespues, oM, FALSE );
         oM = GetNextFactionMember( oRef, TRUE );
     }
     if( !bHubo )
@@ -723,6 +725,10 @@ void CIB_onAcquire( object acquiredItem, int acquiredAmount, object acquiredFrom
 
         // si lo adquirido es un item
         if( GetIsObjectValid( acquiredItem ) ) {
+
+            // (12/2026) item fugaz "ignore" (ips_fleeting) que se crea y destruye para actualizar el peso, p. ej. en tiendas: ni aviso ni balanza
+            if( GetResRef(acquiredItem) == "ips_fleeting" )
+                return;
 
             // si lo adquirido es una bolsa de oro
             if( GetResRef(acquiredItem) == CIB_Oro_item_RR )
