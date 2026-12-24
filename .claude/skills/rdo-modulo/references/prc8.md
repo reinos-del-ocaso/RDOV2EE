@@ -66,3 +66,7 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 - Traducciones: las filas 10000-19500 de feat.2da son dotes-conjuro (descripcion del conjuro); se traducen junto con los conjuros, no con las dotes de clase (q12.py las excluye).
 - Alcance de las traducciones (responsable, 24/12/2026): solo lo activo. Dotes de las clases habilitadas y conjuros de sus listas; lo desactivado y los rituales de legado (no hay objetos de legado en el modulo) quedan en ingles. /tmp/m8/q17.py cuenta los conjuros activos pendientes.
 - OJO: q12.py corta cada descripcion a 330 caracteres (p(d,l,330)); traducir desde /tmp/m8/q19.py (texto completo). Revision contra texto completo terminada (367 descripciones, tandas 15-20).
+
+## Personajes guardados y eventos
+- Si cambia el numero de fila de una dote o conjuro, los .bic conservan el viejo: `rdo_migrar.nss` (desde `mod_onenter`, una vez por PJ, NWNX) los traduce. Todo renumerado nuevo exige otra tabla y otra marca.
+- El OnPlayerTarget del modulo es `rdo_nom_tgt`; con `ONPLAYERTARGET_ACTION` deriva a `prc_onplaytarget` (salto, libro de conjuros).
