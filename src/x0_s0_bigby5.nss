@@ -46,7 +46,7 @@ void RunHandImpact(object oTarget, object oCaster)
         return;
     }
 
-    int nDam = MyMaximizeOrEmpower(6,2,GetMetaMagicFeat(), 12);
+    int nDam = PRCMaximizeOrEmpower(6,2,GetMetaMagicFeat(), 12);
     effect eDam = EffectDamage(nDam, DAMAGE_TYPE_BLUDGEONING);
     effect eVis = EffectVisualEffect(VFX_IMP_ACID_L);
     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);

@@ -15,20 +15,14 @@
 //:: Created On:    08/05/06
 //:://////////////////////////////////////////////
 
-
 void main()
 {
-    int nEventID = GetUserDefinedEventNumber();
-    switch(nEventID)
+    if(GetUserDefinedEventNumber() == 500)
     {
+        object oDoor = OBJECT_SELF;
+
         //respawn
-        case 500:
-        {
-            ApplyEffectToObject(DURATION_TYPE_INSTANT,
-                EffectHeal(GetMaxHitPoints(OBJECT_SELF)-GetCurrentHitPoints(OBJECT_SELF)),
-                OBJECT_SELF);
-            PlayAnimation(ANIMATION_DOOR_CLOSE);
-        }
-        break;
+        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectHeal(GetMaxHitPoints(oDoor)-GetCurrentHitPoints(oDoor)), oDoor);
+        PlayAnimation(ANIMATION_DOOR_CLOSE);
     }
 }

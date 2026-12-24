@@ -9,9 +9,8 @@
 //:: Created On: July 16, 2004
 //:://////////////////////////////////////////////
 
-#include "inc_item_props"
-#include "prc_class_const"
 #include "prc_alterations"
+#include "prc_class_const"
 
 void main()
 {
@@ -19,7 +18,7 @@ void main()
     object oPC = OBJECT_SELF;
     object oSkin = GetPCSkin(oPC);
     object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nRace = MyPRCGetRacialType(oTarget);
     int nClass = GetLevelByClass(CLASS_TYPE_KNIGHT_MIDDLECIRCLE, oPC);
     int nDur = nClass + 3;
@@ -69,8 +68,11 @@ void main()
     effect eAttack = EffectAttackIncrease(nAttack);
     effect eAC = EffectACIncrease(nAC);
 
-    VersusRacialTypeEffect(eAttack, nRace);
-    VersusRacialTypeEffect(eAC, nRace);
+    eAttack = VersusRacialTypeEffect(eAttack, nRace);
+    eAC = VersusRacialTypeEffect(eAC, nRace);
+
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAttack, oPC, RoundsToSeconds(nDur));
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAC, oPC, RoundsToSeconds(nDur));
 
     SetLocalInt(oPC, "KOTMCCombat", TRUE);
     DelayCommand(RoundsToSeconds(nDur), DeleteLocalInt(oPC, "KOTMCCombat"));

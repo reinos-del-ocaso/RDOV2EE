@@ -1,3 +1,4 @@
+#include "cu_spells"
 //:://////////////////////////////////////////////////
 //:: X0_CH_HEN_SPAWN
 //:: Copyright (c) 2002 Floodgate Entertainment

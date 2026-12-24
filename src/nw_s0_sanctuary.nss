@@ -1,68 +1,70 @@
-//::///////////////////////////////////////////////
-//:: Sanctuary
-//:: NW_S0_Sanctuary.nss
-//:: Copyright (c) 2001 Bioware Corp.
-//:://////////////////////////////////////////////
 /*
+    nw_s0_sanctuary
+
     Makes the target creature invisible to hostile
     creatures unless they make a Will Save to ignore
     the Sanctuary Effect
+
+    By: Preston Watamaniuk
+    Created: Jan 7, 2002
+    Modified: Jun 29, 2006
+
+    Flaming_Sword: added greater sanctuary
+        cleaned up
 */
-//:://////////////////////////////////////////////
-//:: Created By: Preston Watamaniuk
-//:: Created On: Jan 7, 2002
-//:://////////////////////////////////////////////
 
-//:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_sp_func"
+#include "prc_inc_teleport"
+#include "prc_add_spell_dc"
 
-#include "x2_inc_spellhook"
+//Implements the spell impact, put code here
+//  if called in many places, return TRUE if
+//  stored charges should be decreased
+//  eg. touch attack hits
+//
+//  Variables passed may be changed if necessary
+int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
+{
+    int nSpellID = PRCGetSpellId();
+    int bSanc = (nSpellID == SPELL_SANCTUARY);
+    effect eSanc = bSanc ? EffectSanctuary((PRCGetSaveDC(oTarget,oCaster))) : EffectEthereal();
+    effect eLink = EffectLinkEffects(EffectVisualEffect(VFX_DUR_SANCTUARY), eSanc);
+    eLink = EffectLinkEffects(eLink, EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE));
+    float fDuration = bSanc ? RoundsToSeconds(nCasterLevel) : TurnsToSeconds(nCasterLevel);
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+        fDuration *= 2; //Duration is +100%
+    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, nSpellID, FALSE));
+    if(bSanc || GetCanTeleport(oTarget, GetLocation(oTarget), FALSE, TRUE))
+        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, fDuration,TRUE,-1,nCasterLevel);
+
+    return TRUE;    //return TRUE if spell charges should be decremented
+}
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-23 by GeorgZ
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
+    object oCaster = OBJECT_SELF;
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    PRCSetSchool(GetSpellSchool(PRCGetSpellId()));
+    if (!X2PreSpellCastCode()) return;
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
+    if(!nEvent) //normal cast
     {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   //holding the charge, casting spell on self
+            SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges
+            return;
+        }
+        DoSpell(oCaster, oTarget, nCasterLevel, nEvent);
     }
-
-// End of Spell Cast Hook
-
-
-    //Declare major variables
-    object oTarget = GetSpellTargetObject();
-    effect eVis = EffectVisualEffect(VFX_DUR_SANCTUARY);
-    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
-    effect eSanc = EffectSanctuary((GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF)));
-
-    effect eLink = EffectLinkEffects(eVis, eSanc);
-    eLink = EffectLinkEffects(eLink, eDur);
-    
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nDuration = CasterLvl;
-    //Enter Metamagic conditions
-    int nMetaMagic = GetMetaMagicFeat();
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    else
     {
-        nDuration = nDuration *2; //Duration is +100%
+        if(nEvent & PRC_SPELL_EVENT_ATTACK)
+        {
+            if(DoSpell(oCaster, oTarget, nCasterLevel, nEvent))
+                DecrementSpellCharges(oCaster);
+        }
     }
-    //Fire cast spell at event for the specified target
-    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_SANCTUARY, FALSE));
-    //Apply the VFX impact and effects
-    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration),TRUE,-1,CasterLvl);
-
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the integer used to hold the spells spell school
+    PRCSetSchool();
 }
-

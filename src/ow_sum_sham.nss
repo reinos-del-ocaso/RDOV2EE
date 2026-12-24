@@ -7,11 +7,9 @@
 //:://////////////////////////////////////////////
 //:: Created By: Oni5115
 //:://////////////////////////////////////////////
-#include "prc_alterations"
-#include "prc_class_const"
-#include "prc_feat_const"
+/*#include "prc_class_const"
+#include "prc_feat_const"*/
 #include "prc_inc_util"
-#include "prc_inc_switch"
 
 // sets how many of a specific orc can be summoned
 const int iNumSummon = 2;
@@ -59,58 +57,57 @@ int GetCanSummonOrc(object oPC, string sCreatureResRef)
 
 void main()
 {
+    object oPC = OBJECT_SELF;
     if(GetPRCSwitch(PRC_ORC_WARLORD_COHORT))
     {
-        FloatingTextStringOnCreature("This has been disabled.", OBJECT_SELF);
+        FloatingTextStringOnCreature("This has been disabled.", oPC);
         return;
     }
-    object oPC = OBJECT_SELF;
+
     int iOrcWarlordLevel = GetLevelByClass(CLASS_TYPE_ORC_WARLORD, oPC);
     int iHD = GetHitDice(oPC);
 
-    int iMaxHenchmen = 4;
-    if(iOrcWarlordLevel < 3) iMaxHenchmen -= 2;
+    int iMaxHenchmen = GetMaxHenchmen();
+    SetMaxHenchmen(99);
 
-    // Sets proper number of henchmen based on orc warlord level
-    //SetMaxHenchmen(iMaxHenchmen); // comentado por Inquisidor
-
-    if(GetNumHenchmen(oPC) < iMaxHenchmen)
-    {
+//    if(GetNumHenchmen(oPC) < iMaxHenchmen)
+//    {
          string sSummon;
          object oCreature;
 
          effect eSummon = EffectVisualEffect(VFX_FNF_LOS_NORMAL_30);
          effect eVis = EffectVisualEffect(VFX_FNF_SUMMON_MONSTER_1);
 
-         if      (iHD > 39) sSummon = "ow_sum_sham_12";
-         else if (iHD > 36) sSummon = "ow_sum_sham_11";
-         else if (iHD > 33) sSummon = "ow_sum_sham_10";
-         else if (iHD > 30) sSummon = "ow_sum_sham_9";
-         else if (iHD > 27) sSummon = "ow_sum_sham_8";
-         else if (iHD > 24) sSummon = "ow_sum_sham_7";
-         else if (iHD > 21) sSummon = "ow_sum_sham_6";
-         else if (iHD > 18) sSummon = "ow_sum_sham_5";
-         else if (iHD > 15) sSummon = "ow_sum_sham_4";
-         else if (iHD > 12) sSummon = "ow_sum_sham_3";
-         else if (iHD > 9)  sSummon = "ow_sum_sham_2";
-         else if (iHD >= 6) sSummon = "ow_sum_sham_1";
+         if      (iHD >= 39) sSummon = "ow_sum_sham_12";
+         else if (iHD >= 36) sSummon = "ow_sum_sham_11";
+         else if (iHD >= 33) sSummon = "ow_sum_sham_10";
+         else if (iHD >= 30) sSummon = "ow_sum_sham_9";
+         else if (iHD >= 27) sSummon = "ow_sum_sham_8";
+         else if (iHD >= 24) sSummon = "ow_sum_sham_7";
+         else if (iHD >= 21) sSummon = "ow_sum_sham_6";
+         else if (iHD >= 18) sSummon = "ow_sum_sham_5";
+         else if (iHD >= 15) sSummon = "ow_sum_sham_4";
+         else if (iHD >= 12) sSummon = "ow_sum_sham_3";
+         else if (iHD >= 9)  sSummon = "ow_sum_sham_2";
+         else if (iHD >= 6)  sSummon = "ow_sum_sham_1";
 
-         if( GetCanSummonOrc(oPC, sSummon) )
+         if(GetCanSummonOrc(oPC, sSummon))
          {
-              oCreature = CreateObject(OBJECT_TYPE_CREATURE, sSummon, PRCGetSpellTargetLocation());
+              oCreature = CreateObject(OBJECT_TYPE_CREATURE, sSummon, GetSpellTargetLocation());
               DelayCommand(1.0f, CleanHenchman(oCreature));
               AddHenchman(OBJECT_SELF, oCreature);
-              ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, PRCGetSpellTargetLocation());
+              ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, GetSpellTargetLocation());
          }
          else
          {
               string sMes = "You cannot gather more than " + IntToString(iNumSummon) + " of this type of orc.";
               SendMessageToPC(oPC, sMes);
 
-              if(GetHasFeat(FEAT_GATHER_HORDE_II, oPC) )
+              if(GetHasFeat(FEAT_GATHER_HORDE_II, oPC))
                    IncrementRemainingFeatUses(oPC, FEAT_GATHER_HORDE_II);
               else
                    IncrementRemainingFeatUses(oPC, FEAT_GATHER_HORDE_I);
          }
-    }
+//    }
+    SetMaxHenchmen(iMaxHenchmen);
 }

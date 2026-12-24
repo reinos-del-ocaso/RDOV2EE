@@ -11,17 +11,19 @@
 //:: Modified On: 19.12.2005
 //:://////////////////////////////////////////////
 
-#include "prc_feat_const"
-#include "prc_alterations"
+#include "inc_newspellbook"
+#include "prc_inc_domain"
 
 void main()
 {
-    DecrementRemainingFeatUses(OBJECT_SELF, FEAT_DOMAIN_POWER_RENEWAL);
-
     object oPC = OBJECT_SELF;
-        effect eVis = EffectVisualEffect(VFX_IMP_HEALING_M);
-        effect eHeal = EffectHeal(d8() + GetAbilityModifier(ABILITY_CHARISMA, oPC));
-        effect eLink = EffectLinkEffects(eVis, eHeal);
+
+    // Used by the uses per day check code for bonus domains
+    if(!DecrementDomainUses(PRC_DOMAIN_RENEWAL, oPC)) return;
+
+    effect eVis = EffectVisualEffect(VFX_IMP_HEALING_M);
+    effect eHeal = EffectHeal(d8() + GetAbilityModifier(ABILITY_CHARISMA, oPC));
+    effect eLink = EffectLinkEffects(eVis, eHeal);
 
     ApplyEffectToObject(DURATION_TYPE_INSTANT, eLink, oPC);
 }

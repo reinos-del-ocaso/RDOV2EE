@@ -14,17 +14,15 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "NW_I0_SPELLS"
-#include "x0_i0_spells"
-#include "x2_inc_spellhook"
+#include "prc_alterations"
+#include "prc_add_spell_dc"
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-ActionDoCommand(SetAllAoEInts(SPELL_CLOUD_OF_BEWILDERMENT,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     int nRounds;
@@ -61,20 +59,22 @@ ActionDoCommand(SetAllAoEInts(SPELL_CLOUD_OF_BEWILDERMENT,OBJECT_SELF, GetSpellS
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_CLOUD_OF_BEWILDERMENT));
             //Make a SR check
-            if(!MyPRCResistSpell(GetAreaOfEffectCreator(), oTarget,nPenetr))
+            if(!PRCDoResistSpell(GetAreaOfEffectCreator(), oTarget,nPenetr))
             {
                 if (!GetHasSpellEffect(SPELL_CLOUD_OF_BEWILDERMENT,oTarget))
                 {
-                       int nDC = GetChangesToSaveDC(oTarget,GetAreaOfEffectCreator());
-
+                       int nDC = PRCGetSaveDC(oTarget,GetAreaOfEffectCreator());
                     //Make a Fort Save
-                    if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC() + nDC), SAVING_THROW_TYPE_POISON))
+                    if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (nDC), SAVING_THROW_TYPE_POISON))
                     {
-                       nRounds = d6(1);
-                       fDelay = GetRandomDelay(0.75, 1.75);
-                       //Apply the VFX impact and linked effects
-                       DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
-                       DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eStun, oTarget, RoundsToSeconds(nRounds),FALSE));
+                        if (!GetIsImmune(oTarget, IMMUNITY_TYPE_POISON))
+                        {
+                           nRounds = d6(1);
+                           fDelay = PRCGetRandomDelay(0.75, 1.75);
+                           //Apply the VFX impact and linked effects
+                           DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
+                           DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eStun, oTarget, RoundsToSeconds(nRounds),FALSE));
+                       }
                     }
                 }
             }

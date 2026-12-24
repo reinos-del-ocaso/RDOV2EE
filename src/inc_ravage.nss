@@ -22,7 +22,7 @@ int GetRavageExtraDamage(object oTarget)
         nExtra = (nExtra > 0) ? nExtra : 0;
     if ( nRacial == RACIAL_TYPE_UNDEAD)    nExtra++;
     if ( nRacial == RACIAL_TYPE_ELEMENTAL) nExtra++;
-    if ( nRacial ==RACIAL_TYPE_OUTSIDER)   nExtra+=2;
+    if ( nRacial == RACIAL_TYPE_OUTSIDER)   nExtra+=2;
     if ( GetLevelByClass(CLASS_TYPE_CLERIC,oTarget))  nExtra+=2;
 
 

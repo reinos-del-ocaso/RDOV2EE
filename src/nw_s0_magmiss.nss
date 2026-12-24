@@ -18,43 +18,22 @@
 //:: Last Updated By: Preston Watamaniuk, On: May 8, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
-
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
-/*
-  Spellcast Hook Code
-  Added 2003-06-23 by GeorgZ
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
     if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
         return;
-    }
-
-// End of Spell Cast Hook
-
-
+        
     //Declare major variables  ( fDist / (3.0f * log( fDist ) + 2.0f) )
-    object oTarget = GetSpellTargetObject();
-    
+    object oTarget = PRCGetSpellTargetObject();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-
-
-
     int nCasterLvl = CasterLvl;
     int nDamage = 0;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nCnt;
     effect eMissile = EffectVisualEffect(VFX_IMP_MIRV);
     effect eVis = EffectVisualEffect(VFX_IMP_MAGBLUE);
@@ -62,20 +41,27 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     float fDist = GetDistanceBetween(OBJECT_SELF, oTarget);
     float fDelay = fDist/(3.0 * log(fDist) + 2.0);
     float fDelay2, fTime;
-    
+
     CasterLvl +=SPGetPenetr();
-    
+    int nClass = GetLevelByClass(CLASS_TYPE_FMM);
+    if (GetIsObjectValid(PRCGetSpellCastItem())) nClass = 0; // The FMM boosts don't apply to wands/scrolls/etc.
+    if (nClass >= 3)
+        CasterLvl += 2;
+
     if(!GetIsReactionTypeFriendly(oTarget))
     {
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_MAGIC_MISSILE));
         //Limit missiles to five
         if (nMissiles > 5)
-        {
             nMissiles = 5;
-        }
+        
+        // Force missile mage adds a bonus missile at 1st and 5th levels
+        if (nClass) nMissiles++;
+        if (nClass >= 5) nMissiles++;        
+        
         //Make SR Check
-        if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
+        if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
         {
             //Apply a single damage hit for each missile instead of as a single mass
             for (nCnt = 1; nCnt <= nMissiles; nCnt++)
@@ -83,21 +69,18 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
                 //Roll damage
                 int nDam = d4(1) + 1;
                 //Enter Metamagic conditions
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
-                {
+                if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                       nDam = 5;//Damage is at max
-                }
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
-                {
+                if ((nMetaMagic & METAMAGIC_EMPOWER))
                       nDam = nDam + nDam/2; //Damage/Healing is +50%
-                }
+
                 fTime = fDelay;
                 fDelay2 += 0.1;
                 fTime += fDelay2;
 
-                //Set damage effect
-                effect eDam = EffectDamage(nDam, DAMAGE_TYPE_MAGICAL);
                 //Apply the MIRV and damage effect
+                nDam += SpellDamagePerDice(OBJECT_SELF, 1);
+                effect eDam = PRCEffectDamage(oTarget, nDam, DAMAGE_TYPE_MAGICAL);
                 DelayCommand(fTime, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
                 DelayCommand(fTime, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eVis, oTarget,0.0f,FALSE));
                 DelayCommand(fDelay2, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eMissile, oTarget));
@@ -111,8 +94,6 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
             }
          }
      }
-     
-
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Getting rid of the local integer storing the spellschool name

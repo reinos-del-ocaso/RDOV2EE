@@ -1,104 +1,81 @@
-//::///////////////////////////////////////////////
-//:: Magic Vestment
-//:: X2_S0_MagcVest
-//:: Copyright (c) 2001 Bioware Corp.
-//:://////////////////////////////////////////////
 /*
-  Grants a +1 AC bonus to armor touched per 3 caster
-  levels (maximum of +5).
+    x2_s0_magcvest
+
+    Grants a +1 AC bonus to armor touched per 3 caster
+    levels (maximum of +5).
+
+    By: Andrew Nobbs
+    Created: Nov 28, 2002
+    Modified: Jun 30, 2006
 */
-//:://////////////////////////////////////////////
-//:: Created By: Andrew Nobbs
-//:: Created On: Nov 28, 2002
-//:://////////////////////////////////////////////
-//:: Updated by Andrew Nobbs May 09, 2003
-//:: 2003-07-29: Rewritten, Georg Zoeller
+#include "prc_sp_func"
 
-//:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
-
-#include "nw_i0_spells"
-#include "x2_i0_spells"
-
-#include "x2_inc_spellhook"
-
-
-
-void  AddACBonusToArmor(object oMyArmor, float fDuration, int nAmount)
+//Implements the spell impact, put code here
+//  if called in many places, return TRUE if
+//  stored charges should be decreased
+//  eg. touch attack hits
+//
+//  Variables passed may be changed if necessary
+int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
 {
-    IPSafeAddItemProperty(oMyArmor,ItemPropertyACBonus(nAmount), fDuration, X2_IP_ADDPROP_POLICY_REPLACE_EXISTING ,FALSE,TRUE);
-   return;
+    int nAmount = nCasterLevel/3;
+    if(nAmount < 1)
+        nAmount = 1;
+    else if(nAmount > 5)
+        nAmount = 5;
+
+    float fDuration = HoursToSeconds(nCasterLevel);
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    if(nMetaMagic & METAMAGIC_EXTEND)
+        fDuration *= 2; //Duration is +100%
+
+    effect eVis = EffectVisualEffect(VFX_IMP_GLOBE_USE);
+    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
+
+    object oMyArmor = IPGetTargetedOrEquippedArmor(TRUE);
+    if(GetIsObjectValid(oMyArmor))
+    {
+        if(oTarget == oMyArmor)
+            oTarget = GetItemPossessor(oMyArmor);
+
+        SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_MAGIC_VESTMENT, FALSE));
+
+        DelayCommand(1.3f, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
+        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eDur, oTarget, fDuration);
+        IPSafeAddItemProperty(oMyArmor, ItemPropertyACBonus(nAmount), fDuration, X2_IP_ADDPROP_POLICY_REPLACE_EXISTING, FALSE, TRUE);
+    }
+    else
+    {
+        FloatingTextStrRefOnCreature(83826, oCaster, FALSE);
+    }
+
+    return TRUE;    //return TRUE if spell charges should be decremented
 }
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION);
-    /*
-      Spellcast Hook Code
-      Added 2003-07-07 by Georg Zoeller
-      If you want to make changes to all spells,
-      check x2_inc_spellhook.nss to find out more
-
-    */
-
-    if (!X2PreSpellCastCode())
+    if (!X2PreSpellCastCode()) return;
+    PRCSetSchool(SPELL_SCHOOL_TRANSMUTATION);
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
+    if(!nEvent) //normal cast
     {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
-
-
-    //Declare major variables
-    effect eVis = EffectVisualEffect(VFX_IMP_GLOBE_USE);
-    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
-
-    int nDuration  = PRCGetCasterLevel(OBJECT_SELF);
-    int nMetaMagic = GetMetaMagicFeat();
-    int nAmount = nDuration/3;
-    if (nAmount <0)
-    {
-        nAmount =1;
-    }
-    else if (nAmount>5)
-    {
-        nAmount =5;
-    }
-
-    object oMyArmor   =  IPGetTargetedOrEquippedArmor(TRUE);
-    int nGold = nAmount*10;
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
-    {
-        nDuration = nDuration * 2; //Duration is +100%
-    }
-
-    if( !GetIsPC(OBJECT_SELF) || GetIsDMPossessed(OBJECT_SELF) || GetGold(OBJECT_SELF) >= nGold )
-    {
-
-        if(GetIsObjectValid(oMyArmor) )
-        {
-            SignalEvent(GetItemPossessor(oMyArmor ), EventSpellCastAt(OBJECT_SELF, GetSpellId(), FALSE));
-
-            if (nDuration>0)
-            {
-                TakeGoldFromCreature(nGold, OBJECT_SELF, TRUE);
-                location lLoc = GetLocation(GetSpellTargetObject());
-                DelayCommand(1.3f, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, GetItemPossessor(oMyArmor)));
-                SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eDur, GetItemPossessor(oMyArmor), HoursToSeconds(nDuration));
-                AddACBonusToArmor(oMyArmor, HoursToSeconds(nDuration),nAmount);
-        }
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   //holding the charge, casting spell on self
+            SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges
             return;
         }
-            else
+        DoSpell(oCaster, oTarget, nCasterLevel, nEvent);
+    }
+    else
+    {
+        if(nEvent & PRC_SPELL_EVENT_ATTACK)
         {
-               FloatingTextStrRefOnCreature(83826, OBJECT_SELF);
-               return;
+            if(DoSpell(oCaster, oTarget, nCasterLevel, nEvent))
+                DecrementSpellCharges(oCaster);
         }
-        }
-
-    DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-    // Erasing the variable used to store the spell's spell school
+    }
+    PRCSetSchool();
 }

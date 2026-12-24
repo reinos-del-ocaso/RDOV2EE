@@ -14,11 +14,9 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "prc_alterations"
 
-#include "NW_I0_SPELLS"
-#include "x0_i0_spells"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -44,15 +42,16 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
 
     //Declare major variables
     effect eAOE = EffectAreaOfEffect(39);
-    location lTarget = GetSpellTargetLocation();
-    int nDuration = PRCGetCasterLevel(OBJECT_SELF);
+    location lTarget = PRCGetSpellTargetLocation();
+    int nCasterLvl = PRCGetCasterLevel();
+    int nDuration = nCasterLvl;
     effect eImpact = EffectVisualEffect(VFX_IMP_DUST_EXPLOSION);
     ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, lTarget);
     if (nDuration < 1)
     {
         nDuration = 1;
     }
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     //Make metamagic check for extend
     if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
     {
@@ -61,6 +60,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     //Create the AOE object at the selected location
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eAOE, lTarget, RoundsToSeconds(nDuration));
 
+    object oAoE = GetAreaOfEffectObject(lTarget, "VFX_PER_FOGBEWILDERMENT");
+    SetAllAoEInts(SPELL_CLOUD_OF_BEWILDERMENT, oAoE, PRCGetSpellSaveDC(SPELL_CLOUD_OF_BEWILDERMENT, SPELL_SCHOOL_CONJURATION), 0, nCasterLvl);
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Erasing the variable used to store the spell's spell school

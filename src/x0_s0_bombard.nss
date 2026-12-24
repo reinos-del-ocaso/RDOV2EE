@@ -15,10 +15,10 @@
 //:: Last Updated By: Andrew Nobbs May 01, 2003
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -49,14 +49,14 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     CasterLvl +=SPGetPenetr();
     
     
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
     float fDelay;
     effect eExplode = EffectVisualEffect(VFX_FNF_METEOR_SWARM);
     effect eVis = EffectVisualEffect(VFX_IMP_FLAME_M);
     effect eDam;
     //Get the spell target location as opposed to the spell target.
-    location lTarget = GetSpellTargetLocation();
+    location lTarget = PRCGetSpellTargetLocation();
     //Limit Caster level for the purposes of damage
     if (nCasterLvl > 20)
     {
@@ -76,24 +76,26 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
             //Get the distance between the explosion and the target to calculate delay
             fDelay = GetDistanceBetweenLocations(lTarget, GetLocation(oTarget))/20;
-            if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
+            if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
             {
-                int nSpellDC = (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,OBJECT_SELF)) ;
+                int nSpellDC = (PRCGetSaveDC(oTarget,OBJECT_SELF)) ;
                 //Roll damage for each target
                 nDamage = d8(nCasterLvl);
                 //Resolve metamagic
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                 {
                     nDamage = 8 * nCasterLvl;
                 }
-                else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                if ((nMetaMagic & METAMAGIC_EMPOWER))
                 {
                    nDamage = nDamage + nDamage / 2;
                 }
+                nDamage += SpellDamagePerDice(oCaster, nCasterLvl);
+                //nDamage += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF, FALSE);
                 //Adjust the damage based on the Reflex Save, Evasion and Improved Evasion.
                 nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, nSpellDC, SAVING_THROW_TYPE_ALL);
                 //Set the damage effect
-                eDam = EffectDamage(nDamage, DAMAGE_TYPE_BLUDGEONING);
+                eDam = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_BLUDGEONING);
                 if(nDamage > 0)
                 {
 

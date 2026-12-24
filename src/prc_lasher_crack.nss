@@ -17,12 +17,11 @@
 //:://////////////////////////////////////////////
 
 //compiler would completely crap itself unless this include was here
-#include "inc_2dacache"
-#include "nw_i0_spells"
+#include "prc_alterations"
 
 void main()
 {
-    object oPC = GetSpellTargetObject();
+    object oPC = PRCGetSpellTargetObject();
     //string sMessage = "";
 
     int iClassLevel = GetLevelByClass(CLASS_TYPE_LASHER, oPC);
@@ -33,8 +32,8 @@ void main()
 
 
     //new toggle code
-    RemoveSpellEffects(SPELL_LASHER_CRACK_FATE, oPC, oPC);
-    RemoveSpellEffects(SPELL_LASHER_CRACK_DOOM, oPC, oPC);
+    PRCRemoveSpellEffects(SPELL_LASHER_CRACK_FATE, oPC, oPC);
+    PRCRemoveSpellEffects(SPELL_LASHER_CRACK_DOOM, oPC, oPC);
 
     if(GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC)) != BASE_ITEM_WHIP)
     {
@@ -67,6 +66,7 @@ void main()
         effect eAttacks = SupernaturalEffect(EffectModifyAttacks(nAttacks));
         effect ePenalty = SupernaturalEffect(EffectAttackDecrease(nPenalty));
         effect eLink = EffectLinkEffects(eAttacks, ePenalty);
+		eLink = UnyieldingEffect(eLink); 
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oPC);
 
         if(nAttacks == 1)
@@ -102,7 +102,7 @@ void main()
     else
     {
         // Removes effects, not too sure if I need this bit
-        RemoveSpellEffects(SPELL_LASHER_CRACK, oPC, oPC);
+        PRCRemoveSpellEffects(SPELL_LASHER_CRACK, oPC, oPC);
 
     }
     */

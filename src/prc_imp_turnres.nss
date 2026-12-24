@@ -1,3 +1,4 @@
+#include "inc_item_props"
 //::///////////////////////////////////////////////
 //:: Name   Improved Turn Resistance
 //:: FileName  prc_imp_turnres.nss

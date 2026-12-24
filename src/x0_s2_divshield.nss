@@ -11,18 +11,11 @@
 //:: Created By: Brent
 //:: Created On: Sep 13, 2002
 //:://////////////////////////////////////////////
-#include "x0_i0_spells"
-#include "x2_inc_itemprop"
-#include "prc_feat_const"
+
+#include "prc_inc_spells"
 
 void main()
 {
-    int tipoBase = GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_LEFTHAND));
-    if (tipoBase!=BASE_ITEM_TOWERSHIELD && tipoBase!=BASE_ITEM_LARGESHIELD && tipoBase!=BASE_ITEM_SMALLSHIELD) {
-        SendMessageToPC(OBJECT_SELF, "Esta dote solo funciona si tienes un escudo equipado.");
-        return;
-    }
-
 
    if (!GetHasFeat(FEAT_TURN_UNDEAD, OBJECT_SELF))
    {
@@ -32,32 +25,28 @@ void main()
    if(GetHasFeatEffect(414) == FALSE)
    {
         //Declare major variables
-        object oTarget = GetSpellTargetObject();
+        object oTarget = PRCGetSpellTargetObject();
         int nLevel = GetCasterLevel(OBJECT_SELF);
 
         effect eVis = EffectVisualEffect(VFX_IMP_SUPER_HEROISM);
         effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
 
         int nCharismaBonus = GetAbilityModifier(ABILITY_CHARISMA);
-        int nClericLevel = GetLevelByClass(CLASS_TYPE_CLERIC) + GetLevelByClass(CLASS_TYPE_PALADIN) + GetDivinePRCLevels(OBJECT_SELF);
 
-        if (GetHasFeat(FEAT_EPIC_DIVINE_SHIELD, OBJECT_SELF)) {
-            nCharismaBonus += nCharismaBonus;
-            nClericLevel += nClericLevel;
-        }
+      if (GetHasFeat(FEAT_EPIC_DIVINE_SHIELD, OBJECT_SELF)) nCharismaBonus += nCharismaBonus;
 
         effect eAC = EffectACIncrease(nCharismaBonus, AC_SHIELD_ENCHANTMENT_BONUS);
         effect eLink = EffectLinkEffects(eAC, eDur);
         eLink = SupernaturalEffect(eLink);
 
          // * Do not allow this to stack
-        RemoveEffectsFromSpell(oTarget, GetSpellId());
+        PRCRemoveEffectsFromSpell(oTarget, GetSpellId());
 
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 474, FALSE));
 
         //Apply Link and VFX effects to the target
-        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nClericLevel));
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nCharismaBonus));
         ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
 
         DecrementRemainingFeatUses(OBJECT_SELF, FEAT_TURN_UNDEAD);

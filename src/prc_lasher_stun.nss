@@ -10,9 +10,7 @@
 //:: Modified: Sept 29, 2005
 //:://////////////////////////////////////////////
 
-//compiler would completely crap itself unless this include was here
-#include "inc_2dacache"
-#include "spinc_common"
+#include "prc_inc_combat"
 
 void main()
 {
@@ -22,7 +20,7 @@ void main()
         SetLocalInt(oPC, "LASHER_STUN_USED", TRUE);
         DelayCommand(6.0f, DeleteLocalInt(oPC, "LASHER_STUN_USED"));
 
-        object oTarget = GetSpellTargetObject();
+        object oTarget = PRCGetSpellTargetObject();
         object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
         int nDC = 10 + (GetLevelByClass(CLASS_TYPE_LASHER)) + GetAbilityModifier(ABILITY_STRENGTH, oPC);
         int nSpellId = GetSpellId();
@@ -33,7 +31,7 @@ void main()
         {
             SignalEvent(oTarget, EventSpellCastAt(oPC, nSpellId));
 
-            if(!MySavingThrow(SAVING_THROW_FORT, oTarget, nDC))
+            if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC))
                 ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectStunned(), oTarget, 6.0);
 
             ActionDoCommand(PerformAttackRound(oTarget, oPC, eBlank));

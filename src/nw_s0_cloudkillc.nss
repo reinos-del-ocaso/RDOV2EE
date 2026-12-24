@@ -16,124 +16,118 @@
 
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
-
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
-void docloudkill(object oTarget, int nDam)
-{
-SetLocalInt(oTarget, "damage", nDam);
-ExecuteScript("cloudk", oTarget);
-}
-void main()
-{
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-
- ActionDoCommand(SetAllAoEInts(SPELL_CLOUDKILL,OBJECT_SELF, GetSpellSaveDC()));
-
-    //Declare major variables
-    int nMetaMagic = GetMetaMagicFeat();
-    int nDam = d6(1);
-
-    effect eDeath = EffectDeath();
-    effect eVis =   EffectVisualEffect(VFX_IMP_DEATH);
-    effect eNeg = EffectVisualEffect(VFX_IMP_NEGATIVE_ENERGY);
-    effect eSpeed = EffectMovementSpeedDecrease(50);
-    effect eVis2 = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
-    effect eLink = EffectLinkEffects(eSpeed, eVis2);
-
-    object oTarget;
-    float fDelay;
-
-    //Enter Metamagic conditions
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
-    {
-       nDam = 6;//Damage is at max
-    }
-    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
-    {
-       nDam =  nDam + (nDam/2); //Damage/Healing is +50%
-    }
-
-
-
-   //--------------------------------------------------------------------------
-    // GZ 2003-Oct-15
-    // When the caster is no longer there, all functions calling
-    // GetAreaOfEffectCreator will fail. Its better to remove the barrier then
-    //--------------------------------------------------------------------------
-    if (!GetIsObjectValid(GetAreaOfEffectCreator()))
-    {
-        DestroyObject(OBJECT_SELF);
-        return;
-    }
-
-    object aoeCreator = GetAreaOfEffectCreator();
-    int CasterLvl = PRCGetCasterLevel(aoeCreator);
-    int nPenetr = SPGetPenetrAOE(aoeCreator,CasterLvl);
-
-
-    //Set damage effect
-  //  eDam = SupernaturalEffect(EffectAbilityDecrease(ABILITY_CONSTITUTION ,d4(1)));
-    //Get the first object in the persistant AOE
-    oTarget = GetFirstInPersistentObject();
-    while(GetIsObjectValid(oTarget))
-    {
-
-            if(!GetIsImmune(oTarget, IMMUNITY_TYPE_POISON))
-                {
-           // nDam = nDam + GetLocalInt(oTarget, "Cloud");
-
-            int nHD = GetHitDice(oTarget);
-            fDelay = GetRandomDelay();
-            if(spellsIsTarget(oTarget,SPELL_TARGET_STANDARDHOSTILE , aoeCreator) )
-    {
-        //Fire cast spell at event for the specified target
-        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_CLOUDKILL));
-        //Make SR Check
-        if(!MyPRCResistSpell(aoeCreator, oTarget,nPenetr, fDelay) && !GetIsImmune(oTarget, IMMUNITY_TYPE_POISON))
-        {
-            //Determine spell effect based on the targets HD
-            if (nHD <= 3)
-            {
-                if(!GetIsImmune(oTarget, IMMUNITY_TYPE_DEATH))
-                {
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDeath, oTarget));
-                }
-            }
-            else if (nHD >= 4 && nHD <= 6)
-            {
-                //Make a save or die
-                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,aoeCreator)), SAVING_THROW_TYPE_DEATH, OBJECT_SELF, fDelay))
-                {
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDeath, oTarget));
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
-                }
-                else
-                {
-                    DelayCommand(fDelay, docloudkill(oTarget, nDam));
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eNeg, oTarget));
-
-                }
-            }
-            else
-            {
-                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,aoeCreator)), SAVING_THROW_TYPE_NONE, OBJECT_SELF, fDelay))
-                    {
-                DelayCommand(fDelay, docloudkill(oTarget, nDam));
-                DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eNeg, oTarget));
-               // SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eSpeed, oTarget,0.0f,FALSE);
-                }
-
-            }
-        }}
-        //Get the next target in the AOE
-        oTarget = GetNextInPersistentObject();
-    } }
-
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
+//:: modified by Ornedan Dec 22, 2004 to PnP rules
+//:: Fixed poison immunity bypass 2026-04-28  
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"  
+#include "prcsp_archmaginc"   
+  
+  
+  
+void main()  
+{  
+DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");  
+SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);  
+  
+  
+    //Declare major variables  
+    int nMetaMagic = PRCGetMetaMagicFeat();  
+    int nDamage = d4();  
+    //effect eDam;  
+    effect eVis = EffectVisualEffect(VFX_IMP_NEGATIVE_ENERGY);  
+    object oTarget;  
+    int nHD;  
+    float fDelay;  
+  
+    //Enter Metamagic conditions  
+    if(nMetaMagic & METAMAGIC_MAXIMIZE)  
+    {  
+        nDamage = 4;//Damage is at max  
+    }  
+    if(nMetaMagic & METAMAGIC_EMPOWER)  
+    {  
+        nDamage =  nDamage + (nDamage/2); //Damage/Healing is +50%  
+    }  
+  
+   //--------------------------------------------------------------------------  
+    // GZ 2003-Oct-15  
+    // When the caster is no longer there, all functions calling  
+    // GetAreaOfEffectCreator will fail. Its better to remove the barrier then  
+    //--------------------------------------------------------------------------  
+    if (!GetIsObjectValid(GetAreaOfEffectCreator()))  
+    {  
+        DestroyObject(OBJECT_SELF);  
+        return;  
+    }  
+  
+    object aoeCreator = GetAreaOfEffectCreator();  
+    int CasterLvl = GetLocalInt(OBJECT_SELF, "X2_AoE_Caster_Level");  
+    int nPenetr = SPGetPenetrAOE(aoeCreator,CasterLvl);  
+  
+  
+    //Set damage effect  
+    //Get the first object in the persistant AOE  
+    oTarget = GetFirstInPersistentObject();  
+    while(GetIsObjectValid(oTarget))  
+    {  
+        fDelay = PRCGetRandomDelay();  
+        if(spellsIsTarget(oTarget,SPELL_TARGET_STANDARDHOSTILE , aoeCreator) )  
+        {  
+			if(CheckMasteryOfShapes(aoeCreator, oTarget))    
+			{    
+				// Target is protected by Mastery of Shaping, skip damage    
+				oTarget = GetNextInPersistentObject();    
+				continue;    
+			}   
+			  
+			//Fire cast spell at event for the specified target  
+            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_CLOUDKILL));  
+  
+            nHD = GetHitDice(oTarget);  
+  
+            //Apply VFX impact and damage  
+            //Creatures with less than 6 HD take full damage automatically  
+            //Any with more than 6 get to save (Fortitued) for half  
+            if (nHD < 6)  
+            {  
+                // Check for poison immunity before applying damage  
+                if(!GetIsImmune(oTarget, IMMUNITY_TYPE_POISON))  
+                {  
+                    AssignCommand(aoeCreator, ApplyAbilityDamage(oTarget, ABILITY_CONSTITUTION, nDamage, DURATION_TYPE_TEMPORARY, TRUE, -1.0f));  
+                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);  
+                }  
+            }  
+            else  
+            {  
+                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (PRCGetSaveDC(oTarget,aoeCreator)), SAVING_THROW_TYPE_SPELL, OBJECT_SELF))  
+                {  
+                    // Check for poison immunity before applying damage  
+                    if(!GetIsImmune(oTarget, IMMUNITY_TYPE_POISON))  
+                    {  
+                        AssignCommand(aoeCreator, ApplyAbilityDamage(oTarget, ABILITY_CONSTITUTION, nDamage, DURATION_TYPE_TEMPORARY, TRUE, -1.0f));  
+                        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);  
+                    }  
+                }  
+                else  
+                {  
+                	if (GetHasMettle(oTarget, SAVING_THROW_FORT))  
+			// This script does nothing if it has Mettle, bail  
+				nDamage = 0;  
+                    // Check for poison immunity before applying damage  
+                    if(!GetIsImmune(oTarget, IMMUNITY_TYPE_POISON))  
+                    {  
+                        // Halve the damage on succesfull save.  
+                        AssignCommand(aoeCreator, ApplyAbilityDamage(oTarget, ABILITY_CONSTITUTION, nDamage / 2, DURATION_TYPE_TEMPORARY, TRUE, -1.0f));  
+                        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);  
+                    }  
+                }  
+            }  
+        }  
+        //Get the next target in the AOE  
+        oTarget = GetNextInPersistentObject();  
+    }  
+  
+  
+DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");  
+// Getting rid of the local integer storing the spellschool name  
 }

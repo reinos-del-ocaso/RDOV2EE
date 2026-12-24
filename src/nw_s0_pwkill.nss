@@ -23,11 +23,7 @@
 //:: Update Pass By: Preston W, On: Aug 3, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
-
-#include "X0_I0_SPELLS"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"  
 
 void main()
 {
@@ -51,7 +47,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
 
 
       //Declare major variables
-      object oTarget = GetSpellTargetObject();
+      object oTarget = PRCGetSpellTargetObject();
       int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
       int nDamageDealt = 0;
       int nHitpoints, nMin;
@@ -64,7 +60,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
       nCasterLvl +=SPGetPenetr();
       
       //Apply the VFX impact
-      ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eWord, GetSpellTargetLocation());
+      ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eWord, PRCGetSpellTargetLocation());
       //Check for the single creature or area targeting of the spell
       if (GetIsObjectValid(oTarget))
       {
@@ -75,7 +71,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
                 //Check the creatures HP
                 if ( GetCurrentHitPoints(oTarget) <= 100 )
                 {
-                      if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLvl))
+                      if(!PRCDoResistSpell(OBJECT_SELF, oTarget,nCasterLvl))
                       {
                           DeathlessFrenzyCheck(oTarget);
                           
@@ -95,7 +91,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
                   nMin = 25;
                   oWeakest = OBJECT_INVALID;
                   //Get the first target in the spell area
-                  oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, GetSpellTargetLocation());
+                  oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, PRCGetSpellTargetLocation());
                   while (GetIsObjectValid(oTarget))
                   {
                         //Make sure the target avoids all allies.
@@ -112,7 +108,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
                               }
                         }
                         //Get next target in the spell area
-                        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, GetSpellTargetLocation());
+                        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, PRCGetSpellTargetLocation());
                   }
                   //If no weak targets are available then break out of the loop
                   if (!GetIsObjectValid(oWeakest))
@@ -121,11 +117,11 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
                   }
                   else
                   {
-                        fDelay = GetRandomDelay(0.75, 2.0);
+                        fDelay = PRCGetRandomDelay(0.75, 2.0);
                         SetLocalInt(oWeakest, "NW_SPELL_PW_KILL_" + GetTag(OBJECT_SELF), TRUE);
                         //Fire cast spell at event for the specified target
                         SignalEvent(oWeakest, EventSpellCastAt(OBJECT_SELF, SPELL_POWER_WORD_KILL));
-                        if(!MyPRCResistSpell(OBJECT_SELF, oWeakest,0, fDelay))
+                        if(!PRCDoResistSpell(OBJECT_SELF, oWeakest,0, fDelay))
                         {
                             DeathlessFrenzyCheck(oTarget);
                             

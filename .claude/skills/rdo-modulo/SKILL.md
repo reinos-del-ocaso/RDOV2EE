@@ -202,3 +202,13 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 ## Nombres en copias y cuerpos (12/2026)
 - NWNX Rename solo cubre PJs. La copia al desloguear (`salida_crearCopiaPJ`) y el cadáver (`Muerte_asociarCadaverConPj`) usan `RDO_nomMarcar` + `RDO_nomCopiaNueva` (`rdo_nom_inc`): nombre por observador con `NWNX_Player_SetCreatureNameOverride` (plugin Player, `NWNX_PLAYER_SKIP: "n"` en compose; sin él se ven como "Desconocido"). `GetName` no cambia con el plugin.
 - El item cuerpo se renombra según quien lo lleva (`RDO_nomCuerpoItem`, en `Muerte_onAcquire`). Al entrar y al poner un nombre se reaplica todo (`RDO_nomCopiasPara`). El disfraz es el que tenía al crearse la copia o al morir.
+
+## PRC8 en el modulo (12/2026)
+
+- `src/` trae los scripts de PRC8. `Tools/compile_ignore.txt` esta vacia: **todo tiene que compilar**; no agregues excepciones.
+- Numeracion de clases, dotes, razas y conjuros: manda PRC8. Habilidades y objetos base: la nuestra.
+- Nuestros y no se pisan al actualizar PRC: Time Stop, Fly, invocaciones, teleports con runas (`rdo_tp_inc`), manos de Bigby,
+  muerte y resurrecciones, y lo anotado en la hoja de decisiones. `x2_inc_spellhook` es el de PRC8 mas magia muerta y clerigos.
+- El compilador no acepta `0.5F` (usar `0.5f`). El CI compila todo archivo que mencione `void main(`, aunque este comentado.
+- Los haks y TLK de PRC8 todavia NO estan actualizados: hasta entonces no probar en el servidor.
+- Antes de cada push: `git fetch` y `git pull`, y mantener este skill y la descripcion del PR al dia.

@@ -9,16 +9,15 @@
 */
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "NW_I0_SPELLS"
 
 void main()
 {
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
-ActionDoCommand(SetAllAoEInts(761,OBJECT_SELF, GetSpellSaveDC()));
 
     int nDamage;
     int nDamSave;
@@ -32,13 +31,16 @@ ActionDoCommand(SetAllAoEInts(761,OBJECT_SELF, GetSpellSaveDC()));
         SignalEvent(oTarget, EventSpellCastAt(GetAreaOfEffectCreator(), 761));
         //Roll damage
         nDamage = d6(6);
+        nDamage += SpellDamagePerDice(GetAreaOfEffectCreator(), 6);
         //Make a saving throw check
-        if(PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,GetAreaOfEffectCreator())), SAVING_THROW_TYPE_FIRE))
+        if(PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (PRCGetSaveDC(oTarget,GetAreaOfEffectCreator())), SAVING_THROW_TYPE_FIRE))
         {
             nDamage = nDamage / 2;
         }
+        if (GetHasMettle(oTarget, SAVING_THROW_FORT))
+        	nDamage = 0;
         //Set the damage effect
-        eDam = EffectDamage(nDamage, SPGetElementalDamageType(DAMAGE_TYPE_FIRE, GetAreaOfEffectCreator()));
+        eDam = PRCEffectDamage(oTarget, nDamage, ChangedElementalDamage(GetAreaOfEffectCreator(), DAMAGE_TYPE_FIRE));
         SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget,0.0f,FALSE);
         SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget,0.0f,FALSE);
     }

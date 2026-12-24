@@ -10,19 +10,22 @@
 //:: Modified On: 19.12.2005
 //:://////////////////////////////////////////////
 
-#include "prc_feat_const"
-#include "prc_alterations"
+#include "inc_newspellbook"
+#include "prc_inc_domain"
 
 void main()
 {
-    DecrementRemainingFeatUses(OBJECT_SELF, FEAT_PROTECTION_DOMAIN_POWER);
+    object oPC = OBJECT_SELF;
 
-        object oPC = OBJECT_SELF;
-        object oTarget = PRCGetSpellTargetObject();
-        effect eDur = EffectVisualEffect(VFX_DUR_MAGIC_RESISTANCE);
-        effect eCha = EffectSavingThrowIncrease(SAVING_THROW_ALL, GetHitDice(oPC));
-        effect eLink = EffectLinkEffects(eCha, eDur);
+    // Used by the uses per day check code for bonus domains
+    if (!DecrementDomainUses(PRC_DOMAIN_PROTECTION, oPC)) return;
 
-        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(1));
+    object oTarget = PRCGetSpellTargetObject();
+    effect eDur = EffectVisualEffect(VFX_DUR_MAGIC_RESISTANCE);
+    effect eCha = EffectSavingThrowIncrease(SAVING_THROW_ALL, GetHitDice(oPC));
+    effect eLink = EffectLinkEffects(eCha, eDur);
+           eLink = SupernaturalEffect(eLink);
+
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(1));
 }
 

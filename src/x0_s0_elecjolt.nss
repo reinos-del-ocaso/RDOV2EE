@@ -4,66 +4,90 @@
 //:: Copyright (c) 2002 Bioware Corp.
 //:://////////////////////////////////////////////
 /*
-1d3 points of electrical damage to one target.
+Evocation [Electricity]
+Level:            Sorcerer/wizard 0
+Components:       V, S
+Casting Time:     1 standard action
+Range:            Close (25 ft. + 5 ft./2 levels)
+Effect:           Ray
+Duration:         Instantaneous
+Saving Throw:     None
+Spell Resistance: Yes
+
+You release a small stroke of electrical energy.
+You must succeed on a ranged touch attack with the
+ray to strike a target. The spell deals 1d3 points
+of electricity damage.
+
 */
 //:://////////////////////////////////////////////
 //:: Created By: Brent
 //:: Created On: July 17 2002
 //:://////////////////////////////////////////////
-
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_sp_func"
+#include "prc_inc_sp_tch"
 
-void main()
+int DoSpell(object oCaster, object oTarget, int nCasterLevel)
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
-   //Declare major variables
-    object oTarget = GetSpellTargetObject();
-    int nCasterLevel = PRCGetCasterLevel(OBJECT_SELF);
-
-
+    //Declare major variables
+    int nPenetr = nCasterLevel + SPGetPenetr();
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int EleDmg = ChangedElementalDamage(oCaster, DAMAGE_TYPE_ELECTRICAL);
+    int iAttackRoll = 0;
     effect eVis = EffectVisualEffect(VFX_IMP_LIGHTNING_S);
+
     if(!GetIsReactionTypeFriendly(oTarget))
     {
         //Fire cast spell at event for the specified target
-        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_ELECTRIC_JOLT));
-        //Make SR Check
-        if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLevel+SPGetPenetr()))
+        SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_ELECTRIC_JOLT));
+
+        iAttackRoll = PRCDoRangedTouchAttack(oTarget);
+        if(iAttackRoll > 0)
         {
-            //Set damage effect
-            effect eBad = EffectDamage(MyMaximizeOrEmpower(3, 1, GetMetaMagicFeat()), SPGetElementalDamageType(DAMAGE_TYPE_ELECTRICAL));
-            //Apply the VFX impact and damage effect
-            SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
-            SPApplyEffectToObject(DURATION_TYPE_INSTANT, eBad, oTarget);
+            //Make SR Check
+            if(!PRCDoResistSpell(oCaster, oTarget, nPenetr))
+            {
+                int nDamage = PRCMaximizeOrEmpower(3, 1, nMetaMagic);
+				nDamage += SpellDamagePerDice(oCaster, 1);
+                //Apply the VFX impact and damage effect
+                SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+
+                // perform attack roll for ray and deal proper damage
+                ApplyTouchAttackDamage(oCaster, oTarget, iAttackRoll, nDamage, EleDmg);
+                PRCBonusDamage(oTarget);
+            }
         }
     }
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
+    return iAttackRoll;    //return TRUE if spell charges should be decremented
 }
 
-
-
-
-
-
+void main()
+{
+    if (!X2PreSpellCastCode()) return;
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
+    if(!nEvent) //normal cast
+    {
+        if (GetLocalInt(oCaster, PRC_SPELL_HOLD) && GetHasFeat(FEAT_EF_HOLD_RAY, oCaster) && oCaster == oTarget)
+        {   //holding the charge, casting spell on self
+            SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges
+            return;
+        }
+        if(oCaster != oTarget) //cant target self with this spell, only when holding charge
+            DoSpell(oCaster, oTarget, nCasterLevel);
+    }
+    else
+    {
+        if(nEvent & PRC_SPELL_EVENT_ATTACK)
+        {
+            if(DoSpell(oCaster, oTarget, nCasterLevel))
+                DecrementSpellCharges(oCaster);
+        }
+    }
+    PRCSetSchool();
+}

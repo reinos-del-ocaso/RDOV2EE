@@ -16,12 +16,12 @@
 //:: Last Updated By: Preston Watamaniuk, On: April 11, 2001
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"  #include "prc_add_spell_dc"
 
 
-#include "nw_i0_spells"
 
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -51,36 +51,33 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
 
     effect eLink;
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nAmount = CasterLvl * 10;
     int nDuration = CasterLvl;
+    int nMetaMagic = PRCGetMetaMagicFeat();
     //Fire cast spell at event for the specified target
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_STONESKIN, FALSE));
     //Limit the amount protection to 100 points of damage
-    if( !GetIsPC(OBJECT_SELF) || GetIsDMPossessed(OBJECT_SELF) || GetGold(OBJECT_SELF) >= 50 )
+    if (nAmount > 100)
     {
-        TakeGoldFromCreature(50, OBJECT_SELF, TRUE);
-        if (nAmount > 100)
-        {
-            nAmount = 100;
-        }
-        //Meta Magic
-        if(GetMetaMagicFeat() == METAMAGIC_EXTEND)
-        {
-            nDuration *= 2;
-        }
-
-        //Define the damage reduction effect
-        eStone = EffectDamageReduction(10, DAMAGE_POWER_PLUS_FIVE, nAmount);
-        //Link the effects
-        eLink = EffectLinkEffects(eStone, eVis);
-        eLink = EffectLinkEffects(eLink, eDur);
-
-        RemoveEffectsFromSpell(oTarget, SPELL_STONESKIN);
-
-        //Apply the linked effects.
-        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget);
-        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, HoursToSeconds(nDuration),TRUE,-1,CasterLvl);
+        nAmount = 100;
     }
+    //Meta Magic
+    if(nMetaMagic & METAMAGIC_EXTEND)
+    {
+        nDuration *= 2;
+    }
+
+    //Define the damage reduction effect
+    eStone = EffectDamageReduction(10, DAMAGE_POWER_PLUS_FIVE, nAmount);
+    //Link the effects
+    eLink = EffectLinkEffects(eStone, eVis);
+    eLink = EffectLinkEffects(eLink, eDur);
+
+    PRCRemoveEffectsFromSpell(oTarget, SPELL_STONESKIN);
+
+    //Apply the linked effects.
+    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget);
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, HoursToSeconds(nDuration),TRUE,-1,CasterLvl);
 }

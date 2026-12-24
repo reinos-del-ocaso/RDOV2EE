@@ -15,49 +15,34 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
-
-#include "NW_I0_SPELLS"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
+    PRCSetSchool(SPELL_SCHOOL_ILLUSION);
 
- ActionDoCommand(SetAllAoEInts(SPELL_SILENCE,OBJECT_SELF, GetSpellSaveDC()));
-
-    //Declare major variables
     //Get the object that is exiting the AOE
     object oTarget = GetExitingObject();
-    int bValid = FALSE;
-    effect eAOE;
 
-    if(GetHasSpellEffect(SPELL_SILENCE, oTarget))
+    if(GetHasSpellEffect(SPELL_SILENCE, oTarget)
+    || GetHasSpellEffect(POWER_CONTROLSOUND, oTarget))
     {
+        int bValid = FALSE;
         //Search through the valid effects on the target.
-        eAOE = GetFirstEffect(oTarget);
-        while (GetIsEffectValid(eAOE) && bValid == FALSE)
+        effect eAOE = GetFirstEffect(oTarget);
+        while(GetIsEffectValid(eAOE) && !bValid)
         {
-            if (GetEffectCreator(eAOE) == GetAreaOfEffectCreator())
+            //If the effect was created by the Silence then remove it
+            if(GetEffectCreator(eAOE) == GetAreaOfEffectCreator()
+            && (GetEffectSpellId(eAOE) == SPELL_SILENCE || GetEffectSpellId(eAOE) == POWER_CONTROLSOUND)
+            && GetEffectType(eAOE) != EFFECT_TYPE_AREA_OF_EFFECT)
             {
-                if(GetEffectType(eAOE) == EFFECT_TYPE_SILENCE)
-                {
-                    //If the effect was created by the Silence then remove it
-                    if(GetEffectSpellId(eAOE) == SPELL_SILENCE)
-                    {
-                        //AssignAOEDebugString("Removing Effects");
-                        RemoveEffect(oTarget, eAOE);
-                        bValid = TRUE;
-                    }
-                }
+                RemoveEffect(oTarget, eAOE);
+                bValid = TRUE;
             }
             //Get next effect on the target
             eAOE = GetNextEffect(oTarget);
         }
     }
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the integer used to hold the spells spell school
+    PRCSetSchool();
 }

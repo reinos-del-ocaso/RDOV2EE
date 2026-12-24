@@ -1,6 +1,6 @@
-//#include "prc_alterations"
+#include "prc_alterations"
 //#include "x2_inc_spellhook"
-#include "spinc_common"
+#include "prc_inc_spells"
 
 void RunImpact(object oTarget, object oCaster);
 
@@ -67,7 +67,7 @@ void RunImpact(object oTarget, object oCaster)
     //--------------------------------------------------------------------------
     // Check if the spell has expired (check also removes effects)
     //--------------------------------------------------------------------------
-    if (GZGetDelayedSpellEffectsExpired(SPELL_SLIME_WAVE, oTarget, oCaster))
+    if (PRCGetDelayedSpellEffectsExpired(SPELL_SLIME_WAVE, oTarget, oCaster))
     {
         return;
     }

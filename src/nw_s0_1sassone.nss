@@ -13,7 +13,7 @@
 
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "prc_effect_inc"
 
 void main()
 {

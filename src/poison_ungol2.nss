@@ -11,7 +11,7 @@
 //:: Created On: December 24, 2004
 //:://////////////////////////////////////////////
 
-#include "prc_inc_function"
+#include "prc_alterations"
 #include "inc_abil_damage"
 
 void main()

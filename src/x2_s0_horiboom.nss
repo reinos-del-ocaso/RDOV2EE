@@ -18,11 +18,11 @@
 
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "NW_I0_SPELLS"
-#include "x0_i0_spells"
-#include "x2_inc_spellhook"
+
+
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -46,14 +46,17 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
 
     //Declare major variables  ( fDist / (3.0f * log( fDist ) + 2.0f) )
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
     int nCasterLvl = CasterLvl/2;
     int nRounds = d4(1);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     effect eVis = EffectVisualEffect(VFX_IMP_SONIC);
     effect eDeaf = EffectDeaf();
+    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
+    effect eLink = EffectLinkEffects(eDeaf, eDur);
+
     //Minimum caster level of 1, maximum of 15.
     if(nCasterLvl == 0)
     {
@@ -68,30 +71,41 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
     if(spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
     {
-        if(!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl))
+        if(!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl))
         {
             //Fire cast spell at event for the specified target
-            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
+            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_HORIZIKAULS_BOOM));
             //Roll damage
             int nDam = d4(nCasterLvl);
             //Enter Metamagic conditions
-            if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+            if ((nMetaMagic & METAMAGIC_MAXIMIZE))
             {
                 nDam = 4 * nCasterLvl; //Damage is at max
             }
-            if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+            if ((nMetaMagic & METAMAGIC_EMPOWER))
             {
                 nDam = nDam + nDam/2; //Damage/Healing is +50%
             }
+            if(nMetaMagic & METAMAGIC_EXTEND)
+            {
+                nRounds *= 2;
+            }
+            nDam += SpellDamagePerDice(OBJECT_SELF, nCasterLvl);
+            //nDam += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF, FALSE);
             //Set damage effect
-            effect eDam = EffectDamage(nDam, SPGetElementalDamageType(DAMAGE_TYPE_SONIC));
+            effect eDam = PRCEffectDamage(oTarget, nDam, ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_SONIC));
             //Apply the MIRV and damage effect
             SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
+            PRCBonusDamage(oTarget);
             SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
 
-            if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_MIND_SPELLS))
+            //Should not work on creatures already deafened or silenced
+            if(!PRCGetHasEffect(EFFECT_TYPE_DEAF, oTarget) && !PRCGetHasEffect(EFFECT_TYPE_SILENCE, oTarget))
             {
-                SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eDeaf, oTarget, RoundsToSeconds(nRounds));
+                if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (PRCGetSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_MIND_SPELLS))
+                {
+                    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eDeaf, oTarget, RoundsToSeconds(nRounds));
+                }
             }
         }
     }

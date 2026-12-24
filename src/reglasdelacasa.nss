@@ -257,7 +257,7 @@ int RdlC_ChequearMulticlassRestringidas( object oPC )
             //Si la segunda es una clase de prestigio, chequear la tercera...
             } else {
                 //Si la tercera es clase de prestigio...
-                if ( (GetLevelByPosition(3, oPC) > 0) && (GetClassByPosition(3, oPC) > 10) && (GetClassByPosition(3, oPC)!=CLASS_TYPE_ARCHER) ) {
+                if ( (GetLevelByPosition(3, oPC) > 0) && (GetClassByPosition(3, oPC) > 10) ) {
                     //Quitar el nivel por tener 2 clases de prestigio
                     ResetLevel(oPC);
                     SetLocalString(oPC, "rdlc_token", "Solo puedes tomar una clase de prestigio.");
@@ -283,7 +283,6 @@ int RdlC_ChequearDosPrestiges( object oPC )
         int Clase2 = GetClassByPosition(2, oPC);
         int Clase3 = GetClassByPosition(3, oPC);
         if ( (Clase2 > 10) && (Clase3 > 10) &&
-             (Clase2 != CLASS_TYPE_ARCHER) && (Clase3 != CLASS_TYPE_ARCHER) &&
              (Clase2 != CLASS_TYPE_ANTI_PALADIN) && (Clase3 != CLASS_TYPE_ANTI_PALADIN) &&
              (Clase2 != CLASS_TYPE_SWASHBUCKLER) && (Clase3 != CLASS_TYPE_SWASHBUCKLER)
             ) {

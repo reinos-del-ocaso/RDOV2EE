@@ -1,6 +1,7 @@
-const int SKILL_JUMP                = 27;
-const int SKILL_BALANCE             = 28;
-const int SKILL_CLIMB               = 29;
+#include "prc_misc_const"
+// PRC8 const int SKILL_JUMP                = 27;
+// PRC8 const int SKILL_BALANCE             = 28;
+// PRC8 const int SKILL_CLIMB               = 29;
 const int SKILL_DESCIPHER           = 30;
 const int SKILL_DISGUISE            = 31;
 const int SKILL_ESCAPE_ARTIST       = 32;
@@ -9,7 +10,7 @@ const int SKILL_HANDLE_ANIMAL       = 34;
 const int SKILL_PROFESSION          = 35;
 //const int SKILL_RIDE                = 36;
 const int RDO_SKILL_RIDE            = 36;
-const int SKILL_SENSE_MOTIVE        = 37;
+// PRC8 const int SKILL_SENSE_MOTIVE        = 37;
 const int SKILL_LANGUAGE            = 38;
 const int SKILL_SURVIVAL            = 39;
 const int SKILL_SWIM                = 40;

@@ -1,15 +1,11 @@
-#include "X0_I0_SPELLS"
-#include "prc_feat_const"
-#include "x2_inc_spellhook"
-#include "spinc_common"
+#include "prc_inc_spells"
 
 const int SPELL_UR_BLACKLIGHT = 2091;
 
 void main()
 {
 
-    SPSetSchool(SPELL_SCHOOL_EVOCATION);
-    ActionDoCommand(SetAllAoEInts(SPELL_BLACKLIGHT ,OBJECT_SELF, GetSpellSaveDC()));
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
 
     object oTarget = GetExitingObject();
     object oCreator = GetAreaOfEffectCreator();
@@ -31,6 +27,6 @@ void main()
         eAOE = GetNextEffect(oTarget);
     }
     
-    SPSetSchool();
+    PRCSetSchool();
 
 }

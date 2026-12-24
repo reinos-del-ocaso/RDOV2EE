@@ -14,41 +14,26 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "prc_alterations"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    if(!X2PreSpellCastCode()) return;
 
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
 
     //Declare Area of Effect object using the appropriate constant
     effect eAOE = EffectAreaOfEffect(AOE_PER_WALLFIRE);
     //Get the location where the wall is to be placed.
-    location lTarget = GetSpellTargetLocation();
-    int nDuration = PRCGetCasterLevel(OBJECT_SELF) / 2;
+    location lTarget = PRCGetSpellTargetLocation();
+    int CasterLvl = PRCGetCasterLevel();
+    int nDuration = CasterLvl / 2;
     if(nDuration == 0)
     {
         nDuration = 1;
     }
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
 
         //Check fort metamagic
         if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
@@ -58,6 +43,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     //Create the Area of Effect Object declared above.
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eAOE, lTarget, RoundsToSeconds(nDuration));
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the integer used to hold the spells spell school
+    object oAoE = GetAreaOfEffectObject(lTarget, "VFX_PER_WALLFIRE");
+    SetAllAoEInts(SPELL_WALL_OF_FIRE, oAoE, PRCGetSpellSaveDC(SPELL_WALL_OF_FIRE, SPELL_SCHOOL_EVOCATION), 0, CasterLvl);
+    SetLocalInt(oAoE, "Wall_Fire_Damage", ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_FIRE));
+
+    PRCSetSchool();
 }

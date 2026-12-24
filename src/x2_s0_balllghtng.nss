@@ -14,8 +14,8 @@
 //:: Last Updated By:
 
 //:: modified by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
-
+#include "spinc_bolt"
+#include "prc_add_spell_dc"
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
@@ -36,7 +36,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
    // End of Spell Cast Hook
 
    //SpawnScriptDebugger();                         503
-    DoMissileStorm(1, 15, GetSpellId(), 503,VFX_IMP_LIGHTNING_S ,SPGetElementalDamageType(DAMAGE_TYPE_ELECTRICAL));
+    PRCDoMissileStorm(1, 15, GetSpellId(), 503,VFX_IMP_LIGHTNING_S ,ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_ELECTRICAL));
 
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");

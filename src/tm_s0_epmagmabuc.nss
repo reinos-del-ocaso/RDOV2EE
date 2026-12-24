@@ -10,16 +10,15 @@
 /////////////////////////////////////////////////
 // Last Updated: 03/15/2004, Nron Ksr
 /////////////////////////////////////////////////
+#include "prc_inc_spells"
 
 void main()
 {
-	DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-	SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables
     //Get the object that is exiting the AOE
-    object oTarget = GetExitingObject();
-    DeleteLocalInt( oTarget, "MagmaBurst" );
+    DeleteLocalInt(GetExitingObject(), "MagmaBurst");
 
-	DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
+    PRCSetSchool();
 }

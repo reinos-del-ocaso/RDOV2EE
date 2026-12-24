@@ -1,5 +1,3 @@
-#include "x0_i0_spells"
-#include "x2_inc_itemprop"
 #include "prc_feat_const"
 #include "prc_spell_const"
 
@@ -27,10 +25,10 @@ void main()
    }
 
 
-   int nTouch = (GetAbilityModifier(ABILITY_CHARISMA)<1) ? 1 : GetAbilityModifier(ABILITY_CHARISMA);
+   int nTouch = GetAbilityModifier(ABILITY_CHARISMA)<1 ? 1 : GetAbilityModifier(ABILITY_CHARISMA);
    int nResistance = 5;
    int iCon = 2;
-   int iSpeed = 33;
+   int iSpeed = 10;
 
    effect eDur = EffectVisualEffect(VFX_DUR_PROTECTION_EVIL_MINOR);
    effect eDur2 = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
@@ -39,9 +37,8 @@ void main()
    //Link Effects
    effect eCon =EffectAbilityIncrease(ABILITY_CONSTITUTION,iCon);
    effect eSpeed =EffectMovementSpeedIncrease(iSpeed);
-   effect eHP = EffectTemporaryHitpoints(GetHitDice(OBJECT_SELF)*2);
 
-   effect eLink = EffectLinkEffects(eHP, eDur);
+   effect eLink = EffectLinkEffects(eCon, eDur);
           eLink = EffectLinkEffects(eLink, eSpeed);
             eLink = EffectLinkEffects(eLink, eDur2);
 

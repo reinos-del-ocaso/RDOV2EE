@@ -20,10 +20,10 @@ May 2003:
 //:: Last Update By: Andrew Nobbs May 01, 2003
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -47,7 +47,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nCasterLevel = PRCGetCasterLevel(OBJECT_SELF);
     int nDam = GetCurrentHitPoints(oTarget);
     //Set visual effect
@@ -60,7 +60,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 437));
         //Make SR Check
-        if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLevel))
+        if(!PRCDoResistSpell(OBJECT_SELF, oTarget,nCasterLevel))
         {
             // * certain racial types are immune
             if ((MyPRCGetRacialType(oTarget) != RACIAL_TYPE_CONSTRUCT)
@@ -68,10 +68,10 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
                 &&(MyPRCGetRacialType(oTarget) != RACIAL_TYPE_ELEMENTAL))
             {
                 //Make a fortitude save
-                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,OBJECT_SELF))))
+                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (PRCGetSaveDC(oTarget,OBJECT_SELF))))
                 {
                     nDam = FloatToInt(nDam * 0.9);
-                    eDam = EffectDamage(nDam, DAMAGE_TYPE_BLUDGEONING);
+                    eDam = PRCEffectDamage(oTarget, nDam, DAMAGE_TYPE_BLUDGEONING);
                     //Apply the VFX impact and damage effect
                     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
                     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);

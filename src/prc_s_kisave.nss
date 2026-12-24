@@ -15,7 +15,7 @@
 //:: Created On: Dec 21, 2003
 //:://////////////////////////////////////////////
 
-#include "nw_i0_spells"
+#include "prc_alterations"
 
 void main()
 {
@@ -35,5 +35,5 @@ void main()
     effect eLink = EffectLinkEffects(eVis, eSave);
 
 
-    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, OBJECT_SELF, RoundsToSeconds(2));
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, OBJECT_SELF, RoundsToSeconds(1));
 }

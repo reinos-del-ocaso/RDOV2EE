@@ -8,32 +8,26 @@
 //
 //
 
-//#include "prc_aser_inc"
-#include "x2_i0_spells"
+#include "prc_effect_inc"
+
 void main()
 {
+    object oPC = OBJECT_SELF;
 
+    if(!GetHasSpellEffect(SPELL_UNMOVABLE, oPC))
+    {
         //Define Properties
+        effect eLink = EffectSkillIncrease(SKILL_DISCIPLINE, 20);
+               eLink = EffectLinkEffects(eLink, EffectMovementSpeedDecrease(99));
 
-        effect eSet = EffectMovementSpeedDecrease(99);
-        effect eDisc;
-        eDisc = EffectSkillIncrease(SKILL_DISCIPLINE, 20);
-        effect eLinkSet = EffectLinkEffects(eSet, eDisc);
-
-     if(!GetHasSpellEffect(SPELL_UNMOVABLE,OBJECT_SELF))
-     {
-        FloatingTextStringOnCreature("Unmovable Activated",OBJECT_SELF);
-        ApplyEffectToObject(DURATION_TYPE_PERMANENT,eLinkSet,OBJECT_SELF);
-        IncrementRemainingFeatUses(OBJECT_SELF,FEAT_UNMOVABLE_1);
-     }
-     else
-     {
-          // The code to cancel the effects
-            RemoveSpellEffects(GetSpellId(), OBJECT_SELF, OBJECT_SELF);
-
-          //RemoveEffect(OBJECT_SELF, eLinkSet);
-     }
-
-
-
+        ApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oPC);
+        IncrementRemainingFeatUses(oPC, FEAT_UNMOVABLE_1);
+        FloatingTextStringOnCreature("Unmovable Activated", oPC, FALSE);
+    }
+    else
+    {
+        // The code to cancel the effects
+        PRCRemoveSpellEffects(SPELL_UNMOVABLE, oPC, oPC);
+        FloatingTextStringOnCreature("Unmovable Deactivated", oPC, FALSE);
+    }
 }

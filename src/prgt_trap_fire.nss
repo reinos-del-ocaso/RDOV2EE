@@ -65,11 +65,14 @@ void main()
             
             effect eDamage;
             //handle negative vs undead and positive vs non-undead
-            if((tTrap.nDamageType = DAMAGE_TYPE_NEGATIVE
-                    && MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD)
-                || (tTrap.nDamageType = DAMAGE_TYPE_POSITIVE
-                    && MyPRCGetRacialType(oTarget) != RACIAL_TYPE_UNDEAD))
-            {        
+            if((tTrap.nDamageType == DAMAGE_TYPE_NEGATIVE
+                    && (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD
+                    || (GetHasFeat(FEAT_TOMB_TAINTED_SOUL, oTarget) && GetAlignmentGoodEvil(oTarget) != ALIGNMENT_GOOD)
+                    || GetLocalInt(oTarget, "AcererakHealing"))
+                || (tTrap.nDamageType == DAMAGE_TYPE_POSITIVE
+                    && MyPRCGetRacialType(oTarget) != RACIAL_TYPE_UNDEAD
+                    && !(GetHasFeat(FEAT_TOMB_TAINTED_SOUL, oTarget) && GetAlignmentGoodEvil(oTarget) != ALIGNMENT_GOOD))))
+            {
                 eDamage = EffectHeal(nDamage);
             }
             else
@@ -80,7 +83,12 @@ void main()
                 {
                     int nSave = PRCMySavingThrow(SAVING_THROW_FORT, oVictim, SAVING_THROW_TYPE_TRAP);
                     if(nSave)
+                    {
                         nDamage /= 2; 
+			if (GetHasMettle(oTarget, SAVING_THROW_FORT))
+			// This script does nothing if it has Mettle, bail
+				nDamage = 0;                          
+                    }    
                 }   
                 if(tTrap.nAllowWillSave)
                 {

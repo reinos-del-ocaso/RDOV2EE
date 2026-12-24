@@ -37,7 +37,7 @@ void main()
 
         if (GetHasFeat(FEAT_AUGMENT_SUMMON, OBJECT_SELF))
         {
-            DelayCommand(0.5, AugmentSummonedCreature());
+            DelayCommand(0.5, AugmentSummonedCreature("x2_s_mummywarr"));
         }
     }
     DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");

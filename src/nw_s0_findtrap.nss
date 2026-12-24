@@ -4,53 +4,53 @@
 //:: Copyright (c) 2001 Bioware Corp.
 //:://////////////////////////////////////////////
 /*
-    Finds and removes all traps within 30m.
+Divination
+Level:        Clr 2
+Components:   V, S
+Casting Time: 1 standard action
+Range:        Personal
+Target        You
+Duration:     1 min./level
+
+You gain intuitive insight into the workings of
+traps. You can use the Search skill to detect
+traps just as a rogue can. In addition, you gain
+an insight bonus equal to one-half your caster
+level (maximum +10) on Search checks made to find
+traps while the spell is in effect.
+
+Note that find traps grants no ability to disable
+the traps that you may find.
 */
 //:://////////////////////////////////////////////
 //:: Created By: Preston Watamaniuk
 //:: Created On: Oct 29, 2001
 //:://////////////////////////////////////////////
-#include "prc_class_const"
-#include "x2_inc_spellhook"
+
+#include "prc_inc_spells"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_DIVINATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-23 by GeorgZ
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    if(!X2PreSpellCastCode()) return;
 
-*/
+    PRCSetSchool(SPELL_SCHOOL_DIVINATION);
 
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
-
+    object oCaster = OBJECT_SELF;
     effect eVis = EffectVisualEffect(VFX_IMP_KNOCK);
     int nCnt = 1;
-    object oTrap = GetNearestObject(OBJECT_TYPE_TRIGGER | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE, OBJECT_SELF, nCnt);
+    object oTrap = GetNearestObject(OBJECT_TYPE_TRIGGER | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE, oCaster, nCnt);
     while(GetIsObjectValid(oTrap) && GetDistanceToObject(oTrap) <= 30.0)
     {
         if(GetIsTrapped(oTrap))
         {
-            SetTrapDetectedBy(oTrap, OBJECT_SELF);
+            SetTrapDetectedBy(oTrap, oCaster);
             ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eVis, GetLocation(oTrap));
-            //DelayCommand(2.0, SetTrapDisabled(oTrap));
+            if(!GetPRCSwitch(PRC_PNP_FIND_TRAPS))
+                DelayCommand(2.0, SetTrapDisabled(oTrap));
         }
         nCnt++;
-        oTrap = GetNearestObject(OBJECT_TYPE_TRIGGER | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE, OBJECT_SELF, nCnt);
+        oTrap = GetNearestObject(OBJECT_TYPE_TRIGGER | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE, oCaster, nCnt);
     }
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
-
+    PRCSetSchool();
 }
-

@@ -28,7 +28,7 @@ void main()
         int nCasterLevel = GetTotalCastingLevel(OBJECT_SELF);
         float fDuration = RoundsToSeconds(20);
         effect eVis = EffectVisualEffect(VFX_FNF_HOWL_MIND );
-        effect eConf = EffectConfused();
+        effect eConf = PRCEffectConfused();
         effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
         effect eAtt = EffectModifyAttacks(5);
         effect eST = EffectSavingThrowIncrease(SAVING_THROW_ALL, 10,
@@ -76,7 +76,7 @@ void main()
         {
             FloatingTextStringOnCreature("*Spell fails. You are not chaotic*",
                 OBJECT_SELF, FALSE);
-            AdjustAlignment(OBJECT_SELF, ALIGNMENT_CHAOTIC, d10());
+            AdjustAlignment(OBJECT_SELF, ALIGNMENT_CHAOTIC, d10(), FALSE);
         }
     }
     DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");

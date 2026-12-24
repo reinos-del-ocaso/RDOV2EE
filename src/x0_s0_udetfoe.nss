@@ -17,10 +17,10 @@
 //:: VFX Pass By:
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_alterations"
+#include "prc_add_spell_dc"
 
 void GrantProtection(object oTarget, int CasterLvl)
 {
@@ -31,10 +31,10 @@ void GrantProtection(object oTarget, int CasterLvl)
     effect eAbil = EffectImmunity(IMMUNITY_TYPE_ABILITY_DECREASE);
     effect ePoison = EffectImmunity(IMMUNITY_TYPE_POISON);
     effect eDisease = EffectImmunity(IMMUNITY_TYPE_DISEASE);
-    effect eAC = EffectACIncrease(4);
+    effect eAC = EffectACIncrease(4,AC_DEFLECTION_BONUS);
 
     int nDuration = PRCGetCasterLevel(OBJECT_SELF);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
 
     //Enter Metamagic conditions
     if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
@@ -88,23 +88,23 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     //Metamagic duration check
 
     //Apply Impact
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, GetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, PRCGetSpellTargetLocation());
 
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
     //Get the first target in the radius around the caster
-    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_MEDIUM, GetSpellTargetLocation());
+    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_MEDIUM, PRCGetSpellTargetLocation());
     while(GetIsObjectValid(oTarget))
     {
         if(GetIsReactionTypeFriendly(oTarget) || GetFactionEqual(oTarget))
         {
-            fDelay = GetRandomDelay(0.4, 1.1);
+            fDelay = PRCGetRandomDelay(0.4, 1.1);
             //Fire spell cast at event for target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 444, FALSE));
             GrantProtection(oTarget,CasterLvl);
         }
         //Get the next target in the specified area around the caster
-        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_MEDIUM, GetSpellTargetLocation());
+        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_MEDIUM, PRCGetSpellTargetLocation());
     }
 
 

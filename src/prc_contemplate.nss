@@ -1,7 +1,6 @@
 //::///////////////////////////////////////////////
 //:: Contemplative Class
 #include "prc_alterations"
-#include "inc_utility"
 #include "prc_class_const"
 #include "prc_feat_const"
 
@@ -20,22 +19,22 @@ void ContemplativeImmunity(object oPC, object oSkin, int iType, string sFlag)
 // * iLevel = IP_CONST_DAMAGEREDUCTION_*
 void ContemplativeDR(object oPC, object oSkin, int iLevel)
 {
-    if(GetLocalInt(oSkin, "ContemplativeDR") == iLevel) return;
-
+    if(GetLocalInt(oSkin, "ContemplativeDR") == 667) return;
+    
     AddItemProperty(DURATION_TYPE_PERMANENT, ItemPropertyDamageReduction(iLevel, IP_CONST_DAMAGESOAK_10_HP), oSkin);
-    SetLocalInt(oSkin, "ContemplativeDR", iLevel);
+    SetLocalInt(oSkin, "ContemplativeDR", 667);
 }
 
-void ContemplativeSR(object oPC, int nLevel, object oSkin)
+/*void ContemplativeSR(object oPC, int nLevel, object oSkin)
 {
-    if(GetLocalInt(oSkin, "ContemplativeSR") == nLevel) return;
+    //if(GetLocalInt(oSkin, "ContemplativeSR") == nLevel) return;
 
     int nSR = nLevel + 15;
     effect eSR = EffectSpellResistanceIncrease(nSR);
     eSR = ExtraordinaryEffect(eSR);
     ApplyEffectToObject(DURATION_TYPE_PERMANENT, eSR, oPC);
-    SetLocalInt(oSkin, "ContemplativeDR", nLevel);
-}
+    SetLocalInt(oSkin, "ContemplativeSR", nLevel);
+}*/
 
 void main()
 {
@@ -46,6 +45,6 @@ void main()
 
     if(nContemp >= 1) ContemplativeImmunity(oPC, oSkin, IP_CONST_IMMUNITYMISC_DISEASE, "ContempDisease");
     if(nContemp >= 5) ContemplativeImmunity(oPC, oSkin, IP_CONST_IMMUNITYMISC_POISON, "ContempPoison");
-    if(nContemp >= 7) ContemplativeSR(oPC, nContemp, oSkin);
+    //if(nContemp >= 7) ContemplativeSR(oPC, nContemp, oSkin);
     if(nContemp >= 10) ContemplativeDR(oPC, oSkin, IP_CONST_DAMAGEREDUCTION_1);
 }

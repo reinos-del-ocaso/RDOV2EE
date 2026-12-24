@@ -19,7 +19,7 @@ void main()
     object oTarget = GetEnteringObject();
     object oCaster = GetAreaOfEffectCreator();
     int nDC = GetEpicSpellSaveDC(oCaster, oTarget, SPELL_EPIC_RAINFIR);
-    ActionDoCommand(SetAllAoEInts(4054, OBJECT_SELF, PRCGetSaveDC(oTarget, oCaster) ) );
+    SetAllAoEInts(4054, OBJECT_SELF, PRCGetSaveDC(oTarget, oCaster));
     int nDamage;
     effect eDam;
     effect eVis = EffectVisualEffect(VFX_IMP_FLAME_S);
@@ -33,7 +33,7 @@ void main()
         {
             fDelay = PRCGetRandomDelay(0.5, 2.0);
             nDamage = d6(1);
-            eDam = EffectDamage(nDamage, DAMAGE_TYPE_FIRE);
+            eDam = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_FIRE);
             if(!PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, nDC, SAVING_THROW_TYPE_FIRE, oCaster, fDelay))
             {
                 DelayCommand(fDelay,

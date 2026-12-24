@@ -13,10 +13,7 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 15, 2003 for PRC stuff
-#include "prc_alterations"
-
-#include "nw_i0_spells"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
 
 void main()
 {
@@ -38,9 +35,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
         }
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nDuration = PRCGetCasterLevel(OBJECT_SELF);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     effect eVis = EffectVisualEffect(495);
     effect eAC1, eAC2, eAC3, eAC4;
     //Fire cast spell at event for the specified target
@@ -62,7 +59,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     eLink = EffectLinkEffects(eLink, eAC4);
     eLink = EffectLinkEffects(eLink, eDur);
 
-    RemoveEffectsFromSpell(oTarget, GetSpellId());
+    PRCRemoveEffectsFromSpell(oTarget, GetSpellId());
 
     // * Brent, Nov 24, making extraodinary so cannot be dispelled
     eLink = ExtraordinaryEffect(eLink);

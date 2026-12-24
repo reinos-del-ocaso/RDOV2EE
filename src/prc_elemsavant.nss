@@ -9,7 +9,7 @@
 //:: Created On: Jan 6, 2004
 //:://////////////////////////////////////////////
 
-#include "inc_item_props"
+#include "prc_alterations"
 #include "prc_feat_const"
 #include "prc_ipfeat_const"
 
@@ -80,7 +80,7 @@ void main()
 
     //Apply bonuses accordingly
     if(iResist > -1) ElemSavantResist(oPC, oSkin, iElement, iResist);
-    if(iTrans1) ApplyEffectToObject(DURATION_TYPE_PERMANENT, ExtraordinaryEffect(EffectImmunity(IMMUNITY_TYPE_STUN)),oPC);
+    if(iTrans1) ElemSavantImmunity(oPC, oSkin, IP_CONST_IMMUNITYMISC_MINDSPELLS, "ElemSavantImmMind");
     if(iTrans2) ElemSavantImmunity(oPC, oSkin, IP_CONST_IMMUNITYMISC_PARALYSIS, "ElemSavantImmParal");
     if(iTrans3) ElemSavantImmunity(oPC, oSkin, IMMUNITY_TYPE_SLEEP, "ElemSavantImmSleep");
     if(iPerfect) ElemSavantPerfection(oPC, oSkin, iElement);

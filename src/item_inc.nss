@@ -1,3 +1,4 @@
+#include "inc_utility"
 /*********************************** Item **************************************
 Autor: Inquisidor
 Descripcion: Funciones varias que aplican a un item
@@ -531,16 +532,6 @@ int Item_GetWeaponProficiencyNeeded_v1( int weaponBaseItemType )
     return -1;
 }
 
-int isNotShield(object oItem)
-{
-     int isNotAShield = 1;
-
-     if(GetBaseItemType(oItem) == BASE_ITEM_LARGESHIELD)       isNotAShield == 0;
-     else if (GetBaseItemType(oItem) == BASE_ITEM_TOWERSHIELD) isNotAShield == 0;
-     else if (GetBaseItemType(oItem) == BASE_ITEM_SMALLSHIELD) isNotAShield == 0;
-
-     return isNotAShield;
-}
 
 // Devuelve el Check Penalty de una armadura
 // Si no es armadura, devuelve 0

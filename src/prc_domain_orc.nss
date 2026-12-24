@@ -11,20 +11,22 @@
 //:: Modified On: 19.12.2005
 //:://////////////////////////////////////////////
 
-#include "prc_feat_const"
-#include "prc_alterations"
+#include "inc_newspellbook"
+#include "prc_inc_domain"
+#include "prc_inc_combat"
 
 void main()
 {
-    DecrementRemainingFeatUses(OBJECT_SELF, FEAT_DOMAIN_POWER_ORC);
-
     object oPC = OBJECT_SELF;
+
+    // Used by the uses per day check code for bonus domains
+    if(!DecrementDomainUses(PRC_DOMAIN_ORC, oPC)) return;
+
     object oTarget = PRCGetSpellTargetObject();
     effect eDummy = EffectVisualEffect(VFX_IMP_DIVINE_STRIKE_HOLY);
     int nRace = MyPRCGetRacialType(oTarget);
-    int nCleric = GetLevelByClass(CLASS_TYPE_CLERIC, oPC);
-    int nBonus = 0;
-    if (nRace == RACIAL_TYPE_ELF || nRace == RACIAL_TYPE_DWARF) nBonus = 4;
+    int nCleric = GetDomainCasterLevel(oPC);
+    int nBonus = (nRace == RACIAL_TYPE_ELF || nRace == RACIAL_TYPE_DWARF) ? 4 : 0;
 
-    PerformAttackRound(oTarget, oPC, eDummy, 0.0, nBonus, nCleric, DAMAGE_TYPE_BASE_WEAPON, FALSE, "Orc Domain Power Hit", "Orc Domain Power Miss");
+    PerformAttackRound(oTarget, oPC, eDummy, 0.0, nBonus, nCleric, DAMAGE_TYPE_DIVINE, FALSE, "Orc Domain Power Hit", "Orc Domain Power Miss");
 }

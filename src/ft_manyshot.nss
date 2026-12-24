@@ -1,12 +1,8 @@
-#include "prc_alterations"
 #include "prc_inc_combat"
-#include "inc_vfx_const"
 
 void main()
 {
-
-
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     object oWeap = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, OBJECT_SELF);
     int iType = GetBaseItemType(oWeap);
 
@@ -32,9 +28,10 @@ void main()
         case SPELL_MANYSHOT6: iAttacks = 6; break;
     }
 
-    //cap attacks
+/*    //cap attacks
     if (iAttacks>iMaxAttacks)
         iAttacks = iMaxAttacks;
+*/        
     //calculate AB penalty
     nABPenalty = (iAttacks-1)*-2;
 
@@ -43,7 +40,7 @@ void main()
     int i;
     for(i=0;i<iAttacks;i++)
     {
-        PerformAttack(oTarget, OBJECT_SELF, eInvalid, 0.0, nABPenalty, 0, 0, "*Many Shot Hit*", "*Many Shot Miss*");
+        PerformAttack(oTarget, OBJECT_SELF, eInvalid, 0.0, nABPenalty, 0,0, "*Many Shot Hit*", "*Many Shot Miss*");
         effect eArrow = EffectVisualEffect(NORMAL_ARROW);
         ApplyEffectToObject(DURATION_TYPE_INSTANT, eArrow, oTarget);
     }

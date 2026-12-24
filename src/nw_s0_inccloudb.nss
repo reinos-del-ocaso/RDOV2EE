@@ -15,15 +15,14 @@
 //:: Update Pass By: Preston W, On: July 20, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "x2_inc_spellhook"
+
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
- ActionDoCommand(SetAllAoEInts(SPELL_INCENDIARY_CLOUD,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     //Get the object that is exiting the AOE

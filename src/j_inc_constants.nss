@@ -1,3 +1,4 @@
+#include "inc_area"
 /************************ [Constants] ******************************************
     Filename: j_inc_constants
 ************************* [Constants] ******************************************
@@ -1396,8 +1397,6 @@ int GetIsPerformingSpecialAction();
 void AISpeakString(string sString);
 
 // etc.etc.. get area width and height
-int GetAreaWidth(object oArea);
-int GetAreaHeight(object oArea);
 
 // set number of spells and abilities
 void SetNumberOfSpellAndAbility();
@@ -2317,27 +2316,6 @@ void AISpeakString(string sString)
 //:: Created On: July 17, 2002
 //:: Optimized: March , 2003 by Knat
 //:://////////////////////////////////////////////
-int GetAreaWidth(object oArea)
-{
-  int nX = GetLocalInt(GetModule(),"#WIDTH_"+ObjectToString(oArea));
-  if( nX == 0)
-  {
-    int nY = 0; int nColor;
-    for (nX = 0; nX < 32; ++nX)
-    {
-      nColor = GetTileMainLight1Color(Location(oArea, Vector(IntToFloat(nX), 0.0, 0.0), 0.0));
-      if (nColor < 0 || nColor > 32)
-      {
-        SetLocalInt(GetModule(),"#WIDTH_"+ObjectToString(oArea), nX);
-        return(nX);
-      }
-    }
-    SetLocalInt(GetModule(),"#WIDTH_"+ObjectToString(oArea), 32);
-    return 32;
-  }
-  else
-    return nX;
-}
 //::///////////////////////////////////////////////
 //:: Function: GetAreaHeight
 //:://////////////////////////////////////////////
@@ -2350,27 +2328,6 @@ int GetAreaWidth(object oArea)
 //:: Created On: July 17, 2002
 //:: Optimized: March, 2003 by Knat
 //:://////////////////////////////////////////////
-int GetAreaHeight(object oArea)
-{
-  int nY = GetLocalInt(GetModule(),"#HEIGHT_"+ObjectToString(oArea));
-  if( nY == 0)
-  {
-    int nX = 0; int nColor;
-    for (nY=0; nY<32; ++nY)
-    {
-      nColor = GetTileMainLight1Color(Location(oArea, Vector(0.0, IntToFloat(nY), 0.0),0.0));
-      if (nColor < 0 || nColor > 32)
-      {
-        SetLocalInt(GetModule(),"#HEIGHT_"+ObjectToString(oArea),nY);
-        return(nY);
-      }
-    }
-    SetLocalInt(GetModule(),"#HEIGHT_"+ObjectToString(oArea),32);
-    return 32;
-  }
-  else
-    return nY;
-}
 
 // set number of spells and abilities
 void SetNumberOfSpellAndAbility()

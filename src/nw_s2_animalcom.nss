@@ -11,9 +11,24 @@
 //:: Created On: Sept 27, 2001
 //:://////////////////////////////////////////////
 
+#include "prc_alterations"
+#include "prc_inc_assoc"
+
 void main()
 {
     //Yep thats it
-    //FloatingTextStringOnCreature("Los familiares estan deshabilitados por 2 dias hasta resolver un problema con ciertos script", OBJECT_SELF, TRUE);
     SummonAnimalCompanion();
+
+    object oPC = OBJECT_SELF;
+    object oComp = GetAssociate(ASSOCIATE_TYPE_ANIMALCOMPANION);//make sure it's bioware Animal Companion here
+    object oCompSkin = GetPCSkin(oComp);
+
+    //Exalted Companion
+    if((GetHasFeat(FEAT_EXALTED_COMPANION, oPC) || GetPersistantLocalInt(oPC, "VoPFeat"+IntToString(FEAT_EXALTED_COMPANION)))
+		&& GetAlignmentGoodEvil(oPC) == ALIGNMENT_GOOD)
+        ApplyExaltedCompanion(oComp, oCompSkin);
+
+    //Talontar Blightlord's Illmaster
+    if(GetLevelByClass(CLASS_TYPE_BLIGHTLORD, oPC) >= 2)
+        ApplyIllmaster(oComp, oCompSkin);
 }

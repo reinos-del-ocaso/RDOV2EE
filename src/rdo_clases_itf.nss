@@ -12,8 +12,6 @@ int RDO_getIsBaseClass( int classType );
 int RDO_getIsBaseClass( int classType )
 {
     return ( ( classType <= 10 && classType >= 0 ) ||
-             classType == CLASS_TYPE_ARCHER ||
-             classType == CLASS_TYPE_SWASHBUCKLER ||
-             classType == CLASS_TYPE_ANTI_PALADIN
+             classType == CLASS_TYPE_SWASHBUCKLER
            );
 }

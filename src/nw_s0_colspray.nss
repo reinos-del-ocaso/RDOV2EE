@@ -15,10 +15,11 @@
 
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -43,7 +44,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
 
 
     //Declare major variables
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nHD;
     int nDuration;
     float fDelay;
@@ -70,31 +71,33 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
     
 
     //Get first object in the spell cone
-    oTarget = MyFirstObjectInShape(SHAPE_SPELLCONE, 10.0, GetSpellTargetLocation(), TRUE);
+    oTarget = MyFirstObjectInShape(SHAPE_SPELLCONE, 10.0, PRCGetSpellTargetLocation(), TRUE);
     //Cycle through the target until the current object is invalid
     while (GetIsObjectValid(oTarget))
     {
-        if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
+        if(spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF)
+        && !PRCGetHasEffect(EFFECT_TYPE_BLINDNESS, oTarget)
+        && oTarget != OBJECT_SELF)
         {
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_COLOR_SPRAY));
             fDelay = GetDistanceBetween(OBJECT_SELF, oTarget)/30;
-            if(!MyPRCResistSpell(OBJECT_SELF, oTarget, nPenetr, fDelay) && oTarget != OBJECT_SELF)
+            if(!PRCDoResistSpell(OBJECT_SELF, oTarget, nPenetr, fDelay))
             {
-                int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
-                if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC()+ nDC), SAVING_THROW_TYPE_MIND_SPELLS, OBJECT_SELF, fDelay))
+                int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
+                if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, nDC, SAVING_THROW_TYPE_MIND_SPELLS, OBJECT_SELF, fDelay))
                 {
                       nDuration = 3 + d4();
                       //Enter Metamagic conditions
-                      if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                      if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                       {
                          nDuration = 7;//Damage is at max
                       }
-                      else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                      if ((nMetaMagic & METAMAGIC_EMPOWER))
                       {
                          nDuration = nDuration + (nDuration/2); //Damage/Healing is +50%
                       }
-                      else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+                      if ((nMetaMagic & METAMAGIC_EXTEND))
                       {
                          nDuration = nDuration *2;  //Duration is +100%
                       }
@@ -123,7 +126,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
             }
         }
         //Get next target in spell area
-        oTarget = MyNextObjectInShape(SHAPE_SPELLCONE, 10.0, GetSpellTargetLocation(), TRUE);
+        oTarget = MyNextObjectInShape(SHAPE_SPELLCONE, 10.0, PRCGetSpellTargetLocation(), TRUE);
     }
     
  

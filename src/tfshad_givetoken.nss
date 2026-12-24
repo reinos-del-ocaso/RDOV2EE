@@ -1,12 +1,8 @@
 void main()
 {
+    object oPC = GetPCSpeaker();
 
-object oPC = GetPCSpeaker();
-
-AssignCommand(oPC, TakeGoldFromCreature(10000, oPC, TRUE));
-
-CreateItemOnObject("shadowwalkerstok", oPC);
-
-SetLocalInt(GetPCSpeaker(), "PRC_PrereqTelflam", 0);
-
+    AssignCommand(oPC, TakeGoldFromCreature(10000, oPC, TRUE));
+    CreateItemOnObject("shadowwalkerstok", oPC);
+    SetLocalInt(oPC, "PRC_PrereqTelflam", 0);
 }

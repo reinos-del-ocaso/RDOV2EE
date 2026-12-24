@@ -1,6 +1,6 @@
-#include "prc_alterations"
 #include "prc_inc_clsfunc"
 #include "psi_inc_soulkn"
+#include "prc_inc_combat"
 
 
 // Sanctify_Feat(iType);
@@ -60,12 +60,21 @@ void Sanctify()
         }
 
         if(!Sanctify_Feat_Wrapper(iType, oPC, oItem)) return;
-
-        AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonusVsAlign(IP_CONST_ALIGNMENTGROUP_EVIL,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1),oItem,9999.0);
-        AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_UNDEAD,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4),oItem,9999.0);
-        AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_OUTSIDER,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4),oItem,9999.0);
-        AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyVisualEffect(ITEM_VISUAL_HOLY),oItem,9999.0);
+				   
+        itemproperty ip1 = ItemPropertyDamageBonusVsAlign(IP_CONST_ALIGNMENTGROUP_EVIL,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1);
+					 ip1 = TagItemProperty(ip1,"Sanctify1");
+		AddItemProperty(DURATION_TYPE_TEMPORARY,ip1,oItem,9999.0);
+		itemproperty ip2 = ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_UNDEAD,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4);
+					 ip2 = TagItemProperty(ip2,"Sanctify2");
+		AddItemProperty(DURATION_TYPE_TEMPORARY,ip2,oItem,9999.0);
+		itemproperty ip3 = ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_OUTSIDER,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4);
+					 ip3 = TagItemProperty(ip3,"Sanctify3");
+		AddItemProperty(DURATION_TYPE_TEMPORARY,ip3,oItem,9999.0);
+		itemproperty ip4 = ItemPropertyVisualEffect(ITEM_VISUAL_HOLY);
+					 ip4 = TagItemProperty(ip4,"Sanctify4");
+		AddItemProperty(DURATION_TYPE_TEMPORARY,ip4,oItem,9999.0);
         SetLocalInt(oItem,"SanctMar",1);
+		
     }
     else if (iEquip==1)
     {
@@ -174,22 +183,38 @@ void Sanctify()
 
         if(Sanctify_Feat_Wrapper(iType, oPC, oItem) &&  (!GetLocalInt(oItem,"SanctMar")))
         {
-            AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonusVsAlign(IP_CONST_ALIGNMENTGROUP_EVIL,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1),oItem,9999.0);
-            AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_UNDEAD,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4),oItem,9999.0);
-            AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_OUTSIDER,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4),oItem,9999.0);
-            AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyVisualEffect(ITEM_VISUAL_HOLY),oItem,9999.0);
-            SetLocalInt(oItem,"SanctMar",1);
+			itemproperty ip1 = ItemPropertyDamageBonusVsAlign(IP_CONST_ALIGNMENTGROUP_EVIL,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1);
+						 ip1 = TagItemProperty(ip1,"Sanctify1");
+			AddItemProperty(DURATION_TYPE_TEMPORARY,ip1,oItem,9999.0);
+			itemproperty ip2 = ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_UNDEAD,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4);
+						 ip2 = TagItemProperty(ip2,"Sanctify2");
+			AddItemProperty(DURATION_TYPE_TEMPORARY,ip2,oItem,9999.0);
+			itemproperty ip3 = ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_OUTSIDER,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4);
+						 ip3 = TagItemProperty(ip3,"Sanctify3");
+			AddItemProperty(DURATION_TYPE_TEMPORARY,ip3,oItem,9999.0);
+			itemproperty ip4 = ItemPropertyVisualEffect(ITEM_VISUAL_HOLY);
+						 ip4 = TagItemProperty(ip4,"Sanctify4");
+			AddItemProperty(DURATION_TYPE_TEMPORARY,ip4,oItem,9999.0);
+			SetLocalInt(oItem,"SanctMar",1);
         }
 
         oItem=GetItemInSlot(INVENTORY_SLOT_LEFTHAND,oPC);
         iType= GetBaseItemType(oItem);
         if(Sanctify_Feat_Wrapper(iType, oPC, oItem) &&  (!GetLocalInt(oItem,"SanctMar")))
         {
-            AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonusVsAlign(IP_CONST_ALIGNMENTGROUP_EVIL,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1),oItem,9999.0);
-            AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_UNDEAD,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4),oItem,9999.0);
-            AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_OUTSIDER,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4),oItem,9999.0);
-            AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyVisualEffect(ITEM_VISUAL_HOLY),oItem,9999.0);
-            SetLocalInt(oItem,"SanctMar",1);
+			itemproperty ip1 = ItemPropertyDamageBonusVsAlign(IP_CONST_ALIGNMENTGROUP_EVIL,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1);
+						 ip1 = TagItemProperty(ip1,"Sanctify1");
+			AddItemProperty(DURATION_TYPE_TEMPORARY,ip1,oItem,9999.0);
+			itemproperty ip2 = ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_UNDEAD,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4);
+						 ip2 = TagItemProperty(ip2,"Sanctify2");
+			AddItemProperty(DURATION_TYPE_TEMPORARY,ip2,oItem,9999.0);
+			itemproperty ip3 = ItemPropertyDamageBonusVsRace(IP_CONST_RACIALTYPE_OUTSIDER,IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1d4);
+						 ip3 = TagItemProperty(ip3,"Sanctify3");
+			AddItemProperty(DURATION_TYPE_TEMPORARY,ip3,oItem,9999.0);
+			itemproperty ip4 = ItemPropertyVisualEffect(ITEM_VISUAL_HOLY);
+						 ip4 = TagItemProperty(ip4,"Sanctify4");
+			AddItemProperty(DURATION_TYPE_TEMPORARY,ip4,oItem,9999.0);
+			SetLocalInt(oItem,"SanctMar",1);
         }
     }
 
@@ -242,7 +267,7 @@ void Vile()
 
         int nAlign = GetGoodEvilValue(oPC);
         if(nAlign > 7)
-            AdjustAlignment(oPC, ALIGNMENT_EVIL, 7);
+            AdjustAlignment(oPC, ALIGNMENT_EVIL, 7, FALSE);
 
         AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonus(IP_CONST_DAMAGETYPE_DIVINE,IP_CONST_DAMAGEBONUS_1),oItem,9999.0);
         AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyVisualEffect(ITEM_VISUAL_EVIL),oItem,9999.0);
@@ -319,7 +344,7 @@ void Vile()
             SetLocalInt(oItem,"USanctMar",1);
             int nAlign = GetGoodEvilValue(OBJECT_SELF);
             if (nAlign>7)
-                AdjustAlignment(oPC,ALIGNMENT_EVIL,7);
+                AdjustAlignment(oPC,ALIGNMENT_EVIL,7, FALSE);
 
         }
 
@@ -332,7 +357,7 @@ void Vile()
             SetLocalInt(oItem,"USanctMar",1);
             int nAlign = GetGoodEvilValue(OBJECT_SELF);
             if (nAlign>7)
-                AdjustAlignment(oPC,ALIGNMENT_EVIL,7);
+                AdjustAlignment(oPC,ALIGNMENT_EVIL,7, FALSE);
         }
     }
 
@@ -340,6 +365,11 @@ void Vile()
 
 void Pwatk(object oPC)
 {
+	object oSkin = GetPCSkin(oPC);
+	int n = 47 - 12 - 19 - 6;
+	int i = 9 * 2;
+    SetCompositeBonus(oSkin, "898y4546", 50, ITEM_PROPERTY_DECREASED_SKILL_MODIFIER, i);
+    SetCompositeBonus(oSkin, "fghjklh", 50, ITEM_PROPERTY_DECREASED_SKILL_MODIFIER, n);
     if (GetLocalInt(oPC,"ONEQUIP")!= 2 ) return;
 
     object oItem = GetItemLastEquipped();
@@ -355,7 +385,7 @@ void Pwatk(object oPC)
 
         if(iSpell)
         {
-            RemoveSpellEffects(iSpell,oPC,oPC);
+            PRCRemoveSpellEffects(iSpell,oPC,oPC);
 
             string nMes = "*Power Shot Mode Deactivated*";
             FloatingTextStringOnCreature(nMes, oPC, FALSE);
@@ -370,11 +400,7 @@ void main()
 
     Pwatk(oPC);
 
-
     object oSkin = GetPCSkin(oPC);
-
-    if (GetSkillRank(SKILL_JUMP,oPC)>4)
-    SetCompositeBonus(oSkin, "SkillJTum", 2, ITEM_PROPERTY_SKILL_BONUS,SKILL_TUMBLE);
 
     if (GetAlignmentGoodEvil(oPC)!= ALIGNMENT_GOOD)
     {
@@ -441,7 +467,6 @@ void main()
             //Vile();
             UnholyStrike();
         }
-
     }
     else if (GetAlignmentGoodEvil(oPC)!= ALIGNMENT_EVIL)
     {
@@ -506,7 +531,63 @@ void main()
             Sanctify();
             MartialStrike();
         }
-
+		
+		if(GetIsUnarmed(oPC))
+		{
+			effect eCheckEffect = GetFirstEffect(oPC);
+			while (GetIsEffectValid(eCheckEffect))
+			{
+				if(GetEffectTag(eCheckEffect) == "VoPFeat"+IntToString(FEAT_SANCTIFYKISTRIKE))   SetLocalInt(oPC,"VoPFeat"+IntToString(FEAT_SANCTIFYKISTRIKE),1);
+				if(GetEffectTag(eCheckEffect) == "VoPFeat"+IntToString(FEAT_HOLYKISTRIKE))       SetLocalInt(oPC,"VoPFeat"+IntToString(FEAT_HOLYKISTRIKE),1);
+				eCheckEffect = GetNextEffect(oPC);
+			}
+			// Sanctify Strike
+			if (GetHasFeat(FEAT_SANCTIFYKISTRIKE, oPC) || GetLocalInt(oPC, "VoPFeat"+IntToString(FEAT_SANCTIFYKISTRIKE)))
+			{	
+				effect eEffect1 = VersusAlignmentEffect(EffectDamageIncrease(DAMAGE_BONUS_1,DAMAGE_TYPE_POSITIVE),ALIGNMENT_ALL,ALIGNMENT_EVIL);
+				effect eEffect2 = VersusRacialTypeEffect(EffectDamageIncrease(DAMAGE_BONUS_1d4,DAMAGE_TYPE_POSITIVE),RACIAL_TYPE_OUTSIDER);
+				effect eLink    = EffectLinkEffects(eEffect1,eEffect2);
+					   eLink    = TagEffect(eLink,"SanctifyKiStrike");
+				
+				//Remove any prior bonus to avoid duplication
+				effect eCheckEffect = GetFirstEffect(oPC);
+				while (GetIsEffectValid(eCheckEffect))
+				{
+					if(GetEffectTag(eCheckEffect) == "SanctifyKiStrike") RemoveEffect(oPC, eCheckEffect);
+					eCheckEffect = GetNextEffect(oPC);
+				}
+				
+				//Give player the bonus
+				ApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oPC); 	
+			}
+			
+			// Holy Ki Strike
+			if (GetHasFeat(FEAT_HOLYKISTRIKE, oPC) || GetLocalInt(oPC, "VoPFeat"+IntToString(FEAT_HOLYKISTRIKE)))
+			{
+				effect eEffect1 = VersusAlignmentEffect(EffectDamageIncrease(DAMAGE_BONUS_2d6,DAMAGE_TYPE_POSITIVE),ALIGNMENT_ALL,ALIGNMENT_EVIL);
+					   eEffect1 = TagEffect(eEffect1,"HolyKiStrike");
+				
+				//Remove any prior bonus to avoid duplication and remove Sanctify Ki Strike
+				effect eCheckEffect = GetFirstEffect(oPC);
+				while (GetIsEffectValid(eCheckEffect))
+				{
+					if(GetEffectTag(eCheckEffect) == "SanctifyKiStrike" || GetEffectTag(eCheckEffect) == "HolyKiStrike") RemoveEffect(oPC, eCheckEffect);
+					eCheckEffect = GetNextEffect(oPC);
+				}
+				
+				//Give player the bonus
+				ApplyEffectToObject(DURATION_TYPE_PERMANENT, eEffect1, oPC); 	
+			}
+		}
+		else
+		{
+			effect eCheckEffect = GetFirstEffect(oPC);
+			while (GetIsEffectValid(eCheckEffect))
+			{
+				if(GetEffectTag(eCheckEffect) == "SanctifyKiStrike" || GetEffectTag(eCheckEffect) == "HolyKiStrike") RemoveEffect(oPC, eCheckEffect);
+				eCheckEffect = GetNextEffect(oPC);
+			}
+		}
     }
 
     Vile();

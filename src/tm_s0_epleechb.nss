@@ -55,7 +55,9 @@ void main()
             // Apply effects to the currently selected target.
 
             // * any undead should be healed, not just Friendlies
-            if( MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD )
+            if(MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD
+            || (GetHasFeat(FEAT_TOMB_TAINTED_SOUL, oTarget) && GetAlignmentGoodEvil(oTarget) != ALIGNMENT_GOOD)
+            || GetLocalInt(oTarget, "AcererakHealing"))
             {
                 //Fire cast spell at event for the specified target
                 SignalEvent( oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_NEGATIVE_ENERGY_BURST) );

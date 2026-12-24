@@ -21,10 +21,9 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
-
-#include "nw_i0_spells"
+#include "prc_inc_combat"
 #include "inc_addragebonus"
-#include "inc_utility"
+//#include "prc_inc_sneak"  //for Dragonfire damage type resolving
 
 /*
 const int SINGLE_START = 2171;
@@ -59,8 +58,38 @@ int BonusAtk(int nDmg)
         case 18: return DAMAGE_BONUS_18;
         case 19: return DAMAGE_BONUS_19;
         case 20: return DAMAGE_BONUS_20;
+		case 21: return DAMAGE_BONUS_21;
+		case 22: return DAMAGE_BONUS_22;
+		case 23: return DAMAGE_BONUS_23;
+		case 24: return DAMAGE_BONUS_24;
+		case 25: return DAMAGE_BONUS_25;
+		case 26: return DAMAGE_BONUS_26;
+		case 27: return DAMAGE_BONUS_27;
+		case 28: return DAMAGE_BONUS_28;
+		case 29: return DAMAGE_BONUS_29;
+		case 30: return DAMAGE_BONUS_30;
+		case 31: return DAMAGE_BONUS_31;
+		case 32: return DAMAGE_BONUS_32;
+		case 33: return DAMAGE_BONUS_33;
+		case 34: return DAMAGE_BONUS_34;
+		case 35: return DAMAGE_BONUS_35;
+		case 36: return DAMAGE_BONUS_36;
+		case 37: return DAMAGE_BONUS_37;
+		case 38: return DAMAGE_BONUS_38;
+		case 39: return DAMAGE_BONUS_39;
+		case 40: return DAMAGE_BONUS_40;
+		case 41: return DAMAGE_BONUS_41;
+		case 42: return DAMAGE_BONUS_42;
+		case 43: return DAMAGE_BONUS_43;
+		case 44: return DAMAGE_BONUS_44;
+		case 45: return DAMAGE_BONUS_45;
+		case 46: return DAMAGE_BONUS_46;
+		case 47: return DAMAGE_BONUS_47;
+		case 48: return DAMAGE_BONUS_48;
+		case 49: return DAMAGE_BONUS_49;
+		case 50: return DAMAGE_BONUS_50;		
     }
-    if(nDmg > 20) return DAMAGE_BONUS_20;
+    if(nDmg > 50) return DAMAGE_BONUS_50;
 
     return -1; // Invalid value received
 }
@@ -115,7 +144,7 @@ void main()
     // Remove effects from it
     if(nOld)
     {
-        RemoveSpellEffects(nOld, oUser, oUser);
+        PRCRemoveSpellEffects(nOld, oUser, oUser);
         DeleteLocalInt(oUser, "PRC_PowerAttackSpellID");
         DeleteLocalInt(oUser, "PRC_PowerAttack_DamageBonus");
     }
@@ -139,15 +168,19 @@ void main()
 
         // This script is for the melee weapon PA. If Power Shot is implemented using the same script
         // at some future date, change this.
-        if(GetWeaponRanged(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oUser)))
+        object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oUser);
+        int nBase = GetBaseItemType(oWeapon);
+        int nThrow = FALSE;
+        if (GetIsThrowingWeaponType(nBase) && GetHasFeat(FEAT_POWER_THROW, oUser)) nThrow = TRUE; // Power throw allows power attacking with throwing weapons
+        if(GetWeaponRanged(oWeapon) && !nThrow)
         {
             FloatingTextStrRefOnCreature(16823150, oUser, FALSE); // You may not use this feat with a ranged weapon.
             return;
         }
 
-
         // All checks are done, initialize variables for calculating the effect.
         int nDamageBonusType = GetDamageTypeOfWeapon(INVENTORY_SLOT_RIGHTHAND, oUser);
+        if(GetLocalInt(oUser, "DragonFireAssOn")) nDamageBonusType = GetDragonfireDamageType(oUser);
         int nDmg, nHit, nDex, nTemp;
         effect eDamage;
         effect eToHit;
@@ -178,14 +211,14 @@ void main()
             nDex = GetAbilityModifier(ABILITY_DEXTERITY) > 0 ? GetAbilityModifier(ABILITY_DEXTERITY) : 0;
             if(nDex > nHit) nDex = nHit;
         }
-
+        
         // Calculate in Frenzied Berserker PA feats
         nTemp = GetHasFeat(FEAT_SUPREME_POWER_ATTACK, oUser) ? nHit * 2 :
                 GetHasFeat(FEAT_FREBZK_IMPROVED_POWER_ATTACK, oUser) ? FloatToInt(1.5 * nHit) :
                 nHit;
 
         // Calculate the damage. Supreme Power Attack doubles the damage
-        nDmg = BonusAtk(nTemp + nDex);
+        nDmg = BonusAtk(nTemp + nDex + GetEssentiaInvestedFeat(oUser, FEAT_COBALT_POWER));
 
         eDamage = EffectDamageIncrease(nDmg, nDamageBonusType);
         eToHit = EffectAttackDecrease(nHit);

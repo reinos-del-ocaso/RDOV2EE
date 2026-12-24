@@ -14,16 +14,16 @@
 //:://////////////////////////////////////////////
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+#include "prc_add_spell_dc"
 
 void main()
 {
 
-   if (GetHasFeat(FEAT_SHADOWWEAVE,OBJECT_SELF)) return;
-   
+   //if (GetHasFeat(FEAT_SHADOWWEAVE,OBJECT_SELF)) return;
+
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 /*
@@ -43,7 +43,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 // End of Spell Cast Hook
 
    //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nCasterLevel = CasterLvl + SPGetPenetr();
 
@@ -54,17 +54,23 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 416));
 
-       // * Apply the hit effect so player knows something happened
-       SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+        // * Apply the hit effect so player knows something happened
+        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
 
-
-        //Make SR Check
-        if ((!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLevel)) &&  (PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,OBJECT_SELF))) == FALSE) )
+        // If already blinded no affect
+        if(!PRCGetHasEffect(EFFECT_TYPE_BLINDNESS, oTarget) && (GetRacialType(oTarget) != RACIAL_TYPE_OOZE) && PRCGetIsAliveCreature(oTarget))
         {
-            //Set damage effect
-            effect eBad = EffectAttackDecrease(1);
-            //Apply the VFX impact and damage effect
-            SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eBad, oTarget, RoundsToSeconds(10),TRUE,-1,CasterLvl);
+            //Make SR Check
+            if((!PRCDoResistSpell(OBJECT_SELF, oTarget,nCasterLevel)))
+            {
+                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (PRCGetSaveDC(oTarget,OBJECT_SELF))))
+                {
+                    //Set damage effect
+                    effect eBad = EffectAttackDecrease(1);
+                    //Apply the VFX impact and damage effect
+                    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eBad, oTarget, RoundsToSeconds(10),TRUE,-1,CasterLvl);
+                }
+            }
         }
     }
 

@@ -11,90 +11,78 @@
 //:: Created On: Nov 26, 2002
 //:://////////////////////////////////////////////
 //:: Last Updated By: Georg Zoeller, Aug 2003
-
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "prc_alterations"
-
-#include "x2_i0_spells"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
 
 //Creates the weapon that the creature will be using.
-void spellsCreateItemForSummoned(object oCaster, float fDuration)
+void spellsCreateItemForSummoned(object oCaster, float fDuration, int nClass)
 {
     //Declare major variables
-    int nStat = GetIsMagicStatBonus(oCaster) / 2;
+    int nStat = nClass == CLASS_TYPE_INVALID ?
+                 GetAbilityModifier(ABILITY_CHARISMA, oCaster) ://if cast from items use charisma by default
+                 GetDCAbilityModForClass(nClass, oCaster);
+    nStat /= 2;
     // GZ: Just in case...
-    if (nStat >20)
-    {
-        nStat =20;
-    }
-    else if (nStat <1)
-    {
+    if(nStat > 20)
+        nStat = 20;
+    else if(nStat < 1)
         nStat = 1;
-    }
-    object oSummon = GetAssociate(ASSOCIATE_TYPE_SUMMONED);
+
     object oWeapon;
-    if (GetIsObjectValid(oSummon))
+    string sWeapon = "NW_WSWDG001";
+    object oSummon = GetAssociate(ASSOCIATE_TYPE_SUMMONED, oCaster);
+    int i = 1;
+    while(GetIsObjectValid(oSummon))
     {
-        //Create item on the creature, epuip it and add properties.
-        oWeapon = CreateItemOnObject("NW_WSWDG001", oSummon);
-        // GZ: Fix for weapon being dropped when killed
-        SetDroppableFlag(oWeapon,FALSE);
-        AssignCommand(oSummon, ActionEquipItem(oWeapon, INVENTORY_SLOT_RIGHTHAND));
-        // GZ: Check to prevent invalid item properties from being applies
-        if (nStat>0)
+        if(GetResRef(oSummon) == "X2_S_FAERIE001")
         {
-            AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyAttackBonus(nStat), oWeapon,fDuration);
+            if(!GetIsObjectValid(GetItemPossessedBy(oSummon, sWeapon)))
+            {
+                //Create item on the creature, epuip it and add properties.
+                oWeapon = CreateItemOnObject(sWeapon, oSummon);
+                // GZ: Fix for weapon being dropped when killed
+                SetDroppableFlag(oWeapon, FALSE);
+                AssignCommand(oSummon, ActionEquipItem(oWeapon, INVENTORY_SLOT_RIGHTHAND));
+                AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyAttackBonus(nStat), oWeapon, fDuration);
+                AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyDamageReduction(IP_CONST_DAMAGEREDUCTION_1,IP_CONST_DAMAGESOAK_5_HP), oWeapon, fDuration);
+            }
         }
-        AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyDamageReduction(IP_CONST_DAMAGEREDUCTION_1,5),oWeapon,fDuration);
+        i++;
+        oSummon = GetAssociate(ASSOCIATE_TYPE_SUMMONED, oCaster, i);
     }
 }
-
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-    /*
-      Spellcast Hook Code
-      Added 2003-07-07 by Georg Zoeller
-      If you want to make changes to all spells,
-      check x2_inc_spellhook.nss to find out more
+    if(!X2PreSpellCastCode()) return;
 
-    */
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-    // End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_CONJURATION);
 
     //Declare major variables
-    int nMetaMagic = GetMetaMagicFeat();
-    int nDuration = PRCGetCasterLevel(OBJECT_SELF) / 2;
-    if (nDuration <1)
-    {
+    object oCaster = OBJECT_SELF;
+    location lTarget = PRCGetSpellTargetLocation();
+    int nClass = PRCGetLastSpellCastClass();
+    int nDuration = PRCGetCasterLevel(oCaster) / 2;
+    int nSwitch = GetPRCSwitch(PRC_SUMMON_ROUND_PER_LEVEL);
+
+    if(nDuration < 1)
         nDuration = 1;
-    }
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    //Make metamagic check for extend
+    if(nMetaMagic & METAMAGIC_EXTEND)
+        nDuration *= 2;   //Duration is +100%
+    float fDuration = nSwitch ? RoundsToSeconds(nDuration * nSwitch):
+                                 TurnsToSeconds(nDuration);
+
     effect eSummon = EffectSummonCreature("X2_S_FAERIE001");
     effect eVis = EffectVisualEffect(VFX_FNF_SUMMON_MONSTER_1);
-    //Make metamagic check for extend
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
-    {
-        nDuration = nDuration *2;   //Duration is +100%
-    }
+
     //Apply the VFX impact and summon effect
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eVis, GetSpellTargetLocation());
-    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, GetSpellTargetLocation(), TurnsToSeconds(nDuration));
+    MultisummonPreSummon();
+    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon, lTarget, fDuration);
+    ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eVis, lTarget);
 
-    object oSelf = OBJECT_SELF;
-    DelayCommand(1.0, spellsCreateItemForSummoned(oSelf,TurnsToSeconds(nDuration)));
+    DelayCommand(1.0, spellsCreateItemForSummoned(oCaster, fDuration, nClass));
 
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
+    PRCSetSchool();
 }
-

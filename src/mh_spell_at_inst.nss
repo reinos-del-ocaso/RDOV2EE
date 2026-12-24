@@ -4,7 +4,7 @@
 //:: Copyright (c) 2001 Bioware Corp.
 //:://////////////////////////////////////////////
 /*
-    This script is runned when a player is in
+    This script is run when a player is in
     Cast Spell at Instrument mod
 */
 //:://////////////////////////////////////////////
@@ -14,10 +14,9 @@
 
 
 //Modified by WodahsEht -- Item Properties were being removed even if a new property wasn't applied.
-#include "prc_alterations"
-#include "x2_inc_craft"
-#include "prc_inc_clsfunc"
 
+#include "prc_inc_clsfunc"
+#include "x2_inc_spellhook"
 
 void finish(object oTarget,int iDesactive = FALSE)
 {
@@ -33,10 +32,8 @@ void finish(object oTarget,int iDesactive = FALSE)
 
 }
 
-
 void main()
 {
-//SpawnScriptDebugger();
 //define variable
 object oItem = PRCGetSpellTargetObject();
 object oCaster = GetLastSpellCaster();
@@ -59,8 +56,6 @@ if( (GetObjectType(oItem) != OBJECT_TYPE_ITEM) ||
         finish(oCaster,GetLocalInt(oCaster,"use_CIMM"));
         return;
     }
-
-
 
 int iID = GetSpellId();
 
@@ -88,7 +83,6 @@ if(GetItemHasItemProperty(oItem, ITEM_PROPERTY_CAST_SPELL))
         {
             ipTest = GetNextItemProperty(oItem);
         }
-
 
         if (iIPConst == GetItemPropertySubType(ipTest) )
         {

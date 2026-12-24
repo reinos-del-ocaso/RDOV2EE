@@ -13,11 +13,12 @@ The Selvetarm's Wrath feat for the Drow Judicator
 //:://////////////////////////////////////////////
 
 #include "prc_inc_combat"
+//#include "prc_inc_util"
 
 void main()
 {
      object oPC   = OBJECT_SELF;
-     object oTarget  = GetSpellTargetObject();
+     object oTarget  = PRCGetSpellTargetObject();
 
      if(oPC == oTarget)
      {
@@ -36,7 +37,6 @@ void main()
      string sSuccess = "";
      string sMiss = "";
      float fDistance = GetDistanceBetween(oPC, oTarget);
-     float fDelay = GetTimeToCloseDistance(fDistance, oPC, TRUE);
      
      if(oPC == oTarget)
      {
@@ -62,5 +62,5 @@ void main()
      effect eVis2 = EffectVisualEffect(VFX_IMP_HARM);
      effect eLink = EffectLinkEffects(eVis1, eVis2);
      
-     DelayCommand(fDelay, PerformAttackRound(oTarget, oPC, eLink, 0.0, 0, iDamageBonus, DAMAGE_TYPE_DIVINE, FALSE, sSuccess, sMiss) );
+     PerformAttackRound(oTarget, oPC, eLink, 0.0, 0, iDamageBonus, DAMAGE_TYPE_DIVINE, FALSE, sSuccess, sMiss);
 }

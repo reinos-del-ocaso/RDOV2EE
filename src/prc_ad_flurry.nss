@@ -1,8 +1,7 @@
 #include "prc_inc_clsfunc"
-#include "x2_i0_spells"
 
 void CleanCopy(object oImage)
-{     
+{
      SetLootable(oImage, FALSE);
      object oItem = GetFirstItemInInventory(oImage);
      while(GetIsObjectValid(oItem))
@@ -12,7 +11,7 @@ void CleanCopy(object oImage)
         oItem = GetNextItemInInventory(oImage);
      }
      int i;
-     for(i=0;i<14;i++)//equipment
+     for(i=0;i<NUM_INVENTORY_SLOTS;i++)//equipment
      {
         oItem = GetItemInSlot(i, oImage);
         SetDroppableFlag(oItem, FALSE);
@@ -56,13 +55,13 @@ void RemoveExtraImages()
 void main2()
 {
 
-object oTarget = GetSpellTargetObject();
+object oTarget = PRCGetSpellTargetObject();
 
 int iLevel = GetLevelByClass(CLASS_TYPE_ARCANE_DUELIST, OBJECT_SELF);
 int iAdd = iLevel/3;
 int iImages = d4(1) + 3;
 
-RemoveEffectsFromSpell(OBJECT_SELF, GetSpellId());
+PRCRemoveEffectsFromSpell(OBJECT_SELF, GetSpellId());
 
 SetLocalObject(OBJECT_SELF, "FLURRY_TARGET", oTarget);
 
@@ -110,7 +109,7 @@ void main()
    // First we'll see if this target is in the flurry list.
    int i;
    string sName1 = "FLURRY_TARGET_";
-   object oTarget = GetSpellTargetObject();
+   object oTarget = PRCGetSpellTargetObject();
 
    for (i = 0 ; i < 10 ; i++)
    {
@@ -129,7 +128,7 @@ void main()
       FloatingTextStringOnCreature("You may not target yourself.", OBJECT_SELF, FALSE);
       return;
    }
-   
+
    if (!GetIsReactionTypeHostile(oTarget))
    {
       IncrementRemainingFeatUses(OBJECT_SELF, 3534); // Flurry of Swords

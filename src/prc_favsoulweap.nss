@@ -3,7 +3,7 @@
 //:: prc_favsoulweap
 //:://////////////////////////////////////////////
 /** @file
-    This allows you to choose the weapon for the diety
+    This allows you to choose the weapon for the deity
 
 
     @author Stratovarius
@@ -12,8 +12,10 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
+#include "prc_inc_fork"
+#include "inc_item_props"
+#include "prc_x2_itemprop"
 #include "inc_dynconv"
-#include "prc_alterations"
 
 //////////////////////////////////////////////////
 /* Constant defintions                          */
@@ -63,26 +65,26 @@ void main()
             // Function AddChoice to add a response option for the PC. The responses are show in order added
             if(nStage == STAGE_WEAPON_CHOICE)
             {
-            	string sHeader1 = "Select your Deity's favoured weapon.\n";
-            	sHeader1 += "This will grant you weapon focus and, eventually, weapon specialization in that weapon.";
+                string sHeader1 = "Select your Deity's favoured weapon.\n";
+                sHeader1 += "This will grant you weapon proficiency at 1st level, weapon focus at 3rd level, and weapon specialization at 12th level in that weapon.";
                 // Set the header
                 SetHeader(sHeader1);
                 // Add responses for the PC
 
                 // This reads all of the legal choices from baseitems.2da
                 int i;
-		for(i = 0; i < 112; i++) //Total rows in baseitems.2da
-		{
-			// If the selection is a legal weapon
-			if (StringToInt(Get2DACache("baseitems", "WeaponType", i)) > 0)
-			{
-				string sWeaponName = GetStringByStrRef(StringToInt(Get2DACache("baseitems", "Name", i)));
-				// Just in case its a blank entry, don't put it here
-				if (sWeaponName != "")
-				{
-					AddChoice(sWeaponName, i, oPC);
-				}
-			}
+        	for(i = 0; i < 112; i++) //Total rows in baseitems.2da
+        	{
+            		// If the selection is a legal weapon
+            		if (StringToInt(Get2DACache("baseitems", "WeaponType", i)) > 0)
+            		{
+                		string sWeaponName = GetStringByStrRef(StringToInt(Get2DACache("baseitems", "Name", i)));
+                		// Just in case its a blank entry, don't put it here
+                		if (sWeaponName != "")
+                		{
+                		    AddChoice(sWeaponName, i, oPC);
+                		}
+            		}
                 }
 
                 MarkStageSetUp(STAGE_WEAPON_CHOICE, oPC); // This prevents the setup being run for this stage again until MarkStageNotSetUp is called for it
@@ -137,19 +139,28 @@ void main()
         {
             if(nChoice == TRUE)
             {
-            	object oSkin = GetPCSkin(oPC);
-            	int nWeapon = GetLocalInt(oPC, "FavouredSoulWeapon");
-		int nWeaponFocus = GetFeatByWeaponType(nWeapon, "Focus");
-		int nWFIprop = FeatToIprop(nWeaponFocus);
-		int nWeaponSpec = GetFeatByWeaponType(nWeapon, "Specialization");
-		int nWSIprop = FeatToIprop(nWeaponSpec);		
-		
-		IPSafeAddItemProperty(oSkin, ItemPropertyBonusFeat(nWFIprop), 0.0f, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
-		if (GetLevelByClass(CLASS_TYPE_FAVOURED_SOUL, oPC) >= 12) IPSafeAddItemProperty(oSkin, ItemPropertyBonusFeat(nWSIprop), 0.0f, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
-		
-		// Store the weapon for later reuse
-		// The reason we use the weapon is so we can use the GetFeatByWeaponType function to get both Focus and Spec
-		SetPersistantLocalInt(oPC, "FavouredSoulDietyWeapon", nWeapon);
+                object oSkin 		= GetPCSkin(oPC);
+                int nWeapon 		= GetLocalInt(oPC, "FavouredSoulWeapon");
+				int nWeaponProf		= GetFeatOfWeaponType(nWeapon, FEAT_TYPE_WEAPON_PROFICIENCY);
+				int nWProfIprop		= FeatToIprop(nWeaponProf);
+				int nWeaponFocus 	= GetFeatOfWeaponType(nWeapon, FEAT_TYPE_FOCUS);
+				int nWFIprop 		= FeatToIprop(nWeaponFocus);
+				int nWeaponSpec 	= GetFeatOfWeaponType(nWeapon, FEAT_TYPE_SPECIALIZATION);
+				int nWSIprop 		= FeatToIprop(nWeaponSpec);
+
+                int nLevel = GetLevelByClass(CLASS_TYPE_FAVOURED_SOUL, oPC);
+
+                // Grant feats based on current Favoured Soul level
+                if (nLevel >= 1)
+                    IPSafeAddItemProperty(oSkin, PRCItemPropertyBonusFeat(nWProfIprop), 0.0f, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
+                if (nLevel >= 3)
+                    IPSafeAddItemProperty(oSkin, PRCItemPropertyBonusFeat(nWFIprop), 0.0f, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
+                if (nLevel >= 12)
+                    IPSafeAddItemProperty(oSkin, PRCItemPropertyBonusFeat(nWSIprop), 0.0f, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
+
+                // Store the weapon for later reuse
+                // The reason we use the weapon is so we can use the GetFeatByWeaponType function to get both Focus and Spec
+                SetPersistantLocalInt(oPC, "FavouredSoulDietyWeapon", nWeapon);
 
                 // And we're all done
                 AllowExit(DYNCONV_EXIT_FORCE_EXIT);

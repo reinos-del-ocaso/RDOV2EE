@@ -15,10 +15,11 @@
 //:: VFX Pass By: Preston W, On: June 22, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -43,8 +44,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
     CasterLvl +=SPGetPenetr();
-
-    int EleDmg = SPGetElementalDamageType(DAMAGE_TYPE_FIRE);
+    
+    int EleDmg = ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_FIRE);
 
 
     //Declare major variables
@@ -62,35 +63,37 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     {
         if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF) && oTarget != OBJECT_SELF)
         {
-            fDelay = GetRandomDelay();
+            fDelay = PRCGetRandomDelay();
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_METEOR_SWARM));
             //Make sure the target is outside the 2m safe zone
             if (GetDistanceBetween(oTarget, OBJECT_SELF) > 2.0)
             {
                 //Make SR check
-                if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, 0.5))
+                if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, 0.5))
                 {
-                      int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
+                      int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
                       //Roll damage
                       nDamage = d6(20);
 
                       //Enter Metamagic conditions
-                      if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                      if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                       {
                          nDamage = 120;//Damage is at max
                       }
-                      if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                      if ((nMetaMagic & METAMAGIC_EMPOWER))
                       {
                          nDamage = nDamage + (nDamage/2); //Damage/Healing is +50%
                       }
-                      nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC()+ nDC),SAVING_THROW_TYPE_FIRE);
+                      nDamage += SpellDamagePerDice(OBJECT_SELF, 20);
+                      nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (nDC),SAVING_THROW_TYPE_FIRE);
                       //Set the damage effect
-                      eFire = EffectDamage(nDamage, EleDmg);
+                      eFire = PRCEffectDamage(oTarget, nDamage, EleDmg);
                       if(nDamage > 0)
                       {
                           //Apply damage effect and VFX impact.
                           DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eFire, oTarget));
+                          PRCBonusDamage(oTarget);
                           DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
                       }
                  }
@@ -99,7 +102,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
         //Get next target in the spell area
         oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetLocation(OBJECT_SELF));
     }
-
+    
 
 
 

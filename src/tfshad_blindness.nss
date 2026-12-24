@@ -14,7 +14,7 @@
 //:: modified by mr_bumpkin Dec 4, 2003
 
 #include "prc_alterations"
-#include "NW_I0_SPELLS"
+
 #include "x2_inc_spellhook"
 
 void main()
@@ -39,7 +39,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
 
 
     //Declare major varibles
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
 
     int nDuration = GetLevelByClass(CLASS_TYPE_SHADOWLORD,OBJECT_SELF);
 
@@ -55,7 +55,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
         //Fire cast spell at event
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_BLINDNESS_AND_DEAFNESS));
         //Do SR check
-        if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nDuration+SPGetPenetr()))
+        if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nDuration+SPGetPenetr()))
         {
             // Make Fortitude save to negate
             if (!/*Fort Save*/ PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (PRCGetSaveDC(oTarget,OBJECT_SELF))))

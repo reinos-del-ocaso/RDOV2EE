@@ -7,8 +7,8 @@
 	Ignores Etherealness (maybe)
 */
 
-#include "prc_alterations"
 #include "prc_inc_clsfunc"
+#include "prc_inc_combat"
 
 void main()
 {

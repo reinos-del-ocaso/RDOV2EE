@@ -20,47 +20,28 @@
 //:: VFX Pass By: Preston W, On: June 25, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+//:: Added hold ray functionality - HackyKid
 
-void main()
+#include "prc_sp_func"
+#include "prc_add_spell_dc"
+
+//Implements the spell impact, put code here
+//  if called in many places, return TRUE if
+//  stored charges should be decreased
+//  eg. touch attack hits
+//
+//  Variables passed may be changed if necessary
+int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-23 by GeorgZ
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
-
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
-
-    //Declare major variables
-    object oCaster = OBJECT_SELF;
-    object oTarget = GetSpellTargetObject();
-    int nMetaMagic = GetMetaMagicFeat();
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-
-
-    int nCasterLevel = CasterLvl;
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int nSaveDC = PRCGetSaveDC(oTarget, oCaster);
+    int nPenetr = nCasterLevel + SPGetPenetr();
     int nDamage;
     int nMax;
     effect eDam;
     effect eVis = EffectVisualEffect(VFX_IMP_SUNSTRIKE);
     effect eRay = EffectBeam(VFX_BEAM_HOLY, OBJECT_SELF, BODY_NODE_HAND);
-    
-    CasterLvl +=SPGetPenetr();
     
     if(!GetIsReactionTypeFriendly(oTarget))
     {
@@ -68,7 +49,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_SEARING_LIGHT));
         eRay = EffectBeam(VFX_BEAM_HOLY, OBJECT_SELF, BODY_NODE_HAND);
         //Make an SR Check
-        if (!MyPRCResistSpell(oCaster, oTarget,CasterLvl))
+        if (!PRCDoResistSpell(oCaster, oTarget, nPenetr))
         {
             //Limit caster level
             if (nCasterLevel > 10)
@@ -78,8 +59,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
             //Check for racial type undead
             if (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD)
             {
-                nDamage = d6(nCasterLevel);
-                nMax = 6;
+                nDamage = d8(nCasterLevel);
+                nMax = 8;
             }
             //Check for racial type construct
             else if (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_CONSTRUCT)
@@ -104,16 +85,18 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
             }
 
             //Make metamagic checks
-            if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+            if ((nMetaMagic & METAMAGIC_MAXIMIZE))
             {
                 nDamage = nMax * nCasterLevel;
             }
-            if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+            if ((nMetaMagic & METAMAGIC_EMPOWER))
             {
                 nDamage = nDamage + (nDamage/2);
             }
+            
+            nDamage += SpellDamagePerDice(oCaster, nCasterLevel);
             //Set the damage effect
-            eDam = EffectDamage(nDamage, DAMAGE_TYPE_DIVINE);
+            eDam = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_DIVINE);
             //Apply the damage effect and VFX impact
             SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
             DelayCommand(0.5, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
@@ -122,7 +105,35 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     }
     SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eRay, oTarget, 1.7,FALSE);
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the integer used to hold the spells spell school
+    return !GetIsReactionTypeFriendly(oTarget);    //return TRUE if spell charges should be decremented
+}
+
+void main()
+{
+    object oCaster = OBJECT_SELF;
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    PRCSetSchool(GetSpellSchool(PRCGetSpellId()));
+    if (!X2PreSpellCastCode()) return;
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
+    if(!nEvent) //normal cast
+    {
+        if (GetLocalInt(oCaster, PRC_SPELL_HOLD) && GetHasFeat(FEAT_EF_HOLD_RAY, oCaster) && oCaster == oTarget)
+        {   //holding the charge, casting spell on self
+            SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges
+            return;
+        }
+	if (oCaster != oTarget)	//cant target self with this spell, only when holding charge
+	        DoSpell(oCaster, oTarget, nCasterLevel, nEvent);
+    }
+    else
+    {
+        if(nEvent & PRC_SPELL_EVENT_ATTACK)
+        {
+            if(DoSpell(oCaster, oTarget, nCasterLevel, nEvent))
+                DecrementSpellCharges(oCaster);
+        }
+    }
+    PRCSetSchool();
 }
 

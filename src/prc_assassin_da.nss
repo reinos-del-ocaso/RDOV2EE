@@ -12,13 +12,13 @@
 //:://////////////////////////////////////////////
 // Death Attack for the assassin
 
-#include "prc_inc_function"
+#include "prc_alterations"
 #include "NW_I0_GENERIC"
 
 void main()
 {
     object oPC = OBJECT_SELF;
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
 
     // Gotta be a living critter
     int nType = MyPRCGetRacialType(oTarget);
@@ -26,24 +26,13 @@ void main()
         (nType == RACIAL_TYPE_UNDEAD) ||
         (nType == RACIAL_TYPE_ELEMENTAL))
     {
-        FloatingTextStringOnCreature("El blanco debe estar vivo",OBJECT_SELF);
+        FloatingTextStringOnCreature("Target must be alive", oPC);
         return;
     }
-    if(GetIsImmune(oTarget, IMMUNITY_TYPE_CRITICAL_HIT))
-    {
-    SendMessageToPC(oPC,"Al parecer no posee ninguna debilidad");
-    return;
-    }
-    if(GetLocalFloat(oPC,"PRC_ASSN_DEATHATTACK_APPLY")> 0.0)
-    {
-    SendMessageToPC(oPC,"ya estas estudiando a alguien");
-    return;
-    }
-
     // Assasain must not be seen
 /*    if (!( (GetStealthMode(oPC) == STEALTH_MODE_ACTIVATED)  ||
-           (GetHasEffect(EFFECT_TYPE_INVISIBILITY,oPC)) ||
-           (GetHasEffect(EFFECT_TYPE_SANCTUARY,oPC)) ) )
+           (PRCGetHasEffect(EFFECT_TYPE_INVISIBILITY,oPC)) ||
+           (PRCGetHasEffect(EFFECT_TYPE_SANCTUARY,oPC)) ) )
     {
         FloatingTextStringOnCreature("Your target is aware of you, you can not perform a death attack",OBJECT_SELF);
         return;
@@ -52,7 +41,7 @@ void main()
     float fApplyDATime = GetLocalFloat(oPC,"PRC_ASSN_DEATHATTACK_APPLY");
     if (fApplyDATime > 0.0)
     {
-        SendMessageToPC(oPC,"Estas estudiando a tu victima"+IntToString(FloatToInt(fApplyDATime))+ " segundos para realizar el ataque");
+        SendMessageToPC(oPC,"You are still studying your target. Wait "+IntToString(FloatToInt(fApplyDATime))+ " second(s) before you can perform the death attack");
         return;
     }
 
@@ -62,10 +51,11 @@ void main()
     SetLocalFloat(oPC,"PRC_ASSN_DEATHATTACK_APPLY",fApplyDATime );
     // save the race off so we know what racial type to slay
     SetLocalInt(oPC,"PRC_ASSN_TARGET_RACE",nType);
+    //Save the target
+    SetLocalObject(oPC, "PRC_DA_TARGET", oTarget);
 
     // Kick off a function to count down till they get the DA
-
-    SendMessageToPC(oPC,"Comienzas a estudiar a tu victima");
+    SendMessageToPC(oPC,"You begin to study your target");
     DelayCommand(6.0,ExecuteScript("prc_assn_da_hb",oPC));
 
 }

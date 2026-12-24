@@ -13,31 +13,38 @@
 //:: Created On: November 9, 2001
 //:://////////////////////////////////////////////
 
+#include "inc_newspellbook"
+#include "prc_inc_domain"
+
 void main()
 {
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
+
+    // Used by the uses per day check code for bonus domains
+    if (!DecrementDomainUses(PRC_DOMAIN_TRICKERY, oTarget)) return;
+
     int nDuration = 5 + GetAbilityModifier(ABILITY_CHARISMA);
     int nLevel = GetLevelByClass(CLASS_TYPE_CLERIC);
     nLevel = 1 + nLevel/2;
 
     //Declare major variables
-    effect eSearch = EffectSkillIncrease(SKILL_SEARCH, nLevel);
-    effect eDisable = EffectSkillIncrease(SKILL_DISABLE_TRAP, nLevel);
-    effect eMove = EffectSkillIncrease(SKILL_MOVE_SILENTLY, nLevel);
-    effect eOpen = EffectSkillIncrease(SKILL_OPEN_LOCK, nLevel);
-    effect ePick = EffectSkillIncrease(SKILL_PICK_POCKET, nLevel);
-    effect eHide = EffectSkillIncrease(SKILL_HIDE, nLevel);
-    effect ePers = EffectSkillIncrease(SKILL_PERSUADE, nLevel);
-    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
+    effect eSearch  = EffectSkillIncrease(SKILL_SEARCH,        nLevel);
+    effect eDisable = EffectSkillIncrease(SKILL_DISABLE_TRAP,  nLevel);
+    effect eMove    = EffectSkillIncrease(SKILL_MOVE_SILENTLY, nLevel);
+    effect eOpen    = EffectSkillIncrease(SKILL_OPEN_LOCK,     nLevel);
+    effect ePick    = EffectSkillIncrease(SKILL_PICK_POCKET,   nLevel);
+    effect eHide    = EffectSkillIncrease(SKILL_HIDE,          nLevel);
+    effect ePers    = EffectSkillIncrease(SKILL_PERSUADE,      nLevel);
+    effect eDur     = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
 
     //Link Effects
     effect eLink = EffectLinkEffects(eSearch, eDisable);
-    eLink = EffectLinkEffects(eLink, eMove);
-    eLink = EffectLinkEffects(eLink, eOpen);
-    eLink = EffectLinkEffects(eLink, ePick);
-    eLink = EffectLinkEffects(eLink, eHide);
-    eLink = EffectLinkEffects(eLink, ePers);
-    eLink = EffectLinkEffects(eLink, eDur);
+           eLink = EffectLinkEffects(eLink, eMove);
+           eLink = EffectLinkEffects(eLink, eOpen);
+           eLink = EffectLinkEffects(eLink, ePick);
+           eLink = EffectLinkEffects(eLink, eHide);
+           eLink = EffectLinkEffects(eLink, ePers);
+           eLink = EffectLinkEffects(eLink, eDur);
 
     effect eVis = EffectVisualEffect(VFX_IMP_MAGICAL_VISION);
     //Fire cast spell at event for the specified target

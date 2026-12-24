@@ -1,6 +1,7 @@
 /*
     Blood of the Warlord - on enter
 */
+
 void main()
 {
     object oCreator = GetAreaOfEffectCreator(OBJECT_SELF);

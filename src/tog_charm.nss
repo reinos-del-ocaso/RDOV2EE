@@ -17,9 +17,9 @@
 //:: modified by mr_bumpkin Dec 4, 2003
 
 //:: modified by Oni5115 for Thrall of Graz'zt charm spell
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "NW_I0_SPELLS"
+
 #include "x2_inc_spellhook"
 
 void main()
@@ -44,10 +44,10 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     effect eVis = EffectVisualEffect(VFX_IMP_CHARM);
     effect eCharm = EffectCharmed();
-    eCharm = GetScaledEffect(eCharm, oTarget);
+    eCharm = PRCGetScaledEffect(eCharm, oTarget);
     effect eMind = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_NEGATIVE);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
 
@@ -56,13 +56,13 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     eLink = EffectLinkEffects(eLink, eDur);
 
     int nMetaMagic = PRCGetMetaMagicFeat();
-    
+
     //int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int CasterLvl = GetLevelByClass(CLASS_TYPE_THRALL_OF_GRAZZT_A, OBJECT_SELF) + GetLevelByClass(CLASS_TYPE_THRALL_OF_GRAZZT_D, OBJECT_SELF);
-    
+
     int nDuration = 2 + CasterLvl/3;
     int nPenetr = CasterLvl + SPGetPenetr();
-    nDuration = GetScaledDuration(nDuration, oTarget);
+    nDuration = PRCGetScaledDuration(nDuration, oTarget);
     int nRacial = MyPRCGetRacialType(oTarget);
     //Make Metamagic check for extend
     if(nMetaMagic & METAMAGIC_EXTEND)
@@ -74,7 +74,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_CHARM_PERSON, FALSE));
         //Make SR Check
-        if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr))
+        if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr))
         {
             //Verify that the Racial Type is humanoid
             if  ((nRacial == RACIAL_TYPE_DWARF) ||

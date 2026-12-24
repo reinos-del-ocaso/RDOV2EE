@@ -15,19 +15,19 @@
 
 // Modified 2004/01/30 (Brian Greinke)
 // Added disable/reenable support
-#include "nw_i0_spells"
+#include "prc_alterations"
 
 void main()
 {
     //first, look to see if effect is already activated
     if ( GetHasSpellEffect(SPELLABILITY_AURA_BLINDING, OBJECT_SELF) )
     {
-        RemoveSpellEffects( SPELLABILITY_AURA_BLINDING, OBJECT_SELF, OBJECT_SELF );
+        PRCRemoveSpellEffects( SPELLABILITY_AURA_BLINDING, OBJECT_SELF, OBJECT_SELF );
         return;
     }
 
     //Set the AOE effect and place it in the world.  The Aura abilities
     //are all permamnent and do not require recasting.
     effect eAOE = EffectAreaOfEffect(AOE_MOB_BLINDING);
-    ApplyEffectToObject(DURATION_TYPE_PERMANENT, eAOE, OBJECT_SELF);
+    SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eAOE, OBJECT_SELF);
 }

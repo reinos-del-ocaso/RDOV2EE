@@ -17,10 +17,10 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
 
 void main()
 {
@@ -31,7 +31,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     effect eWeb = EffectEntangle();
     effect eVis = EffectVisualEffect(VFX_DUR_WEB);
     effect eLink = EffectLinkEffects(eWeb, eVis);
+    object oCaster = GetAreaOfEffectCreator();
     object oTarget = GetEnteringObject();
+    int nDC;
 
     // * the lower the number the faster you go
     int nSlow = 65 - (GetAbilityScore(oTarget, ABILITY_STRENGTH)*2);
@@ -45,20 +47,21 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
         nSlow = 99;
     }
 
-    int nPenetr = SPGetPenetrAOE(GetAreaOfEffectCreator());
+    int nPenetr = SPGetPenetrAOE(oCaster);
 
     effect eSlow = EffectMovementSpeedDecrease(nSlow);
-    if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, GetAreaOfEffectCreator()))
+    if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, oCaster))
     {
          if(!GetHasFeat(FEAT_WOODLAND_STRIDE, oTarget) &&(GetCreatureFlag(oTarget, CREATURE_VAR_IS_INCORPOREAL) != TRUE) )
         {
             //Fire cast spell at event for the target
-            SignalEvent(oTarget, EventSpellCastAt(GetAreaOfEffectCreator(), SPELL_WEB));
+            SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_WEB));
             //Spell resistance check
-            if(!MyPRCResistSpell(GetAreaOfEffectCreator(), oTarget,nPenetr))
+            if(!PRCDoResistSpell(oCaster, oTarget, nPenetr))
             {
-                //Make a Fortitude Save to avoid the effects of the entangle.
-                if(!PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,GetAreaOfEffectCreator()))))
+                nDC = PRCGetSaveDC(oTarget, oCaster);
+                //Make a Reflex Save to avoid the effects of the entangle.
+                if(!PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, nDC))
                 {
                     //Entangle effect and Web VFX impact
                     SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(1));

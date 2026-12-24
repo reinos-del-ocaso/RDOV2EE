@@ -14,8 +14,7 @@
 //:://////////////////////////////////////////////
 
 #include "inc_dynconv"
-#include "prc_alterations"
-
+#include "prc_inc_spells"
 
 //////////////////////////////////////////////////
 /* Constant defintions                          */
@@ -42,6 +41,48 @@ string StatToName(int nStat)
     return "";
 }
 
+void DrainLoop(object oTarget, object oPC, float fRemove, int nRoundCounter, int nStat)
+{
+	if ((nRoundCounter > 0) && (!GetIsDead(oTarget)))
+	{
+		effect eDex  = EffectAbilityIncrease(nStat, 1);
+		effect eDex2 = EffectAbilityDecrease(nStat, 1);
+
+		//Impact VFX
+		SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_IMPROVE_ABILITY_SCORE), oPC);
+		SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_REDUCE_ABILITY_SCORE), oTarget);
+
+		//Drain
+		SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eDex, oPC, fRemove);
+		SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eDex2, oTarget, fRemove);
+
+		fRemove = (fRemove - 6.0f);
+		nRoundCounter--;
+
+		DelayCommand(6.0f, DrainLoop(oTarget, oPC, fRemove, nRoundCounter, nStat));
+
+	}
+	else
+	{
+		// finished, so remove from target list
+        int nArraySize = array_get_size(oPC, "PRC_PowerLeechTarget");
+        if (nArraySize <= 1 || !GetIsObjectValid(array_get_object(oPC, "PRC_PowerLeechTarget", (nArraySize-1)))) // then we delete the array to clear up the mess
+            array_delete(oPC, "PRC_PowerLeechTarget");
+        else // just delete oTarget from it
+        {
+            int i;
+            object oCompare;
+            for(i = 0; i < nArraySize; i++)
+            {
+                oCompare = array_get_object(oPC, "PRC_PowerLeechTarget", i);
+                if (oCompare == oTarget) // delete this one
+                {
+                    array_set_object(oPC, "PRC_PowerLeechTarget", i, OBJECT_INVALID);
+                }
+            }
+        }
+	}
+}
 
 //////////////////////////////////////////////////
 /* Main function                                */
@@ -50,6 +91,7 @@ string StatToName(int nStat)
 void main()
 {
     object oPC = GetPCSpeaker();
+    object oTarget = GetLocalObject(oPC, "PRC_PowerLeechTarget");
     /* Get the value of the local variable set by the conversation script calling
      * this script. Values:
      * DYNCONV_ABORTED     Conversation aborted
@@ -100,7 +142,7 @@ void main()
 
                 string sName = StatToName(nChoice);
                 string sText = "You have selected " + sName + ".\n";
-                
+
                 sText += "Is this correct?";
 
                 SetHeader(sText);
@@ -117,7 +159,7 @@ void main()
         // End of conversation cleanup
         DeleteLocalInt(oPC, "PRC_Power_Leech_Stat");
     }
-    
+
     // Abort conversation cleanup.
     // NOTE: This section is only run when the conversation is aborted
     // while aborting is allowed. When it isn't, the dynconvo infrastructure
@@ -144,9 +186,13 @@ void main()
         {
             if(nChoice == TRUE)
             {
-		    // We're all done
-		    AllowExit(DYNCONV_EXIT_FORCE_EXIT);
+            	//Do the drain
+            	int nRoundCounter = GetLocalInt(oPC, "PRC_Power_Leech_Counter");
+            	float fRemove = GetLocalFloat(oPC, "PRC_Power_Leech_fDur");
 
+            	DrainLoop(oTarget, oPC, fRemove, nRoundCounter, GetLocalInt(oPC, "PRC_Power_Leech_Stat"));
+            	// We're all done
+            	AllowExit(DYNCONV_EXIT_FORCE_EXIT);
             }
             else
             {
@@ -158,9 +204,12 @@ void main()
             }
 
             DeleteLocalInt(oPC, "PRC_Power_Leech_Stat");
+            DeleteLocalFloat(oPC, "PRC_Power_Leech_fDur");
+            DeleteLocalInt(oPC, "PRC_Power_Leech_Counter");
         }
 
         // Store the stage value. If it has been changed, this clears out the choices
         SetStage(nStage, oPC);
     }
 }
+

@@ -12,13 +12,17 @@
 //:: VFX Pass By: Preston W, On: June 20, 2001
 //:: Update Pass By: Preston W, On: July 30, 2001
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
-#include "RdO_SpInc"
+//:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
+
+
+
 
 void main()
 {
-
+DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
+SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
 /*
   Spellcast Hook Code
   Added 2003-06-20 by Georg
@@ -37,9 +41,10 @@ void main()
 
 
     //Declare major variables
-    int nCasterLevel = GetCasterLevel(OBJECT_SELF);
-    int nMetaMagic = GetMetaMagicFeat();
-    float fDuration = RoundsToSeconds(nCasterLevel);
+    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
+
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    float fDuration = RoundsToSeconds(CasterLvl);
     int nDamage;
     effect eVis = EffectVisualEffect(VFX_IMP_FEAR_S);
     effect eFear = EffectFrightened();
@@ -50,44 +55,43 @@ void main()
     //Link the fear and mind effects
     effect eLink = EffectLinkEffects(eFear, eMind);
     eLink = EffectLinkEffects(eLink, eDur);
-
-    effect eShaken = EffectShaken();
-
+    int nPenetr = CasterLvl + SPGetPenetr();
+    
     object oTarget;
     //Check for metamagic extend
-    if (nMetaMagic == METAMAGIC_EXTEND)
+    if (nMetaMagic & METAMAGIC_EXTEND)
     {
         fDuration = fDuration * 2.0;    //Duration is +100%
     }
     //Apply Impact
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, GetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, PRCGetSpellTargetLocation());
     //Get first target in the spell cone
-    oTarget = GetFirstObjectInShape(SHAPE_SPELLCONE, 10.0, GetSpellTargetLocation(), TRUE);
+    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, PRCGetSpellTargetLocation(), TRUE);
     while(GetIsObjectValid(oTarget))
     {
-        if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF) && oTarget!=OBJECT_SELF)
+        if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
         {
-            fDelay = GetRandomDelay();
+            fDelay = PRCGetRandomDelay();
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_FEAR));
             //Make SR Check
-            if(!MyResistSpell(OBJECT_SELF, oTarget, fDelay))
+            if(!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr, fDelay))
             {
                 //Make a will save
-                if(!MySavingThrow(SAVING_THROW_WILL, oTarget, GetSpellSaveDC(), SAVING_THROW_TYPE_FEAR, OBJECT_SELF, fDelay))
+                if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (PRCGetSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_FEAR, OBJECT_SELF, fDelay))
                 {
                     //Apply the linked effects and the VFX impact
-                    DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, fDuration));
-                }
-                else
-                {
-                    // Si falla, queda "shaken" por una ronda
-                    DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eShaken, oTarget, RoundsToSeconds(1)));
+                    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, fDuration,TRUE,-1,CasterLvl);
                 }
             }
         }
         //Get next target in the spell cone
-        oTarget = GetNextObjectInShape(SHAPE_SPELLCONE, 10.0, GetSpellTargetLocation(), TRUE);
+        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, PRCGetSpellTargetLocation(), TRUE);
     }
+    
+
+
+DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
+// Getting rid of the local integer storing the spellschool name
 }
 

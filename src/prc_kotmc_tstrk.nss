@@ -13,10 +13,12 @@ CHANGE: Miss chance still applies, unlike rules.
 //:://////////////////////////////////////////////
 //:: VFX Pass By:
 
+#include "inc_newspellbook"
+#include "prc_inc_core"
+
 void main()
 {
-    effect eAttack = EffectAttackIncrease(20);
-    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAttack, OBJECT_SELF, 9.0);
-
+    int nLevel = GetLevelByClass(CLASS_TYPE_KNIGHT_MIDDLECIRCLE);
+    DoRacialSLA(SPELL_TRUE_STRIKE, nLevel, 0);
 }
 

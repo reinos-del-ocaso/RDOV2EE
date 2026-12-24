@@ -1,6 +1,24 @@
 //::///////////////////////////////////////////////
 //:: HellFire
-//::
+/*Hellfire
+Evocation [Evil]
+Level:            Diabolic 4
+Components:       V, S
+Casting Time:     1 action
+Range:            Close (25 ft. + 5 ft./2 levels)
+Area:             5-ft.-radius spread
+Duration:         Instantaneous
+Saving Throw:     None
+Spell Resistance: Yes
+
+The caster creates a small explosion of
+brimstone and fire that deals 3d6
+points of special diabolic fire damage.
+The diabolic flames are not subject to
+being reduced by protection from ele-
+ments (fire), fire shield (chill shield), or
+similar magic.
+*/
 //:: Copyright (c) 2001 Bioware Corp.
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
@@ -65,7 +83,7 @@ void main()
         {
             //Get the distance between the explosion and the target to calculate delay
             fDelay = GetDistanceBetweenLocations(lTarget, GetLocation(oTarget))/20;
-            if (!MyResistSpell(OBJECT_SELF, oTarget, fDelay))
+            if (!PRCDoResistSpell(OBJECT_SELF, oTarget, nCasterLvl))
             {
                 //Roll damage for each target
                 nDamage = d6(3);

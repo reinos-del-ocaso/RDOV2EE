@@ -5,8 +5,8 @@
 //:://////////////////////////////////////////////
 /*
     All creatures within the AoE take 2d6 acid damage
-    per round and upon entering if they fail a Fort Save
-    their movement is halved.
+    per round and their movement is halved.
+	
 */
 //:://////////////////////////////////////////////
 //:: Created By: Preston Watamaniuk
@@ -16,16 +16,14 @@
 
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "x2_inc_spellhook"
+//:: This spell isn't supposed to have a saving throw.
+//:: modified by Jaysyn: 2024-08-25 14:41:58
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-
- ActionDoCommand(SetAllAoEInts(SPELL_ACID_FOG,OBJECT_SELF, GetSpellSaveDC()));
+    PRCSetSchool(SPELL_SCHOOL_CONJURATION);
 
     //Declare major variables
     //Get the object that is exiting the AOE
@@ -55,7 +53,6 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
         }
     }
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
+    PRCSetSchool();
 }
 

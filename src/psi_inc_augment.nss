@@ -17,12 +17,16 @@
 /*                 Constants                    */
 //////////////////////////////////////////////////
 
+// Constants are provided via psi_inc_core
+
 /// Prefix of the local variable names used for storing an user's profiles
 const string PRC_AUGMENT_PROFILE         = "PRC_Augment_Profile_";
 /// Index of the currently used profile.
 const string PRC_CURRENT_AUGMENT_PROFILE = "PRC_Current_Augment_Profile_Index";
 /// Name of local variable where override is stored
 const string PRC_AUGMENT_OVERRIDE        = "PRC_Augment_Override";
+/// Name of local variable where the value of maximal augmentation switch is stored
+const string PRC_AUGMENT_MAXAUGMENT      = "PRC_Augment_MaxAugment";
 
 /// The lowest valid value of PRC_CURRENT_AUGMENT_PROFILE
 const int PRC_AUGMENT_PROFILE_INDEX_MIN  = 1;
@@ -33,7 +37,7 @@ const string PRC_AUGMENT_QUICKSELECTION  = "PRC_Augment_Quickselection_";
 /// The lowest value the quickslot index can have
 const int PRC_AUGMENT_QUICKSELECTION_MIN = 1;
 /// The highest value the quickslot index can have
-const int PRC_AUGMENT_QUICKSELECTION_MAX = 3;
+const int PRC_AUGMENT_QUICKSELECTION_MAX = 7;
 /// An index that should never contain a profile
 const int PRC_AUGMENT_PROFILE_NONE = 0;
 
@@ -44,7 +48,6 @@ const int PRC_AUGMENT_NULL_PROFILE = 0x00000000;
 const int PRC_NO_GENERIC_AUGMENTS    = -1;
 /// The special value for nMaxAugs_* that means there is no limit to the times that option may be used.
 const int PRC_UNLIMITED_AUGMENTATION = -1;
-
 
 //////////////////////////////////////////////////
 /*                 Structures                   */
@@ -276,8 +279,7 @@ void SetAugmentationOverride(object oCreature, struct user_augment_profile uap);
 /*                  Includes                    */
 //////////////////////////////////////////////////
 
-#include "inc_utility"
-#include "psi_inc_manifest"
+#include "psi_inc_core"
 
 
 //////////////////////////////////////////////////
@@ -397,7 +399,7 @@ struct user_augment_profile GetCurrentUserAugmentationProfile(object oUser)
     // Is augmentation override in effect?
     if(GetLocalInt(oUser, PRC_AUGMENT_OVERRIDE))
     {
-        uap_ret = _DecodeProfile(GetLocalInt(oUser, PRC_AUGMENT_OVERRIDE));
+        uap_ret = _DecodeProfile(GetLocalInt(oUser, PRC_AUGMENT_OVERRIDE) - 1);
         uap_ret.bValueIsPP = FALSE; // Override is always considered to be augmentation levels
     }
     // It wasn't, so get normally
@@ -449,9 +451,12 @@ struct manifestation EvaluateAugmentation(struct manifestation manif, struct pow
 {
     // Get the user's augmentation profile - will be all zeroes if no profile is active
     struct user_augment_profile uap = GetCurrentUserAugmentationProfile(manif.oManifester);
-    int nSurge            = GetWildSurge(manif.oManifester);
-    int nAugPPCost        = 0;
-
+    int nSurge               = GetWildSurge(manif.oManifester);
+    int nAugPPCost           = 0;
+    int nAugPPCostReductions = 0;
+    int bMaxAugment          = GetLocalInt(manif.oManifester, PRC_AUGMENT_MAXAUGMENT) &&
+                               !GetLocalInt(manif.oManifester, PRC_AUGMENT_OVERRIDE); // Override profile also overrides max augment
+							   
     // Initialise the augmentation data in the manifestation structure to zero
     /* Probably unnecessary due to auto-init
     manif.nTimesAugOptUsed_1   = 0;
@@ -537,14 +542,51 @@ struct manifestation EvaluateAugmentation(struct manifestation manif, struct pow
     /*/ Various effects modifying the augmentation go below /*/
 
     // Account for wild surge
-    nAugPPCost -= nSurge;
-
+    nAugPPCostReductions += nSurge;
+    
+	// Midnight Augmentation feat from incarnum
+	int bMidAug	= GetLocalInt(manif.oManifester, "MidnightAugPower");
+	int nMidnightAugReduction = 0;
+	//if (GetHasFeat(FEAT_MIDNIGHT_AUGMENTATION, manif.oManifester))
+	if(bMidAug > 0)
+    {
+    	if(DEBUG) DoDebug("Checking Midnight Augumentation");
+		int bMidAugInvestment = GetLocalInt(manif.oManifester, "MidnightAugPowerInvestment");
+		
+		// Make sure the power is the correct one, and that you can expend your psionic focus
+    	if (manif.nSpellID == GetLocalInt(manif.oManifester, "MidnightAugPower") && UsePsionicFocus(manif.oManifester))
+		{
+    		if(DEBUG) DoDebug("Midnight Augumentation power invested Essentia is: "+IntToString(bMidAugInvestment)+".");
+			//nAugPPCostReductions = nAugPPCostReductions + bMidAugInvestment;
+			nMidnightAugReduction = bMidAugInvestment;
+			
+			if(DEBUG) DoDebug("Final Midnight Augumentation power adjustment "+IntToString(nMidnightAugReduction)+".");
+		}
+    }		
+	
     /*/ Various effects modifying the augmentation go above /*/
 
-    // If cost modifying effects provide more PP than the augmentation has used, auto-distribute the left-overs
-    if(nAugPPCost < 0)
+    // Auto-distribution, if modifying effects provided more PP than has been used so far or
+    // the maximal augmentation switch is active
+    if((nAugPPCost - nAugPPCostReductions) < 0 || bMaxAugment)
     {
-        int nToAutodistribute = -nAugPPCost;
+        int nToAutodistribute = 0, nAutodistributed;
+
+        // Calculate autodistribution amount
+        if(bMaxAugment)
+        {
+            // Maximal augmentation ignores PP cost reductions here. They are instead handled at the end
+            if(((manif.nManifesterLevel - manif.nPPCost) - nAugPPCost) > 0)
+                nToAutodistribute = manif.nManifesterLevel // Maximum usable
+                                  - manif.nPPCost          // Reduced by what's already been used for other things
+                                  - nAugPPCost;            // Reduced by what's already been used for augmentation
+        }
+        // No maximal augmentation, instead more PP cost reduction provided than PP has been used
+        else if((nAugPPCost - nAugPPCostReductions) < 0)
+            nToAutodistribute = -(nAugPPCost - nAugPPCostReductions); // The amount of PP cost reduction that's in excess of what's already been used for augmentation
+
+        // Store the value for use in cost calculations
+        nAutodistributed = nToAutodistribute;
 
         // Start the distribution
         int nTimesCanAug;
@@ -562,7 +604,7 @@ struct manifestation EvaluateAugmentation(struct manifestation manif, struct pow
                 // Determine how many times it can be used and how much it costs
                 nTimesAugd = nTimesCanAug == PRC_UNLIMITED_AUGMENTATION ?
                               nToAutodistribute / pap.nAugCost_1 :
-                              min(nToAutodistribute / pap.nAugCost_1, nTimesCanAug);
+                              PRCMin(nToAutodistribute / pap.nAugCost_1, nTimesCanAug);
                 nToAutodistribute -= nTimesAugd * pap.nAugCost_1;
 
                 manif.nTimesAugOptUsed_1 += nTimesAugd;
@@ -581,7 +623,7 @@ struct manifestation EvaluateAugmentation(struct manifestation manif, struct pow
                 // Determine how many times it can be used and how much it costs
                 nTimesAugd = nTimesCanAug == PRC_UNLIMITED_AUGMENTATION ?
                               nToAutodistribute / pap.nAugCost_2 :
-                              min(nToAutodistribute / pap.nAugCost_2, nTimesCanAug);
+                              PRCMin(nToAutodistribute / pap.nAugCost_2, nTimesCanAug);
                 nToAutodistribute -= nTimesAugd * pap.nAugCost_2;
 
                 manif.nTimesAugOptUsed_2 += nTimesAugd;
@@ -600,7 +642,7 @@ struct manifestation EvaluateAugmentation(struct manifestation manif, struct pow
                 // Determine how many times it can be used and how much it costs
                 nTimesAugd = nTimesCanAug == PRC_UNLIMITED_AUGMENTATION ?
                               nToAutodistribute / pap.nAugCost_3 :
-                              min(nToAutodistribute / pap.nAugCost_3, nTimesCanAug);
+                              PRCMin(nToAutodistribute / pap.nAugCost_3, nTimesCanAug);
                 nToAutodistribute -= nTimesAugd * pap.nAugCost_3;
 
                 manif.nTimesAugOptUsed_3 += nTimesAugd;
@@ -619,7 +661,7 @@ struct manifestation EvaluateAugmentation(struct manifestation manif, struct pow
                 // Determine how many times it can be used and how much it costs
                 nTimesAugd = nTimesCanAug == PRC_UNLIMITED_AUGMENTATION ?
                               nToAutodistribute / pap.nAugCost_4 :
-                              min(nToAutodistribute / pap.nAugCost_4, nTimesCanAug);
+                              PRCMin(nToAutodistribute / pap.nAugCost_4, nTimesCanAug);
                 nToAutodistribute -= nTimesAugd * pap.nAugCost_4;
 
                 manif.nTimesAugOptUsed_4 += nTimesAugd;
@@ -638,30 +680,37 @@ struct manifestation EvaluateAugmentation(struct manifestation manif, struct pow
                 // Determine how many times it can be used and how much it costs
                 nTimesAugd = nTimesCanAug == PRC_UNLIMITED_AUGMENTATION ?
                               nToAutodistribute / pap.nAugCost_5 :
-                              min(nToAutodistribute / pap.nAugCost_5, nTimesCanAug);
+                              PRCMin(nToAutodistribute / pap.nAugCost_5, nTimesCanAug);
                 nToAutodistribute -= nTimesAugd * pap.nAugCost_5;
 
                 manif.nTimesAugOptUsed_5 += nTimesAugd;
             }
         }
 
+        // Calculate amount actually autodistributed. nToAutoDistribute now contains the amount of PP that could not be auto-distributed
+        nAutodistributed = (nAutodistributed - nToAutodistribute);
+
         // Calculate increase to generic augmentation
         if(pap.nGenericAugCost != PRC_NO_GENERIC_AUGMENTS)
-            manif.nTimesGenericAugUsed += (nAugPPCost - nToAutodistribute) / pap.nGenericAugCost;
+            manif.nTimesGenericAugUsed += nAutodistributed / pap.nGenericAugCost;
 
-        // All PP unused at this point are dumped and the total augmentation cost is zero
-        nAugPPCost = 0;
+        // Determine new augmentation PP cost
+        nAugPPCost += nAutodistributed;
     }
 
+    // Add in cost reduction
+    //nAugPPCost = PRCMax(0, nAugPPCost - nAugPPCostReductions);
+	nAugPPCost = nAugPPCost - nAugPPCostReductions;
     // Store the PP cost increase
     manif.nPPCost += nAugPPCost;
+	manif.nPPCost -= nMidnightAugReduction;  //:: Had to apply this directly, wouldn't work otherwise. -Jaysyn
 
     return manif;
 }
 
 void SetAugmentationOverride(object oCreature, struct user_augment_profile uap)
 {
-    SetLocalInt(oCreature, PRC_AUGMENT_OVERRIDE, _EncodeProfile(uap));
+    SetLocalInt(oCreature, PRC_AUGMENT_OVERRIDE, _EncodeProfile(uap) + 1);
 }
 
 // Test main

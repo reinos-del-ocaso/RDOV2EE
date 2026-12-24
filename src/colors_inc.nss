@@ -49,3 +49,178 @@ string ColorString( string cadena, string color )
 {
     return color+cadena+Colors_CLOSE_TAG;
 }
+
+// RDO: colores del CEP
+const string ColorArray = "	 !##$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]]^_`abcdefghijklmnopqrstuvwxyz{|}~€‚ƒ„…†‡ˆ‰Š‹Œ‘’“”•–—˜™š›œŸ ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏĞÑÒÓÔÕÖ×ØÙÚÛÜİŞßàáâãäåæçèéêëìíîïğñòóôõö÷øùúûüışş";
+string ColorToken(int nRed, int nGreen, int nBlue)
+{
+    return "<c" + GetSubString(ColorArray, nRed, 1) +
+            GetSubString(ColorArray, nGreen, 1) +
+            GetSubString(ColorArray, nBlue, 1) + ">";
+}
+string ColorTokenEnd()
+{
+ return "</c>";
+}
+string ColorTokenBlack()
+{
+    return "<c" + GetSubString(ColorArray, 0, 1) +
+            GetSubString(ColorArray, 0, 1) +
+            GetSubString(ColorArray, 0, 1) + ">";
+}
+string ColorTokenBlue()
+{
+    return "<c" + GetSubString(ColorArray, 0, 1) +
+            GetSubString(ColorArray,   0, 1) +
+            GetSubString(ColorArray, 255, 1) + ">";
+}
+string ColorTokenGray()
+{
+    return "<c" + GetSubString(ColorArray, 127, 1) +
+            GetSubString(ColorArray, 127, 1) +
+            GetSubString(ColorArray, 127, 1) + ">";
+}
+string ColorTokenGreen()
+{
+    return "<c" + GetSubString(ColorArray, 0, 1) +
+            GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray,   0, 1) + ">";
+}
+string ColorTokenLightPurple()
+{
+    return "<c" + GetSubString(ColorArray, 175, 1) +
+            GetSubString(ColorArray,  48, 1) +
+            GetSubString(ColorArray, 255, 1) + ">";
+}
+string ColorTokenOrange()
+{
+    return "<c" + GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray, 127, 1) +
+            GetSubString(ColorArray, 0, 1) + ">";
+}
+string ColorTokenPink()
+{
+    return "<c" + GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray,   0, 1) +
+            GetSubString(ColorArray, 255, 1) + ">";
+}
+string ColorTokenPurple()
+{
+    return "<c" + GetSubString(ColorArray, 127, 1) +
+            GetSubString(ColorArray,   0, 1) +
+            GetSubString(ColorArray, 255, 1) + ">";
+}
+string ColorTokenRed()
+{
+    return "<c" + GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray, 0, 1) +
+            GetSubString(ColorArray, 0, 1) + ">";
+}
+string ColorTokenWhite()
+{
+    return "<c" + GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray, 255, 1) + ">";
+}
+string ColorTokenYellow()
+{
+    return "<c" + GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray,   0, 1) + ">";
+}
+string ColorTokenCombat()
+{
+    return "<c" + GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray, 102, 1) +
+            GetSubString(ColorArray,   0, 1) + ">";
+}
+string ColorTokenDialog()
+{
+    return "<c" + GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray, 255, 1) + ">";
+}
+string ColorTokenDialogAction()
+{
+    return "<c" + GetSubString(ColorArray, 1, 1) +
+            GetSubString(ColorArray, 254, 1) +
+            GetSubString(ColorArray,   1, 1) + ">";
+}
+string ColorTokenDialogCheck()
+{
+    return "<c" + GetSubString(ColorArray, 254, 1) +
+            GetSubString(ColorArray, 1, 1) +
+            GetSubString(ColorArray, 1, 1) + ">";
+}
+string ColorTokenDialogHighlight()
+{
+    return "<c" + GetSubString(ColorArray, 1, 1) +
+            GetSubString(ColorArray,   1, 1) +
+            GetSubString(ColorArray, 254, 1) + ">";
+}
+string ColorTokenDialogReply()
+{
+    return "<c" + GetSubString(ColorArray, 102, 1) +
+            GetSubString(ColorArray, 178, 1) +
+            GetSubString(ColorArray, 255, 1) + ">";
+}
+string ColorTokenDM()
+{
+    return "<c" + GetSubString(ColorArray, 16, 1) +
+            GetSubString(ColorArray, 223, 1) +
+            GetSubString(ColorArray, 255, 1) + ">";
+}
+string ColorTokenGameEngine()
+{
+    return "<c" + GetSubString(ColorArray, 204, 1) +
+            GetSubString(ColorArray, 119, 1) +
+            GetSubString(ColorArray, 255, 1) + ">";
+}
+string ColorTokenSavingThrow()
+{
+    return "<c" + GetSubString(ColorArray, 102, 1) +
+            GetSubString(ColorArray, 204, 1) +
+            GetSubString(ColorArray, 255, 1) + ">";
+}
+string ColorTokenScript()
+{
+    return "<c" + GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray, 0, 1) + ">";
+}
+string ColorTokenServer()
+{
+    return "<c" + GetSubString(ColorArray, 176, 1) +
+            GetSubString(ColorArray, 176, 1) +
+            GetSubString(ColorArray, 176, 1) + ">";
+}
+string ColorTokenShout()
+{
+    return "<c" + GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray, 239, 1) +
+            GetSubString(ColorArray,  80, 1) + ">";
+}
+string ColorTokenSkillCheck()
+{
+    return "<c" + GetSubString(ColorArray, 0, 1) +
+            GetSubString(ColorArray, 102, 1) +
+            GetSubString(ColorArray, 255, 1) + ">";
+}
+string ColorTokenTalk()
+{
+    return "<c" + GetSubString(ColorArray, 240, 1) +
+            GetSubString(ColorArray, 240, 1) +
+            GetSubString(ColorArray, 240, 1) + ">";
+}
+string ColorTokenTell()
+{
+    return "<c" + GetSubString(ColorArray,  32, 1) +
+            GetSubString(ColorArray, 255, 1) +
+            GetSubString(ColorArray,  32, 1) + ">";
+}
+string ColorTokenWhisper()
+{
+    return "<c" + GetSubString(ColorArray, 128, 1) +
+            GetSubString(ColorArray, 128, 1) +
+            GetSubString(ColorArray, 128, 1) + ">";
+}

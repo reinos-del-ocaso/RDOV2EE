@@ -31,9 +31,10 @@ void main()
     {
         //Declare major variables
         int nDuration = 20;
-        effect eSummon;
+        string sSummon = "x2_s_drgred001";
+        effect eSummon = EffectSummonCreature(sSummon,481,0.0f,TRUE);
         effect eVis = EffectVisualEffect(460);
-        eSummon = EffectSummonCreature("x2_s_drgred001",481,0.0f,TRUE);
+        
 
         // * make it so dragon cannot be dispelled
         eSummon = ExtraordinaryEffect(eSummon);
@@ -42,10 +43,7 @@ void main()
         ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eSummon,PRCGetSpellTargetLocation(), RoundsToSeconds(nDuration));
         DelayCommand(1.0f,ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eVis,PRCGetSpellTargetLocation()));
 
-        if (GetHasFeat(FEAT_AUGMENT_SUMMON, OBJECT_SELF))
-        {
-            DelayCommand(0.5, AugmentSummonedCreature());
-        }
+        DelayCommand(0.5, AugmentSummonedCreature(sSummon));
     }
     DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 }

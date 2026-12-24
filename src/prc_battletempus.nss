@@ -1,7 +1,7 @@
+#include "prc_alterations"
 #include "prc_feat_const"
 #include "prc_spell_const"
 #include "prc_class_const"
-#include "inc_item_props"
 
 int FeatWeaponTempus(int iFeat)
 {
@@ -9,7 +9,7 @@ int FeatWeaponTempus(int iFeat)
      if (iFeat==FEAT_WEAPON_TEMPUS_DAGGER      ) return(BASE_ITEM_DAGGER);
      if (iFeat==FEAT_WEAPON_TEMPUS_MACE        ) return(BASE_ITEM_LIGHTMACE);
      if (iFeat==FEAT_WEAPON_TEMPUS_MORNINGSTAR ) return(BASE_ITEM_MORNINGSTAR);
-     if (iFeat==FEAT_WEAPON_TEMPUS_QUATERSTAFF ) return(BASE_ITEM_QUARTERSTAFF);
+     if (iFeat==FEAT_WEAPON_TEMPUS_QUARTERSTAFF) return(BASE_ITEM_QUARTERSTAFF);
      if (iFeat==FEAT_WEAPON_TEMPUS_SPEAR       ) return(BASE_ITEM_SHORTSPEAR);
      if (iFeat==FEAT_WEAPON_TEMPUS_SHORTSWORD  ) return(BASE_ITEM_SHORTSWORD);
      if (iFeat==FEAT_WEAPON_TEMPUS_RAPIER      ) return(BASE_ITEM_RAPIER);
@@ -57,7 +57,7 @@ void WeaponTempus(object oPC,object oSkin)
       SetLocalInt(oSkin,"FEAT_WEAP_TEMPUS",BASE_ITEM_DWARVENWARAXE);
   else if (GetHasFeat(FEAT_WEAPON_TEMPUS_SICKLE, oPC))
       SetLocalInt(oSkin,"FEAT_WEAP_TEMPUS",BASE_ITEM_SICKLE);
-      
+
 }
 
 void KnowledgeLore(object oPC, object oSkin, int iLevel)

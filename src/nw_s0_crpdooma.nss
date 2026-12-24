@@ -15,17 +15,15 @@
 
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-
- ActionDoCommand(SetAllAoEInts(SPELL_CREEPING_DOOM ,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     int nDamage;
@@ -38,7 +36,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     float fDelay;
     
    object aoeCreator = GetAreaOfEffectCreator();
-   int CasterLvl = PRCGetCasterLevel(aoeCreator);
+   int CasterLvl = GetLocalInt(OBJECT_SELF, "X2_AoE_Caster_Level");
 
     int nPenetr = SPGetPenetrAOE(aoeCreator,CasterLvl);
  
@@ -46,19 +44,15 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     {
         //Fire cast spell at event for the target
         SignalEvent(oTarget, EventSpellCastAt(aoeCreator, SPELL_CREEPING_DOOM));
-        fDelay = GetRandomDelay(1.0, 1.8);
-        //Spell resistance check
-        if(!MyPRCResistSpell(aoeCreator, oTarget,nPenetr, fDelay))
-        {
-            //Roll Damage
-            nDamage = d20();
-            //Set Damage Effect with the modified damage
-            eDam = EffectDamage(nDamage, DAMAGE_TYPE_PIERCING);
-            //Apply damage and visuals
-            SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eSpeed, oTarget,0.0f,FALSE);
-            DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
-            DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
-        }
+        fDelay = PRCGetRandomDelay(1.0, 1.8);
+        //Roll Damage
+        nDamage = d20();
+        nDamage += SpellDamagePerDice(aoeCreator, 1);
+        eDam = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_PIERCING);
+        //Apply damage and visuals
+        SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eSpeed, oTarget,0.0f,FALSE);
+        DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
+        DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
     }
 
 

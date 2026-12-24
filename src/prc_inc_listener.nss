@@ -59,9 +59,6 @@
 //:: Created On: 19.06.2005
 //:://////////////////////////////////////////////
 
-#include "inc_utility"
-#include "x0_i0_position"
-
 
 //////////////////////////////////////////////////
 /* Constant defintions                          */
@@ -69,6 +66,7 @@
 
 //const string LISTENER_STORE_VARIABLE = "PRC_SGListener_Last_Heard_String";
 //const int PRC_GENERIC_LISTENER_FIRST_PATTERN_NUMBER = 0xffff;
+const string PRC_GENERIC_LISTENER_SCRIPT_NAME = "prc_glist_onhb";
 
 
 //////////////////////////////////////////////////
@@ -97,7 +95,7 @@
  * @return  The newly created listener.
  */
 object SpawnListener(string sScriptToCall, location lSpawnAt,
-                     string sPattern = "**", object oListenTo = OBJECT_INVALID, float fTTL = 0.0f, int bNotify = TRUE);
+                     string sPattern = "**", object oListenTo = OBJECT_INVALID, float fTTL = 0.0f, int bNotify = TRUE, string sNewTag = "");
 
 /**
  * Adds a new pattern for the specified listener to listen to. Not recommended for use with
@@ -125,18 +123,21 @@ void AddPattern(object oListener, string sPattern, string sScriptToCall);
  */
 void DestroyListener(object oListener, int bFirst = TRUE);
 
+//#include "inc_utility"
+#include "prc_alterations"
+
 //////////////////////////////////////////////////
 /* Function defintions                          */
 //////////////////////////////////////////////////
 
 object SpawnListener(string sScriptToCall, location lSpawnAt,
-                     string sPattern = "**", object oListenTo = OBJECT_INVALID, float fTTL = 0.0f, int bNotify = TRUE)
+                     string sPattern = "**", object oListenTo = OBJECT_INVALID, float fTTL = 0.0f, int bNotify = TRUE, string sNewTag = "")
 {
     // Check for whether we are listening to a single object or at a location
     if(GetIsObjectValid(oListenTo)) // Use GetIsObjectValid instead of direct comparison to OBJECT_INVALID, because using an invalid location may crash the game.
         lSpawnAt = GetLocation(oListenTo);
 
-    object oListener = CreateObject(OBJECT_TYPE_CREATURE, "prc_gen_listener", lSpawnAt);
+    object oListener = CreateObject(OBJECT_TYPE_CREATURE, "prc_gen_listener", lSpawnAt, FALSE, sNewTag);
     // Paranoia check
     if(!GetIsObjectValid(oListener))
     {
@@ -146,7 +147,7 @@ object SpawnListener(string sScriptToCall, location lSpawnAt,
                     + "sPattern = '" + sPattern + "'\n"
                     + "oListenTo = " + DebugObject2Str(oListenTo) + "\n"
                     + "fTTL = " + FloatToString(fTTL) + "\n"
-                    + "bNotify = " + BooleanToString(bNotify) + "\n";
+                    + "bNotify = " + DebugBool2String(bNotify) + "\n";
         if(DEBUG) DoDebug(sErr);
         else      WriteTimestampedLogEntry(sErr);
         return OBJECT_INVALID;
@@ -193,6 +194,8 @@ object SpawnListener(string sScriptToCall, location lSpawnAt,
     if(!bNotify)
         SetLocalInt(oListener, "PRC_GenericListener_NoNotification", TRUE);
 
+    AddEventScript(oListener, EVENT_ONHEARTBEAT, PRC_GENERIC_LISTENER_SCRIPT_NAME, TRUE, FALSE);
+
     return oListener;
 }
 
@@ -221,6 +224,8 @@ void DestroyListener(object oListener, int bFirst = TRUE)
 
         SetCommandable(TRUE, oListener);
         AssignCommand(oListener, ClearAllActions());
+
+        RemoveEventScript(oListener, EVENT_ONHEARTBEAT, PRC_GENERIC_LISTENER_SCRIPT_NAME, TRUE, FALSE);
     }
 
     AssignCommand(oListener, SetIsDestroyable(TRUE, FALSE, FALSE));

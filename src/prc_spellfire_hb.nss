@@ -12,6 +12,7 @@
 */
 
 #include "prc_alterations"
+#include "prc_spellf_inc"
 
 void main()
 {
@@ -39,7 +40,7 @@ void main()
     if(nStored > nMax)
     {
         nOverflow = nStored - nMax;
-        object oTarget = GetNearestCreature(CREATURE_TYPE_IS_ALIVE, TRUE, oPC, CREATURE_TYPE_PERCEPTION, PERCEPTION_SEEN);
+        object oTarget = GetNearestCreature(CREATURE_TYPE_IS_ALIVE, TRUE, oPC, 1, CREATURE_TYPE_PERCEPTION, PERCEPTION_SEEN);
         if((oTarget == OBJECT_INVALID) || (GetDistanceBetween(oPC, oTarget) > 40.0))   //no nearby targets, discharge on self
         {
             sMessage = "Spellfire levels stored exceeds maximum, discharging excess at self!";
@@ -49,7 +50,7 @@ void main()
         {
             sMessage = "Spellfire levels stored exceeds maximum, discharging excess at " + GetName(oTarget) + "!";
         }
-        ClearAllActions();
+        ClearAllActions(TRUE);
         //ActionCastFakeSpellAtObject(SPELL_SPELLFIRE_ATTACK, oTarget);
         SetPersistantLocalInt(oPC, "SpellfireLevelStored", nMax);
         //SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectBeam(VFX_BEAM_SPELLFIRE, oCaster, BODY_NODE_HAND, !nRoll), oTarget, 1.2);
@@ -74,7 +75,7 @@ void main()
         }
         if(nTimerMax == 1 && !PRCMySavingThrow(SAVING_THROW_WILL, oPC, 25))
         {
-            object oTarget = GetNearestCreature(CREATURE_TYPE_IS_ALIVE, TRUE, oPC, CREATURE_TYPE_PERCEPTION, PERCEPTION_SEEN);
+            object oTarget = GetNearestCreature(CREATURE_TYPE_IS_ALIVE, TRUE, oPC, 1, CREATURE_TYPE_PERCEPTION, PERCEPTION_SEEN);
             if((oTarget == OBJECT_INVALID) || (GetDistanceBetween(oPC, oTarget) > 10.0))   //no nearby targets, discharge on self
             {
                 sMessage = "Will save failed! Maximum strength blast directed at self!";
@@ -98,7 +99,7 @@ void main()
         if(nStored < 10)
         {
             DeleteLocalInt(oPC, "SpellfireCrown");
-            RemoveEffectsFromSpell(oPC, SPELL_SPELLFIRE_CROWN);
+            PRCRemoveEffectsFromSpell(oPC, SPELL_SPELLFIRE_CROWN);
             FloatingTextStringOnCreature("*Crown of Fire Failed*", oPC);
         }
         else

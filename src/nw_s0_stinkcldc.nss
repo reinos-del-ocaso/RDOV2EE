@@ -13,17 +13,15 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_add_spell_dc"
+
 
 void main()
 {
  DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-
- ActionDoCommand(SetAllAoEInts(SPELL_STINKING_CLOUD,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     effect eStink = EffectDazed();
@@ -47,18 +45,19 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     oTarget = GetFirstInPersistentObject();
     while(GetIsObjectValid(oTarget))
     {
+        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectConcealment(20), oTarget, 6.0);
         if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, GetAreaOfEffectCreator()))
         {
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_STINKING_CLOUD));
             //Make a SR check
-            if(!MyPRCResistSpell(GetAreaOfEffectCreator(), oTarget,nPenetr))
+            if(!PRCDoResistSpell(GetAreaOfEffectCreator(), oTarget,nPenetr))
             {
-                int nDC = GetChangesToSaveDC(oTarget,GetAreaOfEffectCreator());
+                int nDC = PRCGetSaveDC(oTarget,GetAreaOfEffectCreator());
                 //Make a Fort Save
-                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC() + nDC), SAVING_THROW_TYPE_POISON))
+                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (nDC), SAVING_THROW_TYPE_POISON))
                 {
-                   fDelay = GetRandomDelay(0.75, 1.75);
+                   fDelay = PRCGetRandomDelay(0.75, 1.75);
                    //Apply the VFX impact and linked effects
                    if (GetIsImmune(oTarget, IMMUNITY_TYPE_POISON) == FALSE)
                    {

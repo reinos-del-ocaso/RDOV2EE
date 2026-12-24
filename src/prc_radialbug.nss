@@ -19,8 +19,7 @@
 
 void main()
 {
-    object oUser = OBJECT_SELF;
-    SendMessageToPCByStrRef(oUser, 16825845);
+    SendMessageToPCByStrRef(OBJECT_SELF, 16825845);
     //You just stumbled across a BioBug. Attempting to use this feat/power/spell when you open the radial on your character does not work.
     //Workarounds: Either place it on your quickbar or just open the radial on whatever you intend to target. Note that the latter option will obviously not work if you need to target yourself.
 }

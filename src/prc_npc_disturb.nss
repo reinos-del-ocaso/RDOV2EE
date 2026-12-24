@@ -3,7 +3,6 @@
 //:: prc_npc_disturb
 //:://////////////////////////////////////////////
 #include "prc_alterations"
-#include "inc_utility"
 
 void main()
 {

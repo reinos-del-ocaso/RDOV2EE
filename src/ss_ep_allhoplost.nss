@@ -52,7 +52,7 @@ void main()
                     if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, nSaveDC,
                         SAVING_THROW_TYPE_FEAR, OBJECT_SELF, fDelay))
                     {
-                        if (GetIsCreatureDisarmable(oTarget))
+                        if (GetIsCreatureDisarmable(oTarget) && !GetPRCSwitch(PRC_PNP_DISARM))
                         {
                             oWeap = GetItemInSlot
                                 (INVENTORY_SLOT_RIGHTHAND, oTarget);

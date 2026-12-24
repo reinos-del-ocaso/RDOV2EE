@@ -35,27 +35,21 @@ void main()
     int nXC = GetCastXPForSpell(nEpicSpell);
     string sSc = GetSchoolForSpell(nEpicSpell);
     // If applicable, adjust the spell's DC.
-    if (GetPRCSwitch(PRC_EPIC_FOCI_ADJUST_DC) == TRUE)
+    if(GetPRCSwitch(PRC_EPIC_FOCI_ADJUST_DC))
         nDC -= GetDCSchoolFocusAdjustment(OBJECT_SELF, sSc);
 
     int nGP = nDC * GetPRCSwitch(PRC_EPIC_GOLD_MULTIPLIER);
     int nXP = nGP / GetPRCSwitch(PRC_EPIC_XP_FRACTION);
-    sName = GetStringByStrRef(StringToInt
-        (Get2DACache("feat", "feat", nFE)));
-    sDesc = GetStringByStrRef(StringToInt
-        (Get2DACache("feat", "description", nFE)));
+    sName = GetStringByStrRef(StringToInt(Get2DACache("feat", "feat", nFE)));
+    sDesc = GetStringByStrRef(StringToInt(Get2DACache("feat", "description", nFE)));
 
     // Information message sent to player about the Epic Spell.
     SendMessageToPC(OBJECT_SELF, "-------------------------------------------");
-    SendMessageToPC(OBJECT_SELF, "Requirements for the research of the " +
-        sName + ":");
+    SendMessageToPC(OBJECT_SELF, "Requirements for the research of the " + sName + ":");
     SendMessageToPC(OBJECT_SELF, " - You must be an epic level spellcaster.");
-    SendMessageToPC(OBJECT_SELF, " - The DC for you to research/cast is " +
-        IntToString(nDC) + ".");
-    SendMessageToPC(OBJECT_SELF, " - The XP cost for you to research is " +
-        IntToString(nXP) + ".");
-    SendMessageToPC(OBJECT_SELF, " - The gold cost for you to research is " +
-        IntToString(nGP) + ".");
+    SendMessageToPC(OBJECT_SELF, " - The DC for you to research/cast is " + IntToString(nDC) + ".");
+    SendMessageToPC(OBJECT_SELF, " - The XP cost for you to research is " + IntToString(nXP) + ".");
+    SendMessageToPC(OBJECT_SELF, " - The gold cost for you to research is " + IntToString(nGP) + ".");
     if (nS1 != -1)
         SendMessageToPC(OBJECT_SELF, " - " + GetStringByStrRef(StringToInt
         (Get2DACache("feat", "feat", StringToInt(Get2DACache("epicspellseeds", "FeatID", nS1))))));

@@ -10,45 +10,33 @@
 //:: Created By: Preston Watamaniuk
 //:: Created On: Jan 7, 2002
 //:://////////////////////////////////////////////
-#include "spinc_common"
-#include "x2_inc_spellhook"
-
+#include "prc_inc_spells"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
- ActionDoCommand(SetAllAoEInts(SPELL_INVISIBILITY_SPHERE,OBJECT_SELF, GetSpellSaveDC()));
+    PRCSetSchool(SPELL_SCHOOL_ILLUSION);
 
-    //Declare major variables
     //Get the object that is exiting the AOE
     object oTarget = GetExitingObject();
-    int bValid = FALSE;
-    effect eAOE;
+
     if(GetHasSpellEffect(SPELL_INVISIBILITY_SPHERE, oTarget))
     {
+        int bValid = FALSE;
         //Search through the valid effects on the target.
-        eAOE = GetFirstEffect(oTarget);
-        while (GetIsEffectValid(eAOE) && bValid == FALSE)
+        effect eAOE = GetFirstEffect(oTarget);
+        while(GetIsEffectValid(eAOE) && !bValid)
         {
-            if (GetEffectCreator(eAOE) == GetAreaOfEffectCreator())
+            //If the effect was created by the Invisibility Sphere then remove it
+            if(GetEffectCreator(eAOE) == GetAreaOfEffectCreator()
+            && GetEffectSpellId(eAOE) == SPELL_INVISIBILITY_SPHERE
+            && GetEffectType(eAOE) != EFFECT_TYPE_AREA_OF_EFFECT)
             {
-                if(GetEffectType(eAOE) == EFFECT_TYPE_INVISIBILITY)
-                {
-                    //If the effect was created by the Invisibility Sphere then remove it
-                    if(GetEffectSpellId(eAOE) == SPELL_INVISIBILITY_SPHERE)
-                    {
-                        RemoveEffect(oTarget, eAOE);
-                        bValid = TRUE;
-                    }
-                }
+                RemoveEffect(oTarget, eAOE);
+                bValid = TRUE;
             }
             //Get next effect on the target
             eAOE = GetNextEffect(oTarget);
         }
     }
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
-
+    PRCSetSchool();
 }

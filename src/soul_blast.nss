@@ -1,3 +1,4 @@
+#include "prc_inc_spells"
 //::///////////////////////////////////////////////
 //:: Fireball
 //:: NW_S0_Fireball

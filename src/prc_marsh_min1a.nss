@@ -1,188 +1,91 @@
-#include "prc_alterations"
-#include "prc_add_spl_pen"
+#include "prc_spell_const"
 #include "prc_misc_const"
 
 void main()
 {
-    object oPC = PRCGetSpellTargetObject();
+    object oAura = OBJECT_SELF;
     object oTarget = GetEnteringObject();
-    object PCMarshal = GetAreaOfEffectCreator();
-    
-    string sMes = "";
+    object oMarshal = GetAreaOfEffectCreator();
 
-    int MarshCha = GetAbilityModifier(ABILITY_CHARISMA, PCMarshal);
-    
-    if(GetIsFriend(oTarget, GetAreaOfEffectCreator()))   
+    int nAuraID    = GetLocalInt(oAura, "SpellID");
+    int nAuraBonus = GetLocalInt(oAura, "AuraBonus");
+
+    effect eBonus = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
+    effect eVis   = EffectVisualEffect(VFX_IMP_HEAD_HOLY);
+
+	if(GetIsFriend(oTarget, oMarshal))
     {
-            //Demand Fortitude
-            if(GetHasSpellEffect(3500, PCMarshal))
-              {
-              if (GetLocalInt(PCMarshal,"MarshalMinor")>0) 
-                 {
-                 return;
-                 }
-              else
-                 {
-                 ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSavingThrowIncrease(SAVING_THROW_FORT, MarshCha, SAVING_THROW_TYPE_ALL), oTarget);
-                 SetLocalInt(PCMarshal,"MarshalMinor",1);
-                 }
-              }
-            //Force of Will
-            if(GetHasSpellEffect(3501, PCMarshal))
-              {
-              if (GetLocalInt(PCMarshal,"MarshalMinor")>0) 
-                 {
-                 return;
-                 }
-              else
-                 {
-                 ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSavingThrowIncrease(SAVING_THROW_WILL, MarshCha, SAVING_THROW_TYPE_ALL), oTarget);
-                 SetLocalInt(PCMarshal,"MarshalMinor",1);
-                 }
-              }
-            //Watchful Eye
-            if(GetHasSpellEffect(3502, PCMarshal))
-              {
-              if (GetLocalInt(PCMarshal,"MarshalMinor")>0) 
-                 {
-                 return;
-                 }
-              else
-                 {
-                 ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSavingThrowIncrease(SAVING_THROW_REFLEX, MarshCha, SAVING_THROW_TYPE_ALL), oTarget);
-                 SetLocalInt(PCMarshal,"MarshalMinor",1);
-                 }
-              }
-            //Boost Charisma
-            if(GetHasSpellEffect(3503, PCMarshal))
-              {
-              if (GetLocalInt(PCMarshal,"MarshalMinor")>0) 
-                 {
-                 return;
-                 }
-              else
-                 {
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_ANIMAL_EMPATHY, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_BLUFF, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_INTIMIDATE, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_PERFORM, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_PERSUADE, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_TAUNT, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_USE_MAGIC_DEVICE, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_IAIJUTSU_FOCUS, MarshCha), oTarget);
-                 SetLocalInt(PCMarshal,"MarshalMinor",1);
-                 }
-              }
-            //Boost Constitution
-            if(GetHasSpellEffect(3504, PCMarshal))
-              {
-              if (GetLocalInt(PCMarshal,"MarshalMinor")>0) 
-                 {
-                 return;
-                 }
-              else
-                 {
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_CONCENTRATION, MarshCha), oTarget);
-                 SetLocalInt(PCMarshal,"MarshalMinor",1);
-                 }
-              }
-            //Boost Dexterity
-            if(GetHasSpellEffect(3505, PCMarshal))
-              {
-              if (GetLocalInt(PCMarshal,"MarshalMinor")>0) 
-                 {
-                 return;
-                 }
-              else
-                 {
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_HIDE, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_MOVE_SILENTLY, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_OPEN_LOCK, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_PARRY, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_PICK_POCKET, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_SET_TRAP, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_TUMBLE, MarshCha), oTarget);
-                 SetLocalInt(PCMarshal,"MarshalMinor",1);
-                 }
-              }
-            //Boost Intelligence
-            if(GetHasSpellEffect(3506, PCMarshal))
-              {
-              if (GetLocalInt(PCMarshal,"MarshalMinor")>0) 
-                 {
-                 return;
-                 }
-              else
-                 {
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_SPELLCRAFT, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_SEARCH, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_LORE, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_DISABLE_TRAP, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_CRAFT_WEAPON, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_CRAFT_TRAP, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_CRAFT_ARMOR, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_APPRAISE, MarshCha), oTarget);
-                 SetLocalInt(PCMarshal,"MarshalMinor",1);
-                 }
-              }
-            //Boost Strength
-            if(GetHasSpellEffect(3507, PCMarshal))
-              {
-              if (GetLocalInt(PCMarshal,"MarshalMinor")>0) 
-                 {
-                 return;
-                 }
-              else
-                 {
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_DISCIPLINE, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_JUMP, MarshCha), oTarget);
-                 SetLocalInt(PCMarshal,"MarshalMinor",1);
-                 }
-              }
-            //Boost Wisdom
-            if(GetHasSpellEffect(3508, PCMarshal))
-              {
-              if (GetLocalInt(PCMarshal,"MarshalMinor")>0) 
-                 {
-                 return;
-                 }
-              else
-                 {
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_SPOT, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_LISTEN, MarshCha), oTarget);
-              ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillIncrease(SKILL_HEAL, MarshCha), oTarget);
-                 SetLocalInt(PCMarshal,"MarshalMinor",1);
-                 }
-              }
-            //Determined Caster
-            if(GetHasSpellEffect(3509, PCMarshal)) 
-              {
-              if (GetLocalInt(PCMarshal,"MarshalMinor")>0) 
-                 {
-                 return;
-                 }
-              else
-                 {
-                 SetLocalInt(oTarget,"Marshal_DetCast",MarshCha);
-                 SetLocalInt(PCMarshal,"MarshalMinor",1);
-                 }
-              }
+        switch(nAuraID)
+        {
+            case SPELL_MINAUR_DEMFORT:{ //Demand Fortitude
+                eBonus = EffectLinkEffects(eBonus, EffectSavingThrowIncrease(SAVING_THROW_FORT, nAuraBonus, SAVING_THROW_TYPE_ALL));
+                break;}
+            case SPELL_MINAUR_FORCEWILL:{ //Force of Will
+                eBonus = EffectLinkEffects(eBonus, EffectSavingThrowIncrease(SAVING_THROW_WILL, nAuraBonus, SAVING_THROW_TYPE_ALL));
+                break;}
+            case SPELL_MINAUR_WATCHEYE:{ //Watchful Eye
+                eBonus = EffectLinkEffects(eBonus, EffectSavingThrowIncrease(SAVING_THROW_REFLEX, nAuraBonus, SAVING_THROW_TYPE_ALL));
+                break;}
+            case SPELL_MINAUR_ARTOFWAR:{ //Art of War
+                SetLocalInt(oTarget, "Marshal_ArtWar", nAuraBonus);
+                break;}               
+            case SPELL_MINAUR_BOOSTCHA:{ //Boost Charisma
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_ANIMAL_EMPATHY, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_BLUFF, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_INTIMIDATE, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_PERFORM, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_PERSUADE, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_USE_MAGIC_DEVICE, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_IAIJUTSU_FOCUS, nAuraBonus));
+                break;}
+            case SPELL_MINAUR_BOOSTCON:{ //Boost Constitution
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_CONCENTRATION, nAuraBonus));
+                break;}
+            case SPELL_MINAUR_BOOSTDEX:{ //Boost Dexterity
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_HIDE, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_MOVE_SILENTLY, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_OPEN_LOCK, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_PARRY, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_PICK_POCKET, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_SET_TRAP, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_TUMBLE, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_RIDE, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_BALANCE, nAuraBonus));
+                break;}
+            case SPELL_MINAUR_BOOSTINT:{ //Boost Intelligence
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_SPELLCRAFT, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_SEARCH, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_LORE, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_DISABLE_TRAP, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_CRAFT_WEAPON, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_CRAFT_TRAP, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_CRAFT_ARMOR, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_APPRAISE, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_TRUESPEAK, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_MARTIAL_LORE, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_PSICRAFT, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_CRAFT_GENERAL, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_CRAFT_ALCHEMY, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_CRAFT_POISON, nAuraBonus));
+                break;}
+            case SPELL_MINAUR_BOOSTSTR:{ //Boost Strength
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_DISCIPLINE, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_JUMP, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_CLIMB, nAuraBonus));
+                break;}
+            case SPELL_MINAUR_BOOSTWIS:{ //Boost Wisdom
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_SPOT, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_LISTEN, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_HEAL, nAuraBonus));
+                eBonus = EffectLinkEffects(eBonus, EffectSkillIncrease(SKILL_SENSE_MOTIVE, nAuraBonus));
+                break;}
+            case SPELL_MINAUR_DETCAST:{ //Determined Caster
+                SetLocalInt(oTarget, "Marshal_DetCast", nAuraBonus);
+                break;}
+        }
     }
-    
-    if(GetIsEnemy(oTarget, GetAreaOfEffectCreator()))   
-   {
-               //Art of War
-               if(GetHasSpellEffect(3510, PCMarshal))
-                 {
-              if (GetLocalInt(PCMarshal,"MarshalMinor")>0) 
-                 {
-                 return;
-                 }
-              else
-                 {
-                 ApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectSkillDecrease(SKILL_DISCIPLINE, MarshCha), oTarget);
-                 SetLocalInt(PCMarshal,"MarshalMinor",1);
-                 }
-                 }
-   }
+
+    eBonus = ExtraordinaryEffect(eBonus);
+    ApplyEffectToObject(DURATION_TYPE_PERMANENT, eBonus, oTarget);
+    ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
 }

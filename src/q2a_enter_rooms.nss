@@ -24,6 +24,9 @@
 //the PCs stuff (which may turn up later on)..So store all the stuff in a box in the
 //Random Treasure area.. Spawn in the assassin when the area is first entered..
 
+#include "prc_alterations"
+#include "inc_ecl"
+
 //::///////////////////////////////////////////////
 //:: ExcludeItem
 //:: Copyright (c) 2003 Bioware Corp.
@@ -37,6 +40,7 @@
 //:: Created By: Brent
 //:: Created On: June 2003
 //:://////////////////////////////////////////////
+
 
 int ExcludeItem(object oGear)
 {
@@ -87,7 +91,7 @@ void main()
     // * LOGIC: If in the start "second floor room"
     // * and still I am not level 15, then try starting the conversation again
     string sArea = GetTag(GetArea(oPC));
-    int nHitDie = GetHitDice(oPC);
+    int nHitDie = GetECL(oPC);
 //    SendMessageToPC(oPC, sArea);
 //    SendMessageToPC(oPC, IntToString(nHitDie));
     if (sArea == "q2a_yprooms" && nHitDie <12)
@@ -115,7 +119,7 @@ void main()
     For low level characters this conversation will not play the first time
 
     */
-    if (GetHitDice(oPC) < 12)
+    if (GetECL(oPC) < 12)
     {
         return; // * This will be ran when they return from the other cutscene
     }
@@ -304,15 +308,19 @@ void main()
                 //Don't destroy the reaper stone, rogue stone or Deekin's book
                 //if (GetTag(oGear) != "x2_p_reaper" && GetTag(oGear) != "x2_p_rogue" && GetTag(oGear) != "bookoflegends")
                 //{
-                
+
                 // don't destroy PRC items
                 // Lich's Phylactery or soul stones
                 // Shifters spark of life    archfocusofpower
                 // Archmage Focus Power
-                if(GetTag(oGear) != "soul_gem"    && 
-                   GetTag(oGear) != "sparkoflife" && 
+                if(GetTag(oGear) != "soul_gem"    &&
+                   GetTag(oGear) != "sparkoflife" &&
                    GetTag(oGear) != "lichamulet"  &&
-                   GetTag(oGear) != "archfocusofpower"
+                   GetTag(oGear) != "archfocusofpower" &&
+                   GetItemInSlot(INVENTORY_SLOT_CWEAPON_L, oPC) != oGear &&
+                   GetItemInSlot(INVENTORY_SLOT_CWEAPON_R, oPC) != oGear &&
+                   GetItemInSlot(INVENTORY_SLOT_CWEAPON_B, oPC) != oGear &&
+                   GetItemInSlot(INVENTORY_SLOT_CARMOUR, oPC) != oGear
                   )
                 {
                     nGold = nGold + GetGoldPieceValue(oGear);
@@ -336,6 +344,7 @@ void main()
             if (nGold < 15000)
             {
                 if (GetLevelByClass(CLASS_TYPE_WIZARD, oPC) > 5 ||
+                    GetLevelByClass(CLASS_TYPE_SHADOWCASTER, oPC) > 5 ||
                     GetLevelByClass(CLASS_TYPE_MONK, oPC) > 5 ||
                     GetLevelByClass(CLASS_TYPE_DRUID, oPC) > 5)
                 {

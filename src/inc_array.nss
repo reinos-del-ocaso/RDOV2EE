@@ -1,3 +1,4 @@
+#include "prc_inc_array"
 //::///////////////////////////////////////////////
 //:: Array simulation include
 //:: inc_array
@@ -44,7 +45,6 @@
  * @return      SDL_SUCCESS if the array was successfully created,
  *              one of SDL_ERROR_* on error.
  */
-int array_create(object store, string name);
 
 /**
  * Deletes an array, erasing all it's entries.
@@ -54,7 +54,6 @@ int array_create(object store, string name);
  * @return      SDL_SUCCESS if the array was successfully deleted,
  *              one of SDL_ERROR_* on error
  */
-int array_delete(object store, string name);
 
 /**
  * Stores a string in an array.
@@ -65,7 +64,6 @@ int array_delete(object store, string name);
  * @param entry The string to store
  * @return      SDL_SUCCESS if the store was successfull, SDL_ERROR_* on error.
  */
-int array_set_string(object store, string name, int i, string entry);
 
 /**
  * Stores an integer in an array.
@@ -76,7 +74,6 @@ int array_set_string(object store, string name, int i, string entry);
  * @param entry The integer to store
  * @return      SDL_SUCCESS if the store was successfull, SDL_ERROR_* on error.
  */
-int array_set_int(object store, string name, int i, int entry);
 
 /**
  * Stores a float in an array.
@@ -87,7 +84,6 @@ int array_set_int(object store, string name, int i, int entry);
  * @param entry The float to store
  * @return      SDL_SUCCESS if the store was successfull, SDL_ERROR_* on error.
  */
-int array_set_float(object store, string name, int i, float entry);
 
 /**
  * Stores an object in an array.
@@ -98,7 +94,6 @@ int array_set_float(object store, string name, int i, float entry);
  * @param entry The object to store
  * @return      SDL_SUCCESS if the store was successfull, SDL_ERROR_* on error.
  */
-int array_set_object(object store, string name, int i, object entry);
 
 /**
  * Gets a string from an array.
@@ -109,7 +104,6 @@ int array_set_object(object store, string name, int i, object entry);
  * @return      The value contained at the index on success,
  *              "" on error
  */
-string array_get_string(object store, string name, int i);
 
 /**
  * Gets an integer from an array.
@@ -120,7 +114,6 @@ string array_get_string(object store, string name, int i);
  * @return      The value contained at the index on success,
  *              0 on error
  */
-int array_get_int(object store, string name, int i);
 
 /**
  * Gets a float from an array.
@@ -131,7 +124,6 @@ int array_get_int(object store, string name, int i);
  * @return      The value contained at the index on success,
  *              0.0f on error
  */
-float array_get_float(object store, string name, int i);
 
 /**
  * Gets an object from an array.
@@ -142,7 +134,6 @@ float array_get_float(object store, string name, int i);
  * @return      The value contained at the index on success,
  *              OBJECT_INVALID on error
  */
-object array_get_object(object store, string name, int i);
 
 /**
  * Removes all entries the array with indexes greater than
@@ -155,7 +146,6 @@ object array_get_object(object store, string name, int i);
  * @return         SDL_SUCCESS on successful resize, SDL_ERROR_* on
  *                 error
  */
-int array_shrink(object store, string name, int size_new);
 
 /**
  * Gets the current size of the array. This is one greater
@@ -168,7 +158,6 @@ int array_shrink(object store, string name, int size_new);
  * @return         The size of the array, or -1 if the specified
  *                 array does not exist.
  */
-int array_get_size(object store, string name);
 
 /**
  * Checks whether the given array exists.
@@ -177,7 +166,6 @@ int array_get_size(object store, string name);
  * @param name     The name of the array
  * @return         TRUE if the array exists, FALSE otherwise.
  */
-int array_exists(object store, string name);
 
 /* These need to be rewritten and made less bug-prone before being taken into use.
    Preferrably not necessarily have it be fucking massive square matrix, but instead
@@ -210,157 +198,29 @@ int array_2d_exists(object store, string name);
 // Error Returns
 /////////////////////////////////////
 
-const int SDL_SUCCESS = 1;
-const int SDL_ERROR_ALREADY_EXISTS = 1001;
-const int SDL_ERROR_DOES_NOT_EXIST = 1002;
-const int SDL_ERROR_OUT_OF_BOUNDS  = 1003;
+// PRC8 const int SDL_SUCCESS = 1;
+// PRC8 const int SDL_ERROR_ALREADY_EXISTS = 1001;
+// PRC8 const int SDL_ERROR_DOES_NOT_EXIST = 1002;
+// PRC8 const int SDL_ERROR_OUT_OF_BOUNDS  = 1003;
 //int SDL_ERROR_NO_ZERO_SIZE = 1004;  - Not used
-const int SDL_ERROR_NOT_VALID_OBJECT = 1005;
+// PRC8 const int SDL_ERROR_NOT_VALID_OBJECT = 1005;
 
 /////////////////////////////////////
 // Implementation
 /////////////////////////////////////
 
-int array_create(object store, string name)
-{
-    // error checking
-    if(!GetIsObjectValid(store))
-        return SDL_ERROR_NOT_VALID_OBJECT;
-    else if(GetLocalInt(store,name))
-        return SDL_ERROR_ALREADY_EXISTS;
-    else
-    {
-        // Initialize the size (always one greater than the actual size)
-        SetLocalInt(store,name,1);
-        return SDL_SUCCESS;
-    }
-}
 
-int array_delete(object store, string name)
-{
-    // error checking
-    int size=GetLocalInt(store,name);
-    if (size==0)
-        return SDL_ERROR_DOES_NOT_EXIST;
 
-    int i;
-    for (i=0; i < size; i++)
-    {
-        DeleteLocalString(store,name+"_"+IntToString(i));
 
-        // just in case, delete possible object names
-        DeleteLocalObject(store,name+"_"+IntToString(i)+"_OBJECT");
-    }
 
-    DeleteLocalInt(store,name);
 
-    return SDL_SUCCESS;
-}
 
-int array_set_string(object store, string name, int i, string entry)
-{
-    int size = GetLocalInt(store,name);
-    if(size == 0)
-        return SDL_ERROR_DOES_NOT_EXIST;
-    if(i < 0)
-        return SDL_ERROR_OUT_OF_BOUNDS;
 
-    SetLocalString(store,name+"_"+IntToString(i),entry);
 
-    // save size if we've enlarged it
-    if(i+2>size)
-        SetLocalInt(store,name,i+2);
 
-    return SDL_SUCCESS;
-}
 
-int array_set_int(object store, string name, int i, int entry)
-{
-    return array_set_string(store,name,i,IntToString(entry));
-}
 
-int array_set_float(object store, string name, int i, float entry)
-{
-    return array_set_string(store,name,i,FloatToString(entry));
-}
 
-int array_set_object(object store, string name, int i, object entry)
-{
-    // object is a little more complicated.
-    // we want to create an object as a local variable too
-    if (!GetIsObjectValid(entry))
-        return SDL_ERROR_NOT_VALID_OBJECT;
-
-    int results=array_set_string(store,name,i,"OBJECT");
-    if (results==SDL_SUCCESS)
-        SetLocalObject(store,name+"_"+IntToString(i)+"_OBJECT",entry);
-
-    return results;
-}
-
-string array_get_string(object store, string name, int i)
-{
-    // error checking
-    int size=GetLocalInt(store,name);
-    if (size==0 || i>size || i < 0)
-        return "";
-
-    return GetLocalString(store,name+"_"+IntToString(i));
-}
-
-int array_get_int(object store, string name, int i)
-{
-    return StringToInt(array_get_string(store,name,i));
-}
-
-float array_get_float(object store, string name, int i)
-{
-    return StringToFloat(array_get_string(store,name,i));
-}
-
-object array_get_object(object store, string name, int i)
-{
-    if(array_get_string(store, name, i) == "OBJECT")
-        return GetLocalObject(store,name+"_"+IntToString(i)+"_OBJECT");
-    else
-        return OBJECT_INVALID;
-}
-
-int array_shrink(object store, string name, int size_new)
-{
-    // error checking
-    int size = GetLocalInt(store,name);
-    if(size == 0)
-        return SDL_ERROR_DOES_NOT_EXIST;
-    if(size <= size_new)
-        return SDL_SUCCESS;
-
-    int i;
-    for(i = size_new; i < size; i++)
-    {
-        DeleteLocalString(store,name+"_"+IntToString(i));
-
-        // just in case, delete possible object names
-        DeleteLocalString(store,name+"_"+IntToString(i)+"_OBJECT");
-    }
-
-    SetLocalInt(store,name,size_new+1);
-
-    return SDL_SUCCESS;
-}
-
-int array_get_size(object store, string name)
-{
-    return GetLocalInt(store,name)-1;
-}
-
-int array_exists(object store, string name)
-{
-    if (GetLocalInt(store,name)==0)
-        return FALSE;
-    else
-        return TRUE;
-}
 
 /*
 int array_2d_create(object store, string name)

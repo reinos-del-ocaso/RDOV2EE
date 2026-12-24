@@ -37,7 +37,7 @@ void main() {
             if (GetLocalInt(OBJECT_SELF, "seguro") == TRUE)
                 SendMessageToPC(enteringObject, "Este area es segura para desloguear");
 
-            Mercenario_onPjEntersTavern( ENTRADA_WAYPOINT_TAG, WALK_WAYPOINT_TAG, WALK_WAYPOINT_CANTIDAD );
+            Mercenario_onPjEntersTavern( enteringObject ); // (12/2026) firma actual
         }
     }
 

@@ -15,9 +15,9 @@
 
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "x2_inc_spellhook"
+
 
 void main()
 {
@@ -42,8 +42,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
-    int nMetaMagic = GetMetaMagicFeat();
+    object oTarget = PRCGetSpellTargetObject();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nDuration = CasterLvl;
     effect eParal = EffectImmunity(IMMUNITY_TYPE_PARALYSIS);
@@ -62,31 +62,29 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
 
     //Fire cast spell at event for the specified target
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_FREEDOM_OF_MOVEMENT, FALSE));
-    if( !GetIsPC(OBJECT_SELF) || GetIsDMPossessed(OBJECT_SELF) || GetGold(OBJECT_SELF) >= 10)
+
+    //Search for and remove the above negative effects
+    effect eLook = GetFirstEffect(oTarget);
+    while(GetIsEffectValid(eLook))
     {
-        TakeGoldFromCreature(10, OBJECT_SELF, TRUE);
-        //Search for and remove the above negative effects
-        effect eLook = GetFirstEffect(oTarget);
-        while(GetIsEffectValid(eLook))
+        if(GetEffectType(eLook) == EFFECT_TYPE_PARALYZE ||
+            GetEffectType(eLook) == EFFECT_TYPE_ENTANGLE ||
+            GetEffectType(eLook) == EFFECT_TYPE_SLOW ||
+            GetEffectType(eLook) == EFFECT_TYPE_MOVEMENT_SPEED_DECREASE)
         {
-            if(GetEffectType(eLook) == EFFECT_TYPE_PARALYZE ||
-                GetEffectType(eLook) == EFFECT_TYPE_ENTANGLE ||
-                GetEffectType(eLook) == EFFECT_TYPE_SLOW ||
-                GetEffectType(eLook) == EFFECT_TYPE_MOVEMENT_SPEED_DECREASE)
-            {
-                RemoveEffect(oTarget, eLook);
-            }
-            eLook = GetNextEffect(oTarget);
+            RemoveEffect(oTarget, eLook);
         }
-        //Meta-Magic Checks
-        if(CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
-        {
-            nDuration *= 2;
-        }
-        //Apply Linked Effect
-        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nDuration),TRUE,-1,CasterLvl);
+        eLook = GetNextEffect(oTarget);
     }
-    DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-    // Getting rid of the local integer storing the spellschool name
+    //Meta-Magic Checks
+    if(nMetaMagic & METAMAGIC_EXTEND)
+    {
+        nDuration *= 2;
+    }
+    //Apply Linked Effect
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nDuration),TRUE,-1,CasterLvl);
+
+DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
+// Getting rid of the local integer storing the spellschool name
 }
 

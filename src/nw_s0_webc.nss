@@ -17,10 +17,10 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
 
 void main()
 {
@@ -48,15 +48,13 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
             // * Moved the two spell cast events down after the reaction check check
                 //Fire cast spell at event for the target
                 SignalEvent(oTarget, EventSpellCastAt(GetAreaOfEffectCreator(), SPELL_WEB));
-                //Fire cast spell at event for the specified target
-                SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_WEB));
 
-                if(!MyPRCResistSpell(GetAreaOfEffectCreator(), oTarget,nPenetr))
+                if(!PRCDoResistSpell(GetAreaOfEffectCreator(), oTarget,nPenetr))
                 {
-                    int nDC = GetChangesToSaveDC(oTarget,GetAreaOfEffectCreator());
+                    int nDC = PRCGetSaveDC(oTarget,GetAreaOfEffectCreator());
 
                     //Make a Fortitude Save to avoid the effects of the entangle.
-                    if(!/*Reflex Save*/ PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, (GetSpellSaveDC() + nDC)))
+                    if(!/*Reflex Save*/ PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, (nDC)))
                     {
                         //Entangle effect and Web VFX impact
                         SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eWeb, oTarget, RoundsToSeconds(1));

@@ -39,6 +39,7 @@
 #include "x2_inc_itemprop"
 #include "x0_i0_henchman"
 #include "prc_alterations"
+#include "prc_add_spell_dc"
 
 //* get the hightest spellcasting class level of oCreature)
 int GZGetHighestSpellcastingClassLevel(object oCreature);
@@ -47,7 +48,6 @@ int GZGetHighestSpellcastingClassLevel(object oCreature);
 // * if bAll is set to TRUE, all effects are dispelled from a creature
 // * else it will only dispel the best effect from each creature (used for AoE)
 // * Specify bBreachSpells to add Mord's Disjunction to the dispel
-void spellsDispelMagic(object oTarget, int nCasterLevel, effect eVis, effect eImpac, int bAll = TRUE, int bBreachSpells = FALSE);
 
 // * returns true if oCreature does not have a mind
 int spellsIsMindless(object oCreature);
@@ -140,7 +140,6 @@ void DoPetrification(int nPower, object oSource, object oTarget, int nSpellID, i
 void spellApplyMindBlank(object oTarget, int nSpellId, float fDelay=0.0);
 
 // * Handle dispel magic of AoEs
-void spellsDispelAoE(object oTargetAoE, object oCaster, int nCasterLevel);
 
 
 
@@ -438,7 +437,7 @@ void DoDirgeEffect(object oTarget,int nPenetr)
         {
 
             //Make a Fortitude Save to avoid the effects of the movement hit.
-            if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,GetAreaOfEffectCreator())), SAVING_THROW_ALL, GetAreaOfEffectCreator()))
+            if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, PRCGetSaveDC(oTarget,GetAreaOfEffectCreator()), SAVING_THROW_ALL, GetAreaOfEffectCreator()))
             {
                 int nGetLastPenalty = GetLocalInt(oTarget, "X0_L_LASTPENALTY");
                 // * increase penalty by 2
@@ -535,7 +534,7 @@ void DoSpikeGrowthEffect(object oTarget,int nPenetr)
            if (GetHasSpellEffect(453, oTarget) == FALSE)
            {
                 //Make a Reflex Save to avoid the effects of the movement hit.
-                if(!PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,GetAreaOfEffectCreator())), SAVING_THROW_ALL, GetAreaOfEffectCreator(), fDelay))
+                if(!PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, PRCGetSaveDC(oTarget,GetAreaOfEffectCreator()), SAVING_THROW_ALL, GetAreaOfEffectCreator(), fDelay))
                 {
                     effect eSpeed = EffectMovementSpeedDecrease(30);
                     ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSpeed, oTarget, HoursToSeconds(24));
@@ -1350,7 +1349,7 @@ void spellsStinkingCloud(object oTarget = OBJECT_INVALID)
                 //Fire cast spell at event for the specified target
                 SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
                 //Make a Fort Save
-                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC() + GetChangesToSaveDC(oTarget,GetAreaOfEffectCreator())), SAVING_THROW_TYPE_POISON))
+                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, PRCGetSaveDC(oTarget,GetAreaOfEffectCreator()), SAVING_THROW_TYPE_POISON))
                 {
                    float fDelay = GetRandomDelay(0.75, 1.75);
                    //Apply the VFX impact and linked effects
@@ -1579,62 +1578,6 @@ void RemoveAnySpellEffects(int nSpell_ID, object oTarget)
 //------------------------------------------------------------------------------
 // Attempts a dispel on one target, with all safety checks put in.
 //------------------------------------------------------------------------------
-void spellsDispelMagic(object oTarget, int nCasterLevel, effect eVis, effect eImpac, int bAll = TRUE, int bBreachSpells = FALSE)
-{
-    //--------------------------------------------------------------------------
-    // Don't dispel magic on petrified targets
-    // this change is in to prevent weird things from happening with 'statue'
-    // creatures. Also creature can be scripted to be immune to dispel
-    // magic as well.
-    //--------------------------------------------------------------------------
-    if (GetHasEffect(EFFECT_TYPE_PETRIFY, oTarget) == TRUE || GetLocalInt(oTarget, "X1_L_IMMUNE_TO_DISPEL") == 10)
-    {
-        return;
-    }
-
-    effect eDispel;
-    float fDelay = GetRandomDelay(0.1, 0.3);
-    int nId = GetSpellId();
-
-    //--------------------------------------------------------------------------
-    // Fire hostile event only if the target is hostile...
-    //--------------------------------------------------------------------------
-    if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
-    {
-
-        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, nId));
-    }
-    else
-    {
-        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, nId, FALSE));
-    }
-
-    //--------------------------------------------------------------------------
-    // GZ: Bugfix. Was always dispelling all effects, even if used for AoE
-    //--------------------------------------------------------------------------
-    if (bAll == TRUE )
-    {
-        eDispel = EffectDispelMagicAll(nCasterLevel);
-        //----------------------------------------------------------------------
-        // GZ: Support for Mord's disjunction
-        //----------------------------------------------------------------------
-        if (bBreachSpells)
-        {
-            DoSpellBreach(oTarget, 6, 10, nId);
-        }
-    }
-    else
-    {
-        eDispel = EffectDispelMagicBest(nCasterLevel);
-        if (bBreachSpells)
-        {
-           DoSpellBreach(oTarget, 2, 10, nId);
-        }
-    }
-
-    DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
-    DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_INSTANT, eDispel, oTarget));
-}
 
 //------------------------------------------------------------------------------
 // GZ: Aug 27 2003
@@ -1708,58 +1651,6 @@ int GZCanNotUseGazeAttackCheck(object oCreature)
 // Its bad, but its not worse than just dispelling the AoE as the game did until
 // now
 //------------------------------------------------------------------------------
-void spellsDispelAoE(object oTargetAoE, object oCaster, int nCasterLevel)
-{
-    object oCreator = GetAreaOfEffectCreator(oTargetAoE);
-    int nChance;
-    int nId   = GetSpellId();
-    if ( nId == SPELL_LESSER_DISPEL )
-    {
-        nChance = 25;
-    }
-    else if ( nId == SPELL_DISPEL_MAGIC)
-    {
-        nChance = 50;
-    }
-    else if ( nId == SPELL_GREATER_DISPELLING )
-    {
-        nChance = 75;
-    }
-    else if ( nId == SPELL_MORDENKAINENS_DISJUNCTION )
-    {
-        nChance = 100;
-    }
-
-
-    nChance += ((nCasterLevel + GetCasterAbilityModifier(oCaster)) - (10  + GetCasterAbilityModifier(oCreator))*2) ;
-
-    //--------------------------------------------------------------------------
-    // the AI does cheat here, because it can not react as well as a player to
-    // AoE effects. Also DMs are always successful
-    //--------------------------------------------------------------------------
-    if (!GetIsPC(oCaster))
-    {
-        nChance +=30;
-    }
-
-    if (oCaster == oCreator)
-    {
-        nChance = 100;
-    }
-
-    int nRand = Random(100);
-
-    if ((nRand < nChance )|| GetIsDM(oCaster) || GetIsDMPossessed(oCaster))
-    {
-        FloatingTextStrRefOnCreature(100929,oCaster);  // "AoE dispelled"
-        DestroyObject (oTargetAoE);
-    }
-    else
-    {
-        FloatingTextStrRefOnCreature(100930,oCaster); // "AoE not dispelled"
-    }
-
-}
 
 
 

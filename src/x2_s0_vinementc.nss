@@ -14,16 +14,15 @@
 //:: Last Updated By: Georg Zoeller, 14/08/2003
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "NW_I0_SPELLS"
-#include "x0_i0_spells"
+
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-ActionDoCommand(SetAllAoEInts(SPELL_VINE_MINE_ENTANGLE,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     effect eHold = EffectEntangle();
@@ -57,11 +56,11 @@ ActionDoCommand(SetAllAoEInts(SPELL_VINE_MINE_ENTANGLE,OBJECT_SELF, GetSpellSave
                 //Make SR check
                 if(!GetHasSpellEffect(SPELL_ENTANGLE, oTarget))
                 {
-                    if(!MyPRCResistSpell(GetAreaOfEffectCreator(), oTarget,nPenetr))
+                    if(!PRCDoResistSpell(GetAreaOfEffectCreator(), oTarget,nPenetr))
                     {
-                        int nDC = GetChangesToSaveDC(oTarget,GetAreaOfEffectCreator());
+                        int nDC = PRCGetSaveDC(oTarget,GetAreaOfEffectCreator());
                         //Make reflex save
-                        int n =   PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, (GetSpellSaveDC() + nDC),SAVING_THROW_TYPE_NONE,GetAreaOfEffectCreator() );
+                        int n =   PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, (nDC),SAVING_THROW_TYPE_NONE,GetAreaOfEffectCreator() );
                         if(n == 0)
                         {
                            //Apply linked effects

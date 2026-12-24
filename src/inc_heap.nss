@@ -133,7 +133,8 @@ int heap_put_int(object oStore, string sName, int nKey, int nEntry);
 int heap_put_object(object oStore, string sName, int nKey, object oEntry);
 
 /**
- * Heap insertion functions - string.
+ * Heap insertion functions - string
+.
  * Inserts the given key & element pair at a location in the heap
  * determined by the key.
  * Return order of elements inserted with the same key is not defined.
@@ -212,7 +213,8 @@ int heap_remove(object oStore, string sName);
 /* Include section                              */
 //////////////////////////////////////////////////
 
-#include "inc_utility"
+//#include "inc_utility"
+#include "prc_inc_array"        //The only part of inc_utility it needs
 
 
 //////////////////////////////////////////////////

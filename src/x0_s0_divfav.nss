@@ -1,11 +1,23 @@
 //::///////////////////////////////////////////////
-//:: Bless
+//:: Divine Favor
 //:: x0_s0_divfav.nss
 //:: Copyright (c) 2001 Bioware Corp.
 //:://////////////////////////////////////////////
 /*
-+1 bonus to attack and damage for every three
-caster levels (+1 to max +5)  \
+Evocation
+Level:        Clr 1, Pal 1
+Components:   V, S, DF
+Casting Time: 1 standard action
+Range:        Personal
+Target:       You
+Duration:     1 minute
+
+Calling upon the strength and wisdom of a deity,
+you gain a +1 luck bonus on attack and weapon
+damage rolls for every three caster levels you
+have (at least +1, maximum +5). The bonus doesn’t
+apply to spell damage.
+
 NOTE: Official rules say +6, we can only go to +5
  Duration: 1 turn
 */
@@ -14,72 +26,45 @@ NOTE: Official rules say +6, we can only go to +5
 //:: Created On: July 15, 2002
 //:://////////////////////////////////////////////
 //:: VFX Pass By:
-
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+//:: Updated by Strat to fix bug
 
-#include "NW_I0_SPELLS"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    if (!X2PreSpellCastCode()) return;
 
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
+    PRCSetSchool(SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables
-    object oTarget;
+    object oCaster = OBJECT_SELF;
+    int CasterLvl = PRCGetCasterLevel(oCaster);
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    float fDuration = TurnsToSeconds(1); // * Duration 1 turn
+    if(nMetaMagic & METAMAGIC_EXTEND)
+        fDuration *= 2;
+    int nScale = PRCMin(5, PRCMax(1, CasterLvl / 3));
+
     effect eVis = EffectVisualEffect(VFX_IMP_HEAD_HOLY);
 
-
-    effect eImpact = EffectVisualEffect(VFX_FNF_LOS_HOLY_30);
-
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nScale = CasterLvl/ 3;
-    // * must fall between +1 and +5
-    if (nScale < 1)
-        nScale = 1;
-    else
-    if (nScale > 5)
-        nScale = 5;
     // * determine the damage bonus to apply
     effect eAttack = EffectAttackIncrease(nScale);
     effect eDamage = EffectDamageIncrease(nScale, DAMAGE_TYPE_MAGICAL);
-
-
-    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
+    effect eDur  = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
     effect eLink = EffectLinkEffects(eAttack, eDamage);
-    eLink = EffectLinkEffects(eLink, eDur);
-
-    int nDuration = 1; // * Duration 1 turn
+           eLink = EffectLinkEffects(eLink, eDur);
 
     //Apply Impact
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, GetSpellTargetLocation());
-    oTarget = OBJECT_SELF;
+    effect eImpact = EffectVisualEffect(VFX_FNF_LOS_HOLY_30);
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, PRCGetSpellTargetLocation());
 
     //Fire spell cast at event for target
-    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 414, FALSE));
+    SignalEvent(oCaster, EventSpellCastAt(oCaster, SPELL_DIVINE_FAVOR, FALSE));
+
     //Apply VFX impact and bonus effects
-    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
-    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nDuration),TRUE,-1,CasterLvl);
+    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oCaster);
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oCaster, fDuration, TRUE, SPELL_DIVINE_FAVOR, CasterLvl);
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
+    PRCSetSchool();
 }
-

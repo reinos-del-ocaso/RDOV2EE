@@ -5,7 +5,7 @@
 /** @file
     Determines whether the list can be scrolled
     backwards anymore.
-    
+
     @author Primogenitor
 */
 //:://////////////////////////////////////////////

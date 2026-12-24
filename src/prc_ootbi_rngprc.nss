@@ -11,7 +11,7 @@
 //:: Modified On: 21.2.2006
 //:://////////////////////////////////////////////
 
-#include "prc_alterations"
+#include "prc_inc_combat"
 #include "psi_inc_psifunc"
 
 void main()
@@ -29,7 +29,7 @@ void main()
     
     // This weapon can only be used with a Longbow or Shortbow
     object oItem = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
-    if(GetBaseItemType(oItem) == BASE_ITEM_LONGBOW || GetBaseItemType(oItem) == BASE_ITEM_SHORTBOW)
+    if(!GetBaseItemType(oItem) == BASE_ITEM_LONGBOW && !GetBaseItemType(oItem) == BASE_ITEM_SHORTBOW)
     {
         FloatingTextStringOnCreature("You must have a bow equipped to use Ranged Precision", oPC, FALSE);
         return;
@@ -53,7 +53,8 @@ void main()
     else
     {
     	// So as not to penalize the player, this script performs a full attack round if the target is outside of the distance
-    	FloatingTextStringOnCreature("You are too far away to use Ranged Precision", oPC, FALSE);
+    	// Stops him from being told the wrong error message.
+    	if (nCrittable) FloatingTextStringOnCreature("You are too far away to use Ranged Precision", oPC, FALSE);
     	FloatingTextStringOnCreature("Performing a full attack action", oPC, FALSE);
 	PerformAttackRound(oTarget, oPC, eDummy);
     }

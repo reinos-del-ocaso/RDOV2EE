@@ -1,3 +1,4 @@
+#include "inc_debug"
 //#include "inc_utility" //reemplazado por inc_debug
 //#include "inc_debug"
 #include "Leto_SQL_inc"
@@ -113,12 +114,8 @@ string GetBicFileName(object oPC);
 //if nDestroyOriginal is set then PCs will be booted and non-pcs will be destroyed
 object RunStackedLetoScriptOnObject(object oObject, string sLetoTag = "OBJECT",    string sType = "SCRIPT", string sPollScript = "", int nDestroyOriginal = TRUE);
 
-const int DEBUG = FALSE;
+// const int DEBUG = FALSE; (lo define inc_debug)
 
-void DoDebug(string s)
-{
-    WriteTimestampedLogEntry(s);
-}
 
 string GetNWNDir()
 {

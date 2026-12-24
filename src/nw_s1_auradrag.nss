@@ -17,7 +17,7 @@
 //:: Created By: Preston Watamaniuk
 //:: Created On: April 17, 2001
 //:://////////////////////////////////////////////
-#include "nw_i0_spells"
+#include "prc_alterations"
 
 // Modified 2004/01/30 (Brian Greinke)
 // Added disable/reenable support
@@ -26,12 +26,12 @@ void main()
     //first, look to see if effect is already activated
     if ( GetHasSpellEffect(SPELLABILITY_DRAGON_FEAR, OBJECT_SELF) )
     {
-        RemoveSpellEffects( SPELLABILITY_DRAGON_FEAR, OBJECT_SELF, OBJECT_SELF );
+        PRCRemoveSpellEffects( SPELLABILITY_DRAGON_FEAR, OBJECT_SELF, OBJECT_SELF );
         return;
     }
 
     effect eAOE = EffectAreaOfEffect(36);
-    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAOE, OBJECT_SELF, HoursToSeconds(100));
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eAOE, OBJECT_SELF, HoursToSeconds(100));
 
 
 }

@@ -8,68 +8,29 @@
 //:: Created By: Stratovarius
 //:: Created On: March 4, 2006
 //:://////////////////////////////////////////////
-
-#include "nw_i0_spells"
+#include "prc_alterations"
 
 void main()
 {
+    string nMesA = "";
     object oPC = PRCGetSpellTargetObject();
-    
-    // Removes effects
-    RemoveEffectsFromSpell(oPC, GetSpellId());
-    if(DEBUG) DoDebug("Shou Flurry All: Removing Spell Effects");
-    
-          string nMesA = "";
-          object oArmorA = GetItemInSlot(INVENTORY_SLOT_CHEST, oPC);
-          object oWeapRA = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
-          object oWeapLA = GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC);
-
-          int armorTypeA = GetArmorType(oArmorA);
-          int iShouA = GetLevelByClass(CLASS_TYPE_SHOU, oPC);
-          int monkLevelA = GetLevelByClass(CLASS_TYPE_MONK, oPC);
-          int numAddAttacksA = 0;
-          int attackPenaltyA = 0;
-
-
-           if(iShouA == 5)
-          {
-              numAddAttacksA = 1;
-              attackPenaltyA = 2;
-              if(DEBUG) DoDebug("Shou Flurry All: Shou Disciple level is 5");
-          }
-
-          if(monkLevelA > 0 && GetBaseItemType(oWeapRA) == BASE_ITEM_KAMA)
-          {
-              numAddAttacksA = 0;
-              attackPenaltyA = 0;
-              nMesA = "*No Extra Attacks Gained by Kama Monks!*";
-              if(DEBUG) DoDebug("Shou Flurry All: Kama Monk");
-          }
-
-
-
 
     //check armor type
-    if(armorTypeA < ARMOR_TYPE_MEDIUM)
+    if(GetArmorType(GetItemInSlot(INVENTORY_SLOT_CHEST, oPC)) < ARMOR_TYPE_MEDIUM)
     {
-        if(DEBUG) DoDebug("Shou Flurry All: Armour is light");
-        if(isNotShield(oWeapLA) )
+        if(GetLevelByClass(CLASS_TYPE_SHOU, oPC) > 4 && isNotShield(GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC))
+        && !(GetLevelByClass(CLASS_TYPE_MONK, oPC) && GetBaseItemType(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC)) == BASE_ITEM_KAMA))
         {
-            if(DEBUG) DoDebug("Shou Flurry All: Shou Disciple not carrying a shield");
-            effect addAttA = SupernaturalEffect( EffectModifyAttacks(numAddAttacksA) );
-            effect attPenA = SupernaturalEffect( EffectAttackDecrease(attackPenaltyA) );
-            effect eLinkA = EffectLinkEffects(addAttA, attPenA);
+            effect eLinkA = EffectLinkEffects(EffectModifyAttacks(1), EffectAttackDecrease(2));
+                   eLinkA = SupernaturalEffect(eLinkA);
             ApplyEffectToObject(DURATION_TYPE_PERMANENT, eLinkA, oPC);
-            SetLocalInt(oPC, "HasMFlurry", 2);
-                    nMesA = "*Martial Flurry Activated*";
-                    if(DEBUG) DoDebug("Shou Flurry All: Applied Spell Effects");
+            nMesA = "*Martial Flurry Activated*";
         }
+        else
+            nMesA = "*Invalid Weapon.  Ability Not Activated!*";
     }
     else
-    {
-        nMesA = "*Invalid Weapon.  Ability Not Activated!*";
-    }
+        nMesA = "*Your armour is to heavy to use this ability*";
 
     FloatingTextStringOnCreature(nMesA, oPC, FALSE);
-    if(DEBUG) DoDebug("Shou Flurry All: Exiting script");
 }

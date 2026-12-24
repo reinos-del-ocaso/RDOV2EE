@@ -1,3 +1,4 @@
+#include "inc_epicspells"
 //::///////////////////////////////////////////////
 //:: Greater Ruin
 //:: X2_S2_Ruin

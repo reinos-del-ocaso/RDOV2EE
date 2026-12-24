@@ -5,7 +5,7 @@
 //:: Created By: Script Wizard
 //:: Created On: 19/12/2005 02:56:05 p.m.
 //:://////////////////////////////////////////////
-void main()
+int StartingConditional() // (12/2026) es condicion de dialogo
 {
    int iResult;
 

@@ -22,40 +22,32 @@
 //:://////////////////////////////////////////////
 
 //compiler would completely crap itself unless this include was here
-#include "inc_2dacache"
-#include "spinc_common"
+//#include "prc_alterations"
+//#include "inc_2dacache"
+#include "prc_inc_spells"
 
-void ApplyLashing(object oPC) //ripped off the tempest
+/* void ApplyLashing(object oPC) //ripped off the tempest
 {
     if(!GetHasSpellEffect(SPELL_LASHER_LASHW, oPC))
-    {
         ActionCastSpellOnSelf(SPELL_LASHER_LASHW);
-    }
-}
+} */
 
-void ApplyBonuses(object oPC, object oWeapon)
+/* void ApplyBonuses(object oPC, object oWeapon)
 {
     object oSkin = GetPCSkin(oPC);
-    int iClassLevel = (GetLevelByClass(CLASS_TYPE_LASHER));
+    int iClassLevel = GetLevelByClass(CLASS_TYPE_LASHER, oPC);
 
     object oOffHand = GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC);
     //counters the +2 damage on the offhand weapon
     if(GetIsObjectValid(oOffHand) && oOffHand == oWeapon)
         AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyDamagePenalty(2), oOffHand, 9999.0);
 
-    string sMessage = "";
     if(GetBaseItemType(oWeapon) != BASE_ITEM_WHIP)  //assumes off-hand can't be whip
         return;
-    if(GetLocalInt(oWeapon, "Lasher_Whip_Bonus")) return;
 
-    if(iClassLevel > 1 && !GetHasFeat(FEAT_IMPROVED_KNOCKDOWN))    //improved knockdown (whip)
+    if(iClassLevel > 1 && !GetHasFeat(FEAT_IMPROVED_TRIP))    //improved trip (whip)
     {
-        IPSafeAddItemProperty(oSkin,
-            PRCItemPropertyBonusFeat(IP_CONST_FEAT_KNOCKDOWN)  //for radial inclusion
-            );
-        IPSafeAddItemProperty(oSkin,
-            PRCItemPropertyBonusFeat(IP_CONST_FEAT_IMPROVED_KNOCKDOWN)
-            );
+        IPSafeAddItemProperty(oSkin, PRCItemPropertyBonusFeat(IP_CONST_FEAT_IMPROVED_TRIP));
     }
 
     if(iClassLevel > 3)    //lashing whip
@@ -66,22 +58,14 @@ void ApplyBonuses(object oPC, object oWeapon)
             AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyDamagePenalty(2), oOffHand, 9999.0);
     }
 
-    if(iClassLevel > 5 && !GetHasFeat(FEAT_IMPROVED_DISARM))    //improved disarm (whip)
+    if(iClassLevel > 5 && !GetHasFeat(FEAT_PRC_IMP_DISARM))    //improved disarm (whip)
     {
-        IPSafeAddItemProperty(oSkin,
-                PRCItemPropertyBonusFeat(IP_CONST_FEAT_DISARM) //in case the whip doesn't have it
-                );
-        IPSafeAddItemProperty(oSkin,
-                PRCItemPropertyBonusFeat(IP_CONST_FEAT_IMPROVED_DISARM)
-                );
+        IPSafeAddItemProperty(oSkin, PRCItemPropertyBonusFeat(IP_CONST_FEAT_PRC_IMPROVED_DISARM));
     }
-
-    SetLocalInt(oWeapon, "Lasher_Whip_Bonus", 1);
-    if(iClassLevel > 2)
-        FloatingTextStringOnCreature(sMessage, oPC, FALSE);
 }
+ */
 
-void RemoveBonuses(object oPC, object oWeapon)
+/* void RemoveBonuses(object oPC, object oWeapon)
 {
     object oSkin = GetPCSkin(oPC);
 
@@ -92,12 +76,10 @@ void RemoveBonuses(object oPC, object oWeapon)
         return;     //it's the off-hand weapon being equipped here
 
     int iClassLevel = (GetLevelByClass(CLASS_TYPE_LASHER));
-    string sMessage = "";
+
     if (GetBaseItemType(oWeapon) != BASE_ITEM_WHIP)
         return;
 
-    if(GetLocalInt(oWeapon, "Lasher_Whip_Bonus"))
-    {
         if(iClassLevel > 1)    //improved knockdown (whip)
         {
             RemoveSpecificProperty(oSkin, ITEM_PROPERTY_BONUS_FEAT,
@@ -109,7 +91,7 @@ void RemoveBonuses(object oPC, object oWeapon)
         }
 
         if(GetHasSpellEffect(SPELL_LASHER_LASHW, oPC)) //lashing whip
-            RemoveEffectsFromSpell(oPC, SPELL_LASHER_LASHW);
+            PRCRemoveEffectsFromSpell(oPC, SPELL_LASHER_LASHW);
 
         if(iClassLevel > 5)    //improved disarm (whip)
         {
@@ -123,26 +105,155 @@ void RemoveBonuses(object oPC, object oWeapon)
 
         if(GetHasSpellEffect(SPELL_LASHER_CRACK_FATE, oPC))
         {
-            RemoveEffectsFromSpell(oPC, SPELL_LASHER_CRACK_FATE);
+            PRCRemoveEffectsFromSpell(oPC, SPELL_LASHER_CRACK_FATE);
             FloatingTextStringOnCreature("*Crack of Fate Deactivated*", oPC, FALSE);
         }
         if(GetHasSpellEffect(SPELL_LASHER_CRACK_DOOM, oPC))
         {
-            RemoveEffectsFromSpell(oPC, SPELL_LASHER_CRACK_DOOM);
+            PRCRemoveEffectsFromSpell(oPC, SPELL_LASHER_CRACK_DOOM);
             FloatingTextStringOnCreature("*Crack of Doom Deactivated*", oPC, FALSE);
         }
+}
+ */
 
-        DeleteLocalInt(oWeapon, "Lasher_Whip_Bonus");
-    }
+void RemoveFeatBonuses(object oPC)
+{
+    object oSkin = GetPCSkin(oPC);
+	
+	if(DEBUG) DoDebug("prc_lasher: Running RemoveFeatBonuses");
+
+	if(GetHasSpellEffect(SPELL_LASHER_CRACK_FATE, oPC))
+	{
+		PRCRemoveEffectsFromSpell(oPC, SPELL_LASHER_CRACK_FATE);
+		FloatingTextStringOnCreature("*Crack of Fate Deactivated*", oPC, FALSE);
+	}
+	if(GetHasSpellEffect(SPELL_LASHER_CRACK_DOOM, oPC))
+	{
+		PRCRemoveEffectsFromSpell(oPC, SPELL_LASHER_CRACK_DOOM);
+		FloatingTextStringOnCreature("*Crack of Doom Deactivated*", oPC, FALSE);
+	}
+}
+
+void ApplyWhipBonuses(object oPC, object oWhip, int iClassLevel)
+{
+    if (!GetIsObjectValid(oWhip)) return;
+	
+    // Only apply bonuses if the item is a whip
+    if (GetBaseItemType(oWhip) != BASE_ITEM_WHIP) return;
+
+    if(DEBUG) DoDebug("prc_lasher: Running ApplyWhipBonuses");
+
+    RemoveSpecificProperty(oWhip, ITEM_PROPERTY_DAMAGE_BONUS, IP_CONST_DAMAGETYPE_SLASHING, IP_CONST_DAMAGEBONUS_2, 1, "SLASHING_WHIP", -1, DURATION_TYPE_TEMPORARY);		
+
+    object oSkin = GetPCSkin(oPC);
+
+    if(iClassLevel > 1 /* && !GetHasFeat(FEAT_IMPROVED_TRIP) */)
+        IPSafeAddItemProperty(oSkin, PRCItemPropertyBonusFeat(IP_CONST_FEAT_IMPROVED_TRIP));
+
+    if(iClassLevel > 5 /* && !GetHasFeat(FEAT_PRC_IMP_DISARM) */)
+        IPSafeAddItemProperty(oSkin, PRCItemPropertyBonusFeat(IP_CONST_FEAT_PRC_IMPROVED_DISARM));
+
+    itemproperty ip = ItemPropertyDamageBonus(IP_CONST_DAMAGETYPE_SLASHING, IP_CONST_DAMAGEBONUS_2);
+    IPSafeAddItemProperty(oWhip, ip, 9999.0f);
+    SetLocalInt(oWhip, "SLASHING_WHIP", 1);
 }
 
 void main()
 {
+    //Declare main variables.
+    int nEvent = GetRunningEvent();
+    object oPC;
+    switch(nEvent)
+    {
+        case EVENT_ONPLAYEREQUIPITEM:   oPC = GetItemLastEquippedBy();   break;
+        case EVENT_ONPLAYERUNEQUIPITEM: oPC = GetItemLastUnequippedBy(); break;
+        //case EVENT_ONHEARTBEAT:         oPC = OBJECT_SELF;               break;
+
+        default:
+            oPC = OBJECT_SELF;
+    }
+	
+	object oSkin = GetPCSkin(oPC);
+	
+    int iClassLevel = GetLevelByClass(CLASS_TYPE_LASHER, oPC);
+	
+	if (nEvent == FALSE)
+	{
+		if(DEBUG) DoDebug("prc_lasher: Registering Events");
+		AddEventScript(oPC, EVENT_ONPLAYEREQUIPITEM, "prc_lasher", TRUE, FALSE);
+		AddEventScript(oPC, EVENT_ONPLAYERUNEQUIPITEM, "prc_lasher", TRUE, FALSE);			
+	}	
+	else if (nEvent == EVENT_ONPLAYEREQUIPITEM)
+	{
+		if (!GetIsObjectValid(oPC)) return;
+		{	
+			if(DEBUG) DoDebug("prc_lasher: Running EVENT_ONPLAYEREQUIPITEM");
+				
+			object oMain = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
+			object oOff  = GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC);
+
+			ApplyWhipBonuses(oPC, oMain, iClassLevel);
+			ApplyWhipBonuses(oPC, oOff, iClassLevel);			
+		}
+	}
+	else if (nEvent == EVENT_ONPLAYERUNEQUIPITEM)
+	{
+		if(DEBUG) DoDebug("prc_lasher: Running EVENT_ONPLAYERUNEQUIPITEM");
+					
+		object oItem = GetItemLastUnequipped();
+		object oMain = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
+		
+		if (GetIsObjectValid(oItem) && GetBaseItemType(oItem) == BASE_ITEM_WHIP)
+		{
+			if(iClassLevel > 1)    //improved knockdown (whip)
+			{
+				if(DEBUG) DoDebug("prc_lasher: Removing Improved Trip (Whip)");
+				RemoveSpecificProperty(oSkin, ITEM_PROPERTY_BONUS_FEAT,	IP_CONST_FEAT_IMPROVED_TRIP);
+			}						
+					
+			if(iClassLevel > 5)    //improved disarm (whip)
+			{
+				if(DEBUG) DoDebug("prc_lasher: Removing Improved Disarm (Whip)");
+				RemoveSpecificProperty(oSkin, ITEM_PROPERTY_BONUS_FEAT, IP_CONST_FEAT_IMPROVED_DISARM);
+			}	
+
+			RemoveSpecificProperty(oItem, ITEM_PROPERTY_DAMAGE_BONUS, IP_CONST_DAMAGETYPE_SLASHING, IP_CONST_DAMAGEBONUS_2, 1, "SLASHING_WHIP", -1, DURATION_TYPE_TEMPORARY);
+
+			if(DEBUG) DoDebug("prc_lasher: Removing Class Ability Bonuses");
+			RemoveFeatBonuses(oPC);	
+						
+		}	
+	}
+}
+
+
+
+		// OFF HAND
+/* 		if (GetIsObjectValid(oOff) && GetBaseItemType(oOff) == BASE_ITEM_WHIP)
+		{
+			itemproperty ipCheck = GetFirstItemProperty(oOff);
+			while (GetIsItemPropertyValid(ipCheck))
+			{
+				if (GetItemPropertyType(ipCheck) == ITEM_PROPERTY_DAMAGE_BONUS &&
+					GetItemPropertySubType(ipCheck) == IP_CONST_DAMAGETYPE_SLASHING &&
+					GetItemPropertyCostTableValue(ipCheck) == IP_CONST_DAMAGEBONUS_2)
+				{
+					RemoveItemProperty(oOff, ipCheck);
+				}
+				ipCheck = GetNextItemProperty(oOff);
+			}
+
+			itemproperty ip = ItemPropertyDamageBonus(IP_CONST_DAMAGETYPE_SLASHING, IP_CONST_DAMAGEBONUS_2);
+			AddItemProperty(DURATION_TYPE_PERMANENT, ip, oOff);
+		}
+	} */
+
+
+/* void main()
+{
     object oPC = OBJECT_SELF;
     object oWeapon;
     int iEquip = GetLocalInt(oPC,"ONEQUIP");  //2 = equip, 1 = unequip
-    int iRest = GetLocalInt(oPC,"ONREST");  //1 = rest finished
-    int iEnter = GetLocalInt(oPC,"ONENTER");  //1 = rest finished
 
     if(iEquip == 2) //OnEquip
     {
@@ -154,10 +265,10 @@ void main()
         oWeapon = GetPCItemLastUnequipped();
         RemoveBonuses(oPC, oWeapon);
     }
-    if(iEnter == 1)
+    if(GetLocalInt(oPC,"ONENTER") == 1)
     {
         oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
         ApplyBonuses(oPC, oWeapon);
     }
 
-}
+} */

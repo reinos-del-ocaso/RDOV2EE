@@ -11,23 +11,46 @@
 //:: Created On: July 13, 2004
 //:://////////////////////////////////////////////
 
-#include "inc_item_props"
+#include "prc_alterations"
 #include "prc_class_const"
+#include "prc_inc_sbheir"
 
 void main()
 {
-    //Declare main variables.
     object oPC = OBJECT_SELF;
-    object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
-    int iDur = (GetLevelByClass(CLASS_TYPE_SHINING_BLADE,oPC) + GetAbilityModifier(ABILITY_CHARISMA));
 
-	if (GetLocalInt(oPC, "SBWeap") == TRUE) return;
+    //Calculate bonus duration
 
-	    if (GetBaseItemType(oWeapon) == BASE_ITEM_LONGSWORD)
-	    {
-	    AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyDamageBonus(IP_CONST_DAMAGETYPE_ELECTRICAL, DAMAGE_BONUS_1d6), oWeapon, RoundsToSeconds(iDur));
-	    AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyDamageBonusVsAlign(IP_CONST_ALIGNMENTGROUP_EVIL, IP_CONST_DAMAGETYPE_DIVINE, DAMAGE_BONUS_2d6), oWeapon, RoundsToSeconds(iDur));
-	    SetLocalInt(oPC, "SBWeap", TRUE);
-	    DelayCommand(RoundsToSeconds(iDur), DeleteLocalInt(oPC, "SBWeap"));
-	    }
+    int nCharisma = GetAbilityModifier(ABILITY_CHARISMA, oPC);
+    if (nCharisma < 0) nCharisma = 0;
+    int nDuration = (GetLevelByClass(CLASS_TYPE_SHINING_BLADE,oPC)) + nCharisma;
+
+    //Get the wielded weapons
+
+    object oOnHandWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
+    object oOffHandWeapon = GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC);
+    int bOnHand = (GetBaseItemType(oOnHandWeapon) == BASE_ITEM_LONGSWORD);
+    int bOffHand = (GetBaseItemType(oOffHandWeapon) == BASE_ITEM_LONGSWORD);
+
+    //Apply the bonuses
+    
+    if (bOnHand)
+        HolyBlade_ApplyProperties(oOnHandWeapon, nDuration);
+
+    if (bOffHand)
+        HolyBlade_ApplyProperties(oOffHandWeapon, nDuration);
+
+    //Schedule the bonuses to expire
+    
+    SetLocalInt(oPC, PRC_ShiningBlade_Duration, nDuration);
+    SetLocalInt(oPC, PRC_ShiningBlade_Level, SHINING_BLADE_LEVEL_HOLY);
+    ShiningBlade_ScheduleBonusExpiration(oPC, nDuration, SHINING_BLADE_LEVEL_HOLY);
+
+    //If bonuses not applied, tell why
+
+    if(!bOnHand && !bOffHand)
+    {
+        FloatingTextStringOnCreature(GetStringByStrRef(60541+0x01000000), oPC, FALSE);
+        IncrementRemainingFeatUses(oPC, FEAT_HOLY_BLADE);
+    }
 }

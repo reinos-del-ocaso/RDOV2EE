@@ -14,9 +14,6 @@
 //:: Created On: Feb/21/04
 //:://////////////////////////////////////////////
 
-#include "NW_I0_SPELLS"
-#include "X2_inc_switches"
-#include "prc_class_const"
 #include "prc_inc_combat"
 
 void main()
@@ -33,7 +30,7 @@ void main()
     string sSuccess = "*Pain Touch Hit*";
     string sMiss = "*Pain Touch Miss*";
 
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
 
     if (GetIsObjectValid(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, OBJECT_SELF)))
         iDam = armedDamage;
@@ -41,5 +38,6 @@ void main()
         iDam = unarmDamage;
 
     PerformAttackRound(oTarget, OBJECT_SELF, eVis, 0.0, 0, iDam, DAMAGE_TYPE_NEGATIVE, FALSE, sSuccess, sMiss);
+ActionAttack(oTarget);
 }
 

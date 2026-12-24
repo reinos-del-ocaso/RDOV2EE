@@ -7,19 +7,18 @@
 //:://////////////////////////////////////////////
 //:: Created By: Oni5115
 //:://////////////////////////////////////////////
-
-#include "x0_i0_spells"
+#include "prc_alterations"
 void main()
 {
 
-    if (GetHasEffect(EFFECT_TYPE_SILENCE, OBJECT_SELF))
+    if (PRCGetHasEffect(EFFECT_TYPE_SILENCE, OBJECT_SELF))
     {
         FloatingTextStrRefOnCreature(85764,OBJECT_SELF); // not useable when silenced
         return;
     }
     
     effect eAttack = EffectAttackIncrease(1);
-    effect eDamage = EffectDamageIncrease(1, DAMAGE_TYPE_BLUDGEONING);
+    effect eDamage = EffectDamageIncrease(DAMAGE_BONUS_1, DAMAGE_TYPE_BLUDGEONING);
     effect eSaveFear = EffectSavingThrowIncrease(SAVING_THROW_ALL, 2, SAVING_THROW_TYPE_FEAR);
     effect eSaveCharm = EffectSavingThrowIncrease(SAVING_THROW_ALL, 2, SAVING_THROW_TYPE_MIND_SPELLS);
 
@@ -34,7 +33,7 @@ void main()
     while(GetIsObjectValid(oTarget) )
     {
          // Does not gain benefit if silenced or deaf
-         if (!GetHasEffect(EFFECT_TYPE_SILENCE, oTarget) && !GetHasEffect(EFFECT_TYPE_DEAF, oTarget))
+         if (!PRCGetHasEffect(EFFECT_TYPE_SILENCE, oTarget) && !PRCGetHasEffect(EFFECT_TYPE_DEAF, oTarget))
          {              
               if(GetIsFriend(oTarget) )
               {

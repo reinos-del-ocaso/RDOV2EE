@@ -11,11 +11,12 @@
 //:: Created On: December 24, 2004
 //:://////////////////////////////////////////////
 
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
-SPSetSchool(SPELL_SCHOOL_NECROMANCY);
+PRCSetSchool(SPELL_SCHOOL_NECROMANCY);
 /*
   Spellcast Hook Code
   Added 2003-06-20 by Georg
@@ -31,12 +32,12 @@ SPSetSchool(SPELL_SCHOOL_NECROMANCY);
     }
 
 // End of Spell Cast Hook
-    location locTarget = GetSpellTargetLocation();
+    location locTarget = PRCGetSpellTargetLocation();
     effect eVis = EffectVisualEffect(VFX_IMP_REDUCE_ABILITY_SCORE);
     effect eDam;
     int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nPenetr = nCasterLvl + SPGetPenetr(OBJECT_SELF);
-    int nMetaMagic = SPGetMetaMagic();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nMax = GetHitDice(OBJECT_SELF);
     int nCount = 0;
     int nDC, nDamage;
@@ -44,7 +45,7 @@ SPSetSchool(SPELL_SCHOOL_NECROMANCY);
 
 
     //Declare the spell shape, size and the location.  Capture the first target object in the shape.
-    object oTarget = GetFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_SMALL, locTarget);
+    object oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_SMALL, locTarget);
     //Cycle through the targets within the spell shape until an invalid object is captured.
     while(oTarget != OBJECT_INVALID && nCount <= nMax)
     {
@@ -54,19 +55,19 @@ SPSetSchool(SPELL_SCHOOL_NECROMANCY);
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_POX));
             //Get a random delay
-            fDelay = GetRandomDelay(0.5, 1.0);
+            fDelay = PRCGetRandomDelay(0.5, 1.0);
 
             //Only living targets
-            if(MyPRCGetRacialType(oTarget) != RACIAL_TYPE_CONSTRUCT && MyPRCGetRacialType(oTarget) != RACIAL_TYPE_UNDEAD)
+            if(PRCGetIsAliveCreature(oTarget))
             {
                 //We have a valid target, increment counter
                 nCount++;
 
-                if(!MyPRCResistSpell(OBJECT_SELF, oTarget, nPenetr, fDelay))
+                if(!PRCDoResistSpell(OBJECT_SELF, oTarget, nPenetr, fDelay))
                 {
                     nDC = PRCGetSaveDC(oTarget, OBJECT_SELF);
                     //Roll damage for each target and resolve metamagic
-                    nDamage = SPGetMetaMagicDamage(-1, 1, 4, 0, 0, nMetaMagic);
+                    nDamage = PRCGetMetaMagicDamage(-1, 1, 4, 0, 0, nMetaMagic);
 
                     if(/*Fort Save*/ !PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_SPELL, OBJECT_SELF, fDelay))
                     {
@@ -74,7 +75,7 @@ SPSetSchool(SPELL_SCHOOL_NECROMANCY);
                         //eDam = EffectAbilityDecrease(ABILITY_CONSTITUTION, nDamage);
                         // Apply effects to the currently selected target.
                         //DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eDam, oTarget, 0.0f, FALSE, -1, nCasterLvl));
-                        DelayCommand(fDelay, ApplyAbilityDamage(oTarget, ABILITY_CONSTITUTION, nDamage, DURATION_TYPE_PERMANENT, TRUE, 0.0f, FALSE, -1, nCasterLvl));
+                        DelayCommand(fDelay, ApplyAbilityDamage(oTarget, ABILITY_CONSTITUTION, nDamage, DURATION_TYPE_PERMANENT, TRUE, 0.0f, FALSE));
                         DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
                     }// end if - fort save
                 }// end if - spell resist
@@ -85,5 +86,5 @@ SPSetSchool(SPELL_SCHOOL_NECROMANCY);
     }// end while - target getting
 
 // Getting rid of the integer used to hold the spells spell school
-SPSetSchool();
+PRCSetSchool();
 }

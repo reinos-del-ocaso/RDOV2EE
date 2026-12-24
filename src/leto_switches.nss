@@ -1,6 +1,2 @@
-int GetPRCSwitch(string sSwitch);
+#include "prc_inc_switch"
 
-int GetPRCSwitch(string sSwitch)
-{
-    return GetLocalInt(GetModule(), sSwitch);
-}

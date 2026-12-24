@@ -17,22 +17,19 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
-
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
- ActionDoCommand(SetAllAoEInts(SPELL_GHOUL_TOUCH,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     object oTarget = GetEnteringObject();
     effect eVis = EffectVisualEffect(VFX_IMP_DOOM);
     effect eAttack = EffectAttackDecrease(2);
-    effect eDamage = EffectDamageDecrease(2);
+    effect eDamage = EffectDamageDecrease(2, DAMAGE_TYPE_BLUDGEONING|DAMAGE_TYPE_PIERCING|DAMAGE_TYPE_SLASHING);
     effect eSave = EffectSavingThrowDecrease(SAVING_THROW_ALL, 2);
     effect eSkill = EffectSkillDecrease(SKILL_ALL_SKILLS, 2);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
@@ -45,7 +42,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
 
     if(!GetIsReactionTypeFriendly(oTarget) || GetAreaOfEffectCreator() != oTarget)
     {
-        if(!MyPRCResistSpell(GetAreaOfEffectCreator(), oTarget) && !PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,GetAreaOfEffectCreator()))))
+        if(!PRCDoResistSpell(GetAreaOfEffectCreator(), oTarget) && !PRCMySavingThrow(SAVING_THROW_FORT, oTarget, PRCGetSaveDC(oTarget,GetAreaOfEffectCreator())) && PRCGetIsAliveCreature(oTarget))
         {
             SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(2+d6()));
             SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);

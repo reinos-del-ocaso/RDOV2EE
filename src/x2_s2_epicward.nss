@@ -15,13 +15,7 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 15, 2003 for PRC stuff
-#include "prc_alterations"
-
-#include "nw_i0_spells"
-
-#include "x2_inc_spellhook"
-
-
+#include "prc_inc_spells"
 
 void main()
 {
@@ -44,7 +38,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
 
 // End of Spell Cast Hook
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     int nDuration = PRCGetCasterLevel(OBJECT_SELF);
     //Fire cast spell at event for the specified target
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId(), FALSE));
@@ -57,7 +51,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     // * Brent, Nov 24, making extraodinary so cannot be dispelled
     eLink = ExtraordinaryEffect(eLink);
 
-    RemoveEffectsFromSpell(OBJECT_SELF, GetSpellId());
+    PRCRemoveEffectsFromSpell(OBJECT_SELF, GetSpellId());
     //Apply the armor bonuses and the VFX impact
     ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration));
 

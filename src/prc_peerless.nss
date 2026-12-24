@@ -1,9 +1,4 @@
-#include "inc_item_props"
-#include "prc_inc_clsfunc"
-#include "prc_feat_const"
-#include "prc_spell_const"
-#include "prc_class_const"
-#include "x2_inc_itemprop" // for checking if item is a weapon
+#include "prc_alterations"
 
 /// +3 on Craft Weapon /////////
 void Expert_Bowyer(object oPC, object oSkin, int nBowyer)
@@ -18,16 +13,16 @@ void Expert_Bowyer(object oPC, object oSkin, int nBowyer)
 void CheckPowerShot(object oPC)
 {
       int bHasSpellActive = FALSE;
-      
+
       // if the feat is active, remove the spell's effects.
       if(GetHasSpellEffect(SPELL_PA_POWERSHOT, oPC) ||
          GetHasSpellEffect(SPELL_PA_IMP_POWERSHOT, oPC) ||
          GetHasSpellEffect(SPELL_PA_SUP_POWERSHOT, oPC))
       {
          FloatingTextStringOnCreature("*Power Shot Deactivated - No Bow Equipped*", OBJECT_SELF, FALSE);
-         RemoveSpellEffects(SPELL_PA_POWERSHOT, OBJECT_SELF, OBJECT_SELF);
-	 RemoveSpellEffects(SPELL_PA_IMP_POWERSHOT, OBJECT_SELF, OBJECT_SELF);
-	 RemoveSpellEffects(SPELL_PA_SUP_POWERSHOT, OBJECT_SELF, OBJECT_SELF);
+         PRCRemoveSpellEffects(SPELL_PA_POWERSHOT, OBJECT_SELF, OBJECT_SELF);
+	 PRCRemoveSpellEffects(SPELL_PA_IMP_POWERSHOT, OBJECT_SELF, OBJECT_SELF);
+	 PRCRemoveSpellEffects(SPELL_PA_SUP_POWERSHOT, OBJECT_SELF, OBJECT_SELF);
       }
 }
 

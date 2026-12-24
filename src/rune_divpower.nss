@@ -1,3 +1,4 @@
+#include "nw_i0_spells"
 //::///////////////////////////////////////////////
 //:: Divine Power
 //:: NW_S0_DivPower.nss

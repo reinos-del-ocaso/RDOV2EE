@@ -4,63 +4,63 @@
 //:: Copyright (c) 2002 Bioware Corp.
 //:://////////////////////////////////////////////
 /*
-1d3 points of acid damage to one target.
+Acid Splash
+Conjuration (Creation) [Acid]
+Level:            Sor/Wiz 0
+Components:       V, S
+Casting Time:     1 standard action
+Range:            Close (25 ft. + 5 ft./2 levels)
+Effect:           One missile of acid
+Duration:         Instantaneous
+Saving Throw:     None
+Spell Resistance: No
+
+You fire a small orb of acid at the target. You
+must succeed on a ranged touch attack to hit your
+target. The orb deals 1d3 points of acid damage.
+
 */
 //:://////////////////////////////////////////////
 //:: Created By: Brent
 //:: Created On: July 17 2002
 //:://////////////////////////////////////////////
-
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+#include "prc_inc_sp_tch"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    if (!X2PreSpellCastCode()) return;
 
-*/
+    PRCSetSchool(SPELL_SCHOOL_CONJURATION);
 
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
-   //Declare major variables
-    object oTarget = GetSpellTargetObject();
-    int nCasterLevel = PRCGetCasterLevel(OBJECT_SELF);
-    nCasterLevel +=SPGetPenetr();
-
+    //Declare major variables
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int EleDmg = ChangedElementalDamage(oCaster, DAMAGE_TYPE_ACID);
     effect eVis = EffectVisualEffect(VFX_IMP_ACID_S);
+
     if(!GetIsReactionTypeFriendly(oTarget))
     {
         //Fire cast spell at event for the specified target
-        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 424));
-        //Make SR Check
-        if(!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLevel))
+        SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_ACID_SPLASH));
+
+        int iAttackRoll = PRCDoRangedTouchAttack(oTarget);
+        if(iAttackRoll > 0)
         {
-            //Set damage effect
-            int nDamage =  MyMaximizeOrEmpower(3, 1, GetMetaMagicFeat());
-            effect eBad = EffectDamage(nDamage, SPGetElementalDamageType(DAMAGE_TYPE_ACID));
+            int nDamage = PRCMaximizeOrEmpower(3, 1, nMetaMagic);
+            // Acid Sheath adds +1 damage per die to acid descriptor spells
+            if (GetHasDescriptor(SPELL_ACID_SPLASH, DESCRIPTOR_ACID) && GetHasSpellEffect(SPELL_MESTILS_ACID_SHEATH, oCaster))
+            	nDamage += 1;  
+			nDamage += SpellDamagePerDice(OBJECT_SELF, 1);
             //Apply the VFX impact and damage effect
             SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
-            SPApplyEffectToObject(DURATION_TYPE_INSTANT, eBad, oTarget);
+
+            // perform attack roll for ray and deal proper damage
+            ApplyTouchAttackDamage(oCaster, oTarget, iAttackRoll, nDamage, EleDmg);
+            PRCBonusDamage(oTarget);
         }
     }
-    DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
+    PRCSetSchool();
 }
-
-
-
-

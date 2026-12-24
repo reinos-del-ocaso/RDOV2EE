@@ -18,9 +18,13 @@
 
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
 
 float SpellDelay (object oTarget, int nShape);
+
+
+
 
 void main()
 {
@@ -49,20 +53,20 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
     int nCasterLevel = CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
     float fDelay;
-    location lTargetLocation = GetSpellTargetLocation();
+    location lTargetLocation = PRCGetSpellTargetLocation();
     object oTarget;
     //Limit Caster level for the purposes of damage.
     if (nCasterLevel > 15)
     {
         nCasterLevel = 15;
     }
-
+    
     CasterLvl +=SPGetPenetr();
-
-    int EleDmg = SPGetElementalDamageType(DAMAGE_TYPE_COLD);
+    
+    int EleDmg = ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_COLD);
 
     //Declare the spell shape, size and the location.  Capture the first target object in the shape.
     oTarget = MyFirstObjectInShape(SHAPE_SPELLCONE, 11.0, lTargetLocation, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
@@ -72,38 +76,40 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
         if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
         {
      // March 2003. Removed this as part of the reputation pass
-     //            if((GetSpellId() == 340 && !GetIsFriend(oTarget)) || GetSpellId() == 25)
+     //            if((PRCGetSpellId() == 340 && !GetIsFriend(oTarget)) || PRCGetSpellId() == 25)
             {
                 //Fire cast spell at event for the specified target
                 SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_CONE_OF_COLD));
                 //Get the distance between the target and caster to delay the application of effects
                 fDelay = GetDistanceBetween(OBJECT_SELF, oTarget)/20.0;
                 //Make SR check, and appropriate saving throw(s).
-                if(!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay) && (oTarget != OBJECT_SELF))
+                if(!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay) && (oTarget != OBJECT_SELF))
                 {
-                    int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
+                    int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
                     //Detemine damage
                     nDamage = d6(nCasterLevel);
                     //Enter Metamagic conditions
-                    if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                    if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                     {
                          nDamage = 6 * nCasterLevel;//Damage is at max
                     }
-                    else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                    if ((nMetaMagic & METAMAGIC_EMPOWER))
                     {
                          nDamage = nDamage + (nDamage/2); //Damage/Healing is +50%
                     }
+                    nDamage += SpellDamagePerDice(OBJECT_SELF, nCasterLevel);
                     //Adjust damage according to Reflex Save, Evasion or Improved Evasion
-                    nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC()+ nDC), SPGetElementalSavingThrowType(SAVING_THROW_TYPE_COLD));
+                    nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, nDC, SAVING_THROW_TYPE_COLD);
 
                     // Apply effects to the currently selected target.
-                    effect eCold = EffectDamage(nDamage, EleDmg);
+                    effect eCold = PRCEffectDamage(oTarget, nDamage, EleDmg);
                     effect eVis = EffectVisualEffect(VFX_IMP_FROST_L);
                     if(nDamage > 0)
                     {
                         //Apply delayed effects
                         DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
                         DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eCold, oTarget));
+                        PRCBonusDamage(oTarget);
                     }
                 }
             }

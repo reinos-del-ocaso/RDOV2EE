@@ -14,9 +14,9 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "x2_inc_spellhook"
+
 
 void main()
 {
@@ -39,7 +39,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
 // End of Spell Cast Hook
 
 
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     //Declare major variables
     effect eSearch = EffectSkillIncrease(SKILL_SEARCH, 10);
     effect eDisable = EffectSkillIncrease(SKILL_DISABLE_TRAP, 10);
@@ -58,7 +58,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     eLink = EffectLinkEffects(eLink, eTrap);
     eLink = EffectLinkEffects(eLink, eHide);
     eLink = EffectLinkEffects(eLink, eDur);
-    
+
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
     effect eVis = EffectVisualEffect(VFX_IMP_MAGICAL_VISION);

@@ -5,27 +5,26 @@
 // http://nwvault.ign.com/Files/scripts/data/1055903555000.shtml
 
 // This script should be executed by your module OnAcquireItem event.
-
+#include "prc_alterations"
 #include "sbr_include"
 
 void main()
 {
     object oItem = GetModuleItemAcquired();
-    object oGiver = GetModuleItemAcquiredFrom();
+    //object oGiver = GetModuleItemAcquiredFrom();
     object oPC = GetItemPossessor(oItem);
     string sItemTag = GetTag(oItem);
 
-    if (
-        (sItemTag == SBR_DM_WIDGET) &&
-        (! (GetIsDM(oPC) || GetIsDMPossessed(oPC)) )
-        )
+    if(sItemTag == SBR_DM_WIDGET)
     {
-        LogMessage(LOG_PC, oPC, GetName(oItem)+" is a DM only item! Automatically destroying.");
-        LogMessage(LOG_FILE_DM_ALL, oPC, GetName(oPC)+" acquired an SBR DM Widget and it was destroyed.");
-        DestroyObject(oItem);
+        if(!(GetIsDM(oPC) || GetIsDMPossessed(oPC)))
+        {
+            LogMessage(LOG_PC, oPC, GetName(oItem)+" is a DM only item! Automatically destroying.");
+            LogMessage(LOG_FILE_DM_ALL, oPC, GetName(oPC)+" acquired an SBR DM Widget and it was destroyed.");
+            DestroyObject(oItem);
+        }
     }
-
-    if (sItemTag == SBR_KIT_WOODLAND)
+    else if (sItemTag == SBR_KIT_WOODLAND)
     {
         int nRang = FALSE;
         // Woodland kits can only be possessed by ranger/druids and DMs.

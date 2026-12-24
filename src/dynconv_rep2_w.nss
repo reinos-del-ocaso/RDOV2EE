@@ -13,6 +13,7 @@
 
 #include "inc_dynconv"
 
+
 int StartingConditional()
 {
     object oPC = GetPCSpeaker();

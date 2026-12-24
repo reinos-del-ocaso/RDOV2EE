@@ -1,82 +1,82 @@
-//::///////////////////////////////////////////////
-//:: Stone Bones
-//:: X2_S0_StnBones
-//:: Copyright (c) 2001 Bioware Corp.
-//:://////////////////////////////////////////////
 /*
+    x2_s0_stnbones
+
     Gives the target +3 AC Bonus to Natural Armor.
     Only if target creature is undead.
+
+    By: Andrew Nobbs
+    Created: Nov 25, 2002
+    Modified: Jun 30, 2006
 */
-//:://////////////////////////////////////////////
-//:: Created By: Andrew Nobbs
-//:: Created On: Nov 25, 2002
-//:://////////////////////////////////////////////
-//:: Last Updated By: Andrew Nobbs, 02/06/2003
-//:: 2003-07-07: Stacking Spell Pass, Georg Zoeller
 
-//:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_sp_func"
 
-#include "nw_i0_spells"
-
-#include "x2_inc_spellhook"
-
-void main()
+//Implements the spell impact, put code here
+//  if called in many places, return TRUE if
+//  stored charges should be decreased
+//  eg. touch attack hits
+//
+//  Variables passed may be changed if necessary
+int DoSpell(object oCaster, object oTarget, int nCasterLvl, int nEvent)
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
-    /*
-      Spellcast Hook Code
-      Added 2003-07-07 by Georg Zoeller
-      If you want to make changes to all spells,
-      check x2_inc_spellhook.nss to find out more
+    int nDur = nCasterLvl * 10;
+    float fDuration  = TurnsToSeconds(nDur);
+    int nMetaMagic = PRCGetMetaMagicFeat();
 
-    */
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-    // End of Spell Cast Hook
-
-
-    //Declare major variables
-    object oTarget = GetSpellTargetObject();
-    int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-    int nDuration  = nCasterLvl * 10;
-    int nMetaMagic = GetMetaMagicFeat();
-    int nRacial = MyPRCGetRacialType(oTarget);
-    effect eVis = EffectVisualEffect(VFX_IMP_AC_BONUS);
-
-    //Fire cast spell at event for the specified target
-    SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId(), FALSE));
     //Check for metamagic extend
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND)) //Duration is +100%
-    {
-         nDuration = nDuration * 2;
-    }
+    if(nMetaMagic & METAMAGIC_EXTEND) //Duration is +100%
+        fDuration *= 2;
+
     //Set the one unique armor bonuses
-    effect eAC1 = EffectACIncrease(3, AC_NATURAL_BONUS);
-    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
-    effect eLink = EffectLinkEffects(eAC1, eDur);
+    effect eLink = EffectLinkEffects(EffectACIncrease(3, AC_NATURAL_BONUS),
+                   EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE));
+    effect eVis  = EffectVisualEffect(VFX_IMP_AC_BONUS);
 
     //Stacking Spellpass, 2003-07-07, Georg
-    RemoveEffectsFromSpell(oTarget, GetSpellId());
+    PRCRemoveEffectsFromSpell(oTarget, SPELL_STONE_BONES);
+
+    //Fire cast spell at event for the specified target
+    SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_STONE_BONES, FALSE));
 
     //Apply the armor bonuses and the VFX impact
-    if(nRacial == RACIAL_TYPE_UNDEAD)
+    if(MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD
+    && !GetLocalInt(oTarget, "X2_L_IS_INCORPOREAL") && !GetHasFeat(FEAT_INCORPOREAL, oTarget))// Must be corporeal
     {
-        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nDuration));
+        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, fDuration);
         SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
     }
     else
     {
-        FloatingTextStrRefOnCreature(85390,OBJECT_SELF); // only affects undead;
+        FloatingTextStrRefOnCreature(85390, oCaster, FALSE); // only affects undead;
     }
 
+    return TRUE;    //return TRUE if spell charges should be decremented
+}
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Erasing the variable used to store the spell's spell school
+void main()
+{
+    if (!X2PreSpellCastCode()) return;
+    PRCSetSchool(SPELL_SCHOOL_TRANSMUTATION);
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
+    if(!nEvent) //normal cast
+    {
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   //holding the charge, casting spell on self
+            SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges
+            return;
+        }
+        DoSpell(oCaster, oTarget, nCasterLevel, nEvent);
+    }
+    else
+    {
+        if(nEvent & PRC_SPELL_EVENT_ATTACK)
+        {
+            if(DoSpell(oCaster, oTarget, nCasterLevel, nEvent))
+                DecrementSpellCharges(oCaster);
+        }
+    }
+    PRCSetSchool();
 }

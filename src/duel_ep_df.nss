@@ -1,3 +1,4 @@
+#include "nw_i0_spells"
 
 //:////////////////////////////////////
 //:  Duelist - Elaborate Parry - Defensive Fighting Mode mode

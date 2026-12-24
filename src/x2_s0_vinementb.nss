@@ -12,23 +12,21 @@
 //:://////////////////////////////////////////////
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
 
-#include "x2_inc_spellhook"
+#include "prc_add_spell_dc"
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-ActionDoCommand(SetAllAoEInts(SPELL_VINE_MINE_ENTANGLE,OBJECT_SELF, GetSpellSaveDC()));
-
 
     //Declare major variables
     //Get the object that is exiting the AOE
     object oTarget = GetExitingObject();
     effect eAOE;
-    if(GetHasSpellEffect(530, oTarget))
+    if(GetHasSpellEffect(SPELL_VINE_MINE_ENTANGLE, oTarget))
     {
         //Search through the valid effects on the target.
         eAOE = GetFirstEffect(oTarget);
@@ -39,7 +37,7 @@ ActionDoCommand(SetAllAoEInts(SPELL_VINE_MINE_ENTANGLE,OBJECT_SELF, GetSpellSave
                 if(GetEffectType(eAOE) == EFFECT_TYPE_ENTANGLE)
                 {
                     //If the effect was created by the Acid_Fog then remove it
-                    if(GetEffectSpellId(eAOE) == 530)
+                    if(GetEffectSpellId(eAOE) == SPELL_VINE_MINE_ENTANGLE)
                     {
                         RemoveEffect(oTarget, eAOE);
                     }

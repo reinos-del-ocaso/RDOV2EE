@@ -21,6 +21,9 @@
     @todo See what functions can be replaced with stuff from inc_utility (and linked files)
 */
 
+#include "prc_misc_const"
+#include "prc_feat_const"
+
 
 //Major PREF function
 //spawns a unenchanted weapon randomly picked from
@@ -592,6 +595,7 @@ void EquipWeapon(object oObject = OBJECT_SELF)
         return;
     }
 }
+
 object EquipWeaponProfSimple(object oObject, int nHands = 1)
 {
     int nMaxSize;
@@ -610,16 +614,16 @@ object EquipWeaponProfSimple(object oObject, int nHands = 1)
         case CREATURE_SIZE_HUGE:
             //fallthrough
         case CREATURE_SIZE_LARGE:
-            nLowNumber = 10;
-            nHighNumber = 10;
+            nLowNumber = 8;
+            nHighNumber = 12;
             break;
         case CREATURE_SIZE_MEDIUM:
             nLowNumber = 7;
-            nHighNumber = 8;
+            nHighNumber = 9;
             break;
         case CREATURE_SIZE_SMALL:
-            nLowNumber = 1;
-            nHighNumber = 3;
+            nLowNumber = 0;
+            nHighNumber = 6;
             break;
         case CREATURE_SIZE_TINY:
             nLowNumber = 0;
@@ -635,16 +639,16 @@ object EquipWeaponProfSimple(object oObject, int nHands = 1)
         case CREATURE_SIZE_HUGE:
             //fallthrough
         case CREATURE_SIZE_LARGE:
-            nLowNumber = 10;
-            nHighNumber = 10;
+            nLowNumber = 7;
+            nHighNumber = 12;
             break;
         case CREATURE_SIZE_MEDIUM:
-            nLowNumber = 7;
-            nHighNumber = 9;
+            nLowNumber = 6;
+            nHighNumber = 12;
             break;
         case CREATURE_SIZE_SMALL:
             nLowNumber = 1;
-            nHighNumber = 6;
+            nHighNumber = 9;
             break;
         case CREATURE_SIZE_TINY:
             nLowNumber = 0;
@@ -657,41 +661,50 @@ object EquipWeaponProfSimple(object oObject, int nHands = 1)
     string sResRef;
     switch(nRandom)
     {
-        //tiny size
-        case 0://dagger
+        //:: Tiny size
+        case 0:// Dagger
             sResRef = "nw_wswdg001";
-            break;
-        //small size
-        case 1://spear
+            break; 
+			
+	//:: Small size
+        case 1:// Spear
             sResRef = "nw_wplss001";
             break;
-        case 2: //mace
+        case 2: // Mace
             sResRef = "nw_wblml001";
             break;
-        case 3://sickle
+        case 3:// Sickle
             sResRef = "nw_wspsc001";
             break;
-        case 4://dart
+        case 4:// Goad
+            sResRef = "prc_wspgd001";
+            break;					
+        case 5:// Dart
             sResRef = "nw_wthdt001";
             break;
-        case 5://sling
+        case 6:// Sling
             sResRef = "nw_wbwsl001";
             break;
-        case 6://light xbow
+        case 7:// Light Xbow
             sResRef = "nw_wbwxl001";
             break;
-        //medium size
-        case 7://club
+	
+	//::  Medium size
+        case 8:// Club
             sResRef = "nw_wblcl001";
             break;
-        case 8: //morningstar
+        case 9: // Morningstar
             sResRef = "nw_wblms001";
             break;
-        case 9: //heavy xbow
+        case 10: // Heavy Mace
+            sResRef = "prc_wxblmh001";
+            break;				
+        case 11: // Heavy Xbow
             sResRef = "nw_wbwxh001";
             break;
-        //large size
-        case 10://quarterstaff
+			
+	//:: Large size
+        case 12:// Quarterstaff
             sResRef = "nw_wdbqs001";
             break;
             //none
@@ -718,16 +731,16 @@ object EquipWeaponProfMartial(object oObject, int nHands = 1)
         case CREATURE_SIZE_HUGE:
             //fallthrough
         case CREATURE_SIZE_LARGE:
-            nLowNumber = 11;
-            nHighNumber = 14;
+            nLowNumber = 14;
+            nHighNumber = 20;
             break;
         case CREATURE_SIZE_MEDIUM:
-            nLowNumber = 4;
-            nHighNumber = 9;
+            nLowNumber = 0;
+            nHighNumber = 12;
             break;
         case CREATURE_SIZE_SMALL:
             nLowNumber = 0;
-            nHighNumber = 2;
+            nHighNumber = 5;
             break;
         case CREATURE_SIZE_TINY:
             //no tiny martials
@@ -745,16 +758,16 @@ object EquipWeaponProfMartial(object oObject, int nHands = 1)
         case CREATURE_SIZE_HUGE:
             //fallthrough
         case CREATURE_SIZE_LARGE:
-            nLowNumber = 11;
-            nHighNumber = 15;
+            nLowNumber = 13;
+            nHighNumber = 21;
             break;
         case CREATURE_SIZE_MEDIUM:
-            nLowNumber = 4;
-            nHighNumber = 10;
+            nLowNumber = 13;
+            nHighNumber = 21;
             break;
         case CREATURE_SIZE_SMALL:
             nLowNumber = 0;
-            nHighNumber = 3;
+            nHighNumber = 5;
             break;
         case CREATURE_SIZE_TINY:
             //no tiny martials
@@ -769,57 +782,78 @@ object EquipWeaponProfMartial(object oObject, int nHands = 1)
     string sResRef;
     switch(nRandom)
     {
-        //tiny size
-        //no tiny martials
-        //small size
-        case 0://handaxe
+	//:: Tiny size
+        // no tiny martials
+		
+	//:: Small size
+        case 0:// Handaxe
             sResRef = "nw_waxhn001";
             break;
-        case 1://light hammer
+        case 1:// Light Hammer
             sResRef = "nw_wblmhl001";
             break;
-        case 2://short sword
+        case 2:// Short Sword
             sResRef = "nw_wswss001";
             break;
-        case 3://throwing axe
+        case 3:// Throwing Axe
             sResRef = "nw_wthax001";
             break;
-        //medium size
-        case 4:// battleaxe
+        case 4:// Light Pick
+            sResRef = "prc_wblpl001";
+            break;
+        case 5:// Sap
+            sResRef = "prc_wspsp001";
+            break;				
+	
+	//:: Medium size
+        case 6:// Battleaxe
             sResRef = "nw_waxbt001";
             break;
-        case 5://light flail
+        case 7:// Light Flail
             sResRef = "nw_wblfl001";
             break;
-        case 6:// longsword
+        case 8:// Longsword
             sResRef = "nw_wswls001";
             break;
-        case 7://rapier
+        case 9:// Rapier
             sResRef = "nw_wswrp001";
             break;
-        case 8://scimitar
+        case 10:// Scimitar
             sResRef = "nw_wswsc001";
             break;
-        case 9://warhammer
+        case 11:// Warhammer
             sResRef = "nw_wblhw001";
+			break;
+        case 12:// Heavy Pick
+			sResRef = "prc_wswhp001";
             break;
-        case 10://shortbow
+        case 13:// Shortbow
             sResRef = "nw_wbwsh001";
             break;
-        //large size
-        case 11:// greataxe
+	
+	//:: Large size
+        case 14:// Greataxe
             sResRef = "nw_waxgr001";
             break;
-        case 12://greatsword
+        case 15:// Greatsword
             sResRef = "nw_wswgs001";
             break;
-        case 13://halberd
+        case 16:// Halberd
             sResRef = "nw_wplhb001";
             break;
-        case 14://heavyflail
+        case 17:// Heavy Flail
             sResRef = "nw_wblfh001";
             break;
-        case 15://longbow
+        case 18:// Falchion
+            sResRef = "prc_wswfa001";
+            break;
+        case 19:// Maul
+            sResRef = "prc_wxblma001";
+            break;
+        case 20:// Trident
+            sResRef = "nw_wpltr001";
+            break;	
+        case 21:// Longbow
             sResRef = "nw_wbwln001";
             break;
             //none
@@ -854,14 +888,12 @@ object EquipWeaponProfExotic(object oObject, int nHands = 1)
             nHighNumber = 5;
             break;
         case CREATURE_SIZE_SMALL:
-            //no small exotics
-            //use martial instead
-            oItem = EquipWeaponProfMartial(oObject, nHands);
-            return oItem;
+            nLowNumber = 0;
+            nHighNumber = 7;
             break;
         case CREATURE_SIZE_TINY:
             nLowNumber = 0;
-            nHighNumber = 1;
+            nHighNumber = 4;
             break;
         }
     }
@@ -873,18 +905,16 @@ object EquipWeaponProfExotic(object oObject, int nHands = 1)
         case CREATURE_SIZE_HUGE:
             //fallthrough
         case CREATURE_SIZE_LARGE:
-            nLowNumber = 6;
+            nLowNumber = 15;
             nHighNumber = 10;
             break;
         case CREATURE_SIZE_MEDIUM:
-            nLowNumber = 3;
-            nHighNumber = 5;
+            nLowNumber = 8;
+            nHighNumber = 18;
             break;
         case CREATURE_SIZE_SMALL:
-            //no small exotics
-            //use martial instead
-            oItem = EquipWeaponProfMartial(oObject, nHands);
-            return oItem;
+            nLowNumber = 5;
+            nHighNumber = 7;
             break;
         case CREATURE_SIZE_TINY:
             nLowNumber = 0;
@@ -897,44 +927,69 @@ object EquipWeaponProfExotic(object oObject, int nHands = 1)
     string sResRef;
     switch(nRandom)
     {
-        //tiny size
-        case 0://kama
+	//:: Tiny size
+        case 0:// Kama
             sResRef = "nw_wspka001";
             break;
-        case 1://kukri
+        case 1:// Kukri
             sResRef = "nw_wspku001";
             break;
-        case 2://shuriken
+        case 2:// Sai
+            sResRef = "prc_wswsi001";
+            break;	
+        case 3:// Katar
+            sResRef = "prc_wswdp001";
+            break;			
+        case 4:// Shuriken
             sResRef = "nw_wthsh001";
             break;
-        //small size
-        // no small exotics
-        //use martial instead
-        //medium size
-        case 3://dwarven waraxe
+			
+	//:: Small size
+        case 5:// Nunchaku
+            sResRef = "prc_wspnn001";
+            break;
+        case 6:// Elven Lightblade
+            sResRef = "prc_wspel001";
+            break;		
+		case 7:// Eagle Claw
+            sResRef = "prc_wswec001";
+            break;	
+			
+	//:: Medium size
+        case 8:// Dwarven Waraxe
             sResRef = "x2_wdwraxe001";
             break;
-        case 4://katana
+        case 9:// Katana
             sResRef = "nw_wswka001";
             break;
-        case 5://whip
+        case 10:// Elven Thinblade
+            sResRef = "prc_wspet001";
+            break;			
+        case 11:// Whip
             sResRef = "x2_it_wpwhip";
             break;
-        //large size
-        case 6://bastard sword
+			
+    //:: Large size
+        case 12:// Bastard Sword
             sResRef = "nw_wswbs001";
             break;
-        case 7://scythe
+        case 13:// Scythe
             sResRef = "nw_wplsc001";
             break;
-        case 8://diremace
+        case 14:// Elven Courtblade
+            sResRef = "prc_wspec001";
+            break;			
+        case 15:// Diremace
             sResRef = "nw_wdbma001";
             break;
-        case 9://double axe
+        case 16:// Double Axe
             sResRef = "nw_wdbax001";
             break;
-        case 10://double sword
+        case 17:// Double Sword
             sResRef = "nw_wdbsw001";
+            break;
+		case 18:// Double Scimitar
+			sResRef = "prc_wxdbsc001";
             break;
             //none
     }
@@ -1152,16 +1207,16 @@ object EquipWeaponProfRogue(object oObject, int nHands = 1)
         case CREATURE_SIZE_HUGE:
             //fallthrough
         case CREATURE_SIZE_LARGE:
-            nLowNumber = 12;
-            nHighNumber = 12;
+            nLowNumber = 13;
+            nHighNumber = 13;
             break;
         case CREATURE_SIZE_MEDIUM:
             nLowNumber = 7;
-            nHighNumber = 11;
+            nHighNumber = 12;
             break;
         case CREATURE_SIZE_SMALL:
             nLowNumber = 1;
-            nHighNumber = 3;
+            nHighNumber = 5;
             break;
         case CREATURE_SIZE_TINY:
             nLowNumber = 0;
@@ -1177,16 +1232,16 @@ object EquipWeaponProfRogue(object oObject, int nHands = 1)
         case CREATURE_SIZE_HUGE:
             //fallthrough
         case CREATURE_SIZE_LARGE:
-            nLowNumber = 12;
-            nHighNumber = 12;
+            nLowNumber = 13;
+            nHighNumber = 13;
             break;
         case CREATURE_SIZE_MEDIUM:
             nLowNumber = 7;
-            nHighNumber = 11;
+            nHighNumber = 12;
             break;
         case CREATURE_SIZE_SMALL:
             nLowNumber = 1;
-            nHighNumber = 6;
+            nHighNumber = 7;
             break;
         case CREATURE_SIZE_TINY:
             nLowNumber = 0;
@@ -1199,47 +1254,53 @@ object EquipWeaponProfRogue(object oObject, int nHands = 1)
     string sResRef;
     switch(nRandom)
     {
-        //tiny size
-        case 0://dagger
+	//:: Tiny size
+        case 0:// Dagger
             sResRef = "nw_wswdg001";
             break;
-        //small size
-        case 1://mace
+			
+    //:: Small size
+        case 1:// Light Mace
             sResRef = "w_wblml001";
             break;
-        case 2://short sword
+        case 2:// Short Sword
             sResRef = "nw_wswss001";
             break;
-        case 3://handaxe
+        case 3:// Handaxe
             sResRef = "nw_waxhn001";
             break;
-        case 4://dart
+        case 4:// Sap
+            sResRef = "prc_wspsp001";
+            break;			
+        case 5:// Dart
             sResRef = "nw_wthdt001";
             break;
-        case 5://sling
+        case 6:// Sling
             sResRef = "nw_wbwsl001";
             break;
-        case 6://light xbow
+        case 7:// Light Xbow
             sResRef = "nw_wbwxl001";
             break;
-        //medium size
-        case 7://club
+			
+    //:: Medium size
+        case 8://club
             sResRef = "nw_wblcl001";
             break;
-        case 8://morning star
+        case 9://morning star
             sResRef = "nw_wblms001";
             break;
-        case 9://rapier
+        case 10://rapier
             sResRef = "nw_wswrp001";
             break;
-        case 10://shorbow
+        case 11://shorbow
             sResRef = "nw_wbwsh001";
             break;
-        case 11://heavy xbow
+        case 12://heavy xbow
             sResRef = "w_wbwxh001";
             break;
-        //large size
-        case 12://quarterstaff
+			
+	//:: Large size
+        case 13://quarterstaff
             sResRef = "nw_wdbqs001";
             break;
     }
@@ -1333,6 +1394,7 @@ object EquipWeaponProfWizard(object oObject, int nHands = 1)
     oItem = CreateItemOnObject(sResRef,oObject);
     return oItem;
 }
+
 object EquipWeaponProfElf(object oObject, int nHands = 1)
 {
     int nMaxSize;
@@ -1387,22 +1449,25 @@ object EquipWeaponProfElf(object oObject, int nHands = 1)
     string sResRef;
     switch(nRandom)
     {
-        //tiny size
-            //no tiny
-        //small size
-            //no small
-        //medium size
-        case 0://rapier
+	//:: Tiny size
+            // No tiny
+			
+    //:: Small size
+			// No small
+			
+	//:: Medium size
+        case 0:// Rapier
             sResRef = "nw_wswrp001";
             break;
-        case 1://longsword
+        case 1:// Longsword
             sResRef = "nw_wswls001";
             break;
-        case 2://short bow
+        case 2:// Short Bow
             sResRef = "nw_wbwsh001";
             break;
-        //large size
-        case 3://longbow
+			
+    //:: Large size
+        case 3:// Longbow
             sResRef = "nw_wbwln001";
             break;
     }
@@ -1472,15 +1537,51 @@ object EquipWeaponOfChoice(object oObject)
         sResRef = "nw_wdbsw001";
     else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_WARHAMMER, oObject))
         sResRef = "nw_wblhw001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_DBL_SCIMITAR , oObject))
+        sResRef = "prc_wxdbsc001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_EAGLE_CLAW , oObject))
+        sResRef = "prc_wswec001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_ELVEN_COURTBLADE, oObject))
+        sResRef = "prc_wspec001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_ELVEN_LIGHTBLADE, oObject))
+        sResRef = "prc_wspel001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_ELVEN_THINBLADE, oObject))
+        sResRef = "prc_wspet001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_FALCHION, oObject))
+        sResRef = "prc_wswfa001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_GOAD, oObject))
+        sResRef = "prc_wspgd001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_HEAVY_MACE, oObject))
+        sResRef = "prc_wxblmh001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_HEAVY_PICK, oObject))
+        sResRef = "prc_wswhp001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_KATAR, oObject))
+        sResRef = "prc_wswdp001";	
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_LIGHT_LANCE, oObject))
+        sResRef = "prc_wpllc001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_LIGHT_PICK, oObject))
+        sResRef = "prc_wblpl001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_MAUL, oObject))
+        sResRef = "prc_wxblma001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_NUNCHAKU, oObject))
+        sResRef = "prc_wspnn001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_SAI, oObject))
+        sResRef = "prc_wswsi001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_SAP, oObject))
+        sResRef = "prc_wswsi001";
+    else if(GetHasFeat(FEAT_WEAPON_OF_CHOICE_TRIDENT, oObject))
+        sResRef = "nw_wpltr001";
+	
     if(sResRef == "")
         return OBJECT_INVALID;
     object oItem = CreateItemOnObject(sResRef,oObject);
     EquipDebugString(GetName(oObject) + " has WeaponOfChoice "+GetName(oItem));
     return oItem;
 }
+
 object EquipEpicWeaponSpecialization(object oObject)
 {
-    int nRandom = Random(37);
+    int nRandom = Random(55);
     int nStartingPoint = nRandom;
     int nBaseItemType = -1;
     int bFirst = TRUE;
@@ -1636,11 +1737,84 @@ object EquipEpicWeaponSpecialization(object oObject)
                 if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_WARHAMMER,oObject))
                     nBaseItemType = BASE_ITEM_WARHAMMER;
                 break;
+            case 37:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_EAGLE_CLAW,oObject))
+                    nBaseItemType = BASE_ITEM_EAGLE_CLAW;
+                break;
+            case 38:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_ELVEN_LIGHTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_LIGHTBLADE;
+                break;
+            case 39:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_ELVEN_THINBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_THINBLADE;
+                break;
+            case 40:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_KATAR,oObject))
+                    nBaseItemType = BASE_ITEM_KATAR;
+                break;
+            case 41:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_NUNCHAKU,oObject))
+                    nBaseItemType = BASE_ITEM_NUNCHAKU;
+                break;
+            case 42:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_SAI,oObject))
+                    nBaseItemType = BASE_ITEM_SAI;
+                break;
+            case 43:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_LIGHT_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_PICK;
+                break;
+            case 44:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_SAP,oObject))
+                    nBaseItemType = BASE_ITEM_SAP;
+                break;
+            case 45:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_GOAD,oObject))
+                    nBaseItemType = BASE_ITEM_GOAD;
+                break;
+            case 46:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_HEAVY_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_PICK;
+                break;
+            case 47:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_HEAVY_MACE,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_MACE;
+                break;
+            case 48:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_ELVEN_COURTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_COURTBLADE;
+                break;
+            case 49:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_DBL_SCIMITAR,oObject))
+                    nBaseItemType = BASE_ITEM_DOUBLE_SCIMITAR;
+                break;
+            case 60:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_FALCHION,oObject))
+                    nBaseItemType = BASE_ITEM_FALCHION;
+                break;
+            case 51:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_LIGHT_LANCE,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_LANCE;
+                break;
+            case 52:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_MAUL,oObject))
+                    nBaseItemType = BASE_ITEM_MAUL;
+                break;
+            case 53:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_TRIDENT,oObject))
+                    nBaseItemType = BASE_ITEM_TRIDENT;
+                break;
+            case 54:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_SPECIALIZATION_WHIP,oObject))
+                    nBaseItemType = BASE_ITEM_WHIP;
+                break;
+				
         }
         if(nBaseItemType == -1)
         {
             nRandom++;
-            if(nRandom >=37 )
+            if(nRandom >=55 )
                 nRandom = 0;
             if(nRandom == nStartingPoint
                 && bFirst == FALSE)
@@ -1654,9 +1828,10 @@ object EquipEpicWeaponSpecialization(object oObject)
     EquipDebugString(GetName(oObject) + " has EpicWeaponSpec "+GetName(oItem));
     return oItem;
 }
+
 object EquipWeaponSpecialization(object oObject)
 {
-    int nRandom = Random(37);
+    int nRandom = Random(55);
     int nStartingPoint = nRandom;
     int nBaseItemType = -1;
     int bFirst = TRUE;
@@ -1812,11 +1987,83 @@ object EquipWeaponSpecialization(object oObject)
                 if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_WAR_HAMMER,oObject))
                     nBaseItemType = BASE_ITEM_WARHAMMER;
                 break;
+            case 37:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_EAGLE_CLAW,oObject))
+                    nBaseItemType = BASE_ITEM_EAGLE_CLAW;
+                break;
+            case 38:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_ELVEN_LIGHTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_LIGHTBLADE;
+                break;
+            case 39:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_ELVEN_THINBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_THINBLADE;
+                break;
+            case 40:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_KATAR,oObject))
+                    nBaseItemType = BASE_ITEM_KATAR;
+                break;
+            case 41:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_NUNCHAKU,oObject))
+                    nBaseItemType = BASE_ITEM_NUNCHAKU;
+                break;
+            case 42:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_SAI,oObject))
+                    nBaseItemType = BASE_ITEM_SAI;
+                break;
+            case 43:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_LIGHT_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_PICK;
+                break;
+            case 44:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_SAP,oObject))
+                    nBaseItemType = BASE_ITEM_SAP;
+                break;
+            case 45:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_GOAD,oObject))
+                    nBaseItemType = BASE_ITEM_GOAD;
+                break;
+            case 46:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_HEAVY_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_PICK;
+                break;
+            case 47:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_HEAVY_MACE,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_MACE;
+                break;
+            case 48:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_ELVEN_COURTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_COURTBLADE;
+                break;	
+            case 49:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_DBL_SCIMITAR,oObject))
+                    nBaseItemType = BASE_ITEM_DOUBLE_SCIMITAR;
+                break;	
+            case 50:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_FALCHION,oObject))
+                    nBaseItemType = BASE_ITEM_FALCHION;
+                break;	
+            case 51:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_LIGHT_LANCE,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_LANCE;
+                break;	
+            case 52:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_MAUL,oObject))
+                    nBaseItemType = BASE_ITEM_MAUL;
+                break;	
+            case 53:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_TRIDENT,oObject))
+                    nBaseItemType = BASE_ITEM_TRIDENT;
+                break;		
+            case 54:
+                if(GetHasFeat(FEAT_WEAPON_SPECIALIZATION_WHIP,oObject))
+                    nBaseItemType = BASE_ITEM_WHIP;
+                break;						
         }
         if(nBaseItemType == -1)
         {
             nRandom++;
-            if(nRandom >=37 )
+            if(nRandom >=55 )
                 nRandom = 0;
             if(nRandom == nStartingPoint
                 && bFirst == FALSE)
@@ -1830,9 +2077,10 @@ object EquipWeaponSpecialization(object oObject)
     EquipDebugString(GetName(oObject) + " has WeaponSpec "+GetName(oItem));
     return oItem;
 }
+
 object EquipDevastatingCritical(object oObject)
 {
-    int nRandom = Random(37);
+    int nRandom = Random(55);
     int nStartingPoint = nRandom;
     int nBaseItemType = -1;
     int bFirst = TRUE;
@@ -1988,11 +2236,83 @@ object EquipDevastatingCritical(object oObject)
                 if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_WARHAMMER,oObject))
                     nBaseItemType = BASE_ITEM_WARHAMMER;
                 break;
+            case 37:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_EAGLE_CLAW,oObject))
+                    nBaseItemType = BASE_ITEM_EAGLE_CLAW;
+                break;
+            case 38:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_ELVEN_LIGHTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_LIGHTBLADE;
+                break;
+            case 39:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_ELVEN_THINBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_THINBLADE;
+                break;
+            case 40:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_KATAR,oObject))
+                    nBaseItemType = BASE_ITEM_KATAR;
+                break;
+            case 41:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_NUNCHAKU,oObject))
+                    nBaseItemType = BASE_ITEM_NUNCHAKU;
+                break;
+            case 42:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_SAI,oObject))
+                    nBaseItemType = BASE_ITEM_SAI;
+                break;
+            case 43:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_LIGHT_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_PICK;
+                break;
+            case 44:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_SAP,oObject))
+                    nBaseItemType = BASE_ITEM_SAP;
+                break;
+            case 45:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_GOAD,oObject))
+                    nBaseItemType = BASE_ITEM_GOAD;
+                break;
+            case 46:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_HEAVY_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_PICK;
+                break;
+            case 47:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_HEAVY_MACE,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_MACE;
+                break;	
+            case 48:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_ELVEN_COURTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_COURTBLADE;
+                break;	
+            case 49:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_DBL_SCIMITAR,oObject))
+                    nBaseItemType = BASE_ITEM_DOUBLE_SCIMITAR;
+                break;	
+            case 50:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_FALCHION,oObject))
+                    nBaseItemType = BASE_ITEM_FALCHION;
+                break;	
+            case 51:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_LIGHT_LANCE,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_LANCE;
+                break;	
+            case 52:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_MAUL,oObject))
+                    nBaseItemType = BASE_ITEM_MAUL;
+                break;	
+            case 53:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_TRIDENT,oObject))
+                    nBaseItemType = BASE_ITEM_TRIDENT;
+                break;	
+            case 54:
+                if(GetHasFeat(FEAT_EPIC_DEVASTATING_CRITICAL_WHIP,oObject))
+                    nBaseItemType = BASE_ITEM_WHIP;
+                break;					
         }
         if(nBaseItemType == -1)
         {
             nRandom++;
-            if(nRandom >=37 )
+            if(nRandom >=55 )
                 nRandom = 0;
             if(nRandom == nStartingPoint
                 && bFirst == FALSE)
@@ -2009,7 +2329,7 @@ object EquipDevastatingCritical(object oObject)
 
 object EquipEpicWeaponFocus(object oObject)
 {
-    int nRandom = Random(37);
+    int nRandom = Random(55);
     int nStartingPoint = nRandom;
     int nBaseItemType = -1;
     int bFirst = TRUE;
@@ -2165,11 +2485,84 @@ object EquipEpicWeaponFocus(object oObject)
                 if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_WARHAMMER,oObject))
                     nBaseItemType = BASE_ITEM_WARHAMMER;
                 break;
+            case 37:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_EAGLE_CLAW,oObject))
+                    nBaseItemType = BASE_ITEM_EAGLE_CLAW;
+                break;
+            case 38:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_ELVEN_LIGHTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_LIGHTBLADE;
+                break;
+            case 39:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_ELVEN_THINBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_THINBLADE;
+                break;
+            case 40:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_KATAR,oObject))
+                    nBaseItemType = BASE_ITEM_KATAR;
+                break;
+            case 41:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_NUNCHAKU,oObject))
+                    nBaseItemType = BASE_ITEM_NUNCHAKU;
+                break;				
+            case 42:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_SAI,oObject))
+                    nBaseItemType = BASE_ITEM_SAI;
+                break;	
+            case 43:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_LIGHT_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_PICK;
+                break;
+            case 44:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_SAP,oObject))
+                    nBaseItemType = BASE_ITEM_SAP;
+                break;
+            case 45:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_GOAD,oObject))
+                    nBaseItemType = BASE_ITEM_GOAD;
+                break;
+            case 46:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_HEAVY_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_PICK;
+                break;
+            case 47:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_HEAVY_MACE,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_MACE;
+                break;
+            case 48:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_ELVEN_COURTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_COURTBLADE;
+                break;
+            case 49:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_DBL_SCIMITAR,oObject))
+                    nBaseItemType = BASE_ITEM_DOUBLE_SCIMITAR;
+                break;
+            case 50:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_FALCHION,oObject))
+                    nBaseItemType = BASE_ITEM_FALCHION;
+                break;						
+            case 51:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_LIGHT_LANCE,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_LANCE;
+                break;	
+            case 52:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_MAUL,oObject))
+                    nBaseItemType = BASE_ITEM_MAUL;
+                break;	
+            case 53:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_TRIDENT,oObject))
+                    nBaseItemType = BASE_ITEM_TRIDENT;
+                break;					
+            case 54:
+                if(GetHasFeat(FEAT_EPIC_WEAPON_FOCUS_WHIP,oObject))
+                    nBaseItemType = BASE_ITEM_WHIP;
+                break;	
+				
         }
         if(nBaseItemType == -1)
         {
             nRandom++;
-            if(nRandom >=37 )
+            if(nRandom >=55 )
                 nRandom = 0;
             if(nRandom == nStartingPoint
                 && bFirst == FALSE)
@@ -2186,7 +2579,7 @@ object EquipEpicWeaponFocus(object oObject)
 
 object EquipOverwhelmingCritical(object oObject)
 {
-    int nRandom = Random(37);
+    int nRandom = Random(55);
     int nStartingPoint = nRandom;
     int nBaseItemType = -1;
     int bFirst = TRUE;
@@ -2342,11 +2735,83 @@ object EquipOverwhelmingCritical(object oObject)
                 if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_WARHAMMER,oObject))
                     nBaseItemType = BASE_ITEM_WARHAMMER;
                 break;
+			case 37:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_EAGLE_CLAW,oObject))
+                    nBaseItemType = BASE_ITEM_EAGLE_CLAW;
+                break;
+			case 38:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_ELVEN_LIGHTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_LIGHTBLADE;
+                break;				
+			case 39:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_ELVEN_THINBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_THINBLADE;
+                break;					
+			case 40:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_KATAR,oObject))
+                    nBaseItemType = BASE_ITEM_KATAR;
+                break;				
+			case 41:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_NUNCHAKU,oObject))
+                    nBaseItemType = BASE_ITEM_NUNCHAKU;
+                break;	
+			case 42:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_SAI,oObject))
+                    nBaseItemType = BASE_ITEM_SAI;
+                break;	
+			case 43:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_LIGHT_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_PICK;
+                break;	
+			case 44:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_SAP,oObject))
+                    nBaseItemType = BASE_ITEM_SAP;
+                break;	
+			case 45:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_GOAD,oObject))
+                    nBaseItemType = BASE_ITEM_GOAD;
+                break;	
+			case 46:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_HEAVY_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_PICK;
+                break;					
+			case 47:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_HEAVY_MACE,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_MACE;
+                break;				
+			case 48:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_ELVEN_COURTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_COURTBLADE;
+                break;					
+			case 49:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_DBL_SCIMITAR,oObject))
+                    nBaseItemType = BASE_ITEM_DOUBLE_SCIMITAR;
+                break;
+			case 50:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_FALCHION,oObject))
+                    nBaseItemType = BASE_ITEM_FALCHION;
+                break;				
+			case 51:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_LIGHT_LANCE,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_LANCE;
+                break;	
+			case 52:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_MAUL,oObject))
+                    nBaseItemType = BASE_ITEM_MAUL;
+                break;	
+			case 53:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_TRIDENT,oObject))
+                    nBaseItemType = BASE_ITEM_TRIDENT;
+                break;					
+			case 54:
+                if(GetHasFeat(FEAT_EPIC_OVERWHELMING_CRITICAL_WHIP,oObject))
+                    nBaseItemType = BASE_ITEM_WHIP;
+                break;				
         }
         if(nBaseItemType == -1)
         {
             nRandom++;
-            if(nRandom >=37 )
+            if(nRandom >=55 )
                 nRandom = 0;
             if(nRandom == nStartingPoint
                 && bFirst == FALSE)
@@ -2360,9 +2825,10 @@ object EquipOverwhelmingCritical(object oObject)
     EquipDebugString(GetName(oObject) + " has OverCrit "+GetName(oItem));
     return oItem;
 }
+
 object EquipImprovedCritical(object oObject)
 {
-    int nRandom = Random(37);
+    int nRandom = Random(55);
     int nStartingPoint = nRandom;
     int nBaseItemType = -1;
     int bFirst = TRUE;
@@ -2517,12 +2983,66 @@ object EquipImprovedCritical(object oObject)
             case 36:
                 if(GetHasFeat(FEAT_IMPROVED_CRITICAL_WAR_HAMMER,oObject))
                     nBaseItemType = BASE_ITEM_WARHAMMER;
+            case 37:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_EAGLE_CLAW,oObject))
+                    nBaseItemType = BASE_ITEM_EAGLE_CLAW;				
+            case 38:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_ELVEN_LIGHTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_LIGHTBLADE;
+            case 39:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_ELVEN_THINBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_THINBLADE;
+            case 40:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_KATAR,oObject))
+                    nBaseItemType = BASE_ITEM_KATAR;
+            case 41:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_NUNCHAKU,oObject))
+                    nBaseItemType = BASE_ITEM_NUNCHAKU;
+            case 42:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_SAI,oObject))
+                    nBaseItemType = BASE_ITEM_SAI;
+            case 43:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_LIGHT_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_PICK;
+            case 44:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_SAP,oObject))
+                    nBaseItemType = BASE_ITEM_SAP;
+            case 45:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_GOAD,oObject))
+                    nBaseItemType = BASE_ITEM_GOAD;
+            case 46:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_HEAVY_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_PICK;		
+            case 47:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_HEAVY_MACE,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_MACE;	
+            case 48:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_ELVEN_COURTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_COURTBLADE;
+            case 49:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_DBL_SCIMITAR,oObject))
+                    nBaseItemType = BASE_ITEM_DOUBLE_SCIMITAR;
+            case 50:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_FALCHION,oObject))
+                    nBaseItemType = BASE_ITEM_FALCHION;
+            case 51:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_LIGHT_LANCE,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_LANCE;				
+            case 52:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_MAUL,oObject))
+                    nBaseItemType = BASE_ITEM_MAUL;					
+            case 53:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_TRIDENT,oObject))
+                    nBaseItemType = BASE_ITEM_TRIDENT;
+			case 54:
+                if(GetHasFeat(FEAT_IMPROVED_CRITICAL_WHIP,oObject))
+                    nBaseItemType = BASE_ITEM_WHIP;							
                 break;
         }
         if(nBaseItemType == -1)
         {
             nRandom++;
-            if(nRandom >=37 )
+            if(nRandom >=55 )
                 nRandom = 0;
             if(nRandom == nStartingPoint
                 && bFirst == FALSE)
@@ -2536,9 +3056,10 @@ object EquipImprovedCritical(object oObject)
     EquipDebugString(GetName(oObject) + " has ImpCrit "+GetName(oItem));
     return oItem;
 }
+
 object EquipWeaponFocus(object oObject)
 {
-    int nRandom = Random(37);
+    int nRandom = Random(55);
     int nStartingPoint = nRandom;
     int nBaseItemType = -1;
     int bFirst = TRUE;
@@ -2693,12 +3214,84 @@ object EquipWeaponFocus(object oObject)
             case 36:
                 if(GetHasFeat(FEAT_WEAPON_FOCUS_WAR_HAMMER,oObject))
                     nBaseItemType = BASE_ITEM_WARHAMMER;
+				break;
+            case 37:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_WHIP,oObject))
+                    nBaseItemType = BASE_ITEM_WHIP;
+				break;
+            case 38:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_HEAVY_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_PICK;
+				break;
+            case 39:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_LIGHT_PICK,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_PICK;
+				break;
+            case 40:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_SAI,oObject))
+                    nBaseItemType = BASE_ITEM_SAI;
+				break;
+            case 41:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_NUNCHAKU,oObject))
+                    nBaseItemType = BASE_ITEM_NUNCHAKU;
+				break;
+            case 42:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_FALCHION,oObject))
+                    nBaseItemType = BASE_ITEM_FALCHION;
+				break;
+            case 43:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_SAP,oObject))
+                    nBaseItemType = BASE_ITEM_SAP;
+				break;
+            case 44:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_KATAR,oObject))
+                    nBaseItemType = BASE_ITEM_KATAR;
+				break;
+            case 45:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_HEAVY_MACE,oObject))
+                    nBaseItemType = BASE_ITEM_HEAVY_MACE;
+				break;
+            case 46:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_MAUL,oObject))
+                    nBaseItemType = BASE_ITEM_MAUL;				
                 break;
+            case 47:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_DOUBLE_SCIMITAR,oObject))
+                    nBaseItemType = BASE_ITEM_DOUBLE_SCIMITAR;				
+                break;
+            case 48:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_GOAD,oObject))
+                    nBaseItemType = BASE_ITEM_GOAD;				
+                break;
+            case 49:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_EAGLE_CLAW,oObject))
+                    nBaseItemType = BASE_ITEM_EAGLE_CLAW;				
+                break;
+            case 50:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_ELVEN_LIGHTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_LIGHTBLADE;				
+                break;
+            case 51:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_ELVEN_THINBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_THINBLADE;				
+                break;
+            case 52:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_ELVEN_COURTBLADE,oObject))
+                    nBaseItemType = BASE_ITEM_ELVEN_COURTBLADE;				
+                break;
+            case 53:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_TRIDENT,oObject))
+                    nBaseItemType = BASE_ITEM_TRIDENT;				
+                break;
+            case 54:
+                if(GetHasFeat(FEAT_WEAPON_FOCUS_LIGHT_LANCE,oObject))
+                    nBaseItemType = BASE_ITEM_LIGHT_LANCE;				
+                break;					
         }
         if(nBaseItemType == -1)
         {
             nRandom++;
-            if(nRandom >=37 )
+            if(nRandom >=55 )
                 nRandom = 0;
             if(nRandom == nStartingPoint
                 && bFirst == FALSE)
@@ -2712,6 +3305,7 @@ object EquipWeaponFocus(object oObject)
     EquipDebugString(GetName(oObject) + " has WeaponFocus "+GetName(oItem));
     return oItem;
 }
+
 int GetCanDualWeild(object oObject)
 {
     if(GetHasFeat(FEAT_AMBIDEXTERITY,oObject) == TRUE
@@ -2743,50 +3337,66 @@ int IsItemWeapon(object oItem)
 {
     int bResult;
     int bBase = GetBaseItemType(oItem);
-    if(bBase == BASE_ITEM_ARROW
-        || bBase ==BASE_ITEM_BASTARDSWORD
-        || bBase ==BASE_ITEM_BATTLEAXE
-        || bBase ==BASE_ITEM_BOLT
-        || bBase ==BASE_ITEM_BULLET
-        || bBase ==BASE_ITEM_CBLUDGWEAPON
-        || bBase ==BASE_ITEM_CPIERCWEAPON
-        || bBase ==BASE_ITEM_CLUB
-        || bBase ==BASE_ITEM_CSLASHWEAPON
-        || bBase ==BASE_ITEM_CSLSHPRCWEAP
-        || bBase ==BASE_ITEM_DAGGER
-        || bBase ==BASE_ITEM_DART
-        || bBase ==BASE_ITEM_DIREMACE
-        || bBase ==BASE_ITEM_DOUBLEAXE
-        || bBase ==BASE_ITEM_DWARVENWARAXE
-        || bBase ==BASE_ITEM_GREATAXE
-        || bBase ==BASE_ITEM_GREATSWORD
-        || bBase ==BASE_ITEM_HALBERD
-        || bBase ==BASE_ITEM_HANDAXE
-        || bBase ==BASE_ITEM_HEAVYCROSSBOW
-        || bBase ==BASE_ITEM_HEAVYFLAIL
-        || bBase ==BASE_ITEM_KATANA
-        || bBase ==BASE_ITEM_KUKRI
-        || bBase ==BASE_ITEM_LIGHTCROSSBOW
-        || bBase ==BASE_ITEM_LIGHTFLAIL
-        || bBase ==BASE_ITEM_LIGHTHAMMER
-        || bBase ==BASE_ITEM_LIGHTMACE
-        || bBase ==BASE_ITEM_LONGBOW
-        || bBase ==BASE_ITEM_LONGSWORD
-        || bBase ==BASE_ITEM_MORNINGSTAR
-        || bBase ==BASE_ITEM_QUARTERSTAFF
-        || bBase ==BASE_ITEM_RAPIER
-        || bBase ==BASE_ITEM_SCIMITAR
-        || bBase ==BASE_ITEM_SCYTHE
-        || bBase ==BASE_ITEM_SHORTBOW
-        || bBase ==BASE_ITEM_SHORTSPEAR
-        || bBase ==BASE_ITEM_SHORTSWORD
-        || bBase ==BASE_ITEM_SHURIKEN
-        || bBase ==BASE_ITEM_SICKLE
-        || bBase ==BASE_ITEM_SLING
-        || bBase ==BASE_ITEM_THROWINGAXE
-        || bBase ==BASE_ITEM_TWOBLADEDSWORD
-        || bBase ==BASE_ITEM_WARHAMMER
-        || bBase ==BASE_ITEM_WHIP  )
+    if(bBase ==  BASE_ITEM_ARROW
+        || bBase == BASE_ITEM_BASTARDSWORD
+        || bBase == BASE_ITEM_BATTLEAXE
+        || bBase == BASE_ITEM_BOLT
+        || bBase == BASE_ITEM_BULLET
+        || bBase == BASE_ITEM_CBLUDGWEAPON
+        || bBase == BASE_ITEM_CPIERCWEAPON
+        || bBase == BASE_ITEM_CLUB
+        || bBase == BASE_ITEM_CSLASHWEAPON
+        || bBase == BASE_ITEM_CSLSHPRCWEAP
+        || bBase == BASE_ITEM_DAGGER
+        || bBase == BASE_ITEM_DART
+        || bBase == BASE_ITEM_DIREMACE
+		|| bBase == BASE_ITEM_DOUBLE_SCIMITAR
+        || bBase == BASE_ITEM_DOUBLEAXE
+        || bBase == BASE_ITEM_DWARVENWARAXE
+		|| bBase == BASE_ITEM_EAGLE_CLAW
+		|| bBase == BASE_ITEM_ELVEN_COURTBLADE
+		|| bBase == BASE_ITEM_ELVEN_LIGHTBLADE
+		|| bBase == BASE_ITEM_ELVEN_THINBLADE
+		|| bBase == BASE_ITEM_FALCHION
+		|| bBase == BASE_ITEM_GOAD
+        || bBase == BASE_ITEM_GREATAXE
+        || bBase == BASE_ITEM_GREATSWORD
+        || bBase == BASE_ITEM_HALBERD
+        || bBase == BASE_ITEM_HANDAXE
+		|| bBase == BASE_ITEM_HEAVY_MACE
+		|| bBase == BASE_ITEM_HEAVY_PICK
+        || bBase == BASE_ITEM_HEAVYCROSSBOW
+        || bBase == BASE_ITEM_HEAVYFLAIL
+        || bBase == BASE_ITEM_KATANA
+		|| bBase == BASE_ITEM_KATAR
+        || bBase == BASE_ITEM_KUKRI
+		|| bBase == BASE_ITEM_LIGHT_PICK
+        || bBase == BASE_ITEM_LIGHTCROSSBOW
+        || bBase == BASE_ITEM_LIGHTFLAIL
+        || bBase == BASE_ITEM_LIGHTHAMMER
+        || bBase == BASE_ITEM_LIGHTMACE
+        || bBase == BASE_ITEM_LONGBOW
+        || bBase == BASE_ITEM_LONGSWORD
+		|| bBase == BASE_ITEM_MAUL
+        || bBase == BASE_ITEM_MORNINGSTAR
+		|| bBase == BASE_ITEM_NUNCHAKU
+        || bBase == BASE_ITEM_QUARTERSTAFF
+        || bBase == BASE_ITEM_RAPIER
+		|| bBase == BASE_ITEM_SAI
+		|| bBase == BASE_ITEM_SAP
+        || bBase == BASE_ITEM_SCIMITAR
+        || bBase == BASE_ITEM_SCYTHE
+        || bBase == BASE_ITEM_SHORTBOW
+        || bBase == BASE_ITEM_SHORTSPEAR
+        || bBase == BASE_ITEM_SHORTSWORD
+        || bBase == BASE_ITEM_SHURIKEN
+        || bBase == BASE_ITEM_SICKLE
+        || bBase == BASE_ITEM_SLING
+        || bBase == BASE_ITEM_THROWINGAXE
+		|| bBase == BASE_ITEM_TRIDENT
+        || bBase == BASE_ITEM_TWOBLADEDSWORD
+        || bBase == BASE_ITEM_WARHAMMER
+        || bBase == BASE_ITEM_WHIP  )
         bResult = TRUE;
     return bResult;
 }
@@ -2808,6 +3418,11 @@ int PrimoGetWeaponSize(object oItem)
         case BASE_ITEM_TWOBLADEDSWORD:
         case BASE_ITEM_QUARTERSTAFF:
         case BASE_ITEM_SHORTSPEAR:
+		case BASE_ITEM_DOUBLE_SCIMITAR:
+		case BASE_ITEM_MAUL:
+		case BASE_ITEM_FALCHION:
+		case BASE_ITEM_ELVEN_COURTBLADE:
+		case BASE_ITEM_LIGHT_LANCE:
             bResult = CREATURE_SIZE_LARGE;
             break;
         case BASE_ITEM_BATTLEAXE:
@@ -2818,7 +3433,9 @@ int PrimoGetWeaponSize(object oItem)
         case BASE_ITEM_LIGHTFLAIL:
         case BASE_ITEM_KATANA:
         case BASE_ITEM_MAGICSTAFF:
+        case BASE_ITEM_CRAFTED_SCEPTER:		
         case BASE_ITEM_LONGSWORD:
+        case BASE_ITEM_TRIDENT:		
         case BASE_ITEM_MORNINGSTAR:
         case BASE_ITEM_RAPIER:
         case BASE_ITEM_SCIMITAR:
@@ -2829,6 +3446,8 @@ int PrimoGetWeaponSize(object oItem)
         case BASE_ITEM_CSLSHPRCWEAP:
         case BASE_ITEM_CSLASHWEAPON:
         case BASE_ITEM_CBLUDGWEAPON:
+		case BASE_ITEM_HEAVY_MACE:
+		case BASE_ITEM_HEAVY_PICK:
             bResult =  CREATURE_SIZE_MEDIUM ;
             break;
         case BASE_ITEM_THROWINGAXE:
@@ -2842,11 +3461,20 @@ int PrimoGetWeaponSize(object oItem)
         case BASE_ITEM_SHORTSWORD:
         case BASE_ITEM_TORCH:
         case BASE_ITEM_KAMA:
-            bResult = CREATURE_SIZE_SMALL;
-            break;
+		case BASE_ITEM_EAGLE_CLAW:      
+		case BASE_ITEM_ELVEN_LIGHTBLADE:  
+		case BASE_ITEM_ELVEN_THINBLADE:             
+		case BASE_ITEM_NUNCHAKU:                  
+		case BASE_ITEM_LIGHT_PICK:              
+		case BASE_ITEM_GOAD:
+			bResult = CREATURE_SIZE_SMALL;
+			break;
         case BASE_ITEM_KUKRI:
         case BASE_ITEM_DAGGER:
         case BASE_ITEM_SHURIKEN:
+		case BASE_ITEM_SAP:
+		case BASE_ITEM_SAI:
+		case BASE_ITEM_KATAR:		
             bResult = CREATURE_SIZE_TINY;
             break;
         default:
@@ -2975,12 +3603,33 @@ string GetBaseResRef(int nBaseItemType)
     case BASE_ITEM_DOUBLEAXE:
         sResRef = "nw_wdbax001";
         break;
+    case BASE_ITEM_DOUBLE_SCIMITAR:
+        sResRef = "prc_wxdbsc001";
+        break;		
     case BASE_ITEM_DWARVENWARAXE:
         sResRef = "x2_wdwraxe001";
         break;
     case BASE_ITEM_GREATAXE:
         sResRef = "nw_waxgr001";
+        break;		
+    case BASE_ITEM_EAGLE_CLAW:
+        sResRef = "prc_wswec001";
         break;
+    case BASE_ITEM_ELVEN_COURTBLADE:
+        sResRef = "prc_wspec001";
+        break;
+    case BASE_ITEM_ELVEN_LIGHTBLADE:
+        sResRef = "prc_wspel001";
+        break;
+    case BASE_ITEM_ELVEN_THINBLADE:
+        sResRef = "prc_wspet001";
+        break;
+    case BASE_ITEM_FALCHION:
+        sResRef = "prc_wswfa001";
+        break;	
+    case BASE_ITEM_GOAD:
+        sResRef = "prc_spgd001";
+        break;			
     case BASE_ITEM_GREATSWORD:
         sResRef = "nw_wswgs001";
         break;
@@ -2996,12 +3645,21 @@ string GetBaseResRef(int nBaseItemType)
     case BASE_ITEM_HEAVYFLAIL:
         sResRef = "nw_wblfh001";
         break;
+    case BASE_ITEM_HEAVY_MACE:
+        sResRef = "prc_wxblmh001";
+        break;
+    case BASE_ITEM_HEAVY_PICK:
+        sResRef = "prc_wblph001";
+        break;		
     case BASE_ITEM_KAMA:
         sResRef = "nw_wspka001";
         break;
     case BASE_ITEM_KATANA:
         sResRef = "nw_wswka001";
         break;
+    case BASE_ITEM_KATAR:
+        sResRef = "prc_wswdp001";
+        break;		
     case BASE_ITEM_KUKRI:
         sResRef = "nw_wspku001";
         break;
@@ -3014,9 +3672,15 @@ string GetBaseResRef(int nBaseItemType)
     case BASE_ITEM_LIGHTHAMMER:
         sResRef = "nw_wblmhl001";
         break;
+    case BASE_ITEM_LIGHT_LANCE:
+        sResRef = "prc_wpllc001";
+        break;		
     case BASE_ITEM_LIGHTMACE:
         sResRef = "w_wblml001";
         break;
+    case BASE_ITEM_LIGHT_PICK:
+        sResRef = "prc_wblpl001";
+        break;		
     case BASE_ITEM_LONGBOW:
         sResRef = "nw_wbwln001";
         break;
@@ -3025,13 +3689,25 @@ string GetBaseResRef(int nBaseItemType)
         break;
     case BASE_ITEM_MORNINGSTAR:
         sResRef = "nw_wblms001";
+        break;        
+    case BASE_ITEM_MAUL:
+        sResRef = "prc_wxblma001";
         break;
+    case BASE_ITEM_NUNCHAKU:
+        sResRef = "prc_wblnn001";
+        break;		
     case BASE_ITEM_QUARTERSTAFF:
         sResRef = "nw_wdbqs001";
         break;
     case BASE_ITEM_RAPIER:
         sResRef = "nw_wswrp001";
         break;
+    case BASE_ITEM_SAI:
+        sResRef = "prc_wswsi001";
+        break;	
+    case BASE_ITEM_SAP:
+        sResRef = "prc_wspsp001";
+        break;			
     case BASE_ITEM_SCIMITAR:
         sResRef = "nw_wswsc001";
         break;
@@ -3056,6 +3732,9 @@ string GetBaseResRef(int nBaseItemType)
     case BASE_ITEM_SLING:
         sResRef = "nw_wbwsl001";
         break;
+    case BASE_ITEM_TRIDENT:
+        sResRef = "nw_wpltr001";
+        break;		
     case BASE_ITEM_THROWINGAXE:
         sResRef = "nw_wthax001";
         break;
@@ -3954,3 +4633,6 @@ void EquipScroll(object oObject)
             DestroyObject(oItem);
     }
 }
+
+//:: Test Void Main
+//:: void main (){}

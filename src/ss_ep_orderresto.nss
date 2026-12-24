@@ -74,7 +74,7 @@ void main()
         {
             FloatingTextStringOnCreature("*Spell fails. You are not lawful*",
                 OBJECT_SELF, FALSE);
-            AdjustAlignment(OBJECT_SELF, ALIGNMENT_LAWFUL, d10());
+            AdjustAlignment(OBJECT_SELF, ALIGNMENT_LAWFUL, d10(), FALSE);
         }
     }
     DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");

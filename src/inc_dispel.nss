@@ -1,32 +1,11 @@
-#include "NW_I0_GENERIC"
-#include "prc_feat_const"
-#include "lookup_2da_spell"
-#include "prcsp_spell_adjs"
-#include "prcsp_reputation"
-
 /////////////////////////////////////////////////////////////////////////////////////////////////
 //:: This is the prc_dispel_magic functions declarations.   The functions themselves are at the bottom
 //:: of the file.       I got tired of circular include statement errors and just decided to make
 //:: these both be just one file by adding my text to theirs.
 ///////////////////////////////////////////////////////////////////////////////////////////////
 
-//:: Will replace the normal call to SPApplyEffectToObject() in all spell scripts
-//:: This way as well as applying the effect, a reference is set up to it in the form
-//:: of entries in 3 very similar arrays.
-//:: The arrays are cleaned up every time the function is called to clear out old references
-//:: from spell effects that have either been removed, or run out their durations.
-void PRCSPApplyEffectToObject(int nSpellID, int nCasterLevel, object oCaster, int nDurationType, effect eEffect, object oTarget, float fDuration = 0.0f);
-
-//:: This function is called from withing PRCApplyEffectToObject().  It's purpose is to
-//:: clean up the three arrays that hold the caster level and references to all
-//:: effects on the object having this effect applied to it.
-//:: It also returns the expected number of entries in the new arrays it will have set up.
-int ReorderEffects(int nCasterLevel, int nSpellID, object oTarget, object oCaster = OBJECT_SELF);
-
-//:: This function is called from withing ReorderEffects().  It's purpose is to verify
-//:: that the effect referred to by an entry in the 3 arrays is still in effect, returning
-//:: FALSE if it is not.
-int IsStillRealEffect(int nSpellID, object oCaster, object oTarget);
+// GZ: Number of spells in GetSpellBreachProtections
+const int PRC_SPELLS_MAX_BREACH = 33;
 
 //:: This is my remake of the spellsDispelMagic found in x0_i0_spells.   It's pretty much
 //:: identical to the old one except instead of calling the EffectDispelMagicBest() and
@@ -60,14 +39,6 @@ void SortAll3Arrays(object oTarget);
 //:: DispelMagicBest()
 void HandleInfestationOfMaggots(object oTarget);
 
-
-
-// This sets many things that would have been checked against GetAreaOfEffectCreator()
-// as local ints making it so the AoE can now function entirely independantly of its caster.
-// - The only problem is that this will never be called until the AoE does a heartbeat or
-// something.
-void SetAllAoEInts(int SpellID, object oAoE, int nBaseSaveDC,int SpecDispel = 0, int nCasterLevel = 0);
-
 // This is only meant to be called withing SetAllAoEInts()  I've heard terrible stories that
 // say if an object is destroyed, it's local variables may remain in place eating up memory
 // so I decided I'd better mop up after setting all of these.
@@ -76,91 +47,38 @@ void DeleteAllAoEInts(object oAoE);
 // Returns the AoE's entire caster level, including any from prc's as stored in the local variable
 int AoECasterLevel(object oAoE = OBJECT_SELF);
 
-float GetRandomDelay(float fMinimumTime = 0.4, float MaximumTime = 1.1);
+// * Performs a spell breach up to nTotal spell are removed and
+// * nSR spell resistance is  lowered. nSpellId can be used to override
+// * the originating spell ID. If not specified, SPELL_GREATER_SPELL_BREACH
+// * is used
+void PRCDoSpellBreach(object oTarget, int nTotal, int nSR, int nSpellId = -1);
 
-void DoSpellBreach(object oTarget, int nTotal, int nSR, int nSpellId = -1);
+// * Performs a spell breach up to nTotal spells are removed and nSR spell
+// * resistance is lowered.
+int PRCGetSpellBreachProtection(int nLastChecked);
 
-void SPApplyEffectToObject(int nDurationType, effect eEffect, object oTarget, float fDuration = 0.0f,
-    int bDispellable = TRUE, int nSpellID = -1, int nCasterLevel = -1, object oCaster = OBJECT_SELF);
+// * Remove all spell protections of a specific type
+int PRCRemoveProtections(int nSpell_ID, object oTarget, int nCount);
 
+// * Handle dispel magic of AoEs
+void spellsDispelAoE(object oTargetAoE, object oCaster, int nCasterLevel);
 
-///////////////////////////////////////////////////////////////////////////////////////////////////////
+// * dispel magic on one or multiple targets.
+// * if bAll is set to TRUE, all effects are dispelled from a creature
+// * else it will only dispel the best effect from each creature (used for AoE)
+// * Specify bBreachSpells to add Mord's Disjunction to the dispel
+void spellsDispelMagic(object oTarget, int nCasterLevel, effect eVis, effect eImpac, int bAll = TRUE, int bBreachSpells = FALSE);
 
-//:: Goes through the whole 3 stored lists of caster levels, spell id's, and casters,
-//:: deletes any that aren't real anymore (refer to an effect no longer present), then
-//:: builds a new list out of the ones that are still real/current (refer to effects that
-//:: are still present)
+// Mysteries have a -4 when dispelling spells and vice versa
+int GetIsMystery(int nSpellId);
 
-//:: Thus, the list gets cleaned up every time it is added to.
-//:: It returns the number of effects in the 3 new arrays.
-
-int ReorderEffects(int nCasterLevel, int nSpellID, object oTarget, object oCaster = OBJECT_SELF)
-{
-   int nIndex = GetLocalInt(oTarget, "X2_Effects_Index_Number");
-   int nEffectCastLevel;
-   int nEffectSpellID;
-   object oEffectCaster;
-   int nWeave ;
-   int nRealIndex = 0;
-   int nPlace;
-
-   for(nPlace = 0; nPlace <= nIndex; nPlace++)
-   {
-     // SendMessageToPC(OBJECT_SELF, "reorder for loop is happening at least once.");
-      nEffectSpellID = GetLocalInt(oTarget, " X2_Effect_Spell_ID_" + IntToString(nPlace));
-      oEffectCaster = GetLocalObject(oTarget, " X2_Effect_Caster_" + IntToString(nPlace));
-      nEffectCastLevel = GetLocalInt(oTarget, " X2_Effect_Cast_Level_" + IntToString(nPlace));
-      nWeave =   GetLocalInt(oTarget, " X2_Effect_Weave_ID_" + IntToString(nPlace));
-
-
-      DeleteLocalInt(oTarget, " X2_Effect_Spell_ID_" + IntToString(nPlace));
-      DeleteLocalInt(oTarget, " X2_Effect_Cast_Level_" + IntToString(nPlace));
-      DeleteLocalObject(oTarget, " X2_Effect_Caster_" + IntToString(nPlace));
-      DeleteLocalInt(oTarget, " X2_Effect_Weave_ID_" + IntToString(nPlace));
-      if(IsStillRealEffect(nEffectSpellID, oEffectCaster, oTarget))
-      {
-          if(nEffectSpellID != nSpellID || oEffectCaster != oCaster)
-          // Take it out of the list if it's the spell now being cast, and by the same caster
-          // This way spells that don't self dispel when they're recast don't flood the list.
-          {
-             SetLocalInt(oTarget, " X2_Effect_Spell_ID_" + IntToString(nRealIndex), nEffectSpellID);
-             SetLocalInt(oTarget, " X2_Effect_Cast_Level_" + IntToString(nRealIndex), nEffectCastLevel);
-             SetLocalObject(oTarget, " X2_Effect_Caster_" + IntToString(nRealIndex),oEffectCaster );
-             SetLocalInt(oTarget, " X2_Effect_Weave_ID_" + IntToString(nRealIndex),nWeave);
- //            SendMessageToPC(OBJECT_SELF, "Index is incrementing.");
-             nRealIndex++;
-          }// end of if is the same as the current spell and caster
-      }// end of if is valid effect statement
-   }// end of for statement
-   return nRealIndex; // This is the number of values currently in all 3 arrays -1.
-}// end of function
+#include "prc_effect_inc"
+#include "lookup_2da_spell"
+#include "spinc_remeffct"
+#include "prcsp_engine"
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
 
-//:: This tests to make sure the data in my array still refers to an actual effect
-//:: in case it has been dispelled or run out its duration since the data was put there.
-int IsStillRealEffect(int nSpellID, object oCaster, object oTarget)
-{
-   if(!GetHasSpellEffect(nSpellID, oTarget) || nSpellID == 0)
-   {
-      return FALSE;
-   }
-
-   effect eTestSubject = GetFirstEffect(oTarget);
-   while(GetIsEffectValid(eTestSubject))
-   {
-      if(GetEffectSpellId(eTestSubject) == nSpellID)
-      {
-         if(GetEffectCreator(eTestSubject) == oCaster)
-         {
- //           SendMessageToPC(OBJECT_SELF, "Considered a Valid effect");
-            return TRUE;
-         }// end of if originates from oCaster.
-      }// end if originates from nSpellID.
-      eTestSubject = GetNextEffect(oTarget);
-   }
-   return FALSE;
-}
 
 //:: Copy of the original function with 1 minor change: calls DispelMagicAll() and
 //:: DispelMagicBest() instead of EffectDispelMagicAll() and EffectDispelMagicBest()
@@ -176,28 +94,25 @@ void spellsDispelMagicMod(object oTarget, int nCasterLevel, effect eVis, effect 
     // creatures. Also creature can be scripted to be immune to dispel
     // magic as well.
     //--------------------------------------------------------------------------
-    if (GetHasEffect(EFFECT_TYPE_PETRIFY, oTarget) == TRUE || GetLocalInt(oTarget, "X1_L_IMMUNE_TO_DISPEL") == 10)
+    if (PRCGetHasEffect(EFFECT_TYPE_PETRIFY, oTarget) == TRUE
+        || GetLocalInt(oTarget, "X1_L_IMMUNE_TO_DISPEL") == 10)
     {
         return;
     }
 
     effect eDispel;
-    float fDelay = GetRandomDelay(0.1, 0.3);
-    int nId = GetSpellId();
-
+    float fDelay = PRCGetRandomDelay(0.1, 0.3);
+    int nId = PRCGetSpellId();
+    if (GetItemPossessedBy(OBJECT_SELF, "WOL_Aradros") == GetItemInSlot(INVENTORY_SLOT_NECK, OBJECT_SELF) && GetIsObjectValid(GetItemPossessedBy(OBJECT_SELF, "WOL_Aradros"))) nCasterLevel += 1;
+    
     //--------------------------------------------------------------------------
     // Fire hostile event only if the target is hostile...
     //--------------------------------------------------------------------------
 
     if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
-    {
-
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, nId));
-    }
     else
-    {
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, nId, FALSE));
-    }
 
     //--------------------------------------------------------------------------
     // GZ: Bugfix. Was always dispelling all effects, even if used for AoE
@@ -215,7 +130,7 @@ void spellsDispelMagicMod(object oTarget, int nCasterLevel, effect eVis, effect 
         //----------------------------------------------------------------------
         if (bBreachSpells)
         {
-            DoSpellBreach(oTarget, 6, 10, nId);
+            PRCDoSpellBreach(oTarget, 6, 10, nId);
         }
     }
     else
@@ -229,7 +144,7 @@ void spellsDispelMagicMod(object oTarget, int nCasterLevel, effect eVis, effect 
 
         if (bBreachSpells)
         {
-           DoSpellBreach(oTarget, 2, 10, nId);
+           PRCDoSpellBreach(oTarget, 2, 10, nId);
         }
     }
 
@@ -248,16 +163,21 @@ void spellsDispelMagicMod(object oTarget, int nCasterLevel, effect eVis, effect 
 void spellsDispelAoEMod(object oTargetAoE, object oCaster, int nCasterLevel)
 {
    int ModWeave;
+   int nBonus = 0;
    string SchoolWeave = lookup_spell_school(GetLocalInt(oTargetAoE, "X2_AoE_SpellID"));
    int Weave = GetHasFeat(FEAT_SHADOWWEAVE,oCaster)+ GetLocalInt(oCaster, "X2_AoE_SpecDispel");
    if (GetLocalInt(oTargetAoE, " X2_Effect_Weave_ID_") && !Weave) ModWeave = 4;
    if (SchoolWeave=="V" ||SchoolWeave=="T"  ) ModWeave = 0;
+   if (GetLocalInt(oTargetAoE, "PRC_Power_DispellingBuffer_Active")) nBonus += 5;
+   if (GetHasFeat(FEAT_SPELL_GIRDING, oTargetAoE)) nBonus += 2;
+   if (GetLevelByClass(CLASS_TYPE_SUEL_ARCHANAMACH, oTargetAoE) >= 1) nBonus += 6;
+   if (GetItemPossessedBy(oCaster, "WOL_Aradros") == GetItemInSlot(INVENTORY_SLOT_NECK, oCaster) && GetIsObjectValid(GetItemPossessedBy(oCaster, "WOL_Aradros"))) nCasterLevel += 1;
 
    int iDice = d20(1);
-//   SendMessageToPC(GetFirstPC(), "Spell :"+ IntToString(GetSpellId())+" T "+GetName(oTargetAoE));
+//   SendMessageToPC(GetFirstPC(), "Spell :"+ IntToString(PRCGetSpellId())+" T "+GetName(oTargetAoE));
 //   SendMessageToPC(GetFirstPC(), "Dispell :"+IntToString(iDice + nCasterLevel)+" vs DC :"+IntToString(11 + GetLocalInt(oTargetAoE, "X2_AoE_Caster_Level")+ModWeave)+" Weave :"+IntToString(ModWeave)+" "+SchoolWeave);
 
-   if(iDice + nCasterLevel >= GetLocalInt(oTargetAoE, "X2_AoE_Caster_Level")+ModWeave)
+   if(iDice + nCasterLevel >= GetLocalInt(oTargetAoE, "X2_AoE_Caster_Level") + ModWeave + nBonus)
    {
      DestroyObject(oTargetAoE);
    }
@@ -274,9 +194,9 @@ void spellsDispelAoEMod(object oTargetAoE, object oCaster, int nCasterLevel)
 
 void DispelMagicBestMod(object oTarget, int nCasterLevel)
 {
-  /// I *really*  want to rewrite this one so that it simply dispels the most useful effect
-  /// instead of just the one with the highest caster level.
-  /// Sure hate to dispel mage armor on somebody who's immune to necromancy.   Difficult Decision, these.
+  // I *really*  want to rewrite this one so that it simply dispels the most useful effect
+  // instead of just the one with the highest caster level.
+  // Sure hate to dispel mage armor on somebody who's immune to necromancy.   Difficult Decision, these.
 
 
   //:: calls a function to determine whether infestation of maggots is in effect
@@ -293,14 +213,18 @@ void DispelMagicBestMod(object oTarget, int nCasterLevel)
   int nLastEntry = GetLocalInt(oTarget, "X2_Effects_Index_Number");
 
   int nEffectSpellID, nEffectCastLevel;
-  object oEffectCaster;
+  object oEffectCaster = OBJECT_SELF;
   int ModWeave;
+  int nBonus = 0;
 
   string sSelf = "Dispelled: ";
   string sCast = "Dispelled on "+GetName(oTarget)+": ";
 
- int Weave = GetHasFeat(FEAT_SHADOWWEAVE,OBJECT_SELF)+ GetLocalInt(OBJECT_SELF, "X2_AoE_SpecDispel");
-// SendMessageToPC(GetFirstPC(), "DispelMagicBestMod Weave Caster:"+ IntToString(Weave));
+  int Weave = GetHasFeat(FEAT_SHADOWWEAVE,OBJECT_SELF)+ GetLocalInt(OBJECT_SELF, "X2_AoE_SpecDispel");
+  if (GetLocalInt(oTarget, "PRC_Power_DispellingBuffer_Active")) nBonus += 5;
+  if (GetHasFeat(FEAT_SPELL_GIRDING, oTarget)) nBonus += 2;
+  if (GetLevelByClass(CLASS_TYPE_SUEL_ARCHANAMACH, oTarget) >= 1) nBonus += 6;
+  nCasterLevel += GetEssentiaInvestedFeat(oEffectCaster, FEAT_SOULTOUCHED_SPELLCASTING);
 
   for(nCurrentEntry = 0; nCurrentEntry <= nLastEntry; nCurrentEntry++)
   {
@@ -316,11 +240,17 @@ void DispelMagicBestMod(object oTarget, int nCasterLevel)
       nEffectCastLevel = GetLocalInt(oTarget, " X2_Effect_Cast_Level_" + IntToString(nCurrentEntry));
       if (GetLocalInt(oTarget, " X2_Effect_Weave_ID_"+ IntToString(nCurrentEntry)) && !Weave) ModWeave = 4;
       if (SchoolWeave=="V" ||SchoolWeave=="T"  ) ModWeave = 0;
+      
+      // -4 for Mystery vs Spell and Spell vs Mystery
+      // If you have no Shadowcasting classes, you've got to be using another magic system to dispel
+      if ((!GetLevelByClass(CLASS_TYPE_SHADOWCASTER, OBJECT_SELF) && !GetLevelByClass(CLASS_TYPE_SHADOWSMITH, OBJECT_SELF)) && GetIsMystery(nEffectSpellID)) nCasterLevel -= 4;
+      // Likewise, if you're a Shadowcaster, you get a -4 penalty to dispel non-Mysteries. Magic number is MYST_SHADOWS_FADE
+      if (PRCGetSpellId() == 18386 && !GetIsMystery(nEffectSpellID)) nCasterLevel -= 4;      
 
       int iDice = d20(1);
 //      SendMessageToPC(GetFirstPC(), "Spell :"+ IntToString(nEffectSpellID)+" T "+GetName(oTarget)+" C "+GetName(oEffectCaster));
 //      SendMessageToPC(GetFirstPC(), "Dispell :"+ IntToString(iDice + nCasterLevel)+" vs DC :"+IntToString(11 + nEffectCastLevel+ModWeave)+" Mod Weave"+IntToString(ModWeave)+" "+SchoolWeave);
-      if(iDice + nCasterLevel >= 11 + nEffectCastLevel+ModWeave)
+      if(iDice + nCasterLevel >= 11 + nEffectCastLevel + ModWeave + nBonus)
       {
         if(nEffectSpellID != SPELL_INFESTATION_OF_MAGGOTS)
         {// If it isn't infestation of maggots we remove it one way, if it is, we remove it another.
@@ -331,7 +261,120 @@ void DispelMagicBestMod(object oTarget, int nCasterLevel)
                 {
                     if(GetEffectCreator(eToDispel) == oEffectCaster)
                     {
+                      if(GetEffectSpellId(eToDispel) == INVOKE_RETRIBUTIVE_INVISIBILITY && GetLocalInt(oTarget, "DangerousInvis"))
+                      {
+                        location lTarget = GetLocation(oTarget);
+                        effect eRetrVis = EffectVisualEffect(VFX_IMP_SONIC);
+                        effect eRetrPulse = EffectVisualEffect(VFX_IMP_PULSE_WIND);
+                        effect eRetrStun = EffectStunned();
+                        effect eDam;
+                        int nDamage;
+                        int nDC;
+                        float fDelay;
+                        int RICasterLvl = GetLocalInt(oTarget, "DangerousInvis");
+                        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eRetrPulse, oTarget);
+                        DeleteLocalInt(oTarget, "DangerousInvis");
+                        
+                        //Declare the spell shape, size and the location.  Capture the first target object in the shape.
+                        object oVictim = MyFirstObjectInShape(SHAPE_SPHERE, FeetToMeters(20.0), lTarget, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
+                        //Cycle through the targets within the spell shape until an invalid object is captured.
+                        while (GetIsObjectValid(oVictim))
+                        {
+                            if (spellsIsTarget(oVictim, SPELL_TARGET_STANDARDHOSTILE, oTarget))
+                            {
+                                    //Fire cast spell at event for the specified target
+                                    SignalEvent(oVictim, EventSpellCastAt(oTarget, INVOKE_RETRIBUTIVE_INVISIBILITY));
+                                    //Get the distance between the explosion and the target to calculate delay
+                                    fDelay = GetDistanceBetweenLocations(lTarget, GetLocation(oVictim))/20;
+                                    if (!PRCDoResistSpell(oTarget, oVictim, RICasterLvl, fDelay))
+                                    {
+                                        //Roll damage for each target
+                                        nDamage = d6(4);
+                                        //nDamage += ApplySpellBetrayalStrikeDamage(oVictim, oTarget, FALSE);
+                                        nDC = 16 + GetAbilityModifier(ABILITY_CHARISMA, oTarget);
+                                        
+                                        //save
+                                        if(PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_SPELL))
+                                        {
+                                            nDamage = nDamage / 2;
+                                            if(GetHasMettle(oTarget, SAVING_THROW_FORT)) nDamage = 0;
+                                        }
+                                        else
+                                            DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eRetrStun, oVictim, RoundsToSeconds(1)));
+                                            
+                                        if(nDamage > 0)
+                                        {
+                                            //Set the damage effect
+                                            eDam = PRCEffectDamage(oVictim, nDamage, DAMAGE_TYPE_SONIC);
+                                            // Apply effects to the currently selected target.
+                                            DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oVictim));
+                                            PRCBonusDamage(oVictim);
+                                            //This visual effect is applied to the target object not the location as above.  This visual effect
+                                            //represents the flame that erupts on the target not on the ground.
+                                            DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eRetrVis, oVictim));
+                                        }
+                                     }
+                                
+                            }
+                           //Select the next target within the spell shape.
+                           oVictim = MyNextObjectInShape(SHAPE_SPHERE, FeetToMeters(20.0), lTarget, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
+                        }
+                      }
+                      else if(GetEffectSpellId(eToDispel) == INVOKE_PAINFUL_SLUMBER_OF_AGES && GetLocalInt(oTarget, "PainfulSleep"))
+                      {
+                          effect eSleepDam = EffectDamage(GetLocalInt(oTarget, "PainfulSleep"), DAMAGE_TYPE_MAGICAL);
+                          ApplyEffectToObject(DURATION_TYPE_INSTANT, eSleepDam, oTarget);
+                          DeleteLocalInt(oTarget, "PainfulSleep");
+                          RemoveEventScript(oTarget, EVENT_VIRTUAL_ONDAMAGED, "inv_painsleep", FALSE, FALSE);
+                      }
+                      
                       RemoveEffect(oTarget, eToDispel);
+                      
+                      if (GetLevelByClass(CLASS_TYPE_NOCTUMANCER))
+                      {
+                          int nExist = GetLocalInt(OBJECT_SELF, "CaptureMagic");
+                          int nSpellLevel = StringToInt(Get2DACache("spells", "Innate", nEffectSpellID));
+                          SetLocalInt(OBJECT_SELF, "CaptureMagic", PRCMax(nExist, nSpellLevel/2));
+                          if (GetLevelByClass(CLASS_TYPE_NOCTUMANCER) >= 10) 
+                              ApplyEffectToObject(DURATION_TYPE_TEMPORARY, SupernaturalEffect(EffectSpellImmunity(nEffectSpellID)), OBJECT_SELF, 60.0);                          
+                      }
+                      
+                      if(GetSpellId() == INVOKE_VORACIOUS_DISPELLING)
+                      {
+                          //Get spell level
+                          int nEffectSpellLevel = StringToInt(Get2DACache("spells", "Innate", nEffectSpellID));
+                          //Damage = spell level
+                          effect eSlashDam = EffectDamage(DAMAGE_TYPE_MAGICAL, nEffectSpellLevel);
+
+                          SPApplyEffectToObject(DURATION_TYPE_INSTANT, eSlashDam, oTarget);
+                      }
+                      
+                      else if(GetSpellId() == INVOKE_DEVOUR_MAGIC)
+                      {
+                          //Get spell level
+                          int nEffectSpellLevel = StringToInt(Get2DACache("spells", "Innate", nEffectSpellID));
+                          //HP = 5 * spell level
+                          effect eDracHP = EffectTemporaryHitpoints(5 * nEffectSpellLevel);
+
+                          //can't stack HP from multiple dispels
+                          if (GetHasSpellEffect(GetSpellId(),OBJECT_SELF))
+                          {
+                              PRCRemoveSpellEffects(GetSpellId(), OBJECT_SELF, OBJECT_SELF);
+                          }
+                  
+                          SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eDracHP, OBJECT_SELF, 60.0);
+                      }
+
+                      else if(GetSpellId() == SPELL_SLASHING_DISPEL)
+                      {
+                          //Get spell level
+                          int nEffectSpellLevel = StringToInt(Get2DACache("spells", "Innate", nEffectSpellID));
+                          //Damage = 2 * spell level
+                          effect eSlashDam = EffectDamage(DAMAGE_TYPE_MAGICAL, 2 * nEffectSpellLevel);
+
+                          SPApplyEffectToObject(DURATION_TYPE_INSTANT, eSlashDam, oTarget);
+                      }
+
                     }// end if effect comes from this caster
                 }// end if effect comes from this spell
                 eToDispel = GetNextEffect(oTarget);
@@ -358,6 +401,12 @@ void DispelMagicBestMod(object oTarget, int nCasterLevel)
 
         //:: Since the effect has been removed, delete the references to it.
         //:: This will help out the sweeping function when it gets called next (not now, though)
+        // These are stored for one round for Spell Rebirth
+        SetLocalInt(oTarget, "TrueSpellRebirthSpellId", GetLocalInt(oTarget, " X2_Effect_Spell_ID_" + IntToString(nCurrentEntry)));
+        SetLocalInt(oTarget, "TrueSpellRebirthCasterLvl", GetLocalInt(oTarget, " X2_Effect_Cast_Level_" + IntToString(nCurrentEntry)));
+        DelayCommand(6.0, DeleteLocalInt(oTarget, "TrueSpellRebirthSpellId"));
+        DelayCommand(6.0, DeleteLocalInt(oTarget, "TrueSpellRebirthCasterLvl"));
+
         DeleteLocalInt(oTarget, " X2_Effect_Spell_ID_" + IntToString(nCurrentEntry));
         DeleteLocalInt(oTarget, " X2_Effect_Cast_Level_" + IntToString(nCurrentEntry));
         DeleteLocalObject(oTarget, " X2_Effect_Caster_" + IntToString(nCurrentEntry));
@@ -373,6 +422,12 @@ void DispelMagicBestMod(object oTarget, int nCasterLevel)
     }// end if is still a valid spell.
     else
     {
+        // These are stored for one round for Spell Rebirth
+        SetLocalInt(oTarget, "TrueSpellRebirthSpellId", GetLocalInt(oTarget, " X2_Effect_Spell_ID_" + IntToString(nCurrentEntry)));
+        SetLocalInt(oTarget, "TrueSpellRebirthCasterLvl", GetLocalInt(oTarget, " X2_Effect_Cast_Level_" + IntToString(nCurrentEntry)));
+        DelayCommand(6.0, DeleteLocalInt(oTarget, "TrueSpellRebirthSpellId"));
+        DelayCommand(6.0, DeleteLocalInt(oTarget, "TrueSpellRebirthCasterLvl"));
+
       // If it's not a real effect anymore, then delete the variables that refer to it.
       DeleteLocalInt(oTarget, " X2_Effect_Spell_ID_" + IntToString(nCurrentEntry));
       DeleteLocalInt(oTarget, " X2_Effect_Cast_Level_" + IntToString(nCurrentEntry));
@@ -400,8 +455,9 @@ void DispelMagicAllMod(object oTarget, int nCasterLevel)
   int nIndex = 0;
   int nEffectSpellID;
   int nEffectCasterLevel;
-  object oEffectCaster;
+  object oEffectCaster = OBJECT_SELF;
   int ModWeave;
+  int nBonus = 0;
 
   int nLastEntry = GetLocalInt(oTarget, "X2_Effects_Index_Number");
   effect eToDispel;
@@ -411,10 +467,13 @@ void DispelMagicAllMod(object oTarget, int nCasterLevel)
   string sCast = "Dispelled on "+GetName(oTarget)+": ";
 
   int Weave = GetHasFeat(FEAT_SHADOWWEAVE,OBJECT_SELF)+ GetLocalInt(OBJECT_SELF, "X2_AoE_SpecDispel");
-//  SendMessageToPC(GetFirstPC(), "DispelMagicAllMod Weave Caster:"+ IntToString(Weave));
+  if (GetLocalInt(oTarget, "PRC_Power_DispellingBuffer_Active")) nBonus += 5;
+  if (GetHasFeat(FEAT_SPELL_GIRDING, oTarget)) nBonus += 2;
+  if (GetLevelByClass(CLASS_TYPE_SUEL_ARCHANAMACH, oTarget) >= 1) nBonus += 6;
+  nCasterLevel += GetEssentiaInvestedFeat(oEffectCaster, FEAT_SOULTOUCHED_SPELLCASTING);
 
   //:: Do the dispel check for each and every spell in effect on oTarget.
-  for(nIndex; nIndex < nLastEntry; nIndex++)
+  for(nIndex; nIndex <= nLastEntry; nIndex++)
   {
     nEffectSpellID = GetLocalInt(oTarget, " X2_Effect_Spell_ID_" + IntToString(nIndex));
     if(GetHasSpellEffect(nEffectSpellID, oTarget))
@@ -425,12 +484,18 @@ void DispelMagicAllMod(object oTarget, int nCasterLevel)
       nEffectCasterLevel = GetLocalInt(oTarget, " X2_Effect_Cast_Level_" + IntToString(nIndex));
       if (GetLocalInt(oTarget, " X2_Effect_Weave_ID_"+ IntToString(nIndex)) && !Weave) ModWeave = 4;
       if (SchoolWeave=="V" ||SchoolWeave=="T"  ) ModWeave = 0;
+      
+      // -4 for Mystery vs Spell and Spell vs Mystery
+      // If you have no Shadowcasting classes, you've got to be using another magic system to dispel
+      if ((!GetLevelByClass(CLASS_TYPE_SHADOWCASTER, OBJECT_SELF) && !GetLevelByClass(CLASS_TYPE_SHADOWSMITH, OBJECT_SELF)) && GetIsMystery(nEffectSpellID)) nCasterLevel -= 4;
+      // Likewise, if you're a Shadowcaster, you get a -4 penalty to dispel non-Mysteries. Magic number is MYST_SHADOWS_FADE
+      if (PRCGetSpellId() == 18386 && !GetIsMystery(nEffectSpellID)) nCasterLevel -= 4;
 
       int iDice = d20(1);
  //     SendMessageToPC(GetFirstPC(), "Spell :"+ IntToString(nEffectSpellID)+" T "+GetName(oTarget)+" C "+GetName(GetLocalObject(oTarget, " X2_Effect_Caster_" + IntToString(nIndex))));
  //     SendMessageToPC(GetFirstPC(), "Dispell :"+IntToString(iDice + nCasterLevel)+" vs DC :"+IntToString(11 + nEffectCasterLevel+ModWeave)+" Weave :"+IntToString(ModWeave)+" "+SchoolWeave);
 
-      if(iDice + nCasterLevel >= 11 + nEffectCasterLevel+ModWeave)
+      if(iDice + nCasterLevel >= 11 + nEffectCasterLevel + ModWeave + nBonus)
       {
         sList += SpellName+", ";
         oEffectCaster = GetLocalObject(oTarget, " X2_Effect_Caster_" + IntToString(nIndex));
@@ -438,7 +503,7 @@ void DispelMagicAllMod(object oTarget, int nCasterLevel)
         //:: Was going to use this function but upon reading it it became apparent it might not remove
         //:: all of the given spells effects, but just one instead.
 
-        //RemoveSpellEffects(nEffectSpellID, oEffectCaster, oTarget);
+        //PRCRemoveSpellEffects(nEffectSpellID, oEffectCaster, oTarget);
 
         //:: If the check is successful, go through and remove all effects originating
         //:: from that particular spell.
@@ -449,13 +514,136 @@ void DispelMagicAllMod(object oTarget, int nCasterLevel)
           {
             if(GetEffectCreator(eToDispel) == oEffectCaster)
             {
+              
+              if(GetEffectSpellId(eToDispel) == INVOKE_RETRIBUTIVE_INVISIBILITY && GetLocalInt(oTarget, "DangerousInvis"))
+              {
+                  location lTarget = GetLocation(oTarget);
+                  effect eRetrVis = EffectVisualEffect(VFX_IMP_SONIC);
+                  effect eRetrPulse = EffectVisualEffect(VFX_IMP_PULSE_WIND);
+                  effect eRetrStun = EffectStunned();
+                  int RICasterLvl = GetLocalInt(oTarget, "DangerousInvis");
+                  effect eDam;
+                  int nDamage;
+                  float fDelay;
+                  int nDC;
+                  SPApplyEffectToObject(DURATION_TYPE_INSTANT, eRetrPulse, oTarget);
+                  DeleteLocalInt(oTarget, "DangerousInvis");
+                        
+                  //Declare the spell shape, size and the location.  Capture the first target object in the shape.
+                  object oVictim = MyFirstObjectInShape(SHAPE_SPHERE, FeetToMeters(20.0), lTarget, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
+                  //Cycle through the targets within the spell shape until an invalid object is captured.
+                  while (GetIsObjectValid(oVictim))
+                  {
+                      if (spellsIsTarget(oVictim, SPELL_TARGET_STANDARDHOSTILE, oTarget))
+                      {
+                              //Fire cast spell at event for the specified target
+                              SignalEvent(oVictim, EventSpellCastAt(oTarget, INVOKE_RETRIBUTIVE_INVISIBILITY));
+                              //Get the distance between the explosion and the target to calculate delay
+                              fDelay = GetDistanceBetweenLocations(lTarget, GetLocation(oVictim))/20;
+                              if (!PRCDoResistSpell(oTarget, oVictim, RICasterLvl, fDelay))
+                              {
+                                  //Roll damage for each target
+                                  nDamage = d6(4);
+                                  nDamage += ApplySpellBetrayalStrikeDamage(oVictim, oTarget, FALSE);
+                                  nDC = 16 + GetAbilityModifier(ABILITY_CHARISMA, oTarget);
+                                        
+                                  //save
+                                  if(PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_SPELL))
+                                  {
+                                      nDamage = nDamage / 2;
+                                      if(GetHasMettle(oTarget, SAVING_THROW_FORT)) nDamage = 0;
+                                  }
+                                  else
+                                      DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eRetrStun, oVictim, RoundsToSeconds(1)));
+                                            
+                                  if(nDamage > 0)
+                                  {
+                                      //Set the damage effect
+                                      eDam = PRCEffectDamage(oVictim, nDamage, DAMAGE_TYPE_SONIC);
+                                      // Apply effects to the currently selected target.
+                                      DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oVictim));
+                                      PRCBonusDamage(oVictim);
+                                      //This visual effect is applied to the target object not the location as above.  This visual effect
+                                      //represents the flame that erupts on the target not on the ground.
+                                      DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eRetrVis, oVictim));
+                                  }
+                               }
+                          
+                       }
+                       //Select the next target within the spell shape.
+                       oVictim = MyNextObjectInShape(SHAPE_SPHERE, FeetToMeters(20.0), lTarget, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
+                   }
+               }
+               
+               else if(GetEffectSpellId(eToDispel) == INVOKE_PAINFUL_SLUMBER_OF_AGES && GetLocalInt(oTarget, "PainfulSleep"))
+               {
+                    effect eSleepDam = EffectDamage(GetLocalInt(oTarget, "PainfulSleep"), DAMAGE_TYPE_MAGICAL);
+                    ApplyEffectToObject(DURATION_TYPE_INSTANT, eSleepDam, oTarget);
+                    DeleteLocalInt(oTarget, "PainfulSleep");
+                    RemoveEventScript(oTarget, EVENT_VIRTUAL_ONDAMAGED, "inv_painsleep", FALSE, FALSE);
+               }
+               
               RemoveEffect(oTarget, eToDispel);
+              
+              if (GetLevelByClass(CLASS_TYPE_NOCTUMANCER))
+              {
+                  int nExist = GetLocalInt(OBJECT_SELF, "CaptureMagic");
+                  int nSpellLevel = StringToInt(Get2DACache("spells", "Innate", nEffectSpellID));
+                  SetLocalInt(OBJECT_SELF, "CaptureMagic", PRCMax(nExist, nSpellLevel/2));
+                  if (GetLevelByClass(CLASS_TYPE_NOCTUMANCER) >= 10) 
+                      ApplyEffectToObject(DURATION_TYPE_TEMPORARY, SupernaturalEffect(EffectSpellImmunity(nEffectSpellID)), OBJECT_SELF, 60.0);  
+              }              
+
+              if(GetSpellId() == INVOKE_VORACIOUS_DISPELLING)
+              {
+                  //Get spell level
+                  int nEffectSpellLevel = StringToInt(Get2DACache("spells", "Innate", nEffectSpellID));
+                  //Damage = spell level
+                  effect eSlashDam = EffectDamage(DAMAGE_TYPE_MAGICAL, nEffectSpellLevel);
+
+                  SPApplyEffectToObject(DURATION_TYPE_INSTANT, eSlashDam, oTarget);
+              }
+                      
+              else if(GetSpellId() == INVOKE_DEVOUR_MAGIC)
+              {
+                  //Get spell level
+                  int nEffectSpellLevel = StringToInt(Get2DACache("spells", "Innate", nEffectSpellID));
+                  //HP = 5 * spell level
+                  effect eDracHP = EffectTemporaryHitpoints(5 * nEffectSpellLevel);
+                  
+                  //can't stack HP from multiple dispels
+                  if (GetHasSpellEffect(GetSpellId(),OBJECT_SELF))
+                  {
+                      PRCRemoveSpellEffects(GetSpellId(), OBJECT_SELF, OBJECT_SELF);
+                  }
+
+                  SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eDracHP, OBJECT_SELF, 60.0);
+              }
+
+              else if(GetSpellId() == SPELL_SLASHING_DISPEL)
+              {
+              //Get spell level
+              int nEffectSpellLevel = StringToInt(Get2DACache("spells", "Innate", nEffectSpellID));
+              //Damage = 2 * spell level
+              effect eSlashDam = EffectDamage(DAMAGE_TYPE_MAGICAL, 2 * nEffectSpellLevel);
+
+              SPApplyEffectToObject(DURATION_TYPE_INSTANT, eSlashDam, oTarget);
+              }
+ 
+              //Spell Removal Check
+              SpellRemovalCheck(oEffectCaster, oTarget);
+
             }// end if effect comes from this caster
           }// end if effect comes from this spell
           eToDispel = GetNextEffect(oTarget);
         }// end of while loop
 
 
+    // These are stored for one round for Spell Rebirth
+        SetLocalInt(oTarget, "TrueSpellRebirthSpellId", GetLocalInt(oTarget, " X2_Effect_Spell_ID_" + IntToString(nIndex)));
+        SetLocalInt(oTarget, "TrueSpellRebirthCasterLvl", GetLocalInt(oTarget, " X2_Effect_Cast_Level_" + IntToString(nIndex)));
+        DelayCommand(6.0, DeleteLocalInt(oTarget, "TrueSpellRebirthSpellId"));
+        DelayCommand(6.0, DeleteLocalInt(oTarget, "TrueSpellRebirthCasterLvl"));
 
         // Delete the saved references to the spell's effects.
         // This will save some time when reordering things a bit.
@@ -481,7 +669,7 @@ void DispelMagicAllMod(object oTarget, int nCasterLevel)
     ModWeave =0;
     if (GetLocalInt(oTarget, " XP2_L_SPELL_WEAVE" +IntToString (SPELL_INFESTATION_OF_MAGGOTS)) && !Weave) ModWeave = 4;
 
-    if(d20(1) + nCasterLevel >= bHasInfestationEffects + 11+ModWeave)
+    if(d20(1) + nCasterLevel >= bHasInfestationEffects + 11 + ModWeave + nBonus)
     {
       DeleteLocalInt(oTarget,"XP2_L_SPELL_SAVE_DC_" + IntToString (SPELL_INFESTATION_OF_MAGGOTS));
       DeleteLocalInt(oTarget,"XP2_L_SPELL_CASTER_LVL_" + IntToString (SPELL_INFESTATION_OF_MAGGOTS));
@@ -622,100 +810,299 @@ void HandleInfestationOfMaggots(object oTarget)
 //:: End of section to trap infestation of maggots.
 ////////////////////////////////////////////////////////////////////////////////////////////
 
-void PRCSPApplyEffectToObject(int nSpellID, int nCasterLevel, object oCaster, int nDurationType, effect eEffect, object oTarget, float fDuration = 0.0f)
-{
-   int nIndex = ReorderEffects(nCasterLevel, nSpellID, oTarget, oCaster);
-   // Add this new effect to the slot after the last effect already on the character.
-
-
-   ApplyEffectToObject(nDurationType, eEffect, oTarget, fDuration);
-   // may have code travers the lists right here and not add the new effect
-   // if an identical one already appears in the list somewhere
-
-   SetLocalInt(oTarget, " X2_Effect_Spell_ID_" + IntToString(nIndex), nSpellID);
-   SetLocalInt(oTarget, " X2_Effect_Cast_Level_" + IntToString(nIndex), nCasterLevel);
-   SetLocalObject(oTarget, " X2_Effect_Caster_" + IntToString(nIndex), oCaster );
-   if (GetHasFeat(FEAT_SHADOWWEAVE, oCaster))
-     SetLocalInt(oTarget, " X2_Effect_Weave_ID_" + IntToString(nIndex), GetHasFeat(FEAT_TENACIOUSMAGIC,oCaster));
-   else
-     SetLocalInt(oTarget, " X2_Effect_Weave_ID_" + IntToString(nIndex), 0);
-
-   //nIndex++;
-   /// Set new index number to the character.
-   DeleteLocalInt(oTarget, "X2_Effects_Index_Number");
-   SetLocalInt(oTarget, "X2_Effects_Index_Number", nIndex);
-}
-
-void SPApplyEffectToObject(int nDurationType, effect eEffect, object oTarget, float fDuration = 0.0f,
-    int bDispellable = TRUE, int nSpellID = -1, int nCasterLevel = -1, object oCaster = OBJECT_SELF)
-{
-    // PRC pack does not use version 2.0 of Bumpkin's PRC script package, so there is no
-    // PRCSPApplyEffectToObject() method.  So just call the bioware default.
-//  SPApplyEffectToObject(nDurationType, eEffect, oTarget, fDuration);
-
-        // Extraordinary/Supernatural effects are not supposed to be dispellable.
-        if (GetEffectSubType(eEffect) == SUBTYPE_EXTRAORDINARY || GetEffectSubType(eEffect) == SUBTYPE_SUPERNATURAL)
-        {
-            bDispellable = FALSE;
-        }
-
-    // Instant duration effects can use BioWare code, the PRC code doesn't care about those, as
-    // well as any non-dispellable effect.
-    if (DURATION_TYPE_INSTANT == nDurationType || !bDispellable || GetLocalInt(GetModule(),"BIODispel"))
-    {
-        ApplyEffectToObject(nDurationType, eEffect, oTarget, fDuration);
-    }
-    else
-    {
-//      SPApplyEffectToObject(nDurationType, eEffect, oTarget, fDuration);
-        // We need the extra arguments for the PRC code, get them if defaults were passed in.
-        if (-1 == nSpellID) nSpellID = GetSpellId();
-        if (-1 == nCasterLevel) nCasterLevel = PRCGetCasterLevel(oCaster);
-
-        // Invoke the PRC apply function passing the extra data.
-        PRCSPApplyEffectToObject(nSpellID, nCasterLevel, oCaster, nDurationType, eEffect, oTarget, fDuration);
-    }
-}
-
-// Sets up all of the AoE's int values, but only if they aren't already set.
-// When called in a function nMetamagic should be GetMetamagicFeat(), and nBaseSaveDC should be GetSpellSaveDC()
-void SetAllAoEInts(int SpellID, object oAoE, int nBaseSaveDC ,int SpecDispel = 0 , int nCasterLevel = 0)
-{
-    if(GetLocalInt(oAoE, "X2_AoE_Is_Modified") != 1)
-    {
-
-       // I keep making calls to GetAreaOfEffectCreator()
-       // I'm not sure if it would be better to just set it one time as an object variable
-       // It would certainly be better in terms of number of operations, but I'm not sure
-       // if it's as accurate.
-       // It's a total of 7 calls, so I figure it doesn't matter that much.  Still, 1 would be better than 7.
-       // Also: the 7 calls only happen once per casting of the AoE.
-       if ( !nCasterLevel) nCasterLevel = PRCGetCasterLevel(GetAreaOfEffectCreator());
-
-       ActionDoCommand(SetLocalInt(oAoE, "X2_AoE_Caster_Level", nCasterLevel));
-       ActionDoCommand(SetLocalInt(oAoE, "X2_AoE_SpellID", SpellID));
-       ActionDoCommand(SetLocalInt(oAoE, "X2_AoE_Weave", GetHasFeat(FEAT_SHADOWWEAVE,GetAreaOfEffectCreator())));
-      // ActionDoCommand(SetLocalInt(oAoE, "X2_AoE_Save_DC", (nBaseSaveDC + GetChangesToSaveDC(GetAreaOfEffectCreator()))));
-      // ActionDoCommand(SetLocalInt(oAoE, "X2_AoE_Modify_Spell_Penetr", ExecuteScriptAndReturnInt("add_spell_penetr", GetAreaOfEffectCreator())));
-      // ActionDoCommand(SetLocalInt(oAoE, "X2_AoE_Modify_Elemental_Damage", ChangedElementalDamage(GetAreaOfEffectCreator(), 0)));
-      // ActionDoCommand(SetLocalInt(oAoE, "X2_AoE_Store_Metamagic", nMetamagic));
-       if (SpecDispel) ActionDoCommand(SetLocalInt(oAoE, "X2_AoE_SpecDispel", SpecDispel));
-       ActionDoCommand(SetLocalInt(oAoE, "X2_AoE_Is_Modified", 1));
-
-
-      // The AoE object is deleted after the duration runs out anyway, so I don't
-      // think it will be necessary to actually delete these.
-    }
-
- //      SendMessageToPC(GetFirstPC(), "X2_AoE_Caster_Level:"+ IntToString(GetLocalInt(oAoE, "X2_AoE_Caster_Level")));
- //  SendMessageToPC(GetFirstPC(), "X2_AoE_SpellID:"+ IntToString(GetLocalInt(oAoE, "X2_AoE_SpellID")));
- //  SendMessageToPC(GetFirstPC(), "X2_AoE_Weave:"+ IntToString(GetLocalInt(oAoE, "X2_AoE_Weave")));
-
-}
-
 // Just returns the stored value.
 int AoECasterLevel(object oAoE = OBJECT_SELF)
 {
    int toReturn = GetLocalInt(oAoE, "X2_AoE_Caster_Level");
    return toReturn;
 }
+
+void PRCDoSpellBreach(object oTarget, int nTotal, int nSR, int nSpellId = -1)
+{
+    if (nSpellId == -1)
+    {
+        nSpellId =  SPELL_GREATER_SPELL_BREACH;
+    }
+    effect eSR = EffectSpellResistanceDecrease(nSR);
+    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
+
+    effect eVis = EffectVisualEffect(VFX_IMP_BREACH);
+    int nCnt, nIdx;
+    if(!GetIsReactionTypeFriendly(oTarget))
+    {
+        //Fire cast spell at event for the specified target
+        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, nSpellId ));
+        //Search through and remove protections.
+        while(nCnt <= PRC_SPELLS_MAX_BREACH && nIdx < nTotal)
+        {
+            nIdx = nIdx + PRCRemoveProtections(PRCGetSpellBreachProtection(nCnt), oTarget, nCnt);
+            nCnt++;
+        }
+        effect eLink = EffectLinkEffects(eDur, eSR);
+        //--------------------------------------------------------------------------
+        // This can not be dispelled
+        //--------------------------------------------------------------------------
+        eLink = ExtraordinaryEffect(eLink);
+        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(10),TRUE);
+    }
+    ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+
+}
+
+//------------------------------------------------------------------------------
+// Returns the nLastChecked-nth highest spell on the creature for use in
+// the spell breach routines
+// Please modify the constatn PRC_SPELLS_MAX_BREACH at the top of this file
+// if you change the number of spells.
+//------------------------------------------------------------------------------
+int PRCGetSpellBreachProtection(int nLastChecked)
+{
+    //--------------------------------------------------------------------------
+    // GZ: Protections are stripped in the order they appear here
+    //--------------------------------------------------------------------------
+    if(nLastChecked == 1) {return SPELL_GREATER_SPELL_MANTLE;}
+    else if (nLastChecked == 2){return SPELL_PREMONITION;}
+    else if(nLastChecked == 3) {return SPELL_SPELL_MANTLE;}
+    else if(nLastChecked == 4) {return SPELL_SHADOW_SHIELD;}
+    else if(nLastChecked == 5) {return SPELL_GREATER_STONESKIN;}
+    else if(nLastChecked == 6) {return SPELL_ETHEREAL_VISAGE;}
+    else if(nLastChecked == 7) {return SPELL_GLOBE_OF_INVULNERABILITY;}
+    else if(nLastChecked == 8) {return SPELL_ENERGY_BUFFER;}
+    else if(nLastChecked == 9) {return 443;} // greater sanctuary
+    else if(nLastChecked == 10) {return SPELL_MINOR_GLOBE_OF_INVULNERABILITY;}
+    else if(nLastChecked == 11) {return SPELL_SPELL_RESISTANCE;}
+    else if(nLastChecked == 12) {return SPELL_STONESKIN;}
+    else if(nLastChecked == 13) {return SPELL_LESSER_SPELL_MANTLE;}
+    else if(nLastChecked == 14) {return SPELL_MESTILS_ACID_SHEATH;}
+    else if(nLastChecked == 15) {return SPELL_MIND_BLANK;}
+    else if(nLastChecked == 16) {return SPELL_ELEMENTAL_SHIELD;}
+    else if(nLastChecked == 17) {return SPELL_PROTECTION_FROM_SPELLS;}
+    else if(nLastChecked == 18) {return SPELL_PROTECTION_FROM_ELEMENTS;}
+    else if(nLastChecked == 19) {return SPELL_RESIST_ELEMENTS;}
+    else if(nLastChecked == 20) {return SPELL_DEATH_ARMOR;}
+    else if(nLastChecked == 21) {return SPELL_GHOSTLY_VISAGE;}
+    else if(nLastChecked == 22) {return SPELL_ENDURE_ELEMENTS;}
+    else if(nLastChecked == 23) {return SPELL_SHADOW_SHIELD;}
+    else if(nLastChecked == 24) {return SPELL_SHADOW_CONJURATION_MAGE_ARMOR;}
+    else if(nLastChecked == 25) {return SPELL_NEGATIVE_ENERGY_PROTECTION;}
+    else if(nLastChecked == 26) {return SPELL_SANCTUARY;}
+    else if(nLastChecked == 27) {return SPELL_MAGE_ARMOR;}
+    else if(nLastChecked == 28) {return SPELL_STONE_BONES;}
+    else if(nLastChecked == 29) {return SPELL_SHIELD;}
+    else if(nLastChecked == 30) {return SPELL_SHIELD_OF_FAITH;}
+    else if(nLastChecked == 31) {return SPELL_LESSER_MIND_BLANK;}
+    else if(nLastChecked == 32) {return SPELL_IRONGUTS;}
+    else if(nLastChecked == 33) {return SPELL_RESISTANCE;}
+    return nLastChecked;
+}
+
+int PRCRemoveProtections(int nSpell_ID, object oTarget, int nCount)
+{
+    // Declare major variables
+    effect eProtection;
+    int nCnt = 0;
+
+    // Check if the target has any effects from the specified spell ID
+    if (GetHasSpellEffect(nSpell_ID, oTarget))
+    {
+        // Start looping through all effects on the target
+        eProtection = GetFirstEffect(oTarget);
+        while (GetIsEffectValid(eProtection))
+        {
+            // Only remove effects that:
+            // - Match the given spell ID
+            // - Are Magical (to comply with Breach spell behavior)
+            if (GetEffectSpellId(eProtection) == nSpell_ID &&
+                GetEffectSubType(eProtection) == SUBTYPE_MAGICAL)
+            {
+                RemoveEffect(oTarget, eProtection);
+                nCnt++;
+            }
+
+            // Move to the next effect
+            eProtection = GetNextEffect(oTarget);
+        }
+    }
+
+    // Return 1 if any effects were removed, otherwise 0
+    if (nCnt > 0)
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
+}
+
+// This was dispelling Extraordinary, Supernatural & Unyielding effects -Jaysyn
+
+/* int PRCRemoveProtections(int nSpell_ID, object oTarget, int nCount)
+{
+    //Declare major variables
+    effect eProtection;
+    int nCnt = 0;
+    if(GetHasSpellEffect(nSpell_ID, oTarget))
+    {
+        //Search through the valid effects on the target.
+        eProtection = GetFirstEffect(oTarget);
+        while (GetIsEffectValid(eProtection))
+        {
+            //If the effect was created by the spell then remove it
+            if(GetEffectSpellId(eProtection) == nSpell_ID)
+            {
+                RemoveEffect(oTarget, eProtection);
+                //return 1;
+                nCnt++;
+            }
+            //Get next effect on the target
+            eProtection = GetNextEffect(oTarget);
+        }
+    }
+    if(nCnt > 0)
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
+} */
+
+//------------------------------------------------------------------------------
+// Attempts a dispel on one target, with all safety checks put in.
+//------------------------------------------------------------------------------
+void spellsDispelMagic(object oTarget, int nCasterLevel, effect eVis, effect eImpac, int bAll = TRUE, int bBreachSpells = FALSE)
+{
+    //--------------------------------------------------------------------------
+    // Don't dispel magic on petrified targets
+    // this change is in to prevent weird things from happening with 'statue'
+    // creatures. Also creature can be scripted to be immune to dispel
+    // magic as well.
+    //--------------------------------------------------------------------------
+    if (PRCGetHasEffect(EFFECT_TYPE_PETRIFY, oTarget) == TRUE || GetLocalInt(oTarget, "X1_L_IMMUNE_TO_DISPEL") == 10)
+    {
+        return;
+    }
+
+    effect eDispel;
+    float fDelay = PRCGetRandomDelay(0.1, 0.3);
+    int nId = PRCGetSpellId();
+
+    //--------------------------------------------------------------------------
+    // Fire hostile event only if the target is hostile...
+    //--------------------------------------------------------------------------
+    if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
+    {
+
+        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, nId));
+    }
+    else
+    {
+        SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, nId, FALSE));
+    }
+
+    //--------------------------------------------------------------------------
+    // GZ: Bugfix. Was always dispelling all effects, even if used for AoE
+    //--------------------------------------------------------------------------
+    if (bAll == TRUE )
+    {
+        eDispel = EffectDispelMagicAll(nCasterLevel);
+        //----------------------------------------------------------------------
+        // GZ: Support for Mord's disjunction
+        //----------------------------------------------------------------------
+        if (bBreachSpells)
+        {
+            PRCDoSpellBreach(oTarget, 6, 10, nId);
+        }
+    }
+    else
+    {
+        eDispel = EffectDispelMagicBest(nCasterLevel);
+        if (bBreachSpells)
+        {
+           PRCDoSpellBreach(oTarget, 2, 10, nId);
+        }
+    }
+
+    DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
+    DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_INSTANT, eDispel, oTarget));
+}
+
+//------------------------------------------------------------------------------
+// Handle Dispelling Area of Effects
+// Before adding this AoE's got automatically destroyed. Since NWN does not give
+// the required information to do proper dispelling on AoEs, we do some simulated
+// stuff here:
+// - Base chance to dispel is 25, 50, 75 or 100% depending on the spell
+// - Chance is modified positive by the caster level of the spellcaster as well
+// - as the relevant ability score
+// - Chance is modified negative by the highest spellcasting class level of the
+//   AoE creator and the releavant ability score.
+// Its bad, but its not worse than just dispelling the AoE as the game did until
+// now
+//------------------------------------------------------------------------------
+void spellsDispelAoE(object oTargetAoE, object oCaster, int nCasterLevel)
+{
+    object oCreator = GetAreaOfEffectCreator(oTargetAoE);
+    int nChance;
+    int nId   = PRCGetSpellId();
+    int nClassCaster = PRCGetLastSpellCastClass();
+    if ( nId == SPELL_LESSER_DISPEL )
+    {
+        nChance = 25;
+    }
+    else if ( nId == SPELL_DISPEL_MAGIC)
+    {
+        nChance = 50;
+    }
+    else if ( nId == SPELL_GREATER_DISPELLING )
+    {
+        nChance = 75;
+    }
+    else if ( nId == SPELL_MORDENKAINENS_DISJUNCTION )
+    {
+        nChance = 100;
+    }
+
+
+    nChance += ((nCasterLevel + (GetAbilityScoreForClass(nClassCaster, oCaster)-10)/2) - (GetCasterLevel(oCreator))); // yes this is a sucky stupid hack
+
+    //--------------------------------------------------------------------------
+    // the AI does cheat here, because it can not react as well as a player to
+    // AoE effects. Also DMs are always successful
+    //--------------------------------------------------------------------------
+    if (!GetIsPC(oCaster))
+    {
+        nChance +=30;
+    }
+
+    if (oCaster == oCreator)
+    {
+        nChance = 100;
+    }
+
+    int nRand = Random(100);
+
+    if ((nRand < nChance )|| GetIsDM(oCaster) || GetIsDMPossessed(oCaster))
+    {
+        FloatingTextStrRefOnCreature(100929,oCaster);  // "AoE dispelled"
+        DestroyObject (oTargetAoE);
+    }
+    else
+    {
+        FloatingTextStrRefOnCreature(100930,oCaster); // "AoE not dispelled"
+    }
+
+}
+
+int GetIsMystery(int nSpellId)
+{
+    // They're all next to one another in the 2da
+    if (nSpellId >= 18352 && nSpellId < 18450)
+        return TRUE;
+    return FALSE;    
+}
+
+// Test main
+//void main(){}

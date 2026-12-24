@@ -11,12 +11,16 @@
 //:: Created On:
 //:://////////////////////////////////////////////
 // fear aura for lich
-
 #include "prc_class_const"
+#include "prc_inc_template"
 
 void main()
 {
-    if (GetLevelByClass(CLASS_TYPE_LICH, OBJECT_SELF) < 2)
+    //if doesn't have the template, needs class level 2
+    if (GetLevelByClass(CLASS_TYPE_LICH, OBJECT_SELF) < 2 &&
+        !GetHasTemplate(TEMPLATE_DEMILICH, OBJECT_SELF) &&
+		!GetHasTemplate(TEMPLATE_ARCHLICH, OBJECT_SELF) &&
+        !GetHasTemplate(TEMPLATE_LICH, OBJECT_SELF))
     {
        FloatingTextStringOnCreature("*The Fear Aura Does Not Work Until Level 2*", OBJECT_SELF, FALSE);
        return;

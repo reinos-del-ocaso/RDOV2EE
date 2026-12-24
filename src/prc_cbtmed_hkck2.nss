@@ -3,12 +3,15 @@
 void main()
 {
     object oPC = OBJECT_SELF;
-
-    SetLocalInt(oPC, "Heal_Kicker2", TRUE);
-
-    if (GetLocalInt(oPC, "Heal_Kicker1"))  SetLocalInt(oPC, "Heal_Kicker1", FALSE);
-    if (GetLocalInt(oPC, "Heal_Kicker3"))  SetLocalInt(oPC, "Heal_Kicker3", FALSE);
-    
-    FloatingTextStringOnCreature("You have turned on kicker 2", oPC, FALSE);
+    if(GetLocalInt(oPC, "Heal_Kicker") == 2)
+    {
+        DeleteLocalInt(oPC, "Heal_Kicker");
+        FloatingTextStringOnCreature("*Healing Kicker (Reflex Saves) deactivated*", oPC, FALSE);
+    }
+    else
+    {
+        SetLocalInt(oPC, "Heal_Kicker", 2);
+        FloatingTextStringOnCreature("*Healing Kicker (Reflex Saves) activated*", oPC, FALSE);
+    }
     IncrementRemainingFeatUses(oPC, FEAT_HEALING_KICKER_2);
 }

@@ -15,11 +15,11 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "nw_i0_spells"
 
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -40,12 +40,12 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
    // End of Spell Cast Hook
 
 
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     //Declare major variables
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nDuration = CasterLvl;
     int nAmount = 60;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     effect eCold = EffectDamageResistance(DAMAGE_TYPE_COLD, 40, nAmount);
     effect eFire = EffectDamageResistance(DAMAGE_TYPE_FIRE, 40, nAmount);
     effect eAcid = EffectDamageResistance(DAMAGE_TYPE_ACID, 40, nAmount);
@@ -67,12 +67,12 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     eLink = EffectLinkEffects(eLink, eDur2);
 
     //Enter Metamagic conditions
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+    if (nMetaMagic & METAMAGIC_EXTEND)
     {
         nDuration = nDuration *2; //Duration is +100%
     }
 
-     RemoveEffectsFromSpell(oTarget, GetSpellId());
+     PRCRemoveEffectsFromSpell(oTarget, GetSpellId());
 
     //Apply the VFX impact and effects
     SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nDuration),TRUE,-1,CasterLvl);

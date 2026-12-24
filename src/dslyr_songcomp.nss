@@ -1,5 +1,3 @@
-#include "prc_alterations"
-#include "spinc_common"
 #include "prc_inc_clsfunc"
 
 void DominatedDuration(object oTarget, object oCaster)
@@ -8,7 +6,7 @@ void DominatedDuration(object oTarget, object oCaster)
 
    if (!iConc)
    {
-        RemoveEffectsFromSpell(oCaster,SPELL_DSL_SONG_COMPULSION);
+        PRCRemoveEffectsFromSpell(oCaster,SPELL_DSL_SONG_COMPULSION);
         return ;
    }
 
@@ -16,16 +14,6 @@ void DominatedDuration(object oTarget, object oCaster)
    {
       DelayCommand(6.0f,DominatedDuration(oTarget,oCaster) );
    }
-}
-
-void RemoveOldSongs()
-{
-   if (GetHasSpellEffect(SPELL_DSL_SONG_STRENGTH)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_STRENGTH);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_COMPULSION)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_COMPULSION);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_SPEED)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_SPEED);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_FEAR)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_FEAR);
-   if (GetHasSpellEffect(SPELL_DSL_SONG_HEALING)) RemoveEffectsFromSpell(OBJECT_SELF, SPELL_DSL_SONG_HEALING);
-
 }
 
 void main()
@@ -36,13 +24,13 @@ void main()
         return;
     }
 
-    if (GetHasEffect(EFFECT_TYPE_SILENCE,OBJECT_SELF))
+    if (PRCGetHasEffect(EFFECT_TYPE_SILENCE,OBJECT_SELF))
     {
        FloatingTextStrRefOnCreature(85764,OBJECT_SELF); // not useable when silenced
        return;
     }
 
-    if (GetHasEffect(EFFECT_TYPE_DEAF,OBJECT_SELF) && d100(1) <= 20)
+    if (PRCGetHasEffect(EFFECT_TYPE_DEAF,OBJECT_SELF) && d100(1) <= 20)
     {
         FloatingTextStringOnCreature("Your deafness has caused you to fail.",OBJECT_SELF);
         DecrementRemainingFeatUses(OBJECT_SELF, FEAT_DRAGONSONG_STRENGTH);
@@ -52,14 +40,14 @@ void main()
     effect eFNF = EffectVisualEffect(VFX_FNF_LOS_NORMAL_30);
     ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eFNF, GetLocation(OBJECT_SELF));
 
-    RemoveOldSongEffects(OBJECT_SELF,0);
-    RemoveOldSongs();
+    RemoveOldSongEffects(OBJECT_SELF, 0);
+    RemoveOldSongs(OBJECT_SELF);
 
     //Declare major variables
     object oTarget = PRCGetSpellTargetObject();
     object oCaster = OBJECT_SELF;
     effect eDom = EffectDominated();
-    eDom = GetScaledEffect(eDom, oTarget);
+    eDom = PRCGetScaledEffect(eDom, oTarget);
     effect eMind = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_DOMINATED);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
 

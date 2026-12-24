@@ -30,7 +30,7 @@ void main()
     }
     if (GetCanCastSpell(OBJECT_SELF, SPELL_EPIC_GR_TIME))
     {
-        location lTarget = GetSpellTargetLocation();
+        location lTarget = PRCGetSpellTargetLocation();
         effect eVis = EffectVisualEffect(VFX_FNF_TIME_STOP);
         effect eTime = EffectTimeStop();
         float fDuration = RoundsToSeconds(nDuration);

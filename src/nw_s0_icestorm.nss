@@ -13,10 +13,11 @@
 //:://////////////////////////////////////////////
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"  
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -44,20 +45,22 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
 
-    int EleDmg = SPGetElementalDamageType(DAMAGE_TYPE_COLD);
+    int EleDmg = ChangedElementalDamage(OBJECT_SELF, DAMAGE_TYPE_COLD);
 
     int nCasterLvl = CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage, nDamage2, nDamage3;
     int nVariable = nCasterLvl/3;
     float fDelay;
     effect eExplode = EffectVisualEffect(VFX_FNF_ICESTORM); //USE THE ICESTORM FNF
     effect eVis = EffectVisualEffect(VFX_IMP_FROST_S);
     effect eDam,eDam2, eDam3;
+    // These last for one round. Added as they are in the 3.5 PHB
+    effect eLink = EffectLinkEffects(EffectSkillDecrease(SKILL_LISTEN, 4), EffectMovementSpeedDecrease(50));
     //Get the spell target location as opposed to the spell target.
-    location lTarget = GetSpellTargetLocation();
+    location lTarget = PRCGetSpellTargetLocation();
     CasterLvl +=SPGetPenetr();
-
+    
     //Apply the ice storm VFX at the location captured above.
     ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eExplode, lTarget);
     //Declare the spell shape, size and the location.  Capture the first target object in the shape.
@@ -67,44 +70,48 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     {
         if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
         {
-            fDelay = GetRandomDelay(0.75, 2.25);
+            fDelay = PRCGetRandomDelay(0.75, 2.25);
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_ICE_STORM));
-            if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
+            if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
             {
                 //Roll damage for each target
                 nDamage = d6(3);
                 nDamage2 = d6(2);
                 nDamage3 = d6(nVariable);
                 //Resolve metamagic
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                if ((nMetaMagic & METAMAGIC_MAXIMIZE))
                 {
                     nDamage = 18;
                     nDamage2 = 12;
                     nDamage3 = 6 * nVariable;
                 }
-                else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                if ((nMetaMagic & METAMAGIC_EMPOWER))
                 {
                    nDamage = nDamage + (nDamage / 2);
                    nDamage2 = nDamage2 + (nDamage2 / 2);
                    nDamage3 = nDamage3 + (nDamage3 / 2);
                 }
-                nDamage2 = nDamage2;
+                nDamage2 = nDamage2 + nDamage3;
+                nDamage += SpellDamagePerDice(oCaster, 3);
+                nDamage2 += SpellDamagePerDice(oCaster, 2+nVariable);
                 //Set the damage effect
-                eDam = EffectDamage(nDamage, DAMAGE_TYPE_BLUDGEONING);
-                eDam2 = EffectDamage(nDamage2, EleDmg);
+                eDam = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_BLUDGEONING);
+                eDam2 = PRCEffectDamage(oTarget, nDamage2, EleDmg);
                 // Apply effects to the currently selected target.
                 DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
+                PRCBonusDamage(oTarget);
                 DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam2, oTarget));
                 //This visual effect is applied to the target object not the location as above.  This visual effect
                 //represents the impact that erupts on the target not on the ground.
                 DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
+                SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, 6.0,TRUE,-1,CasterLvl);
              }
         }
        //Select the next target within the spell shape.
        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_HUGE, lTarget, TRUE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
     }
-
+    
 
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");

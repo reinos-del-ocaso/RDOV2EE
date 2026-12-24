@@ -34,15 +34,17 @@ void main()
 {
     if (GetInventoryDisturbType() == INVENTORY_DISTURB_TYPE_ADDED)
     {
-        object oBook = GetInventoryDisturbItem();
-        object oPC = GetLastDisturbed();
-        if(DEBUG) DoDebug("Player Name: " + GetName(oPC));
-        string sBook = GetTag(oBook);
+      object oBook = GetInventoryDisturbItem();
+      object oPC = GetLastDisturbed();
+      if(DEBUG) DoDebug("Player Name: " + GetName(oPC));
+      string sBook = GetTag(oBook);
+      if(GetStringLeft(GetResRef(oBook), 8) == "epic_sp_")
+      {
         if(DEBUG) DoDebug("Book Tag: " + sBook);
         //remove the "EPIC_SP_" part
         //sBook = GetStringRight(sBook, GetStringLength(sBook)-8);
         if(DEBUG) DoDebug("Book Tag after Editing: " + sBook);
-        int nEpicSpell = GetSpellFromAbrev(sBook);       
+        int nEpicSpell = GetSpellFromAbrev(sBook);
         if(DEBUG) DoDebug("SpellID: " + IntToString(nEpicSpell));
         int nDC = GetDCForSpell(nEpicSpell);
         int nIP = GetResearchIPForSpell(nEpicSpell);
@@ -63,16 +65,17 @@ void main()
         if (GetHasFeat(FEAT_EPIC_SPELLCASTING, oPC))
         {
             if (WHO_CAN_RESEARCH == "ALL") nAllowed = TRUE;
-            else if (WHO_CAN_RESEARCH == "CLERIC" && GetIsEpicCleric(oPC)) nAllowed = TRUE;
-            else if (WHO_CAN_RESEARCH == "DRUID" && GetIsEpicDruid(oPC)) nAllowed = TRUE;
+            else if (WHO_CAN_RESEARCH == "CLERIC" && (GetIsEpicCleric(oPC) || GetIsEpicUrPriest(oPC))) nAllowed = TRUE;
+            else if (WHO_CAN_RESEARCH == "DRUID" && (GetIsEpicDruid(oPC) || GetIsEpicBlighter(oPC))) nAllowed = TRUE;
             else if (WHO_CAN_RESEARCH == "HEALER" && GetIsEpicHealer(oPC)) nAllowed = TRUE;
             else if (WHO_CAN_RESEARCH == "FAVSOUL" && GetIsEpicFavSoul(oPC)) nAllowed = TRUE;
             else if (WHO_CAN_RESEARCH == "DIVINE" &&
                 (GetIsEpicCleric(oPC) || GetIsEpicDruid(oPC) || 
-                GetIsEpicHealer(oPC) || GetIsEpicFavSoul(oPC) || GetIsEpicMystic(oPC) ||
-                GetIsEpicShaman(oPC))) nAllowed = TRUE;
+                GetIsEpicHealer(oPC) || GetIsEpicFavSoul(oPC) || 
+                GetIsEpicShaman(oPC) || GetIsEpicArchivist(oPC))) nAllowed = TRUE;
             else if (WHO_CAN_RESEARCH == "ARCANE" && (GetIsEpicSorcerer(oPC) ||
-                GetIsEpicWizard(oPC) || GetIsEpicWarmage(oPC) || GetIsEpicDreadNecromancer(oPC))) nAllowed = TRUE;
+                GetIsEpicWizard(oPC) || GetIsEpicWarmage(oPC) || GetIsEpicDreadNecromancer(oPC) ||
+                GetIsEpicSublimeChord(oPC) || GetIsEpicBeguiler(oPC))) nAllowed = TRUE;
         }
         if (nAllowed == TRUE)
         {
@@ -111,5 +114,10 @@ void main()
         //couldnt research, give the book back.
         CopyItem(oBook, oPC, TRUE);
         DestroyObject(oBook);
+      }
+      else
+      {
+        if(DEBUG) DoDebug("Item is not an epic spell's book!");
+      }
     }
 }

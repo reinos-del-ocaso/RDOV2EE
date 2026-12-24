@@ -10,7 +10,7 @@
 //:: Modified by Lockindal Linantal: glove property.
 //:://////////////////////////////////////////////
 
-#include "inc_item_props"
+#include "prc_alterations"
 #include "prc_feat_const"
 
 // * Applies the Disciple of Mephistopheles's resistances on the object's skin.
@@ -45,7 +45,7 @@ void main()
     object oPC = OBJECT_SELF;
     object oSkin = GetPCSkin(oPC);
     object oGaunt = GetItemInSlot(INVENTORY_SLOT_ARMS, oPC);
-    object oUnequip = GetPCItemLastUnequipped();
+    object oUnequip = GetItemLastUnequipped();
     int iResist = -1;
     int iEquip = GetLocalInt(oPC, "ONEQUIP");
 
@@ -61,10 +61,10 @@ void main()
 
    if(GetHasFeat(FEAT_HELLFIRE_GRASP, oPC))
     {
-	if (GetLocalInt(oUnequip, "DiscMephGlove") == 6)
-	{
-        	if (iEquip == 1)    RemoveHellFire(oPC, oUnequip);
-	}
+    if (GetLocalInt(oUnequip, "DiscMephGlove") == 6)
+    {
+            if (iEquip == 1)    RemoveHellFire(oPC, oUnequip);
+    }
         if (iEquip == 2)    HellFireGrasp(oPC, oGaunt);
     }
 

@@ -1,8 +1,7 @@
 //  Clangeddin's Strike Feat
 //  Created 10/30/04
 //  By Vaeliorin
-#include "prc_alterations"
-#include "prc_feat_const"
+#include "prc_inc_combat"
 
 void main()
 {
@@ -43,7 +42,7 @@ void main()
 
       sWeaponBonus = GetWeaponBonusDamage(oItem, oTarget);
 
-      sSpellBonus = GetMagicalBonusDamage(oPC);
+      sSpellBonus = GetMagicalBonusDamage(oPC, oTarget);
 
       iAttackResult = GetAttackRoll(oTarget, oPC, oItem, 0, 0, (iStrMod + 1));
 

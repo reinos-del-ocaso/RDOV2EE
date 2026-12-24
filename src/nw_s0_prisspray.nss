@@ -12,17 +12,43 @@
 //:: Last Updated By: Preston Watamaniuk, On: April 11, 2001
 //:: Last Updated By: Aidan Scanlan On: April 11, 2001
 //:: Last Updated By: Preston Watamaniuk, On: June 11, 2001
+//::///////////////////////////////////////////////
+/*
+Evocation
+Level:  Sor/Wiz 7
+Components: V, S
+Casting Time:   1 standard action
+Range:  60 ft.
+Area:   Cone-shaped burst
+Duration:   Instantaneous
+Saving Throw:   See text
+Spell Resistance:   Yes
+This spell causes seven shimmering, intertwined, multicolored beams of light to spray from your hand. Each beam has a different power. Creatures in the area of the spell with 8 HD or less are automatically blinded for 2d4 rounds. Every creature in the area is randomly struck by one or more beams, which have additional effects:
 
+1d8    Color of Beam       Effect
 
+1      Red                 20 points fire damage(Reflex half)
+2      Orange              40 points acid damage(Reflex half)
+3      Yellow              80 points electricity damage (Reflex half)
+4      Green               Poison (Kills; Fortitude partial, take 1d6 Con damage instead)
+5      Blue                Turned to stone(Fortitude negates)
+6      Indigo              Insane, as insanity spell (Will negates)
+7      Violet              Sent to another plane(Will negates)
+8      Two effects; roll twice more, ignoring any '8' results
+
+Updated by AshLancer 1/22/2020 to be PnP accurate
+*/
+//:://////////////////////////////////////////////
 
 int ApplyPrismaticEffect(int nEffect, object oTarget,int nDC,int CasterLvl);
 
 //:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 //:: left its elemental damage alone, since it's already determined randomly.
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -49,35 +75,35 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     object oTarget;
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
-   
 
-    int nMetaMagic = GetMetaMagicFeat();
+
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nRandom;
     int nHD;
     int nVisual;
     effect eVisual;
     int bTwoEffects;
     int nPenetr = CasterLvl + SPGetPenetr();
-    
+
     //Set the delay to apply to effects based on the distance to the target
     float fDelay = 0.5 + GetDistanceBetween(OBJECT_SELF, oTarget)/20;
     //Get first target in the spell area
-    oTarget = MyFirstObjectInShape(SHAPE_SPELLCONE, 11.0, GetSpellTargetLocation());
+    oTarget = MyFirstObjectInShape(SHAPE_SPELLCONE, 18.28f, PRCGetSpellTargetLocation());
     while (GetIsObjectValid(oTarget))
     {
-        if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
+        if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF) && (oTarget != OBJECT_SELF))
         {
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_PRISMATIC_SPRAY));
             //Make an SR check
-            if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nPenetr, fDelay) && (oTarget != OBJECT_SELF))
+            if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr, fDelay))
             {
-                 int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
+                 int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
                 //Blind the target if they are less than 9 HD
                 nHD = GetHitDice(oTarget);
                 if (nHD <= 8)
                 {
-                    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectBlindness(), oTarget, RoundsToSeconds(CasterLvl),TRUE,-1,CasterLvl);
+                    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectBlindness(), oTarget, RoundsToSeconds(d4(2)),TRUE,-1,CasterLvl);
                 }
                 //Determine if 1 or 2 effects are going to be applied
                 nRandom = d8();
@@ -102,7 +128,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
             }
         }
         //Get next target in the spell area
-        oTarget = MyNextObjectInShape(SHAPE_SPELLCONE, 11.0, GetSpellTargetLocation());
+        oTarget = MyNextObjectInShape(SHAPE_SPELLCONE, 18.28f, PRCGetSpellTargetLocation());
     }
 
 
@@ -131,72 +157,143 @@ int ApplyPrismaticEffect(int nEffect, object oTarget,int nDC,int CasterLvl)
     effect eLink;
     int nVis;
     float fDelay = 0.5 + GetDistanceBetween(OBJECT_SELF, oTarget)/20;
+    PRCBonusDamage(oTarget);
     //Based on the random number passed in, apply the appropriate effect and set the visual to
     //the correct constant
     switch(nEffect)
     {
         case 1://fire
             nDamage = 20;
+            //nDamage += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF, FALSE);
             nVis = VFX_IMP_FLAME_S;
-            nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC()+ nDC),SAVING_THROW_TYPE_FIRE);
-            ePrism = EffectDamage(nDamage, DAMAGE_TYPE_FIRE);
+            nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, nDC,SAVING_THROW_TYPE_FIRE);
+            ePrism = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_FIRE);
             DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, ePrism, oTarget));
         break;
         case 2: //Acid
             nDamage = 40;
+            //nDamage += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF, FALSE);
             nVis = VFX_IMP_ACID_L;
-            nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC()+ nDC),SAVING_THROW_TYPE_ACID);
-            ePrism = EffectDamage(nDamage, DAMAGE_TYPE_ACID);
+            nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (nDC),SAVING_THROW_TYPE_ACID);
+            ePrism = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_ACID);
             DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, ePrism, oTarget));
         break;
         case 3: //Electricity
             nDamage = 80;
+            //nDamage += ApplySpellBetrayalStrikeDamage(oTarget, OBJECT_SELF, FALSE);
             nVis = VFX_IMP_LIGHTNING_S;
-            nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (GetSpellSaveDC()+ nDC),SAVING_THROW_TYPE_ELECTRICITY);
-            ePrism = EffectDamage(nDamage, DAMAGE_TYPE_ELECTRICAL);
+            nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, (nDC),SAVING_THROW_TYPE_ELECTRICITY);
+            ePrism = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_ELECTRICAL);
             DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, ePrism, oTarget));
         break;
         case 4: //Poison
             {
-                effect ePoison = EffectPoison(POISON_BEBILITH_VENOM);
-                DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, ePoison, oTarget));
-            }
-        break;
-        case 5: //Paralyze
-            {
-                effect eDur2 = EffectVisualEffect(VFX_DUR_PARALYZED);
-                if (PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC()+ nDC)) == 0)
+                if (PRCGetIsAliveCreature(oTarget) && !GetIsImmune(oTarget, IMMUNITY_TYPE_POISON))
                 {
-                    ePrism = EffectParalyze();
-                    eLink = EffectLinkEffects(eDur, ePrism);
-                    eLink = EffectLinkEffects(eLink, eDur2);
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(10),TRUE,-1,CasterLvl));
-                }
-            }
-        break;
-        case 6: //Confusion
-            {
-                effect eMind = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_DISABLED);
-                ePrism = EffectConfused();
-                eLink = EffectLinkEffects(eMind, ePrism);
-                eLink = EffectLinkEffects(eLink, eDur);
+                    if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_POISON))
+                    {
+                        DeathlessFrenzyCheck(oTarget);
+                        ApplyEffectToObject(DURATION_TYPE_INSTANT, SupernaturalEffect(EffectDeath()), oTarget);
+                    }
 
-                if (!/*Will Save*/ PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC()+ nDC), SAVING_THROW_TYPE_MIND_SPELLS, OBJECT_SELF, fDelay))
-                {
-                    nVis = VFX_IMP_CONFUSION_S;
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(10),TRUE,-1,CasterLvl));
+                    else ApplyAbilityDamage(oTarget, ABILITY_CONSTITUTION, d6(1), DURATION_TYPE_TEMPORARY, TRUE, -1.0);
                 }
             }
         break;
-        case 7: //Death
+        case 5: //Petrification
             {
-                if (!/*Will Save*/ PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC()+ nDC), SAVING_THROW_TYPE_DEATH, OBJECT_SELF, fDelay))
+                PRCDoPetrification(CasterLvl, OBJECT_SELF, oTarget, SPELL_PRISMATIC_SPRAY, nDC);
+            }
+        break;
+        case 6: //Insanity
+            {
+                if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, nDC, SAVING_THROW_TYPE_SPELL))
                 {
-                    DeathlessFrenzyCheck(oTarget);
-                    
-                    //nVis = VFX_IMP_DEATH;
-                    ePrism = EffectDeath();
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, ePrism, oTarget));
+                    effect eVis = EffectVisualEffect(VFX_IMP_CONFUSION_S);
+                    effect eConfuse = PRCEffectConfused();
+                    effect eMind = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_DISABLED);
+                    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
+                    effect eLink = EffectLinkEffects(eMind, eConfuse);
+                           eLink = EffectLinkEffects(eLink, eDur);
+                           eLink = SupernaturalEffect(eLink);
+
+                    SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oTarget, 0.0, TRUE, -1, CasterLvl);
+                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+                }
+            }
+        break;
+        case 7: //Banish
+            {
+                if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, nDC, SAVING_THROW_TYPE_SPELL))
+                {
+                    // makes the target invisible
+                    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_CUTSCENE_INVISIBILITY), oTarget, 6.0);
+                    // allows pathfinding through the target
+                    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectCutsceneGhost(), oTarget, 6.0);
+                    // paralyzes the target, ignores immunity
+                    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectCutsceneParalyze(), oTarget, 6.0);
+                    // save the target location for later visual effect
+                    location lLoc = GetLocation(oTarget);
+
+                    // separate player targets from NPCs
+                    if(GetIsPC(oTarget))
+                    {
+                        int nMessageRoll = d6(1);
+                        int nTalk;
+
+                        switch(nMessageRoll)
+                        {
+                            case 1:
+                            {
+                                nTalk = 1729332;
+                                break;
+                            }
+
+                            case 2:
+                            {
+                                nTalk = 1729333;
+                                break;
+                            }
+
+                            case 3:
+                            {
+                                nTalk = 1729334;
+                                break;
+                            }
+
+                            case 4:
+                            {
+                                nTalk = 1729335;
+                                break;
+                            }
+
+                            case 5:
+                            {
+                                nTalk = 1729336;
+                                break;
+                            }
+
+                            case 6:
+                            {
+                                nTalk = 1729337;
+                                break;
+                            }
+                        }
+                        //Death Popup
+                        // allow respawn, but not wait for help since sent away
+                        // also if not letting respawn and cannot reload, the player cannot continue via GUI
+                        DelayCommand(2.75, PopUpDeathGUIPanel(oTarget, TRUE , FALSE, nTalk));
+                        DelayCommand(2.75, ExecuteScript("prc_ondeath", oTarget));
+                    }
+                    else
+                    {
+                        // Target is not a player
+                        // To simplify against NPCs and also reward xp, applies same death as Green color
+                        DeathlessFrenzyCheck(oTarget);
+                        ApplyEffectToObject(DURATION_TYPE_INSTANT, SupernaturalEffect(EffectDeath()), oTarget);
+                    }
+                    // a visual effect for banishment
+                    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_UNSUMMON), lLoc);
                 }
             }
         break;

@@ -14,10 +14,10 @@ void main()
 {
    object oPC = OBJECT_SELF;
    string nMes = "";
-    RemoveSpellEffects(GetSpellId(), oPC, oPC);
+    PRCRemoveSpellEffects(GetSpellId(), oPC, oPC);
 
    effect ePersuade = EffectSkillIncrease(SKILL_PERSUADE, 2);
-   effect eTaunt = EffectSkillIncrease(SKILL_TAUNT, 2);
+   effect eTaunt = EffectSkillIncrease(SKILL_SENSE_MOTIVE, 2);
    effect eLight = EffectVisualEffect(VFX_DUR_LIGHT_WHITE_5);
    effect eLink = EffectLinkEffects(ePersuade, eTaunt);
    eLink = ExtraordinaryEffect(EffectLinkEffects(eLink, eLight));

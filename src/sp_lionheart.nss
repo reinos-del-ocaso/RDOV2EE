@@ -1,32 +1,56 @@
-/////////////////////////////////////////////////////////////////////
-//
-// Lionheart - Target becomes immune to fear.
-//
-/////////////////////////////////////////////////////////////////////
+/*
+    sp_lionheart
 
-#include "spinc_common"
+    Target becomes immune to fear.
+
+    By: ???
+    Created: ???
+    Modified: Jul 2, 2006
+*/
+
+#include "prc_sp_func"
+
+//Implements the spell impact, put code here
+//  if called in many places, return TRUE if
+//  stored charges should be decreased
+//  eg. touch attack hits
+//
+//  Variables passed may be changed if necessary
+int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
+{
+    PRCSignalSpellEvent(oTarget, FALSE);
+    float fDuration = PRCGetMetaMagicDuration(RoundsToSeconds(nCasterLevel));
+    effect eBuff = EffectLinkEffects(EffectImmunity(IMMUNITY_TYPE_FEAR), EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE));
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eBuff, oTarget, fDuration,TRUE,-1,nCasterLevel);
+    SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_RESTORATION_LESSER), oTarget);
+
+    return TRUE;    //return TRUE if spell charges should be decremented
+}
 
 void main()
 {
-	// If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-	if (!X2PreSpellCastCode()) return;
-
-	SPSetSchool(SPELL_SCHOOL_ABJURATION);
-
-	// Get the target and raise the spell cast event.
-	object oTarget = GetSpellTargetObject();
-	SPRaiseSpellCastAt(oTarget, FALSE);
-
-	// Determine the spell's duration, taking metamagic feats into account.
-	int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-	float fDuration = SPGetMetaMagicDuration(RoundsToSeconds(nCasterLvl));
-
-	// Apply the buff and vfx.
-	effect eBuff = EffectImmunity(IMMUNITY_TYPE_FEAR);
-	eBuff = EffectLinkEffects(eBuff, EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE));
-	SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eBuff, oTarget, fDuration,TRUE,-1,nCasterLvl
-);
-	SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_RESTORATION_LESSER), oTarget);
-
-	SPSetSchool();
+    object oCaster = OBJECT_SELF;
+    int nCasterLevel = PRCGetCasterLevel(oCaster);
+    PRCSetSchool(GetSpellSchool(PRCGetSpellId()));
+    if (!X2PreSpellCastCode()) return;
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT); //use bitwise & to extract flags
+    if(!nEvent) //normal cast
+    {
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   //holding the charge, casting spell on self
+            SetLocalSpellVariables(oCaster, 1);   //change 1 to number of charges
+            return;
+        }
+        DoSpell(oCaster, oTarget, nCasterLevel, nEvent);
+    }
+    else
+    {
+        if(nEvent & PRC_SPELL_EVENT_ATTACK)
+        {
+            if(DoSpell(oCaster, oTarget, nCasterLevel, nEvent))
+                DecrementSpellCharges(oCaster);
+        }
+    }
+    PRCSetSchool();
 }

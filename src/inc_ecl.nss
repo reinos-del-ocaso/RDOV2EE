@@ -10,169 +10,212 @@
 /* Function prototypes                          */
 //////////////////////////////////////////////////
 
+// returns oTarget's LA value, including their race and template(s) LA
+int GetTotalLA(object oTarget);
+
+// returns oTarget's level adjusted by their LA
 int GetECL(object oTarget);
-void GiveXPReward(object oPC, object oTarget, int nCR = 0);
-void GiveXPRewardToParty(object oPC, object oTarget, int nCR = 0);
+void GiveXPReward(object oCreature, int nXP, int bIsPC = TRUE);
+void GiveXPRewardToParty(object oKiller, object oDead, int nCR = 0);
 
 //////////////////////////////////////////////////
 /* Include section                              */
 //////////////////////////////////////////////////
 
-#include "inc_utility"
+//#include "inc_utility"
+//#include "prc_inc_template"
+#include "inc_npc"
 
 //////////////////////////////////////////////////
 /* Function definitions                         */
 //////////////////////////////////////////////////
 
+int GetTotalLA(object oTarget)
+{
+    int nLA;
+    int nRace = GetRacialType(oTarget);
+    if(GetPRCSwitch(PRC_XP_USE_SIMPLE_LA))
+        nLA += StringToInt(Get2DACache("ECL", "LA", nRace));
+    if(GetPRCSwitch(PRC_XP_INCLUDE_RACIAL_HIT_DIE_IN_LA))
+        nLA += StringToInt(Get2DACache("ECL", "RaceHD", nRace));
+    nLA += GetPersistantLocalInt(oTarget, "template_LA");
+    nLA -= GetPersistantLocalInt(oTarget, "LA_Buyoff");
+    return nLA;
+}
+
 int GetECL(object oTarget)
 {
     int nLevel;
-  // we need to use a derivation of the base xp formular to compute the
-  // pc level based on total XP.
-  //
-  // base XP formula (x = pc level, t = total xp):
-  //
-  //   t = x * (x-1) * 500
-  //
-  // need to use some base math..
-  // transform for pq formula use (remove brackets with x inside and zero right side)
-  //
-  //   x^2 - x - (t / 500) = 0
-  //
-  // use pq formula to solve it [ x^2 + px + q = 0, p = -1, q = -(t/500) ]...
-  //
-  // that's our new formular to get the level based on total xp:
-  //   level = 0.5 + sqrt(0.25 + (t/500))
-  //
-    if(GetPRCSwitch(PRC_ECL_USES_XP_NOT_HD)
-        && (GetIsPC(oTarget) || GetLocalInt(oTarget, "NPC_XP")))
+    // we need to use a derivation of the base xp formular to compute the
+    // pc level based on total XP.
+    //
+    // base XP formula (x = pc level, t = total xp):
+    //
+    //   t = x * (x-1) * 500
+    //
+    // need to use some base math..
+    // transform for pq formula use (remove brackets with x inside and zero right side)
+    //
+    //   x^2 - x - (t / 500) = 0
+    //
+    // use pq formula to solve it [ x^2 + px + q = 0, p = -1, q = -(t/500) ]...
+    //
+    // that's our new formula to get the level based on total xp:
+    //   level = 0.5 + sqrt(0.25 + (t/500))
+    //
+    if(GetPRCSwitch(PRC_ECL_USES_XP_NOT_HD) && GetIsPC(oTarget))
         nLevel = FloatToInt(0.5 + sqrt(0.25 + ( IntToFloat(GetXP(oTarget)) / 500 )));
     else
         nLevel = GetHitDice(oTarget);
-    int nRace = GetRacialType(oTarget);
-    nLevel += StringToInt(Get2DACache("ECL", "LA", nRace));
-    if(GetPRCSwitch(PRC_XP_INCLUDE_RACIAL_HIT_DIE_IN_LA))
-        nLevel += StringToInt(Get2DACache("ECL", "RaceHD", nRace));
+    nLevel += GetTotalLA(oTarget);
     return nLevel;
 }
 
-void GiveXPRewardToParty(object oPC, object oTarget, int nCR = 0)
+int CheckDistance(object oDead, object oTest)
 {
-    object oTest = GetFirstFactionMember(oPC, !GetPRCSwitch(PRC_XP_GIVE_XP_TO_NPCS));
-    while(GetIsObjectValid(oTest))
+    if(GetPRCSwitch(PRC_XP_MUST_BE_IN_AREA))
     {
-        float fDistance = GetDistanceToObject(oTest);
-        int nLevelDist = abs(GetECL(oTest)-GetECL(oPC));
-        int bAward = TRUE;
-        if(fDistance < 0.0 && GetPRCSwitch(PRC_XP_MUST_BE_IN_AREA))
-            bAward = FALSE;
-        if(fDistance > IntToFloat(GetPRCSwitch(PRC_XP_MAX_PHYSICAL_DISTANCE)))
-            bAward = FALSE;
-        if(nLevelDist > GetPRCSwitch(PRC_XP_MAX_LEVEL_DIFF)
-            && GetPRCSwitch(PRC_XP_MAX_LEVEL_DIFF))
-            bAward = FALSE;
-
-        if(bAward)
-            GiveXPReward(oTest, oTarget, nCR);
-
-        oTest = GetNextFactionMember(oPC, !GetPRCSwitch(PRC_XP_GIVE_XP_TO_NPCS));
+        if(GetArea(oDead) != GetArea(oTest))
+            return FALSE;
+        if(GetDistanceBetween(oDead, oTest) > IntToFloat(GetPRCSwitch(PRC_XP_MAX_PHYSICAL_DISTANCE)))
+            return FALSE;
     }
-
+    return TRUE;
 }
 
-void GiveXPReward(object oPC, object oTarget, int nCR = 0)
+float GetGroupBonusModifier(int nPartySize)
 {
-    if(GetIsObjectValid(oTarget))
-    {
-        nCR = FloatToInt(GetChallengeRating(oTarget));
-        if(GetPRCSwitch(PRC_XP_USE_ECL_NOT_CR))
-            nCR = GetECL(oTarget);
-    }
-    if(nCR < 1)
-        nCR = 1;
-    if(nCR > 70)
-        nCR = 70;
-    int ECL = GetECL(oPC);
-    if(ECL < 1)
-        ECL = 1;
-    if(ECL > 60)
-        ECL = 60;
-    int nBaseXP = StringToInt(Get2DACache("dmgxp", IntToString(nCR), ECL-1));
-    if(nBaseXP == 0)
-        return;
+    return 1 + ((nPartySize-1) * IntToFloat(GetPRCSwitch(PRC_XP_GROUP_BONUS))/100.0);
+}
 
-    //count the size of the party
+void GiveXPRewardToParty(object oKiller, object oDead, int nCR = 0)
+{
+    //get prc switches
+    int bSPAM = GetPRCSwitch(PRC_XP_DISABLE_SPAM);
+    float fPRC_XP_DIVISOR_PC              = IntToFloat(GetPRCSwitch(PRC_XP_PC_PARTY_COUNT_x100))/100.0;
+    float fPRC_XP_DIVISOR_HENCHMAN        = IntToFloat(GetPRCSwitch(PRC_XP_HENCHMAN_PARTY_COUNT_x100))/100.0;
+    float fPRC_XP_DIVISOR_ANIMALCOMPANION = IntToFloat(GetPRCSwitch(PRC_XP_ANIMALCOMPANION_PARTY_COUNT_x100))/100.0;
+    float fPRC_XP_DIVISOR_FAMILIAR        = IntToFloat(GetPRCSwitch(PRC_XP_FAMILIAR_PARTY_COUNT_x100))/100.0;
+    float fPRC_XP_DIVISOR_DOMINATED       = IntToFloat(GetPRCSwitch(PRC_XP_DOMINATED_PARTY_COUNT_x100))/100.0;
+    float fPRC_XP_DIVISOR_SUMMONED        = IntToFloat(GetPRCSwitch(PRC_XP_SUMMONED_PARTY_COUNT_x100))/100.0;
+    float fPRC_XP_DIVISOR_UNKNOWN         = IntToFloat(GetPRCSwitch(PRC_XP_UNKNOWN_PARTY_COUNT_x100))/100.0;
 
-    float fPartyCount;
-    int nAssociateType;
-    object oTest = GetFirstFactionMember(oPC, FALSE);
+    //number of PCs in the party, average party level
+    int nPartySize, nAvgLevel;
+    //xp divisor
+    float fDivisor;
+
+    //get some basic group data like average PC level , PC group size, and XP divisor
+    object oTest = GetFirstFactionMember(oKiller, FALSE);
     while(GetIsObjectValid(oTest))
     {
-        nAssociateType = GetAssociateType(oTest);
-        if     (nAssociateType == ASSOCIATE_TYPE_NONE)
-            fPartyCount += IntToFloat(GetPRCSwitch(PRC_XP_PC_PARTY_COUNT_x100))/100.0;
-        else if(nAssociateType == ASSOCIATE_TYPE_HENCHMAN)
-            fPartyCount += IntToFloat(GetPRCSwitch(PRC_XP_HENCHMAN_PARTY_COUNT_x100))/100.0;
-        else if(nAssociateType == ASSOCIATE_TYPE_DOMINATED)
-            fPartyCount += IntToFloat(GetPRCSwitch(PRC_XP_DOMINATED_PARTY_COUNT_x100))/100.0;
-        else if(nAssociateType == ASSOCIATE_TYPE_ANIMALCOMPANION)
-            fPartyCount += IntToFloat(GetPRCSwitch(PRC_XP_ANIMALCOMPANION_PARTY_COUNT_x100))/100.0;
-        else if(nAssociateType == ASSOCIATE_TYPE_FAMILIAR)
-            fPartyCount += IntToFloat(GetPRCSwitch(PRC_XP_FAMILIAR_PARTY_COUNT_x100))/100.0;
-        else if(nAssociateType == ASSOCIATE_TYPE_SUMMONED)
-            fPartyCount += IntToFloat(GetPRCSwitch(PRC_XP_SUMMONED_PARTY_COUNT_x100))/100.0;
-        oTest = GetNextFactionMember(oPC, FALSE);
+        if(CheckDistance(oDead, oTest))
+        {
+            if(GetIsPC(oTest))
+            {
+                nPartySize++;
+                nAvgLevel += GetECL(oTest);
+                fDivisor += fPRC_XP_DIVISOR_PC;
+            }
+            else
+            {
+                switch(GetAssociateTypeNPC(oTest))
+                {
+                    case ASSOCIATE_TYPE_HENCHMAN:        fDivisor += fPRC_XP_DIVISOR_HENCHMAN;        break;
+                    case ASSOCIATE_TYPE_ANIMALCOMPANION: fDivisor += fPRC_XP_DIVISOR_ANIMALCOMPANION; break;
+                    case ASSOCIATE_TYPE_FAMILIAR:        fDivisor += fPRC_XP_DIVISOR_FAMILIAR;        break;
+                    case ASSOCIATE_TYPE_DOMINATED:       fDivisor += fPRC_XP_DIVISOR_DOMINATED;       break;
+                    case ASSOCIATE_TYPE_SUMMONED:        fDivisor += fPRC_XP_DIVISOR_SUMMONED;        break;
+                    default:                            fDivisor += fPRC_XP_DIVISOR_UNKNOWN;         break;
+                }
+            }
+        }
+        else if(!bSPAM && GetIsPC(oTest))
+            SendMessageToPC(oTest, "You are too far away from the combat to gain any experience.");
+
+        oTest = GetNextFactionMember(oKiller, FALSE);
     }
-    //incase something weird is happenening
-    if(fPartyCount == 0.0)
+
+    //in case something weird is happenening
+    if(fDivisor == 0.0f)
         return;
-    int nXPAward = FloatToInt(IntToFloat(nBaseXP)/fPartyCount);
 
-    //now do multiclass penalty
+    //calculate average partylevel
+    nAvgLevel /= nPartySize;
 
-    int nHighestClassLevel;
-    int i;
-    for(i=1;i<=3;i++)
+    int nBaseXP;
+    if(!nCR) nCR = GetPRCSwitch(PRC_XP_USE_ECL_NOT_CR) ? GetECL(oDead) : FloatToInt(GetChallengeRating(oDead));
+    if(nCR < 1) nCR = 1;
+
+    if(GetPRCSwitch(PRC_XP_USE_BIOWARE_XPTABLE))
     {
-        int nClassLevel = PRCGetLevelByPosition(i,oPC);
-        if(nClassLevel > nHighestClassLevel)
-            nHighestClassLevel = nClassLevel;
+        if(nCR > 40) nCR = 40;
+        if(nAvgLevel > 40) nAvgLevel = 40;
+        nBaseXP = StringToInt(Get2DACache("xptable", "C"+IntToString(nCR), nAvgLevel-1));
     }
-    float fPenalty;
-    int nRace = GetRacialType(oPC);
-    for(i=1;i<=3;i++)
+    else
     {
-        int nClassLevel = PRCGetLevelByPosition(i,oPC);
-        int nClass = PRCGetClassByPosition(i, oPC);
-        if(nClassLevel > nHighestClassLevel
-            && Get2DACache("classes", "XPPenalty", nClass) != "1"
-            && Get2DACache("racialtypes", "Favored", nClass) != IntToString(nClass)
-            && Get2DACache("racialtypes", "Favored", nClass) != "")
-             fPenalty += 0.2;
+        if(nCR > 70) nCR = 70;
+        if(nAvgLevel > 60) nAvgLevel = 60;
+        nBaseXP = StringToInt(Get2DACache("dmgxp", IntToString(nCR), nAvgLevel-1));
     }
-    fPenalty = 1.0-fPenalty;
-    nXPAward = FloatToInt(IntToFloat(nXPAward)*fPenalty);
+
+    //average xp per party member
+    int nXPAward = FloatToInt(IntToFloat(nBaseXP)/fDivisor);
 
     //now the module slider
-    nXPAward = FloatToInt(IntToFloat(nXPAward)*IntToFloat(GetPRCSwitch(PRC_XP_SLIDER_x100))/100.0);
-    //now the individual slider
-    float fPCAdjust = IntToFloat(GetLocalInt(oPC, PRC_XP_SLIDER_x100))/100.0;
-    if(fPCAdjust == 0.0)
-        fPCAdjust = 1.0;
-    nXPAward = FloatToInt(IntToFloat(nXPAward)*fPCAdjust);
-    if(nXPAward < 0)
+    nXPAward = FloatToInt(IntToFloat(nXPAward) * IntToFloat(GetPRCSwitch(PRC_XP_SLIDER_x100))/100.0);
+
+    //xp = 0, quit
+    if(!nXPAward)
         return;
 
+    //group bonus
+    nXPAward = FloatToInt(IntToFloat(nXPAward) * GetGroupBonusModifier(nPartySize));
+
+    int nKillerLevel = GetECL(oKiller);
+    //calculate xp for each party member individually
+    oTest = GetFirstFactionMember(oKiller, FALSE);
+    float fPCAdjust;
+    int nMbrLevel;
+    while(GetIsObjectValid(oTest))
+    {
+        if(CheckDistance(oDead, oTest))
+        {
+            if(GetIsPC(oTest))
+            {
+                nMbrLevel = GetECL(oTest);
+                if(abs(nMbrLevel - nKillerLevel) <= GetPRCSwitch(PRC_XP_MAX_LEVEL_DIFF))
+                {
+                    //now the individual slider
+                    fPCAdjust = IntToFloat(GetLocalInt(oTest, PRC_XP_SLIDER_x100))/100.0;
+                    if(fPCAdjust == 0.0) fPCAdjust = 1.0;
+                    nXPAward = FloatToInt(IntToFloat(nXPAward) * fPCAdjust);
+
+                    GiveXPReward(oTest, nXPAward);
+                }
+                else if(!bSPAM)
+                    SendMessageToPC(oTest, "You are too high level to gain any experience.");
+            }
+            else
+                GiveXPReward(oTest, nXPAward, FALSE);
+        }
+        oTest = GetNextFactionMember(oKiller, FALSE);
+    }
+}
+
+void GiveXPReward(object oCreature, int nXP, int bIsPC = TRUE)
+{
     //actually give the XP
-    if(GetIsPC(oPC))
+    if(bIsPC)
     {
         if(GetPRCSwitch(PRC_XP_USE_SETXP))
-            SetXP(oPC, GetXP(oPC)+nXPAward);
+            SetXP(oCreature, GetXP(oCreature)+nXP);
         else
-            GiveXPToCreature(oPC, nXPAward);
+            GiveXPToCreature(oCreature, nXP);
     }
     else if(GetPRCSwitch(PRC_XP_GIVE_XP_TO_NPCS))
-        SetLocalInt(oPC, "NPC_XP", GetLocalInt(oPC, "NPC_XP")+nXPAward);
+        SetLocalInt(oCreature, "NPC_XP", GetLocalInt(oCreature, "NPC_XP")+nXP);
 }
 
 //::///////////////////////////////////////////////
@@ -192,8 +235,6 @@ to cause experience to be adjusted according to ECL.
 const string sLEVEL_ADJUSTMENT = "ecl_LevelAdjustment";
 const string sXP_AT_LAST_HEARTBEAT = "ecl_LastExperience";
 
-void ApplyECLToXP(object oPC);
-
 int GetXPForLevel(int nLevel)
 {
     return nLevel*(nLevel-1)*500;
@@ -201,47 +242,130 @@ int GetXPForLevel(int nLevel)
 
 void ApplyECLToXP(object oPC)
 {
-    //this is done first because leadership uses it too
-    int iCurXP = GetXP(oPC);
-    if(!GetIsPC(oPC))
-        iCurXP = GetLocalInt(oPC, "NPC_XP");
-    //if dm reduces Xp to zero, set the local to match.
-    if(iCurXP == 0)
-        SetPersistantLocalInt(oPC, sXP_AT_LAST_HEARTBEAT, 0);
-    int iLastXP = GetPersistantLocalInt(oPC, sXP_AT_LAST_HEARTBEAT);
-    SetPersistantLocalInt(oPC, sXP_AT_LAST_HEARTBEAT, iCurXP);
     //abort if simple LA is disabled
     if(!GetPRCSwitch(PRC_XP_USE_SIMPLE_LA))
         return;
-    int nRace = GetRacialType(oPC);
-    int iLvlAdj = StringToInt(Get2DACache("ECL", "LA", nRace));
-    if(GetPRCSwitch(PRC_XP_INCLUDE_RACIAL_HIT_DIE_IN_LA))
-        iLvlAdj += StringToInt(Get2DACache("ECL", "RaceHD", nRace));
-    if(iLvlAdj != 0 && iLastXP != iCurXP)
-    {
-        int iPCLvl = GetHitDice(oPC);
-        // Get XP Ratio (multiply new XP by this to see what to subtract)
-        float fRealXPToLevel = IntToFloat(GetXPForLevel(iPCLvl+1));
-        float fECLXPToLevel = IntToFloat(GetXPForLevel(iPCLvl+1+iLvlAdj));
-        float fXPRatio = 1.0 - (fRealXPToLevel/fECLXPToLevel);
-        //At this point the ratio is based on total XP
-        //This is not correct, it should be based on the XP required to reach
-        //the next level.
-        fRealXPToLevel = IntToFloat(iPCLvl*1000);
-        fECLXPToLevel = IntToFloat((iPCLvl+iLvlAdj)*1000);
-        fXPRatio = 1.0 - (fRealXPToLevel/fECLXPToLevel);
 
-        float fXPDif = IntToFloat(iCurXP - iLastXP);
-        int iXPDif = FloatToInt(fXPDif * fXPRatio);
-        int newXP = iCurXP - iXPDif;
-        SendMessageToPC(oPC, "XP gained since last heartbeat "+IntToString(FloatToInt(fXPDif)));
-        SendMessageToPC(oPC, "Real XP to level: "+IntToString(FloatToInt(fRealXPToLevel)));
-        SendMessageToPC(oPC, "ECL XP to level:  "+IntToString(FloatToInt(fECLXPToLevel)));
-        SendMessageToPC(oPC, "Level Adjustment +"+IntToString(iLvlAdj)+". Reducing XP by " + IntToString(iXPDif));
-        if(GetIsPC(oPC))
+    //abort if it's not valid, still loading, or a PC
+    if(!GetIsObjectValid(oPC) || GetLocalInt(oPC, "PRC_ECL_Delay") || !GetIsPC(oPC))
+        return;    
+        
+    // Abort if they are registering as a cohort
+    if(GetLocalInt(oPC, "OriginalXP") || GetPersistantLocalInt(oPC, "RegisteringAsCohort"))
+        return;
+    
+    // Let them make it to level 3 in peace
+    if(GetTag(GetModule()) == "Prelude")
+        return;
+        
+    // And start HotU in peace
+    if(GetTag(GetArea(oPC)) == "q2a_yprooms")
+        return;  
+        
+    // Abort if they were just relevelled
+    if(GetLocalInt(oPC, "RelevelXP"))
+    {
+        DeleteLocalInt(oPC, "RelevelXP");
+        return;    
+    }    
+
+    //this is done first because leadership uses it too
+    int iCurXP = GetXP(oPC);
+    //if (DEBUG) DoDebug("ApplyECLToXP - iCurXP "+IntToString(iCurXP));
+       
+    int iLastXP = GetPersistantLocalInt(oPC, sXP_AT_LAST_HEARTBEAT);
+    //if (DEBUG) DoDebug("ApplyECLToXP - iLastXP "+IntToString(iLastXP));
+    if(iCurXP > iLastXP)
+    {
+        //if (DEBUG) DoDebug("ApplyECLToXP - gained XP");
+        int iLvlAdj = GetTotalLA(oPC);
+        if(iLvlAdj)
+        {
+            //if (DEBUG) DoDebug("ApplyECLToXP - have LA");
+            int iPCLvl = GetHitDice(oPC);
+            // Get XP Ratio (multiply new XP by this to see what to subtract)
+            float fRealXPToLevel = IntToFloat(GetXPForLevel(iPCLvl+1));
+            float fECLXPToLevel = IntToFloat(GetXPForLevel(iPCLvl+1+iLvlAdj));
+            float fXPRatio = 1.0 - (fRealXPToLevel/fECLXPToLevel);
+            //At this point the ratio is based on total XP
+            //This is not correct, it should be based on the XP required to reach
+            //the next level.
+            //fRealXPToLevel = IntToFloat(iPCLvl*1000);
+            //fECLXPToLevel = IntToFloat((iPCLvl+iLvlAdj)*1000);
+            //fXPRatio = 1.0 - (fRealXPToLevel/fECLXPToLevel);
+
+            float fXPDif = IntToFloat(iCurXP - iLastXP);
+            int iXPDif = FloatToInt(fXPDif * fXPRatio);
+            int newXP = iCurXP - iXPDif;
+            SendMessageToPC(oPC, "XP gained since last heartbeat "+IntToString(FloatToInt(fXPDif)));
+            SendMessageToPC(oPC, "Real XP to level: "+IntToString(FloatToInt(fRealXPToLevel)));
+            SendMessageToPC(oPC, "ECL XP to level:  "+IntToString(FloatToInt(fECLXPToLevel)));
+            SendMessageToPC(oPC, "Level Adjustment +"+IntToString(iLvlAdj)+". Reducing XP by " + IntToString(iXPDif));
             SetXP(oPC, newXP);
-        else
-            SetLocalInt(oPC, "NPC_XP", newXP);
-        SetPersistantLocalInt(oPC, sXP_AT_LAST_HEARTBEAT, newXP);
+        }
     }
+    iCurXP = GetXP(oPC);
+    SetPersistantLocalInt(oPC, sXP_AT_LAST_HEARTBEAT, iCurXP);    
 }
+
+int GetBuyoffCost(object oPC)
+{
+	int nECL = GetECL(oPC);
+	int nXP = (nECL-1) * 1000;
+	return nXP;
+}
+
+void BuyoffLevel(object oPC)
+{
+	int nECL = GetECL(oPC);
+	int nXP = (nECL-1) * 1000;
+	SetXP(oPC, GetXP(oPC)-nXP);
+	int nBuyoff = GetPersistantLocalInt(oPC, "LA_Buyoff");
+	SetPersistantLocalInt(oPC, "LA_Buyoff", nBuyoff+1);
+}
+
+int GetCanBuyoffLA(object oPC)
+{
+	int nReturn = FALSE;
+	int nBuyoff = GetPersistantLocalInt(oPC, "LA_Buyoff");
+	int nChar = GetHitDice(oPC);
+    int nLA = StringToInt(Get2DACache("ECL", "LA", GetRacialType(oPC))) + GetPersistantLocalInt(oPC, "template_LA");
+    int nCheck = nLA - nBuyoff;
+    if (DEBUG) DoDebug("PRE-LA nBuyoff "+IntToString(nBuyoff)+" nChar "+IntToString(nChar)+" nLA "+IntToString(nLA)+" nCheck "+IntToString(nCheck));
+    if (0 >= nCheck) // no LA
+    	return FALSE;
+    
+	if (!nBuyoff) // Not purchased anything yet
+	{
+		if (nChar >= StringToInt(Get2DACache("la_buyoff", "1st", nLA)))
+			nReturn = TRUE;
+	}
+	if (nBuyoff == 1) // Purchased first already
+	{
+		if (nChar >= StringToInt(Get2DACache("la_buyoff", "2nd", nLA)))
+			nReturn = TRUE;
+	}	
+	if (nBuyoff == 2) // Purchased second already
+	{
+		if (nChar >= StringToInt(Get2DACache("la_buyoff", "3rd", nLA)))
+			nReturn = TRUE;
+	}	
+	if (nBuyoff == 3) // Purchased third already
+	{
+		if (nChar >= StringToInt(Get2DACache("la_buyoff", "4th", nLA)))
+			nReturn = TRUE;
+	}
+	if (nBuyoff == 4) // Purchased fourth already
+	{
+		if (nChar >= StringToInt(Get2DACache("la_buyoff", "5th", nLA)))
+			nReturn = TRUE;
+	}
+	if (nBuyoff == 5) // Purchased fifth already
+	{
+		if (nChar >= StringToInt(Get2DACache("la_buyoff", "6th", nLA)))
+			nReturn = TRUE;
+	}	
+    if (DEBUG) DoDebug("nReturn "+IntToString(nReturn)+" nBuyoff "+IntToString(nBuyoff)+" nChar "+IntToString(nChar)+" nLA "+IntToString(nLA));	
+
+	return nReturn;
+}		

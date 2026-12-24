@@ -30,11 +30,6 @@ void main()
             //Apply the summon visual and summon the disciple.
             MultisummonPreSummon();
             ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eSummon, PRCGetSpellTargetLocation());
-
-            if (GetHasFeat(FEAT_AUGMENT_SUMMON, OBJECT_SELF))
-            {
-                DelayCommand(0.5, AugmentSummonedCreature());
-            }
         }
         else
             SendMessageToPC(OBJECT_SELF, "You must be non-good to summon an unholy disciple.");

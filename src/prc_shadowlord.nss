@@ -2,7 +2,7 @@
 #include "prc_feat_const"
 #include "prc_class_const"
 #include "prc_spell_const"
-#include "inc_item_props"
+#include "prc_alterations"
 
 void Discorp(object oPC,int iEquip)
 {
@@ -18,7 +18,7 @@ void Discorp(object oPC,int iEquip)
   }
   else if (iEquip==1)
   {
-      oItem=GetPCItemLastUnequipped();
+      oItem=GetItemLastUnequipped();
       if (!GetLocalInt(oItem,"ShaDiscorp")) return;
          RemoveSpecificProperty(oItem,ITEM_PROPERTY_ONHITCASTSPELL,IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER,0,1,"",-1,DURATION_TYPE_TEMPORARY);
       DeleteLocalInt(oItem,"ShaDiscorp");

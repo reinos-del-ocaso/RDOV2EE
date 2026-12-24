@@ -12,36 +12,40 @@
 //:://////////////////////////////////////////////
 
 #include "inc_item_props"
-#include "prc_feat_const"
-#include "prc_class_const"
-#include "prc_inc_function"
-#include "x2_inc_itemprop"
+#include "prc_x2_itemprop"
 
 //Baelnorn Property bonus function
-void BaelnProp (object oSkin, int nBonus)
+void BaelnProp (object oPC, object oSkin, int nBonus)
 {
-    if (GetLocalInt(oSkin, "BaelnPropSp") == nBonus) return;
+    int iTest = GetPersistantLocalInt(oPC, "NWNX_BaelnornSkill");
+    int nDiff = nBonus - iTest;
 
-    SetCompositeBonus(oSkin, "BaelnPropSp", nBonus, ITEM_PROPERTY_SKILL_BONUS, SKILL_SPOT);
-    SetCompositeBonus(oSkin, "BaelnPropH", nBonus, ITEM_PROPERTY_SKILL_BONUS, SKILL_HIDE);
-    SetCompositeBonus(oSkin, "BaelnPropL", nBonus, ITEM_PROPERTY_SKILL_BONUS, SKILL_LISTEN);
-    SetCompositeBonus(oSkin, "BaelnPropM", nBonus, ITEM_PROPERTY_SKILL_BONUS, SKILL_MOVE_SILENTLY);
-    SetCompositeBonus(oSkin, "BaelnPropS", nBonus, ITEM_PROPERTY_SKILL_BONUS, SKILL_SEARCH);
-    SetCompositeBonus(oSkin, "BaelnPropP", nBonus, ITEM_PROPERTY_SKILL_BONUS, SKILL_PERSUADE);
+    if(nDiff != 0)
+    {
+        SetCompositeBonus(oSkin, "BaelnPropSp", nDiff, ITEM_PROPERTY_SKILL_BONUS, SKILL_SPOT);
+        SetCompositeBonus(oSkin, "BaelnPropH", nDiff, ITEM_PROPERTY_SKILL_BONUS, SKILL_HIDE);
+        SetCompositeBonus(oSkin, "BaelnPropL", nDiff, ITEM_PROPERTY_SKILL_BONUS, SKILL_LISTEN);
+        SetCompositeBonus(oSkin, "BaelnPropM", nDiff, ITEM_PROPERTY_SKILL_BONUS, SKILL_MOVE_SILENTLY);
+        SetCompositeBonus(oSkin, "BaelnPropS", nDiff, ITEM_PROPERTY_SKILL_BONUS, SKILL_SEARCH);
+        SetCompositeBonus(oSkin, "BaelnPropP", nDiff, ITEM_PROPERTY_SKILL_BONUS, SKILL_PERSUADE);
+    }
 }
 
 //Baelnorn Ability bonus function
-void BaelnAbil (object oSkin, int nLevel)
+void BaelnAbil (object oPC, object oSkin, int nLevel)
 {
     switch(nLevel)
     {
         case 4:
-            SetCompositeBonus(oSkin, "BaelnAbilC", 2, ITEM_PROPERTY_ABILITY_BONUS, ABILITY_CHARISMA);
+            if(!GetPersistantLocalInt(oPC, "NWNX_BaelnornCha"))
+                SetCompositeBonus(oSkin, "BaelnAbilC", 2, ITEM_PROPERTY_ABILITY_BONUS, ABILITY_CHARISMA);
         case 3:
-            SetCompositeBonus(oSkin, "BaelnAbilW", 2, ITEM_PROPERTY_ABILITY_BONUS, ABILITY_WISDOM);
+            if(!GetPersistantLocalInt(oPC, "NWNX_BaelnornWis"))
+                SetCompositeBonus(oSkin, "BaelnAbilW", 2, ITEM_PROPERTY_ABILITY_BONUS, ABILITY_WISDOM);
         case 2:
         case 1:
-            SetCompositeBonus(oSkin, "BaelnAbilI", 2, ITEM_PROPERTY_ABILITY_BONUS, ABILITY_INTELLIGENCE);
+            if(!GetPersistantLocalInt(oPC, "NWNX_BaelnornInt"))
+                SetCompositeBonus(oSkin, "BaelnAbilI", 2, ITEM_PROPERTY_ABILITY_BONUS, ABILITY_INTELLIGENCE);
             break;
         default:
             WriteTimestampedLogEntry("Unknown nLevel parameter passed to BaelnAbil: " + IntToString(nLevel));
@@ -51,8 +55,9 @@ void BaelnAbil (object oSkin, int nLevel)
 //Baelnorn Defense bonus function
 void BaelnDef (object oSkin, int nLevel)
 {
-
-    SetCompositeBonus(oSkin, "BaelnDefA", nLevel + 1, AC_NATURAL_BONUS, ITEM_PROPERTY_AC_BONUS);
+    // Added this in - Strat
+    IPSafeAddItemProperty(oSkin, ItemPropertyDamageImmunity(IP_CONST_DAMAGETYPE_NEGATIVE, IP_CONST_DAMAGEIMMUNITY_100_PERCENT), 0.0f, X2_IP_ADDPROP_POLICY_REPLACE_EXISTING, FALSE, FALSE);
+    //SetCompositeBonus(oSkin, "BaelnDefA", nLevel + 1, AC_NATURAL_BONUS, ITEM_PROPERTY_AC_BONUS);
 
     switch (nLevel)
     {
@@ -96,17 +101,17 @@ void BaelnDef (object oSkin, int nLevel)
 //main method
 void main()
 {
-	
-	//define vars    
-	object oPC = OBJECT_SELF;
-	object oSkin = GetPCSkin(oPC);
-	int nLevel = GetLevelByClass(CLASS_TYPE_BAELNORN, oPC);
-	int nBonus = nLevel * 2;
-		
-	BaelnProp(oSkin, nBonus);
-	BaelnAbil(oSkin, nLevel);
-	BaelnDef(oSkin, nLevel);
-				
-	//Eyes
-	AssignCommand(oPC, ActionCastSpellAtObject(SPELL_BAELN_EYES, oPC, METAMAGIC_NONE, TRUE, 0, PROJECTILE_PATH_TYPE_DEFAULT, TRUE));
+    //define vars
+    object oPC = OBJECT_SELF;
+    object oSkin = GetPCSkin(oPC);
+    int nLevel = GetLevelByClass(CLASS_TYPE_BAELNORN, oPC);
+    int nBonus = nLevel * 2;
+
+    BaelnProp(oPC, oSkin, nBonus);
+    //BaelnAbil(oPC, oSkin, nLevel);
+    BaelnDef(oSkin, nLevel);
+
+    //Eyes
+    AssignCommand(oPC, ActionCastSpellAtObject(SPELL_BAELN_EYES, oPC, METAMAGIC_NONE, TRUE, 0, PROJECTILE_PATH_TYPE_DEFAULT, TRUE));
+    IPSafeAddItemProperty(oSkin, PRCItemPropertyBonusFeat(IP_CONST_FEAT_UNDEAD_HD), 0.0, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);    
 }

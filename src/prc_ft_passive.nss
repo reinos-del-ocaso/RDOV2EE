@@ -1,3 +1,4 @@
+#include "nw_i0_spells"
 //::///////////////////////////////////////////////
 //:: Passive Feats
 //:: prc_ft_passive.nss

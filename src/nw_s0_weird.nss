@@ -16,10 +16,11 @@
 //:: VFX Pass By: Preston W, On: June 27, 2001
 
 //:: modified by mr_bumpkin  Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells" 
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -55,83 +56,96 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
     
 
     int nCasterLvl =CasterLvl;
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
     float fDelay;
     
     CasterLvl +=SPGetPenetr();
 
     //Apply the FNF VFX impact
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eWeird, GetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eWeird, PRCGetSpellTargetLocation());
     //Get the first target in the spell area
-    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetSpellTargetLocation(), TRUE);
+    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, PRCGetSpellTargetLocation(), TRUE);
     while (GetIsObjectValid(oTarget))
     {
         //Make a faction check
         if (spellsIsTarget(oTarget, SPELL_TARGET_SELECTIVEHOSTILE, OBJECT_SELF))
         {
-               fDelay = GetRandomDelay(3.0, 4.0);
+               fDelay = PRCGetRandomDelay(3.0, 4.0);
                //Fire cast spell at event for the specified target
                SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_WEIRD));
                //Make an SR Check
-               if(!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
+               if(!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
                {
-                    if(GetHitDice(oTarget) >= 4)
+                    if ( !GetIsImmune(oTarget, IMMUNITY_TYPE_MIND_SPELLS,OBJECT_SELF) &&
+                         !GetIsImmune(oTarget, IMMUNITY_TYPE_FEAR,OBJECT_SELF))
                     {
-                        int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
-                        //Make a Will save against mind-affecting
-                        if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC() + nDC), SAVING_THROW_TYPE_MIND_SPELLS, OBJECT_SELF, fDelay))
+                        if(GetHitDice(oTarget) >= 4)
                         {
-                            //Make a fortitude save against death
-                            if(PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC() + nDC), SAVING_THROW_TYPE_DEATH, OBJECT_SELF, fDelay))
+                            int nDC =PRCGetSaveDC(oTarget,OBJECT_SELF);
+                            //Make a Will save against mind-affecting
+                            if(!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (nDC), SAVING_THROW_TYPE_MIND_SPELLS, OBJECT_SELF, fDelay))
                             {
-                                // * I made my saving throw but I still have to take the 3d6 damage
-
-                                //Roll damage
-                                nDamage = d6(3);
-                                //Make metamagic check
-                                if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                                //Make a fortitude save against death
+                                if(PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (nDC), SAVING_THROW_TYPE_DEATH, OBJECT_SELF, fDelay))
                                 {
-                                    nDamage = 18;
+					if (GetHasMettle(oTarget, SAVING_THROW_FORT))
+					// This script does nothing if it has Mettle, bail
+						return;
+
+                                    //Roll damage
+                                    nDamage = d6(3);
+                                    //Make metamagic check
+                                    if ((nMetaMagic & METAMAGIC_MAXIMIZE))
+                                    {
+                                        nDamage = 18;
+                                    }
+                                    if ((nMetaMagic & METAMAGIC_EMPOWER))
+                                    {
+                                        nDamage = FloatToInt( IntToFloat(nDamage) * 1.5 );
+                                    }
+
+                                    nDamage += SpellDamagePerDice(OBJECT_SELF, 3);
+
+                                    //Set damage effect
+                                    eDam = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_MAGICAL);
+                                    //Apply VFX Impact and damage effect
+                                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
+                                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
                                 }
-                                if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                                else
                                 {
-                                    nDamage = FloatToInt( IntToFloat(nDamage) * 1.5 );
+                                    // * I failed BOTH saving throws. Now I die.
+
+                                    DeathlessFrenzyCheck(oTarget);
+
+                                    //Apply VFX impact and death effect
+                                    //DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget));
+                                    effect eDeath = EffectDeath();
+                                     if(!GetPRCSwitch(PRC_165_DEATH_IMMUNITY))
+                                        eDeath = SupernaturalEffect(eDeath);
+                                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDeath, oTarget));
                                 }
-                                //Set damage effect
-                                eDam = EffectDamage(nDamage, DAMAGE_TYPE_MAGICAL);
-                                //Apply VFX Impact and damage effect
-                                DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
-                                DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
-                            }
-                            else
-                            {
-                                // * I failed BOTH saving throws. Now I die.
-                                
-                                DeathlessFrenzyCheck(oTarget);
+                            } // Will save
+                        }
+                        else
+                        {
+                            // * I have less than 4HD, I die.
 
-                                //Apply VFX impact and death effect
-                                //DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget));
-                                effect eDeath = EffectDeath();
-                                DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDeath, oTarget));
-                            }
-                        } // Will save
-                    }
-                    else
-                    {
-                        // * I have less than 4HD, I die.
-                        
-                        DeathlessFrenzyCheck(oTarget);
+                            DeathlessFrenzyCheck(oTarget);
+                             effect eDeath = EffectDeath();
+                             if(!GetPRCSwitch(PRC_165_DEATH_IMMUNITY))
+                                eDeath = SupernaturalEffect(eDeath);
 
-                        //Apply VFX impact and death effect
-                        //DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget));
-                        effect eDeath = EffectDeath();
-                        DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDeath, oTarget));
+                            //Apply VFX impact and death effect
+                            //DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget));
+                            DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDeath, oTarget));
+                        }
                     }
                }
         }
         //Get next target in spell area
-        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, GetSpellTargetLocation(), TRUE);
+        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_COLOSSAL, PRCGetSpellTargetLocation(), TRUE);
     }
     
  

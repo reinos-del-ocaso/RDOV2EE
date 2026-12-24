@@ -15,10 +15,11 @@
 //:: Update Pass By: Preston W, On: July 30, 2001
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
+
+
 
 void main()
 {
@@ -43,9 +44,9 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
-    effect eDom = EffectDominated();
-    eDom = GetScaledEffect(eDom, oTarget);
+    object oTarget = PRCGetSpellTargetObject();
+    effect eDom = EffectCutsceneDominated();    // Allows multiple dominated creatures
+    eDom = PRCGetScaledEffect(eDom, oTarget);
     effect eMind = EffectVisualEffect(VFX_DUR_MIND_AFFECTING_DOMINATED);
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
 
@@ -54,13 +55,13 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     eLink = EffectLinkEffects(eLink, eDur);
 
     effect eVis = EffectVisualEffect(VFX_IMP_DOMINATE_S);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nCasterLevel = CasterLvl;
     int nDuration = 3 + nCasterLevel/2;
     nCasterLevel +=SPGetPenetr();
-    
-    nDuration = GetScaledDuration(nDuration, oTarget);
+
+    nDuration = PRCGetScaledDuration(nDuration, oTarget);
     int nRacial = MyPRCGetRacialType(oTarget);
     //Fire cast spell at event for the specified target
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_DOMINATE_MONSTER, FALSE));
@@ -68,19 +69,23 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ENCHANTMENT);
     if(!GetIsReactionTypeFriendly(oTarget))
     {
           //Make SR Check
-          if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nCasterLevel))
+          if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nCasterLevel))
           {
                //Make a Will Save
-               if (!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, (GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF)), SAVING_THROW_TYPE_MIND_SPELLS))
+               if (!PRCMySavingThrow(SAVING_THROW_WILL, oTarget, PRCGetSaveDC(oTarget, OBJECT_SELF), SAVING_THROW_TYPE_MIND_SPELLS))
                {
                     //Check for Metamagic extension
-                    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
+                    if ((nMetaMagic & METAMAGIC_EXTEND))
                     {
                         nDuration = nDuration * 2;
                     }
-                    //Apply linked effects and VFX Impact
-                    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nDuration),TRUE,-1,CasterLvl);
-                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+                    // Extra domination immunity check - using EffectCutsceneDominated(), which normally bypasses
+                    if(!GetIsImmune(oTarget, IMMUNITY_TYPE_DOMINATE) && !GetIsImmune(oTarget, IMMUNITY_TYPE_MIND_SPELLS))
+                    {
+                        //Apply linked effects and VFX Impact
+                        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nDuration),TRUE,-1,CasterLvl);
+                        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
+                    }
                 }
            }
      }

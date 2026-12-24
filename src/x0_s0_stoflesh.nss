@@ -16,9 +16,9 @@
 //          has not been set up to be a permanent statue.
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
+#include "prc_inc_spells"
 
-#include "x2_inc_spellhook"
+#include "prc_add_spell_dc"
 
 void main()
 {
@@ -42,7 +42,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
 
 
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
 
     //Check to make sure the creature has not been set up to be a statue.
     if (GetLocalInt(oTarget, "NW_STATUE") != 1)
@@ -52,15 +52,21 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
 
         //Search for and remove the above negative effects
         effect eLook = GetFirstEffect(oTarget);
-
+        int bDone = FALSE;
         while(GetIsEffectValid(eLook))
         {
             if(GetEffectType(eLook) == EFFECT_TYPE_PETRIFY)
             {
                 SetCommandable(TRUE, oTarget);
                 RemoveEffect(oTarget, eLook);
+                bDone = TRUE;
             }
             eLook = GetNextEffect(oTarget);
+        }
+        if(bDone && (GetGameDifficulty() == GAME_DIFFICULTY_CORE_RULES
+            || GetGameDifficulty() == GAME_DIFFICULTY_DIFFICULT))
+        {
+            ExecuteScript("prc_pw_unpetrif", oTarget);
         }
 
         //Apply Linked Effect

@@ -10,9 +10,9 @@
 //:: Created By: Preston Watamaniuk
 //:: Created On: Jan 10, 2002
 //:://////////////////////////////////////////////
-#include "NW_I0_SPELLS"
-#include "spinc_common"
-#include "x2_inc_spellhook"
+
+#include "inc_dispel"  
+
 
 void main()
 {
@@ -35,7 +35,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
 // End of Spell Cast Hook
 
 
-    DoSpellBreach(GetSpellTargetObject(), 2, 3, GetSpellId());
+    PRCDoSpellBreach(GetSpellTargetObject(), 2, 3, GetSpellId());
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Gets rid of the local int used  to store spell school - for the sake of tidiness.

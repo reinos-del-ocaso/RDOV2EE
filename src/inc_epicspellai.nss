@@ -1,7 +1,4 @@
-#include "inc_epicspells"
-#include "inc_epicspelldef"
-#include "inc_epicspellfnc"
-#include "inc_utility"
+
 /*
 for reference
 SpellRngPers       0
@@ -17,17 +14,16 @@ int TestConditions(int nSpellID);
 object GetSuitableTaget(int nSpellID);
 void MakeEpicSpellsKnownAIList();
 
+#include "inc_epicspells"
+//#include "inc_epicspelldef"
+//#include "inc_epicspellfnc"
+#include "inc_utility"
 
 //returns True if it casts something
 int DoEpicSpells()
 {
     //checks for able to cast anything epic
-    if(GetHitDice(OBJECT_SELF) <21)
-        return FALSE;
-    if(GetIsEpicCleric(OBJECT_SELF) ==FALSE
-        && GetIsEpicDruid(OBJECT_SELF) ==FALSE
-        && GetIsEpicSorcerer(OBJECT_SELF) ==FALSE
-        && GetIsEpicWizard(OBJECT_SELF) ==FALSE)
+    if(!GetIsEpicSpellcaster(OBJECT_SELF))
         return FALSE;
     if(GetSpellSlots(OBJECT_SELF) < 1)
         return FALSE;
@@ -37,6 +33,13 @@ int DoEpicSpells()
     int bTest;
     int i;
     object oTarget;
+
+    //sanity test
+    if(!array_exists(OBJECT_SELF,"AI_KnownEpicSpells"))
+    {
+        if(DEBUG) DoDebug("ERROR: DoEpicSpells: AI_KnownEpicSpells array does not exist, creating");
+        MakeEpicSpellsKnownAIList();
+    }
     //do specific conditon tests first
     //non implemented at moment
     //test all spells in known spell array setup on spawn
@@ -626,22 +629,16 @@ object GetSuitableTaget(int nSpellID)
 
 void DoEpicSpellcasterSpawn()
 {
-
     //checks for able to cast anything epic
-    if(GetHitDice(OBJECT_SELF) <21)
-        return;
-    if(GetIsEpicCleric(OBJECT_SELF) ==FALSE
-        && GetIsEpicDruid(OBJECT_SELF) ==FALSE
-        && GetIsEpicSorcerer(OBJECT_SELF) ==FALSE
-        && GetIsEpicWizard(OBJECT_SELF) ==FALSE)
+    if(!GetIsEpicSpellcaster(OBJECT_SELF))
         return;
     int nLevel = GetHitDice(OBJECT_SELF);
-    //give pseudoXP if not already set
-    if(!GetLocalInt(OBJECT_SELF, "NPC_XP"))
+    //give pseudoXP if not already given
+    if(!GetXP(OBJECT_SELF))
     {
         int nXP =(nLevel*(nLevel-1))*500;
         nXP = nXP + FloatToInt(IntToFloat(nLevel)*1000.0*((IntToFloat(Random(51))+25.0)/100.0));
-        SetLocalInt(OBJECT_SELF, "NPC_XP", nXP);
+        SetXP(OBJECT_SELF, nXP);
     }
     //fill slots
     ReplenishSlots(OBJECT_SELF);

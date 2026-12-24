@@ -1,6 +1,6 @@
 //::///////////////////////////////////////////////
 //:: Blade Barrier: Heartbeat
-//:: NW_S0_BladeBarC.nss
+//:: NW_S0_BladeBarA.nss
 //:: Copyright (c) 2001 Bioware Corp.
 //:://////////////////////////////////////////////
 /*
@@ -16,25 +16,23 @@
 
 
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "X0_I0_SPELLS"
-#include "x2_inc_spellhook"
+
 
 void main()
 {
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
- ActionDoCommand(SetAllAoEInts(SPELL_BLADE_BARRIER,OBJECT_SELF, GetSpellSaveDC()));
-
     //Declare major variables
     object oTarget;
     effect eDam;
     effect eVis = EffectVisualEffect(VFX_COM_BLOOD_LRG_RED);
-    object aoeCreator = GetAreaOfEffectCreator();
-    int nMetaMagic = GetMetaMagicFeat();
-    int CasterLvl = PRCGetCasterLevel(aoeCreator);
+     object aoeCreator = GetAreaOfEffectCreator();
+    int nMetaMagic = PRCGetMetaMagicFeat();
+    int CasterLvl = GetLocalInt(OBJECT_SELF, "X2_AoE_Caster_Level");
     int nLevel = CasterLvl;
     //Make level check
     if (nLevel > 20)
@@ -43,7 +41,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
     }
 
     int nPenetr = SPGetPenetrAOE(aoeCreator,CasterLvl);
-
+    
 
     //--------------------------------------------------------------------------
     // GZ 2003-Oct-15
@@ -69,27 +67,27 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
             //Fire spell cast at event
             SignalEvent(oTarget, EventSpellCastAt(aoeCreator, SPELL_BLADE_BARRIER));
             //Make SR Check
-            if (!MyPRCResistSpell(aoeCreator, oTarget,CasterLvl) )
+            if (!PRCDoResistSpell(aoeCreator, oTarget,CasterLvl) )
             {
-                int nDC = GetChangesToSaveDC(oTarget,aoeCreator);
+                int nDC = PRCGetSaveDC(oTarget,aoeCreator);
                 //Roll Damage
                 int nDamage = d6(nLevel);
                 //Enter Metamagic conditions
-                if(CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                if((nMetaMagic & METAMAGIC_MAXIMIZE))
                 {
                     nDamage = nLevel * 6;//Damage is at max
                 }
-                else if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                if ((nMetaMagic & METAMAGIC_EMPOWER))
                 {
                     nDamage = nDamage + (nDamage/2);
                 }
-                if(PRCMySavingThrow(SAVING_THROW_REFLEX, oTarget, (GetSpellSaveDC()+ nDC)))
-                {
-                    nDamage = nDamage/2;
-                }
+                nDamage += SpellDamagePerDice(aoeCreator, nLevel);
+                // 1.69 change
+                //Adjust damage according to Reflex Save, Evasion or Improved Evasion
+                nDamage = PRCGetReflexAdjustedDamage(nDamage, oTarget, PRCGetSaveDC(oTarget,aoeCreator),SAVING_THROW_TYPE_SPELL);
                 //Set damage effect
-                eDam = EffectDamage(nDamage, DAMAGE_TYPE_SLASHING);
-                //Apply damage and VFX
+                eDam = PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_SLASHING);
+                //Apply damage and VFX 
                 SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget);
                 SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
             }

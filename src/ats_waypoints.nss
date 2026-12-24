@@ -47,7 +47,7 @@
 //   create a script called "wp_guard_05" (in lower case).
 //   That script should look like this:
 //
-//    void main()
+//    (include, sin main)
 //    {
 //        ActionPlayAnimation(ANIMATION_FIREFORGET_BOW);
 //        ActionDoCommand(SpeakString("Hello m'lord!")));

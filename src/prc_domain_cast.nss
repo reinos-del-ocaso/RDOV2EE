@@ -13,6 +13,7 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
+#include "inc_newspellbook"
 #include "prc_inc_domain"
 
 // Radial master indices in spells.2da. Assume radial entries follow immediately after the master and are in order
@@ -32,7 +33,7 @@ const int NUM_RADIALS = 5;
 void main()
 {
     object oPC = OBJECT_SELF;
-    int nSpellID = PRCGetSpellId();
+    int nSpellID = GetSpellId();
     int nLevel, nSlot;
 
     // Determine level and slot

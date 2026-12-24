@@ -94,7 +94,7 @@ void main()
                     // Announce our intent.
                     SpeakString(ZEP_DEMI_ONSPELL_MSG);  //"Yes, I sense you have power...your potential shall be mine!"
                     // Send feedback to the player.
-                    SendMessageToPC(oPC, GetNameNPCColor(OBJECT_SELF) + ColorTokenGameEngine() +
+                    SendMessageToPC(oPC, GetName(OBJECT_SELF) + ColorTokenGameEngine() +
                                     ZEP_DEMI_TRAPSOUL_MESSAGE + ColorTokenEnd());
 
                     // Get the save DC from the demilich.

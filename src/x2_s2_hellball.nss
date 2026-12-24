@@ -1,3 +1,4 @@
+#include "inc_epicspells"
 //::///////////////////////////////////////////////
 //:: Hellball
 //:: X2_S2_HELLBALL

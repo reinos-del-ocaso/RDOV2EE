@@ -12,46 +12,59 @@
 //:: Created On: Feb 28, 2002
 //:://////////////////////////////////////////////
 
-
 //:: modified by mr_bumpkin Dec 4, 2003
-#include "spinc_common"
-
-#include "x0_i0_spells"
-#include "prc_class_const"
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
 
 void main()
 {
-    DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-    SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
+DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
+SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
-    ActionDoCommand(SetAllAoEInts(SPELL_DARKNESS ,OBJECT_SELF, GetSpellSaveDC()));
-
+    int nMetaMagic = PRCGetMetaMagicFeat();
     effect eInvis = EffectInvisibility(INVISIBILITY_TYPE_DARKNESS);
     effect eDark = EffectDarkness();
     effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_NEGATIVE);
+	
     effect eLink = EffectLinkEffects(eDark, eDur);
+	eLink = TagEffect(eLink, "BIO_DARKNESS");
+	
     effect eLink2 =  EffectLinkEffects(eInvis, eDur);
+	eLink2 = TagEffect(eLink2, "PNP_DARKNESS");
+
+    effect ePnP = EffectLinkEffects(eDur, EffectDarkness());
+    if(GetPRCSwitch(PRC_PNP_DARKNESS_35ED))
+    {
+		ePnP = EffectLinkEffects(eDur, EffectConcealment(20));
+		ePnP = TagEffect(ePnP, "PNP35_DARKNESS");
+	}	
 
     object oTarget = GetEnteringObject();
-    object oCreator = GetAreaOfEffectCreator();
+    int iShadow = GetLevelByClass(CLASS_TYPE_SHADOWLORD,oTarget);
 
-    int iShadow = GetLevelByClass(CLASS_TYPE_SHADOWLORD, oTarget);
-    if (iShadow > 0)
-        eLink2 = EffectLinkEffects(eLink2, EffectUltravision());
-    if (iShadow > 1)
-        eLink2 = EffectLinkEffects(eLink2, EffectConcealment(20));
+    if (iShadow)
+        SPApplyEffectToObject(DURATION_TYPE_PERMANENT,EffectUltravision(), oTarget,0.0f,FALSE);
+    if (iShadow>1)
+      SPApplyEffectToObject(DURATION_TYPE_PERMANENT, EffectConcealment(20), oTarget,0.0f,FALSE);
 
+
+    int nDuration = PRCGetCasterLevel(OBJECT_SELF);
+    //Enter Metamagic conditions
+    if ((nMetaMagic & METAMAGIC_EXTEND))
+    {
+        nDuration = nDuration *2; //Duration is +100%
+    }
+    
 
     // * July 2003: If has darkness then do not put it on it again
-    if (GetHasEffect(EFFECT_TYPE_DARKNESS, oTarget) == TRUE)
-    {
-        return;
-    }
+    // Primogenitor: Yes, what about overlapping darkness effects by different casters?
+    //if (PRCGetHasEffect(EFFECT_TYPE_DARKNESS, oTarget) == TRUE)
+    //{
+    //    return;
+    //}
 
-    if(GetIsObjectValid(oTarget) && oTarget != oCreator)
+    if(GetIsObjectValid(oTarget) && oTarget != GetAreaOfEffectCreator())
     {
-        if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, oCreator))
+        if (spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, GetAreaOfEffectCreator()))
         {
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
         }
@@ -59,22 +72,29 @@ void main()
         {
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId(), FALSE));
         }
-
-        if (iShadow > 0)
+        
+        if (iShadow)
           SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink2, oTarget,0.0f,FALSE);
-        else
-          //Fire cast spell at event for the specified target
-          SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oTarget,0.0f,FALSE);
+        else  
+        {
+            if(GetPRCSwitch(PRC_PNP_DARKNESS))
+                SPApplyEffectToObject(DURATION_TYPE_PERMANENT, ePnP, oTarget,0.0f,FALSE);
+            else
+                //Fire cast spell at event for the specified target
+                SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink, oTarget,0.0f,FALSE);
+        }  
     }
-    else if (oTarget == oCreator)
+    else if (oTarget == GetAreaOfEffectCreator())
     {
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId(), FALSE));
         //Fire cast spell at event for the specified target
-        SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink2, oTarget,0.0f,FALSE);
+        if(GetPRCSwitch(PRC_PNP_DARKNESS))
+            SPApplyEffectToObject(DURATION_TYPE_PERMANENT, ePnP, oTarget,0.0f,FALSE);
+        else
+            SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eLink2, oTarget,0.0f,FALSE);
     }
-    //SendMessageToPC(GetFirstPC(), "DarknessOnEnter: DarknessSpellId= "+IntToString(GetSpellId()));
 
-
+   
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Getting rid of the local integer storing the spellschool name

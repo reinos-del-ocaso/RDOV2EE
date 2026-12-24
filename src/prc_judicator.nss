@@ -18,14 +18,12 @@ void main()
 {
     //Declare main variables.
     object oPC = OBJECT_SELF;
-    object oSkin = GetPCSkin(oPC);
 
     if(GetHasFeat(FEAT_SELVETARMS_BLESSING, oPC))
-        {
+    {
+        object oSkin = GetPCSkin(oPC);
         SetCompositeBonus(oSkin, "SelvBlessFortBonus", 3, ITEM_PROPERTY_SAVING_THROW_BONUS_SPECIFIC, IP_CONST_SAVEBASETYPE_FORTITUDE);
         SetCompositeBonus(oSkin, "SelvBlessRefBonus",  3, ITEM_PROPERTY_SAVING_THROW_BONUS_SPECIFIC, IP_CONST_SAVEBASETYPE_REFLEX);
         SetCompositeBonus(oSkin, "SelvBlessWillBonus", 3, ITEM_PROPERTY_SAVING_THROW_BONUS_SPECIFIC, IP_CONST_SAVEBASETYPE_WILL);
-        }
-
+    }
 }
-

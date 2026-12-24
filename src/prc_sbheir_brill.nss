@@ -11,28 +11,48 @@
 //:: Created On: July 13, 2004
 //:://////////////////////////////////////////////
 
-#include "inc_item_props"
+#include "prc_alterations"
 #include "prc_class_const"
+#include "prc_inc_sbheir"
 
 void main()
 {
-    //Declare main variables.
     object oPC = OBJECT_SELF;
-    object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
-    int iCha = GetAbilityModifier(ABILITY_CHARISMA, oPC);
-    if (iCha < 0) iCha = 0;
-    int iDur = (GetLevelByClass(CLASS_TYPE_SHINING_BLADE,oPC)) + iCha;
+    
+    //Calculate bonus duration
 
-	if (GetLocalInt(oPC, "SBWeap") == TRUE) return;
+    int nCharisma = GetAbilityModifier(ABILITY_CHARISMA);
+    if(nCharisma < 0) nCharisma = 0;
+    int nDuration = GetLevelByClass(CLASS_TYPE_SHINING_BLADE) + nCharisma;
 
-	    if (GetBaseItemType(oWeapon) == BASE_ITEM_LONGSWORD)
-	    {
-	    AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyDamageBonus(IP_CONST_DAMAGETYPE_ELECTRICAL, DAMAGE_BONUS_1d6), oWeapon, RoundsToSeconds(iDur));
-	    AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyDamageBonusVsAlign(IP_CONST_ALIGNMENTGROUP_EVIL, IP_CONST_DAMAGETYPE_DIVINE, DAMAGE_BONUS_2d6), oWeapon, RoundsToSeconds(iDur));
-	    //AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyAttackBonus(20), oWeapon, RoundsToSeconds(iDur));
-	    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, ExtraordinaryEffect(EffectAttackIncrease(20)), oPC, RoundsToSeconds(iDur));
-	    AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyLight(IP_CONST_LIGHTBRIGHTNESS_BRIGHT, IP_CONST_LIGHTCOLOR_WHITE), oWeapon, RoundsToSeconds(iDur));
-	    SetLocalInt(oPC, "SBWeap", TRUE);
-	    DelayCommand(RoundsToSeconds(iDur), DeleteLocalInt(oPC, "SBWeap"));
-	    }
+    //Get the wielded weapons
+
+    object oOnHandWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
+    object oOffHandWeapon = GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
+    int bOnHand = (GetBaseItemType(oOnHandWeapon) == BASE_ITEM_LONGSWORD);
+    int bOffHand = (GetBaseItemType(oOffHandWeapon) == BASE_ITEM_LONGSWORD);
+    
+    //Apply the bonuses
+    
+    if (bOnHand)
+        BrilliantBlade_ApplyProperties(oOnHandWeapon, nDuration);
+
+    if (bOffHand)
+        BrilliantBlade_ApplyProperties(oOffHandWeapon, nDuration);
+    
+    BrilliantBlade_ApplyAttackBonuses(oPC, bOnHand, bOffHand);
+    
+    //Schedule the bonuses to expire
+
+    SetLocalInt(oPC, PRC_ShiningBlade_Duration, nDuration);
+    SetLocalInt(oPC, PRC_ShiningBlade_Level, SHINING_BLADE_LEVEL_BRILLIANT);
+    ShiningBlade_ScheduleBonusExpiration(oPC, nDuration, SHINING_BLADE_LEVEL_BRILLIANT);
+    
+    //If bonuses not applied, tell why
+
+    if(!bOnHand && !bOffHand)
+    {
+        FloatingTextStringOnCreature(GetStringByStrRef(60543+0x01000000), oPC, FALSE);
+        IncrementRemainingFeatUses(oPC, FEAT_BRILLIANT_BLADE);
+    }
 }

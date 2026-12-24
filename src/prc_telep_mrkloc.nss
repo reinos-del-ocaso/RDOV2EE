@@ -11,7 +11,8 @@
 //:: Created On: 19.06.2005
 //:://////////////////////////////////////////////
 #include "prc_alterations"
-#include "prc_inc_listener"
+//#include "prc_inc_listener"
+#include "prc_inc_chat"
 #include "prc_inc_teleport"
 
 
@@ -33,7 +34,8 @@ void main()
     float fTime = GetLocalFloat(oPC, "PRC_Teleport_NamingListenerDuration");
     if(fTime > 0.0f)
     {
-        SpawnListener("prc_telep_lname", lToStore, "**", oPC, fTime);
+        //SpawnListener("prc_telep_lname", lToStore, "**", oPC, fTime);
+        AddChatEventHook(oPC, "prc_telep_lname", fTime);
         DelayCommand(fTime, Aux(oPC, lToStore));
     }
     else

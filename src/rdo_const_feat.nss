@@ -1,3 +1,4 @@
+#include "prc_feat_const"
 ////////////////// ACCIONES ////////////////////////////
 
 const int FEAT_ACP_FIGHTING_STYLES      = 2892;
@@ -15,7 +16,7 @@ const int FEAT_SPEAK_WITH_ANIMALS       = 5350;
 ////////////////// CLASEAS /////////////////////////////
 
 // Monk
-const int FEAT_MONK_ABUNDANT_STEP       = 5315;
+// PRC8 const int FEAT_MONK_ABUNDANT_STEP       = 5315;
 const int FEAT_MONK_TONGUE_SUN_MOON     = 5316;
 
 // Ranger

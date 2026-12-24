@@ -10,26 +10,28 @@
 //:: Modified On: 19.12.2005
 //:://////////////////////////////////////////////
 
-#include "prc_feat_const"
-#include "prc_alterations"
+#include "inc_newspellbook"
+#include "prc_inc_domain"
 
 void main()
 {
-    DecrementRemainingFeatUses(OBJECT_SELF, FEAT_DOMAIN_POWER_HATRED);
+    object oPC = OBJECT_SELF;
+
+    // Used by the uses per day check code for bonus domains
+    if (!DecrementDomainUses(PRC_DOMAIN_HATRED, oPC)) return;
 
     //Declare main variables.
-    object oPC = OBJECT_SELF;
     object oTarget = PRCGetSpellTargetObject();
     int nRace = MyPRCGetRacialType(oTarget);
-    int nDur = 10; // Lasts for 1 minute
     int nBonus = 2;
 
     effect eAttack = EffectAttackIncrease(nBonus);
     effect eAC = EffectACIncrease(nBonus);
     effect eSave = EffectSavingThrowIncrease(SAVING_THROW_ALL, nBonus);
     effect eLink = EffectLinkEffects(eAttack, eAC);
-    eLink = EffectLinkEffects(eLink, eSave);
-    eLink = VersusRacialTypeEffect(eLink, nRace);
+           eLink = EffectLinkEffects(eLink, eSave);
+           eLink = VersusRacialTypeEffect(eLink, nRace);
+           eLink = SupernaturalEffect(eLink);
 
-    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oPC, RoundsToSeconds(nDur));
+    ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oPC, TurnsToSeconds(1));
 }

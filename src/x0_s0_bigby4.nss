@@ -52,7 +52,7 @@ void RunHandImpact(object oTarget, object oCaster,int CasterLvl )
     {
        int nDC = GetLocalInt(oTarget,"XP2_L_SPELL_SAVE_DC_" + IntToString (nSpellID));
 
-       int nDam  = MyMaximizeOrEmpower(8, 1, GetMetaMagicFeat(), 11);
+       int nDam  = PRCMaximizeOrEmpower(8, 1, GetMetaMagicFeat(), 11);
        effect eDam = EffectDamage(nDam, DAMAGE_TYPE_BLUDGEONING);
        effect eVis = EffectVisualEffect(VFX_IMP_ACID_L);
 

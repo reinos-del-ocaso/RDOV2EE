@@ -76,47 +76,7 @@ const int SPELL_LIQUID_FIRE                 = 0;
 // minute / level and 10 minute / level spells in scaled time.
 //
 
-float MinutesToSeconds(int minutes)
-{
-    return TurnsToSeconds(minutes);
-/*
-    // Use HoursToSeconds to figure out how long a scaled minute
-    // is and then calculate the number of real seconds based
-    // on that.
-    float scaledMinute = HoursToSeconds(1) / 60.0;
-    float totalMinutes = minutes * scaledMinute;
 
-    // Return our scaled duration, but before doing so check to make sure
-    // that it is at least as long as a round / level (time scale is in
-    // the module properties, it's possible a minute / level could last less
-    // time than a round / level !, so make sure they get at least as much
-    // time as a round / level.
-    float totalRounds = RoundsToSeconds(minutes);
-    float result = totalMinutes > totalRounds ? totalMinutes : totalRounds;
-    return result;
-*/
-}
-
-float TenMinutesToSeconds(int tenMinutes)
-{
-    return TurnsToSeconds(tenMinutes) * 10;
-/*
-    // Use HoursToSeconds to figure out how long a scaled 10 minute
-    // duration is and then calculate the number of real seconds based
-    // on that.
-    float scaledMinute = HoursToSeconds(1) / 6.0;
-    float totalMinutes = tenMinutes * scaledMinute;
-
-    // Return our scaled duration, but before doing so check to make sure
-    // that it is at least as long as a round / level (time scale is in
-    // the module properties, it's possible a 10 minute / level could last less
-    // time than a round / level !, so make sure they get at least as much
-    // time as a round / level.
-    float totalRounds = RoundsToSeconds(tenMinutes);
-    float result = totalMinutes > totalRounds ? totalMinutes : totalRounds;
-    return result;
-*/
-}
 
 
 
@@ -176,6 +136,18 @@ int SPGetElementalDamageType(int nDamageType, object oCaster = OBJECT_SELF)
 //      nSavingThrowType - The SAVING_THROW_TYPE_xxx constant of the damage. All types other
 //          than elemental damage types are ignored.
 //      oCaster - caster object.
+// (12/2026) PRC8 ya no trae ChangedElementalSavingThrow: se arma con sus dos funciones
+int RDO_CambiarSalvacionElemental(object oCaster, int nSave)
+{
+    int nDano = DAMAGE_TYPE_FIRE;
+    if (nSave == SAVING_THROW_TYPE_ACID) nDano = DAMAGE_TYPE_ACID;
+    else if (nSave == SAVING_THROW_TYPE_COLD) nDano = DAMAGE_TYPE_COLD;
+    else if (nSave == SAVING_THROW_TYPE_ELECTRICITY) nDano = DAMAGE_TYPE_ELECTRICAL;
+    else if (nSave == SAVING_THROW_TYPE_SONIC) nDano = DAMAGE_TYPE_SONIC;
+    int nNuevo = ChangedElementalDamage(oCaster, nDano);
+    return nNuevo == nDano ? nSave : ChangedSaveType(nNuevo);
+}
+
 int SPGetElementalSavingThrowType(int nSavingThrowType, object oCaster = OBJECT_SELF);
 int SPGetElementalSavingThrowType(int nSavingThrowType, object oCaster = OBJECT_SELF)
 {
@@ -191,7 +163,7 @@ int SPGetElementalSavingThrowType(int nSavingThrowType, object oCaster = OBJECT_
                                                     (GetLevelByClass(CLASS_TYPE_ES_COLD, oCaster) > 0 || GetLevelByClass(CLASS_TYPE_DIVESC, oCaster) > 0) ? SAVING_THROW_TYPE_COLD :
                                                     (GetLevelByClass(CLASS_TYPE_ES_ELEC, oCaster) > 0 || GetLevelByClass(CLASS_TYPE_DIVESE, oCaster) > 0) ? SAVING_THROW_TYPE_ELECTRICITY :
                                                     (GetLevelByClass(CLASS_TYPE_DIVESA, oCaster) > 0 || GetLevelByClass(CLASS_TYPE_ES_ACID, oCaster) > 0) ? SAVING_THROW_TYPE_ACID :
-                                                    ChangedElementalSavingThrow(oCaster, nSavingThrowType); //Mastery of Elements - Archmage
+                                                    RDO_CambiarSalvacionElemental(oCaster, nSavingThrowType); //Mastery of Elements - Archmage
     }
 
     return nSavingThrowType;

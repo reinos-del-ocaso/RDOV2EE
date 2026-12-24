@@ -10,23 +10,63 @@
 //:: Created By: Preston Watamaniuk
 //:: Created On: Jan 22, 2002
 //:://////////////////////////////////////////////
+//:: Modified By: Deva Winblood
+//:: Modified Date: January 15th-16th, 2008
+//:://////////////////////////////////////////////
+/*
+    Modified to insure no shapeshifting spells are castable upon
+    mounted targets.  This prevents problems that can occur due
+    to dismounting after shape shifting, or other issues that can
+    occur due to preserved appearances getting out of synch.
 
-#include "prc_inc_clsfunc"
-#include "x2_inc_itemprop"
+    This can additional check can be disabled by setting the variable
+    X3_NO_SHAPESHIFT_SPELL_CHECK to 1 on the module object.  If this
+    variable is set then this script will function as it did prior to
+    this modification.
 
+*/
+
+//#include "x3_inc_horse"
+#include "prc_alterations"
 #include "pnp_shft_poly"
 
+void elemental_shape_shift(object oPC, int nShape)
+{
+    string sResRef = Get2DACache("prc_polymorph", "ResRef", nShape);
+    StoreCurrentAppearanceAsTrueAppearance(oPC, TRUE);
+    ShiftIntoResRef(oPC, SHIFTER_TYPE_DRUID, sResRef, TRUE);
+}
 
 void main()
 {
     //Declare major variables
     int nSpell = GetSpellId();
-    object oTarget = GetSpellTargetObject();
+    object oTarget = PRCGetSpellTargetObject();
     effect eVis = EffectVisualEffect(VFX_IMP_POLYMORPH);
     effect ePoly;
     int nPoly;
-    int nDuration = GetLevelByClass(CLASS_TYPE_DRUID);
+    int nDuration = GetLevelByClass(CLASS_TYPE_DRUID)
+                  + GetLevelByClass(CLASS_TYPE_ARCANE_HIEROPHANT);
     int bElder = FALSE;
+    if (!GetLocalInt(GetModule(),"X3_NO_SHAPESHIFT_SPELL_CHECK"))
+    { // check to see if abort due to being mounted
+    if (PRCHorseGetIsMounted(oTarget))
+        { // abort
+            if (GetIsPC(oTarget)) FloatingTextStrRefOnCreature(111982,oTarget,FALSE);
+                return;
+        } // abort
+    } // check to see if abort due to being mounted
+
+    //this command will make shore that polymorph plays nice with the shifter
+    ShifterCheck(OBJECT_SELF);
+
+    int nShape = GetPersistantLocalInt(OBJECT_SELF, PRC_PNP_SHIFTING + IntToString(nSpell));
+    if(nShape > 0)
+    {
+        elemental_shape_shift(OBJECT_SELF, nShape);
+        return;
+    }
+
     if(GetLevelByClass(CLASS_TYPE_DRUID) >= 20)
     {
         bElder = TRUE;
@@ -74,9 +114,9 @@ void main()
     //Fire cast spell at event for the specified target
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELLABILITY_ELEMENTAL_SHAPE, FALSE));
 
-    int bWeapon = StringToInt(Get2DAString("polymorph","MergeW",nPoly)) == 1;
-    int bArmor  = StringToInt(Get2DAString("polymorph","MergeA",nPoly)) == 1;
-    int bItems  = StringToInt(Get2DAString("polymorph","MergeI",nPoly)) == 1;
+    int bWeapon = StringToInt(Get2DACache("polymorph","MergeW",nPoly)) == 1;
+    int bArmor  = StringToInt(Get2DACache("polymorph","MergeA",nPoly)) == 1;
+    int bItems  = StringToInt(Get2DACache("polymorph","MergeI",nPoly)) == 1;
 
     object oWeaponOld = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,OBJECT_SELF);
     object oArmorOld = GetItemInSlot(INVENTORY_SLOT_CHEST,OBJECT_SELF);

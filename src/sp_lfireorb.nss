@@ -1,11 +1,11 @@
-#include "spinc_common"
+#include "prc_inc_spells"
 #include "spinc_lessorb"
 
 
 void main()
 {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-    if (!X2PreSpellCastCode()) return;
-
-    DoLesserOrb(EffectVisualEffect(VFX_IMP_FLAME_S), SPGetElementalDamageType(DAMAGE_TYPE_FIRE));
+	// If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
+	if (!X2PreSpellCastCode()) return;
+    
+	DoLesserOrb(EffectVisualEffect(VFX_IMP_FLAME_S), DAMAGE_TYPE_FIRE);
 }

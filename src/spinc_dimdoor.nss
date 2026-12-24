@@ -12,10 +12,11 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
-#include "spinc_common"
+#include "prc_inc_spells"
 #include "prc_inc_teleport"
-#include "prc_inc_listener"
-
+//#include "prc_inc_listener"
+#include "prc_inc_chat"
+#include "x0_i0_position"
 
 //////////////////////////////////////////////////
 /* Constant defintions                          */
@@ -160,7 +161,8 @@ void DimensionDoor(object oCaster, int nCasterLvl, int nSpellID = -1, string sSc
         }
         else
         {
-            SpawnListener("prc_dimdoor_aux", GetLocation(oCaster), "**", oCaster, 10.0f);
+            //SpawnListener("prc_dimdoor_aux", GetLocation(oCaster), "**", oCaster, 10.0f);
+            AddChatEventHook(oCaster, "prc_dimdoor_aux", 10.0f);
             SendMessageToPCByStrRef(oCaster, 16825211); // "You have 10 seconds to speak the distance (in meters)"
             DelayCommand(10.0f, CleanLocals(oCaster));
         }
@@ -204,7 +206,36 @@ location GetDimensionDoorLocation(object oCaster, int nCasterLvl, location lBase
     {
         if(DEBUG) DoDebug("spinc_dimdoor: Calculating the new location based on direction and distance");
         // Make sure the distance jumped is in range
-        if(fDistance > FeetToMeters(400.0 + 40.0 * nCasterLvl))
+        if(GetLocalInt(oCaster, "DimensionalJaunt") && fDistance > FeetToMeters(5.0 * (nCasterLvl)))
+        {
+                DeleteLocalInt(oCaster, "DimensionalJaunt");
+                fDistance = FeetToMeters(5.0 * (nCasterLvl));
+                string sPretty = FloatToString(fDistance);
+                sPretty = GetSubString(sPretty, 0, FindSubString(sPretty, ".") + 2); // Trunctate decimals to the last two
+                sPretty += "m"; // Note the unit. Since this is SI, the letter should be universal
+            //                      "You can't teleport that far, distance limited to"
+            SendMessageToPC(oCaster, GetStringByStrRef(16825210) + " " + sPretty);
+        }
+        else if(GetLocalInt(oCaster, "FleeTheScene") && fDistance > FeetToMeters(25.0 + 5.0 * (nCasterLvl / 2)))
+        {
+                DeleteLocalInt(oCaster, "FleeTheScene");
+                fDistance = FeetToMeters(25.0 + 5.0 * (nCasterLvl / 2));
+                string sPretty = FloatToString(fDistance);
+                sPretty = GetSubString(sPretty, 0, FindSubString(sPretty, ".") + 2); // Trunctate decimals to the last two
+                sPretty += "m"; // Note the unit. Since this is SI, the letter should be universal
+            //                      "You can't teleport that far, distance limited to"
+            SendMessageToPC(oCaster, GetStringByStrRef(16825210) + " " + sPretty);
+        }
+        else if(GetLocalInt(oCaster, "Treewalk") && fDistance > FeetToMeters(60.0))
+        {
+                fDistance = FeetToMeters(60.0);
+                string sPretty = FloatToString(fDistance);
+                sPretty = GetSubString(sPretty, 0, FindSubString(sPretty, ".") + 2); // Trunctate decimals to the last two
+                sPretty += "m"; // Note the unit. Since this is SI, the letter should be universal
+            //                      "You can't teleport that far, distance limited to"
+            SendMessageToPC(oCaster, GetStringByStrRef(16825210) + " " + sPretty);
+        }
+        else if(fDistance > FeetToMeters(400.0 + 40.0 * nCasterLvl))
         {
             fDistance = FeetToMeters(400.0 + 40.0 * nCasterLvl);
             string sPretty = FloatToString(fDistance);
@@ -233,6 +264,9 @@ location GetDimensionDoorLocation(object oCaster, int nCasterLvl, location lBase
 
         lTarget = Location(GetAreaFromLocation(lBaseTarget), vTarget, GetFacingFromLocation(lBaseTarget));
     }
+    
+	if (GetLocalInt(oCaster, "BlackLabyrinth"))
+		return GenerateNewLocationFromLocation(lTarget, FeetToMeters(5.0*d4()), IntToFloat(Random(360)), IntToFloat(Random(360)));      
     /* This works, but it was replaced with the direction & distance trick above since that has more versatility in
        selecting the target even though it is slower due to both not fitting on the radial.
        Left here in case it needs to be brought back at a later date.
@@ -266,13 +300,13 @@ void DoDimensionDoorTeleport(object oCaster, location lTarget, int bTeleportingP
     int i;
 
     // Check if it's valid for the caster to teleport. If he can't go, no-one goes
-    if(GetCanTeleport(oCaster, lTarget, TRUE))
+    if(GetCanTeleport(oCaster, lTarget, TRUE, TRUE))
     {
         // Loop over the targets, checking if they can teleport. Redundant check on the caster, but shouldn't cause any trouble
         for(i = 0; i < array_get_size(oCaster, PRC_TELEPORTING_OBJECTS_ARRAY); i++)
         {
             oTarget = array_get_object(oCaster, PRC_TELEPORTING_OBJECTS_ARRAY, i);
-            if(GetCanTeleport(oTarget, lTarget))
+            if(GetCanTeleport(oTarget, lTarget, TRUE))
             {
                 DelayCommand(1.0, ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_CUTSCENE_INVISIBILITY), oTarget, 0.55));
                 DelayCommand(1.5, AssignDimensionDoorCommands(oTarget, lTarget, sScriptToCall));
@@ -320,6 +354,7 @@ void AssignDimensionDoorCommands(object oJumpee, location lTarget, string sScrip
     AssignCommand(oJumpee, JumpToLocation(lTarget));
     if(sScriptToCall != "")
         AssignCommand(oJumpee, ActionDoCommand(ExecuteScript(sScriptToCall, oJumpee)));
+    DelayCommand(0.5, ShadowPounce(oJumpee));        
 }
 
 void CleanLocals(object oCaster)

@@ -1,3 +1,4 @@
+#include "prc_inc_spells"
 //::///////////////////////////////////////////////
 //:: Summon Hamatula
 //:: Summon_Hama
@@ -17,16 +18,16 @@ void main()
 {
     //Declare major variables
     int nMetaMagic = PRCGetMetaMagicFeat();
-    int nDuration = GetCasterLevel(OBJECT_SELF);
+    int nDuration = PRCGetCasterLevel(OBJECT_SELF);
     object oPC = OBJECT_SELF;
     effect eSummon = EffectSummonCreature("NW_DMVROCK");
-    if(GetPRCSwitch(PRC_COMPANION_IN_USE))
+    if(GetPRCSwitch("PRC_COMPANION_IN_USE"))
         eSummon = EffectSummonCreature("prc_hamatula");
 
     if (GetHasFeat(FEAT_IMP_SUMMON_HAMATULA, oPC))
     {
         eSummon = EffectSummonCreature("NW_DEMON");
-        if(GetPRCSwitch(PRC_COMPANION_IN_USE))
+        if(GetPRCSwitch("PRC_COMPANION_IN_USE"))
             eSummon = EffectSwarm(FALSE, "prc_hamatula", "prc_hamatula");
     }
 

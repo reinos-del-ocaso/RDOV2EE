@@ -8,7 +8,8 @@
 //:: Created On: Jan 27, 2006
 //:://////////////////////////////////////////////
 
-#include "prc_inc_clsfunc"
+#include "inc_newspellbook"
+#include "prc_inc_core"
 
 void main()
 {

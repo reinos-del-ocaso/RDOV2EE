@@ -2,7 +2,7 @@
     Dirgesinger's Song of Horror
 */
 
-#include "prc_alterations"
+#include "prc_inc_spells"
 
 void main()
 {

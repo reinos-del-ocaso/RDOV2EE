@@ -9,13 +9,8 @@
 //:: Created On: Mar 5, 2004
 //:://////////////////////////////////////////////
 
-#include "inc_item_props"
-#include "nw_i0_spells"
-#include "x2_inc_itemprop"
-#include "prc_inc_clsfunc"
-#include "prc_feat_const"
-#include "prc_class_const"
-#include "prc_spell_const"
+#include "inc_newspellbook"
+#include "prc_inc_core"
 
 void ApplyAbsAmbidex(object oPC)
 {
@@ -30,6 +25,29 @@ void RemoveAbsAmbidex(object oPC)
 }
 
 void ApplyTwoWeaponDefense(object oPC, object oSkin)
+{
+     int ACBonus = 0;
+     int tempestLevel = GetLevelByClass(CLASS_TYPE_TEMPEST, oPC);
+
+     if(tempestLevel >= 7)
+     {
+          ACBonus = 3;
+     }	 
+     else if(tempestLevel >= 4)
+     {
+          ACBonus = 2;
+     }
+     else
+     {
+          ACBonus = 1;
+     }
+
+     itemproperty ipACBonus = ItemPropertyACBonus(ACBonus);
+
+     SetCompositeBonus(oSkin, "TwoWeaponDefenseBonus", ACBonus, ITEM_PROPERTY_AC_BONUS);
+}
+
+/* void ApplyTwoWeaponDefense(object oPC, object oSkin)
 {
      int ACBonus = 0;
      int tempestLevel = GetLevelByClass(CLASS_TYPE_TEMPEST, oPC);
@@ -50,19 +68,35 @@ void ApplyTwoWeaponDefense(object oPC, object oSkin)
      itemproperty ipACBonus = ItemPropertyACBonus(ACBonus);
 
      SetCompositeBonus(oSkin, "TwoWeaponDefenseBonus", ACBonus, ITEM_PROPERTY_AC_BONUS);
-}
+} */
 
 void RemoveTwoWeaponDefense(object oPC, object oSkin)
 {
      SetCompositeBonus(oSkin, "TwoWeaponDefenseBonus", 0, ITEM_PROPERTY_AC_BONUS);
 }
 
+void RemoveExtraAttacks(object oPC)
+{
+	// Clean up prior effects before applying new ones
+	effect eEffect = GetFirstEffect(oPC);
+    while(GetIsEffectValid(eEffect))
+    {
+    	// Is it a Tempest effect?
+        if(GetEffectTag(eEffect) == "TempestTWF")
+			RemoveEffect(oPC, eEffect);
+
+        eEffect = GetNextEffect(oPC);	
+	}
+}	
+
 void ApplyExtraAttacks(object oPC)
 {
-     if(!GetHasSpellEffect(SPELL_T_TWO_WEAPON_FIGHTING, oPC) )
-     {
-          ActionCastSpellOnSelf(SPELL_T_TWO_WEAPON_FIGHTING);
-     }
+	RemoveExtraAttacks(oPC);
+	int nIncrease = 0;
+	if(GetHasFeat(FEAT_SUPREME_TWO_WEAPON_FIGHTING, oPC))        nIncrease = 4;
+	else if(GetHasFeat(FEAT_GREATER_TWO_WEAPON_FIGHTING, oPC))   nIncrease = 3;
+	
+	ApplyEffectToObject(DURATION_TYPE_PERMANENT, TagEffect(ExtraordinaryEffect(EffectModifyAttacks(nIncrease)), "TempestTWF"), oPC);
 }
 
 void main()
@@ -75,8 +109,8 @@ void main()
     object oWeapR = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
     object oWeapL = GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC);
 
-    int iEquip = GetLocalInt(oPC,"ONEQUIP");
     int armorType = GetArmorType(oArmor);
+    if (oArmor == OBJECT_INVALID) armorType = ARMOR_TYPE_CLOTH;
 
     string nMes = "";
 
@@ -87,32 +121,22 @@ void main()
     {
          RemoveAbsAmbidex(oPC);
          RemoveTwoWeaponDefense(oPC, oSkin);
-
-         if(GetHasSpellEffect(SPELL_T_TWO_WEAPON_FIGHTING, oPC) )
-         {
-              RemoveSpellEffects(SPELL_T_TWO_WEAPON_FIGHTING, oPC, oPC);
-         }
+         RemoveExtraAttacks(oPC);
     }
     // Removes effects is armor is not light
     else if( armorType > ARMOR_TYPE_LIGHT )
     {
          RemoveAbsAmbidex(oPC);
          RemoveTwoWeaponDefense(oPC, oSkin);
-
-         if(GetHasSpellEffect(SPELL_T_TWO_WEAPON_FIGHTING, oPC) )
-         {
-              RemoveSpellEffects(SPELL_T_TWO_WEAPON_FIGHTING, oPC, oPC);
-         }
-
-         nMes = "Las habilidades de combate de 2 armas no se aplican dado tu armadura.";
+		 RemoveExtraAttacks(oPC);
+		 
+         nMes = "Tempest Abilities Disabled Due To Equipped Armor";
          FloatingTextStringOnCreature(nMes, oPC, FALSE);
     }
 
 
     // Remove all effects if weapons are not correct
-    else if(oWeapR == OBJECT_INVALID || (oWeapL == OBJECT_INVALID) && (GetBaseItemType(oWeapR) != BASE_ITEM_DOUBLEAXE) ||
-    (oWeapL == OBJECT_INVALID) && (GetBaseItemType(oWeapR) != BASE_ITEM_DIREMACE) ||
-    (oWeapL == OBJECT_INVALID) && (GetBaseItemType(oWeapR) != BASE_ITEM_TWOBLADEDSWORD) ||
+    else if(oWeapR == OBJECT_INVALID || oWeapL == OBJECT_INVALID ||
             GetBaseItemType(oWeapL) == BASE_ITEM_LARGESHIELD ||
             GetBaseItemType(oWeapL) == BASE_ITEM_TOWERSHIELD ||
             GetBaseItemType(oWeapL) == BASE_ITEM_SMALLSHIELD ||
@@ -120,13 +144,9 @@ void main()
     {
          RemoveAbsAmbidex(oPC);
          RemoveTwoWeaponDefense(oPC, oSkin);
+         RemoveExtraAttacks(oPC);
 
-         if(GetHasSpellEffect(SPELL_T_TWO_WEAPON_FIGHTING, oPC) )
-         {
-              RemoveSpellEffects(SPELL_T_TWO_WEAPON_FIGHTING, oPC, oPC);
-         }
-
-         nMes = "Habilidades de combate de 2 armas no se aplican.";
+         nMes = "Tempest Abilities Disabled Due To Invalid Offhand Item";
          FloatingTextStringOnCreature(nMes, oPC, FALSE);
     }
     // Apply effects if it passes all other checks

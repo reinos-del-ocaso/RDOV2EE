@@ -37,14 +37,16 @@ void main()
         // If the target is of a race that could be resurrected, go ahead.
         int bRaise = FALSE;
 
-        if(MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD ||
-           (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_OUTSIDER && // native outsiders, monks etc are raisable
-                (GetRacialType(oTarget) == RACIAL_TYPE_RAKSHASA || 
-                GetRacialType(oTarget) == RACIAL_TYPE_AZER ||
-                GetRacialType(oTarget) == RACIAL_TYPE_NERAPHIM ||
-                GetRacialType(oTarget) == RACIAL_TYPE_SHADOWSWYFT)) ||
-            MyPRCGetRacialType(oTarget) == RACIAL_TYPE_CONSTRUCT ||
-            (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_ELEMENTAL && GetRacialType(oTarget) == RACIAL_TYPE_ELEMENTAL)) // elemental savants are raisable
+
+        int nMyRace = MyPRCGetRacialType(oTarget);
+        int nRace = GetRacialType(oTarget);
+
+        // PRC Shifting Polymorph -caused racial type override. Stored with offset +1 to differentiate value 0 from non-existence
+        int nShiftingTrueRace = GetPersistantLocalInt(oCaster, "PRC_ShiftingTrue_Race");
+        if(nShiftingTrueRace)
+            nMyRace = nShiftingTrueRace - 1;
+
+        if(nMyRace == RACIAL_TYPE_UNDEAD || nMyRace == RACIAL_TYPE_CONSTRUCT)
             bRaise = FALSE;
         else
             bRaise = TRUE;
@@ -72,16 +74,18 @@ void ContingencyResurrect(object oTarget, int nCount, object oCaster)
     // If the contingency has been turned off, terminate HB
     if(!GetLocalInt(oCaster, "nContingentRez"))
         return;
-
-    // If the target isn't dead, just toss out a notice that the heartbeat is running and schedule next beat
+    
+    // If the target isn't dead, just toss out a notice that the heartbeat is running
     if(!GetIsDead(oTarget))
     {
-        if((nCount++ % 10) == 0)
+        nCount++;
+        if((nCount % 20) == 0)
             FloatingTextStringOnCreature("*Contingency active*", oTarget, FALSE);
-        DelayCommand(6.0, ContingencyResurrect(oTarget, nCount, oCaster));
     }
     else // Resurrect the target, and end the contingency.
     {
+        nCount = 0;
+        
         effect eRez = EffectResurrection();
         effect eHea = EffectHeal(GetMaxHitPoints(oTarget) + 10);
         effect eVis = EffectVisualEffect(VFX_IMP_RAISE_DEAD);
@@ -96,12 +100,12 @@ void ContingencyResurrect(object oTarget, int nCount, object oCaster)
         RestoreSpellSlotForCaster(oCaster);
         SetLocalInt(oCaster, "nContingentRez", GetLocalInt(oCaster, "nContingentRez") - 1);
 
-        //ContingencyResurrect(oTarget, nCount); // Methinks this particular HB should end now - Ornedan
-
         // PW death stuff
         ExecuteScript("prc_pw_contress", oTarget);
         if(GetPRCSwitch(PRC_PW_DEATH_TRACKING) && GetIsPC(oTarget))
             SetPersistantLocalInt(oTarget, "persist_dead", FALSE);
     }
+
+    DelayCommand(6.0, ContingencyResurrect(oTarget, nCount, oCaster)); //Schedule next heartbeat (it will terminate itself if no longer needed)
 }
 

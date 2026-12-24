@@ -13,38 +13,35 @@
 //:://////////////////////////////////////////////
 
 //:: altered by mr_bumpkin Dec 4, 2003 for prc stuff
-#include "spinc_common"
-
-#include "NW_I0_SPELLS"
-
-#include "x2_inc_spellhook"
+#include "prc_inc_spells"
+#include "prc_alterations"
+#include "prc_add_spell_dc"
 
 void main()
 {
- DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
+DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-ActionDoCommand(SetAllAoEInts(SPELL_VINE_MINE_HAMPER_MOVEMENT,OBJECT_SELF, GetSpellSaveDC()));
 
     //Declare major variables
     //Get the object that is exiting the AOE
     object oTarget = GetExitingObject();
-    int bValid = FALSE;
+    //int bValid = FALSE; - x bug-fix
     effect eAOE;
-    if(GetHasSpellEffect(531, oTarget))
+    if(GetHasSpellEffect(SPELL_VINE_MINE_HAMPER_MOVEMENT, oTarget))
     {
         //Search through the valid effects on the target.
         eAOE = GetFirstEffect(oTarget);
-        while (GetIsEffectValid(eAOE) && bValid == FALSE)
+        while (GetIsEffectValid(eAOE))// && bValid == FALSE)
         {
             if (GetEffectCreator(eAOE) == GetAreaOfEffectCreator())
             {
                 if(GetEffectType(eAOE) == EFFECT_TYPE_MOVEMENT_SPEED_DECREASE)
                 {
                     //If the effect was created by the Acid_Fog then remove it
-                    if(GetEffectSpellId(eAOE) == 531)
+                    if(GetEffectSpellId(eAOE) == SPELL_VINE_MINE_HAMPER_MOVEMENT)
                     {
                         RemoveEffect(oTarget, eAOE);
-                        bValid = TRUE;
+                        //bValid = TRUE;
                     }
                 }
             }

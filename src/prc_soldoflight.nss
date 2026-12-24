@@ -1,4 +1,4 @@
-#include "inc_item_props"
+#include "prc_alterations"
 #include "prc_feat_const"
 
 void  PositiFor(object oSkin, int iGood)
@@ -53,7 +53,7 @@ void main()
 
     int iPosFor = GetHasFeat(FEAT_POSITIVE_FORTITUDE,oPC);
 
-    int iFH = GetHasFeat(FEAT_FAST_HEALING1,oPC)+GetHasFeat(FEAT_FAST_HEALING2,oPC)+GetHasFeat(FEAT_FAST_HEALING3,oPC);
+    int iFH = GetHasFeat(FEAT_SOL_FAST_HEALING_1,oPC)+GetHasFeat(FEAT_SOL_FAST_HEALING_2,oPC)+GetHasFeat(FEAT_SOL_FAST_HEALING_3,oPC);
 
     PositiFor(oSkin,iGood);
 

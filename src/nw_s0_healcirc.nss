@@ -24,10 +24,10 @@
 //::Added code to maximize for Faith Healing and Blast Infidel
 //::Aaon Graywolf - Jan 7, 2004
 
-#include "spinc_common"
+#include "prc_inc_function"
+#include "prc_inc_spells"
+#include "prc_add_spell_dc"
 
-#include "NW_I0_SPELLS"
-#include "x2_inc_spellhook"
 
 void main()
 {
@@ -59,8 +59,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
   
 
   int nCasterLvl = CasterLvl;
-  int nDamagen, nModify, nHurt, nHP;
-  int nMetaMagic = GetMetaMagicFeat();
+  int nDamagen, nModify, nHP;
+  int nMetaMagic = PRCGetMetaMagicFeat();
   effect eKill;
   effect eHeal;
   effect eVis = EffectVisualEffect(VFX_IMP_SUNSTRIKE);
@@ -75,39 +75,48 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
   
   CasterLvl +=SPGetPenetr();
   
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, GetSpellTargetLocation());
+    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImpact, PRCGetSpellTargetLocation());
     //Get first target in shape
-    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, GetSpellTargetLocation());
+    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, PRCGetSpellTargetLocation());
     while (GetIsObjectValid(oTarget))
     {
-        fDelay = GetRandomDelay();
+        fDelay = PRCGetRandomDelay();
         //Check if racial type is undead
-        if (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD )
+        if(MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD
+        || (GetHasFeat(FEAT_TOMB_TAINTED_SOUL, oTarget) && GetAlignmentGoodEvil(oTarget) != ALIGNMENT_GOOD))
         {
             if(!GetIsReactionTypeFriendly(oTarget))
             {
                 //Fire cast spell at event for the specified target
                 SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_HEALING_CIRCLE));
                 //Make SR check
-                if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
+                if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
                 {
-                    int nDC = GetChangesToSaveDC(oTarget,OBJECT_SELF);
+                    int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
                     nModify = d8() + nCasterLvl;
                     //Make metamagic check
                     int iBlastFaith = BlastInfidelOrFaithHeal(OBJECT_SELF, oTarget, DAMAGE_TYPE_POSITIVE, FALSE);
-                    if (nMetaMagic == METAMAGIC_MAXIMIZE || iBlastFaith)
+                    if ((nMetaMagic & METAMAGIC_MAXIMIZE) || iBlastFaith)
                     {
                         nModify = 8 + nCasterLvl;
                     }
-                    //Make Fort save
-                    if (PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (GetSpellSaveDC()+ nDC), SAVING_THROW_TYPE_NONE, OBJECT_SELF, fDelay))
+                    if ((nMetaMagic & METAMAGIC_EMPOWER))
                     {
+                        nModify += (nModify/2); //Damage/Healing is +50%
+                    }
+                    nModify += SpellDamagePerDice(OBJECT_SELF, 1);
+                    if (GetLevelByClass(CLASS_TYPE_HEALER, OBJECT_SELF))
+            		nModify += GetAbilityModifier(ABILITY_CHARISMA, OBJECT_SELF);
+                    //Make Fort save
+                    if (PRCMySavingThrow(SAVING_THROW_FORT, oTarget, (nDC), SAVING_THROW_TYPE_NONE, OBJECT_SELF, fDelay))
+                    {
+			if (GetHasMettle(oTarget, SAVING_THROW_FORT))
+			// This script does nothing if it has Mettle, bail
+				nModify = 0;;                    
                         nModify /= 2;
                     }
-                    //Calculate damage
-                    nHurt =  nModify;
                     //Set damage effect
-                    eKill = EffectDamage(nHurt, DAMAGE_TYPE_POSITIVE);
+                    eKill = PRCEffectDamage(oTarget, nModify, DAMAGE_TYPE_POSITIVE);
                     //Apply damage effect and VFX impact
                     DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eKill, oTarget));
                     DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
@@ -121,26 +130,28 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
             {
                 //Fire cast spell at event for the specified target
                 SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_HEALING_CIRCLE, FALSE));
-                nHP = d8();
+                nHP = d8() + nCasterLvl;
                 //Enter Metamagic conditions
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_MAXIMIZE))
+                int iBlastFaith = BlastInfidelOrFaithHeal(OBJECT_SELF, oTarget, DAMAGE_TYPE_POSITIVE, FALSE);
+                if ((nMetaMagic & METAMAGIC_MAXIMIZE) || iBlastFaith)
                 {
-                    nHP =8;//Damage is at max
+                    nHP = 8 + nCasterLvl;//Damage is at max
                 }
-                if (CheckMetaMagic(nMetaMagic, METAMAGIC_EMPOWER))
+                if ((nMetaMagic & METAMAGIC_EMPOWER))
                 {
                     nHP = nHP + (nHP/2); //Damage/Healing is +50%
                 }
                 //Set healing effect
-                nHP = nHP + nCasterLvl;
-                eHeal = EffectHeal(nHP);
+                if (GetLevelByClass(CLASS_TYPE_HEALER, OBJECT_SELF))
+                    nHP += GetAbilityModifier(ABILITY_CHARISMA, OBJECT_SELF);
+                eHeal = PRCEffectHeal(nHP, oTarget);
                 //Apply heal effect and VFX impact
                 DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eHeal, oTarget));
                 DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget));
             }
         }
         //Get next target in the shape
-        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, GetSpellTargetLocation());
+        oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE, PRCGetSpellTargetLocation());
     }
     
 

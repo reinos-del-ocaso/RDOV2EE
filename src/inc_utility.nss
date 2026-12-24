@@ -13,12 +13,13 @@
 /**********************\
 * Constant Definitions *
 \**********************/
-/*
+
 const int ARMOR_TYPE_CLOTH      = 0;
 const int ARMOR_TYPE_LIGHT      = 1;
 const int ARMOR_TYPE_MEDIUM     = 2;
 const int ARMOR_TYPE_HEAVY      = 3;
-*/
+
+const int ACTION_USE_ITEM_TMI_LIMIT = 1500;
 
 /*********************\
 * Function Prototypes *
@@ -29,36 +30,36 @@ const int ARMOR_TYPE_HEAVY      = 3;
  *
  * @param a An integer
  * @param b Another integer
- * @return  The greater of a and b
+ * @return  a iff a is greater than b, otherwise b
  */
-int max(int a, int b);
+int PRCMax(int a, int b);
 
 /**
  * Returns the lesser of the two values passed to it.
  *
  * @param a An integer
  * @param b Another integer
- * @return  The lesser of a and b
+ * @return  a iff a is lesser than b, otherwise b
  */
-int min(int a, int b);
+int PRCMin(int a, int b);
 
 /**
  * Returns the greater of the two values passed to it.
  *
  * @param a A float
  * @param b Another float
- * @return  The greater of a and b
+ * @return  a iff a is greater than b, otherwise b
  */
-float fmax(float a, float b);
+float PRCFmax(float a, float b);
 
 /**
  * Returns the lesser of the two values passed to it.
  *
  * @param a A float
  * @param b Another float
- * @return  The lesser of a and b
+ * @return  a iff a is lesser than b, otherwise b
  */
-float fmin(float a, float b);
+float PRCFmin(float a, float b);
 
 /**
  * Takes a string in the standard hex number format (0x####) and converts it
@@ -73,6 +74,50 @@ float fmin(float a, float b);
  * @return      Integer value of sHex or 0 on error
  */
 int HexToInt(string sHex);
+
+/*  NOTE: the following 2 functions don't actually do what they say and
+    use real time not game time. Possibly because by default, 1 in-game minute
+    is 2 seconds. As real-time minutes to sec function exists (TurnsToSeconds()),
+    this is possibly redundant and should be replaced.
+
+    // Use HoursToSeconds to figure out how long a scaled minute
+    // is and then calculate the number of real seconds based
+    // on that.
+    float scaledMinute = HoursToSeconds(1) / 60.0;
+    float totalMinutes = minutes * scaledMinute;
+
+    // Return our scaled duration, but before doing so check to make sure
+    // that it is at least as long as a round / level (time scale is in
+    // the module properties, it's possible a minute / level could last less
+    // time than a round / level !, so make sure they get at least as much
+    // time as a round / level.
+    float totalRounds = RoundsToSeconds(minutes);
+    float result = totalMinutes > totalRounds ? totalMinutes : totalRounds;
+    return result;
+*/
+
+/**
+ * Takes an int representing the number of scaled 1 minute intervals wanted
+ * and converts to seconds with 1 turn = 1 minute
+ * @param minutes       The number of 1 min intervals (typically caster level)
+ * @return              Float of duration in seconds
+ */
+float MinutesToSeconds(int minutes);
+
+/**
+ * Takes an int representing the number of scaled 10 minute intervals wanted
+ * and converts to seconds with 1 turn = 1 minute
+ * @param tenMinutes    The number of 10 min intervals (typically caster level)
+ * @return              Float of duration in seconds
+ */
+float TenMinutesToSeconds(int tenMinutes);
+
+/**
+ * Converts metres to feet. Moved from prc_inc_util.
+ * @param fMeters   distance in metres
+ * @return          float of distance in feet
+ */
+float MetersToFeet(float fMeters);
 
 /**
  * Checks whether an alignment matches given restrictions.
@@ -110,28 +155,16 @@ int GetIsValidAlignment( int iLawChaos, int iGoodEvil, int iAlignRestrict, int i
 location GetRandomCircleLocation(location lBase, float fDistance=1.0);
 
 /**
- * This function will get the width of the area passed in.
+ * Gets a location relative to the first location
+ * Includes rotating additional location based on facing of the first
  *
- * Created By:  Zaddix
- * Created On: July 17, 2002
- * Optimized: March , 2003 by Knat
+ * @param lMaster   The starting location
+ * @param lAdd      The location to add
  *
- * @param oArea  The area to get the width of.
- * @return       The width of oArea, as number of tiles. One tile = 10 meters.
+ * @return          A location in random direction from lBase between
+ *                  0 and fDistance meters away.
  */
-int GetAreaWidth(object oArea);
-
-/**
- * This function will get the height of the area passed in.
- *
- * Created By:  Zaddix
- * Created On: July 17, 2002
- * Optimized: March , 2003 by Knat
- *
- * @param oArea  The area to get the height of.
- * @return       The height of oArea, as number of tiles. One tile = 10 meters.
- */
-int GetAreaHeight(object oArea);
+location AddLocationToLocation(location lMaster, location lAdd);
 
 /**
  * Genji Include Color gen_inc_color
@@ -139,29 +172,29 @@ int GetAreaHeight(object oArea);
  * simple function to use the name of a item holding escape sequences that, though they will not compile,
  * they can be interpreted at run time and produce rbg scales between 32 and 255 in increments.
  * -- allows 3375 colors to be made.
- * for example SendMessageToPC(pc,GetRGB(15,15,1)+ "Help, I'm on fire!") will produce yellow text.
+ * for example SendMessageToPC(pc,PRCGetRGB(15,15,1)+ "Help, I'm on fire!") will produce yellow text.
  * more examples:
  *
- *  GetRGB() := WHITE // no parameters, default is white
- *  GetRGB(15,15,1):= YELLOW
- *  GetRGB(15,5,1) := ORANGE
- *  GetRGB(15,1,1) := RED
- *  GetRGB(7,7,15) := BLUE
- *  GetRGB(1,15,1) := NEON GREEN
- *  GetRGB(1,11,1) := GREEN
- *  GetRGB(9,6,1)  := BROWN
- *  GetRGB(11,9,11):= LIGHT PURPLE
- *  GetRGB(12,10,7):= TAN
- *  GetRGB(8,1,8)  := PURPLE
- *  GetRGB(13,9,13):= PLUM
- *  GetRGB(1,7,7)  := TEAL
- *  GetRGB(1,15,15):= CYAN
- *  GetRGB(1,1,15) := BRIGHT BLUE
+ *  PRCGetRGB() := WHITE // no parameters, default is white
+ *  PRCGetRGB(15,15,1):= YELLOW
+ *  PRCGetRGB(15,5,1) := ORANGE
+ *  PRCGetRGB(15,1,1) := RED
+ *  PRCGetRGB(7,7,15) := BLUE
+ *  PRCGetRGB(1,15,1) := NEON GREEN
+ *  PRCGetRGB(1,11,1) := GREEN
+ *  PRCGetRGB(9,6,1)  := BROWN
+ *  PRCGetRGB(11,9,11):= LIGHT PURPLE
+ *  PRCGetRGB(12,10,7):= TAN
+ *  PRCGetRGB(8,1,8)  := PURPLE
+ *  PRCGetRGB(13,9,13):= PLUM
+ *  PRCGetRGB(1,7,7)  := TEAL
+ *  PRCGetRGB(1,15,15):= CYAN
+ *  PRCGetRGB(1,1,15) := BRIGHT BLUE
  *
  * issues? contact genji@thegenji.com
  * special thanks to ADAL-Miko and Rich Dersheimer in the bio forums.
  */
-string GetRGB(int red = 15,int green = 15,int blue = 15);
+string PRCGetRGB(int red = 15,int green = 15,int blue = 15);
 
 /**
  * Checks if any PCs (or optionally their NPC party members) are in the
@@ -222,6 +255,15 @@ string ReplaceChars(string sString, string sToReplace, string sReplacement);
 void MyDestroyObject(object oObject);
 
 /**
+ * Checks to see if oPC has an item created by sResRef in his/her/it's inventory
+ *
+ * @param oPC     The creature whose inventory to search.
+ * @param sResRef The resref to look for in oPC's items.
+ * @return        TRUE if any items matching sResRef were found, FALSE otherwise.
+ */
+int GetHasItem(object oPC, string sResRef);
+
+/**
  * Calculates the base AC of the given armor.
  *
  * @param oArmor  An item of type BASE_ITEM_ARMOR
@@ -269,12 +311,13 @@ void ForceEquip(object oPC, object oItem, int nSlot, int nThCall = 0);
  * in the slot given. Used for getting around the fact that a player can
  * cancel the action. They will give up eventually :D
  *
- * @param oPC    The creature to do the unequipping.
- * @param oItem  The item to unequip.
- * @param nSlot  INVENTORY_SLOT_* constant of the slot containing oItem.
- * @param bFirst Leave this to TRUE when calling, see code for reason.
+ * @param oPC     The creature to do the unequipping.
+ * @param oItem   The item to unequip.
+ * @param nSlot   INVENTORY_SLOT_* constant of the slot containing oItem.
+ * @param nThCall Internal parameter, leave as default. This determines
+ *                how many times ForceUnequip has called itself.
  */
-void ForceUnequip(object oPC, object oItem, int nSlot, int bFirst = TRUE);
+void ForceUnequip(object oPC, object oItem, int nSlot, int nThCall = 0);
 
 /**
  * Checks either of the given creature's hand slots are empty.
@@ -310,6 +353,7 @@ void TryToIDItems(object oPC = OBJECT_SELF);
  *             from TLK indices 8141 and 8142. If FALSE, return values
  *             are either "True" or "False".
  *             Defaults to FALSE.
+ * @see DebugBool2String() in inc_debug for debug print purposes
  */
 string BooleanToString(int bool, int bTLK = FALSE);
 
@@ -318,7 +362,7 @@ string BooleanToString(int bool, int bTLK = FALSE);
  *
  * @param s The string to trim.
  */
-string TrimString(string s);
+string PRCTrimString(string s);
 
 /**
  * Compares the given two strings lexicographically.
@@ -335,32 +379,20 @@ string TrimString(string s);
  * StringCompare("A", "a") = -1
  * StringCompare("Aa", "A") = 1
  */
-int StringCompare(string s1, string s2);
+int StringCompare(string sA, string sB);
 
 /**
- * Converts data about a given object into a string of the following format:
- * "'GetName' - 'GetTag' - 'GetResRef' - ObjectToString"
+ * Finds first occurrence of string sFind
+ * in string sString and replaces it with
+ * sReplace and returns the result.
+ * If sFind is not found, sString is returned.
  *
- * @param o Object to convert into a string
- * @return  A string containing identifying data about o
- */
-string DebugObject2Str(object o);
-
-/**
- * Converts the given location into a string representation.
+ * Examples:
  *
- * @param loc Location to convert into a string
- * @return    A string representation of loc
+ * StringCompare("aabb", "a", "y") = "yabb"
+ * StringCompare("aabb", "x", "y") = "aabb"
  */
-string DebugLocation2Str(location loc);
-
-/**
- * Converts the given itemproperty into a string representation.
- *
- * @param iprop Itemproperty to convert into a string
- * @return      A string representation of iprop
- */
-string DebugIProp2Str(itemproperty iprop);
+string ReplaceString(string sString, string sFind, string sReplace);
 
 /**
  * Determines the angle between two given locations. Angle returned
@@ -381,62 +413,235 @@ float GetRelativeAngleBetweenLocations(location lFrom, location lTo);
  * @return       A string of the itemproperty, including spaces and bracket where appropriate
  */
 string ItemPropertyToString(itemproperty ipTest);
+
+
+/**
+ * Tests if a creature can burn the amount of XP specified without loosing a level
+ *
+ * @param oPC   Creature to test, can be an NPC or a PC
+ * @param nCost Amount of XP to chck for
+ *
+ * @return       TRUE/FALSE
+ */
+int GetHasXPToSpend(object oPC, int nCost);
+
+
+/**
+ * Removes an amount of XP via SetXP()
+ *
+ * @param oPC   Creature to remove XP from, can be an NPC or a PC
+ * @param nCost Amount of XP to remove for
+ */
+void SpendXP(object oPC, int nCost);
+
+
+/**
+ * Tests if a creature can burn the amount of Gold specified
+ *
+ * @param oPC   Creature to test, can be an NPC or a PC
+ * @param nCost Amount of Gold to chck for
+ *
+ * @return       TRUE/FALSE
+ */
+int GetHasGPToSpend(object oPC, int nCost);
+
+
+/**
+ * Removes an amount of Gold
+ *
+ * @param oPC   Creature to remove Gold from, can be an NPC or a PC
+ * @param nCost Amount of Gold to remove for
+ */
+void SpendGP(object oPC, int nCost);
+
+/*
+ *  Convinence function for testing off-hand weapons
+ */
+int isNotShield(object oItem);
+
+/**
+ * Makes self use a specific itemproperty on an object
+ *
+ * Note: This uses a loop so vulnerable to TMI errors
+ * Note: This is not 100% reliable, for example if uses/day finished
+ * Note: Uses talent system. Unsure what would happen if the creature
+ * can cast the same spell from some other means or if they
+ * had multiple items with the same spell on them
+ *
+ * @param oItem   Item to use
+ * @param ipIP    Itemproperty to use
+ * @param oTarget Target object
+ */
+void ActionUseItemPropertyAtObject(object oItem, itemproperty ipIP, object oTarget = OBJECT_SELF);
+
+/**
+ * Makes self use a specific itemproperty at a location
+ *
+ * Note: This uses a loop so vulnerable to TMI errors
+ * Note: This is not 100% reliable, for example if uses/day finished
+ * Note: Uses talent system. Unsure what would happen if the creature
+ * can cast the same spell from some other means or if they
+ * had multiple items with the same spell on them
+ *
+ * @param oItem   Item to use
+ * @param ipIP    Itemproperty to use
+ * @param lTarget Target location
+ */
+void ActionUseItemPropertyAtLocation(object oItem, itemproperty ipIP, location lTarget);
+
+// Checks the target for a specific EFFECT_TYPE constant value
+int PRCGetHasEffect(int nEffectType, object oTarget = OBJECT_SELF);
+
+//Does a check to determine if the NPC has an attempted
+//spell or attack target
+int PRCGetIsFighting(object oFighting = OBJECT_SELF);
+
+// Returns TRUE if the player is polymorphed.
+int GetIsPolyMorphedOrShifted(object oCreature);
+
+/**
+ * Gets a random delay based on the parameters passed in.
+ *
+ * @author              Bioware (GetRandomDelay() from nw_i0_spells)
+ *
+ * @param fMinimumTime  lower limit for the random time
+ * @param fMaximumTime  upper limit for the random time
+ *
+ * @return              random float between the limits given
+ */
+float PRCGetRandomDelay(float fMinimumTime = 0.4, float fMaximumTime = 1.1);
+
+//this is here rather than inc_utility because it uses creature size and screws compiling if its elsewhere
+/**
+ * Returns the skill rank adjusted according to the given parameters.
+ * Using the default values, the result is the same as using GetSkillRank().
+ *
+ * @param oObject     subject to get skill of
+ * @param nSkill      SKILL_* constant
+ * @param bSynergy    include any applicable synergy bonus
+ * @param bSize       include any applicable size bonus
+ * @param bAbilityMod include relevant ability modification (including effects on that ability)
+ * @param bEffect     include skill changing effects and itemproperties
+ * @param bArmor      include armor mod if applicable (excluding shield)
+ * @param bShield     include shield mod if applicable (excluding armor)
+ * @param bFeat       include any applicable feats, including racial ones
+ *
+ * @return            subject's rank in the given skill, modified according to
+ *                    the above parameters. If the skill is trained-only and the
+ *                    subject does not have any ranks in it, returns 0.
+ */
+int GetSkill(object oObject, int nSkill, int bSynergy = FALSE, int bSize = FALSE,
+             int bAbilityMod = TRUE, int bEffect = TRUE, int bArmor = TRUE,
+             int bShield = TRUE, int bFeat = TRUE);
+             
+/**
+ * Repeatedly attempts to put down the given item until it is no longer
+ * in the slot given. Used for getting around the fact that a player can
+ * cancel the action. They will give up eventually :D
+ *
+ * @param oPC     The creature to do the putting down.
+ * @param oItem   The item to put down.
+ * @param nSlot   INVENTORY_SLOT_* constant of the slot containing oItem.
+ * @param nThCall Internal parameter, leave as default. This determines
+ *                how many times ForcePutDown has called itself.
+ */
+void ForcePutDown(object oPC, object oItem, int nSlot, int nThCall = 0);             
+
+///////////////////////////////////////
+/* Constant declarations             */
+///////////////////////////////////////
+
+const int ERROR_CODE_5_ONCE_MORE = -1;
+const int ERROR_CODE_5_ONCE_MORE2 = -1;
+const int ERROR_CODE_5_ONCE_MORE3 = -1;
+const int ERROR_CODE_5_ONCE_MORE4 = -1;
+const int ERROR_CODE_5_ONCE_MORE5 = -1;
+
 //////////////////////////////////////////////////
 /* Include section                              */
 //////////////////////////////////////////////////
 
 // The following files have no dependecies, or self-contained dependencies that do not require looping via this file
-#include "inc_draw"       // includes inc_draw_text and inc_draw_tools
-#include "inc_draw_prc"
-#include "inc_debug"
+// inc_debug is available via inc_2dacache
+//#include "inc_debug"
+
+#include "prc_inc_nwscript"
+#include "prc_class_const"
 #include "inc_target_list"
 #include "inc_logmessage"
 #include "inc_threads"
-#include "inc_time"
-#include "inc_rand_equip"
-#include "inc_class_by_pos"
 #include "prc_inc_actions"
-
-// The following includes have dependencies on files linked via this file
-#include "inc_pers_array"   // includes inc_array, inc_persist_loca, inc_item_props, inc_prc_npc and inc_2dacache
-#include "inc_eventhook"    // Should be after inc_pers_array, which it is dependent on
-#include "inc_heap"         // Should be after inc_pers_array, as it needs inc_array
-#include "prc_inc_switch"   // Should be after inc_pers_array, as it needs inc_array
-#include "inc_ecl"          // Depends on inc_2dacache, prc_inc_switch and inc_class_by_pos
-#include "inc_metalocation" // Depends on inc_persist_loca
-
+#include "inc_time"
+#include "inc_draw_prc"
+#include "inc_eventhook"
+#include "inc_metalocation"
+#include "inc_array_sort"   // Depends on prc_inc_array and inc_debug
+#include "inc_uniqueid"     // Depends on prc_inc_array
+#include "inc_set"          // Depends on prc_inc_array, inc_heap
 
 
 /**********************\
 * Function Definitions *
 \**********************/
 
-int max(int a, int b) {return (a > b ? a : b);}
+int PRCMax(int a, int b) {return (a > b ? a : b);}
 
-int min(int a, int b) {return (a < b ? a : b);}
+int PRCMin(int a, int b) {return (a < b ? a : b);}
 
-float fmax(float a, float b) {return (a > b ? a : b);}
+float PRCFmax(float a, float b) {return (a > b ? a : b);}
 
-float fmin(float a, float b) {return (a < b ? a : b);}
+float PRCFmin(float a, float b) {return (a < b ? a : b);}
 
-int HexToInt(string sHex)
+int HexToInt_old(string sHex)
 {
     if(sHex == "") return 0;                            // Some quick optimisation for empty strings
-    sHex = GetStringRight(GetStringLowerCase(sHex), 8); // Trunctate to last 8 characters and convert to lowercase
-    if(GetStringLeft(sHex, 2) == "0x")                  // Cut out '0x' if it's still present
-        sHex = GetStringRight(sHex, 6);
+    sHex = GetStringRight(GetStringLowerCase(sHex), 8); // Truncate to last 8 characters and convert to lowercase
+    if(GetStringLeft(sHex, 2) == "0x")                  // Cut out '0x' if it's present
+        sHex = GetStringRight(sHex, GetStringLength(sHex) - 2);
     string sConvert = "0123456789abcdef";               // The string to index using the characters in sHex
     int nReturn, nHalfByte;
     while(sHex != "")
     {
-        nHalfByte = FindSubString(sConvert, GetStringRight(sHex, 1)); // Get the value of the next hexadecimal character
-        if(nHalfByte == -1) return 0;                                 // Invalid character in the string!
-        nReturn  = nReturn << 4;                                      // Rightshift by 4 bits
-        nReturn |= nHalfByte;                                         // OR in the next bits
-        sHex = GetStringLeft(sHex, GetStringLength(sHex) - 1);        // Remove the parsed character from the string
+        nHalfByte = FindSubString(sConvert, GetStringLeft(sHex, 1)); // Get the value of the next hexadecimal character
+        if(nHalfByte == -1) return 0;                                // Invalid character in the string!
+        nReturn  = nReturn << 4;                                     // Rightshift by 4 bits
+        nReturn |= nHalfByte;                                        // OR in the next bits
+        sHex = GetStringRight(sHex, GetStringLength(sHex) - 1);      // Remove the parsed character from the string
     }
 
     return nReturn;
+}
+
+const string sHexDigits = "0123456789abcdef";
+
+int HexToInt(string sHex)
+{
+    if(sHex == "") return 0;
+    int nVal = 0;
+    string sDig = GetStringLowerCase(sHex);
+    int nLen = GetStringLength(sDig);
+    int nIdx = 2;
+    while(nIdx < nLen)
+    {
+        nVal = (nVal << 4) + FindSubString(sHexDigits,GetSubString(sDig,nIdx++,1));
+    }
+    return nVal;
+}
+
+float TenMinutesToSeconds(int tenMinutes)
+{
+    return TurnsToSeconds(tenMinutes) * 10;
+}
+
+float MinutesToSeconds(int minutes)
+{
+    return TurnsToSeconds(minutes);
+}
+
+float MetersToFeet(float fMeters)
+{
+     fMeters *= 3.281;
+     return fMeters;
 }
 
 int GetIsValidAlignment ( int iLawChaos, int iGoodEvil,int iAlignRestrict, int iAlignRstrctType, int iInvertRestriction )
@@ -487,53 +692,36 @@ location GetRandomCircleLocation(location lBase, float fDistance=1.0)
     return Location(GetAreaFromLocation(lBase), vPosition, fFacing);
 }
 
-
-int GetAreaWidth(object oArea)
+location AddLocationToLocation(location lMaster, location lAdd)
 {
-  int nX = GetLocalInt(oArea,"#WIDTH");
-  if( nX == 0)
-  {
-    int nY = 0; int nColor;
-    for (nX = 0; nX < 32; ++nX)
-    {
-      nColor = GetTileMainLight1Color(Location(oArea, Vector(IntToFloat(nX), 0.0, 0.0), 0.0));
-      if (nColor < 0 || nColor > 255)
-      {
-        SetLocalInt(oArea,"#WIDTH", nX);
-        return(nX);
-      }
-    }
-    SetLocalInt(oArea,"#WIDTH", 32);
-    return 32;
-  }
-  else
-    return nX;
-}
+    //firstly rotate lAdd according to lMaster
+    vector vAdd = GetPositionFromLocation(lAdd);
+    //zero is +y in NWN convert zero to +x
+    float fAngle = GetFacingFromLocation(lMaster);
+    //convert angle to radians
+    fAngle = ((fAngle-90)/360.0)*2.0*PI;
+    vector vNew;
+    vNew.x = (vAdd.x*cos(fAngle))-(vAdd.y*sin(fAngle));
+    vNew.y = (vAdd.x*sin(fAngle))+(vAdd.y*cos(fAngle));
+    vNew.z = vAdd.z;
 
-int GetAreaHeight(object oArea)
-{
-  int nY = GetLocalInt(oArea,"#HEIGHT");
-  if( nY == 0)
-  {
-    int nX = 0; int nColor;
-    for (nY=0; nY<32; ++nY)
-    {
-      nColor = GetTileMainLight1Color(Location(oArea, Vector(0.0, IntToFloat(nY), 0.0),0.0));
-      if (nColor < 0 || nColor > 255)
-      {
-        SetLocalInt(oArea,"#HEIGHT",nY);
-        return(nY);
-      }
-    }
-    SetLocalInt(oArea,"#HEIGHT",32);
-    return 32;
-  }
-  else
-    return nY;
+    //now just add them on
+    vector vMaster = GetPositionFromLocation(lMaster);
+    vNew.x += vMaster.x;
+    vNew.y += vMaster.y;
+    vNew.z += vMaster.z;
+    float fNew = GetFacingFromLocation(lAdd)+GetFacingFromLocation(lMaster);
+
+    //return a location
+    location lReturn = Location(GetAreaFromLocation(lMaster), vNew, fNew);
+    return lReturn;
 }
 
 
-string GetRGB(int red = 15,int green = 15,int blue = 15)
+
+
+
+string PRCGetRGB(int red = 15,int green = 15,int blue = 15)
 {
     object coloringBook = GetObjectByTag("ColoringBook");
     if (coloringBook == OBJECT_INVALID)
@@ -589,8 +777,8 @@ string IntToPaddedString(int nX, int nLength = 4, int nSigned = FALSE)
 
 string ReplaceChars(string sString, string sToReplace, string sReplacement)
 {
-    int nInd = FindSubString(sString, sToReplace);
-    while(nInd != -1)
+    int nInd;
+    while((nInd = FindSubString(sString, sToReplace)) != -1)
     {
         sString = GetStringLeft(sString, nInd) +
                   sReplacement +
@@ -614,6 +802,16 @@ void MyDestroyObject(object oObject)
         DestroyObject(oObject);
         DelayCommand(0.1f, MyDestroyObject(oObject));
     }
+}
+
+int GetHasItem(object oPC, string sResRef)
+{
+    object oItem = GetFirstItemInInventory(oPC);
+
+    while(GetIsObjectValid(oItem) && GetResRef(oItem) != sResRef)
+        oItem = GetNextItemInInventory(oPC);
+
+    return GetResRef(oItem) == sResRef;
 }
 
 int GetItemACBase(object oArmor)
@@ -680,33 +878,33 @@ int CompareAlignment(object oSource, object oTarget)
     if(iGE1 == ALIGNMENT_GOOD){
         if(iGE2 == ALIGNMENT_NEUTRAL)
             iStepDif += 1;
-        if(iGE2 == ALIGNMENT_EVIL)
+        else if(iGE2 == ALIGNMENT_EVIL)
             iStepDif += 2;
     }
-    if(iGE1 == ALIGNMENT_NEUTRAL){
+    else if(iGE1 == ALIGNMENT_NEUTRAL){
         if(iGE2 != ALIGNMENT_NEUTRAL)
             iStepDif += 1;
     }
-    if(iGE1 == ALIGNMENT_EVIL){
+    else if(iGE1 == ALIGNMENT_EVIL){
         if(iLC2 == ALIGNMENT_NEUTRAL)
             iStepDif += 1;
-        if(iLC2 == ALIGNMENT_GOOD)
+        else if(iLC2 == ALIGNMENT_GOOD)
             iStepDif += 2;
     }
     if(iLC1 == ALIGNMENT_LAWFUL){
         if(iLC2 == ALIGNMENT_NEUTRAL)
             iStepDif += 1;
-        if(iLC2 == ALIGNMENT_CHAOTIC)
+        else if(iLC2 == ALIGNMENT_CHAOTIC)
             iStepDif += 2;
     }
-    if(iLC1 == ALIGNMENT_NEUTRAL){
+    else if(iLC1 == ALIGNMENT_NEUTRAL){
         if(iLC2 != ALIGNMENT_NEUTRAL)
             iStepDif += 1;
     }
-    if(iLC1 == ALIGNMENT_CHAOTIC){
+    else if(iLC1 == ALIGNMENT_CHAOTIC){
         if(iLC2 == ALIGNMENT_NEUTRAL)
             iStepDif += 1;
-        if(iLC2 == ALIGNMENT_LAWFUL)
+        else if(iLC2 == ALIGNMENT_LAWFUL)
             iStepDif += 2;
     }
     return iStepDif;
@@ -724,6 +922,12 @@ void ForceEquip(object oPC, object oItem, int nSlot, int nThCall = 0)
        GetLocalObject(oPC, "ForceEquipToSlot_" + IntToString(nSlot)) != oItem
        )
         return;
+    // Fail on non-commandable NPCs after ~1min
+    if(!GetIsPC(oPC) && !GetCommandable(oPC) && nThCall > 60)
+    {
+        WriteTimestampedLogEntry("ForceEquip() failed on non-commandable NPC: " + DebugObject2Str(oPC) + " for item: " + DebugObject2Str(oItem));
+        return;
+    }
 
     float fDelay;
 
@@ -743,10 +947,13 @@ void ForceEquip(object oPC, object oItem, int nSlot, int nThCall = 0)
         else
         {
             // Nuke the target's action queue. This should result in "immediate" equipping of the item
-            AssignCommand(oPC, ClearAllActions());
-            AssignCommand(oPC, ActionEquipItem(oItem, nSlot));
+            if(GetIsPC(oPC) || nThCall > 5) // Skip nuking NPC action queue at first, since that can cause problems. 5 = magic number here. May need adjustment
+            {
+                AssignCommand(oPC, ClearAllActions());
+                AssignCommand(oPC, ActionEquipItem(oItem, nSlot));
+            }
             // Use a lenghtening delay in order to attempt handling lag and possible other interference. From 0.1s to 1s
-            fDelay = min(nThCall, 10) / 10.0f;
+            fDelay = PRCMin(nThCall, 10) / 10.0f;
         }
 
         // Loop
@@ -762,6 +969,12 @@ void ForceUnequip(object oPC, object oItem, int nSlot, int nThCall = 0)
     // Sanity checks
     if(!GetIsObjectValid(oPC)) return;
     if(!GetIsObjectValid(oItem)) return;
+    // Fail on non-commandable NPCs after ~1min
+    if(!GetIsPC(oPC) && !GetCommandable(oPC) && nThCall > 60)
+    {
+        WriteTimestampedLogEntry("ForceUnequip() failed on non-commandable NPC: " + DebugObject2Str(oPC) + " for item: " + DebugObject2Str(oItem));
+        return;
+    }
 
     float fDelay;
 
@@ -776,12 +989,13 @@ void ForceUnequip(object oPC, object oItem, int nSlot, int nThCall = 0)
     {
         // Attempt to avoid interference by not clearing actions before the first attempt
         if(nThCall > 1)
-            AssignCommand(oPC, ClearAllActions());
+            if(GetIsPC(oPC) || nThCall > 5) // Skip nuking NPC action queue at first, since that can cause problems. 5 = magic number here. May need adjustment
+                AssignCommand(oPC, ClearAllActions());
 
         AssignCommand(oPC, ActionUnequipItem(oItem));
 
         // Ramp up the delay if the action is not getting through. Might let whatever is intefering finish
-        fDelay = min(nThCall, 10) / 10.0f;
+        fDelay = PRCMin(nThCall, 10) / 10.0f;
     }
     // The item has already been unequipped
     else
@@ -793,42 +1007,38 @@ void ForceUnequip(object oPC, object oItem, int nSlot, int nThCall = 0)
 
 int GetHasFreeHand(object oCreature)
 {
-    return GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oCreature) == OBJECT_INVALID ||
-           GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oCreature)  == OBJECT_INVALID;
+    return !GetIsObjectValid(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oCreature))
+         || !GetIsObjectValid(GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oCreature));
 }
 
 int GetIsEncumbered(object oCreature)
 {
     int iStrength = GetAbilityScore(oCreature, ABILITY_STRENGTH);
-    if (iStrength > 50)
+    if(iStrength > 50)
         return FALSE; // encumbrance.2da doesn't go that high, so automatic success
-    if (GetWeight(oCreature) > StringToInt(Get2DACache("encumbrance", "Normal", iStrength)))
-        return TRUE;
-    return FALSE;
+
+    return GetWeight(oCreature) > StringToInt(Get2DACache("encumbrance", "Normal", iStrength));
 }
 
 void TryToIDItems(object oPC = OBJECT_SELF)
 {
-    int nLore = GetSkillRank(SKILL_LORE, oPC);
     int nGP;
-    string sMax = Get2DACache("SkillVsItemCost", "DeviceCostMax", nLore);
+    string sMax = Get2DACache("SkillVsItemCost", "DeviceCostMax", GetSkillRank(SKILL_LORE, oPC));
     int nMax = StringToInt(sMax);
     if (sMax == "") nMax = 120000000;
     object oItem = GetFirstItemInInventory(oPC);
-    while(oItem != OBJECT_INVALID)
+    while(GetIsObjectValid(oItem))
     {
         if(!GetIdentified(oItem))
         {
             // Check for the value of the item first.
             SetIdentified(oItem, TRUE);
             nGP = GetGoldPieceValue(oItem);
-            SetIdentified(oItem, FALSE);
             // If oPC has enough Lore skill to ID the item, then do so.
             if(nMax >= nGP)
-            {
-                SetIdentified(oItem, TRUE);
                 SendMessageToPC(oPC, GetStringByStrRef(16826224) + " " + GetName(oItem) + " " + GetStringByStrRef(16826225));
-            }
+            else
+                SetIdentified(oItem, FALSE);
         }
         oItem = GetNextItemInInventory(oPC);
     }
@@ -841,7 +1051,7 @@ string BooleanToString(int bool, int bTLK = FALSE)
             (bool ? "True" : "False");
 }
 
-string TrimString(string s)
+string PRCTrimString(string s)
 {
     int nCrop = 0;
     string temp;
@@ -877,7 +1087,16 @@ string TrimString(string s)
     return s;
 }
 
-int StringCompare(string s1, string s2)
+int GetFirstCharacterIndex(string sA)
+{
+    object oLookup = GetWaypointByTag("prc_str_lookup");
+    if(!GetIsObjectValid(oLookup))
+        oLookup = CreateObject(OBJECT_TYPE_WAYPOINT, "prc_str_lookup", GetLocation(GetObjectByTag("HEARTOFCHAOS")));
+
+    return GetLocalInt(oLookup, GetStringUpperCase(GetSubString(sA, 0, 1)));
+}
+
+int StringCompare(string sA, string sB)
 {
     object oLookup = GetWaypointByTag("prc_str_lookup");
     if(!GetIsObjectValid(oLookup))
@@ -886,11 +1105,11 @@ int StringCompare(string s1, string s2)
     // Start comparing
     int nT,
         i = 0,
-        nMax = min(GetStringLength(s1), GetStringLength(s2));
+        nMax = PRCMin(GetStringLength(sA), GetStringLength(sB));
     while(i < nMax)
     {
         // Get the difference between the values of i:th characters
-        nT = GetLocalInt(oLookup, GetSubString(s1, i, 1)) - GetLocalInt(oLookup, GetSubString(s2, i, 1));
+        nT = GetLocalInt(oLookup, GetSubString(sA, i, 1)) - GetLocalInt(oLookup, GetSubString(sB, i, 1));
         i++;
         if(nT < 0)
             return -1;
@@ -901,7 +1120,7 @@ int StringCompare(string s1, string s2)
     }
 
     // The strings have the same base. Of such, the shorter precedes
-    nT = GetStringLength(s1) - GetStringLength(s2);
+    nT = GetStringLength(sA) - GetStringLength(sB);
     if(nT < 0)
         return -1;
     if(nT > 0)
@@ -911,58 +1130,22 @@ int StringCompare(string s1, string s2)
     return 0;
 }
 
-string DebugObject2Str(object o)
+string ReplaceString(string sString, string sFind, string sReplace)
 {
-    return o == OBJECT_INVALID ?
-            "OBJECT_INVALID" :   // Special case
-            "'" + GetName(o) + "' - '" + GetTag(o) + "' - '" + GetResRef(o) + "' - " + ObjectToString(o);
-}
-
-string DebugLocation2Str(location loc)
-{
-    object oArea = GetAreaFromLocation(loc);
-    vector vPos = GetPositionFromLocation(loc);
-    string sX, sY, sZ, sF;
-    sX = FloatToString(vPos.x);
-    sY = FloatToString(vPos.y);
-    sZ = FloatToString(vPos.z);
-    sF = FloatToString(GetFacingFromLocation(loc));
-
-    // Trim trailing digits to 3 and remove leading whitespace
-    if(FindSubString(sX, ".") != -1)
-        sX = GetStringLeft(sX, FindSubString(sX, ".") + 4);
-    sX = TrimString(sX);
-    if(FindSubString(sY, ".") != -1)
-        sY = GetStringLeft(sY, FindSubString(sY, ".") + 4);
-    sY = TrimString(sY);
-    if(FindSubString(sZ, ".") != -1)
-        sZ = GetStringLeft(sZ, FindSubString(sZ, ".") + 4);
-    sZ = TrimString(sZ);
-    if(FindSubString(sF, ".") != -1)
-        sF = GetStringLeft(sF, FindSubString(sF, ".") + 4);
-    sF = TrimString(sF);
-
-    return "Area: Name = '" + GetName(oArea) + "', Tag = '" + GetTag(oArea) + "'; Position: (" + sX + ", " + sY + ", " + sZ + ",); Facing: " + sF;
-}
-
-string DebugIProp2Str(itemproperty iprop)
-{
-    return "Type: " + IntToString(GetItemPropertyType(iprop)) + "; "
-         + "Subtype: " + IntToString(GetItemPropertySubType(iprop)) + "; "
-         + "Duration type: " + (GetItemPropertyDurationType(iprop) == DURATION_TYPE_INSTANT ?   "DURATION_TYPE_INSTANT"   :
-                                GetItemPropertyDurationType(iprop) == DURATION_TYPE_TEMPORARY ? "DURATION_TYPE_TEMPORARY" :
-                                GetItemPropertyDurationType(iprop) == DURATION_TYPE_PERMANENT ? "DURATION_TYPE_PERMANENT" :
-                                IntToString(GetItemPropertyDurationType(iprop))) + "; "
-         + "Param1: " + IntToString(GetItemPropertyParam1(iprop)) + "; "
-         + "Param1 value: " + IntToString(GetItemPropertyParam1Value(iprop)) + "; "
-         + "Cost table: " + IntToString(GetItemPropertyCostTable(iprop)) + "; "
-         + "Cost table value: " + IntToString(GetItemPropertyCostTableValue(iprop));
+    int n = FindSubString(sString, sFind);
+    if(n!=-1)
+        return GetStringLeft(sString, n) + sReplace + GetStringRight(sString, GetStringLength(sString) - GetStringLength(sFind) - n);
+    else
+        return sString;
 }
 
 float GetRelativeAngleBetweenLocations(location lFrom, location lTo)
 {
     vector vPos1 = GetPositionFromLocation(lFrom);
     vector vPos2 = GetPositionFromLocation(lTo);
+    //sanity check
+    if(GetDistanceBetweenLocations(lFrom, lTo) == 0.0)
+        return 0.0;
 
     float fAngle = acos((vPos2.x - vPos1.x) / GetDistanceBetweenLocations(lFrom, lTo));
     // The above formula only returns values [0, 180], so test for negative y movement
@@ -1003,5 +1186,556 @@ string ItemPropertyToString(itemproperty ipTest)
     return sName;
 }
 
+//Check for XP
+int GetHasXPToSpend(object oPC, int nCost)
+{
+    // To be TRUE, make sure that oPC wouldn't lose a level by spending nCost.
+    int nHitDice = GetHitDice(oPC);
+    int nHitDiceXP = (500 * nHitDice * (nHitDice - 1)); // simplification of the sum
+    //get current XP
+    int nXP = GetXP(oPC);
+    if(!nXP)
+        nXP = GetLocalInt(oPC, "NPC_XP");
+    //the test
+    if (nXP >= (nHitDiceXP + nCost))
+        return TRUE;
+    return FALSE;
+}
+
+//Spend XP
+void SpendXP(object oPC, int nCost)
+{
+    if(nCost > 0)
+    {
+        if(GetXP(oPC))
+            SetXP(oPC, GetXP(oPC) - nCost);
+        else if(GetLocalInt(oPC, "NPC_XP"))
+            SetLocalInt(oPC, "NPC_XP", GetLocalInt(oPC, "NPC_XP")-nCost);
+    }
+}
+
+//Check for GP
+int GetHasGPToSpend(object oPC, int nCost)
+{
+    //if its a NPC, get master
+    while(!GetIsPC(oPC)
+        && GetIsObjectValid(GetMaster(oPC)))
+    {
+        oPC = GetMaster(oPC);
+    }
+    //test if it has gold
+    if(GetIsPC(oPC))
+    {
+        return GetGold(oPC) >= nCost;
+    }
+    //NPC in NPC faction
+    //cannot posses gold
+    return FALSE;
+}
+
+//Spend GP
+void SpendGP(object oPC, int nCost)
+{
+    if(nCost > 0)
+    {
+        //if its a NPC, get master
+        while(!GetIsPC(oPC)
+            && GetIsObjectValid(GetMaster(oPC)))
+        {
+            oPC = GetMaster(oPC);
+        }
+        TakeGoldFromCreature(nCost, oPC, TRUE);
+    }
+}
+
+
+
+int isNotShield(object oItem)
+{
+    int iType = GetBaseItemType(oItem);
+
+    return !(iType == BASE_ITEM_LARGESHIELD
+           || iType == BASE_ITEM_TOWERSHIELD
+           || iType == BASE_ITEM_SMALLSHIELD
+           // Added torches to the check as they should not count either
+           || iType == BASE_ITEM_TORCH);
+}
+
+
+void ActionUseItemPropertyAtObject(object oItem, itemproperty ipIP, object oTarget = OBJECT_SELF)
+{
+    int nIPSpellID = GetItemPropertySubType(ipIP);
+    string sSpellID = Get2DACache("iprp_spells", "SpellIndex", nIPSpellID);
+    int nSpellID = StringToInt(sSpellID);
+    string sCategory = Get2DACache("spells", "Category", nSpellID);
+    int nCategory = StringToInt(sCategory);
+    int nCategoryPotionRandom = FALSE;
+    //potions are strange
+    //seem to be hardcoded to certain categories
+    if(GetBaseItemType(oItem) == BASE_ITEM_POTIONS)
+    {
+        //potions are self-only
+        if(oTarget != OBJECT_SELF)
+            return;
+
+        if(nCategory == TALENT_CATEGORY_BENEFICIAL_HEALING_AREAEFFECT
+            || nCategory == TALENT_CATEGORY_BENEFICIAL_HEALING_TOUCH)
+            nCategory = TALENT_CATEGORY_BENEFICIAL_HEALING_POTION;
+        else if(nCategory == TALENT_CATEGORY_BENEFICIAL_CONDITIONAL_AREAEFFECT
+            || nCategory == TALENT_CATEGORY_BENEFICIAL_CONDITIONAL_SINGLE)
+            nCategory = TALENT_CATEGORY_BENEFICIAL_CONDITIONAL_POTION;
+        else if(nCategory == TALENT_CATEGORY_BENEFICIAL_ENHANCEMENT_AREAEFFECT
+            || nCategory == TALENT_CATEGORY_BENEFICIAL_ENHANCEMENT_SINGLE
+            || nCategory == TALENT_CATEGORY_BENEFICIAL_ENHANCEMENT_SELF)
+            nCategory = TALENT_CATEGORY_BENEFICIAL_ENHANCEMENT_POTION;
+        else if(nCategory == TALENT_CATEGORY_BENEFICIAL_PROTECTION_SELF
+            || nCategory == TALENT_CATEGORY_BENEFICIAL_PROTECTION_SINGLE
+            || nCategory == TALENT_CATEGORY_BENEFICIAL_PROTECTION_AREAEFFECT)
+            nCategory = TALENT_CATEGORY_BENEFICIAL_PROTECTION_POTION;
+        else
+        {
+            //something odd here add strage randomized coding inside the loop
+            nCategoryPotionRandom = TRUE;
+            nCategory = TALENT_CATEGORY_BENEFICIAL_HEALING_POTION;
+        }
+
+    }
+
+    talent tItem;
+    tItem = GetCreatureTalentRandom(nCategory);
+    int nCount = 0;
+    while(GetIsTalentValid(tItem)
+        && nCount < ACTION_USE_ITEM_TMI_LIMIT) //this is the TMI limiting thing, change as appropriate
+    {
+        if(nCategoryPotionRandom)
+        {
+            switch(d4())
+            {
+                default:
+                case 1: nCategory = TALENT_CATEGORY_BENEFICIAL_HEALING_POTION; break;
+                case 2: nCategory = TALENT_CATEGORY_BENEFICIAL_CONDITIONAL_POTION; break;
+                case 3: nCategory = TALENT_CATEGORY_BENEFICIAL_ENHANCEMENT_POTION; break;
+                case 4: nCategory = TALENT_CATEGORY_BENEFICIAL_PROTECTION_POTION; break;
+            }
+        }
+
+        if(GetTypeFromTalent(tItem) == TALENT_TYPE_SPELL
+            && GetIdFromTalent(tItem) == nSpellID)
+        {
+            ActionUseTalentOnObject(tItem, oTarget);
+            //end while loop
+            return;
+        }
+        nCount++;
+        tItem = GetCreatureTalentRandom(nCategory);
+    }
+    //if you got to this point, something whent wrong
+    //rather than failing silently, well log it
+    DoDebug("ERROR: ActionUseItemProperty() failed for "+GetName(OBJECT_SELF)+" using "+GetName(oItem)+" to cast "+IntToString(nSpellID));
+}
+
+
+void ActionUseItemPropertyAtLocation(object oItem, itemproperty ipIP, location lTarget)
+{
+    int nIPSpellID = GetItemPropertySubType(ipIP);
+    string sSpellID = Get2DACache("iprp_spells", "SpellIndex", nIPSpellID);
+    int nSpellID = StringToInt(sSpellID);
+    string sCategory = Get2DACache("spells", "Category", nSpellID);
+    int nCategory = StringToInt(sCategory);
+
+    //potions are odd
+    //but since they are self-only it doesnt matter
+
+    talent tItem;
+    tItem = GetCreatureTalentRandom(nCategory);
+    int nCount = 0;
+    while(GetIsTalentValid(tItem)
+        && nCount < ACTION_USE_ITEM_TMI_LIMIT) //this is the TMI limiting thing, change as appropriate
+    {
+        if(GetTypeFromTalent(tItem) == TALENT_TYPE_SPELL
+            && GetIdFromTalent(tItem) == nSpellID)
+        {
+            ActionUseTalentAtLocation(tItem, lTarget);
+            //end while loop
+            return;
+        }
+        nCount++;
+        tItem = GetCreatureTalentRandom(nCategory);
+    }
+    //if you got to this point, something whent wrong
+    //rather than failing silently, well log it
+    DoDebug("ERROR: ActionUseItemProperty() failed for "+GetName(OBJECT_SELF)+" using "+GetName(oItem)+" to cast "+IntToString(nSpellID));
+}
+
+
+//::///////////////////////////////////////////////
+//:: Get Has Effect
+//:: Copyright (c) 2001 Bioware Corp.
+//:://////////////////////////////////////////////
+/*
+    Checks to see if the target has a given
+    spell effect
+*/
+//:://////////////////////////////////////////////
+//:: Created By: Preston Watamaniuk
+//:: Created On: Oct 26, 2001
+//:://////////////////////////////////////////////
+int PRCGetHasEffect(int nEffectType, object oTarget = OBJECT_SELF)
+{
+    effect eCheck = GetFirstEffect(oTarget);
+    while(GetIsEffectValid(eCheck))
+    {
+        if(GetEffectType(eCheck) == nEffectType)
+        {
+             return TRUE;
+        }
+        eCheck = GetNextEffect(oTarget);
+    }
+    return FALSE;
+}
 // Test main
 //void main(){}
+
+//::///////////////////////////////////////////////
+//:: PRCGetIsFighting
+//:: Copyright (c) 2001 Bioware Corp.
+//:://////////////////////////////////////////////
+/*
+    Checks if the passed object has an Attempted
+    Attack or Spell Target
+*/
+//:://////////////////////////////////////////////
+//:: Created By: Preston Watamaniuk
+//:: Created On: March 13, 2002
+//:://////////////////////////////////////////////
+int PRCGetIsFighting(object oFighting = OBJECT_SELF)
+{
+    return GetIsObjectValid(GetAttemptedAttackTarget())
+         || GetIsObjectValid(GetAttemptedSpellTarget());
+}
+
+// Determine whether the character is polymorphed or shfited.
+int GetIsPolyMorphedOrShifted(object oCreature)
+{
+    int bPoly = FALSE;
+
+    effect eChk = GetFirstEffect(oCreature);
+
+    while (GetIsEffectValid(eChk))
+    {
+        if (GetEffectType(eChk) == EFFECT_TYPE_POLYMORPH)
+            bPoly = TRUE;
+
+        eChk = GetNextEffect(oCreature);
+    }
+
+    if (GetPersistantLocalInt(oCreature, "nPCShifted"))
+        bPoly = TRUE;
+
+    return bPoly;
+}
+
+float PRCGetRandomDelay(float fMinimumTime = 0.4, float fMaximumTime = 1.1)
+{
+    float fRandom = fMaximumTime - fMinimumTime;
+    if(fRandom < 0.0)
+    {
+        return 0.0;
+    }
+    else
+    {
+        int nRandom;
+        nRandom = FloatToInt(fRandom  * 10.0);
+        nRandom = Random(nRandom) + 1;
+        fRandom = IntToFloat(nRandom);
+        fRandom /= 10.0;
+        return fRandom + fMinimumTime;
+    }
+}
+
+int GetSkill(object oObject, int nSkill, int bSynergy = FALSE, int bSize = FALSE, int bAbilityMod = TRUE, int bEffect = TRUE, int bArmor = TRUE, int bShield = TRUE, int bFeat = TRUE)
+{
+    if(!GetIsObjectValid(oObject))
+        return 0;
+    if(!GetHasSkill(nSkill, oObject))
+        return 0;//no skill set it to zero
+    int nSkillRank;  //get the current value at the end, after effects are applied
+    if(bSynergy)
+    {
+        if(nSkill == SKILL_SET_TRAP
+            && GetSkill(oObject, SKILL_DISABLE_TRAP, FALSE, FALSE, FALSE,
+                FALSE, FALSE, FALSE, FALSE) >= 5)
+                nSkillRank += 2;
+        if(nSkill == SKILL_DISABLE_TRAP
+            && GetSkill(oObject, SKILL_SET_TRAP, FALSE, FALSE, FALSE,
+                FALSE, FALSE, FALSE, FALSE) >= 5)
+                nSkillRank += 2;
+    }
+    if(bSize)
+        if(nSkill == SKILL_HIDE)//only hide is affected by size
+            nSkillRank += (PRCGetCreatureSize(oObject)-3)*(-4);
+    if(!bAbilityMod)
+    {
+        string sAbility = Get2DACache("skills", "KeyAbility", nSkill);
+        int nAbility;
+        if(sAbility == "STR")
+            nAbility = ABILITY_STRENGTH;
+        else if(sAbility == "DEX")
+            nAbility = ABILITY_DEXTERITY;
+        else if(sAbility == "CON")
+            nAbility = ABILITY_CONSTITUTION;
+        else if(sAbility == "INT")
+            nAbility = ABILITY_INTELLIGENCE;
+        else if(sAbility == "WIS")
+            nAbility = ABILITY_WISDOM;
+        else if(sAbility == "CHA")
+            nAbility = ABILITY_CHARISMA;
+        nSkillRank -= GetAbilityModifier(nAbility, oObject);
+    }
+    if(!bEffect)
+    {
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectSkillIncrease(nSkill, 30), oObject, 0.001);
+        nSkillRank -= 30;
+    }
+    if(!bArmor
+        && GetIsObjectValid(GetItemInSlot(INVENTORY_SLOT_CHEST, oObject))
+        && Get2DACache("skills", "ArmorCheckPenalty", nSkill) == "1")
+    {
+        object oItem = GetItemInSlot(INVENTORY_SLOT_CHEST, oObject);
+        // Get the torso model number
+        int nTorso = GetItemAppearance( oItem, ITEM_APPR_TYPE_ARMOR_MODEL, ITEM_APPR_ARMOR_MODEL_TORSO);
+        // Read 2DA for base AC
+        // Can also use "parts_chest" which returns it as a "float"
+        int nACBase = StringToInt(Get2DACache( "des_crft_appear", "BaseAC", nTorso));
+        int nSkillMod;
+        switch(nACBase)
+        {
+            case 0: nSkillMod = 0; break;
+            case 1: nSkillMod = 0; break;
+            case 2: nSkillMod = 0; break;
+            case 3: nSkillMod = -1; break;
+            case 4: nSkillMod = -2; break;
+            case 5: nSkillMod = -5; break;
+            case 6: nSkillMod = -7; break;
+            case 7: nSkillMod = -7; break;
+            case 8: nSkillMod = -8; break;
+        }
+        nSkillRank -= nSkillMod;
+    }
+    if(!bShield
+        && GetIsObjectValid(GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oObject))
+        && Get2DACache("skills", "ArmorCheckPenalty", nSkill) == "1")
+    {
+        object oItem = GetItemInSlot(INVENTORY_SLOT_CHEST, oObject);
+        int nBase = GetBaseItemType(oItem);
+        int nSkillMod;
+        switch(nBase)
+        {
+            case BASE_ITEM_TOWERSHIELD: nSkillMod = -10; break;
+            case BASE_ITEM_LARGESHIELD: nSkillMod = -2; break;
+            case BASE_ITEM_SMALLSHIELD: nSkillMod = -1; break;
+        }
+        nSkillRank -= nSkillMod;
+    }
+    if(!bFeat)
+    {
+        int nSkillMod;
+        int nEpicFeat;
+        int nFocusFeat;
+        switch(nSkill)
+        {
+            case SKILL_ANIMAL_EMPATHY:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_ANIMAL_EMPATHY;
+                nFocusFeat = FEAT_SKILL_FOCUS_ANIMAL_EMPATHY;
+                break;
+            case SKILL_APPRAISE:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_APPRAISE;
+                nFocusFeat = FEAT_SKILLFOCUS_APPRAISE;
+                if(GetHasFeat(FEAT_SILVER_PALM, oObject))
+                    nSkillMod += 2;
+                break;
+            case SKILL_BLUFF:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_BLUFF;
+                nFocusFeat = FEAT_SKILL_FOCUS_BLUFF;
+                break;
+            case SKILL_CONCENTRATION:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_CONCENTRATION;
+                nFocusFeat = FEAT_SKILL_FOCUS_CONCENTRATION;
+                if(GetHasFeat(FEAT_SKILL_AFFINITY_CONCENTRATION, oObject))
+                    nSkillMod += 2;
+                break;
+            case SKILL_CRAFT_ARMOR:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_CRAFT_ARMOR;
+                nFocusFeat = FEAT_SKILL_FOCUS_CRAFT_ARMOR;
+                break;
+            case SKILL_CRAFT_TRAP:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_CRAFT_TRAP;
+                nFocusFeat = FEAT_SKILL_FOCUS_CRAFT_TRAP;
+                break;
+            case SKILL_CRAFT_WEAPON:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_CRAFT_WEAPON;
+                nFocusFeat = FEAT_SKILL_FOCUS_CRAFT_WEAPON;
+                break;
+            case SKILL_DISABLE_TRAP:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_DISABLETRAP;
+                nFocusFeat = FEAT_SKILL_FOCUS_DISABLE_TRAP;
+                break;
+            case SKILL_DISCIPLINE:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_DISCIPLINE;
+                nFocusFeat = FEAT_SKILL_FOCUS_DISCIPLINE;
+                break;
+            case SKILL_HEAL:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_HEAL;
+                nFocusFeat = FEAT_SKILL_FOCUS_HEAL;
+                break;
+            case SKILL_HIDE:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_HIDE;
+                nFocusFeat = FEAT_SKILL_FOCUS_HIDE;
+                break;
+            case SKILL_INTIMIDATE:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_INTIMIDATE;
+                nFocusFeat = FEAT_SKILL_FOCUS_INTIMIDATE;
+                break;
+            case SKILL_LISTEN:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_LISTEN;
+                nFocusFeat = FEAT_SKILL_FOCUS_LISTEN;
+                if(GetHasFeat(FEAT_SKILL_AFFINITY_LISTEN, oObject))
+                    nSkillMod += 2;
+                if(GetHasFeat(FEAT_PARTIAL_SKILL_AFFINITY_LISTEN, oObject))
+                    nSkillMod += 1;
+                break;
+            case SKILL_LORE:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_LORE;
+                nFocusFeat = FEAT_SKILL_FOCUS_LORE;
+                if(GetHasFeat(FEAT_SKILL_AFFINITY_LORE, oObject))
+                    nSkillMod += 2;
+                if(GetHasFeat(FEAT_COURTLY_MAGOCRACY, oObject))
+                    nSkillMod += 2;
+                if(GetHasFeat(FEAT_BARDIC_KNOWLEDGE, oObject))
+                    nSkillMod += GetLevelByClass(CLASS_TYPE_BARD, oObject)
+                        +GetLevelByClass(CLASS_TYPE_HARPER, oObject)
+						+GetLevelByClass(CLASS_TYPE_FOCHLUCAN_LYRIST, oObject)
+                        +GetLevelByClass(CLASS_TYPE_SUBLIME_CHORD, oObject);
+                break;
+            case SKILL_MOVE_SILENTLY:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_MOVESILENTLY;
+                nFocusFeat = FEAT_SKILL_FOCUS_MOVE_SILENTLY;
+                if(GetHasFeat(FEAT_SKILL_AFFINITY_MOVE_SILENTLY, oObject))
+                    nSkillMod += 2;
+                break;
+            case SKILL_OPEN_LOCK:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_OPENLOCK;
+                nFocusFeat = FEAT_SKILL_FOCUS_OPEN_LOCK;
+                break;
+            case SKILL_PARRY:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_PARRY;
+                nFocusFeat = FEAT_SKILL_FOCUS_PARRY;
+                break;
+            case SKILL_PERFORM:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_PERFORM;
+                nFocusFeat = FEAT_SKILL_FOCUS_PERFORM;
+                if(GetHasFeat(FEAT_ARTIST, oObject))
+                    nSkillMod += 2;
+                break;
+            case SKILL_PERSUADE:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_PERSUADE;
+                nFocusFeat = FEAT_SKILL_FOCUS_PERSUADE;
+                if(GetHasFeat(FEAT_SILVER_PALM, oObject))
+                    nSkillMod += 2;
+                break;
+            case SKILL_PICK_POCKET:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_PICKPOCKET;
+                nFocusFeat = FEAT_SKILL_FOCUS_PICK_POCKET;
+                break;
+            case SKILL_SEARCH:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_SEARCH;
+                nFocusFeat = FEAT_SKILL_FOCUS_SEARCH;
+                if(GetHasFeat(FEAT_SKILL_AFFINITY_SEARCH, oObject))
+                    nSkillMod += 2;
+                if(GetHasFeat(FEAT_PARTIAL_SKILL_AFFINITY_SEARCH, oObject))
+                    nSkillMod += 1;
+                break;
+            case SKILL_SET_TRAP:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_SETTRAP;
+                nFocusFeat = FEAT_SKILL_FOCUS_SET_TRAP;
+                break;
+            case SKILL_SPELLCRAFT:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_SPELLCRAFT;
+                nFocusFeat = FEAT_SKILL_FOCUS_SPELLCRAFT;
+                if(GetHasFeat(FEAT_COURTLY_MAGOCRACY, oObject))
+                    nSkillMod += 2;
+                break;
+            case SKILL_SPOT:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_SPOT;
+                nFocusFeat = FEAT_SKILL_FOCUS_SPOT;
+                if(GetHasFeat(FEAT_SKILL_AFFINITY_SPOT, oObject))
+                    nSkillMod += 2;
+                if(GetHasFeat(FEAT_PARTIAL_SKILL_AFFINITY_SPOT, oObject))
+                    nSkillMod += 1;
+                if(GetHasFeat(FEAT_ARTIST, oObject))
+                    nSkillMod += 2;
+                if(GetHasFeat(FEAT_BLOODED, oObject))
+                    nSkillMod += 2;
+                break;
+            case SKILL_TAUNT:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_TAUNT;
+                nFocusFeat = FEAT_SKILL_FOCUS_TAUNT;
+                break;
+            case SKILL_TUMBLE:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_TUMBLE;
+                nFocusFeat = FEAT_SKILL_FOCUS_TUMBLE;
+                break;
+            case SKILL_USE_MAGIC_DEVICE:
+                nEpicFeat  = FEAT_EPIC_SKILL_FOCUS_USEMAGICDEVICE;
+                nFocusFeat = FEAT_SKILL_FOCUS_USE_MAGIC_DEVICE;
+                break;
+        }
+        if(nEpicFeat != 0
+            && GetHasFeat(nEpicFeat, oObject))
+            nSkillMod += 10;
+        if(nFocusFeat != 0
+            && GetHasFeat(nFocusFeat, oObject))
+            nSkillMod += 3;
+        nSkillRank -= nSkillMod;
+    }
+    //add this at the end so any effects applied are counted
+    nSkillRank += GetSkillRank(nSkill, oObject);
+    return nSkillRank;
+}
+
+void ForcePutDown(object oPC, object oItem, int nSlot, int nThCall = 0)
+{
+    // Sanity checks
+    if(!GetIsObjectValid(oPC)) return;
+    if(!GetIsObjectValid(oItem)) return;
+    // Fail on non-commandable NPCs after ~1min
+    if(!GetIsPC(oPC) && !GetCommandable(oPC) && nThCall > 60)
+    {
+        WriteTimestampedLogEntry("ForcePutDown() failed on non-commandable NPC: " + DebugObject2Str(oPC) + " for item: " + DebugObject2Str(oItem));
+        return;
+    }
+
+    float fDelay;
+
+    if(GetItemInSlot(nSlot, oPC) == oItem)
+    {
+        // Attempt to avoid interference by not clearing actions before the first attempt
+        if(nThCall > 1)
+            if(GetIsPC(oPC) || nThCall > 5) // Skip nuking NPC action queue at first, since that can cause problems. 5 = magic number here. May need adjustment
+                AssignCommand(oPC, ClearAllActions());
+
+        AssignCommand(oPC, ActionPutDownItem(oItem));
+
+        // Ramp up the delay if the action is not getting through. Might let whatever is intefering finish
+        fDelay = PRCMin(nThCall, 10) / 10.0f;
+    }
+    // The item has already been unequipped
+    else
+        return;
+
+    // Loop
+    DelayCommand(fDelay, ForcePutDown(oPC, oItem, nSlot, ++nThCall));
+}
+
+// Test main
+//void main() {}

@@ -27,7 +27,7 @@ void SummonUndeadPseudoHB(object oSummon, int nSpellID)
         if (GetHasFeat(FEAT_HEART_PASSION))
             nChaMod +=2;
         int nTurningMaxHD = GetTurningCheckResult(nLevel, nChaMod);
-        int nTargetHD = GetHitDiceForTurning(oSummon);
+        int nTargetHD = GetHitDiceForTurning(oSummon, SPELL_TURN_UNDEAD, MyPRCGetRacialType(oSummon));
         if(nTurningMaxHD < nTargetHD)
         {
             effect eTest= GetFirstEffect(oSummon);
