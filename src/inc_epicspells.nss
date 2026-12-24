@@ -386,7 +386,12 @@ int GetEpicSpellSlotLimit(object oPC)
     int nPen = GetLocalInt(oPC, "nSpellSlotPenalty");
     int nBon = GetLocalInt(oPC, "nSpellSlotBonus");
     // What's oPC's Lore skill?.
-    nLimit = GetSkillRank(SKILL_LORE, oPC);
+    // (12/2026) Saber segun la fuente: Arcanos (43), Religion (51) o Naturaleza (49)
+    nLimit = GetSkillRank(43, oPC);
+    if (GetLevelByClass(CLASS_TYPE_CLERIC, oPC) && GetSkillRank(51, oPC) > nLimit)
+        nLimit = GetSkillRank(51, oPC);
+    if (GetLevelByClass(CLASS_TYPE_DRUID, oPC) && GetSkillRank(49, oPC) > nLimit)
+        nLimit = GetSkillRank(49, oPC);
     // Variant rule implementation.
     if (GetPRCSwitch(PRC_EPIC_PRIMARY_ABILITY_MODIFIER_RULE) == TRUE)
     {

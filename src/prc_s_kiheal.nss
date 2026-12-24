@@ -50,7 +50,7 @@ void main()
         //Make a ranged touch attack
         nTouch = PRCDoMeleeTouchAttack(oTarget);;
 
-        int nResist = MyResistSpell(OBJECT_SELF,oTarget);
+        int nResist = PRCDoResistSpell(OBJECT_SELF, oTarget, PRCGetCasterLevel(OBJECT_SELF) + SPGetPenetr());
         if (nResist == 0 )
         {
             if(nTouch > 0)

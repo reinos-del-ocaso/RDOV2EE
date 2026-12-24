@@ -1338,7 +1338,7 @@ int DoTrip(object oPC, object oTarget, int nExtraBonus, int nGenerateAoO = TRUE,
         nTargetBonus += GetAbilityModifier(ABILITY_INTELLIGENCE, oTarget);
         if (DEBUG_COMBAT_MOVE) DoDebug("Warblade Battle Skill Trip bonus (defender)");
     }
-    if (GetHasFeat(FEAT_IMPROVED_TRIP, oPC)) nPCBonus += 4;
+    if (GetHasFeat(FEAT_IMPROVED_TRIP, oPC) || GetHasFeat(FEAT_IMPROVED_KNOCKDOWN, oPC)) nPCBonus += 4;
     // Do the AoO for a trip attempt
     if (nGenerateAoO && !GetHasFeat(FEAT_IMPROVED_TRIP, oPC))
     {

@@ -939,7 +939,7 @@ int PRCMySavingThrow(int nSavingThrow, object oTarget, int nDC, int nSaveType = 
     }
 
     //TouchOfDistraction
-    if (GetLocalInt(oTarget, "HasTouchOfDistraction") && (nSavingThrow = SAVING_THROW_REFLEX))
+    if (GetLocalInt(oTarget, "HasTouchOfDistraction") && (nSavingThrow == SAVING_THROW_REFLEX))
     {
         nDC += 2;
         DeleteLocalInt(oTarget, "HasTouchOfDistraction");

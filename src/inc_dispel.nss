@@ -169,7 +169,7 @@ void spellsDispelAoEMod(object oTargetAoE, object oCaster, int nCasterLevel)
    if (GetLocalInt(oTargetAoE, " X2_Effect_Weave_ID_") && !Weave) ModWeave = 4;
    if (SchoolWeave=="V" ||SchoolWeave=="T"  ) ModWeave = 0;
    if (GetLocalInt(oTargetAoE, "PRC_Power_DispellingBuffer_Active")) nBonus += 5;
-   if (GetHasFeat(FEAT_SPELL_GIRDING, oTargetAoE)) nBonus += 2;
+   if (GetHasFeat(FEAT_SPELL_GIRDING, GetAreaOfEffectCreator(oTargetAoE))) nBonus += 2; // (12/2026) quien lanzo
    if (GetLevelByClass(CLASS_TYPE_SUEL_ARCHANAMACH, oTargetAoE) >= 1) nBonus += 6;
    if (GetItemPossessedBy(oCaster, "WOL_Aradros") == GetItemInSlot(INVENTORY_SLOT_NECK, oCaster) && GetIsObjectValid(GetItemPossessedBy(oCaster, "WOL_Aradros"))) nCasterLevel += 1;
 
@@ -177,7 +177,7 @@ void spellsDispelAoEMod(object oTargetAoE, object oCaster, int nCasterLevel)
 //   SendMessageToPC(GetFirstPC(), "Spell :"+ IntToString(PRCGetSpellId())+" T "+GetName(oTargetAoE));
 //   SendMessageToPC(GetFirstPC(), "Dispell :"+IntToString(iDice + nCasterLevel)+" vs DC :"+IntToString(11 + GetLocalInt(oTargetAoE, "X2_AoE_Caster_Level")+ModWeave)+" Weave :"+IntToString(ModWeave)+" "+SchoolWeave);
 
-   if(iDice + nCasterLevel >= GetLocalInt(oTargetAoE, "X2_AoE_Caster_Level") + ModWeave + nBonus)
+   if(iDice + nCasterLevel >= 11 + GetLocalInt(oTargetAoE, "X2_AoE_Caster_Level") + ModWeave + nBonus)
    {
      DestroyObject(oTargetAoE);
    }
@@ -222,7 +222,6 @@ void DispelMagicBestMod(object oTarget, int nCasterLevel)
 
   int Weave = GetHasFeat(FEAT_SHADOWWEAVE,OBJECT_SELF)+ GetLocalInt(OBJECT_SELF, "X2_AoE_SpecDispel");
   if (GetLocalInt(oTarget, "PRC_Power_DispellingBuffer_Active")) nBonus += 5;
-  if (GetHasFeat(FEAT_SPELL_GIRDING, oTarget)) nBonus += 2;
   if (GetLevelByClass(CLASS_TYPE_SUEL_ARCHANAMACH, oTarget) >= 1) nBonus += 6;
   nCasterLevel += GetEssentiaInvestedFeat(oEffectCaster, FEAT_SOULTOUCHED_SPELLCASTING);
 
@@ -250,7 +249,7 @@ void DispelMagicBestMod(object oTarget, int nCasterLevel)
       int iDice = d20(1);
 //      SendMessageToPC(GetFirstPC(), "Spell :"+ IntToString(nEffectSpellID)+" T "+GetName(oTarget)+" C "+GetName(oEffectCaster));
 //      SendMessageToPC(GetFirstPC(), "Dispell :"+ IntToString(iDice + nCasterLevel)+" vs DC :"+IntToString(11 + nEffectCastLevel+ModWeave)+" Mod Weave"+IntToString(ModWeave)+" "+SchoolWeave);
-      if(iDice + nCasterLevel >= 11 + nEffectCastLevel + ModWeave + nBonus)
+      if(iDice + nCasterLevel >= 11 + nEffectCastLevel + ModWeave + nBonus + 2*GetHasFeat(FEAT_SPELL_GIRDING, oEffectCaster))
       {
         if(nEffectSpellID != SPELL_INFESTATION_OF_MAGGOTS)
         {// If it isn't infestation of maggots we remove it one way, if it is, we remove it another.
@@ -468,7 +467,6 @@ void DispelMagicAllMod(object oTarget, int nCasterLevel)
 
   int Weave = GetHasFeat(FEAT_SHADOWWEAVE,OBJECT_SELF)+ GetLocalInt(OBJECT_SELF, "X2_AoE_SpecDispel");
   if (GetLocalInt(oTarget, "PRC_Power_DispellingBuffer_Active")) nBonus += 5;
-  if (GetHasFeat(FEAT_SPELL_GIRDING, oTarget)) nBonus += 2;
   if (GetLevelByClass(CLASS_TYPE_SUEL_ARCHANAMACH, oTarget) >= 1) nBonus += 6;
   nCasterLevel += GetEssentiaInvestedFeat(oEffectCaster, FEAT_SOULTOUCHED_SPELLCASTING);
 
@@ -495,7 +493,7 @@ void DispelMagicAllMod(object oTarget, int nCasterLevel)
  //     SendMessageToPC(GetFirstPC(), "Spell :"+ IntToString(nEffectSpellID)+" T "+GetName(oTarget)+" C "+GetName(GetLocalObject(oTarget, " X2_Effect_Caster_" + IntToString(nIndex))));
  //     SendMessageToPC(GetFirstPC(), "Dispell :"+IntToString(iDice + nCasterLevel)+" vs DC :"+IntToString(11 + nEffectCasterLevel+ModWeave)+" Weave :"+IntToString(ModWeave)+" "+SchoolWeave);
 
-      if(iDice + nCasterLevel >= 11 + nEffectCasterLevel + ModWeave + nBonus)
+      if(iDice + nCasterLevel >= 11 + nEffectCasterLevel + ModWeave + nBonus + 2*GetHasFeat(FEAT_SPELL_GIRDING, GetLocalObject(oTarget, " X2_Effect_Caster_" + IntToString(nIndex))))
       {
         sList += SpellName+", ";
         oEffectCaster = GetLocalObject(oTarget, " X2_Effect_Caster_" + IntToString(nIndex));

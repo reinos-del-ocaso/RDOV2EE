@@ -122,7 +122,6 @@ int GetSpellbookTypeForClass(int nClass)
     switch(nClass)
     {
         case CLASS_TYPE_ARCHIVIST:
-		case CLASS_TYPE_ASSASSIN:
         case CLASS_TYPE_BLACKGUARD:
         case CLASS_TYPE_BLIGHTER:
         case CLASS_TYPE_CLERIC:
@@ -158,6 +157,7 @@ int GetSpellbookTypeForClass(int nClass)
         case CLASS_TYPE_SORCERER:
         case CLASS_TYPE_SUBLIME_CHORD:
         case CLASS_TYPE_SUEL_ARCHANAMACH:
+        case CLASS_TYPE_ASSASSIN: // (12/2026) como hechicero y bardo
         case CLASS_TYPE_WARMAGE:
             return SPELLBOOK_TYPE_SPONTANEOUS;
 		// shapechanger HD count as sorcerer for aranea.	

@@ -69,25 +69,15 @@
 //:://////////////////////////////////////////////////////////////////  
 #include "prc_inc_spells"   
  
-// Copy non-plot item from a slot to the ground, confirm, then destroy original; notify victim
-void ForceDropSlot(object oTarget, int nSlot)  
-{  
-    object oItem = GetItemInSlot(nSlot, oTarget);  
-    if (!GetIsObjectValid(oItem) || GetPlotFlag(oItem)) return;  
-  
-    // Ensure droppable and not stolen  
-    SetDroppableFlag(oItem, TRUE);  
-    SetStolenFlag(oItem, FALSE);  
-  
-    // Copy to the ground at target's location  
-    location lLoc = GetLocation(oTarget);  
-    object oCopy = CopyObject(oItem, lLoc, OBJECT_INVALID);  
-  
-    if (GetIsObjectValid(oCopy))  
-    {  
-        DestroyObject(oItem);  
-        SendMessageToPC(oTarget, "You dropped " + GetName(oItem) + ".");  
-    }  
+// (12/2026) Solo desequipa: el objeto queda en el inventario.
+void ForceDropSlot(object oTarget, int nSlot)
+{
+    object oItem = GetItemInSlot(nSlot, oTarget);
+    if (!GetIsObjectValid(oItem) || GetPlotFlag(oItem)) return;
+
+    ClearAllActions(TRUE);
+    ActionUnequipItem(oItem);
+    SendMessageToPC(oTarget, "El grito te hace soltar " + GetName(oItem) + ".");
 }
 
 void main()  

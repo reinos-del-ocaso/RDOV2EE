@@ -20,23 +20,27 @@ void main()
 {
     object oInitiator = OBJECT_SELF;
 
+    // (12/2026) si no puede teletransportarse, no gasta usos
+    if (!GetCanTeleport(oInitiator, GetLocation(oInitiator), FALSE, TRUE))
+        return;
+
     //make sure there's TU uses left
     if (!GetHasFeat(FEAT_TURN_UNDEAD, oInitiator))
     {
-        FloatingTextStringOnCreature("You are out of Turn Undead uses for the day.", oInitiator, FALSE);
+        FloatingTextStringOnCreature("Te quedan pocos usos de Expulsar muertos.", oInitiator, FALSE);
         return;
     }
     DecrementRemainingFeatUses(oInitiator, FEAT_TURN_UNDEAD); // Burn one
     if (!GetHasFeat(FEAT_TURN_UNDEAD, oInitiator))
     {
-        FloatingTextStringOnCreature("You are out of Turn Undead uses for the day.", oInitiator, FALSE);
+        FloatingTextStringOnCreature("Te quedan pocos usos de Expulsar muertos.", oInitiator, FALSE);
         IncrementRemainingFeatUses(oInitiator, FEAT_TURN_UNDEAD); // Restore one 
         return;
     }
     DecrementRemainingFeatUses(oInitiator, FEAT_TURN_UNDEAD); // Burn two    
     if (!GetHasFeat(FEAT_TURN_UNDEAD, oInitiator))
     {
-        FloatingTextStringOnCreature("You are out of Turn Undead uses for the day.", oInitiator, FALSE);
+        FloatingTextStringOnCreature("Te quedan pocos usos de Expulsar muertos.", oInitiator, FALSE);
         IncrementRemainingFeatUses(oInitiator, FEAT_TURN_UNDEAD); // Restore two 
         IncrementRemainingFeatUses(oInitiator, FEAT_TURN_UNDEAD); // Restore two
         return;

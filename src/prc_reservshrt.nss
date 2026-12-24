@@ -76,6 +76,8 @@ void main()
                 return;
             }
 
+            if (GetIsImmune(oTarget, IMMUNITY_TYPE_MIND_SPELLS)) // (12/2026)
+                return;
             SetLocalInt(oTarget, "HasTouchOfDistraction", TRUE);
             DelayCommand(RoundsToSeconds(nBonus), DeleteLocalInt(oTarget, "HasTouchOfDistraction"));
             break;

@@ -17,6 +17,7 @@
 //:://////////////////////////////////////////////
 
 
+#include "prc_inc_spells"
 #include "X0_I0_SPELLS"
 
 void main()
@@ -78,7 +79,7 @@ void main()
                 //Fire cast spell at event for the specified target
                 SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
                 //Make an SR check
-                if (MyResistSpell(OBJECT_SELF, oTarget) <1)
+                if (!PRCDoResistSpell(OBJECT_SELF, oTarget, GetHitDice(OBJECT_SELF)))
                 {
                     //Make a Will save to negate
                     if (!MySavingThrow(SAVING_THROW_WILL, oTarget, nSaveDC, SAVING_THROW_TYPE_MIND_SPELLS))

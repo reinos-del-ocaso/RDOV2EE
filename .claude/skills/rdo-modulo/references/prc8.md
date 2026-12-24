@@ -32,6 +32,12 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 ## Switches en module.ifo
 `PRC_POWER_ATTACK=-1` (sin radiales de Power Attack del PRC; queda el del juego base).
 
+## Arreglos de dotes (12/2026)
+
+- Saber son las filas 43-52 de skills.2da (Lore esta apagada): conjuros epicos, Relic Hunter y Master of Knowledge usan Saber.
+- Improved Trip no se ofrece: vale Derribo mejorado (17). Mother Cyst y los conjuros necroticos estan apagados.
+- El Asesino es espontaneo (`inc_newspellbook`). Disipar areas usa +11, y Spell Girding mira a quien lanzo el efecto (`inc_dispel`).
+
 ## Archmage y velocidad (12/2026)
 
 - `rdo_arcana_inc.nss`: cada High Arcana cuesta un espacio (Fuego arcano 9, Elementos 8, Formas 6, Poder de conjuro 5, Aptitud sortilega 5). Se re-gasta tras descansar/entrar/subir (`rdo_arcana`) y `inc_bat_hechizos` no lo devuelve.

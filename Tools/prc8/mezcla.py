@@ -359,6 +359,19 @@ for _f in (3012,2825,2826,2827,2828,2829):
     FT.rows[_f]['reqaction']='0'; FT.rows[_f]['targetself']='1'
 for _f,_n in ((3012,9),(3005,8),(3006,6),(3007,5),(2825,5)):
     FT.rows[_f]['minspelllvl']=str(_n)
+# Tanda de dotes (12/2026)
+FT.rows[2807]['allclassescanuse']='0'      # Improved Trip: apagada, vale Derribo mejorado (17)
+FT.rows[3594]['allclassescanuse']='0'      # Mother Cyst: no activar
+for _f in (2809,5285,5288):
+    for _c,_v in list(FT.rows[_f].items()):
+        if _c.startswith(('prereqfeat','orreqfeat')) and _v=='2807': FT.rows[_f][_c]='17'
+for _c in ('reqskill','reqskill2'):
+    if FT.rows[24054].get(_c) in ('7','43'): FT.rows[24054][_c]='47'   # Relic Hunter: Saber (Historia)
+for _s in range(2854,2862):                # conjuros necroticos: nadie los aprende
+    for _c in ('bard','cleric','druid','paladin','ranger','wiz_sorc'):
+        if _c in ST.rows[_s]: ST.rows[_s][_c]=E
+_txt(int(FT.rows[5268]['description'])-B0,'Tipo de dote: de clase\n\nBeneficio: +1 a todas las habilidades de Saber.')
+_txt(int(FT.rows[24054]['description'])-B0,'Tipo de dote: General\nRequisitos: Tasar 1, Saber (Historia) 1.\n\nBeneficio: +5 a Tasar y a Saber (Historia).')
 emit(FT,'feat'); emit(ST,'spells'); emit(CT,'classes')
 # ---------- referencias en otras tablas ----------
 def copy_ours(n):

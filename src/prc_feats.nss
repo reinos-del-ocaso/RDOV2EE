@@ -1039,7 +1039,7 @@ void PRCFeat_AddCompositeBonuses(object oPC, object oSkin)
 
     if(GetHasFeat(FEAT_RELIC_HUNTER, oPC))
     {
-        SetCompositeBonus(oSkin, "RelicHunterL", 5, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE);
+        SetCompositeBonus(oSkin, "RelicHunterL", 5, ITEM_PROPERTY_SKILL_BONUS, 47); // Saber (Historia)
         SetCompositeBonus(oSkin, "RelicHunterA", 5, ITEM_PROPERTY_SKILL_BONUS, SKILL_APPRAISE);
     }
 
@@ -1209,7 +1209,11 @@ void PRCFeat_AddCompositeBonuses(object oPC, object oSkin)
         SetCompositeBonus(oSkin, "EpicSkillFoc_CraftGeneral", 10, ITEM_PROPERTY_SKILL_BONUS, SKILL_CRAFT_GENERAL);
         
     if(GetHasFeat(FEAT_MASTER_OF_KNOWLEDGE, oPC))
-        SetCompositeBonus(oSkin, "MasterofKnowledge", 5, ITEM_PROPERTY_SKILL_BONUS, SKILL_LORE); 
+    { // (12/2026) +1 a los 10 Saberes (filas 43 a 52 de skills.2da)
+        int nSaber;
+        for(nSaber = 43; nSaber <= 52; nSaber++)
+            SetCompositeBonus(oSkin, "MasterKnow" + IntToString(nSaber), 1, ITEM_PROPERTY_SKILL_BONUS, nSaber);
+    }
 
 	if(GetHasFeat(FEAT_NEGOTIATOR, oPC))
 	{
