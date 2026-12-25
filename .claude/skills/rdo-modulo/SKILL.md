@@ -276,4 +276,4 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 
 ## Cargas sin accion (12/2026, sin probar en el juego)
 
-`rdo_ev_carga` (`NWNX_ON_USE_FEAT_BEFORE`, como Volar): Carga (2823), Carga con embestida (3413), carga y golpe de escudo (3256/3257) y las cargas del radial 2898 no se "lanzan": se corre `DoCharge`/`DoShieldCharge` directo, hasta 40 m con linea de vision, una por asalto, y luego sigue atacando. Sin NWNX queda el camino viejo (rango medio). Derribo, desarme, etc. siguen gastando la accion.
+`rdo_ev_carga` (`NWNX_ON_USE_FEAT_BEFORE`, como Volar): Carga (2823), Carga con embestida (3413), carga y golpe de escudo (3256/3257) y las cargas del radial 2898 no se "lanzan": el personaje corre al objetivo (hasta 40 m, con linea de vision, una por asalto) y al llegar se corre `DoCharge`/`DoShieldCharge` con `RDOcargaLlego` (distancia recorrida, sin moverse ni esperar); si interrumpe la carrera cae derribado 6 s. Luego sigue atacando. Sin NWNX queda el camino viejo (rango medio). Derribo, desarme, etc. siguen gastando la accion.

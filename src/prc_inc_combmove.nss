@@ -1141,6 +1141,9 @@ void DoCharge(object oPC, object oTarget, int nDoAttack = TRUE, int nGenerateAoO
     int nSucceed = FALSE;
     // PnP rules use feet, might as well convert it now.
     float fDistance = MetersToFeet(GetDistanceBetweenLocations(GetLocation(oPC), GetLocation(oTarget)));
+    // (12/2026) carga del jugador (rdo_ev_carga): ya llego; cuenta la distancia recorrida, sin moverse ni esperar
+    float fLlego = GetLocalFloat(oPC, "RDOcargaLlego");
+    if (fLlego > 0.0) fDistance = fLlego;
     if(fDistance >= 10.0)
     {
         // Mark the PC as charging
@@ -1155,8 +1158,11 @@ void DoCharge(object oPC, object oTarget, int nDoAttack = TRUE, int nGenerateAoO
         effect eNone;
 
         // Move to the target
-        AssignCommand(oPC, ClearAllActions());
-        AssignCommand(oPC, ActionMoveToObject(oTarget, TRUE));
+        if (fLlego <= 0.0)
+        {
+            AssignCommand(oPC, ClearAllActions());
+            AssignCommand(oPC, ActionMoveToObject(oTarget, TRUE));
+        }
         if(nDoAttack) // Perform the Attack
         {
 		    // Dread Carapace Totem Bind
@@ -1217,7 +1223,7 @@ void DoCharge(object oPC, object oTarget, int nDoAttack = TRUE, int nGenerateAoO
                 nDamageType = GetWeaponDamageType(oWeap);
             }
             
-            float fDelay = FeetToMeters(fDistance)/10;
+            float fDelay = fLlego > 0.0 ? 0.0 : FeetToMeters(fDistance)/10;
             
             if(nPounce) // Uses instant attack in order to make sure they all go off in the alloted period of time.
                 DelayCommand(fDelay, PerformAttackRound(oTarget, oPC, eNone, 0.0, nAttack, nDamage, nDamageType, FALSE, "Charge Hit", "Charge Miss", FALSE, FALSE, TRUE));
@@ -2451,6 +2457,9 @@ void DoShieldCharge(object oPC, object oTarget, int nSlam = FALSE)
 {
     // PnP rules use feet, might as well convert it now.
     float fDistance = MetersToFeet(GetDistanceBetweenLocations(GetLocation(oPC), GetLocation(oTarget)));
+    // (12/2026) carga del jugador (rdo_ev_carga): ya llego; cuenta la distancia recorrida, sin moverse ni esperar
+    float fLlego = GetLocalFloat(oPC, "RDOcargaLlego");
+    if (fLlego > 0.0) fDistance = fLlego;
     if(fDistance >= 10.0)
     {
         // Mark the PC as charging
@@ -2463,8 +2472,11 @@ void DoShieldCharge(object oPC, object oTarget, int nSlam = FALSE)
         effect eNone;
 
         // Move to the target
-        AssignCommand(oPC, ClearAllActions());
-        AssignCommand(oPC, ActionMoveToObject(oTarget, TRUE));
+        if (fLlego <= 0.0)
+        {
+            AssignCommand(oPC, ClearAllActions());
+            AssignCommand(oPC, ActionMoveToObject(oTarget, TRUE));
+        }
 
 		// Dread Carapace Totem Bind
 		if(GetIsIncarnumUser(oPC))
@@ -2516,7 +2528,7 @@ void DoShieldCharge(object oPC, object oTarget, int nSlam = FALSE)
             nDamageType = GetWeaponDamageType(oWeap);
         }
         
-        float fDelay = FeetToMeters(fDistance)/10;        
+        float fDelay = fLlego > 0.0 ? 0.0 : FeetToMeters(fDistance)/10;        
 		DelayCommand(fDelay, DoShieldBash(oPC, oTarget, nAttack, nDamage, nDamageType, TRUE, nPounce, nSlam));
         DelayCommand(fDelay, _PostCharge(oPC, oTarget));
     }
