@@ -8,6 +8,8 @@ void RDO_imgAgregar(object oLanzador, object oImagen);
 void RDO_imgBorrar(object oLanzador);
 // TRUE si el ataque de oAtacante contra oObjetivo lo recibe una ilusión (y la deshace)
 int RDO_imgAbsorbe(object oObjetivo, object oAtacante);
+// Cuántas imágenes le quedan al lanzador, ya en texto
+string RDO_imgQuedan(object oLanzador);
 int RDO_toqueCuerpo(object oObjetivo, int bAviso = TRUE);
 int RDO_toqueDistancia(object oObjetivo, int bAviso = TRUE);
 
@@ -17,6 +19,7 @@ void RDO_imgAgregar(object oLanzador, object oImagen)
     SetLocalInt(oLanzador, "RDOimgN", n);
     SetLocalObject(oLanzador, "RDOimg" + IntToString(n), oImagen);
     SetLocalInt(oImagen, "RDOimagen", TRUE);
+    SetLocalObject(oImagen, "RDOduenio", oLanzador);
 }
 
 void RDO_imgBorrar(object oLanzador)
@@ -43,6 +46,22 @@ void RDO_imgRomper(object oImagen)
     DestroyObject(oImagen, 0.1);
 }
 
+string RDO_imgQuedan(object oLanzador)
+{
+    int i, n = 0;
+    for (i = GetLocalInt(oLanzador, "RDOimgN"); i > 0; i--)
+    {
+        object oImagen = GetLocalObject(oLanzador, "RDOimg" + IntToString(i));
+        if (GetIsObjectValid(oImagen) && !GetIsDead(oImagen) && !GetLocalInt(oImagen, "RDOrota"))
+            n++;
+    }
+    if (!n)
+        return "No te quedan imágenes.";
+    if (n == 1)
+        return "Te queda 1 imagen.";
+    return "Te quedan " + IntToString(n) + " imágenes.";
+}
+
 int RDO_imgVeVerdad(object oCriatura)
 {
     effect e = GetFirstEffect(oCriatura);
@@ -61,6 +80,8 @@ int RDO_imgAbsorbe(object oObjetivo, object oAtacante)
     {
         SendMessageToPC(oAtacante, "Le pegaste a una ilusión.");
         RDO_imgRomper(oObjetivo);
+        object oDuenio = GetLocalObject(oObjetivo, "RDOduenio");
+        SendMessageToPC(oDuenio, "Una de tus imágenes recibió el ataque. " + RDO_imgQuedan(oDuenio));
         return TRUE;
     }
     int nTotal = GetLocalInt(oObjetivo, "RDOimgN");
@@ -87,8 +108,8 @@ int RDO_imgAbsorbe(object oObjetivo, object oAtacante)
         return FALSE;
 
     SendMessageToPC(oAtacante, "Le pegaste a una ilusión.");
-    SendMessageToPC(oObjetivo, "Una de tus imágenes recibió el ataque.");
     RDO_imgRomper(oElegida);
+    SendMessageToPC(oObjetivo, "Una de tus imágenes recibió el ataque. " + RDO_imgQuedan(oObjetivo));
     return TRUE;
 }
 

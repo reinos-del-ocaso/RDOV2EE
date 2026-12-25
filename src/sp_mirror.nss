@@ -179,6 +179,7 @@ void main2()
     int iImages = d4(1) + iAdd;
     if(iImages >8)
         iImages = 8;
+    SendMessageToPC(oCaster, "Imagen múltiple: tienes " + IntToString(iImages) + (iImages == 1 ? " imagen." : " imágenes.")); // (12/2026)
     int nDuration = iLevel;
     //Enter Metamagic conditions
     int nMetaMagic = PRCGetMetaMagicFeat();
