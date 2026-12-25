@@ -273,3 +273,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Balanza CIB como un trueque: comprador +valor IPS -precio; vendedor -valor al vender y +neto al cobrar. No sube el tope. Se rechaza publicar, comprar o pujar si alguna balanza no lo admite, y comprar lo publicado por la misma cuenta.
 - Duracion 1, 3 o 7 dias; los vencimientos se resuelven cuando alguien abre un tablon. Con pujas no se puede retirar.
 - Dueño = CD key + nombre (sobrevive a rehacer el personaje).
+
+## Cargas sin accion (12/2026, sin probar en el juego)
+
+`rdo_ev_carga` (`NWNX_ON_USE_FEAT_BEFORE`, como Volar): Carga (2823), Carga con embestida (3413), carga y golpe de escudo (3256/3257) y las cargas del radial 2898 no se "lanzan": se corre `DoCharge`/`DoShieldCharge` directo, hasta 40 m con linea de vision, una por asalto, y luego sigue atacando. Sin NWNX queda el camino viejo (rango medio). Derribo, desarme, etc. siguen gastando la accion.
