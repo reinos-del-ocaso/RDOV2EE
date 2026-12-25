@@ -1,6 +1,6 @@
-# Indice de `rs` (generado de db0a1bc4; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de 34f54bf0; regenerar: `python3 -I scripts/rdo.py indice`)
 
-## rs_ade.nss (3108 lineas)
+## rs_ade.nss (3196 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
 - L23 `string ADE_Aberrations_Azotamentes_get()`
 - L35 `string ADE_Aberrations_Beholder_getVariado()`
@@ -147,16 +147,19 @@ _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptore
 - L2724 `string ADE_WildElves_Barbarian_getMelee()`
 - L2751 `string ADE_WildElves_Sorcerer_getCaster()`
 - L2780 `string ADE_Guardia_Base_get()`
-- L2795 `string ADE_Guardia_Benzor_get()`
-- L2832 `string ADE_Guardia_Mror_get()`
-- L2855 `string ADE_Iglesia_Bane_get()`
-- L2887 `string ADE_Iglesia_Bane_getCaster()`
-- L2910 `string ADE_Iglesia_Corelion_get()`
-- L2933 `string ADE_Iglesia_Ilmater_get()`
-- L2984 `string ADE_Iglesia_Malar_get()`
-- L3007 `string ADE_Iglesia_Waukin_get()`
-- L3017 `string ADE_Iglesia_Yondalla_get()`
-- L3042 `string ADE_Dragon_Cromatico_get()`
+- L2807 `string ADE_Guardia_Benzor_get()`
+- L2858 `string ADE_Guardia_Mror_get()`
+- L2887 `string ADE_Guardia_Benzor_getCaster()`
+- L2905 `string ADE_Guardia_Tobaro_getCaster()`
+- L2925 `string ADE_Guardia_Mror_getCaster()`
+- L2943 `string ADE_Iglesia_Bane_get()`
+- L2975 `string ADE_Iglesia_Bane_getCaster()`
+- L2998 `string ADE_Iglesia_Corelion_get()`
+- L3021 `string ADE_Iglesia_Ilmater_get()`
+- L3072 `string ADE_Iglesia_Malar_get()`
+- L3095 `string ADE_Iglesia_Waukin_get()`
+- L3105 `string ADE_Iglesia_Yondalla_get()`
+- L3130 `string ADE_Dragon_Cromatico_get()`
 
 ## rs_dmc_apur_d20.nss (6 lineas)
 incluye: rs_dmc_inc

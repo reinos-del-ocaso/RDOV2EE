@@ -2782,10 +2782,22 @@ string ADE_Guardia_Base_get() {
                //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDMDs += "001,M,023,110,????????,rdoguard01m      "; // Recluta, Fighter 1
     arregloDMDs += "001,M,023,110,????????,rdoguard01f      "; // Recluta, Fighter 1
+    arregloDMDs += "001,M,023,110,????????,rdoguard01bm     "; // Recluta con ballesta, Fighter 1
+    arregloDMDs += "001,M,023,110,????????,rdoguard01sm     "; // Recluta con lanza, Fighter 1
+    arregloDMDs += "001,M,023,110,????????,rdoguard01bf     "; // Recluta con ballesta, Fighter 1
+    arregloDMDs += "001,M,023,110,????????,rdoguard01sf     "; // Recluta con lanza, Fighter 1
     arregloDMDs += "002,M,023,110,????????,rdoguard02m      "; // Recluta, Fighter 2
     arregloDMDs += "002,M,023,110,????????,rdoguard02f      "; // Recluta, Fighter 2
+    arregloDMDs += "002,M,023,110,????????,rdoguard02bm     "; // Recluta con ballesta, Fighter 2
+    arregloDMDs += "002,M,023,110,????????,rdoguard02sm     "; // Recluta con lanza, Fighter 2
+    arregloDMDs += "002,M,023,110,????????,rdoguard02bf     "; // Recluta con ballesta, Fighter 2
+    arregloDMDs += "002,M,023,110,????????,rdoguard02sf     "; // Recluta con lanza, Fighter 2
     arregloDMDs += "003,M,023,110,????????,rdoguard03m      "; // Recluta, Fighter 3
     arregloDMDs += "003,M,023,110,????????,rdoguard03f      "; // Recluta, Fighter 3
+    arregloDMDs += "003,M,023,110,????????,rdoguard03bm     "; // Recluta con ballesta, Fighter 3
+    arregloDMDs += "003,M,023,110,????????,rdoguard03sm     "; // Recluta con lanza, Fighter 3
+    arregloDMDs += "003,M,023,110,????????,rdoguard03bf     "; // Recluta con ballesta, Fighter 3
+    arregloDMDs += "003,M,023,110,????????,rdoguard03sf     "; // Recluta con lanza, Fighter 3
     return arregloDMDs;
 }
 
@@ -2799,30 +2811,44 @@ string ADE_Guardia_Benzor_get() {
     arregloDMDs += "004,M,023,110,????????,mbenguard04lsf   "; // Guardia de Benzor, Fighter 4, Longsword+Shield
     arregloDMDs += "004,M,023,110,????????,mbenguard04ssm   "; // Guardia de Benzor, Fighter 4, Shortspear+Shield
     arregloDMDs += "004,M,023,110,????????,mbenguard04ssf   "; // Guardia de Benzor, Fighter 4, Shortspear+Shield
+    arregloDMDs += "004,M,023,110,????????,mbenguard04bm    "; // Guardia de Benzor, Fighter 4, Ballesta
+    arregloDMDs += "004,M,023,110,????????,mbenguard04bf    "; // Guardia de Benzor, Fighter 4, Ballesta
     arregloDMDs += "006,M,023,110,????????,mbenguard06lsm   "; // Guardia de Benzor, Fighter 6, Longsword+Shield
     arregloDMDs += "006,M,023,110,????????,mbenguard06lsf   "; // Guardia de Benzor, Fighter 6, Longsword+Shield
     arregloDMDs += "006,M,023,110,????????,mbenguard06ssm   "; // Guardia de Benzor, Fighter 6, Shortspear+Shield
     arregloDMDs += "006,M,023,110,????????,mbenguard06ssf   "; // Guardia de Benzor, Fighter 6, Shortspear+Shield
+    arregloDMDs += "006,M,023,110,????????,mbenguard06bm    "; // Guardia de Benzor, Fighter 6, Ballesta
+    arregloDMDs += "006,M,023,110,????????,mbenguard06bf    "; // Guardia de Benzor, Fighter 6, Ballesta
     arregloDMDs += "008,M,023,110,????????,mbenguard09lsm   "; // Guardia de Benzor, Fighter 8, Longsword+Shield
     arregloDMDs += "008,M,023,110,????????,mbenguard09lsf   "; // Guardia de Benzor, Fighter 8, Longsword+Shield
     arregloDMDs += "008,M,023,110,????????,mbenguard09ssm   "; // Guardia de Benzor, Fighter 8, Shortspear+Shield
     arregloDMDs += "008,M,023,110,????????,mbenguard09ssf   "; // Guardia de Benzor, Fighter 8, Shortspear+Shield
+    arregloDMDs += "008,M,023,110,????????,mbenguard09bm    "; // Guardia de Benzor, Fighter 8, Ballesta
+    arregloDMDs += "008,M,023,110,????????,mbenguard09bf    "; // Guardia de Benzor, Fighter 8, Ballesta
     arregloDMDs += "010,M,023,110,????????,mbenguard12lsm   "; // Guardia de Benzor, Fighter 11, Longsword+Shield
     arregloDMDs += "010,M,023,110,????????,mbenguard12lsf   "; // Guardia de Benzor, Fighter 11, Longsword+Shield
     arregloDMDs += "010,M,023,110,????????,mbenguard12ssm   "; // Guardia de Benzor, Fighter 11, Shortspear+Shield
     arregloDMDs += "010,M,023,110,????????,mbenguard12ssf   "; // Guardia de Benzor, Fighter 11, Shortspear+Shield
+    arregloDMDs += "010,M,023,110,????????,mbenguard12bm    "; // Guardia de Benzor, Fighter 11, Ballesta
+    arregloDMDs += "010,M,023,110,????????,mbenguard12bf    "; // Guardia de Benzor, Fighter 11, Ballesta
     arregloDMDs += "013,M,023,110,????????,mbenguard14lsm   "; // Guardia de Benzor, Fighter 14, Longsword+Shield
     arregloDMDs += "013,M,023,110,????????,mbenguard14lsf   "; // Guardia de Benzor, Fighter 14, Longsword+Shield
     arregloDMDs += "013,M,023,110,????????,mbenguard14ssm   "; // Guardia de Benzor, Fighter 14, Shortspear+Shield
     arregloDMDs += "013,M,023,110,????????,mbenguard14ssf   "; // Guardia de Benzor, Fighter 14, Shortspear+Shield
+    arregloDMDs += "013,M,023,110,????????,mbenguard14bm    "; // Guardia de Benzor, Fighter 14, Ballesta
+    arregloDMDs += "013,M,023,110,????????,mbenguard14bf    "; // Guardia de Benzor, Fighter 14, Ballesta
     arregloDMDs += "016,M,023,110,????????,mbenguard17lsm   "; // Guardia de Benzor, Fighter 17, Longsword+Shield
     arregloDMDs += "016,M,023,110,????????,mbenguard17lsf   "; // Guardia de Benzor, Fighter 17, Longsword+Shield
     arregloDMDs += "016,M,023,110,????????,mbenguard17ssm   "; // Guardia de Benzor, Fighter 17, Shortspear+Shield
     arregloDMDs += "016,M,023,110,????????,mbenguard17ssf   "; // Guardia de Benzor, Fighter 17, Shortspear+Shield
+    arregloDMDs += "016,M,023,110,????????,mbenguard17bm    "; // Guardia de Benzor, Fighter 17, Ballesta
+    arregloDMDs += "016,M,023,110,????????,mbenguard17bf    "; // Guardia de Benzor, Fighter 17, Ballesta
     arregloDMDs += "018,M,023,110,????????,mbenguard20lsm   "; // Guardia de Benzor, Fighter 20, Longsword+Shield
     arregloDMDs += "018,M,023,110,????????,mbenguard20lsf   "; // Guardia de Benzor, Fighter 20, Longsword+Shield
     arregloDMDs += "018,M,023,110,????????,mbenguard20ssm   "; // Guardia de Benzor, Fighter 20, Shortspear+Shield
     arregloDMDs += "018,M,023,110,????????,mbenguard20ssf   "; // Guardia de Benzor, Fighter 20, Shortspear+Shield
+    arregloDMDs += "018,M,023,110,????????,mbenguard20bm    "; // Guardia de Benzor, Fighter 20, Ballesta
+    arregloDMDs += "018,M,023,110,????????,mbenguard20bf    "; // Guardia de Benzor, Fighter 20, Ballesta
     return arregloDMDs;
 }
 
@@ -2834,14 +2860,76 @@ string ADE_Guardia_Mror_get() {
                //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDMDs += "004,M,023,110,????????,mmrorguard04b    "; // Guardia de Mror, Fighter 4, 2 Cimitars
     arregloDMDs += "004,M,023,110,????????,mmrorguard04bf   "; // Guardia de Mror, Fighter 4, 2 Cimitars
+    arregloDMDs += "004,M,023,110,????????,mmrorguard04x    "; // Guardia de Mror, Fighter 4, Ballesta pesada
+    arregloDMDs += "004,M,023,110,????????,mmrorguard04xf   "; // Guardia de Mror, Fighter 4, Ballesta pesada
     arregloDMDs += "006,M,023,110,????????,mmrorguard06b    "; // Guardia de Mror, Fighter 6, 2 Cimitars
     arregloDMDs += "006,M,023,110,????????,mmrorguard06bf   "; // Guardia de Mror, Fighter 6, 2 Cimitars
+    arregloDMDs += "006,M,023,110,????????,mmrorguard06x    "; // Guardia de Mror, Fighter 6, Ballesta pesada
+    arregloDMDs += "006,M,023,110,????????,mmrorguard06xf   "; // Guardia de Mror, Fighter 6, Ballesta pesada
     arregloDMDs += "008,M,023,110,????????,mmrorguard09b    "; // Guardia de Mror, Fighter 9, 2 Cimitars
     arregloDMDs += "008,M,023,110,????????,mmrorguard09bf   "; // Guardia de Mror, Fighter 9, 2 Cimitars
+    arregloDMDs += "008,M,023,110,????????,mmrorguard09x    "; // Guardia de Mror, Fighter 9, Ballesta pesada
+    arregloDMDs += "008,M,023,110,????????,mmrorguard09xf   "; // Guardia de Mror, Fighter 9, Ballesta pesada
     arregloDMDs += "011,M,023,110,????????,mmrorguard12b    "; // Guardia de Mror, Fighter 12, 2 Cimitars
     arregloDMDs += "011,M,023,110,????????,mmrorguard12bf   "; // Guardia de Mror, Fighter 12, 2 Cimitars
+    arregloDMDs += "011,M,023,110,????????,mmrorguard12x    "; // Guardia de Mror, Fighter 12, Ballesta pesada
+    arregloDMDs += "011,M,023,110,????????,mmrorguard12xf   "; // Guardia de Mror, Fighter 12, Ballesta pesada
     arregloDMDs += "014,M,023,110,????????,mmrorguard15b    "; // Guardia de Mror, Fighter 15, 2 Cimitars
     arregloDMDs += "014,M,023,110,????????,mmrorguard15bf   "; // Guardia de Mror, Fighter 15, 2 Cimitars
+    arregloDMDs += "014,M,023,110,????????,mmrorguard15x    "; // Guardia de Mror, Fighter 15, Ballesta pesada
+    arregloDMDs += "014,M,023,110,????????,mmrorguard15xf   "; // Guardia de Mror, Fighter 15, Ballesta pesada
+    return arregloDMDs;
+}
+
+//____________________________ Guardia / Benzor / Casters ________________________
+// (12/2026) solo clerigos de Ilmater, desde nivel 6 (no hay blueprints de nivel 5)
+string ADE_Guardia_Benzor_getCaster();
+string ADE_Guardia_Benzor_getCaster() {
+    string arregloDMDs;
+    arregloDMDs += "006,M,023,110,????????,milmatercler06f  "; // Clerigo de Ilmater, Cleric 6
+    arregloDMDs += "006,M,023,110,????????,milmatercler06m  "; // Clerigo de Ilmater, Cleric 6
+    arregloDMDs += "008,M,023,110,????????,milmatercler08f  "; // Clerigo de Ilmater, Cleric 8
+    arregloDMDs += "008,M,023,110,????????,milmatercler08m  "; // Clerigo de Ilmater, Cleric 8
+    arregloDMDs += "010,M,023,110,????????,milmatercler11f  "; // Clerigo de Ilmater, Cleric 11
+    arregloDMDs += "010,M,023,110,????????,milmatercler11m  "; // Clerigo de Ilmater, Cleric 11
+    arregloDMDs += "013,M,023,110,????????,milmatercler14f  "; // Clerigo de Ilmater, Cleric 14
+    arregloDMDs += "013,M,023,110,????????,milmatercler14m  "; // Clerigo de Ilmater, Cleric 14
+    arregloDMDs += "016,M,023,110,????????,milmatercler17f  "; // Clerigo de Ilmater, Cleric 17
+    arregloDMDs += "016,M,023,110,????????,milmatercler17m  "; // Clerigo de Ilmater, Cleric 17
+    return arregloDMDs;
+}
+
+//____________________________ Guardia / Tobaro / Casters ________________________
+// (12/2026) solo clerigos de Torm, desde nivel 6 (no hay blueprints de nivel 5)
+string ADE_Guardia_Tobaro_getCaster();
+string ADE_Guardia_Tobaro_getCaster() {
+    string arregloDMDs;
+    arregloDMDs += "006,M,023,110,????????,mtormcleric06f   "; // Clerigo de Torm, Cleric 6
+    arregloDMDs += "006,M,023,110,????????,mtormcleric06m   "; // Clerigo de Torm, Cleric 6
+    arregloDMDs += "008,M,023,110,????????,mtormcleric08f   "; // Clerigo de Torm, Cleric 8
+    arregloDMDs += "008,M,023,110,????????,mtormcleric08m   "; // Clerigo de Torm, Cleric 8
+    arregloDMDs += "010,M,023,110,????????,mtormcleric11f   "; // Clerigo de Torm, Cleric 11
+    arregloDMDs += "010,M,023,110,????????,mtormcleric11m   "; // Clerigo de Torm, Cleric 11
+    arregloDMDs += "013,M,023,110,????????,mtormcleric14f   "; // Clerigo de Torm, Cleric 14
+    arregloDMDs += "013,M,023,110,????????,mtormcleric14m   "; // Clerigo de Torm, Cleric 14
+    arregloDMDs += "016,M,023,110,????????,mtormcleric17f   "; // Clerigo de Torm, Cleric 17
+    arregloDMDs += "016,M,023,110,????????,mtormcleric17m   "; // Clerigo de Torm, Cleric 17
+    arregloDMDs += "019,M,023,110,????????,mtormcleric20f   "; // Clerigo de Torm, Cleric 20
+    arregloDMDs += "019,M,023,110,????????,mtormcleric20m   "; // Clerigo de Torm, Cleric 20
+    return arregloDMDs;
+}
+
+//____________________________ Guardia / Mror / Casters ________________________
+// (12/2026) solo clerigos de Waukin, desde nivel 6 (no hay blueprints de nivel 5)
+string ADE_Guardia_Mror_getCaster();
+string ADE_Guardia_Mror_getCaster() {
+    string arregloDMDs;
+    arregloDMDs += "006,M,023,110,????????,mwaukincler06m   "; // Clerigo de Waukin, Cleric 6
+    arregloDMDs += "007,M,023,110,????????,mwaukincler08m   "; // Clerigo de Waukin, Cleric 8
+    arregloDMDs += "010,M,023,110,????????,mwaukincler11m   "; // Clerigo de Waukin, Cleric 11
+    arregloDMDs += "013,M,023,110,????????,mwaukincler14m   "; // Clerigo de Waukin, Cleric 14
+    arregloDMDs += "015,M,023,110,????????,mwaukincler17m   "; // Clerigo de Waukin, Cleric 17
+    arregloDMDs += "017,M,023,110,????????,mwaukincler20m   "; // Clerigo de Waukin, Cleric 20
     return arregloDMDs;
 }
 

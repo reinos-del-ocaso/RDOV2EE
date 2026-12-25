@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de db0a1bc4; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 34f54bf0; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -123,7 +123,7 @@ incluye: matasumon, vendas_inc, rs_inc, spc_inc, mod_inc, experience_inc, domain
 - L271 `void main()`
 consts: doRestingStuff_REST_TIME_PARTITION, RDO_DORMIR_DISTANCIA
 
-## mod_onunacquire.nss (108 lineas)
+## mod_onunacquire.nss (112 lineas)
 _onItemUnAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScripName: x2_mod_def_unaqu_
 incluye: x2_inc_switches, cib_frente, ips_pj_inc, invred_inc, inventario_inc, muerte_inc, mercenario_inc
 - L16 `void devolverArmaPerdida(object oArma, object oPJ)`
