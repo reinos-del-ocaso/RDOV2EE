@@ -39,6 +39,14 @@ int SUB_abrirVentana(object oPJ, string sId, string sTitulo, json jCol, float fA
 {
     int nViejo = NuiFindWindow(oPJ, sId);
     if (nViejo) NuiDestroy(oPJ, nViejo);
+    // (12/2026) lo que no trae ancho ocupa todo el de la ventana; sin esto queda en una columna angosta
+    int i;
+    for (i = 0; i < JsonGetLength(jCol); i++)
+    {
+        json jElem = JsonArrayGet(jCol, i);
+        if (JsonGetString(JsonObjectGet(jElem, "type")) != "row" && JsonGetType(JsonObjectGet(jElem, "width")) == JSON_TYPE_NULL)
+            jCol = JsonArraySet(jCol, i, NuiWidth(jElem, fAncho - 30.0));
+    }
     json jVentana = NuiWindow(NuiCol(jCol), JsonString(sTitulo), NuiRect(-1.0, -1.0, fAncho, fAlto),
         JsonBool(FALSE), JsonNull(), JsonBool(TRUE), JsonBool(FALSE), JsonBool(TRUE));
     return NuiCreate(oPJ, jVentana, sId);
@@ -167,10 +175,10 @@ void SUB_abrirLista(object oPJ)
     jCol = JsonArrayInsert(jCol, NuiRow(jFila));
 
     json jT = JsonArray();
-    jT = JsonArrayInsert(jT, SUB_celda(NuiLabel(NuiBind("nom"), JsonInt(NUI_HALIGN_LEFT), JsonInt(NUI_VALIGN_MIDDLE)), 240.0, TRUE));
-    jT = JsonArrayInsert(jT, SUB_celda(NuiLabel(NuiBind("que"), JsonInt(NUI_HALIGN_LEFT), JsonInt(NUI_VALIGN_MIDDLE)), 100.0));
-    jT = JsonArrayInsert(jT, SUB_celda(NuiLabel(NuiBind("pre"), JsonInt(NUI_HALIGN_RIGHT), JsonInt(NUI_VALIGN_MIDDLE)), 90.0));
-    jT = JsonArrayInsert(jT, SUB_celda(NuiLabel(NuiBind("pla"), JsonInt(NUI_HALIGN_CENTER), JsonInt(NUI_VALIGN_MIDDLE)), 90.0));
+    jT = JsonArrayInsert(jT, SUB_celda(NuiLabel(NuiBind("nom"), JsonInt(NUI_HALIGN_LEFT), JsonInt(NUI_VALIGN_MIDDLE)), 180.0, TRUE));
+    jT = JsonArrayInsert(jT, SUB_celda(NuiLabel(NuiBind("que"), JsonInt(NUI_HALIGN_LEFT), JsonInt(NUI_VALIGN_MIDDLE)), 90.0));
+    jT = JsonArrayInsert(jT, SUB_celda(NuiLabel(NuiBind("pre"), JsonInt(NUI_HALIGN_RIGHT), JsonInt(NUI_VALIGN_MIDDLE)), 70.0));
+    jT = JsonArrayInsert(jT, SUB_celda(NuiLabel(NuiBind("pla"), JsonInt(NUI_HALIGN_CENTER), JsonInt(NUI_VALIGN_MIDDLE)), 70.0));
     jT = JsonArrayInsert(jT, SUB_celda(NuiId(NuiButton(JsonString("Ver")), "s_ver"), 60.0));
     jCol = JsonArrayInsert(jCol, NuiList(jT, NuiBind("n"), 30.0, TRUE, NUI_SCROLLBARS_Y));
 
@@ -271,7 +279,7 @@ void SUB_abrirInventario(object oPJ)
         jOk = JsonArrayInsert(jOk, JsonBool(FALSE));
     }
     json jT = JsonArray();
-    jT = JsonArrayInsert(jT, SUB_celda(NuiTooltip(NuiLabel(NuiBind("nom"), JsonInt(NUI_HALIGN_LEFT), JsonInt(NUI_VALIGN_MIDDLE)), NuiBind("nom")), 420.0, TRUE));
+    jT = JsonArrayInsert(jT, SUB_celda(NuiTooltip(NuiLabel(NuiBind("nom"), JsonInt(NUI_HALIGN_LEFT), JsonInt(NUI_VALIGN_MIDDLE)), NuiBind("nom")), 360.0, TRUE));
     jT = JsonArrayInsert(jT, SUB_celda(NuiEnabled(NuiId(NuiButton(JsonString("Elegir")), "s_elegir"), NuiBind("ok")), 80.0));
     json jCol = JsonArray();
     jCol = JsonArrayInsert(jCol, SUB_texto("Objetos del IPS y gemas de tu mochila (sin lo equipado), se pueden publicar: " + IntToString(n) + " de " + IntToString(n + nNo) + "."));
