@@ -268,7 +268,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 
 ## Guardias que buscan clerigo (12/2026, sin probar en el juego)
 
-- `rdo_clerigo.nss`: desde `x2_def_ondeath` guarda el cuerpo del NPC caido en un area con guardias; un pedido por area (estados en locals del area, pasos de 3 s solo mientras dura). El guardia va a la transicion, desaparece 3 min y vuelve con el clerigo (`RDO_crearClerigo`: blueprint y nombre por ciudad), que revive a todos.
+- `rdo_clerigo.nss`: desde `x2_def_ondeath` guarda el cuerpo del NPC caido en un area con guardias; un pedido por area (estados en locals del area, pasos de 3 s solo mientras dura). El guardia va a la transicion, desaparece 3 min y vuelve con el clerigo (`RDO_crearClerigo`: blueprint y nombre por ciudad), que revive a todos. Si en 10 minutos no hay guardia disponible, el clerigo aparece solo junto a los caidos.
 - La ciudad del guardia sale del tag (`RDO_ciudadGuardia`) o del local `RDOciudad`: un guardia fijo nuevo con otro prefijo de tag hay que sumarlo ahi.
 - Los revividos quedan con `RDOrevivido` y no vuelven a dar XP ni materiales (`nw_c2_default7`).
 

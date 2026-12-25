@@ -80,6 +80,8 @@ void RDO_anotar( object oCaido ) {
     if( !GetIsObjectValid( oArea ) || !RDO_merecePedido( oCaido ) || RDO_ciudadArea( oArea ) == "" )
         return;
     SetIsDestroyable( FALSE, TRUE, FALSE ); // OBJECT_SELF es el caido: queda el cuerpo
+    if( GetLocalInt( oArea, "RDOclEstado" ) == RDO_CL_LIBRE )
+        SetLocalString( oArea, "RDOclCiudad", RDO_ciudadArea( oArea ) );
     DeleteLocalInt( oCaido, "RDOclIntentos" );
     int n = GetLocalInt( oArea, "RDOclN" ) + 1;
     SetLocalInt( oArea, "RDOclN", n );
@@ -207,19 +209,6 @@ object RDO_crearClerigo( string sCiudad, location l ) {
     return o;
 }
 
-// Sin quien los atienda: los cuerpos se retiran.
-void RDO_abandonar( object oArea ) {
-    int i, n = GetLocalInt( oArea, "RDOclN" );
-    for( i = 1; i <= n; i++ ) {
-        object o = GetLocalObject( oArea, "RDOclM" + IntToString( i ) );
-        if( GetIsObjectValid( o ) && GetIsDead( o ) ) {
-            AssignCommand( o, SetIsDestroyable( TRUE, FALSE, FALSE ) );
-            DestroyObject( o, 1.0 );
-        }
-    }
-    SetLocalInt( oArea, "RDOclN", 0 );
-}
-
 void RDO_revivir( object o ) {
     ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectResurrection(), o );
     ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectHeal( GetMaxHitPoints( o ) ), o );
@@ -247,10 +236,16 @@ void RDO_paso( object oArea ) {
         }
         oGuardia = RDO_buscarGuardia( oArea, oCaido );
         if( !GetIsObjectValid( oGuardia ) ) {
-            if( nTick > 200 ) { // 10 minutos sin guardias
-                RDO_abandonar( oArea );
-                RDO_estado( oArea, RDO_CL_LIBRE );
-                return;
+            if( nTick > 200 ) { // 10 minutos sin guardias: el clerigo aparece solo
+                object oTrans = RDO_transicion( oArea, oCaido );
+                lSalida = GetIsObjectValid( oTrans ) ? GetLocation( oTrans ) : GetLocation( oCaido );
+                SetLocalLocation( oArea, "RDOclSalida", lSalida );
+                DeleteLocalObject( oArea, "RDOclGuardia" );
+                DeleteLocalObject( oArea, "RDOclLanza" );
+                oClerigo = RDO_crearClerigo( GetLocalString( oArea, "RDOclCiudad" ), GetLocation( oCaido ) );
+                ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SUMMON_MONSTER_1 ), GetLocation( oCaido ) );
+                SetLocalObject( oArea, "RDOclClerigo", oClerigo );
+                RDO_estado( oArea, RDO_CL_REVIVE );
             }
         }
         else {
