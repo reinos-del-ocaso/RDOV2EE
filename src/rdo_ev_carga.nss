@@ -83,6 +83,74 @@ void RDO_cargaInicio( object oTarget, int nMov, float fRecorrido ) {
     DelayCommand( 0.25, RDO_cargaPaso( oTarget, nMov, fRecorrido, GetPosition( OBJECT_SELF ), 1, 0 ) );
 }
 
+// Derribar, desarmar, embestir y golpe de escudo: sustituyen un golpe, no gastan la accion.
+void RDO_maniobra( object oTarget, int nMov ) {
+    object oPC = OBJECT_SELF;
+    if( GetIsDead( oPC ) || GetIsDead( oTarget ) || GetLocalInt( oPC, "RDOmaniobra" ) )
+        return;
+    if( GetArea( oTarget ) != GetArea( oPC ) || ( !GetIsInMeleeRange( oPC, oTarget ) && GetDistanceBetween( oPC, oTarget ) > 3.0 ) ) {
+        FloatingTextStringOnCreature( "No alcanzaste al objetivo.", oPC, FALSE );
+        return;
+    }
+    SetLocalInt( oPC, "RDOmaniobra", TRUE ); // una por asalto
+    DelayCommand( 6.0, DeleteLocalInt( oPC, "RDOmaniobra" ) );
+    if( nMov == COMBAT_BULL_RUSH )
+        DoBullRush( oPC, oTarget, 0 );
+    else if( nMov == COMBAT_TRIP )
+        DoTrip( oPC, oTarget, 0 );
+    else if( nMov == COMBAT_DISARM )
+        DoDisarm( oPC, oTarget );
+    else
+        DoShieldBash( oPC, oTarget );
+    DelayCommand( 1.0, RDO_seguirPeleando( oTarget ) );
+}
+
+void RDO_irYManiobrar( object oTarget, int nMov ) {
+    if( GetIsInMeleeRange( OBJECT_SELF, oTarget ) ) {
+        RDO_maniobra( oTarget, nMov );
+        return;
+    }
+    ClearAllActions( TRUE );
+    ActionMoveToObject( oTarget, TRUE, 1.0 );
+    ActionDoCommand( RDO_maniobra( oTarget, nMov ) );
+}
+
+int RDO_impedido( object oPC ) {
+    if( GetIsDead( oPC ) || !GetCommandable( oPC ) )
+        return TRUE;
+    effect e = GetFirstEffect( oPC );
+    while( GetIsEffectValid( e ) ) {
+        int nTipo = GetEffectType( e );
+        if( nTipo == EFFECT_TYPE_PARALYZE || nTipo == EFFECT_TYPE_STUNNED || nTipo == EFFECT_TYPE_SLEEP
+            || nTipo == EFFECT_TYPE_PETRIFY || nTipo == EFFECT_TYPE_ENTANGLE || nTipo == EFFECT_TYPE_CUTSCENEIMMOBILIZE )
+            return TRUE;
+        e = GetNextEffect( oPC );
+    }
+    return FALSE;
+}
+
+// Arrollar: la carrera es el costo. Admite una criatura o un punto del suelo.
+void RDO_arrollar( object oTarget ) {
+    object oPC = OBJECT_SELF;
+    location lDestino;
+    if( GetIsObjectValid( oTarget ) && oTarget != oPC )
+        lDestino = GetLocation( oTarget );
+    else {
+        oTarget = OBJECT_INVALID;
+        lDestino = Location( GetArea( oPC ), Vector( StringToFloat( NWNX_Events_GetEventData( "TARGET_POSITION_X" ) ),
+            StringToFloat( NWNX_Events_GetEventData( "TARGET_POSITION_Y" ) ),
+            StringToFloat( NWNX_Events_GetEventData( "TARGET_POSITION_Z" ) ) ), GetFacing( oPC ) );
+    }
+    float fDist = GetDistanceBetweenLocations( GetLocation( oPC ), lDestino );
+    if( fDist < 0.0 || fDist > 20.0 ) {
+        FloatingTextStringOnCreature( "Demasiado lejos para arrollar.", oPC, FALSE );
+        return;
+    }
+    SetLocalInt( oPC, "RDOmaniobra", TRUE );
+    DelayCommand( 6.0, DeleteLocalInt( oPC, "RDOmaniobra" ) );
+    DoOverrun( oPC, oTarget, lDestino );
+}
+
 void main() {
     int nDote = StringToInt( NWNX_Events_GetEventData( "FEAT_ID" ) );
     int nSub = StringToInt( NWNX_Events_GetEventData( "SUBFEAT_ID" ) );
@@ -91,31 +159,39 @@ void main() {
     else if( nDote == 3413 ) nMov = COMBAT_CHARGE_BULL_RUSH;
     else if( nDote == 3256 ) nMov = COMBAT_SHIELD_CHARGE;
     else if( nDote == 3257 ) nMov = COMBAT_SHIELD_SLAM;
-    else if( nDote == 2898 ) { // menu radial de maniobras
-        if( nSub == COMBAT_CHARGE || nSub == COMBAT_CHARGE_BULL_RUSH ) nMov = nSub;
-        else WriteTimestampedLogEntry( "CARGA radial sub=" + IntToString( nSub ) );
+    else if( nDote == 2810 ) nMov = COMBAT_BULL_RUSH;
+    else if( nDote == 2811 ) nMov = COMBAT_OVERRUN;
+    else if( nDote == 2822 ) nMov = COMBAT_TRIP;
+    else if( nDote == 2898 || nDote == 5195 ) { // menus radiales de maniobras (la presa gasta accion)
+        if( nSub == COMBAT_CHARGE || nSub == COMBAT_CHARGE_BULL_RUSH || nSub == COMBAT_BULL_RUSH || nSub == COMBAT_OVERRUN
+            || nSub == COMBAT_TRIP || nSub == COMBAT_DISARM || nSub == COMBAT_SHIELD_BASH ) nMov = nSub;
+        else WriteTimestampedLogEntry( "MANIOBRA radial dote=" + IntToString( nDote ) + " sub=" + IntToString( nSub ) );
     }
     if( !nMov )
         return;
     object oPC = OBJECT_SELF;
     object oTarget = StringToObject( NWNX_Events_GetEventData( "TARGET_OBJECT_ID" ) );
+    if( nMov == COMBAT_OVERRUN ) {
+        NWNX_Events_SkipEvent();
+        if( !RDO_impedido( oPC ) && !GetLocalInt( oPC, "RDOmaniobra" ) )
+            RDO_arrollar( oTarget );
+        return;
+    }
     if( !GetIsObjectValid( oTarget ) || oTarget == oPC || GetObjectType( oTarget ) != OBJECT_TYPE_CREATURE )
         return;
+    if( nMov == COMBAT_BULL_RUSH || nMov == COMBAT_TRIP || nMov == COMBAT_DISARM || nMov == COMBAT_SHIELD_BASH ) {
+        NWNX_Events_SkipEvent();
+        if( !RDO_impedido( oPC ) && !GetLocalInt( oPC, "RDOmaniobra" ) && GetArea( oTarget ) == GetArea( oPC ) )
+            AssignCommand( oPC, RDO_irYManiobrar( oTarget, nMov ) );
+        return;
+    }
     float fDist = GetDistanceBetween( oPC, oTarget );
     // el golpe de escudo de cerca no es una carga: sigue como siempre
     if( nMov == COMBAT_SHIELD_SLAM && MetersToFeet( fDist ) < 10.0 )
         return;
     NWNX_Events_SkipEvent();
-    if( GetIsDead( oPC ) || !GetCommandable( oPC ) || GetLocalInt( oPC, "RDOcargando" ) )
+    if( RDO_impedido( oPC ) || GetLocalInt( oPC, "RDOcargando" ) )
         return;
-    effect e = GetFirstEffect( oPC );
-    while( GetIsEffectValid( e ) ) {
-        int nTipo = GetEffectType( e );
-        if( nTipo == EFFECT_TYPE_PARALYZE || nTipo == EFFECT_TYPE_STUNNED || nTipo == EFFECT_TYPE_SLEEP
-            || nTipo == EFFECT_TYPE_PETRIFY || nTipo == EFFECT_TYPE_ENTANGLE || nTipo == EFFECT_TYPE_CUTSCENEIMMOBILIZE )
-            return;
-        e = GetNextEffect( oPC );
-    }
     if( GetArea( oTarget ) != GetArea( oPC ) || fDist > 40.0 ) {
         FloatingTextStringOnCreature( "Demasiado lejos para cargar.", oPC, FALSE );
         return;

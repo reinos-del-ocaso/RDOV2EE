@@ -495,6 +495,7 @@ void _DoOverrunCheck(object oPC, object oTarget, location lTarget, int nGenerate
     else // If you fail, enemy gets a counter Overrun attempt, using Strength
     {
         nTargetStat = GetAbilityModifier(ABILITY_STRENGTH, oTarget) + GetCombatMoveCheckBonus(oTarget, COMBAT_MOVE_OVERRUN, FALSE, TRUE);
+        DeleteLocalInt(oPC, "RDOarrollando");
         FloatingTextStringOnCreature("No lograste arrollar.",oPC, FALSE);
         AssignCommand(oPC, ClearAllActions(TRUE));
         AssignCommand(oPC, JumpToLocation(GetLocation(oTarget)));
@@ -2013,10 +2014,39 @@ int GetIsLightWeapon(object oPC)
     return (nWeaponSize < nSize);
 }
 
+// (12/2026) Sigue la carrera de Arrollar hasta el destino.
+void _RDOVigilarArrollar(object oPC, location lTarget, int nPaso)
+{
+    if (!GetLocalInt(oPC, "RDOarrollando")) return;
+    float fDist = GetDistanceBetweenLocations(GetLocation(oPC), lTarget);
+    int bLlego = fDist >= 0.0 && fDist <= 2.0;
+    int bDejo = !bLlego && GetCurrentAction(oPC) != ACTION_MOVETOPOINT;
+    if (!bLlego && !bDejo && nPaso < 18)
+    {
+        DelayCommand(0.25, _RDOVigilarArrollar(oPC, lTarget, nPaso + 1));
+        return;
+    }
+    DeleteLocalInt(oPC, "RDOarrollando");
+    effect e = GetFirstEffect(oPC);
+    while (GetIsEffectValid(e))
+    {
+        if (GetEffectTag(e) == "RDOarrollar") RemoveEffect(oPC, e);
+        e = GetNextEffect(oPC);
+    }
+    if (bDejo && !GetIsDead(oPC))
+    {
+        DeleteLocalInt(oPC, "Overrun");
+        FloatingTextStringOnCreature("¡Interrumpiste la arremetida y pierdes el equilibrio!", oPC, FALSE);
+        AssignCommand(oPC, ClearAllActions(TRUE));
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, ExtraordinaryEffect(EffectKnockdown()), oPC, 6.0);
+    }
+}
+
 void DoOverrun(object oPC, object oTarget, location lTarget, int nGenerateAoO = TRUE, int nExtraBonus = 0, int nAvoid = TRUE, int nCounter = TRUE)
 {
     effect eCharge = SupernaturalEffect(EffectMovementSpeedIncrease(99)); // Just to speed things up a bit
-    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eCharge, oPC, 5.0);
+    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, TagEffect(eCharge, "RDOarrollar"), oPC, 5.0);
+    SetLocalInt(oPC, "RDOarrollando", TRUE);
     SetLocalInt(oPC, "Overrun", 2); // This tells _DoOverrunCheck it's a valid call
     float fLength = GetDistanceBetweenLocations(GetLocation(oPC), lTarget);
     vector vOrigin = GetPosition(oPC);
@@ -2041,6 +2071,9 @@ void DoOverrun(object oPC, object oTarget, location lTarget, int nGenerateAoO = 
     AssignCommand(oPC, ActionForceMoveToLocation(lTarget, TRUE));
     if (DEBUG_COMBAT_MOVE) FloatingTextStringOnCreature("DoOverrun: Distance: "+FloatToString(fLength), oPC, FALSE);
     
+    // (12/2026) la velocidad es solo para arrollar: si el jugador abandona la carrera cae derribado
+    if (GetIsPC(oPC)) DelayCommand(0.5, _RDOVigilarArrollar(oPC, lTarget, 1));
+
     // Loop over targets in the line shape
     if (DEBUG_COMBAT_MOVE) FloatingTextStringOnCreature("DoOverrun: First Target: "+GetName(oTarget), oPC, FALSE);
     while(GetIsObjectValid(oTarget)) // Find the targets
