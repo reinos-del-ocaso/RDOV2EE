@@ -12,6 +12,7 @@
 // - onClientEnter
 /////////////////
 
+#include "rdo_nwnx_inc"
 #include "RDO_const_feat"
 #include "RDO_const_skill"
 #include "inc_item_props"
@@ -336,9 +337,23 @@ void Competencias_onUnequip( object oPC, object oItem )
 
 // Handler para el evento onEnter de las competencias
 // Debe ser llamado luego de que se cree la piel en el personaje
+// (12/2026) Como en 3.5, con competencia marcial el enano suma el hacha de guerra enana y el semiorco el hacha doble orca.
+void Competencias_armaRacial( object oPC );
+void Competencias_armaRacial( object oPC )
+{
+    if( !GetHasFeat( FEAT_WEAPON_PROFICIENCY_MARTIAL, oPC ) )
+        return;
+    int nRaza = GetRacialType( oPC );
+    if( nRaza == RACIAL_TYPE_DWARF )
+        RDO_doteAgregar( oPC, Item_WEAPON_PROFICIENCY_EXOTIC_BASEVALUE + BASE_ITEM_DWARVENWARAXE );
+    else if( nRaza == RACIAL_TYPE_HALFORC )
+        RDO_doteAgregar( oPC, Item_WEAPON_PROFICIENCY_EXOTIC_BASEVALUE + BASE_ITEM_DOUBLEAXE );
+}
+
 void Competencias_onEnter( object oPC );
 void Competencias_onEnter( object oPC )
 {
+    Competencias_armaRacial( oPC );
     object oSkin = GetItemInSlot(INVENTORY_SLOT_CARMOUR, oPC);
     if (GetHasFeat(FEAT_ARMOR_PROFICIENCY_HEAVY, oPC))
         SetLocalInt(oPC, Competencias_hasArmorProfHeavy_VN, TRUE);

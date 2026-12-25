@@ -141,6 +141,14 @@ void DoRacialEquip(object oPC, int nBaseType);
  //return if PC has proficiency in an item
 int IsProficient(object oPC, int nBaseItem)
 {
+    // (12/2026) competencias exoticas del modulo: fila 27000 + tipo de arma (ver competencias_inc)
+    if((nBaseItem == BASE_ITEM_BASTARDSWORD || nBaseItem == BASE_ITEM_DIREMACE || nBaseItem == BASE_ITEM_DOUBLEAXE
+     || nBaseItem == BASE_ITEM_DWARVENWARAXE || nBaseItem == BASE_ITEM_KAMA || nBaseItem == BASE_ITEM_KATANA
+     || nBaseItem == BASE_ITEM_KUKRI || nBaseItem == BASE_ITEM_SCYTHE || nBaseItem == BASE_ITEM_SHURIKEN
+     || nBaseItem == BASE_ITEM_TWOBLADEDSWORD || nBaseItem == BASE_ITEM_WHIP)
+     && GetHasFeat(27000 + nBaseItem, oPC))
+        return TRUE;
+
     switch(nBaseItem)
     {
         //special case: counts as simple for chitine
