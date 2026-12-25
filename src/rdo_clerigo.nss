@@ -52,6 +52,20 @@ string RDO_ciudadArea( object oArea ) {
     return "";
 }
 
+// Para interiores sin guardias (tiendas, templos): la ciudad por el nombre del area.
+string RDO_ciudadPorNombre( object oArea ) {
+    string s = GetName( oArea );
+    if( FindSubString( s, "Brosna" ) >= 0 )
+        return "bro";
+    if( FindSubString( s, "Tobaro" ) >= 0 )
+        return "tob";
+    if( FindSubString( s, "Bria" ) >= 0 )
+        return "bria";
+    if( FindSubString( s, "Mror" ) >= 0 )
+        return "mror";
+    return "benz"; // clerigo de Ilmater
+}
+
 int RDO_merecePedido( object o ) {
     if( GetIsPC( o ) || GetIsDM( o ) || GetIsDMPossessed( o ) || GetIsObjectValid( GetMaster( o ) ) )
         return FALSE;
@@ -77,11 +91,18 @@ void RDO_estado( object oArea, int nEstado ) {
 
 void RDO_anotar( object oCaido ) {
     object oArea = GetArea( oCaido );
-    if( !GetIsObjectValid( oArea ) || !RDO_merecePedido( oCaido ) || RDO_ciudadArea( oArea ) == "" )
+    if( !GetIsObjectValid( oArea ) || !RDO_merecePedido( oCaido ) )
         return;
+    string sCiudad = RDO_ciudadArea( oArea );
+    if( sCiudad == "" ) {
+        // sin guardias solo en interiores: el clerigo aparecera solo a los 10 minutos
+        if( !GetIsAreaInterior( oArea ) )
+            return;
+        sCiudad = RDO_ciudadPorNombre( oArea );
+    }
     SetIsDestroyable( FALSE, TRUE, FALSE ); // OBJECT_SELF es el caido: queda el cuerpo
     if( GetLocalInt( oArea, "RDOclEstado" ) == RDO_CL_LIBRE )
-        SetLocalString( oArea, "RDOclCiudad", RDO_ciudadArea( oArea ) );
+        SetLocalString( oArea, "RDOclCiudad", sCiudad );
     DeleteLocalInt( oCaido, "RDOclIntentos" );
     int n = GetLocalInt( oArea, "RDOclN" ) + 1;
     SetLocalInt( oArea, "RDOclN", n );
@@ -205,6 +226,8 @@ object RDO_crearClerigo( string sCiudad, location l ) {
     object o = CreateObject( OBJECT_TYPE_CREATURE, sResref, l );
     SetName( o, sNombre );
     SetLocalInt( o, "RDOclTemp", TRUE );
+    SetLocalInt( o, "RDOrevivido", TRUE ); // sin premio
+    SetPlotFlag( o, TRUE );                // no se lo puede atacar ni matar
     SetLootable( o, FALSE );
     return o;
 }
@@ -213,6 +236,7 @@ void RDO_revivir( object o ) {
     ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectResurrection(), o );
     ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectHeal( GetMaxHitPoints( o ) ), o );
     ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_RAISE_DEAD ), GetLocation( o ) );
+    DelayCommand( 0.5, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_HEALING_G ), o ) );
     AssignCommand( o, SetIsDestroyable( TRUE, TRUE, TRUE ) );
     SetLocalInt( o, "RDOrevivido", TRUE ); // no vuelve a dar premio
 }
