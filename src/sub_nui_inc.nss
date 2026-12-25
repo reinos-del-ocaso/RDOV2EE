@@ -235,28 +235,47 @@ void SUB_abrirInventario(object oPJ);
 void SUB_abrirInventario(object oPJ)
 {
     json jNom = JsonArray();
+    json jOk = JsonArray();
+    json jNo = JsonArray();       // los que no se pueden vender van al final, con el motivo
     int n = 0;
+    int nNo = 0;
     object oItem = GetFirstItemInInventory(oPJ);
-    while (GetIsObjectValid(oItem) && n < 120)
+    while (GetIsObjectValid(oItem) && n + nNo < 150)
     {
-        if (SUB_motivo(oPJ, oItem) == "")
+        int nCant = GetItemStackSize(oItem);
+        string sNombre = GetName(oItem) + (nCant > 1 ? " (x" + IntToString(nCant) + ")" : "");
+        string sMotivo = SUB_motivo(oPJ, oItem);
+        if (sMotivo == "")
         {
-            int nCant = GetItemStackSize(oItem);
-            jNom = JsonArrayInsert(jNom, JsonString(GetName(oItem) + (nCant > 1 ? " (x" + IntToString(nCant) + ")" : "")));
+            jNom = JsonArrayInsert(jNom, JsonString(sNombre));
+            jOk = JsonArrayInsert(jOk, JsonBool(TRUE));
             SetLocalObject(oPJ, "SUBinv" + IntToString(n), oItem);
             n++;
         }
+        else
+        {
+            jNo = JsonArrayInsert(jNo, JsonString(sNombre + " - " + sMotivo));
+            nNo++;
+        }
         oItem = GetNextItemInInventory(oPJ);
     }
+    int i;
+    for (i = 0; i < nNo; i++)
+    {
+        jNom = JsonArrayInsert(jNom, JsonArrayGet(jNo, i));
+        jOk = JsonArrayInsert(jOk, JsonBool(FALSE));
+    }
     json jT = JsonArray();
-    jT = JsonArrayInsert(jT, SUB_celda(NuiLabel(NuiBind("nom"), JsonInt(NUI_HALIGN_LEFT), JsonInt(NUI_VALIGN_MIDDLE)), 300.0, TRUE));
-    jT = JsonArrayInsert(jT, SUB_celda(NuiId(NuiButton(JsonString("Elegir")), "s_elegir"), 80.0));
+    jT = JsonArrayInsert(jT, SUB_celda(NuiTooltip(NuiLabel(NuiBind("nom"), JsonInt(NUI_HALIGN_LEFT), JsonInt(NUI_VALIGN_MIDDLE)), NuiBind("nom")), 420.0, TRUE));
+    jT = JsonArrayInsert(jT, SUB_celda(NuiEnabled(NuiId(NuiButton(JsonString("Elegir")), "s_elegir"), NuiBind("ok")), 80.0));
     json jCol = JsonArray();
-    jCol = JsonArrayInsert(jCol, SUB_texto("Se listan los objetos de tu mochila que se pueden vender."));
+    jCol = JsonArrayInsert(jCol, SUB_texto("Se venden objetos de tu mochila (no los equipados): " + IntToString(n) + " de " + IntToString(n + nNo) + "."));
     jCol = JsonArrayInsert(jCol, NuiList(jT, NuiBind("n"), 30.0, TRUE, NUI_SCROLLBARS_Y));
-    int nTok = SUB_abrirVentana(oPJ, SUB_V_INV, "¿Qué quieres publicar?", jCol, 440.0, 460.0);
-    NuiSetBind(oPJ, nTok, "n", JsonInt(n));
+    int nTok = SUB_abrirVentana(oPJ, SUB_V_INV, "¿Qué quieres publicar?", jCol, 560.0, 460.0);
+    NuiSetBind(oPJ, nTok, "n", JsonInt(n + nNo));
     NuiSetBind(oPJ, nTok, "nom", jNom);
+    NuiSetBind(oPJ, nTok, "ok", jOk);
+    WriteTimestampedLogEntry("SUBASTA inventario de " + GetName(oPJ, TRUE) + ": " + IntToString(n) + " vendibles, " + IntToString(nNo) + " no");
 }
 
 void SUB_abrirPublicar(object oPJ, object oItem);

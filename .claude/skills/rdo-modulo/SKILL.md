@@ -282,3 +282,5 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 Maniobras sin accion (tambien `rdo_ev_carga`): derribar, desarmar, embestir, golpe de escudo (una por asalto, local `RDOmaniobra`; si esta lejos camina y resuelve al llegar) y arrollar (la velocidad lleva tag `RDOarrollar`; `_RDOVigilarArrollar` derriba si el jugador abandona la carrera). La presa gasta accion a proposito. `SUBFEAT_ID` de los radiales sin verificar en juego (log `MANIOBRA radial`).
 
 Limites de subastas: 10 publicaciones por jugador (CD key); 1, 3 o 7 dias, y 30 solo en compra directa.
+
+Publicar: la ventana `sub_inv` muestra toda la mochila, con el motivo de lo que no se vende; un objeto sin marca CIB (estado 0) cuenta como propio. Log `SUBASTA inventario`.

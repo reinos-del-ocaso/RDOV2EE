@@ -157,7 +157,9 @@ string SUB_motivo(object oPJ, object oItem)
     if (GetResRef(oItem) == CIB_Oro_item_RR) return "El oro no se publica.";
     if (GetPlotFlag(oItem) || GetItemCursedFlag(oItem) || GetStolenFlag(oItem)) return "Ese objeto no se puede vender.";
     if (GetLocalInt(oItem, "GRMen")) return "Ese objeto es del gremio.";
-    if (GetLocalInt(oItem, CIB_estado_VN) != CIB_estado_POSEIDO || GetLocalString(oItem, CIB_nombrePropietario_VN) != GetName(oPJ, TRUE))
+    // sin marca (objetos del equipo inicial o creados antes de terminar de entrar) se consideran propios
+    int nEstado = GetLocalInt(oItem, CIB_estado_VN);
+    if (nEstado != CIB_estado_LIBRE && (nEstado != CIB_estado_POSEIDO || GetLocalString(oItem, CIB_nombrePropietario_VN) != GetName(oPJ, TRUE)))
         return "Todavía no es tuyo.";
     if (GetHasInventory(oItem) && GetIsObjectValid(GetFirstItemInInventory(oItem))) return "Vacía el contenedor antes.";
     if (!GetIdentified(oItem)) return "Primero hay que identificarlo.";
