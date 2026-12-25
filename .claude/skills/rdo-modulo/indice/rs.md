@@ -1,4 +1,4 @@
-# Indice de `rs` (generado de 92066431; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de dbb0a83b; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rs_ade.nss (3092 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
@@ -573,6 +573,12 @@ incluye: rs_inc, area_generic
 _Package: RandomSpawn - Area_onExit handler | Author: Inquisidor | Version: 0.1 | Descripcon: Aqui esta el handler que debe ser llamado desde el onExit handler de_
 incluye: rs_inc, location_tools
 - L13 `void RS_onExit(object exitingObject)`
+
+## rs_regen_wounds.nss (98 lineas)
+_@file Regenerate X Wounds | (Masters of the Wild: A Guidebook to Barbarians, | Druids, and Rangers) | Conjuration (Healing)_
+incluye: prc_inc_spells
+- L47 `void ControlledRegeneration(object oTarget, int nRegenRate)`
+- L67 `void main()`
 
 ## rs_sgeinterface.nss (363 lineas)
 _Package: RandomSpawn - SGE interface | Author: Inquisidor | Descripcon: Toda area que pretenda generar RandomSpawn tiene un scrip asociado que | se encarga de generar encuentros con criaturas correspondientes al area. Este script,_

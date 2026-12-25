@@ -46,3 +46,7 @@ La XP de combate se acumula como **transitoria** (`SPC_xpTransitoriaPorMil_VN`, 
 - `spc_inc` marca "completada" la mision a quien recibe XP del jefe (variables `QSTid`/`QSTest`, ver `qst.md`).
 - `ips_property_inc` incluye `spc_itf` (maldiciones de items).
 - Cambiar una constante de `spc_itf.nss` afecta XP, cofres e IPS a la vez: `rdo.py incluye spc_itf`.
+
+## Pergaminos de magos (12/2026)
+
+`rdo_perg_inc.nss` (lo llama `spc_cre_ondeath`, junto al botin RTG, solo si hubo premio): un NPC con niveles de Mago tiene `RDO_PERGAMINO_CHANCE` (5 %) de dejar un pergamino de nivel 1 al maximo que puede lanzar (niveles de mago e Inteligencia), lo tenga o no. Las listas (`prc_scr_*`, en `prc8_misc.hak`) salen de `spells.2da` (Wiz_Sorc, sin subconjuros) y `des_crft_scroll.2da`: regenerarlas si cambian los conjuros. No cuentan hechiceros ni niveles de prestigio.

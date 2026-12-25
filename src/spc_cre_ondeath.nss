@@ -6,6 +6,7 @@ Esto incluye el loot y la XP.
 *******************************************************************************/
 #include "SPC_inc"
 #include "RTG_inc"
+#include "rdo_perg_inc"
 
 // Funcion que se debe llamar desde el onDeath handler de las criaturas que den experiencia.
 void SisPremioCombate_onDeath( object sujetoAgresor );
@@ -133,6 +134,10 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
 
                     // generar el tesoro
                     int reporte = RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( nivelPremio ), premioTotal, sujetoAgresor, 100.0, IntToFloat( nivelPremio ) );
+
+                    // (12/2026) los magos pueden dejar un pergamino de su nivel
+                    if( RDO_soltarPergamino( OBJECT_SELF, 100.0 ) )
+                        reporte |= 1;
 
                     // si se generó algo de tesoro y el destino del tesoro es el mismo cuerpo de la criatura, hacer que no se desvanezca hasta pasado cierto tiempo.
                     if( (reporte&1)!=0 ) {
