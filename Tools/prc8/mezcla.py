@@ -523,7 +523,7 @@ _M=_out('masterfeats'); _mo=T_('ours','masterfeats').rows[112]; _mn=max(_M.rows)
 _M.rows[_mn]={c:_mo.get(c,E) for c in _M.low}; _M.write(OUT+'/masterfeats.2da')
 _F=_out('feat')
 for _r in _F.rows.values():
-    if _r.get('label','').startswith('WeaponProficiencyExotic_') and _r.get('masterfeat')=='112': _r['masterfeat']=str(_mn)
+    if _r.get('label','').startswith('WeaponProficiencyExotic_') and _r.get('masterfeat') in('112','138'): _r['masterfeat']=str(_mn)   # 138 no existe (latigo, hacha enana)
 _F.write(OUT+'/feat.2da')
 print('filtro: dotes fuera',len(_fuera),'filas quitadas',_quitadas)
 print('exigidas por una clase (quedan):',[(f,FT.rows[f]['label']) for f in _exigidas])
