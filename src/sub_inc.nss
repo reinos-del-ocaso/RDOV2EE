@@ -193,6 +193,14 @@ void SUB_balanza(string sNombre, int nRecibe, int nDa)
 {
     CIB_registrarAdquisicion(CIB_getBalance(sNombre), nRecibe);
     CIB_registrarPerdida(CIB_getBalance(sNombre), nDa);
+    if (nRecibe <= 0 && nDa <= 0) return;
+    // (12/2026) avisa como queda, si el PJ esta conectado
+    object oPC = GetFirstPC();
+    while (GetIsObjectValid(oPC) && GetName(oPC, TRUE) != sNombre)
+        oPC = GetNextPC();
+    if (!GetIsObjectValid(oPC)) return;
+    struct CIB_Balance b = CIB_getBalance(sNombre);
+    SendMessageToPC(oPC, "Tu balanza de intercambio quedó en " + IntToString(CIB_getBalancePorcentual(b.recibido - b.dado, b)) + "%.");
 }
 
 /////////////////////////////// entregas //////////////////////////////////////
