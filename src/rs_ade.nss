@@ -2773,6 +2773,22 @@ string ADE_WildElves_Sorcerer_getCaster() {
 ////////////////////////////////// GUARDIAS ////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 
+//____________________________ Guardia / Base _________________________________
+// CRs: 1-3         Factions: Defensor
+// (12/2026) recluta comun a todas las ciudades; rdo_guardia_vestir le pone la ropa y el nombre de la ciudad
+string ADE_Guardia_Base_get();
+string ADE_Guardia_Base_get() {
+    string arregloDMDs;
+               //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
+    arregloDMDs += "001,M,023,110,????????,rdoguard01m      "; // Recluta, Fighter 1
+    arregloDMDs += "001,M,023,110,????????,rdoguard01f      "; // Recluta, Fighter 1
+    arregloDMDs += "002,M,023,110,????????,rdoguard02m      "; // Recluta, Fighter 2
+    arregloDMDs += "002,M,023,110,????????,rdoguard02f      "; // Recluta, Fighter 2
+    arregloDMDs += "003,M,023,110,????????,rdoguard03m      "; // Recluta, Fighter 3
+    arregloDMDs += "003,M,023,110,????????,rdoguard03f      "; // Recluta, Fighter 3
+    return arregloDMDs;
+}
+
 //____________________________ Guardia / Benzor _______________________________
 // CRs: 4-18        Factions: Defensor
 string ADE_Guardia_Benzor_get();

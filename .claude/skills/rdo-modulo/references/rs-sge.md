@@ -65,6 +65,9 @@ void main() {
 ```
 Los `rs_dmc_*` son la varita de control del DM (cambiar CR, periodo, forzar spawn de un SGE: `rs_dmc_sge_<zona>`).
 
+## Guardias por ciudad (12/2026, sin probar en juego)
+`FGE_Guardia_Ciudad(datos, ciudad)` (`rs_fge_inc`): `ADE_Guardia_Base_get` (recluta `rdoguard01-03 m/f`, CR 1-3) + escalera de Benzor (o la de Mror). Ciudades: `benz`, `bro`, `tob`, `bria`, `trom`, `mror`; SGE `sgeguard<ciudad>`. El local de area `RDOciudadGuardia` hace que `RS_marcarCriatura` ejecute `rdo_guardia_ves` (ropa sin propiedades y nombre; el nombre define la ciudad de infamia). La varita DM solo tiene entradas para Benzor y Mror; los de CR 4+ fuera de Benzor conservan la conversacion de Benzor.
+
 ## Problemas conocidos (via `rdo.py ade-validar`, a fecha del indice)
 
 - Descriptores de 36/37/41 caracteres (corren la tabla): `ADE_Elemental_Water/Cyclone`, `ADE_Humanoid_YuanTis_*`, `ADE_Giant_Ogro_getCaster`, `ADE_Undead_EsqueletoH_*`, `ADE_Iglesia_Malar_get`. Existen desde el commit inicial.

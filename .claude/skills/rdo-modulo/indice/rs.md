@@ -1,6 +1,6 @@
-# Indice de `rs` (generado de 75506941; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de db0a1bc4; regenerar: `python3 -I scripts/rdo.py indice`)
 
-## rs_ade.nss (3092 lineas)
+## rs_ade.nss (3108 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
 - L23 `string ADE_Aberrations_Azotamentes_get()`
 - L35 `string ADE_Aberrations_Beholder_getVariado()`
@@ -146,16 +146,17 @@ _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptore
 - L2701 `string ADE_Merc_HOrcSorcerer_get()`
 - L2724 `string ADE_WildElves_Barbarian_getMelee()`
 - L2751 `string ADE_WildElves_Sorcerer_getCaster()`
-- L2779 `string ADE_Guardia_Benzor_get()`
-- L2816 `string ADE_Guardia_Mror_get()`
-- L2839 `string ADE_Iglesia_Bane_get()`
-- L2871 `string ADE_Iglesia_Bane_getCaster()`
-- L2894 `string ADE_Iglesia_Corelion_get()`
-- L2917 `string ADE_Iglesia_Ilmater_get()`
-- L2968 `string ADE_Iglesia_Malar_get()`
-- L2991 `string ADE_Iglesia_Waukin_get()`
-- L3001 `string ADE_Iglesia_Yondalla_get()`
-- L3026 `string ADE_Dragon_Cromatico_get()`
+- L2780 `string ADE_Guardia_Base_get()`
+- L2795 `string ADE_Guardia_Benzor_get()`
+- L2832 `string ADE_Guardia_Mror_get()`
+- L2855 `string ADE_Iglesia_Bane_get()`
+- L2887 `string ADE_Iglesia_Bane_getCaster()`
+- L2910 `string ADE_Iglesia_Corelion_get()`
+- L2933 `string ADE_Iglesia_Ilmater_get()`
+- L2984 `string ADE_Iglesia_Malar_get()`
+- L3007 `string ADE_Iglesia_Waukin_get()`
+- L3017 `string ADE_Iglesia_Yondalla_get()`
+- L3042 `string ADE_Dragon_Cromatico_get()`
 
 ## rs_dmc_apur_d20.nss (6 lineas)
 incluye: rs_dmc_inc
@@ -453,7 +454,7 @@ _on Creature generated handler que renombra a la criatura | pakage: RandomSpawn 
 incluye: vnnpc_inc
 - L11 `void main()`
 
-## rs_fge_inc.nss (1339 lineas)
+## rs_fge_inc.nss (1354 lineas)
 _Funciones Generadoras de Encuentro | Package: Random Spawn - Funciones Generadoras de Encuentro - include | Autor: Inquisidor_
 incluye: rs_sgetools, rs_ade, handlerslist
 - L113 `void FGE_Planar_Formicida(struct RS_DatosSGE datosSGE)`
@@ -536,9 +537,10 @@ incluye: rs_sgetools, rs_ade, handlerslist
 - L1255 `string FGE_DungeonCity_getVariado()`
 - L1270 `string FGE_DungeonWild_getVariado()`
 - L1286 `string FGE_Infraoscuridad_getVariado()`
-- L1310 `void FGE_Guardia_Benzor(struct RS_DatosSGE datosSGE)`
-- L1317 `void FGE_Guardia_Mror(struct RS_DatosSGE datosSGE)`
-- L1332 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
+- L1309 `void FGE_Guardia_Ciudad(struct RS_DatosSGE datosSGE, string sCiudad)`
+- L1327 `void FGE_Guardia_Benzor(struct RS_DatosSGE datosSGE)`
+- L1333 `void FGE_Guardia_Mror(struct RS_DatosSGE datosSGE)`
+- L1347 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
 
 ## rs_inc.nss (135 lineas)
 _Package: RandomSpawn - include (very coupled) | Author: Inquisidor | Version: 0.1 | Descripcon: nombres de variables locales usadas por el RandomSpawn_
@@ -580,7 +582,7 @@ incluye: prc_inc_spells
 - L47 `void ControlledRegeneration(object oTarget, int nRegenRate)`
 - L67 `void main()`
 
-## rs_sgeinterface.nss (363 lineas)
+## rs_sgeinterface.nss (370 lineas)
 _Package: RandomSpawn - SGE interface | Author: Inquisidor | Descripcon: Toda area que pretenda generar RandomSpawn tiene un scrip asociado que | se encarga de generar encuentros con criaturas correspondientes al area. Este script,_
 incluye: rs_itf, location_tools, area_generic, dice_roll_check, resourceslist, rs_vida_inc
 - L39 `float RS_getPoderRelativoBase(int crArea)`
@@ -593,7 +595,7 @@ incluye: rs_itf, location_tools, area_generic, dice_roll_check, resourceslist, r
 - L227 `void RS_setInitalBehavior(object target, int initiativeDc, int spotDc, int listenDc)`
 - L245 `void RS_setLootCorpseMethod()`
 - L260 `void RS_marcarCriatura(struct RS_DatosSGE datosSGE, object criatura, float fraccionAporteEncuentro)`
-- L338 `void RS_copiarMarcasCriatura(object criaturaOrigen, object criaturaDestino)`
+- L345 `void RS_copiarMarcasCriatura(object criaturaOrigen, object criaturaDestino)`
 - L20 struct `RS_DatosSGE`
 consts: RS_PLANTILLA_SONDA, RS_INTENTOS_UBICACION_SONDA, RS_FRACCION_DISTANCIA_MINIMA_SONDA
 
