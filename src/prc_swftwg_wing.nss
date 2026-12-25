@@ -49,6 +49,7 @@ void AddSWWings(object oPC)
                   GetHasFeat(FEAT_DRAGON_AFFINITY_RD, oPC)      ? PRC_WING_TYPE_DRAGON_RED :
                   CREATURE_WING_TYPE_DRAGON;
     SetCreatureWingType(nWingType, oPC);
+    ExecuteScript("rdo_alas", oPC); // (12/2026)
     AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertySkillBonus(SKILL_JUMP, 10), oSkin, 9999.0);
 }
 

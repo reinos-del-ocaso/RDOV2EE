@@ -60,6 +60,7 @@ void main()
         SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, fDur, TRUE, -1, manif.nManifesterLevel);
         
         ChannelWings(oManifester, fDur);
+        ExecuteScript("rdo_alas", oManifester); // (12/2026)
             
     }// end if - Successfull manifestation
 }

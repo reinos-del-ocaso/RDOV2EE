@@ -665,3 +665,26 @@ _S=_out('spells')
 _S.rows[19598]['spelldesc']=_nuevo('Escuela: transmutación.\nComponentes: verbal y somático.\nAlcance: toque.\nDuración: 1 asalto por nivel de lanzador.\n\nLa criatura tocada gana 33% de velocidad de movimiento y queda flotando. Mientras dure, con la dote Volar puede elevarse o posarse (usándola sobre sí misma) y volar hasta un punto (usándola sobre el terreno).')
 _S.rows[2086]['spelldesc']=_S.rows[1568]['spelldesc']; _S.write(OUT+'/spells.2da')
 wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
+
+# (12/2026) el hak viejo daba dos dotes propias (sin efecto) por nivel de clase; al mezclar quedaron como Ataque
+# poderoso (28) y mejorado (19) reales y gratis. Se quitan esas concesiones automaticas (List 3).
+_q=[]
+for p in glob.glob(OUT+'/cls_feat_*.2da'):
+    t=Tab(p)
+    q=[r for i,r in sorted(t.rows.items()) if not (r.get('featlabel','').startswith('FEAT_NEW_') and r.get('featindex') in('19','28') and r.get('list')=='3')]
+    if len(q)!=len(t.rows):
+        _q.append((os.path.basename(p)[9:-4],len(t.rows)-len(q))); t.rows=dict(enumerate(q)); t.write(p)
+print('ataque poderoso gratis, quitado de',sorted(_q))
+
+# (12/2026) Volar (27133) ya no se da por nivel: la otorga el script al tener alas o recibir el conjuro Volar.
+# Montar (27134) se da a nivel 1 en todas las clases base.
+_BASES=('barb','bard','cler','druid','fight','monk','pal','rang','rog','sorc','swash','wiz')
+for p in glob.glob(OUT+'/cls_feat_*.2da'):
+    t=Tab(p); n=os.path.basename(p)[9:-4].lower()
+    q=[r for i,r in sorted(t.rows.items()) if r.get('featindex') not in('27133','27134')]
+    nuevo=n in _BASES
+    if len(q)==len(t.rows) and not nuevo: continue
+    if nuevo:
+        f=dict.fromkeys(t.low,'****')
+        f.update(featlabel='FEAT_RIDE',featindex='27134',list='3',grantedonlevel='1',onmenu='1'); q.append(f)
+    t.rows=dict(enumerate(q)); t.write(p)

@@ -271,6 +271,39 @@ void reparar( object oPC ) {
     DelayCommand( 1.0, devolverXP( oPC ) );
 }
 
+// (12/2026) Volar se daba a todos por nivel: se quita una sola vez a quien no tiene alas. Montar es de nivel 1.
+int tieneConjuroVolar( object oPC ) {
+    int nPos, nNivel, i;
+    for( nPos = 1; nPos <= 8; nPos++ ) {
+        int nClase = GetClassByPosition( nPos, oPC );
+        if( nClase == CLASS_TYPE_INVALID )
+            continue;
+        for( nNivel = 0; nNivel <= 9; nNivel++ ) {
+            for( i = 0; i < GetKnownSpellCount( oPC, nClase, nNivel ); i++ )
+                if( GetKnownSpellId( oPC, nClase, nNivel, i ) == 19598 )
+                    return TRUE;
+            for( i = 0; i < GetMemorizedSpellCountByLevel( oPC, nClase, nNivel ); i++ )
+                if( GetMemorizedSpellId( oPC, nClase, nNivel, i ) == 19598 )
+                    return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+void ajustarVueloYMonta( object oPC ) {
+    RDO_doteAgregar( oPC, 27134 );
+    sqlquery q = SqlPrepareQueryObject( oPC, "CREATE TABLE IF NOT EXISTS rdo_volar(hecho INTEGER)" );
+    SqlStep( q );
+    q = SqlPrepareQueryObject( oPC, "SELECT hecho FROM rdo_volar" );
+    if( SqlStep( q ) )
+        return;
+    q = SqlPrepareQueryObject( oPC, "INSERT INTO rdo_volar VALUES(1)" );
+    SqlStep( q );
+    int nAlas = GetCreatureWingType( oPC );
+    if( ( nAlas <= 0 || nAlas >= 60 ) && !tieneConjuroVolar( oPC ) ) // al lanzador no se le quita nunca
+        RDO_doteQuitar( oPC, 27133 );
+}
+
 void main() {
     object oPC = OBJECT_SELF;
     if( !GetIsObjectValid( oPC ) || !GetIsPC( oPC ) || GetIsDM( oPC ) || !RDO_nwnxCreature() )

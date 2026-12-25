@@ -217,6 +217,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 
 ## Manual del jugador (GitHub Pages, 12/2026)
 
+- **Regla: al agregar, activar o modificar clases, conjuros, dotes, dominios o sus textos, hay que regenerar el manual en el mismo PR.**
 - `docs/` es **generado**: no lo edites a mano. Lo arma `Tools/manual/generar.py` (clases, dotes, conjuros, dominios; HTML estatico).
 - Regenerar cuando cambien los 2da o el TLK: `python3 -I Tools/manual/generar.py --2da <2da del hak> --2da <2da de PRC8> --2da <2da del juego base> --tlk rdo_prc8.tlk --dialog <dialog.tlk en español>`. El orden de los `--2da` es la prioridad; sin los del juego base quedan vacios ataque y salvaciones.
 - Se publica con GitHub Pages (rama `main`, carpeta `/docs`); no pasa por el servidor del juego ni genera version del modulo.
@@ -229,3 +230,9 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Sale con `NWNX_Creature_DoItemCastSpell`: sin accion (no corta el modo contraconjuro) ni espacios, con conjuro, objetivo y nivel puestos por el motor. No usar `ExecuteScript` del script de impacto (pierde nivel y objetivo en los que no usan los wrappers de PRC).
 - `prc_prespell` deja pasar ese lanzamiento (local `RDOcontraLibre`): sin eso el chequeo anti-abuso de contraconjuro del spellhook lo frena.
 - Necesita el hak y el TLK nuevos en el servidor.
+
+## Volar y Montar (12/2026, sin probar en juego)
+
+- Volar (27133) no esta en ninguna tabla de clase: la da `Fly_otorgarDote` (`fly_inc`) al tener alas (`Fly_revisarAlas`, script `rdo_alas`, al entrar, subir de nivel, descansar y desplegar alas; ignora polimorfismo y Shifter; sin heartbeat) o al lanzar/recibir `sp_fly`.
+- Usar Volar no gasta accion: `rdo_ev_volar` (`NWNX_ON_USE_FEAT_BEFORE`) cancela el uso y corre `feat_fly` con locales `RDOvolar*`; la animacion es el unico costo.
+- Montar (27134): nivel 1 en todas las clases base (final de `mezcla.py`). `rdo_migrar` la agrega a los PJ viejos y les quita Volar una vez si no tienen alas ni el conjuro Volar (conocido o memorizado).

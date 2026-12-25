@@ -1,5 +1,7 @@
 #include "Phenos_inc"
 #include "rdo_aire_inc"
+#include "rdo_nwnx_inc"
+#include "rdo_const_feat"
 #include "RdO_spell_const"
 #include "Horses_inc"
 
@@ -11,6 +13,36 @@ int Fly_GetCanFly( object oPC = OBJECT_SELF )
 {
     int wingModel = GetCreatureWingType(oPC);
     return (GetHasSpellEffect(SPELL_FLY, oPC) || (wingModel > 0 && wingModel < 60));
+}
+
+// (12/2026) La dote Volar ya no se da por nivel: la recibe quien tiene alas o lanza o recibe el conjuro Volar.
+void Fly_otorgarDote( object oPC );
+void Fly_otorgarDote( object oPC )
+{
+    if (!GetIsPC(oPC) || GetIsDM(oPC) || GetHasFeat(FEAT_FLY, oPC, TRUE))
+        return;
+    RDO_doteAgregar(oPC, FEAT_FLY);
+    if (GetHasFeat(FEAT_FLY, oPC, TRUE))
+        SendMessageToPC(oPC, "Aprendiste a volar: tenes la dote Volar.");
+}
+
+// Las alas de una forma polimorfada o cambiada son prestadas: no ensenan a volar.
+void Fly_revisarAlas( object oPC );
+void Fly_revisarAlas( object oPC )
+{
+    if (GetHasFeat(FEAT_FLY, oPC, TRUE))
+        return;
+    int wingModel = GetCreatureWingType(oPC);
+    if (wingModel <= 0 || wingModel >= 60 || GetPersistantLocalInt(oPC, "nPCShifted"))
+        return;
+    effect e = GetFirstEffect(oPC);
+    while (GetIsEffectValid(e))
+    {
+        if (GetEffectType(e) == EFFECT_TYPE_POLYMORPH)
+            return;
+        e = GetNextEffect(oPC);
+    }
+    Fly_otorgarDote(oPC);
 }
 
 // Devuelve si el personaje puede flotar (quedarse en el lugar flotando es algo que no se puede hacer con alas)

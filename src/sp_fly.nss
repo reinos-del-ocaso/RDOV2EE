@@ -32,6 +32,8 @@ void main()
             effect eLink = EffectLinkEffects( eVis, eSpeed );
             ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration));
 
+            Fly_otorgarDote( OBJECT_SELF ); // (12/2026)
+            Fly_otorgarDote( oTarget );
             Fly_StartHovering( oTarget );
             DelayCommand(RoundsToSeconds(nDuration), Fly_StopHovering( oTarget ));
         }
