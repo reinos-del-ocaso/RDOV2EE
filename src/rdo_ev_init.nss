@@ -7,6 +7,7 @@ void main() {
     if( !RDO_nwnxEventos() )
         return;
     NWNX_Events_SubscribeEvent( "NWNX_ON_INPUT_CAST_SPELL_BEFORE", "rdo_ev_arcana" ); // Archmage: fuego arcano y aptitud sortilega
+    NWNX_Events_SubscribeEvent( "NWNX_ON_CAST_SPELL_AFTER", "rdo_ev_contra" ); // Archimago: maestria del contraconjuro
     NWNX_Events_SubscribeEvent( "NWNX_ON_BARTER_START_AFTER", "rdo_ev_trade" ); // oro en el intercambio entre jugadores -> bolsa del sistema
     NWNX_Events_SubscribeEvent( "NWNX_ON_BARTER_END_AFTER", "rdo_ev_trade" );
     NWNX_Events_SubscribeEvent( "NWNX_ON_INVENTORY_REMOVE_GOLD_BEFORE", "rdo_ev_oro" ); // oro tirado -> bolsa del sistema
