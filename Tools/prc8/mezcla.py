@@ -651,3 +651,17 @@ for _i,_n in _WP.items():
 _F.write(OUT+'/feat.2da')
 wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
 print('competencias por arma',len(_WP))
+
+# (12/2026) Archimago: Maestria del contraconjuro (arcano superior) y descripciones que faltaban de Volar y Doblar a muerto
+_F=_out('feat'); _r=dict(_F.rows[3006])
+_r['label']='FEAT_MASTERY_COUNTERSPELL'; _r['constant']='FEAT_MASTERY_COUNTERSPELL'; _r['minspelllvl']='7'
+_r['feat']=_nuevo('Maestría del contraconjuro')
+_r['description']=_nuevo('Tipo de dote: de clase (Archimago)\nRequisitos: lanzar conjuros arcanos de nivel 7\nCoste: al elegirla perdés de forma permanente un espacio de conjuro arcano de nivel 7.\n\nBeneficio: cuando contrarrestás un conjuro, lo devolvés. Si es ofensivo se lanza contra quien lo intentó; si es de ayuda, sobre vos. Usa tu nivel de lanzador y respeta tu Maestría de formas y de los elementos. No gasta más espacios que el contraconjuro.\n\nUso: automático.')
+_F.rows[27151]=_r; _F.write(OUT+'/feat.2da')
+_C=_out('cls_feat_arch'); _n=max(_C.rows)+1
+_c=dict(_C.rows[2]); _c['featlabel']='FEAT_MASTERY_COUNTERSPELL'; _c['featindex']='27151'
+_C.rows[_n]=_c; _C.write(OUT+'/cls_feat_arch.2da')
+_S=_out('spells')
+_S.rows[19598]['spelldesc']=_nuevo('Escuela: transmutación.\nComponentes: verbal y somático.\nAlcance: toque.\nDuración: 1 asalto por nivel de lanzador.\n\nLa criatura tocada gana 33% de velocidad de movimiento y queda flotando. Mientras dure, con la dote Volar puede elevarse o posarse (usándola sobre sí misma) y volar hasta un punto (usándola sobre el terreno).')
+_S.rows[2086]['spelldesc']=_S.rows[1568]['spelldesc']; _S.write(OUT+'/spells.2da')
+wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
