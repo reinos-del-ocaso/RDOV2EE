@@ -688,3 +688,11 @@ for p in glob.glob(OUT+'/cls_feat_*.2da'):
         f=dict.fromkeys(t.low,'****')
         f.update(featlabel='FEAT_RIDE',featindex='27134',list='3',grantedonlevel='1',onmenu='1'); q.append(f)
     t.rows=dict(enumerate(q)); t.write(p)
+
+# (12/2026) Estilos de combate variados (2892, ACP): los estilos se cambian desde el menu de oficios; ninguna clase la da.
+_q=[]
+for p in glob.glob(OUT+'/cls_feat_*.2da'):
+    t=Tab(p)
+    q=[r for i,r in sorted(t.rows.items()) if r.get('featindex')!='2892']
+    if len(q)!=len(t.rows): _q.append(p); t.rows=dict(enumerate(q)); t.write(p)
+print('estilos variados: tablas cambiadas',len(_q))
