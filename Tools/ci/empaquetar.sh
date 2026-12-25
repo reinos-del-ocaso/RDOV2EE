@@ -18,7 +18,7 @@ for ((i = 0; i < PARTES; i++)); do
     [ -s "$lista" ] || { echo "::error::Falta la parte $i de la compilación"; exit 1; }
 done
 declare -A HAY=()
-for f in "$OUT"/ncs/*.ncs; do n=$(basename "$f" .ncs); HAY["${n,,}"]=1; done
+for f in "$OUT"/ncs/*.ncs; do n=${f##*/}; n=${n%.ncs}; HAY["${n,,}"]=1; done
 faltan=0
 while IFS= read -r n; do
     [ -n "${HAY[$n]:-}" ] || { echo "Falta el compilado de $n"; faltan=$((faltan + 1)); }
@@ -43,6 +43,7 @@ for carpeta, extension in ((src, ""), (ncs, ".ncs")):
             shutil.copyfile(ruta, os.path.join(destino, nombre.lower()))
 PY
 
+echo "Archivos copiados a los $SECONDS s"
 rm -f "$OUT/$MODULE_NAME.mod"
 # shellcheck disable=SC2086
 "$ERF" $ERF_ARGS -f "$OUT/$MODULE_NAME.mod" "$STAGE"

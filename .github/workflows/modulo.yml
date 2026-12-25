@@ -73,7 +73,16 @@ jobs:
   build:
     needs: compilar
     runs-on: ubuntu-latest
+    # Empaquetar en el mismo contenedor: en la máquina de GitHub tardaba el triple.
+    container:
+      image: urothis/nwserver:8193.37-bookworm
+      options: --user root --entrypoint ""
     steps:
+      - name: Dependencias (libsqlite3 para nwn_erf, python3 para copiar rápido)
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends libsqlite3-0 ca-certificates python3
+
       - uses: actions/checkout@v4
 
       - name: Juntar los .ncs compilados
