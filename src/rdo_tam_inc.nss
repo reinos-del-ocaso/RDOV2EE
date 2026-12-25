@@ -7,6 +7,8 @@
 // Velocidad por categoría de tamaño ganada o perdida (cambiar acá)
 const float RDO_VEL_AGRANDADO = 1.333; // 30 pies -> 40
 const float RDO_VEL_REDUCIDO  = 0.667; // 30 pies -> 20
+// Daño del arma según el tamaño (3.5): la diferencia con el dado normal, como efecto aparte
+void RDO_tamArma(object oCriatura, int nCambio);
 // Deja tamaño, aspecto y velocidad de la criatura según sus efectos de tamaño
 void RDO_tamAjustar(object oCriatura);
 
@@ -25,6 +27,55 @@ int RDO_tamCambio(object oCriatura)
         e = GetNextEffect(oCriatura);
     }
     return bSube - bBaja;
+}
+
+// El juego no cambia el dado del arma con el tamaño. Se calcula sobre el arma de la mano principal.
+void RDO_tamArma(object oCriatura, int nCambio)
+{
+    effect e = GetFirstEffect(oCriatura);
+    while (GetIsEffectValid(e))
+    {
+        if (GetEffectTag(e) == "RDO_TAM_ARMA")
+            RemoveEffect(oCriatura, e);
+        e = GetNextEffect(oCriatura);
+    }
+
+    object oArma = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oCriatura);
+    if (!nCambio || !GetIsObjectValid(oArma))
+        return;
+    int nBase = GetBaseItemType(oArma);
+    int nDados = StringToInt(Get2DAString("baseitems", "NumDice", nBase));
+    int nCaras = StringToInt(Get2DAString("baseitems", "DieToRoll", nBase));
+    if (!nDados || !nCaras)
+        return;
+
+    int nTipo = DAMAGE_TYPE_SLASHING;
+    int nArma = StringToInt(Get2DAString("baseitems", "WeaponType", nBase));
+    if (nArma == 1) nTipo = DAMAGE_TYPE_PIERCING;
+    if (nArma == 2 || nArma == 5) nTipo = DAMAGE_TYPE_BLUDGEONING;
+
+    int nTotal = nDados * 100 + nCaras; // 2d6 = 206
+    int nBono = 0;
+    if (nCambio > 0)
+    {
+        switch (nTotal)
+        {
+            case 102: case 103: case 104: case 106: nBono = DAMAGE_BONUS_1; break; // 1d6 -> 1d8
+            case 204: nBono = DAMAGE_BONUS_2; break;   // 2d4 -> 2d6
+            case 108: nBono = DAMAGE_BONUS_1d4; break; // 1d8 -> 2d6
+            case 110: case 206: nBono = DAMAGE_BONUS_1d6; break; // 1d10 -> 2d8, 2d6 -> 3d6
+            case 112: nBono = DAMAGE_BONUS_1d8; break; // 1d12 -> 3d6
+        }
+        if (nBono)
+            e = EffectDamageIncrease(nBono, nTipo);
+    }
+    else
+    {
+        nBono = (nTotal == 204 || nTotal == 206) ? 2 : 1; // 1d8 -> 1d6, 2d6 -> 1d10
+        e = EffectDamageDecrease(nBono, nTipo);
+    }
+    if (nBono)
+        ApplyEffectToObject(DURATION_TYPE_PERMANENT, TagEffect(SupernaturalEffect(e), "RDO_TAM_ARMA"), oCriatura);
 }
 
 void RDO_tamAjustar(object oCriatura)
@@ -74,5 +125,6 @@ void RDO_tamAjustar(object oCriatura)
         if (nCambio > 0) fVel = RDO_VEL_AGRANDADO;
         if (nCambio < 0) fVel = RDO_VEL_REDUCIDO;
         NWNX_Creature_SetMovementRateFactorModifier(oCriatura, fVel);
+        RDO_tamArma(oCriatura, nCambio); // tambien al cambiar de arma
     }
 }

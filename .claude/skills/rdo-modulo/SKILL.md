@@ -246,6 +246,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 ## Tamaño y velocidad (12/2026, sin probar en juego)
 
 - Todo pasa por `RDO_tamAjustar` (`rdo_tam_inc`): lee los efectos (`PRC_SIZE_INCREASE`/`PRC_SIZE_DECREASE`/`RDO_TAM_SUBE`), pone el tamaño real (NWNX SetSize), la escala visual y el multiplicador de velocidad. Lo disparan los eventos NWNX de efecto aplicado/quitado (`rdo_tam_ev`) y la entrada (`rdo_tam_ent`). Para un conjuro nuevo de tamaño alcanza con etiquetar su efecto.
-- Velocidad: la de raza (enano, gnomo, mediano 20 pies) la pone PRC (`prc_speed`, switch `PRC_PNP_RACIAL_SPEED` del modulo): no sumarla otra vez. Armadura pesada frena x0,666 siempre salvo enanos, con aviso (`prc_speed`). Tamaño: agrandado x1,333, reducido x0,667 (`rdo_tam_inc`; decision del responsable). La Carga (`DoCharge`) duplica la velocidad 6 s.
+- Velocidad: la de raza (enano, gnomo, mediano 20 pies) la pone PRC (`prc_speed`, switch `PRC_PNP_RACIAL_SPEED` del modulo): no sumarla otra vez. Armadura pesada frena x0,666 siempre salvo enanos, con aviso (`prc_speed`). Tamaño: agrandado x1,333, reducido x0,667 (`rdo_tam_inc`; decision del responsable). La Carga de PRC ya duplica la velocidad (`_ChargeAttack`).
+- El dado del arma no cambia solo: `RDO_tamArma` suma/resta la diferencia (efecto `RDO_TAM_ARMA`) y se recalcula al equipar/quitar (`mod_onequip`, `mod_onunequip`) y al disipar.
 - Con tamaño real el motor aplica ataque y CA, por eso `EffectSizeChange` ya no los suma si hay NWNX.
 - Psionicos y maniobras (Expansion, Compression, Giant's Stance) no se usan.

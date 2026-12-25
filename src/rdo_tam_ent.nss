@@ -1,4 +1,4 @@
-// (12/2026) Al entrar: tamaño y velocidad según los efectos que traiga.
+// (12/2026) Al entrar y al equipar o quitar: tamaño y velocidad según los efectos que traiga.
 #include "rdo_tam_inc"
 
 void main()
