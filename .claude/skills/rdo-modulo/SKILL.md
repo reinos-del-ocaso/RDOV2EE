@@ -250,3 +250,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - El dado del arma no cambia solo: `RDO_tamArma` suma/resta la diferencia (efecto `RDO_TAM_ARMA`) y se recalcula al equipar/quitar (`mod_onequip`, `mod_onunequip`) y al disipar.
 - Con tamaño real el motor aplica ataque y CA, por eso `EffectSizeChange` ya no los suma si hay NWNX.
 - Psionicos y maniobras (Expansion, Compression, Giant's Stance) no se usan.
+
+## Personajes rehechos y UUID (12/2026)
+
+- Borrar y recrear un PJ cambia su `GetObjectUUID`. Todo dato persistente por UUID (gremio `grm_miembro`/`grm_objeto`, apodos `nom_nombre`) tiene que mudarse en `GRM_vincularRehecho` (`grm_inc`, lo llama `grm_enter`). Si agregas otra tabla por UUID, sumala ahi.
