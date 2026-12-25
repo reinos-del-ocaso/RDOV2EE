@@ -277,7 +277,7 @@ void SUB_abrirPublicar(object oPJ, object oItem)
     jCol = JsonArrayInsert(jCol, NuiHeight(NuiWidth(NuiCombo(SUB_entrada(SUB_entrada(JsonArray(), "Compra directa", 0), "Subasta", 1), NuiBind("tipo")), 220.0), 32.0));
     jCol = JsonArrayInsert(jCol, SUB_texto("Precio (o puja inicial en subasta):"));
     jCol = JsonArrayInsert(jCol, NuiHeight(NuiWidth(NuiTextEdit(JsonString("Precio"), NuiBind("precio"), 9, FALSE), 220.0), 32.0));
-    jCol = JsonArrayInsert(jCol, NuiHeight(NuiWidth(NuiCombo(SUB_entrada(SUB_entrada(SUB_entrada(JsonArray(), "1 día", 1), "3 días", 3), "7 días", 7), NuiBind("dias")), 220.0), 32.0));
+    jCol = JsonArrayInsert(jCol, NuiHeight(NuiWidth(NuiCombo(SUB_entrada(SUB_entrada(SUB_entrada(SUB_entrada(JsonArray(), "1 día", 1), "3 días", 3), "7 días", 7), "30 días (compra directa)", 30), NuiBind("dias")), 220.0), 32.0));
     jCol = JsonArrayInsert(jCol, SUB_texto("Cobras en " + SUB_nombreCiudad(sCiudad) + ", menos " + IntToString(SUB_comision(sCiudad)) + " % de impuesto."));
     jCol = JsonArrayInsert(jCol, SUB_boton("Publicar", "s_publicar", 160.0));
     int nTok = SUB_abrirVentana(oPJ, SUB_V_PUB, GetName(oItem), jCol, 420.0, 360.0);

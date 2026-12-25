@@ -1,7 +1,7 @@
 /******************************* Casa de subastas ******************************
 (12/2026) Mercado compartido: un tablon junto a cada vendedor de trampas (sub_load)
 y todo en ventanas NUI (los eventos los despacha qst_nui).
-- Publicar: compra directa o subasta, por 1, 3 o 7 dias. El objeto sale del
+- Publicar: compra directa o subasta, por 1, 3 o 7 dias (la compra directa, tambien 30). El objeto sale del
   inventario y queda guardado en la base de campaña "rdo_subasta".
 - El mercado es uno solo. Lo que corresponde a cada uno queda en "entregas":
   lo del VENDEDOR (oro de la venta, objeto vencido o retirado) se retira solo en
@@ -18,7 +18,7 @@ y todo en ventanas NUI (los eventos los despacha qst_nui).
 
 const string SUB_DB = "rdo_subasta";
 const int SUB_COMISION = 5;                 // porcentaje por defecto
-const int SUB_MAX_PUBLICADOS = 10;          // por personaje
+const int SUB_MAX_PUBLICADOS = 10;          // por jugador (cuenta), entre todos sus personajes
 const int SUB_PRECIO_MAXIMO = 10000000;
 const int SUB_PUJA_MINIMA = 5;              // porcentaje sobre la puja anterior
 const int SUB_DIRECTA = 0;
@@ -373,8 +373,10 @@ string SUB_publicar(object oPJ, object oItem, int nTipo, int nPrecio, int nDias,
     string s = SUB_motivo(oPJ, oItem);
     if (s != "") return s;
     if (nPrecio < 1 || nPrecio > SUB_PRECIO_MAXIMO) return "El precio debe estar entre 1 y " + IntToString(SUB_PRECIO_MAXIMO) + ".";
-    sqlquery q = SUB_q("SELECT COUNT(*) FROM sub WHERE vend = @v;");
-    SqlBindString(q, "@v", SUB_clave(oPJ));
+    if (nDias != 1 && nDias != 3 && nDias != 7 && !(nDias == 30 && nTipo == SUB_DIRECTA))
+        return "Las subastas duran 1, 3 o 7 días; solo la compra directa puede quedar 30.";
+    sqlquery q = SUB_q("SELECT COUNT(*) FROM sub WHERE cuenta = @v;");
+    SqlBindString(q, "@v", GetPCPublicCDKey(oPJ));
     if (SqlStep(q) && SqlGetInt(q, 0) >= SUB_MAX_PUBLICADOS) return "Ya tienes " + IntToString(SUB_MAX_PUBLICADOS) + " objetos publicados.";
     int nValor = CIB_getItemGenuineGoldValue(oItem);
     if (!SUB_admite(GetName(oPJ, TRUE), SUB_neto(nPrecio, sCiudad) - nValor))

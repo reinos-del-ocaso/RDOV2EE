@@ -4,7 +4,7 @@
 Uso: python3 -I Tools/manual/generar.py --2da DIR_DEL_HAK [--2da DIR_PRC8] --2da DIR_JUEGO_BASE --tlk rdo_prc8.tlk --dialog dialog.tlk
 Los --2da se miran en orden (primero el hak del modulo, despues los de PRC8). dialog.tlk es el del juego en español.
 """
-import argparse, html, os, re, shlex, struct, sys, unicodedata
+import argparse, difflib, html, os, re, shlex, struct, sys, unicodedata
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--2da", dest="dirs", action="append", required=True)
@@ -102,11 +102,74 @@ for i in sorted(x for x in visibles if x is not None and nom_dote(x)):
     canon[i] = por_texto.setdefault(clave, i)
 DOTES = sorted(set(canon.values()), key=lambda i: orden(nom_dote(i)))
 
+# (12/2026) las dotes que solo repiten lo mismo por arma, escuela, habilidad, etc. salen como una sola entrada con sus opciones;
+# si lo que hace cada opcion es distinto (descripciones poco parecidas) quedan separadas
+VARIANTE = re.compile(r"^(.*?)\s*(?::\s*(.+)|\((.+)\))$")
+def partir(n):
+    m = VARIANTE.match(n)
+    return (m.group(1), m.group(2) or m.group(3)) if m else (n, "")
+def huella(i, opcion):
+    t = T(FEAT[i].get("description")).lower()
+    for w in [opcion.lower()] + [w for w in opcion.lower().split() if len(w) > 3]:
+        if w:
+            t = t.replace(w, "")
+    return re.sub(r"[\d\s+]+", " ", t)
+def parecidas(a, b):
+    m = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    return m.real_quick_ratio() >= 0.8 and m.quick_ratio() >= 0.8 and m.ratio() >= 0.8
+familias = {}
+for i in DOTES:
+    familia, opcion = partir(nom_dote(i))
+    if opcion:
+        familias.setdefault(familia, []).append((i, opcion))
+grupo, opciones = {}, {}        # dote -> entrada que la representa; entrada -> [(dote, opcion)]
+for familia, l in familias.items():
+    clases_ = []
+    for i, opcion in l:
+        h = huella(i, opcion)
+        for c in clases_:
+            if parecidas(c[0], h):
+                c[1].append((i, opcion))
+                break
+        else:
+            clases_.append((h, [(i, opcion)]))
+    for _, miembros in clases_:
+        if len(miembros) >= 3:
+            opciones[miembros[0][0]] = miembros
+            for i, _ in miembros:
+                grupo[i] = miembros[0][0]
+def nom_entrada(i):
+    return partir(nom_dote(i))[0] if i in opciones else nom_dote(i)
+canon = {d: grupo.get(c, c) for d, c in canon.items()}
+DOTES = sorted(set(canon.values()), key=lambda i: orden(nom_entrada(i)))
+
 def enlace_dote(i, desde=""):
     n = nom_dote(i)
     if not n:
         return ""
     return '<a href="dotes.html#d%d">%s</a>' % (canon[i], E(n)) if i in canon else E(n)
+
+def enlace_entrada(i):
+    return '<a href="dotes.html#d%d">%s</a>' % (i, E(nom_entrada(i)))
+
+def requisitos_entrada(i):
+    """requisitos de una entrada condensada: los comunes, y el nombre generico cuando cambia la opcion"""
+    if i not in opciones:
+        return requisitos_dote(FEAT[i])
+    listas_ = []
+    for d, opcion in opciones[i]:
+        l = []
+        for x in requisitos_dote(FEAT[d]):
+            x = re.sub(r">([^<]*?)\s*(?::\s*%s|\(%s\))</a>" % (re.escape(E(opcion)), re.escape(E(opcion))), r">\1 (la misma opción)</a>", x)
+            if "(la misma opción)" in x:
+                x = re.sub(r'href="dotes\.html#d\d+">([^<]*) \(la misma opción\)', lambda m: 'href="dotes.html#d%d">%s (la misma opción)' % (
+                    next((canon[k] for k in canon if partir(nom_dote(k))[0] == html.unescape(m.group(1))), i), m.group(1)), x)
+            l.append(x)
+        listas_.append(l)
+    comunes = [x for x in listas_[0] if all(x in l for l in listas_)]
+    if any(len(l) != len(comunes) for l in listas_):
+        comunes.append("otros según la opción")
+    return comunes
 
 def enlace_clase(i):
     return '<a href="clase-%d.html">%s</a>' % (i, E(nom_clase(i))) if i in JUGABLES else E(nom_clase(i) or "clase %d" % i)
@@ -261,9 +324,9 @@ def pagina_clase(c, r):
     h.append("<h2>Progresión</h2>" + tabla_html(cab, filas))
     bonus = {num(x.get("featindex")) for x in tabla(r.get("bonusfeatstable", "") or "-").values()} if r.get("bonusfeatstable") else set()
     bonus |= {d for d, l, _ in dotes_de_clase[c] if l in ("1", "2")}
-    bonus = sorted({canon[d] for d in bonus if d in canon}, key=lambda i: orden(nom_dote(i)))
+    bonus = sorted({canon[d] for d in bonus if d in canon}, key=lambda i: orden(nom_entrada(i)))
     if bonus:
-        h.append("<h2>Dotes de clase que se pueden elegir</h2><p>%s</p>" % ", ".join(enlace_dote(i) for i in bonus))
+        h.append("<h2>Dotes de clase que se pueden elegir</h2><p>%s</p>" % ", ".join(enlace_entrada(i) for i in bonus))
     if c in listas:
         h.append("<h2>Conjuros</h2>" + "".join("<h3>Nivel %d</h3><p>%s</p>" % (
             n, ", ".join(enlace_conj(s) for s in sorted(listas[c][n], key=lambda s: orden(T(SPELLS[s]["name"])))))
@@ -300,13 +363,15 @@ for k, t in enumerate(TIPOS.values()):
     h.append('<section><h2 id="t%d">%s</h2>' % (k, t))
     for i in grupos[t]:
         r = FEAT[i]
-        q = requisitos_dote(r)
+        q = requisitos_entrada(i)
         cl = sorted(quien.get(i, ()), key=lambda c: orden(nom_clase(c)))
         h.append('<article id="d%d" data-n="%s" data-cl="%s" data-t="%d" data-g="%d" data-ep="%d"><h3>%s</h3>%s%s%s</article>' % (
-            i, E(orden(nom_dote(i))), " ".join("%d:%s" % x for x in sorted(modos.get(i, ()))), k, i in generales,
-            r.get("prereqepic") == "1", E(nom_dote(i)),
+            i, E(orden(" ".join(nom_dote(d) for d, _ in opciones[i]) if i in opciones else nom_dote(i))), " ".join("%d:%s" % x for x in sorted(modos.get(i, ()))), k, i in generales,
+            r.get("prereqepic") == "1", E(nom_entrada(i)),
             '<p class="req"><b>Requisitos:</b> %s</p>' % "; ".join(q) if q else "",
-            parrafos(T(r.get("description"))),
+            ('<p class="clases"><b>Opciones (%d):</b> %s</p>' % (len(opciones[i]), E(", ".join(sorted({o for _, o in opciones[i]}, key=orden))))
+             + "<p>Se elige una opción por dote; como ejemplo, la descripción de <b>%s</b>:</p>" % E(opciones[i][0][1]) if i in opciones else "")
+            + parrafos(T(r.get("description"))),
             '<p class="clases"><b>Clases:</b> %s</p>' % ", ".join(enlace_clase(c) for c in cl) if cl else ""))
     h.append("</section>")
 con_dotes = sorted({c for v in modos.values() for c, _ in v}, key=lambda c: orden(nom_clase(c)))

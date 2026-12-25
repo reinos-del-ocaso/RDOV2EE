@@ -222,6 +222,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Regenerar cuando cambien los 2da o el TLK: `python3 -I Tools/manual/generar.py --2da <2da del hak> --2da <2da de PRC8> --2da <2da del juego base> --tlk rdo_prc8.tlk --dialog <dialog.tlk en español>`. El orden de los `--2da` es la prioridad; sin los del juego base quedan vacios ataque y salvaciones.
 - Se publica con GitHub Pages (rama `main`, carpeta `/docs`); no pasa por el servidor del juego ni genera version del modulo.
 - `conjuros.html` filtra y ordena por clase y nivel (`data-niv="clase:nivel"` en cada conjuro; logica en `buscar.js`, que escribe el generador).
+- Las dotes que solo repiten lo mismo (por arma, escuela, habilidad...) salen como una sola entrada con sus opciones (`opciones` en `generar.py`: familia de 3+ con descripciones 80 % iguales); las que hacen cosas distintas quedan separadas. Es solo del manual: en el juego no cambian.
 - `dotes.html` filtra por clase, tipo (`toolscategories`), como se obtiene (`data-cl="clase:a|e"`, `data-g`) y epicas (`data-ep`).
 
 ## Archimago: Maestria del contraconjuro (12/2026, sin probar en juego)
@@ -279,3 +280,5 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 `rdo_ev_carga` (`NWNX_ON_USE_FEAT_BEFORE`, como Volar): Carga (2823), Carga con embestida (3413), carga y golpe de escudo (3256/3257) y las cargas del radial 2898 no se "lanzan": el personaje corre al objetivo (hasta 40 m, con linea de vision, una por asalto) y al llegar se corre `DoCharge`/`DoShieldCharge` con `RDOcargaLlego` (distancia recorrida, sin moverse ni esperar); si interrumpe la carrera cae derribado 6 s. Luego sigue atacando. Sin NWNX queda el camino viejo (rango medio). Derribo, desarme, etc. siguen gastando la accion.
 
 Maniobras sin accion (tambien `rdo_ev_carga`): derribar, desarmar, embestir, golpe de escudo (una por asalto, local `RDOmaniobra`; si esta lejos camina y resuelve al llegar) y arrollar (la velocidad lleva tag `RDOarrollar`; `_RDOVigilarArrollar` derriba si el jugador abandona la carrera). La presa gasta accion a proposito. `SUBFEAT_ID` de los radiales sin verificar en juego (log `MANIOBRA radial`).
+
+Limites de subastas: 10 publicaciones por jugador (CD key); 1, 3 o 7 dias, y 30 solo en compra directa.
