@@ -1,3 +1,4 @@
+#include "rdo_img_inc"
 /*:://////////////////////////////////////////////
 //:: Name Spell Touch Attack functions
 //:: FileName phs_inc_touchakk
@@ -103,22 +104,22 @@ int PHS_SpellTouchAttack(int iType, object oTarget, int bDisplayFeedback=TRUE)
     if(iType == PHS_TOUCH_MELEE)
     {
         // Perform the melee touch attack
-        iTouch = TouchAttackMelee(oTarget, bDisplayFeedback);
+        iTouch = RDO_toqueCuerpo(oTarget, bDisplayFeedback);
     }
     else if(iType == PHS_TOUCH_RANGED)
     {
         // Perform the ranged ray touch attack
-        iTouch = TouchAttackRanged(oTarget, bDisplayFeedback);
+        iTouch = RDO_toqueDistancia(oTarget, bDisplayFeedback);
     }
     else if(iType == PHS_TOUCH_RAY)
     {
         // Perform the ranged touch attack
-        iTouch = TouchAttackRanged(oTarget, bDisplayFeedback);
+        iTouch = RDO_toqueDistancia(oTarget, bDisplayFeedback);
     }
     else // Defualt to melee
     {
         // Perform the melee touch attack
-        iTouch = TouchAttackMelee(oTarget, bDisplayFeedback);
+        iTouch = RDO_toqueCuerpo(oTarget, bDisplayFeedback);
     }
 
     // Return the result (0, 1, 2)

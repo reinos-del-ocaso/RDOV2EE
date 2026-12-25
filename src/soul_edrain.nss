@@ -1,3 +1,4 @@
+#include "rdo_img_inc"
 #include "prc_alterations"
 #include "inc_soul_shift"
 
@@ -171,7 +172,7 @@ void main()
 
 
     // Do a melee touch attack.
-    int bHit = (TouchAttackMelee(oTarget,TRUE)>0) ;
+    int bHit = (RDO_toqueCuerpo(oTarget,TRUE)>0) ;
     if (!bHit)
     {
         return;

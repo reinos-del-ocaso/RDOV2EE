@@ -46,73 +46,7 @@ dead after being hit by a fireball).
 #include "nw_inc_gff"
 #include "prc_inc_spells"
 #include "prc_inc_json"
-
-// Validates and tracks mirror image alignment with master
-void TrackMirrorImage(object oSummoned)
-{
- 	if(DEBUG) DoDebug("sp_mirror >> TrackMirrorImage: Running.");
-	
-	if (!GetIsObjectValid(oSummoned)) 
-	{
-		DoDebug("sp_mirror >> TrackMirrorImage: oSummoned invalid.");
-		//SendMessageToPC(GetFirstPC(), "TrackMirrorImage >> oSummon or oMaster invalid.");
-		return;
-	}
-
-	object oMaster = GetLocalObject(oSummoned, "oMaster");
-    if (!GetIsObjectValid(oMaster)) 
-	{
-		DoDebug("sp_mirror >> TrackMirrorImage: oMaster invalid.");
-		//SendMessageToPC(GetFirstPC(), "TrackMirrorImage >> oSummon or oMaster invalid.");
-		return;
-	}	
-
-    float fRelX = GetLocalFloat(oSummoned, "rel_x");
-    float fRelY = GetLocalFloat(oSummoned, "rel_y");
-
-    vector vMaster = GetPosition(oMaster);
-    float fFacing = GetFacing(oMaster);
-    float fRadians = fFacing * 3.14159 / 180.0;
-
-    // Apply facing-based 2D rotation to the stored offset
-    float fX = vMaster.x + fRelX * cos(fRadians) - fRelY * sin(fRadians);
-    float fY = vMaster.y + fRelX * sin(fRadians) + fRelY * cos(fRadians);
-
-    location lTarget = Location(GetArea(oMaster), Vector(fX, fY, vMaster.z), fFacing);
-
-    // Ensure these commands only execute under needed context
-    AssignCommand(oSummoned, ClearAllActions());
-    AssignCommand(oSummoned, ActionJumpToLocation(lTarget));
-
-    // Schedule next update in 0.25 seconds
-    DelayCommand(0.1, TrackMirrorImage(oSummoned));
-}
-
-// Initializes the summoning and tracking system
-void StartMirrorImageTracking(object oSummoned, object oMaster)
-{
-	if (!GetIsObjectValid(oMaster))
-	{
-		DoDebug("sp_mirror >> StartMirrorImageTracking: oMaster invalid.");
-		//SendMessageToPC(GetFirstPC(), "TrackMirrorImage >> oSummon or oMaster invalid.");
-		return;
-	}	
-
-    vector vMaster = GetPosition(oMaster);
-    vector vSummoned = GetPosition(oSummoned);
-
-    float fRelX = vSummoned.x - vMaster.x;
-    float fRelY = vSummoned.y - vMaster.y;
-
-    SetLocalFloat(oSummoned, "rel_x", fRelX);
-    SetLocalFloat(oSummoned, "rel_y", fRelY);
-    SetLocalObject(oSummoned, "summoner", oMaster);
-	
-	SetLocalObject(oSummoned, "oMaster", oMaster);
-
-	if(DEBUG) DoDebug("sp_mirror >> StartMirrorImageTracking: Firing TrackMirrorImage().");
-    TrackMirrorImage(oSummoned);
-}
+#include "rdo_img_inc"
 
 void SetMirrorImageScripts(object oImage)
 {		
@@ -229,24 +163,10 @@ void MakeMoreImages(object oImage, int iImages, int nDuration)
         SetIsTemporaryFriend(OBJECT_SELF, oImage2, FALSE);
 		DelayCommand(0.0f, SetMirrorImageScripts(oImage2));
         DelayCommand(0.5f, ApplyEffectToObject(DURATION_TYPE_PERMANENT, eGhost, oImage2));
-		StartMirrorImageTracking(oImage2, OBJECT_SELF);
+        RDO_imgAgregar(oMaster, oImage2); // (12/2026) sin bucle: siguen solas
+        ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectPacified()), oImage2);
+        AssignCommand(oImage2, ActionForceFollowObject(oMaster, 1.0 + 0.3 * iPlus));
         DestroyObject(oImage2, TurnsToSeconds(nDuration)); // they dissapear after a minute per level
-    }
-}
-
-void RemoveExtraImages()
-{
-    string sImage1 = "PC_IMAGE"+ObjectToString(OBJECT_SELF)+"mirror";
-    string sImage2 = "PC_IMAGE"+ObjectToString(OBJECT_SELF)+"flurry";
-
-    object oCreature = GetFirstObjectInArea(GetArea(OBJECT_SELF));
-    while (GetIsObjectValid(oCreature))
-    {
-        if(GetTag(oCreature) == sImage1 || GetTag(oCreature) == sImage2)
-        {
-            DestroyObject(oCreature, 0.0);
-        }
-        oCreature = GetNextObjectInArea(GetArea(OBJECT_SELF));;
     }
 }
 
@@ -324,7 +244,9 @@ void main2()
 	
     SetIsTemporaryFriend(oCaster, oImage, FALSE);
     DelayCommand(0.5f, ApplyEffectToObject(DURATION_TYPE_PERMANENT, eGhost, oImage));
-	StartMirrorImageTracking(oImage, OBJECT_SELF);
+    RDO_imgAgregar(oCaster, oImage); // (12/2026)
+    ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectPacified()), oImage);
+    AssignCommand(oImage, ActionForceFollowObject(oCaster, 1.0));
     DestroyObject(oImage, TurnsToSeconds(nDuration)); // they dissapear after a minute per level
     
     --iImages; // made one already
@@ -344,7 +266,7 @@ void main()
 
 // End of Spell Cast Hook
 
-    DelayCommand(0.0, RemoveExtraImages());
+    RDO_imgBorrar(OBJECT_SELF); // (12/2026) las anteriores, sin recorrer el area
     DelayCommand(0.1, main2());
 
 	DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");

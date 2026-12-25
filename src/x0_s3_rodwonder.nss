@@ -11,6 +11,7 @@ This spell produces a random spell effect.
 //:: Created On: 11/25/2002
 //:://////////////////////////////////////////////////
 
+#include "rdo_img_inc"
 #include "x0_i0_petrify"
 #include "x0_i0_spells"
 #include "x0_i0_common"
@@ -171,7 +172,7 @@ void main()
                                           SAVING_THROW_TYPE_ELECTRICITY);
 
         //Make a ranged touch attack
-        if (nDamage > 0 && TouchAttackRanged(oTarget) > 0) {
+        if (nDamage > 0 && RDO_toqueDistancia(oTarget) > 0) {
             effect eLightning = EffectBeam(VFX_BEAM_LIGHTNING,
                                            oCaster,
                                            BODY_NODE_HAND);

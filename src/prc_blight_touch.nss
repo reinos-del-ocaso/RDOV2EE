@@ -5,6 +5,7 @@
 
 const int DISEASE_TALONAS_BLIGHT = 52;
 
+#include "rdo_img_inc"
 #include "prc_alterations"
 #include "prc_inc_spells"
 
@@ -17,7 +18,7 @@ void main()
     int iPenalty = d4(1);
 
 
-    if (TouchAttackMelee(oTarget) > 0)
+    if (RDO_toqueCuerpo(oTarget) > 0)
     {
         //Make a saving throw check
         if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, iDC, SAVING_THROW_TYPE_SPELL))

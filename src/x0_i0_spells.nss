@@ -33,6 +33,7 @@
 //Added code into spellsInflictTouchAttack to maximize for Faith Healing and Blast Infidel
 //Aaon Graywolf - Jan 6, 2003
 
+#include "rdo_img_inc"
 #include "NW_I0_SPELLS"
 #include "x0_i0_match"
 #include "x2_inc_switches"
@@ -248,7 +249,7 @@ void DoGrenade(int nDirectDamage, int nSplashDamage, int vSmallHit, int vRingHit
         happening away from where the grenade hits.
         We could convert everything to splash...
         */
-            nTouch = TouchAttackRanged(oTarget);
+            nTouch = RDO_toqueDistancia(oTarget);
 
     }
     else
@@ -565,7 +566,7 @@ void spellsInflictTouchAttack(int nDamage, int nMaxExtraDamage, int nMaximized, 
     //Declare major variables
     object oTarget = GetSpellTargetObject();
     int nMetaMagic = GetMetaMagicFeat();
-    int nTouch = TouchAttackMelee(oTarget);
+    int nTouch = RDO_toqueCuerpo(oTarget);
 
     int CasterLvl;
     if ( ModCasterlevel == 0)

@@ -19,6 +19,7 @@
 
 //#include "spinc_common"
 
+#include "rdo_img_inc"
 #include "NW_I0_SPELLS"
 #include "prc_inc_racial"
 #include "x2_inc_spellhook"
@@ -51,7 +52,7 @@ void main()
     int nDamage, nHeal;
     int nModPorNivel = 10;
     int nMetaMagic = GetMetaMagicFeat();
-    int nTouch = TouchAttackMelee(oTarget);
+    int nTouch = RDO_toqueCuerpo(oTarget);
     int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     effect eVis = EffectVisualEffect(246);
     effect eVis2 = EffectVisualEffect(VFX_IMP_HEALING_G);

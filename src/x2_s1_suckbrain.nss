@@ -45,6 +45,7 @@ void DoSuckBrain(object oTarget,int nDamage)
     ApplyEffectToObject(DURATION_TYPE_PERMANENT, eDrain, oTarget);
 }
 
+#include "rdo_img_inc"
 #include "prc_inc_spells"
 void main()
 {
@@ -54,7 +55,7 @@ void main()
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
 
     // Do a melee touch attack.
-    int bHit = (TouchAttackMelee(oTarget,TRUE)>0) ;
+    int bHit = (RDO_toqueCuerpo(oTarget,TRUE)>0) ;
     if (!bHit)
     {
         return;

@@ -12,6 +12,7 @@
 //:: Modified by El Magnifico Uno (Sept-11-2002) to enhance an already great script
 //:://////////////////////////////////////////////
 
+#include "rdo_img_inc"
 #include "NW_I0_GENERIC"
 #include "zep_inc_scrptdlg"
 
@@ -78,7 +79,7 @@ void main()
         if(isMetal!=0)break;// found a target
       }
       // El Magnifico Uno - Added TouchAttack
-      if(nItemSlot<13 && (TouchAttackMelee(oPC)>0))// we got one
+      if(nItemSlot<13 && (RDO_toqueCuerpo(oPC)>0))// we got one
       {
         sItem=GetName(oItem);
         string sMessageToPC = GetStringByStrRef(nZEPRustMonBrush ,GENDER_MALE);

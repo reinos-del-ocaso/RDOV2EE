@@ -1,4 +1,5 @@
 // NWNX_ON_INPUT_CAST_SPELL_BEFORE (lo suscribe rdo_ev_init). OBJECT_SELF = quien lanza. Ver rdo_arcana_cst. (12/2026)
+#include "rdo_img_inc"
 #include "nwnx_events"
 #include "rdo_arcana_cst"
 #include "prc_alterations"
@@ -65,7 +66,7 @@ void main() {
         if( !GetIsReactionTypeFriendly( oTarget, oPC ) ) {
             SignalEvent( oTarget, EventSpellCastAt( oPC, SPELL_MAGIC_MISSILE ) );
             ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_MIRV ), oTarget );
-            if( TouchAttackRanged( oTarget, TRUE ) ) {
+            if( RDO_toqueDistancia( oTarget, TRUE ) ) {
                 ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDamage( d6( nCantidad ), DAMAGE_TYPE_MAGICAL ), oTarget );
                 ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_MAGBLUE ), oTarget );
             }
