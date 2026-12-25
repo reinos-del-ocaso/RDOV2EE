@@ -37,7 +37,7 @@ int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
     {
         nDuration = nDuration *2; //Duration is +100%
     }
-    fDur = RoundsToSeconds(nDuration);
+    fDur = TurnsToSeconds(nDuration); // (12/2026) 1 turno por nivel
     //Apply the VFX impact and effects
     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eImpact, oTarget);
 
