@@ -32,11 +32,11 @@ const int EVENT_USER_DEFINED_POSTSPAWN = 1511;
 #include "Mercenario_inc"
 
 void main() {
-    // (12/2026) Las sondas (rata001 con tag RS_sonda o QST_sonda) solo sirven para ver donde las deja el motor y
+    // (12/2026) Las sondas (rata001 con tag RS_sonda, QST_sonda o SUB_sonda) solo sirven para ver donde las deja el motor y
     // se destruyen en el mismo script que las crea. Si alguna sigue viva un segundo despues, se borra aca (con
     // demora, porque este evento puede correr dentro del CreateObject, antes de que quien la creo lea su ubicacion).
     string sTagSonda = GetTag( OBJECT_SELF );
-    if( sTagSonda == "RS_sonda" || sTagSonda == "QST_sonda" ) {
+    if( sTagSonda == "RS_sonda" || sTagSonda == "QST_sonda" || sTagSonda == "SUB_sonda" ) {
         SetIsDestroyable( TRUE, FALSE, FALSE );
         DelayCommand( 1.0, DestroyObject( OBJECT_SELF ) );
         return;

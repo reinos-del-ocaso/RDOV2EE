@@ -21,6 +21,8 @@ void SUB_crearTablon(string sTagVendedor, string sCiudad, float fDist, float fGi
     object oSonda = CreateObject(OBJECT_TYPE_CREATURE, "rata001", Location(oArea, v, GetFacing(oVendedor)), FALSE, "SUB_sonda");
     if (GetIsObjectValid(oSonda))
     {
+        // (12/2026) la rata es de una faccion hostil: si llegara a sobrevivir, que no ataque
+        ChangeToStandardFaction(oSonda, STANDARD_FACTION_COMMONER);
         v = GetPosition(oSonda);
         DestroyObject(oSonda);
     }
