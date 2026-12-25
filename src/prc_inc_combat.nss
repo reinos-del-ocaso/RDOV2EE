@@ -820,8 +820,7 @@ int bUseMonkAttackMod;
 int bIsVorpalWeaponEquiped = FALSE;
 int iVorpalSaveDC = 0;
 
-// #include "rdo_img_inc"
-#include "prc_x2_itemprop"
+// #include "prc_x2_itemprop"
 //#include "prc_inc_racial" // includes prc_feat_const, prc_class_const
 // #include "prc_inc_function"
 // #include "prc_inc_sneak"
@@ -833,6 +832,7 @@ int iVorpalSaveDC = 0;
 #include "prc_inc_onhit"
 #include "prc_misc_const"
 #include "prc_inc_fork"
+#include "rdo_img_inc" // (12/2026) Imagen multiple
 
 //:://///////////////////////////////////////////////////////////////////////////
 //::  Utility functions (BAB, # Attacks) - mostly used inline, but good to have them here to copy
