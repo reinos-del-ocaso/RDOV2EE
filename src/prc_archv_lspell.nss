@@ -1,5 +1,6 @@
 //Learn spell from scroll function for archivist class.
 
+#include "rdo_sabmax_inc"
 #include "inc_newspellbook"
 
 void SortSpellbook()
@@ -109,20 +110,20 @@ void main()
 		// Check for previous failed attempts  
 		string sFailVar = "PRC_Archivist_Fail_" + IntToString(nSpellID);  
 		int nFailedLore = GetPersistantLocalInt(oPC, sFailVar);  
-		int nCurrentLore = GetSkillRank(SKILL_LORE, oPC);  
+		int nCurrentLore = RDO_SaberRango(oPC);  
 		  
 		// If failed before and Lore hasn't improved, deny attempt  
 		if (nFailedLore > 0 && nCurrentLore <= nFailedLore)  
 		{  
-			FloatingTextStringOnCreature("You must improve your Lore skill before attempting to learn this spell again.", oPC, FALSE);  
+			FloatingTextStringOnCreature("Tenés que mejorar algún Saber antes de volver a intentar aprender este conjuro.", oPC, FALSE);  
 			return;  
 		}  
 		  
-		if(!GetPRCIsSkillSuccessful(oPC, SKILL_LORE, nDC))  
+		if(!GetPRCIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), nDC))  
 		{  
 			// Store the Lore rank at time of failure  
 			SetPersistantLocalInt(oPC, sFailVar, nCurrentLore);  
-			FloatingTextStringOnCreature("Lore check failed (DC " + IntToString(nDC) + "). You cannot learn this spell.", oPC, FALSE);  
+			FloatingTextStringOnCreature("Falló la prueba de Saber (CD " + IntToString(nDC) + "). No podés aprender este conjuro.", oPC, FALSE);  
 			return;  
 		}
 		

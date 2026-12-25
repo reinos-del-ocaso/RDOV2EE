@@ -1,5 +1,6 @@
 // Says the lines necessary for a given part of the area
 
+#include "rdo_sabmax_inc"
 #include "inc_vfx_const"
 #include "prc_misc_const"
 
@@ -31,7 +32,7 @@ void Schooner(object oPC)
         object oSpawn1 = CreateObject(OBJECT_TYPE_CREATURE, "bdd_ashen_husk", GetLocation(GetWaypointByTag("bdd_schooner_ash")));
         object oSpawn2 = CreateObject(OBJECT_TYPE_CREATURE, "bdd_ashen_husk", GetLocation(GetWaypointByTag("bdd_schooner_ash")));
         object oSpawn3 = CreateObject(OBJECT_TYPE_CREATURE, "bdd_ashen_husk", GetLocation(GetWaypointByTag("bdd_schooner_ash")));
-        if (GetIsSkillSuccessful(oPC, SKILL_LORE, 12) && !GetLocalInt(GetModule(), "AshenHusk"))
+        if (GetIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), 12) && !GetLocalInt(GetModule(), "AshenHusk"))
         {
         	DelayCommand(3.0, AssignCommand(oPC, SpeakString("Ashen husks lost their lives to unquenchable thirst. The evidence of their dry death is obvious as a supernatural deliquescent aura that harms those who cannot resist heatstoke.")));
         	SetLocalInt(GetModule(), "AshenHusk", TRUE);
@@ -57,7 +58,7 @@ void FoyerSpawn(object oPC)
         object oSpawn1 = CreateObject(OBJECT_TYPE_CREATURE, "bdd_ashen_husk", GetLocation(GetWaypointByTag("bdd_foyer_ash")));
         object oSpawn2 = CreateObject(OBJECT_TYPE_CREATURE, "bdd_ashen_husk", GetLocation(GetWaypointByTag("bdd_foyer_ash")));
         object oSpawn3 = CreateObject(OBJECT_TYPE_CREATURE, "bdd_ashen_husk", GetLocation(GetWaypointByTag("bdd_foyer_ash")));
-        if (GetIsSkillSuccessful(oPC, SKILL_LORE, 12) && !GetLocalInt(GetModule(), "AshenHusk"))
+        if (GetIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), 12) && !GetLocalInt(GetModule(), "AshenHusk"))
         {
         	DelayCommand(3.0, AssignCommand(oPC, SpeakString("Ashen husks lost their lives to unquenchable thirst. The evidence of their dry death is obvious as a supernatural deliquescent aura that harms those who cannot resist heatstoke.")));
         	SetLocalInt(GetModule(), "AshenHusk", TRUE);
@@ -81,7 +82,7 @@ void OfficeSpawn(object oPC)
     {
         object oSpawn1 = CreateObject(OBJECT_TYPE_CREATURE, "nw_shadow", GetLocation(GetWaypointByTag("bdd_office_shd")));
         object oSpawn2 = CreateObject(OBJECT_TYPE_CREATURE, "nw_shadow", GetLocation(GetWaypointByTag("bdd_office_shd")));
-        if (GetIsSkillSuccessful(oPC, SKILL_LORE, 13))
+        if (GetIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), 13))
         {
         	DelayCommand(3.0, AssignCommand(oPC, SpeakString("Shadows lurk in dark places, waiting for living prey to happen by. Unfortunately, today that's you.")));
         }
@@ -101,7 +102,7 @@ void VaultSpawn(object oPC)
     if (!GetLocalInt(GetModule(), "VaultSpawn"))
     {
         object oSpawn1 = CreateObject(OBJECT_TYPE_CREATURE, "nw_shfiend", GetLocation(GetWaypointByTag("bdd_vault_shd")));
-        if (GetIsSkillSuccessful(oPC, SKILL_LORE, 19))
+        if (GetIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), 19))
         {
         	DelayCommand(3.0, AssignCommand(oPC, SpeakString("Shadows fiends are the strongest of shadows, and their touch is deadly.")));
         }
@@ -132,7 +133,7 @@ void ForgeSpawn(object oPC, object oTrigger)
             object oSpawn9 = CreateObject(OBJECT_TYPE_CREATURE, "bdd_asherati_tnt", GetLocation(GetWaypointByTag("bdd_forge_tnt")));
             object oSpawn10 = CreateObject(OBJECT_TYPE_CREATURE, "bdd_asherati_tnt", GetLocation(GetWaypointByTag("bdd_forge_tnt")));
             object oSpawn11 = CreateObject(OBJECT_TYPE_CREATURE, "bdd_asherati_tnt", GetLocation(GetWaypointByTag("bdd_forge_tnt")));
-        	if (GetIsSkillSuccessful(oPC, SKILL_LORE, 11) && !GetLocalInt(GetModule(), "BDDAsherati"))
+        	if (GetIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), 11) && !GetLocalInt(GetModule(), "BDDAsherati"))
         	{
         		DelayCommand(3.0, AssignCommand(oPC, SpeakString("Asheratis are a people who live below the silky sands and dusts of suitable wastelands, rising to the surface to hunt for food, socialize and trade with other races, and make war upon their enemies. The skin of these asheratis appears blackened and rough.")));
         		SetLocalInt(GetModule(), "BDDAsherati", TRUE);
@@ -196,7 +197,7 @@ void XenoSpawn(object oPC)
         SchoonerAttack(oPC, oSpawn3);            
         SchoonerAttack(oPC, oSpawn4);
         SchoonerAttack(oPC, oSpawn5);
-       	if (GetIsSkillSuccessful(oPC, SKILL_LORE, 11) && !GetLocalInt(GetModule(), "BDDAsherati"))
+       	if (GetIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), 11) && !GetLocalInt(GetModule(), "BDDAsherati"))
        	{
        		DelayCommand(3.0, AssignCommand(oPC, SpeakString("Asheratis are a people who live below the silky sands and dusts of suitable wastelands, rising to the surface to hunt for food, socialize and trade with other races, and make war upon their enemies. The skin of these asheratis appears blackened and rough.")));
        		SetLocalInt(GetModule(), "BDDAsherati", TRUE);
@@ -238,7 +239,7 @@ void TaintSpawn(object oPC)
         SchoonerAttack(oPC, oSpawn5);
         SchoonerAttack(oPC, oSpawn6);            
         SchoonerAttack(oPC, oSpawn7); 
-       	if (GetIsSkillSuccessful(oPC, SKILL_LORE, 11) && !GetLocalInt(GetModule(), "BDDAsherati"))
+       	if (GetIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), 11) && !GetLocalInt(GetModule(), "BDDAsherati"))
        	{
        		DelayCommand(3.0, AssignCommand(oPC, SpeakString("Asheratis are a people who live below the silky sands and dusts of suitable wastelands, rising to the surface to hunt for food, socialize and trade with other races, and make war upon their enemies. The skin of these asheratis appears blackened and rough.")));
        		SetLocalInt(GetModule(), "BDDAsherati", TRUE);
@@ -280,7 +281,7 @@ void ChangedSpawn(object oPC)
         SchoonerAttack(oPC, oSpawn3);            
         SchoonerAttack(oPC, oSpawn4);
         SchoonerAttack(oPC, oSpawn5);
-       	if (GetIsSkillSuccessful(oPC, SKILL_LORE, 11) && !GetLocalInt(GetModule(), "BDDAsherati"))
+       	if (GetIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), 11) && !GetLocalInt(GetModule(), "BDDAsherati"))
        	{
        		DelayCommand(3.0, AssignCommand(oPC, SpeakString("Asheratis are a people who live below the silky sands and dusts of suitable wastelands, rising to the surface to hunt for food, socialize and trade with other races, and make war upon their enemies. The skin of these asheratis appears blackened and rough.")));
        		SetLocalInt(GetModule(), "BDDAsherati", TRUE);
@@ -315,7 +316,7 @@ void BlightSpawn(object oPC)
         DelayCommand(0.5, ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_BLOOD_FOUNTAIN), GetNearestObjectByTag("bdd_polyp", oPC), 6.0));
         object oSpawn3 = CreateObject(OBJECT_TYPE_CREATURE, "bdd_dustblight", GetLocation(GetNearestObjectByTag("bdd_polyp", oPC)));
         DelayCommand(0.5, DestroyObject(GetNearestObjectByTag("bdd_polyp", oPC)));    
-       	if (GetIsSkillSuccessful(oPC, SKILL_LORE, 15) && !GetLocalInt(GetModule(), "DustBlight"))
+       	if (GetIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), 15) && !GetLocalInt(GetModule(), "DustBlight"))
        	{
        		DelayCommand(3.0, AssignCommand(oPC, SpeakString("Although not especially intelligent, dustblights are wily wasteland hunters. They can move equally well through sand and above it, and they often lie in wait beneath a thin coating of sand for those unlucky enough to be deemed prey. These ones appear to be birthed from strange cocoons of tained coloration.")));
        		SetLocalInt(GetModule(), "DustBlight", TRUE);
@@ -346,7 +347,7 @@ void BlightSpawn2(object oPC)
         DelayCommand(0.5, ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectVisualEffect(VFX_DUR_BLOOD_FOUNTAIN), GetNearestObjectByTag("bdd_polyp", oPC), 6.0));
         object oSpawn3 = CreateObject(OBJECT_TYPE_CREATURE, "bdd_dustblight", GetLocation(GetNearestObjectByTag("bdd_polyp", oPC)));
         DelayCommand(0.5, DestroyObject(GetNearestObjectByTag("bdd_polyp", oPC)));        
-       	if (GetIsSkillSuccessful(oPC, SKILL_LORE, 15) && !GetLocalInt(GetModule(), "DustBlight"))
+       	if (GetIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), 15) && !GetLocalInt(GetModule(), "DustBlight"))
        	{
        		DelayCommand(3.0, AssignCommand(oPC, SpeakString("Although not especially intelligent, dustblights are wily wasteland hunters. They can move equally well through sand and above it, and they often lie in wait beneath a thin coating of sand for those unlucky enough to be deemed prey. These ones appear to be birthed from strange cocoons of tained coloration.")));
        		SetLocalInt(GetModule(), "DustBlight", TRUE);

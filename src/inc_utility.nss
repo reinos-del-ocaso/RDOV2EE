@@ -565,6 +565,7 @@ const int ERROR_CODE_5_ONCE_MORE5 = -1;
 // inc_debug is available via inc_2dacache
 //#include "inc_debug"
 
+#include "rdo_sabmax_inc"
 #include "prc_inc_nwscript"
 #include "prc_class_const"
 #include "inc_target_list"
@@ -1023,7 +1024,7 @@ int GetIsEncumbered(object oCreature)
 void TryToIDItems(object oPC = OBJECT_SELF)
 {
     int nGP;
-    string sMax = Get2DACache("SkillVsItemCost", "DeviceCostMax", GetSkillRank(SKILL_LORE, oPC));
+    string sMax = Get2DACache("SkillVsItemCost", "DeviceCostMax", RDO_SaberRango(oPC));
     int nMax = StringToInt(sMax);
     if (sMax == "") nMax = 120000000;
     object oItem = GetFirstItemInInventory(oPC);

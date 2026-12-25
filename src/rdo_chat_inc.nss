@@ -15,6 +15,7 @@ IDIOMAS: el jugador escribe /elfico, /enano... (ver rdo_idioma_inc) y todo lo qu
 hablante y el script de chat los reparte. Sin el plugin Chat, mod_onplayerchat reparte la traduccion al hablar (sin tiradas de Escuchar).
 *********************************************************************************/
 
+#include "rdo_sabmax_inc"
 #include "rdo_nwnx_inc"
 #include "rdo_idioma_inc"
 #include "rdo_nom_inc"
@@ -155,7 +156,7 @@ void RCH_repartir( object oHablante, int nCanal, string sMsg, string sOrig, int 
                 if( nIdi > 0 ) {
                     if( GetIsDM( oP ) || RCH_conoce( oP, nIdi ) )
                         SendMessageToPC( oP, RCH_nombreVisto( oHablante, oP ) + " dice en " + sIdioma + ": " + sOrig );
-                    else if( nIdi != 9 && d20() + GetSkillRank( SKILL_LORE, oP ) > 20 )
+                    else if( nIdi != 9 && d20() + RDO_SaberRango(oP) > 20 )
                         SendMessageToPC( oP, RCH_nombreVisto( oHablante, oP ) + " esta hablando en " + sIdioma );
                 }
             }

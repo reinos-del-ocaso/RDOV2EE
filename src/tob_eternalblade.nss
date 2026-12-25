@@ -25,7 +25,7 @@
 void ApplyLore(object oInitiator)
 {
     object oSkin = GetPCSkin(oInitiator);
-    int nSkill = GetSkillRank(SKILL_LORE, oInitiator, TRUE);
+    int nSkill = GetSkillRank(47, oInitiator, TRUE);
     int nBonus = GetLevelByClass(CLASS_TYPE_ETERNAL_BLADE, oInitiator);// + GetAbilityModifier(ABILITY_INTELLIGENCE, oInitiator)); caster gets this bonus normaly
         nBonus = (nBonus - nSkill >= 1) ? (nBonus - nSkill) : 0; // if blade guide won't help lore score, return
 

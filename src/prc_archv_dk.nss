@@ -1,3 +1,4 @@
+#include "rdo_sabmax_inc"
 #include "prc_inc_spells"
 
 //Checks target racial type for Archivists Dark Knowledge ability
@@ -63,8 +64,8 @@ void main()
 
     //make a lore check
     int nRoll = d20();
-    int nLoreCheck = nRoll + GetSkillRank(SKILL_LORE);
-    if(!GetPRCIsSkillSuccessful(oPC, SKILL_LORE, 15, nRoll))
+    int nLoreCheck = nRoll + RDO_SaberRango(OBJECT_SELF);
+    if(!GetPRCIsSkillSuccessful(oPC, RDO_SaberMejor(oPC), 15, nRoll))
     {
         //FloatingTextStringOnCreature(GetStringByStrRef(16789901), oPC, FALSE);
         return;

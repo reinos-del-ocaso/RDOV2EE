@@ -2,6 +2,7 @@
 //:: OnAcquireItem eventscript
 //:: prc_onaquire
 //:://////////////////////////////////////////////
+#include "rdo_sabmax_inc"
 #include "prc_alterations"
 #include "prc_craft_inc"
 //#include "psi_inc_manifest"
@@ -268,7 +269,7 @@ void main()
             if(!GetIdentified(oItem))
             {
             	// No negative numbers, please
-                int nLore = PRCMax(0, GetSkillRank(SKILL_LORE, oCreature));
+                int nLore = PRCMax(0, RDO_SaberRango(oCreature));
                 int nMax = StringToInt(Get2DACache("SkillVsItemCost", "DeviceCostMax", nLore));
                 if(nMax == 0)
                     nMax = 120000000;

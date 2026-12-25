@@ -11,6 +11,7 @@
 //////////////////////////////////////////////////////////////////////////////
 //  CONSTANTS
 //////////////////////////////////////////////////////////////////////////////
+#include "rdo_sabmax_inc"
 const string ID_ITEM_START = "You have identified the ";
 const string ID_ITEM_END = " in your inventory.";
 
@@ -26,7 +27,7 @@ void TryToIDItems(object oPC = OBJECT_SELF);
 ///////////////////////////////////////////////////////////////////////////////
 void TryToIDItems(object oPC = OBJECT_SELF)
 {
-    int nLore = GetSkillRank(SKILL_LORE, oPC);
+    int nLore = RDO_SaberRango(oPC);
     int nGP;
     string sMax = Get2DAString("SkillVsItemCost",
         "DeviceCostMax", nLore);

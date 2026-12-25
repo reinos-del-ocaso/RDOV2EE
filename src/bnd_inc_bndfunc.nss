@@ -291,6 +291,7 @@ int GetPatronVestige(object oBinder);
 /*                  Includes                    */
 //////////////////////////////////////////////////
 
+#include "rdo_sabmax_inc"
 #include "prc_inc_spells"
 #include "inc_dynconv"
 
@@ -773,7 +774,7 @@ int DoSpecialRequirements(object oBinder, int nVestige)
 		return FALSE;  
 	if (nVestige == VESTIGE_LERAJE && GetHasSpellEffect(VESTIGE_AMON, oBinder))
 		return FALSE;
-	if (nVestige == VESTIGE_NABERIUS && 4 > GetSkillRank(SKILL_LORE, oBinder, TRUE) && 4 > GetSkillRank(SKILL_BLUFF, oBinder, TRUE))
+	if (nVestige == VESTIGE_NABERIUS && 4 > RDO_SaberRango(oBinder, TRUE) && 4 > GetSkillRank(SKILL_BLUFF, oBinder, TRUE))
 		return FALSE;
 	// Ronove’s seal must be drawn in the soil under the sky.	
 	if (nVestige == VESTIGE_RONOVE && (GetIsAreaNatural(GetArea(oBinder)) != AREA_NATURAL || GetIsAreaAboveGround(GetArea(oBinder)) != AREA_ABOVEGROUND))
@@ -782,7 +783,7 @@ int DoSpecialRequirements(object oBinder, int nVestige)
 		return FALSE;
 	if (nVestige == VESTIGE_KARSUS && GetHasSpellEffect(VESTIGE_AMON, oBinder))
 		return FALSE;	
-	if (nVestige == VESTIGE_KARSUS && 5 > GetSkillRank(SKILL_LORE, oBinder, TRUE) && 5 > GetSkillRank(SKILL_SPELLCRAFT, oBinder, TRUE))
+	if (nVestige == VESTIGE_KARSUS && 5 > GetSkillRank(43, oBinder, TRUE) && 5 > GetSkillRank(SKILL_SPELLCRAFT, oBinder, TRUE))
 		return FALSE;		
 	if (nVestige == VESTIGE_KARSUS)
 	{
@@ -811,13 +812,13 @@ int DoSpecialRequirements(object oBinder, int nVestige)
 		if (nCur > GetCurrentHitPoints(oBinder))
 			return FALSE;
 	}
-	if (nVestige == VESTIGE_GERYON && 5 > GetSkillRank(SKILL_LORE, oBinder, TRUE))
+	if (nVestige == VESTIGE_GERYON && 5 > GetSkillRank(52, oBinder, TRUE))
 		return FALSE;	
 	if (nVestige == VESTIGE_ARETE && (GetHasSpellEffect(VESTIGE_EURYNOME, oBinder) || GetHasSpellEffect(VESTIGE_CHUPOCLOPS, oBinder)))
 		return FALSE; 		
 	if (nVestige == VESTIGE_CHUPOCLOPS && GetHasSpellEffect(VESTIGE_AMON, oBinder))
 		return FALSE;
-	if (nVestige == VESTIGE_IPOS && 5 > GetSkillRank(SKILL_LORE, oBinder, TRUE) && 5 > GetSkillRank(SKILL_SPELLCRAFT, oBinder, TRUE))
+	if (nVestige == VESTIGE_IPOS && 5 > GetSkillRank(52, oBinder, TRUE) && 5 > GetSkillRank(SKILL_SPELLCRAFT, oBinder, TRUE))
 		return FALSE;
 	if (nVestige == VESTIGE_VANUS && GetIsAreaNatural(GetArea(oBinder)) != AREA_NATURAL)
 		return FALSE;

@@ -20,6 +20,7 @@
 //:://////////////////////////////////////////////
 //:://////////////////////////////////////////////
 
+#include "rdo_sabmax_inc"
 #include "inc_dynconv"
 #include "prc_inc_leadersh"
 #include "x0_inc_henai"
@@ -534,7 +535,7 @@ void main()
                 sList += "Okay, I have identified:\n";
 
                 //taken from TryToIDItems() in inc_utility
-                int nLore = GetSkillRank(SKILL_LORE, oCohort);
+                int nLore = RDO_SaberRango(oCohort);
                 int nGP;
                 string sMax = Get2DACache("SkillVsItemCost", "DeviceCostMax", nLore);
                 int nMax = StringToInt(sMax);

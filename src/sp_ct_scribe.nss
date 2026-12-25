@@ -122,9 +122,9 @@ int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
     // If we have a valid tattoo then scribe it.
     if ("" != message)
     {
-        // Make a lore skill check at the given DC, if successful then scribe
+        // (12/2026) Saber arcano (43), Lore esta apagada. Check at the given DC, if successful then scribe
         // the tattoo, if not let the caster know he failed.
-        if (GetIsSkillSuccessful(OBJECT_SELF, SKILL_LORE, nDC))
+        if (GetIsSkillSuccessful(OBJECT_SELF, 43, nDC))
         {
             // Let the caster know what tattoo we are scribing.
             SendMessageToPC(OBJECT_SELF, message);

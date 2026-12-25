@@ -50,7 +50,7 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 
 - Deformidades aberrantes: `RDO_nomDeformidades` (`rdo_nom_inc`), al acercarse, una vez al dia por observador; el disfraz no vencido las tapa.
 
-- Nada sube Lore: usar `RDO_SaberEfecto` / `RDO_SaberBono` (`rdo_saber_inc`), incluido lo que se traiga de PRC8 en el futuro.
+- Nada sube Lore: usar `RDO_SaberEfecto` / `RDO_SaberBono` (`rdo_saber_inc`), incluido lo que se traiga de PRC8 en el futuro. Tampoco probar contra `SKILL_LORE` (tatuaje magico: 43). Identificar objetos, idiomas del chat, archivista y tiradas usan el mejor Saber (`RDO_SaberMejor` / `RDO_SaberRango` en `rdo_sabmax_inc`); Karsus pide Arcano (43), Geryon e Ipos Planos (52), Naberius cualquiera. Quedan sin tocar `wol_t_*` (armas de legado, apagadas).
 
 - Dive For Cover: modo (`rdo_divecover`, fila de spells.2da nueva). Snowflake Wardance: `rdo_copo_inc` / `rdo_copo` desde OnEquip/OnUnEquip.
 

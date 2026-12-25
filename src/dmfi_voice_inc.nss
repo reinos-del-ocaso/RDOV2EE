@@ -1,3 +1,4 @@
+#include "rdo_sabmax_inc"
 #include "rdo_const_feat"
 #include "rdo_const_skill"
 #include "prc_class_const"
@@ -3291,7 +3292,7 @@ struct ChatMessage Idiomas_traducir( struct ChatMessage message )
                 iTranslate == GetDefaultClassLanguage(oEavesdrop) ||
                 GetHasFeat(FEAT_MONK_TONGUE_SUN_MOON, oEavesdrop)) {
                     SendMessageToPC(oEavesdrop, GetName(translatedMsg.speaker) + " dice en " + sLanguageName + ": " + translatedMsg.content);
-            } else if (d20() + GetSkillRank(SKILL_LORE, oEavesdrop) > 20 && iTranslate != 9) {
+            } else if (d20() + RDO_SaberRango(oEavesdrop) > 20 && iTranslate != 9) {
                     SendMessageToPC(oEavesdrop, GetName(translatedMsg.speaker) + " esta hablando en " + sLanguageName);
             }
         }
@@ -3341,7 +3342,7 @@ void TranslateToLanguage(string sSaid, object oShouter)
                         SendMessageToPC(oEavesdrop, GetName(oShouter) + " dice en " + sLanguageName + ": " + sSaid);
                 else
                 {
-                    if (d20() + GetSkillRank(SKILL_LORE, oEavesdrop) > 20 && iTranslate != 9)
+                    if (d20() + RDO_SaberRango(oEavesdrop) > 20 && iTranslate != 9)
                         SendMessageToPC(oEavesdrop, GetName(oShouter) + " esta hablando en " + sLanguageName);
                 }
                 }
