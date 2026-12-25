@@ -283,6 +283,16 @@ void SUB_abrirInventario(object oPJ)
     WriteTimestampedLogEntry("SUBASTA inventario de " + GetName(oPJ, TRUE) + ": " + IntToString(n) + " vendibles, " + IntToString(nNo) + " no");
 }
 
+// (12/2026) las subastas duran 1, 3 o 7 dias; 30 solo se ofrece en compra directa
+json SUB_opcionesDias(int nTipo);
+json SUB_opcionesDias(int nTipo)
+{
+    json j = SUB_entrada(SUB_entrada(SUB_entrada(JsonArray(), "1 día", 1), "3 días", 3), "7 días", 7);
+    if (nTipo == SUB_DIRECTA)
+        j = SUB_entrada(j, "30 días", 30);
+    return j;
+}
+
 void SUB_abrirPublicar(object oPJ, object oItem);
 void SUB_abrirPublicar(object oPJ, object oItem)
 {
@@ -297,17 +307,19 @@ void SUB_abrirPublicar(object oPJ, object oItem)
     string sCiudad = GetLocalString(oPJ, "SUBciudad");
 
     json jCol = JsonArray();
-    jCol = JsonArrayInsert(jCol, SUB_texto("Valor de mercado sugerido: " + IntToString(nValor)));
+    jCol = JsonArrayInsert(jCol, NuiWidth(SUB_texto("Valor de mercado sugerido: " + IntToString(nValor)), 380.0));
     jCol = JsonArrayInsert(jCol, NuiHeight(NuiWidth(NuiCombo(SUB_entrada(SUB_entrada(JsonArray(), "Compra directa", 0), "Subasta", 1), NuiBind("tipo")), 220.0), 32.0));
-    jCol = JsonArrayInsert(jCol, SUB_texto("Precio (o puja inicial en subasta):"));
+    jCol = JsonArrayInsert(jCol, NuiWidth(SUB_texto("Precio (o puja inicial en subasta):"), 380.0));
     jCol = JsonArrayInsert(jCol, NuiHeight(NuiWidth(NuiTextEdit(JsonString("Precio"), NuiBind("precio"), 9, FALSE), 220.0), 32.0));
-    jCol = JsonArrayInsert(jCol, NuiHeight(NuiWidth(NuiCombo(SUB_entrada(SUB_entrada(SUB_entrada(SUB_entrada(JsonArray(), "1 día", 1), "3 días", 3), "7 días", 7), "30 días (compra directa)", 30), NuiBind("dias")), 220.0), 32.0));
-    jCol = JsonArrayInsert(jCol, SUB_texto("Cobras en " + SUB_nombreCiudad(sCiudad) + ", menos " + IntToString(SUB_comision(sCiudad)) + " % de impuesto."));
+    jCol = JsonArrayInsert(jCol, NuiHeight(NuiWidth(NuiCombo(NuiBind("opdias"), NuiBind("dias")), 220.0), 32.0));
+    jCol = JsonArrayInsert(jCol, NuiWidth(SUB_texto("Cobras en " + SUB_nombreCiudad(sCiudad) + ", menos " + IntToString(SUB_comision(sCiudad)) + " % de impuesto."), 380.0));
     jCol = JsonArrayInsert(jCol, SUB_boton("Publicar", "s_publicar", 160.0));
     int nTok = SUB_abrirVentana(oPJ, SUB_V_PUB, GetName(oItem), jCol, 420.0, 360.0);
     NuiSetBind(oPJ, nTok, "tipo", JsonInt(SUB_DIRECTA));
     NuiSetBind(oPJ, nTok, "precio", JsonString(IntToString(nValor)));
+    NuiSetBind(oPJ, nTok, "opdias", SUB_opcionesDias(SUB_DIRECTA));
     NuiSetBind(oPJ, nTok, "dias", JsonInt(3));
+    NuiSetBindWatch(oPJ, nTok, "tipo", TRUE);
 }
 
 int SUB_cerca(object oPJ);
@@ -323,7 +335,17 @@ void SUB_onNui()
     object oPJ = NuiGetEventPlayer();
     int nTok = NuiGetEventWindow();
     string sVentana = NuiGetWindowId(oPJ, nTok);
-    if (GetStringLeft(sVentana, 4) != "sub_" || NuiGetEventType() != "click" || GetIsDM(oPJ))
+    if (GetStringLeft(sVentana, 4) != "sub_" || GetIsDM(oPJ))
+        return;
+    if (sVentana == SUB_V_PUB && NuiGetEventType() == "watch" && NuiGetEventElement() == "tipo")
+    {
+        int nTipo = JsonGetInt(NuiGetBind(oPJ, nTok, "tipo"));
+        NuiSetBind(oPJ, nTok, "opdias", SUB_opcionesDias(nTipo));
+        if (nTipo != SUB_DIRECTA && JsonGetInt(NuiGetBind(oPJ, nTok, "dias")) == 30)
+            NuiSetBind(oPJ, nTok, "dias", JsonInt(7));
+        return;
+    }
+    if (NuiGetEventType() != "click")
         return;
     string sElem = NuiGetEventElement();
     int nFila = NuiGetEventArrayIndex();
