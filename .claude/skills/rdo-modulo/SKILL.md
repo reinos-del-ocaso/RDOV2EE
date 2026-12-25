@@ -214,3 +214,9 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - El compilador no acepta `0.5F` (usar `0.5f`). El CI compila todo archivo que mencione `void main(`, aunque este comentado.
 - Los haks y TLK de PRC8 todavia NO estan actualizados: hasta entonces no probar en el servidor.
 - Antes de cada push: `git fetch` y `git pull`, y mantener este skill y la descripcion del PR al dia.
+
+## Manual del jugador (GitHub Pages, 12/2026)
+
+- `docs/` es **generado**: no lo edites a mano. Lo arma `Tools/manual/generar.py` (clases, dotes, conjuros, dominios; HTML estatico).
+- Regenerar cuando cambien los 2da o el TLK: `python3 -I Tools/manual/generar.py --2da <2da del hak> --2da <2da de PRC8> --2da <2da del juego base> --tlk rdo_prc8.tlk --dialog <dialog.tlk en español>`. El orden de los `--2da` es la prioridad; sin los del juego base quedan vacios ataque y salvaciones.
+- Se publica con GitHub Pages (rama `main`, carpeta `/docs`); no pasa por el servidor del juego ni genera version del modulo.

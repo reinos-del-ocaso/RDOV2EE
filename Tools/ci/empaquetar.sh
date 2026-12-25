@@ -18,7 +18,7 @@ for ((i = 0; i < PARTES; i++)); do
     [ -s "$lista" ] || { echo "::error::Falta la parte $i de la compilación"; exit 1; }
 done
 declare -A HAY=()
-for f in "$OUT"/ncs/*.ncs; do n=$(basename "$f" .ncs); HAY["${n,,}"]=1; done
+for f in "$OUT"/ncs/*.ncs; do n=${f##*/}; n=${n%.ncs}; HAY["${n,,}"]=1; done
 faltan=0
 while IFS= read -r n; do
     [ -n "${HAY[$n]:-}" ] || { echo "Falta el compilado de $n"; faltan=$((faltan + 1)); }
@@ -31,10 +31,19 @@ mkdir -p "$STAGE"
 
 # Todo se copia con el nombre en minúsculas: NWN no distingue mayúsculas y nwn_erf rechaza
 # dos archivos que solo difieren en eso (por ejemplo un .ncs viejo "acp_s35_MA_shoto" y el nuevo).
-for f in "$SRC"/*; do cp "$f" "$STAGE/$(basename "$f" | tr '[:upper:]' '[:lower:]')"; done
-# los .ncs nuevos pisan a los viejos (los viejos quedan solo si un script no compiló)
-for f in "$OUT"/ncs/*.ncs; do cp "$f" "$STAGE/$(basename "$f" | tr '[:upper:]' '[:lower:]')"; done
+# Primero src y después los .ncs nuevos, que pisan a los viejos.
+# (en un solo proceso: lanzar tr y cp por cada uno de los ~25.000 archivos tardaba minutos)
+python3 -I - "$SRC" "$OUT/ncs" "$STAGE" <<'PY'
+import os, shutil, sys
+src, ncs, destino = sys.argv[1:]
+for carpeta, extension in ((src, ""), (ncs, ".ncs")):
+    for nombre in sorted(os.listdir(carpeta)):
+        ruta = os.path.join(carpeta, nombre)
+        if nombre.endswith(extension) and os.path.isfile(ruta):
+            shutil.copyfile(ruta, os.path.join(destino, nombre.lower()))
+PY
 
+echo "Archivos copiados a los $SECONDS s"
 rm -f "$OUT/$MODULE_NAME.mod"
 # shellcheck disable=SC2086
 "$ERF" $ERF_ARGS -f "$OUT/$MODULE_NAME.mod" "$STAGE"
