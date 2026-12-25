@@ -132,6 +132,7 @@ string TAB_ruta( object origen, object destino ) {
     string sCur = GetResRef( origen );
     string sCamino = "";
     int nPasos = 0;
+    string sAnterior = "";
     while( sCur != sDest && nPasos < TAB_DIST_MAX + 2 ) {
         sqlquery q = SqlPrepareQueryObject( oMod,
             "WITH RECURSIVE r(ref, d) AS (SELECT @dest, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
@@ -141,9 +142,12 @@ string TAB_ruta( object origen, object destino ) {
         SqlBindInt( q, "@max", TAB_DIST_MAX + 1 );
         if( !SqlStep( q ) )
             return "";
+        string sDe = sCur;
         sCur = SqlGetString( q, 0 );
         nPasos++;
-        sCamino += ( sCamino == "" ? "" : " > " ) + GetName( GetLocalObject( oMod, "QSTA_" + sCur ) );
+        string sRumbo = QST_rumboDe( sDe, sCur );
+        sCamino += ( sCamino == "" ? "" : ", " ) + QST_paso( sRumbo, sAnterior, GetName( GetLocalObject( oMod, "QSTA_" + sCur ) ) );
+        sAnterior = sRumbo;
     }
     if( sCur != sDest )
         return "";

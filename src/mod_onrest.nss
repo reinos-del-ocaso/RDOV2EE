@@ -6,6 +6,7 @@
 #include "Mod_inc"
 #include "experience_inc"
 #include "domains_inc"
+#include "competencias_inc"
 #include "reglasdelacasa"
 #include "Time_inc"
 #include "Speed_inc"
@@ -76,6 +77,7 @@ void RestMeUp( int initialDamage ) {
             SetCampaignInt("PVP", "Assasin", 0, subject);
 
         ExecuteScript("prc_rest", subject);
+        DelayCommand( 2.0, Competencias_onEnter( subject ) ); // (12/2026) PRC limpia la piel
         DelayCommand( 1.0, ExecuteScript( "rdo_durable", subject ) ); // (12/2026) Durable Form
         DelayCommand( 2.0, ExecuteScript( "rdo_arcana", subject ) ); // (12/2026) High Arcana  // ¿se debe aplicar solo a los PJs? Rta por dragoncin: no se
         DelayCommand( 3.0, ExecuteScript( "rdo_alas", subject ) ); // (12/2026) alas -> Volar

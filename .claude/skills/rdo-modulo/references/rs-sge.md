@@ -66,7 +66,7 @@ void main() {
 Los `rs_dmc_*` son la varita de control del DM (cambiar CR, periodo, forzar spawn de un SGE: `rs_dmc_sge_<zona>`).
 
 ## Guardias por ciudad (12/2026, sin probar en juego)
-`FGE_Guardia_Ciudad(datos, ciudad)` (`rs_fge_inc`): `ADE_Guardia_Base_get` (recluta `rdoguard01-03 m/f`, CR 1-3) + escalera de Benzor (o la de Mror). Ciudades: `benz`, `bro`, `tob`, `bria`, `trom`, `mror`; SGE `sgeguard<ciudad>`. El local de area `RDOciudadGuardia` hace que `RS_marcarCriatura` ejecute `rdo_guardia_ves` (ropa sin propiedades y nombre; el nombre define la ciudad de infamia). La varita DM solo tiene entradas para Benzor y Mror; los de CR 4+ fuera de Benzor conservan la conversacion de Benzor.
+`FGE_Guardia_Ciudad(datos, ciudad)` (`rs_fge_inc`): guerreros `ADE_Guardia_Base_get` (CR 1-3: `rdoguard0N` espada, `s` lanza, `b` ballesta) + `ADE_Guardia_Benzor_get` (o `_Mror_get`), con cuerpo a cuerpo y ballesta en cada nivel (`mbenguardNNb*`, `mmrorguardNNx*`); ninguno lanza conjuros. Grupo aparte de clerigos: `ADE_Guardia_{Benzor,Tobaro,Mror}_getCaster` (desde CR 6; `bro`, `bria` y `trom` usan los de Benzor). Ciudades: `benz`, `bro`, `tob`, `bria`, `trom`, `mror`; SGE `sgeguard<ciudad>`. El local de area `RDOciudadGuardia` hace que `RS_marcarCriatura` ejecute `rdo_guardia_ves` (ropa sin propiedades y nombre; el nombre define la ciudad de infamia). La varita DM solo tiene entradas para Benzor y Mror.
 
 ## Problemas conocidos (via `rdo.py ade-validar`, a fecha del indice)
 

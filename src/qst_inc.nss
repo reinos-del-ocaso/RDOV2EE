@@ -376,6 +376,90 @@ int QST_crEfectivo( object a ) {
 }
 
 void QST_grafoArea( object a );
+// ---- (12/2026) rumbo de cada paso de la ruta: norte/sur/este/oeste, sube/baja, entra/sale ----
+
+// Piso que dice el nombre del area (0 si no dice nada). En minas y mausoleos cada nivel esta mas abajo.
+int QST_ordinal( string x, string sQue );
+int QST_ordinal( string x, string sQue ) {
+    if( FindSubString( x, "primer " + sQue ) >= 0 || FindSubString( x, "1er " + sQue ) >= 0 || FindSubString( x, "1º " + sQue ) >= 0 ) return 1;
+    if( FindSubString( x, "segundo " + sQue ) >= 0 || FindSubString( x, "2do " + sQue ) >= 0 || FindSubString( x, "2º " + sQue ) >= 0 ) return 2;
+    if( FindSubString( x, "tercer " + sQue ) >= 0 || FindSubString( x, "3er " + sQue ) >= 0 || FindSubString( x, "3º " + sQue ) >= 0 ) return 3;
+    if( FindSubString( x, "cuarto " + sQue ) >= 0 || FindSubString( x, "4to " + sQue ) >= 0 || FindSubString( x, "4º " + sQue ) >= 0 ) return 4;
+    if( FindSubString( x, "quinto " + sQue ) >= 0 || FindSubString( x, "5to " + sQue ) >= 0 || FindSubString( x, "5º " + sQue ) >= 0 ) return 5;
+    if( FindSubString( x, "sexto " + sQue ) >= 0 || FindSubString( x, "6to " + sQue ) >= 0 || FindSubString( x, "6º " + sQue ) >= 0 ) return 6;
+    return 0;
+}
+
+int QST_piso( object area );
+int QST_piso( object area ) {
+    string x = GetStringLowerCase( GetName( area ) );
+    int n;
+    if( FindSubString( x, "subsuelo" ) >= 0 ) {
+        n = QST_ordinal( x, "subsuelo" );
+        return n ? -n : -1;
+    }
+    if( FindSubString( x, "sótano" ) >= 0 || FindSubString( x, "sotano" ) >= 0 || FindSubString( x, "mazmorra" ) >= 0 ) return -1;
+    n = QST_ordinal( x, "nivel" );
+    if( n ) return -n;
+    n = QST_ordinal( x, "piso" );
+    if( n ) return n;
+    if( FindSubString( x, "planta alta" ) >= 0 || FindSubString( x, "piso superior" ) >= 0 ) return 1;
+    if( FindSubString( x, "sanctum" ) >= 0 ) return -4;
+    if( FindSubString( x, "falla up" ) >= 0 ) return 1;
+    if( FindSubString( x, "falla down" ) >= 0 ) return -1;
+    return 0;
+}
+
+// Rumbo del paso de "a" a "b" por la puerta o transicion "o" (que esta en "a"). "" si no se puede saber.
+string QST_rumbo( object a, object o, object b );
+string QST_rumbo( object a, object o, object b ) {
+    int nA = QST_piso( a );
+    int nB = QST_piso( b );
+    if( nB > nA ) return "sube";
+    if( nB < nA ) return "baja";
+    string sTag = GetStringLowerCase( GetTag( o ) );
+    if( FindSubString( sTag, "subir" ) >= 0 || FindSubString( sTag, "arriba" ) >= 0 ) return "sube";
+    if( FindSubString( sTag, "bajar" ) >= 0 || FindSubString( sTag, "abajo" ) >= 0 || FindSubString( sTag, "trampilla" ) >= 0 ) return "baja";
+    int bIntA = GetIsAreaInterior( a );
+    int bIntB = GetIsAreaInterior( b );
+    // bajo tierra: solo si de un lado esta el exterior (entre interiores las marcas no son confiables)
+    if( !bIntA && GetIsAreaAboveGround( a ) && !GetIsAreaAboveGround( b ) ) return "baja";
+    if( !bIntB && GetIsAreaAboveGround( b ) && !GetIsAreaAboveGround( a ) ) return "sube";
+    if( bIntB && !bIntA ) return "entra";
+    if( bIntA && !bIntB ) return "sale";
+    // segun en que borde del area esta la salida (+Y norte, +X este)
+    float fX = IntToFloat( GetAreaSize( AREA_WIDTH, a ) ) * 5.0; // mitad del area en metros
+    float fY = IntToFloat( GetAreaSize( AREA_HEIGHT, a ) ) * 5.0;
+    if( fX <= 0.0 || fY <= 0.0 ) return "";
+    vector v = GetPosition( o );
+    float dx = ( v.x - fX ) / fX;
+    float dy = ( v.y - fY ) / fY;
+    if( fabs( dx ) < 0.4 && fabs( dy ) < 0.4 ) return "";
+    if( fabs( dx ) > fabs( dy ) )
+        return dx > 0.0 ? "este" : "oeste";
+    return dy > 0.0 ? "norte" : "sur";
+}
+
+// Frase de un paso de la ruta, del area con resref sDe a la de resref sA. sAnterior = rumbo del paso previo.
+string QST_rumboDe( string sDe, string sA );
+string QST_rumboDe( string sDe, string sA ) {
+    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT r FROM qst_rumbo WHERE a = @a AND b = @b;" );
+    SqlBindString( q, "@a", sDe );
+    SqlBindString( q, "@b", sA );
+    return SqlStep( q ) ? SqlGetString( q, 0 ) : "";
+}
+
+string QST_paso( string sRumbo, string sAnterior, string sNombre );
+string QST_paso( string sRumbo, string sAnterior, string sNombre ) {
+    if( sRumbo == "norte" || sRumbo == "sur" || sRumbo == "este" || sRumbo == "oeste" )
+        return ( sRumbo == sAnterior ? "sigue hasta " : "al " + sRumbo + " hasta " ) + sNombre;
+    if( sRumbo == "sube" ) return "sube a " + sNombre;
+    if( sRumbo == "baja" ) return "baja a " + sNombre;
+    if( sRumbo == "entra" ) return "entra en " + sNombre;
+    if( sRumbo == "sale" ) return "sal a " + sNombre;
+    return "pasa a " + sNombre;
+}
+
 void QST_grafoArea( object a ) {
     object oMod = GetModule();
     string sRef = GetResRef( a );
@@ -409,6 +493,11 @@ void QST_grafoArea( object a ) {
                     SqlBindString( v, "@a", sRef );
                     SqlBindString( v, "@b", sRefB );
                     SqlStep( v );
+                    sqlquery r = SqlPrepareQueryObject( oMod, "INSERT INTO qst_rumbo(a, b, r) VALUES(@a, @b, @r) ON CONFLICT(a, b) DO UPDATE SET r = excluded.r WHERE r = '';" );
+                    SqlBindString( r, "@a", sRef );
+                    SqlBindString( r, "@b", sRefB );
+                    SqlBindString( r, "@r", QST_rumbo( a, o, b ) );
+                    SqlStep( r );
                 }
             }
         }
@@ -438,6 +527,7 @@ void QST_grafoConstruir() {
     object oMod = GetModule();
     SqlStep( SqlPrepareQueryObject( oMod, "CREATE TABLE IF NOT EXISTS qst_area(ref TEXT PRIMARY KEY, cr INTEGER, sge TEXT);" ) );
     SqlStep( SqlPrepareQueryObject( oMod, "CREATE TABLE IF NOT EXISTS qst_vec(a TEXT, b TEXT, PRIMARY KEY(a, b));" ) );
+    SqlStep( SqlPrepareQueryObject( oMod, "CREATE TABLE IF NOT EXISTS qst_rumbo(a TEXT, b TEXT, r TEXT, PRIMARY KEY(a, b));" ) );
     int n = 0;
     object a = GetFirstArea();
     while( GetIsObjectValid( a ) ) {
@@ -517,7 +607,7 @@ object QST_elegirFuente( object zona ) {
 }
 
 // Camino mas corto de 'origen' a 'destino' por el grafo de areas. Devuelve la cantidad de pasos y deja
-// en la variable local del modulo "QSTcamino" los nombres de las areas (sin el origen), separados por " > ".
+// en la variable local del modulo "QSTcamino" los pasos con su rumbo (ver QST_paso), separados por ", ".
 int QST_camino( object origen, object destino );
 int QST_camino( object origen, object destino ) {
     object oMod = GetModule();
@@ -525,6 +615,7 @@ int QST_camino( object origen, object destino ) {
     string sCur = GetResRef( origen );
     string sCamino = "";
     int nPasos = 0;
+    string sAnterior = "";
     while( sCur != sDest && nPasos < QST_DIST_AREAS + 2 ) {
         sqlquery q = SqlPrepareQueryObject( oMod,
             "WITH RECURSIVE r(ref, d) AS (SELECT @dest, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
@@ -534,16 +625,19 @@ int QST_camino( object origen, object destino ) {
         SqlBindInt( q, "@max", QST_DIST_AREAS + 1 );
         if( !SqlStep( q ) )
             break;
+        string sDe = sCur;
         sCur = SqlGetString( q, 0 );
         nPasos++;
         object a = GetLocalObject( oMod, "QSTA_" + sCur );
-        sCamino += ( sCamino == "" ? "" : " > " ) + GetName( a );
+        string sRumbo = QST_rumboDe( sDe, sCur );
+        sCamino += ( sCamino == "" ? "" : ", " ) + QST_paso( sRumbo, sAnterior, GetName( a ) );
+        sAnterior = sRumbo;
     }
     SetLocalString( oMod, "QSTcamino", sCamino );
     return nPasos;
 }
 
-// Ruta hasta el objetivo para el diario y el chat: " (ruta desde <area del NPC>: A > B > C)", o "" si no hay camino.
+// Ruta hasta el objetivo para el diario y el chat: " (ruta desde <area del NPC>: al norte hasta A, baja a B)", o "" si no hay camino.
 // Sale de la variable "QSTcamino" del NPC, que se guarda al ofrecer la mision (QST_camino).
 string QST_rutaDiario( object npc );
 string QST_rutaDiario( object npc ) {

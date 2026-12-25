@@ -1,4 +1,4 @@
-# Arreglos de criaturas (rs_ade.nss) - generado de db0a1bc4
+# Arreglos de criaturas (rs_ade.nss) - generado de f0f6d44c
 
 Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ver references/rs-sge.md.
 
@@ -148,14 +148,17 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Merc_HOrcSorcerer_get` | 2701 | 4,6,8,10,13,16,18 | 14 | rs_ade, rs_fge_inc |
 | `ADE_WildElves_Barbarian_getMelee` | 2724 | 3,5,7,9,12,14,16,18,20,22,24 | 18 | rs_ade, rs_fge_inc |
 | `ADE_WildElves_Sorcerer_getCaster` | 2751 | 3,5,7,9,11,14,16,19,23 | 15 | rs_ade, rs_fge_inc |
-| `ADE_Guardia_Base_get` | 2780 | 1,2,3 | 6 | rs_ade, rs_fge_inc |
-| `ADE_Guardia_Benzor_get` | 2795 | 4,6,8,10,13,16,18 | 28 | rs_ade, rs_fge_inc |
-| `ADE_Guardia_Mror_get` | 2832 | 4,6,8,11,14 | 10 | rs_ade, rs_fge_inc |
-| `ADE_Iglesia_Bane_get` | 2855 | 4,6,7,10,12,13,14,15,17,18 | 22 | rs_ade |
-| `ADE_Iglesia_Bane_getCaster` | 2887 | 4,6,7,10,13,15,18 | 14 | rs_ade, sgeundeadnecro |
-| `ADE_Iglesia_Corelion_get` | 2910 | 4,6,7,10,13,16,18 | 14 | rs_ade |
-| `ADE_Iglesia_Ilmater_get` | 2933 | 3,4,5,6,7,8,10,12,13,14,15,16,17,18 | 42 | rs_ade, rs_fge_inc |
-| `ADE_Iglesia_Malar_get` | 2984 | 4,6,8,10,13,16,18 | 14 | rs_ade, rs_fge_inc |
-| `ADE_Iglesia_Waukin_get` | 3007 | 4 | 1 | rs_ade, rs_fge_inc |
-| `ADE_Iglesia_Yondalla_get` | 3017 | 3,5,7,10,13,15,18 | 14 | rs_ade |
-| `ADE_Dragon_Cromatico_get` | 3042 | 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23 | 61 | rs_ade, sgedragones |
+| `ADE_Guardia_Base_get` | 2780 | 1,2,3 | 18 | rs_ade, rs_fge_inc |
+| `ADE_Guardia_Benzor_get` | 2807 | 4,6,8,10,13,16,18 | 42 | rs_ade, rs_fge_inc |
+| `ADE_Guardia_Mror_get` | 2858 | 4,6,8,11,14 | 20 | rs_ade, rs_fge_inc |
+| `ADE_Guardia_Benzor_getCaster` | 2887 | 6,8,10,13,16 | 10 | rs_ade, rs_fge_inc |
+| `ADE_Guardia_Tobaro_getCaster` | 2905 | 6,8,10,13,16,19 | 12 | rs_ade, rs_fge_inc |
+| `ADE_Guardia_Mror_getCaster` | 2925 | 6,7,10,13,15,17 | 6 | rs_ade, rs_fge_inc |
+| `ADE_Iglesia_Bane_get` | 2943 | 4,6,7,10,12,13,14,15,17,18 | 22 | rs_ade |
+| `ADE_Iglesia_Bane_getCaster` | 2975 | 4,6,7,10,13,15,18 | 14 | rs_ade, sgeundeadnecro |
+| `ADE_Iglesia_Corelion_get` | 2998 | 4,6,7,10,13,16,18 | 14 | rs_ade |
+| `ADE_Iglesia_Ilmater_get` | 3021 | 3,4,5,6,7,8,10,12,13,14,15,16,17,18 | 42 | rs_ade |
+| `ADE_Iglesia_Malar_get` | 3072 | 4,6,8,10,13,16,18 | 14 | rs_ade, rs_fge_inc |
+| `ADE_Iglesia_Waukin_get` | 3095 | 4 | 1 | rs_ade |
+| `ADE_Iglesia_Yondalla_get` | 3105 | 3,5,7,10,13,15,18 | 14 | rs_ade |
+| `ADE_Dragon_Cromatico_get` | 3130 | 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23 | 61 | rs_ade, sgedragones |

@@ -23,6 +23,10 @@
 const string Competencias_hasArmorProfLight_VN      = "Profs_hasArmorProfLight";
 const string Competencias_hasArmorProfMedium_VN     = "Profs_hasArmorProfMedium";
 const string Competencias_hasArmorProfHeavy_VN      = "Profs_hasArmorProfHeavy";
+const string Competencias_hasShieldProf_VN          = "Profs_hasShieldProf";
+const string Competencias_revisado_VN               = "Profs_revisado";
+const string Competencias_PROPIEDAD_TAG             = "RDO_COMP"; // dotes prestadas en la piel
+const int Competencias_IP_FEAT_SHIELD_PROF          = 35; // iprp_feats.2da
 
 // Nota: la longitud de EFFECT_CREATOR+TIPO_ITEM_* no puede superar el maximo para un Tag
 const string Competencias_effectCreator_RN          = "Profs_effectCreator";
@@ -225,6 +229,15 @@ int GetIsCreatureProficientWithArmor( object oPC, object oArmor )
     return isProficient;
 }
 
+// Competencia real con escudos (la de la piel es prestada)
+int Competencias_tieneEscudo( object oPC );
+int Competencias_tieneEscudo( object oPC )
+{
+    if( GetLocalInt( oPC, Competencias_revisado_VN ) )
+        return GetLocalInt( oPC, Competencias_hasShieldProf_VN );
+    return GetHasFeat( FEAT_SHIELD_PROFICIENCY, oPC );
+}
+
 // En base a la armadura y escudo equipados, aplica las penas a los skills que
 void Competencias_aplicarPenalizadoresSkills( object oPC, object objetoManoDerecha = OBJECT_INVALID, object objetoManoIzquierda = OBJECT_INVALID );
 void Competencias_aplicarPenalizadoresSkills( object oPC, object objetoManoDerecha = OBJECT_INVALID, object objetoManoIzquierda = OBJECT_INVALID )
@@ -235,7 +248,7 @@ void Competencias_aplicarPenalizadoresSkills( object oPC, object objetoManoDerec
     int penaSkills;
     if ( GetIsObjectValid( objetoManoIzquierda ) )
     {
-        if (!GetHasFeat(FEAT_SHIELD_PROFICIENCY, oPC)) {
+        if (!Competencias_tieneEscudo(oPC)) {
             object oShield = GetItemInSlot(INVENTORY_SLOT_LEFTHAND, oPC);
             switch (GetBaseItemType(oShield)) {
                 case BASE_ITEM_SMALLSHIELD:     penaSkills += SKILL_CHECK_PENALTY_SMALL_SHIELD; break;
@@ -272,12 +285,12 @@ void Competencias_aplicarPenalizadoresAtaque( object oPC, object objetoManoDerec
     if (tieneObjetoEnManoIzquierda)
     {
         switch (GetBaseItemType(objetoManoIzquierda)) {
-            case BASE_ITEM_SMALLSHIELD:     penaAtaqueManoDerecha += (!GetHasFeat(FEAT_SHIELD_PROFICIENCY, oPC)) ? SKILL_CHECK_PENALTY_SMALL_SHIELD : 0;
+            case BASE_ITEM_SMALLSHIELD:     penaAtaqueManoDerecha += (!Competencias_tieneEscudo(oPC)) ? SKILL_CHECK_PENALTY_SMALL_SHIELD : 0;
                                             break;
-            case BASE_ITEM_LARGESHIELD:     penaAtaqueManoDerecha += (!GetHasFeat(FEAT_SHIELD_PROFICIENCY, oPC)) ? SKILL_CHECK_PENALTY_LARGE_SHIELD : 0;
+            case BASE_ITEM_LARGESHIELD:     penaAtaqueManoDerecha += (!Competencias_tieneEscudo(oPC)) ? SKILL_CHECK_PENALTY_LARGE_SHIELD : 0;
                                             break;
             case BASE_ITEM_TOWERSHIELD:     {
-                                                penaAtaqueManoDerecha += (!GetHasFeat(FEAT_SHIELD_PROFICIENCY, oPC)) ? SKILL_CHECK_PENALTY_TOWER_SHIELD : 0;
+                                                penaAtaqueManoDerecha += (!Competencias_tieneEscudo(oPC)) ? SKILL_CHECK_PENALTY_TOWER_SHIELD : 0;
                                                 int tipoBaseManoDerecha = GetBaseItemType(objetoManoDerecha);
                                                 // Para cualquier arma menos las ballestas, se gana un -2 al ataque al usar un Tower Shield, se tenga o no la proficiencia
                                                 penaAtaqueManoDerecha += (tipoBaseManoDerecha!=BASE_ITEM_LIGHTCROSSBOW && tipoBaseManoDerecha!=BASE_ITEM_HEAVYCROSSBOW) ? 1 : 0;
@@ -350,23 +363,39 @@ void Competencias_armaRacial( object oPC )
         RDO_doteAgregar( oPC, Item_WEAPON_PROFICIENCY_EXOTIC_BASEVALUE + BASE_ITEM_DOUBLEAXE );
 }
 
+// Anota las competencias reales (sin las prestadas) y vuelve a prestarlas
+void Competencias_revisar( object oPC );
+void Competencias_prestar( object oSkin, int nVariable, int nDote, object oPC, string sVariable );
+void Competencias_prestar( object oSkin, int nVariable, int nDote, object oPC, string sVariable )
+{
+    SetLocalInt( oPC, sVariable, nVariable );
+    if( !nVariable )
+        AddItemProperty( DURATION_TYPE_PERMANENT, TagItemProperty( ItemPropertyBonusFeat( nDote ), Competencias_PROPIEDAD_TAG ), oSkin );
+}
+
+void Competencias_revisar( object oPC )
+{
+    object oSkin = GetItemInSlot(INVENTORY_SLOT_CARMOUR, oPC);
+    Competencias_prestar( oSkin, GetHasFeat(FEAT_ARMOR_PROFICIENCY_HEAVY, oPC), IP_CONST_FEAT_ARMOR_PROF_HEAVY, oPC, Competencias_hasArmorProfHeavy_VN );
+    Competencias_prestar( oSkin, GetHasFeat(FEAT_ARMOR_PROFICIENCY_MEDIUM, oPC), IP_CONST_FEAT_ARMOR_PROF_MEDIUM, oPC, Competencias_hasArmorProfMedium_VN );
+    Competencias_prestar( oSkin, GetHasFeat(FEAT_ARMOR_PROFICIENCY_LIGHT, oPC), IP_CONST_FEAT_ARMOR_PROF_LIGHT, oPC, Competencias_hasArmorProfLight_VN );
+    Competencias_prestar( oSkin, GetHasFeat(FEAT_SHIELD_PROFICIENCY, oPC), Competencias_IP_FEAT_SHIELD_PROF, oPC, Competencias_hasShieldProf_VN );
+    SetLocalInt( oPC, Competencias_revisado_VN, TRUE );
+    Competencias_onEquip( oPC, OBJECT_INVALID );
+}
+
+// Se llama al entrar, al descansar y al subir de nivel (PRC limpia la piel en esos momentos)
 void Competencias_onEnter( object oPC );
 void Competencias_onEnter( object oPC )
 {
     Competencias_armaRacial( oPC );
     object oSkin = GetItemInSlot(INVENTORY_SLOT_CARMOUR, oPC);
-    if (GetHasFeat(FEAT_ARMOR_PROFICIENCY_HEAVY, oPC))
-        SetLocalInt(oPC, Competencias_hasArmorProfHeavy_VN, TRUE);
-    else
-        AddItemProperty(DURATION_TYPE_PERMANENT, ItemPropertyBonusFeat(IP_CONST_FEAT_ARMOR_PROF_HEAVY), oSkin);
-
-    if (GetHasFeat(FEAT_ARMOR_PROFICIENCY_MEDIUM, oPC))
-        SetLocalInt(oPC, Competencias_hasArmorProfMedium_VN, TRUE);
-    else
-        AddItemProperty(DURATION_TYPE_PERMANENT, ItemPropertyBonusFeat(IP_CONST_FEAT_ARMOR_PROF_MEDIUM), oSkin);
-
-    if (GetHasFeat(FEAT_ARMOR_PROFICIENCY_LIGHT, oPC))
-        SetLocalInt(oPC, Competencias_hasArmorProfLight_VN, TRUE);
-    else
-        AddItemProperty(DURATION_TYPE_PERMANENT, ItemPropertyBonusFeat(IP_CONST_FEAT_ARMOR_PROF_LIGHT), oSkin);
+    itemproperty ip = GetFirstItemProperty( oSkin );
+    while( GetIsItemPropertyValid( ip ) ) {
+        if( GetItemPropertyTag( ip ) == Competencias_PROPIEDAD_TAG )
+            RemoveItemProperty( oSkin, ip );
+        ip = GetNextItemProperty( oSkin );
+    }
+    // la quita se aplica al terminar el script
+    DelayCommand( 0.5, Competencias_revisar( oPC ) );
 }
