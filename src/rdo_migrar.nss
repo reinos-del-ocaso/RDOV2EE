@@ -271,6 +271,21 @@ void reparar( object oPC ) {
     DelayCommand( 1.0, devolverXP( oPC ) );
 }
 
+// (12/2026) Volar se daba a todos por nivel: se quita una sola vez a quien no tiene alas. Montar es de nivel 1.
+void ajustarVueloYMonta( object oPC ) {
+    RDO_doteAgregar( oPC, 27134 );
+    sqlquery q = SqlPrepareQueryObject( oPC, "CREATE TABLE IF NOT EXISTS rdo_volar(hecho INTEGER)" );
+    SqlStep( q );
+    q = SqlPrepareQueryObject( oPC, "SELECT hecho FROM rdo_volar" );
+    if( SqlStep( q ) )
+        return;
+    q = SqlPrepareQueryObject( oPC, "INSERT INTO rdo_volar VALUES(1)" );
+    SqlStep( q );
+    int nAlas = GetCreatureWingType( oPC );
+    if( nAlas <= 0 || nAlas >= 60 )
+        RDO_doteQuitar( oPC, 27133 );
+}
+
 void main() {
     object oPC = OBJECT_SELF;
     if( !GetIsObjectValid( oPC ) || !GetIsPC( oPC ) || GetIsDM( oPC ) || !RDO_nwnxCreature() )

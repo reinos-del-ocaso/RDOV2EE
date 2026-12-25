@@ -230,3 +230,8 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Sale con `NWNX_Creature_DoItemCastSpell`: sin accion (no corta el modo contraconjuro) ni espacios, con conjuro, objetivo y nivel puestos por el motor. No usar `ExecuteScript` del script de impacto (pierde nivel y objetivo en los que no usan los wrappers de PRC).
 - `prc_prespell` deja pasar ese lanzamiento (local `RDOcontraLibre`): sin eso el chequeo anti-abuso de contraconjuro del spellhook lo frena.
 - Necesita el hak y el TLK nuevos en el servidor.
+
+## Volar y Montar (12/2026, sin probar en juego)
+
+- Volar (27133) no esta en ninguna tabla de clase: la da `Fly_otorgarDote` (`fly_inc`) al tener alas (`Fly_revisarAlas`, en el heartbeat; ignora polimorfismo y Shifter) o al lanzar/recibir `sp_fly`.
+- Montar (27134): nivel 1 en todas las clases base (final de `mezcla.py`). `rdo_migrar` la agrega a los PJ viejos y les quita Volar una vez si no tienen alas.
