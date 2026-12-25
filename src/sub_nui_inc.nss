@@ -224,11 +224,13 @@ void SUB_previaCompra(object oPJ, int nTok)
         sTexto = "Tu balanza: " + IntToString(nAhora) + "%. Puja mínima: " + IntToString(nMinima) + ".";
     else
     {
-        int nQueda = CIB_getBalancePorcentual(b.recibido + nValor - nOferta - b.dado, b);
-        bPuede = SUB_admite(GetName(oPJ, TRUE), nValor - nOferta);
+        int nSube = nValor - nOferta;
+        int nOtras = SUB_comprometido(GetName(oPJ, TRUE), GetLocalInt(oPJ, "SUBver"));
+        int nQueda = CIB_getBalancePorcentual(b.recibido + nSube + nOtras - b.dado, b);
+        bPuede = nSube <= 0 || SUB_admite(GetName(oPJ, TRUE), nSube + nOtras);
         if (!bPuede && nQueda <= 100) nQueda = 101; // el porcentaje se redondea hacia abajo
         sTexto = "Tu balanza: " + IntToString(nAhora) + "% -> " + IntToString(nQueda) + "%" +
-            (nTipo == SUB_DIRECTA ? "" : " si ganas") + (bPuede ? "." : " (pasa del 100%).");
+            (nTipo == SUB_DIRECTA ? "" : " si ganas") + (nOtras > 0 ? " con tus otras pujas" : "") + (bPuede ? "." : " (pasa del 100%).");
         if (bPuede && !SUB_admite(SqlGetString(q, 5), SUB_neto(nOferta, SqlGetString(q, 3)) - nValor))
         {
             bPuede = FALSE;
