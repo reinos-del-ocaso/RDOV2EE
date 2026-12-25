@@ -50,7 +50,7 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 
 - Deformidades aberrantes: `RDO_nomDeformidades` (`rdo_nom_inc`), al acercarse, una vez al dia por observador; el disfraz no vencido las tapa.
 
-- Nada sube Lore: usar `RDO_SaberEfecto` / `RDO_SaberBono` (`rdo_saber_inc`), incluido lo que se traiga de PRC8 en el futuro.
+- Nada sube Lore: usar `RDO_SaberEfecto` / `RDO_SaberBono` (`rdo_saber_inc`), incluido lo que se traiga de PRC8 en el futuro. Tampoco probar contra `SKILL_LORE` (tatuaje magico: 43). Quedan pruebas de Lore sin pasar (archivista, vestigios, identificar, idiomas).
 
 - Dive For Cover: modo (`rdo_divecover`, fila de spells.2da nueva). Snowflake Wardance: `rdo_copo_inc` / `rdo_copo` desde OnEquip/OnUnEquip.
 
