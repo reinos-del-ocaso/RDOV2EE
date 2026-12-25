@@ -1,15 +1,12 @@
-// (12/2026) Tamaño y velocidad en un solo lugar.
+// (12/2026) Tamaño en un solo lugar: talla real, aspecto y daño del arma.
 // El tamaño se calcula desde los efectos activos (no desde variables sueltas): vale para lanzar, expirar,
 // disipar, descansar, morir y volver a entrar. Necesita NWNX (Creature y Events); sin él queda como antes.
 #include "rdo_nwnx_inc"
 #include "nwnx_creature"
 
-// Velocidad por categoría de tamaño ganada o perdida (cambiar acá)
-const float RDO_VEL_AGRANDADO = 1.333; // 30 pies -> 40
-const float RDO_VEL_REDUCIDO  = 0.667; // 30 pies -> 20
 // Daño del arma según el tamaño (3.5): la diferencia con el dado normal, como efecto aparte
 void RDO_tamArma(object oCriatura, int nCambio);
-// Deja tamaño, aspecto y velocidad de la criatura según sus efectos de tamaño
+// Deja tamaño, aspecto y daño del arma de la criatura según sus efectos de tamaño
 void RDO_tamAjustar(object oCriatura);
 
 // +1 agrandado, -1 reducido, 0 normal. Varios agrandamientos no se suman (3.5); uno y uno se anulan.
@@ -117,14 +114,9 @@ void RDO_tamAjustar(object oCriatura)
         }
     }
 
-    // El modificador se mantiene aunque el juego recalcule la velocidad (efectos, carga, monje).
-    // La velocidad de raza y de armadura la pone prc_speed; esto solo suma el tamaño.
+    // El tamaño no cambia la velocidad (3.5); la de raza y armadura la pone prc_speed.
     if (nCambio || nAntes)
     {
-        float fVel = 1.0;
-        if (nCambio > 0) fVel = RDO_VEL_AGRANDADO;
-        if (nCambio < 0) fVel = RDO_VEL_REDUCIDO;
-        NWNX_Creature_SetMovementRateFactorModifier(oCriatura, fVel);
         RDO_tamArma(oCriatura, nCambio); // tambien al cambiar de arma
     }
 }
