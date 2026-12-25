@@ -315,10 +315,17 @@ for s in sorted(set(canon_c.values()), key=lambda s: orden(T(SPELLS[s]["name"]))
     if dom:
         datos += ("; " if datos else "") + "dominios: " + ", ".join('<a href="dominios.html#m%d">%s</a> %d' % (d, E(T(dominios[d]["name"])), n) for d, n in dict.fromkeys(dom))
     escuela = ESCUELA.get(r.get("school", ""))
-    h.append('<article id="c%d" data-n="%s"><h3>%s</h3><p class="req">%s<b>Nivel:</b> %s</p>%s</article>' % (
-        s, E(orden(T(r["name"]))), E(T(r["name"])), "<b>Escuela:</b> %s · " % escuela if escuela else "", datos,
-        parrafos(T(r.get("spelldesc")))))
-pagina("conjuros.html", "Conjuros", "".join(h), buscar=True)
+    h.append('<article id="c%d" data-n="%s" data-niv="%s"><h3>%s</h3><p class="req">%s<b>Nivel:</b> %s</p>%s</article>' % (
+        s, E(orden(T(r["name"]))), " ".join("%d:%d" % x for x in niv), E(T(r["name"])),
+        "<b>Escuela:</b> %s · " % escuela if escuela else "", datos, parrafos(T(r.get("spelldesc")))))
+lanzan = sorted({c for v in donde.values() for c, _ in v}, key=lambda c: orden(nom_clase(c)))
+filtros = ('<p class="filtros"><label>Clase <select id="clase"><option value="">Todas</option>%s</select></label>'
+           '<label>Nivel <select id="nivel"><option value="">Todos</option>%s</select></label>'
+           '<label>Ordenar por <select id="orden"><option value="nombre">Nombre</option><option value="nivel">Nivel</option>'
+           '<option value="clase">Clase y nivel</option></select></label></p><p id="total"></p>') % (
+    "".join('<option value="%d">%s</option>' % (c, E(nom_clase(c))) for c in lanzan),
+    "".join('<option>%d</option>' % n for n in range(10)))
+pagina("conjuros.html", "Conjuros", filtros + '<div id="lista">' + "".join(h) + "</div>", buscar=True)
 
 h = []
 for d, r in sorted(dominios.items(), key=lambda x: orden(T(x[1]["name"]))):
@@ -342,14 +349,52 @@ main{max-width:60em;margin:0 auto;padding:1em}a{color:#e0b36a}h1,h2,h3{color:#f0
 article{border-top:1px solid #3d3227;scroll-margin-top:3.5em}h2{scroll-margin-top:3em}
 .req,.clases{font-size:.9em;color:#c9bda6}.tabla{overflow-x:auto}table{border-collapse:collapse;font-size:.9em}
 th,td{border:1px solid #4a3d2e;padding:.25em .5em;vertical-align:top}th{background:#2a221b}
-ul.columnas{columns:14em}input[type=search]{width:100%;box-sizing:border-box;padding:.6em;font:inherit;background:#2a221b;color:inherit;border:1px solid #6b5636}
+ul.columnas{columns:14em}.filtros{display:flex;gap:1em;flex-wrap:wrap}select{font:inherit;background:#2a221b;color:inherit;border:1px solid #6b5636;padding:.3em}input[type=search]{width:100%;box-sizing:border-box;padding:.6em;font:inherit;background:#2a221b;color:inherit;border:1px solid #6b5636}
 """)
 with open(os.path.join(SALIDA, "buscar.js"), "w") as f:
-    f.write("""document.getElementById('buscar').addEventListener('input',function(){
-  var q=this.value.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
-  document.querySelectorAll('article').forEach(function(a){a.hidden=a.dataset.n.indexOf(q)<0;});
-  document.querySelectorAll('section').forEach(function(s){s.hidden=!s.querySelector('article:not([hidden])');});
-});
+    f.write("""(function(){
+  var todos=Array.prototype.slice.call(document.querySelectorAll('article'));
+  var buscar=document.getElementById('buscar'), clase=document.getElementById('clase'),
+      nivel=document.getElementById('nivel'), orden=document.getElementById('orden'),
+      lista=document.getElementById('lista'), total=document.getElementById('total');
+  function normal(t){return t.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();}
+  // [clase, nivel] de un conjuro que cumplen los filtros elegidos
+  function pares(a){
+    return (a.dataset.niv||'').split(' ').filter(Boolean).map(function(p){return p.split(':');})
+      .filter(function(p){return (!clase.value||p[0]===clase.value)&&(!nivel.value||p[1]===nivel.value);});
+  }
+  var nombreClase={};
+  if(clase) Array.prototype.forEach.call(clase.options,function(o){nombreClase[o.value]=o.text;});
+  function clave(a){
+    var p=pares(a);
+    if(orden.value==='nivel') return p.length?Math.min.apply(null,p.map(function(x){return +x[1];})):99;
+    var k=p.map(function(x){return normal(nombreClase[x[0]]||'')+' '+x[1];}).sort();
+    return k.length?k[0]:'~';
+  }
+  function aplicar(){
+    var q=normal(buscar.value), n=0;
+    todos.forEach(function(a){
+      var filtra=clase&&(clase.value||nivel.value);
+      a.hidden=a.dataset.n.indexOf(q)<0||!!(filtra&&!pares(a).length);
+      if(!a.hidden) n++;
+    });
+    if(lista){
+      var por=orden.value;
+      todos.slice().sort(function(a,b){
+        if(por!=='nombre'){var x=clave(a),y=clave(b); if(x<y) return -1; if(x>y) return 1;}
+        return a.dataset.n.localeCompare(b.dataset.n);
+      }).forEach(function(a){lista.appendChild(a);});
+      total.textContent=n+' conjuros';
+    }
+    document.querySelectorAll('section').forEach(function(s){s.hidden=!s.querySelector('article:not([hidden])');});
+  }
+  buscar.addEventListener('input',aplicar);
+  if(clase){
+    clase.addEventListener('change',function(){if(clase.value) orden.value='nivel'; aplicar();});
+    nivel.addEventListener('change',aplicar); orden.addEventListener('change',aplicar);
+    aplicar();
+  }
+})();
 """)
 open(os.path.join(SALIDA, ".nojekyll"), "w").close()
 print("clases", len(JUGABLES), "dotes", len(DOTES), "conjuros", len(set(canon_c.values())), "dominios", len(dominios))
