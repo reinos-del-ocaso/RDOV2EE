@@ -1,4 +1,4 @@
-# Indice de `ips` (generado de 92066431; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `ips` (generado de 75506941; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## ips_basic_inc.nss (231 lineas)
 _Item Properties System | package: Item Properties System - low level include | Autor: Inquisidor | Descripcion: sistema manejador de propiedades de items._
@@ -24,7 +24,7 @@ consts: IPS_ITEM_VALUE_PER_LEVEL, IPS_ITEM_CR_TO_LEVEL_EXPONENT, IPS_ITEM_LEVEL_
 
 ## ips_examen_inc.nss (226 lineas)
 _Examinar items "vírgenes": reemplaza a la lupa (IPS + NWNX Events + NUI) | Autor: Claude para Reinos del Ocaso (12/2026). | Al examinar un item de adepto (IPS) que el jugador aun no conoce, NWNX_ON_EXAMINE_OBJECT_BEFORE (script rdo_ev_exam) cancela la ventana _
-incluye: nwnx_events, ips_inc
+incluye: nw_inc_nui, nwnx_events, ips_inc
 - L21 `int IPS_examenCosto(object oItem)`
 - L28 `string IPS_examenMaldiciones(object oItem, int nNivelMod, int nHabilidad)`
 - L48 `void IPS_examenMarcarMaldito(object oItem, string sLista)`

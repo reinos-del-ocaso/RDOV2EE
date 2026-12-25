@@ -9,28 +9,7 @@
     Modified: Jun 12, 2006
 */
 
-void ReapplyInvis(object oTarget, effect eInvis, float fDur, int CasterLvl);
-
 #include "prc_sp_func"
-
-void ReapplyInvis(object oTarget, effect eInvis, float fDur, int CasterLvl)
-{
-    if (fDur <= 0.0) return; // Stop when duration runs out
-
-    if (!PRCGetHasEffect(EFFECT_TYPE_INVISIBILITY, oTarget) && GetHasSpellEffect(SPELL_IMPROVED_INVISIBILITY))
-    {
-        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eInvis, oTarget, fDur, TRUE, -1, CasterLvl);
-    }
-
-    DelayCommand(6.0, ReapplyInvis(oTarget, eInvis, fDur - 6.0, CasterLvl));
-}
-
-/* void ReapplyInvis(object oTarget, effect eInvis, float fDur, int CasterLvl)
-{
-    if(!PRCGetHasEffect(EFFECT_TYPE_INVISIBILITY, oTarget) && GetHasSpellEffect(SPELL_IMPROVED_INVISIBILITY))
-        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eInvis, oTarget, fDur,TRUE,-1,CasterLvl);
-    DelayCommand(1.0, ReapplyInvis(oTarget, eInvis, fDur-1.0, CasterLvl));
-} */
 
 //Implements the spell impact, put code here
 //  if called in many places, return TRUE if
@@ -40,15 +19,10 @@ void ReapplyInvis(object oTarget, effect eInvis, float fDur, int CasterLvl)
 //  Variables passed may be changed if necessary
 int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
 {
-    int bBio = GetPRCSwitch(PRC_BIOWARE_INVISIBILITY);
     float fDur;
     effect eImpact = EffectVisualEffect(VFX_IMP_HEAD_MIND);
-    effect eVis = EffectVisualEffect(VFX_DUR_INVISIBILITY);
-    effect eInvis = EffectInvisibility(bBio ? INVISIBILITY_TYPE_NORMAL : INVISIBILITY_TYPE_IMPROVED);
-    effect eDur = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
-    effect eCover = EffectConcealment(50);
-    effect eLink = EffectLinkEffects(eDur, eCover);
-    eLink = EffectLinkEffects(eLink, eVis);
+    // (12/2026) efecto del modulo (no el del PRC): solo invisibilidad mejorada, sin ocultacion aparte
+    effect eLink = EffectLinkEffects(EffectInvisibility(INVISIBILITY_TYPE_IMPROVED), EffectVisualEffect(VFX_DUR_INVISIBILITY));
 
     //Fire cast spell at event for the specified target
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_IMPROVED_INVISIBILITY, FALSE));
@@ -63,13 +37,11 @@ int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
     {
         nDuration = nDuration *2; //Duration is +100%
     }
-    fDur = bBio ? TurnsToSeconds(nDuration) : RoundsToSeconds(nDuration);
+    fDur = TurnsToSeconds(nDuration); // (12/2026) 1 turno por nivel
     //Apply the VFX impact and effects
     SPApplyEffectToObject(DURATION_TYPE_INSTANT, eImpact, oTarget);
 
     SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, fDur, TRUE,-1,CasterLvl);
-    SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eInvis, oTarget, fDur, TRUE,-1,CasterLvl);
-    DelayCommand(1.0, ReapplyInvis(oTarget, eInvis, fDur, CasterLvl));
 
     return TRUE;    //return TRUE if spell charges should be decremented
 }

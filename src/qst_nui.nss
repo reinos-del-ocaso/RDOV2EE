@@ -10,8 +10,10 @@
 #include "rdo_nomileg_inc"
 #include "rdo_dios_inc"
 #include "rdo_rehacer_inc"
+#include "sub_inc"
 void main() {
     QST_onNui();
+    SUB_onNui(); // (12/2026) casa de subastas
     TAB_onNui();
     ARN_onNui();
     RDO_nomOnNui();

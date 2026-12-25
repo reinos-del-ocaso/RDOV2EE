@@ -1,4 +1,4 @@
-# Indice de `spc` (generado de 92066431; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `spc` (generado de 75506941; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## experience_inc.nss (201 lineas)
 _void GiveLegalXP( object oPC, int nXPAmount ) | { | int xpAmount = Races_GetFavouredClassAdjustedXP(nXPAmount, oPC); | GiveXPToCreature(oPC, xpAmount);_
@@ -34,10 +34,10 @@ incluye: ctnr_vectorobj, spc_itf, spc_poderrel_inc, spc_fasthandlers, rs_itf, rd
 - L227 `void SPC_Placeable_onTrapDisarmed(object placeable)`
 consts: SPC_Cofre_contenedorReceptorTesoro_VN
 
-## spc_cre_ondeath.nss (153 lineas)
+## spc_cre_ondeath.nss (158 lineas)
 _SPC creature onDeath handler | Package: Sistema Premio Combate | Author: Inquisidor | Descripcion: Encargado de determinar que y cuanto premio dar por vencer a esta criatura_
-incluye: spc_inc, rtg_inc
-- L12 `void SisPremioCombate_onDeath(object sujetoAgresor)`
+incluye: spc_inc, rtg_inc, rdo_perg_inc
+- L13 `void SisPremioCombate_onDeath(object sujetoAgresor)`
 
 ## spc_ctriggered.nss (11 lineas)
 _Cofre_onTrapTriggered event handler | Paquete: SPC - Cofre | Author: Inquisidor | Este script es designado cuando el cofre es creado. Ver "SPC_Cofre_determinarDestinoTesoro(..)"_
