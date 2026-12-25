@@ -116,7 +116,7 @@ void main()
     // See if we should alter speed based on armor. Dwarves ignore this, as does Wargird's Armor, and the Aym Vestige, and Wildren race
     int nAym = FALSE;
     if (GetLocalInt(oPC, "ExploitVestige") != VESTIGE_AYM_DWARVEN_STEP && GetHasSpellEffect(VESTIGE_AYM, oPC)) nAym = TRUE;
-    // (12/2026) Regla de la casa: armadura media -5 pies; pesada -10 (-5 si ya camina 20 o menos). Enanos no se frenan.
+    // (12/2026) Regla de la casa: armadura media -5 pies (-3 si camina 20 o menos); pesada -10 (-5 si ya camina 20 o menos). Enanos no se frenan.
     int nFreno = 0; // 0 nada, 1 media, 2 pesada
     if(MyPRCGetRacialType(oPC) != RACIAL_TYPE_DWARF 
 	&& oArmor != oWOL && !nAym 
@@ -126,7 +126,7 @@ void main()
         int nKnight = (GetLevelByClass(CLASS_TYPE_KNIGHT, oPC));
         if(nArmorType == ARMOR_TYPE_MEDIUM && nCoc < 5 && nKnight < 4)
         {
-            nNewSpeed -= 5;
+            nNewSpeed -= nNewSpeed >= 30 ? 5 : 3;
             nFreno = 1;
         }
         else if(nArmorType == ARMOR_TYPE_HEAVY && nCoc < 5 && nKnight < 9)
