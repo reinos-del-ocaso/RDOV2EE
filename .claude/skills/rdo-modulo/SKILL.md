@@ -264,3 +264,12 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 
 - Antes de mover un NPC de su puesto (dormir, llamado o reclamo de mision) usar `QST_guardarCasa`; para devolverlo, `QST_programarVuelta` (`qst_inc`). El puesto no se pisa hasta que llegue de vuelta.
 - El manual omite lo que nadie elige: marcas de progresion del PRC (masterfeats 122/125) y dotes-conjuro (filas 10000-19499); ver `MARCAS` en `generar.py`.
+
+## Casa de subastas (12/2026, sin probar en el juego)
+
+`sub_inc.nss` (logica) + `sub_nui_inc.nss` (ventanas "sub_*", las despacha `qst_nui`), `sub_load` (lo ejecuta `mod_onmoduleload`: crea un "Tablon de subastas" junto a cada vendedor de trampas, por tag de NPC, sin tocar las areas) y `sub_usar` (OnUsed). Base de campaña `rdo_subasta`: `sub` (publicaciones, objeto en `obj`) y `sub_ent` (entregas).
+- Mercado unico. Lo del vendedor (oro, objeto vencido o retirado) se cobra solo en la ciudad donde publico, con el impuesto de esa ciudad descontado al cobrar; lo del comprador, en cualquier tablon.
+- Impuesto `SUB_COMISION` (5 %); `SUB_fijarComision(ciudad, %)` queda para quien gobierne la ciudad (sistema de guerras, pendiente).
+- Balanza CIB como un trueque: comprador +valor IPS -precio; vendedor -valor al vender y +neto al cobrar. No sube el tope. Se rechaza publicar, comprar o pujar si alguna balanza no lo admite, y comprar lo publicado por la misma cuenta.
+- Duracion 1, 3 o 7 dias; los vencimientos se resuelven cuando alguien abre un tablon. Con pujas no se puede retirar.
+- Dueño = CD key + nombre (sobrevive a rehacer el personaje).

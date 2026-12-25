@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de dbb0a83b; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de f8e5b5c1; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -90,7 +90,7 @@ incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc, 
 incluye: deity_eventonlvl, reglasdelacasa, dmfi_voice_inc, rdo_clases_inc
 - L12 `void main()`
 
-## mod_onmoduleload.nss (183 lineas)
+## mod_onmoduleload.nss (184 lineas)
 _Put into: OnModuleLoad Event | This example script demonstrates how to tweak the | behavior of several subsystems in your module. | For more information, please check x2_inc_switches_
 incluye: x2_inc_switches, deity_onload, reglasdelacasa, item_inc, inventario_inc, ips_inc, ra_inc, nwnx_inc, muerte_inc, qst_inc
 - L49 `void main()`

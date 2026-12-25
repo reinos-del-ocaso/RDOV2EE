@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de dbb0a83b; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de f8e5b5c1; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_escblock.nss (6 lineas)
 incluye: qst_inc
@@ -138,9 +138,9 @@ consts: QST_DB, QST_DIARIO, QST_MAX_ACTIVAS, QST_TOKEN_BASE, QST_ESPERA, QST_ESP
 incluye: tablon_inc
 - L3 `void main()`
 
-## qst_nui.nss (27 lineas)
-incluye: tablon_inc, arn_inc, rdo_nom_ui, ips_examen_inc, guardia_inc, grm_inc, kpb_nui_inc, forja_inc, rdo_nomileg_inc, rdo_dios_inc, rdo_rehacer_inc
-- L13 `void main()`
+## qst_nui.nss (29 lineas)
+incluye: tablon_inc, arn_inc, rdo_nom_ui, ips_examen_inc, guardia_inc, grm_inc, kpb_nui_inc, forja_inc, rdo_nomileg_inc, rdo_dios_inc, rdo_rehacer_inc, sub_inc
+- L14 `void main()`
 
 ## qst_onconv.nss (6 lineas)
 incluye: qst_inc
