@@ -81,7 +81,6 @@ void main()
 		RemoveEventScript(oTarget, EVENT_ONPLAYERREST_STARTED, "sp_enred", TRUE, FALSE); 
 		AddEventScript(oTarget, EVENT_ONPLAYERREST_FINISHED, "sp_enred", TRUE, FALSE);    
     
-        if(nMetaMagic & METAMAGIC_EXTEND) fDuration *= 2;    
         location lTarget;    
         if(bMass)    
         {    
@@ -123,7 +122,7 @@ void main()
 							SetLocalInt(oTarget, "PRC_Power_Expansion_SizeIncrease", 1);    
 							effect eSize = EffectSizeChange(oTarget, OBJECT_TYPE_CREATURE, TRUE, 1);    
 							SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSize, oTarget, fDuration, TRUE, nSpellID, nCasterLevel);    
-							DelayCommand(1.0f, DispelMonitor(oCaster, oTarget, nSpellID, FloatToInt(fDuration) / 6));    
+							DelayCommand(1.0f, DispelMonitor(oCaster, oTarget, nSpellID, FloatToInt(fDuration)));    
                         }    
                     }    
                     else  // Reduce    
@@ -155,7 +154,7 @@ void main()
 							SetLocalInt(oTarget, "PRC_Power_Compression_SizeReduction", 1);    
 							effect eSize = EffectSizeChange(oTarget, OBJECT_TYPE_CREATURE, FALSE, 1);    
 							SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSize, oTarget, fDuration, TRUE, nSpellID, nCasterLevel);    
-							DelayCommand(1.0f, DispelMonitor(oCaster, oTarget, nSpellID, FloatToInt(fDuration) / 6));   
+							DelayCommand(1.0f, DispelMonitor(oCaster, oTarget, nSpellID, FloatToInt(fDuration)));   
                         }                            
                     }    
                 }    
@@ -191,7 +190,7 @@ void main()
 							SetLocalInt(oTarget, "PRC_Power_Expansion_SizeIncrease", 1);    
 							effect eSize = EffectSizeChange(oTarget, OBJECT_TYPE_CREATURE, TRUE, 1);    
 							SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSize, oTarget, fDuration, TRUE, nSpellID, nCasterLevel);    
-							DelayCommand(1.0f, DispelMonitor(oCaster, oTarget, nSpellID, FloatToInt(fDuration) / 6));   
+							DelayCommand(1.0f, DispelMonitor(oCaster, oTarget, nSpellID, FloatToInt(fDuration)));   
                         }    
                     }    
                     else    // Reduce                
@@ -223,7 +222,7 @@ void main()
 							SetLocalInt(oTarget, "PRC_Power_Compression_SizeReduction", 1);    
 							effect eSize = EffectSizeChange(oTarget, OBJECT_TYPE_CREATURE, FALSE, 1);    
 							SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSize, oTarget, fDuration, TRUE, nSpellID, nCasterLevel);    
-							DelayCommand(1.0f, DispelMonitor(oCaster, oTarget, nSpellID, FloatToInt(fDuration) / 6));  
+							DelayCommand(1.0f, DispelMonitor(oCaster, oTarget, nSpellID, FloatToInt(fDuration)));  
                         }            
                     }                            
                 }    

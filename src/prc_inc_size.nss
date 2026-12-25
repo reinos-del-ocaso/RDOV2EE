@@ -1,6 +1,7 @@
 #include "prc_inc_util"
 #include "prc_inc_spells"
 #include "prc_inc_function"
+#include "rdo_nwnx_inc"
 
 // Wrapper function for delayed visual transform with generation tracking  
 void DelayedSetVisualTransform(int nExpectedGeneration, object oTarget, int nTransform, float fValue)  
@@ -71,18 +72,22 @@ effect EffectSizeChange(object oTarget, int nObjectType, int bEnlarge, int nChan
       
     if(bEnlarge)  
     {  
-        eReturn = EffectLinkEffects(eReturn, EffectAttackDecrease(nChanges));  
+        if(!RDO_nwnxCreature()) // (12/2026) con el tamaño real el motor ya aplica ataque y CA
+            eReturn = EffectLinkEffects(eReturn, EffectAttackDecrease(nChanges));  
         eReturn = EffectLinkEffects(eReturn, EffectAbilityDecrease(ABILITY_DEXTERITY, 2 * nChanges));  
         eReturn = EffectLinkEffects(eReturn, EffectAbilityIncrease(ABILITY_STRENGTH, 2 * nChanges));  
-        eReturn = EffectLinkEffects(eReturn, EffectACDecrease(nChanges));  
+        if(!RDO_nwnxCreature()) // (12/2026) con el tamaño real el motor ya aplica ataque y CA
+            eReturn = EffectLinkEffects(eReturn, EffectACDecrease(nChanges));  
         eReturn = TagEffect(eReturn, "PRC_SIZE_INCREASE");  
     }  
     else  
     {  
-        eReturn = EffectLinkEffects(eReturn, EffectAttackIncrease(nChanges));  
+        if(!RDO_nwnxCreature()) // (12/2026) con el tamaño real el motor ya aplica ataque y CA
+            eReturn = EffectLinkEffects(eReturn, EffectAttackIncrease(nChanges));  
         eReturn = EffectLinkEffects(eReturn, EffectAbilityIncrease(ABILITY_DEXTERITY, 2 * nChanges));  
         eReturn = EffectLinkEffects(eReturn, EffectAbilityDecrease(ABILITY_STRENGTH, 2 * nChanges));  
-        eReturn = EffectLinkEffects(eReturn, EffectACIncrease(nChanges));  
+        if(!RDO_nwnxCreature()) // (12/2026) con el tamaño real el motor ya aplica ataque y CA
+            eReturn = EffectLinkEffects(eReturn, EffectACIncrease(nChanges));  
         eReturn = TagEffect(eReturn, "PRC_SIZE_DECREASE");  
     }  
       

@@ -242,3 +242,10 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 
 - Las imagenes NO son criaturas (pedido del responsable): cada una es un efecto visual (piedra ioun) con etiqueta `RDOimagen` sobre el lanzador (`rdo_img_inc`: `RDO_imgCrear/Contar/Borrar/Absorbe`). Se avisa cuantas quedan. Disipar, descansar o expirar las quita.
 - Ataques: `rdo_img_atk` (NWNX Damage, `NWNX_DAMAGE_SKIP=n` en `compose.yml`) y `GetAttackRoll` de PRC (`RDO_imgAbsorbe`); los toques directos usan `RDO_toqueCuerpo` / `RDO_toqueDistancia`. Vision verdadera las ignora. Conjuros sin tirada de ataque no se desvian.
+
+## Tamaño y velocidad (12/2026, sin probar en juego)
+
+- Todo pasa por `RDO_tamAjustar` (`rdo_tam_inc`): lee los efectos (`PRC_SIZE_INCREASE`/`PRC_SIZE_DECREASE`/`RDO_TAM_SUBE`), pone el tamaño real (NWNX SetSize), la escala visual y el multiplicador de velocidad. Lo disparan los eventos NWNX de efecto aplicado/quitado (`rdo_tam_ev`) y la entrada (`rdo_tam_ent`). Para un conjuro nuevo de tamaño alcanza con etiquetar su efecto.
+- Velocidad: enano, gnomo y mediano (PJ) x0,667; agrandado x1,333; reducido x0,667 (constantes en `rdo_tam_inc`; decision del responsable, en mesa Enlarge no cambia la velocidad).
+- Con tamaño real el motor aplica ataque y CA, por eso `EffectSizeChange` ya no los suma si hay NWNX.
+- Psionicos y maniobras (Expansion, Compression, Giant's Stance) no se usan.
