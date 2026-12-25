@@ -67,6 +67,7 @@ object Horses_disMount( object oPC = OBJECT_SELF, int nJumpToOwner = TRUE, int n
         DeleteLocalInt(GetModule(), Horses_DELOG_VAR_ID+GetStringLeft(GetName(oPC), 16));
 
         Speed_applyModifiedSpeed(oPC);
+        ExecuteScript("prc_speed", oPC); // (12/2026) repone el freno de raza y armadura
 
     }
 
@@ -132,6 +133,7 @@ void Horses_Mount( object oHorse, object oPC = OBJECT_SELF )
         SetLocalInt(GetModule(), Horses_DELOG_VAR_ID+GetStringLeft(GetName(oPC), 16), Horses_GetHorseId(oHorse));
 
         DelayCommand(1.5, Speed_applyModifiedSpeed(oPC));
+        DelayCommand(1.6, ExecuteScript("prc_speed", oPC)); // (12/2026) montado no corre el freno
         if (GetWeaponRanged(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC))) {
 
             int attackPenalty = (GetHasFeat(FEAT_MOUNTED_ARCHERY, oPC)) ? 2 : 4;

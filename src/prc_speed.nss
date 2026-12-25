@@ -14,6 +14,8 @@
 //:://////////////////////////////////////////////
 
 #include "prc_alterations"
+#include "rdo_nwnx_inc"
+#include "horses_props_inc"
 
 void main()
 {
@@ -32,26 +34,22 @@ void main()
     else if (!GetPRCSwitch(PRC_FAST_TRAVEL_SPEED))
     	RemoveEventScript(oPC, EVENT_ONHEARTBEAT, "prc_speed", TRUE, FALSE);
 
-    // Load current speed as determined by previous iterations. Or in case of first iteration, hardcoded to 30
-    int nCurrentSpeed = GetLocalInt(oPC, "PRC_SwitchbasedSpeed");
-    if(!nCurrentSpeed)
-        nCurrentSpeed = 30;
-
     //30feet is the default speed
     //rather than try to fudge around biowares differences
     //Ill just scale relative to that
     int nNewSpeed = 30;
 
-    // See if we should alter speed based on race
+    // (12/2026) Regla de la casa: raza y armadura multiplican la velocidad (un PJ corre a 4.00). Con NWNX va como
+    // multiplicador, sin efecto en la ficha; nNewSpeed queda solo para los bonos. Lentas (enano, gnomo, mediano): 3.50.
+    float fFreno = 1.0;
     if(GetPRCSwitch(PRC_PNP_RACIAL_SPEED))
     {
-        nNewSpeed = StringToInt(Get2DACache("racialtypes", "Endurance", GetRacialType(oPC)));
-
-        // Some races do not have speed listed, in that case default to current
-        if(!nNewSpeed)
-            nNewSpeed = 30;
-            
-        if (DEBUG) DoDebug("Racial Speed equals: "+IntToString(nNewSpeed));            
+        int nRaza = StringToInt(Get2DACache("racialtypes", "Endurance", GetRacialType(oPC)));
+        if(nRaza > 0 && nRaza <= 20)
+            fFreno = 0.875;
+        else if(nRaza > 0 && nRaza != 30)
+            fFreno = IntToFloat(nRaza) / 30.0;
+        if (DEBUG) DoDebug("Racial Speed equals: "+IntToString(nRaza));
     }
     
     // Adds a 5 foot boost to speed when 10th level or up
@@ -116,7 +114,7 @@ void main()
     // See if we should alter speed based on armor. Dwarves ignore this, as does Wargird's Armor, and the Aym Vestige, and Wildren race
     int nAym = FALSE;
     if (GetLocalInt(oPC, "ExploitVestige") != VESTIGE_AYM_DWARVEN_STEP && GetHasSpellEffect(VESTIGE_AYM, oPC)) nAym = TRUE;
-    // (12/2026) Regla de la casa: armadura media -5 pies (-3 si camina 20 o menos); pesada -10 (-5 si ya camina 20 o menos). Enanos no se frenan.
+    // (12/2026) Regla de la casa: media 3.70 y pesada 3.50 (sobre 4.00); en las razas lentas se suma en proporcion. Enanos no se frenan.
     int nFreno = 0; // 0 nada, 1 media, 2 pesada
     if(MyPRCGetRacialType(oPC) != RACIAL_TYPE_DWARF 
 	&& oArmor != oWOL && !nAym 
@@ -126,16 +124,16 @@ void main()
         int nKnight = (GetLevelByClass(CLASS_TYPE_KNIGHT, oPC));
         if(nArmorType == ARMOR_TYPE_MEDIUM && nCoc < 5 && nKnight < 4)
         {
-            nNewSpeed -= nNewSpeed >= 30 ? 5 : 3;
+            fFreno *= 0.925;
             nFreno = 1;
         }
         else if(nArmorType == ARMOR_TYPE_HEAVY && nCoc < 5 && nKnight < 9)
         {
-            nNewSpeed -= nNewSpeed >= 30 ? 10 : 5;
+            fFreno *= 0.875;
             nFreno = 2;
         }
             
-        if (DEBUG) DoDebug("Armor Speed equals: "+IntToString(nNewSpeed));            
+        if (DEBUG) DoDebug("Armor Speed factor: "+FloatToString(fFreno));            
     }
 
     if(GetIsPC(oPC) && nFreno != GetLocalInt(oPC, "RDOarmFreno"))
@@ -147,10 +145,6 @@ void main()
             SendMessageToPC(oPC, "Tu armadura ya no reduce tu velocidad.");
     }
 
-    // In case of no changes
-    if(nNewSpeed == nCurrentSpeed)
-        return;
-
     // Only apply the modification in case the PC is in a valid area. Invalid area means log(in|out)
     if(!GetIsObjectValid(GetAreaFromLocation(GetLocation(oPC))))
         return;
@@ -159,8 +153,15 @@ void main()
     SetLocalInt(oPC, "PRC_SwitchbasedSpeed", nNewSpeed);
 
     // Determine speed change
+    // montado manda la velocidad de la montura (speed_inc)
+    if(GetIsMounted(oPC))
+        fFreno = 1.0;
     float fSpeedChange = (IntToFloat(nNewSpeed) / 30) - 1.0;
-    if(DEBUG) DoDebug("prc_speed: NewSpeed = " + IntToString(nNewSpeed) + "; OldSpeed = " + IntToString(nCurrentSpeed) + "; SpeedChange = " + FloatToString(fSpeedChange));
+    if(RDO_nwnxCreature())
+        NWNX_Creature_SetMovementRateFactorModifier(oPC, fFreno);
+    else // sin NWNX (PC local) se hace con el efecto de siempre
+        fSpeedChange = (IntToFloat(nNewSpeed) / 30) * fFreno - 1.0;
+    if(DEBUG) DoDebug("prc_speed: NewSpeed = " + IntToString(nNewSpeed) + "; SpeedChange = " + FloatToString(fSpeedChange));
     if(DEBUG) DoDebug("GetMovementRate() = " + IntToString(GetMovementRate(oPC)));
     if(DEBUG) DoDebug("Speed Change equals: "+FloatToString(fSpeedChange));
 
