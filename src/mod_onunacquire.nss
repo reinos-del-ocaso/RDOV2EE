@@ -62,6 +62,10 @@ void main()
 
         InventarioReducido_onUnacquire( oUser, oItem );
 
+        // (12/2026) al copiar un pergamino al libro puede haber aprendido Volar
+        if( !GetIsObjectValid( oItem ) || GetBaseItemType( oItem ) == BASE_ITEM_SPELLSCROLL )
+            DelayCommand( 1.0, ExecuteScript( "rdo_alas", oUser ) );
+
         // (12/2026) arma perdida en combate (p. ej. desarme)
         if( GetIsInCombat( oUser )
             && GetCurrentHitPoints( oUser ) > 0
