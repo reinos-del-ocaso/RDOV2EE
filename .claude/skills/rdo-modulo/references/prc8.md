@@ -10,6 +10,7 @@
 ## Reglas de la mezcla
 - `rdo_migrar`: no mapear filas que solo coinciden por `label` (3143/3144 son radiales, no 28/19). La reparacion (`rdo_reparacion` en la base del PJ) quita las regaladas y baja a nivel 1 devolviendo la XP.
 - Razas jugables: solo las 7 del juego base (`PlayerRace=1` en las filas 0-6 de racialtypes.2da); las de PRC8 quedan en la tabla pero no se ofrecen al crear.
+- Competencias por arma (7901-7955): visibles salvo las exoticas propias (27003+). El modulo calcula el -4 en `competencias_inc` (ademas del de PRC en `prc_inc_wpnrest`): toda dote de competencia nueva va tambien en `Competencias_DotePorArma`.
 - Celda nuestra si la habiamos cambiado respecto del PRC viejo; si no, la de PRC8.
 - Dotes generales nuevas de PRC8: ocultas (`ALLCLASSESCANUSE=0`) salvo las de `activar.json`.
 - TLK: parte de `rdo_v1`; se agregan textos de PRC8 traducidos con lo ya traducido o con el `dialog.tlk` EE en espanol; el resto queda en ingles.

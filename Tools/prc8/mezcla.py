@@ -595,3 +595,59 @@ for _p in glob.glob(OUT+'/*.2da'):
     if _ch: _t.write(_p)
 wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
 print('tlk: textos corregidos',len(_ARR))
+# (12/2026) competencias por arma (se agregan): las exoticas que el modulo ya tiene (27003+) quedan solo con la nuestra
+_WP={
+ 7901:'Espada corta',
+ 7902:'Espada larga',
+ 7903:'Hacha de batalla',
+ 7905:'Mangual ligero',
+ 7906:'Martillo de guerra',
+ 7907:'Arco largo',
+ 7908:'Maza ligera',
+ 7909:'Alabarda',
+ 7910:'Arco corto',
+ 7912:'Espadón',
+ 7913:'Gran hacha',
+ 7914:'Dardo',
+ 7917:'Mangual pesado',
+ 7918:'Martillo ligero',
+ 7919:'Hacha de mano',
+ 7923:'Lucero del alba',
+ 7924:'Estoque',
+ 7925:'Cimitarra',
+ 7927:'Lanza',
+ 7929:'Hoz',
+ 7930:'Honda',
+ 7931:'Hacha arrojadiza',
+ 7932:'Tridente',
+ 7935:'Hoja élfica ligera',
+ 7936:'Hoja élfica fina',
+ 7937:'Hoja élfica de corte',
+ 7938:'Lanza ligera',
+ 7939:'Pico pesado',
+ 7940:'Pico ligero',
+ 7941:'Sai',
+ 7942:'Nunchaku',
+ 7943:'Cimitarra pesada (falchion)',
+ 7944:'Cachiporra',
+ 7945:'Katar',
+ 7946:'Maza pesada',
+ 7947:'Mazo',
+ 7948:'Cimitarra doble',
+ 7949:'Aguijada',
+ 7950:'Garra de águila',
+ 7951:'Ballesta ligera',
+ 7952:'Ballesta pesada',
+ 7953:'Bastón',
+ 7954:'Daga',
+ 7955:'Clava'}
+_F=_out('feat'); _tr={}
+def _nuevo(t):
+    newtlk.append((1,newtlk[0][1],0.0,t.encode('cp1252'))); return str(B0+len(newtlk)-1)
+for _i,_n in _WP.items():
+    _r=_F.rows[_i]; _r['allclassescanuse']='1'
+    _r['feat']=_nuevo('Competencia con arma (%s)'%_n)
+    _r['description']=_nuevo('Tipo de dote: competencia\n\nBeneficio: sos competente con %s, sin penalizador al ataque.\n\nUso: autom\u00e1tico.'%_n.lower())
+_F.write(OUT+'/feat.2da')
+wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
+print('competencias por arma',len(_WP))
