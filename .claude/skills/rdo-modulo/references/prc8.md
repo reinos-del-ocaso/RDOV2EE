@@ -101,5 +101,3 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 - Una marca nueva de "ya hecho" por personaje (campaña, por `oPC`) hay que borrarla en `RDO_rehacerGuardar`.
 - Dotes marcadoras (lista 2 en `cls_feat_*`): la tabla `cls_bfeat_*` debe dar hueco en ese nivel o `prc_enforce_mark` quita el nivel
   (paso final de `Tools/prc8/mezcla.py`; fallaba en Spellsword y otras 22 clases).
-- Lo que da un script (NWNX, al entrar o subir) no existe todavia al elegir dotes: no usarlo como requisito. Soltura y critico
-  mejorado con hacha enana (952, 954) piden 27108 o `Race_Dwarven` (4710). El hacha doble orca del semiorco (88, 126) sigue igual.

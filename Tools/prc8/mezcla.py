@@ -729,11 +729,3 @@ for i,r in sorted(_cl.rows.items()):
             a['bonus']=b['bonus']; cambia=True
     if cambia: bt.write(bp); _n+=1
 print('huecos de dotes marcadoras: tablas corregidas',_n)
-
-# (12/2026) Soltura y critico mejorado con hacha de guerra enana: el enano recibe la competencia por script (con marcial,
-# NWNX) despues de elegir las dotes, asi que tambien alcanza con ser enano (Race_Dwarven, 4710).
-_f=Tab(OUT+'/feat.2da')
-for _i in (952,954):
-    _r=_f.rows[_i]; _r['prereqfeat1']=E; _r['orreqfeat0']='27108'; _r['orreqfeat1']='4710'; _r['orreqfeat2']=E
-_f.write(OUT+'/feat.2da')
-print('hacha enana: requisitos de soltura y critico ajustados')
