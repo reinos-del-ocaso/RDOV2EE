@@ -566,3 +566,32 @@ _z=_out('racialtypes')   # (12/2026) al crear personaje solo las 7 razas del jue
 for i,r in _z.rows.items():
     if i>6 and r.get('playerrace')=='1': r['playerrace']='0'
 _z.write(OUT+'/racialtypes.2da')
+# (12/2026) posiciones donde el TLK anterior tenia texto propio encima de un texto de PRC8: se agregan al final
+_ARR={
+ 70202:'Trepar',
+ 70203:'Característica: Fuerza.\nRequiere entrenamiento: no.\nClases: muchas.\n\nPodés trepar acantilados y otros obstáculos. La CD de la mayoría de las paredes es 25.\n\nUso: automático.',
+ 70204:'Convocar muertos vivientes I',
+ 47209:'Golpe marcial santificado (látigo)',
+ 47210:'Golpe marcial santificado (tridente)',
+ 47211:'Golpe marcial vil (látigo)',
+ 47212:'Golpe marcial vil (tridente)',
+ 47940:'Shugenja épico',
+ 47942:'Foco elemental',
+ 47155:'Forma arquetípica',
+ 12358:'Tipo de dote: de clase.\nRequisitos: espía ninja de nivel 7.\n\nBeneficio: podés quitarte el disfraz y volver al instante a tu aspecto normal.\n\nUso: se activa.',
+}
+_nuevo={}
+for _k,_s in _ARR.items():
+    _f,_sn,_ln,_=p8t[_k]; _nuevo[str(B0+_k)]=str(B0+len(newtlk)); newtlk.append((_f|1,_sn,_ln,_s.encode('cp1252')))
+for _p in glob.glob(OUT+'/*.2da'):
+    _n=os.path.basename(_p)[:-4]; _src=T_('p8',_n)
+    if not _src: continue
+    _t=Tab(_p); _ch=False
+    for _i,_r in _t.rows.items():
+        _o=_src.rows.get(_i)
+        if not _o: continue
+        for _c,_v in _r.items():
+            if _c in STRCOLS and _v in _nuevo and _o.get(_c)==_v: _r[_c]=_nuevo[_v]; _ch=True
+    if _ch: _t.write(_p)
+wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
+print('tlk: textos corregidos',len(_ARR))
