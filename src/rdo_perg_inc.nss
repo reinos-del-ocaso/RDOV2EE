@@ -6,7 +6,7 @@ blueprints prc_scr_* estan en prc8_misc.hak. Si cambian los conjuros, regenerarl
 *****************************************************************************/
 #include "cib_frente"
 
-const int RDO_PERGAMINO_CHANCE = 5; // porcentaje
+const int RDO_PERGAMINO_CHANCE = 2; // porcentaje
 
 // Numeros de los prc_scr_* de cada nivel, separados y rodeados por espacios.
 string RDO_pergaminosDeNivel(int nNivel);
