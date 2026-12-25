@@ -562,3 +562,7 @@ for c in ('spellcaster','spellgaintable','spellknowntable','spelltablecolumn','e
     _k.rows[28][c]=T_('ours','classes').rows[28].get(c,E)
 _k.write(OUT+'/classes.2da')
 print('sin Activar: celdas de conjuro',_n,'entradas en libros',_m)
+_z=_out('racialtypes')   # (12/2026) al crear personaje solo las 7 razas del juego base
+for i,r in _z.rows.items():
+    if i>6 and r.get('playerrace')=='1': r['playerrace']='0'
+_z.write(OUT+'/racialtypes.2da')
