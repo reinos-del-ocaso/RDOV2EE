@@ -21,8 +21,12 @@ env:
   MODULE_SRC: src           # carpeta del repo con los archivos sueltos del módulo (.nss, .are, .git, .ifo, ...)
 
 jobs:
-  build:
+  # Se compila TODO, repartido entre varias máquinas en paralelo (repo público: sin costo).
+  compilar:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        parte: [0, 1, 2, 3]   # si se cambia la cantidad, cambiar también PARTES (aquí y en build)
     # La imagen del servidor trae el juego EE completo (nwscript.nss y scripts base), así que se
     # compila contra la misma versión que corre el servidor, sin copiar includes al repositorio.
     container:
@@ -38,15 +42,50 @@ jobs:
 
       - name: Buscar los datos del juego en la imagen
         run: |
-          KEY=$(find / -name nwn_base.key -path '*/data/*' 2>/dev/null | head -n 1)
+          buscar() { find "$@" -name nwn_base.key -path '*/data/*' 2>/dev/null | head -n 1; }
+          KEY=$(buscar /nwn || true)
+          [ -n "$KEY" ] || KEY=$(buscar / || true)
           [ -n "$KEY" ] || { echo "::error::No se encontraron los datos de NWN en la imagen"; exit 1; }
           echo "NWN_ROOT=$(dirname "$(dirname "$KEY")")" >> "$GITHUB_ENV"
           echo "Datos del juego: $(dirname "$(dirname "$KEY")")"
 
-      - name: Compilar todos los scripts
+      - name: Compilar la parte ${{ matrix.parte }}
+        env:
+          PARTES: 4
+          PARTE: ${{ matrix.parte }}
         run: bash Tools/ci/compilar.sh
 
+      - name: Guardar los .ncs de esta parte
+        uses: actions/upload-artifact@v4
+        with:
+          name: ncs-${{ matrix.parte }}
+          path: build/ncs
+          retention-days: 1
+
+      - name: Guardar el log de compilación si falló
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-compilacion-${{ matrix.parte }}
+          path: build/compilacion.log
+          retention-days: 7
+
+  build:
+    needs: compilar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Juntar los .ncs compilados
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ncs-*
+          path: build/ncs
+          merge-multiple: true
+
       - name: Empaquetar el módulo
+        env:
+          PARTES: 4
         run: bash Tools/ci/empaquetar.sh
 
       - name: Guardar el .mod para el paso de publicación
@@ -55,14 +94,6 @@ jobs:
           name: modulo
           path: build/${{ env.MODULE_NAME }}.mod
           retention-days: 3
-
-      - name: Guardar el log de compilación si falló
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: log-compilacion
-          path: build/compilacion.log
-          retention-days: 7
 
   release:
     needs: build
