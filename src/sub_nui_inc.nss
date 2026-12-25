@@ -242,6 +242,11 @@ void SUB_abrirInventario(object oPJ)
     object oItem = GetFirstItemInInventory(oPJ);
     while (GetIsObjectValid(oItem) && n + nNo < 150)
     {
+        if (!IPS_Item_getIsAdept(oItem)) // lo que no es del IPS ni se lista
+        {
+            oItem = GetNextItemInInventory(oPJ);
+            continue;
+        }
         int nCant = GetItemStackSize(oItem);
         string sNombre = GetName(oItem) + (nCant > 1 ? " (x" + IntToString(nCant) + ")" : "");
         string sMotivo = SUB_motivo(oPJ, oItem);
@@ -269,7 +274,7 @@ void SUB_abrirInventario(object oPJ)
     jT = JsonArrayInsert(jT, SUB_celda(NuiTooltip(NuiLabel(NuiBind("nom"), JsonInt(NUI_HALIGN_LEFT), JsonInt(NUI_VALIGN_MIDDLE)), NuiBind("nom")), 420.0, TRUE));
     jT = JsonArrayInsert(jT, SUB_celda(NuiEnabled(NuiId(NuiButton(JsonString("Elegir")), "s_elegir"), NuiBind("ok")), 80.0));
     json jCol = JsonArray();
-    jCol = JsonArrayInsert(jCol, SUB_texto("Se venden objetos de tu mochila (no los equipados): " + IntToString(n) + " de " + IntToString(n + nNo) + "."));
+    jCol = JsonArrayInsert(jCol, SUB_texto("Objetos del IPS en tu mochila (sin los equipados), se pueden publicar: " + IntToString(n) + " de " + IntToString(n + nNo) + "."));
     jCol = JsonArrayInsert(jCol, NuiList(jT, NuiBind("n"), 30.0, TRUE, NUI_SCROLLBARS_Y));
     int nTok = SUB_abrirVentana(oPJ, SUB_V_INV, "¿Qué quieres publicar?", jCol, 560.0, 460.0);
     NuiSetBind(oPJ, nTok, "n", JsonInt(n + nNo));
