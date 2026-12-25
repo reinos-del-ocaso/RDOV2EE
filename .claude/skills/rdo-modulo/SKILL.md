@@ -266,6 +266,12 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Antes de mover un NPC de su puesto (dormir, llamado o reclamo de mision) usar `QST_guardarCasa`; para devolverlo, `QST_programarVuelta` (`qst_inc`). El puesto no se pisa hasta que llegue de vuelta.
 - El manual omite lo que nadie elige: marcas de progresion del PRC (masterfeats 122/125) y dotes-conjuro (filas 10000-19499); ver `MARCAS` en `generar.py`.
 
+## Guardias que buscan clerigo (12/2026, sin probar en el juego)
+
+- `rdo_clerigo.nss`: desde `x2_def_ondeath` guarda el cuerpo del NPC caido en un area con guardias; un pedido por area (estados en locals del area, pasos de 3 s solo mientras dura). El guardia va a la transicion, desaparece 3 min y vuelve con el clerigo (`RDO_crearClerigo`: blueprint y nombre por ciudad), que revive a todos.
+- La ciudad del guardia sale del tag (`RDO_ciudadGuardia`) o del local `RDOciudad`: un guardia fijo nuevo con otro prefijo de tag hay que sumarlo ahi.
+- Los revividos quedan con `RDOrevivido` y no vuelven a dar XP ni materiales (`nw_c2_default7`).
+
 ## Casa de subastas (12/2026, sin probar en el juego)
 
 `sub_inc.nss` (logica) + `sub_nui_inc.nss` (ventanas "sub_*", las despacha `qst_nui`), `sub_load` (lo ejecuta `mod_onmoduleload`: crea un "Tablon de subastas" junto a cada vendedor de trampas, por tag de NPC, sin tocar las areas) y `sub_usar` (OnUsed). Base de campaña `rdo_subasta`: `sub` (publicaciones, objeto en `obj`) y `sub_ent` (entregas).

@@ -35,6 +35,7 @@ void main() {
         SetLocalObject( OBJECT_SELF, "GRDagresor", GetLastKiller() ); // incidente si era un guardia
         SetLocalInt( OBJECT_SELF, "GRDmato", TRUE );
         ExecuteScript( "grd_agresion", OBJECT_SELF );
+        ExecuteScript( "rdo_clerigo", OBJECT_SELF ); // (12/2026) los guardias piden un clerigo
         ExecuteScript( "nw_c2_default7", OBJECT_SELF );
 
         //Lineas movidas a "nw_c2_default7"
