@@ -23,6 +23,7 @@
 
 void main()
 {
+    DelayCommand(0.3, ExecuteScript("rdo_tam_ent", GetPCItemLastUnequippedBy())); // (12/2026) tamaño: daño del arma
     DelayCommand(0.5, ExecuteScript("rdo_copo", GetPCItemLastUnequippedBy())); // (12/2026) Snowflake Wardance
     object oItem = GetPCItemLastUnequipped();
     object oPC = GetPCItemLastUnequippedBy();
