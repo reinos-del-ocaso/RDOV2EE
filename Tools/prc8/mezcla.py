@@ -705,3 +705,27 @@ for p in glob.glob(OUT+'/cls_feat_*.2da'):
     q=[r for i,r in sorted(t.rows.items()) if r.get('featindex')!='2892']
     if len(q)!=len(t.rows): _q.append(p); t.rows=dict(enumerate(q)); t.write(p)
 print('estilos variados: tablas cambiadas',len(_q))
+
+# (12/2026) Dotes marcadoras de clase (lista 2: "que clase lanzadora avanza", etc.): prc_enforce_mark las exige al
+# ganar el nivel y lo quita si faltan. Varias tablas propias de dotes adicionales no daban ese hueco (Spellsword, etc.):
+# en esos niveles se usa al menos la cantidad del PRC.
+_cl=Tab(OUT+'/classes.2da'); _n=0
+def _tabla(nombre,*dirs):
+    for d in dirs:
+        for f in glob.glob(d+'/*.2da'):
+            if os.path.basename(f).lower()==nombre+'.2da': return Tab(f),f
+    return None,None
+for i,r in sorted(_cl.rows.items()):
+    if r.get('playerclass')!='1': continue
+    ft,_=_tabla(r.get('featstable',E).lower(),OUT,'p8')
+    bt,bp=_tabla(r.get('bonusfeatstable',E).lower(),OUT)
+    pt=p8tab(r.get('bonusfeatstable',E).lower())
+    if not (ft and bt and pt): continue
+    lv={int(x['grantedonlevel']) for x in ft.rows.values() if x.get('list')=='2' and x.get('grantedonlevel','').isdigit()}
+    cambia=False
+    for l in sorted(lv):
+        a,b=bt.rows.get(l-1),pt.rows.get(l-1)
+        if a and b and b.get('bonus','').isdigit() and int(b['bonus'])>int(a['bonus'] if a.get('bonus','').isdigit() else 0):
+            a['bonus']=b['bonus']; cambia=True
+    if cambia: bt.write(bp); _n+=1
+print('huecos de dotes marcadoras: tablas corregidas',_n)
