@@ -1,4 +1,4 @@
-# Indice de `sge` (generado de 75506941; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `sge` (generado de db0a1bc4; regenerar: `python3 -I scripts/rdo.py indice`)
 
 Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados | lineas
 
@@ -96,7 +96,11 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgegreywood2`: Bosques de Bria, Bosque Gris 2 | - | 19l
 - `sgegreywood4y5`: Bosques de Bria, Bosque Gris 4 y 5 | - | 34l
 - `sgeguardbenzor`:  | - | 6l
+- `sgeguardbria`:  | - | 7l
+- `sgeguardbrosna`:  | - | 7l
 - `sgeguardmror`:  | - | 6l
+- `sgeguardtobaro`:  | - | 7l
+- `sgeguardtrommel`:  | - | 7l
 - `sgehensemiorcos`:  | - | 6l
 - `sgehillgiant1`:  | - | 6l
 - `sgehorcbandit`: Half-Orcs Bandit Lairs exclusivamente | - | 18l

@@ -1303,20 +1303,35 @@ string FGE_Infraoscuridad_getVariado() {
 //************************
 //************************
 
+// (12/2026) Guardias por ciudad, desde CR 1: el recluta comun y, encima, la escalera de la ciudad
+// (Mror la suya; las demas la de Benzor). "benz", "bro", "tob", "bria", "trom" o "mror".
+void FGE_Guardia_Ciudad( struct RS_DatosSGE datosSGE, string sCiudad );
+void FGE_Guardia_Ciudad( struct RS_DatosSGE datosSGE, string sCiudad ) {
+    float faeCasters = 0.0;
+    if( sCiudad == "benz" )
+        faeCasters = RS_generarGrupo( datosSGE, ADE_Iglesia_Ilmater_get(), 0.3, 0.15, 0 );
+    else if( sCiudad == "mror" )
+        faeCasters = RS_generarGrupo( datosSGE, ADE_Iglesia_Waukin_get(), 0.3, 0.15, 0 );
+    string sGuardias = RS_ArregloDMDs_sumar( ADE_Guardia_Base_get(),
+        sCiudad == "mror" ? ADE_Guardia_Mror_get() : ADE_Guardia_Benzor_get() );
+    // solo los guardias se visten; los clerigos quedan como son
+    SetLocalString( OBJECT_SELF, "RDOciudadGuardia", sCiudad );
+    RS_generarGrupo( datosSGE, sGuardias, 1.0 - faeCasters, 0.08 );
+    DeleteLocalString( OBJECT_SELF, "RDOciudadGuardia" );
+}
+
 //******** BENZOR ********
 
-// CRs: 3-11      Factions: Defensor
+// CRs: 1-18      Factions: Defensor
 void FGE_Guardia_Benzor( struct RS_DatosSGE datosSGE );
 void FGE_Guardia_Benzor( struct RS_DatosSGE datosSGE ) {
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_Iglesia_Ilmater_get(), 0.3, 0.15, 0 );
-    RS_generarGrupo( datosSGE, ADE_Guardia_Benzor_get(), 1.0 - faeCasters, 0.08 );
+    FGE_Guardia_Ciudad( datosSGE, "benz" );
 }
 
 //********* MROR *********
 void FGE_Guardia_Mror( struct RS_DatosSGE datosSGE );
 void FGE_Guardia_Mror( struct RS_DatosSGE datosSGE ) {
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_Iglesia_Waukin_get(), 0.3, 0.15, 0 );
-    RS_generarGrupo( datosSGE, ADE_Guardia_Mror_get(), 1.0 - faeCasters, 0.08 );
+    FGE_Guardia_Ciudad( datosSGE, "mror" );
 }
 
 //************************

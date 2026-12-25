@@ -35,7 +35,8 @@ void main()
 
     // Insertado por Inquisidor - begin
     RS_creatureOnDeath( GetLastKiller() );
-    SisPremioCombate_onDeath( GetLastKiller() );
+    if( !GetLocalInt( OBJECT_SELF, "RDOrevivido" ) ) // (12/2026) los revividos no dan premio otra vez
+        SisPremioCombate_onDeath( GetLastKiller() );
     // Insertado por Inquisidor - end
 
     // NOTE: the OnDeath user-defined event does not
@@ -44,7 +45,8 @@ void main()
     {
          SignalEvent(OBJECT_SELF, EventUserDefined(1007));
     }
-    craft_drop_items(oKiller);
+    if( !GetLocalInt( OBJECT_SELF, "RDOrevivido" ) )
+        craft_drop_items(oKiller);
 
 /*  REMOVIDO por Inquisidor para evitar error de compilacion en el include "prc_inc_clsfunc" que tambien comente
     if(GetAbilityScore(OBJECT_SELF, ABILITY_INTELLIGENCE)>4)

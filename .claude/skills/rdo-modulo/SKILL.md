@@ -148,6 +148,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Matar a otro jugador (`ExecDeathActions`) suma 1000-1500 y, en `Muerte_perdidaDeBienes`, tambien el oro de la bolsa que suelta el cuerpo. Si la victima ya es "buscada" (infamia nivel >= 3) no suma nada (marca `INFok` en la victima). Ganar fama (`QST_sumarFama`) resta infamia punto por punto.
 - Infamia por ciudad (`benz`, `bro`, `tob`; `INF_ciudadDeGuardia`): filas `clave|#ciudad` (la fila vieja sin sufijo vale para las tres hasta que cambie). General: `INF_sumar` (matar jugadores, las tres). Una ciudad: `INF_sumarCiudad`. `INF_get(pc)` sin ciudad = la mayor. La condena baja la de la ciudad de la cárcel.
 - Atacar a un guardia (`grd_agresion`) anota un incidente en la ciudad del área al empezar la pelea (no por golpe; la ventana de 2 min se renueva con cada golpe). Matarlo da además infamia en su ciudad.
+- (12/2026) Matar a cualquier NPC pacífico (`GRD_esCivil`: mercaderes, civiles, clérigos) también da infamia en la ciudad del área. Los mercaderes ya no son plot (decisión del responsable); el clérigo los revive (`rdo_clerigo`).
 - Morir a manos de un guardia (`viajarALaCarcel`) ya no quita XP transitoria.
 - Cárceles por ciudad (`Muerte_fijarCarcel` / `Muerte_celda`, según el nombre del guardia): Puño Silencioso y Tyr → prisión de Brosna (`bromercpuno001`); Torm → mazmorra de Tobaro (`tobarotemplocarc`); el resto → Benzor (waypoints `Carcel1-4`). Brosna y Tobaro usan coordenadas fijas y arrancan la condena desde `entrada.nss`.
 - Guardias (`guardia_inc`, ventana `grd_ventana` con `GRDmodo`: 0 arma, 1 infamia, 2 cuerpo). Modo 1: con infamia >= 3 el guardia tira d20 + Saber local contra 20 - nivel (cada guardia tira como mucho una vez cada 5 minutos) y se acerca; opciones: entregarse (`grd_carcinf`: carcel de tantos minutos como el nivel; al salir baja un nivel, `Muerte_encarcelarPorInfamia` + campana `PVP/INFcarcel` en `Muerte_esperarEncarcelado`), o Persuadir/Enganar/Intimidar con CD 15 + nivel. Fallo no critico = ultima oportunidad de entregarse; fallo critico (10+), resistirse o cerrar dos veces = atacan y la pena es el doble (`INFdoble` 15 min; si lo matan los guardias `viajarALaCarcel` aplica 2 x nivel). No se anotan ofensas de multa en este modo.
@@ -222,6 +223,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Regenerar cuando cambien los 2da o el TLK: `python3 -I Tools/manual/generar.py --2da <2da del hak> --2da <2da de PRC8> --2da <2da del juego base> --tlk rdo_prc8.tlk --dialog <dialog.tlk en español>`. El orden de los `--2da` es la prioridad; sin los del juego base quedan vacios ataque y salvaciones.
 - Se publica con GitHub Pages (rama `main`, carpeta `/docs`); no pasa por el servidor del juego ni genera version del modulo.
 - `conjuros.html` filtra y ordena por clase y nivel (`data-niv="clase:nivel"` en cada conjuro; logica en `buscar.js`, que escribe el generador).
+- Las dotes que solo repiten lo mismo (por arma, escuela, habilidad...) salen como una sola entrada con sus opciones (`opciones` en `generar.py`: familia de 3+ con descripciones 80 % iguales); las que hacen cosas distintas quedan separadas. Es solo del manual: en el juego no cambian.
 - `dotes.html` filtra por clase, tipo (`toolscategories`), como se obtiene (`data-cl="clase:a|e"`, `data-g`) y epicas (`data-ep`).
 
 ## Archimago: Maestria del contraconjuro (12/2026, sin probar en juego)
@@ -265,6 +267,13 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Antes de mover un NPC de su puesto (dormir, llamado o reclamo de mision) usar `QST_guardarCasa`; para devolverlo, `QST_programarVuelta` (`qst_inc`). El puesto no se pisa hasta que llegue de vuelta.
 - El manual omite lo que nadie elige: marcas de progresion del PRC (masterfeats 122/125) y dotes-conjuro (filas 10000-19499); ver `MARCAS` en `generar.py`.
 
+## Guardias que buscan clerigo (12/2026, sin probar en el juego)
+
+- `rdo_clerigo.nss`: desde `x2_def_ondeath` guarda el cuerpo del NPC caido en un area con guardias; un pedido por area (estados en locals del area, pasos de 3 s solo mientras dura). El guardia va a la transicion, desaparece 3 min y vuelve con el clerigo (`RDO_crearClerigo`: blueprint y nombre por ciudad), que revive a todos. Si en 10 minutos no hay guardia disponible, el clerigo aparece solo junto a los caidos.
+- La ciudad del guardia sale del tag (`RDO_ciudadGuardia`) o del local `RDOciudad`: un guardia fijo nuevo con otro prefijo de tag hay que sumarlo ahi.
+- Los revividos quedan con `RDOrevivido` y no vuelven a dar XP ni materiales (`nw_c2_default7`).
+- No usar el conjuro Resurreccion del modulo (apunta a jugadores): gesto falso + `EffectResurrection`, curacion y efectos. El clerigo temporal es plot y sin premio. En interiores sin guardias (tiendas) el clerigo aparece a los 10 minutos.
+
 ## Casa de subastas (12/2026, sin probar en el juego)
 
 `sub_inc.nss` (logica) + `sub_nui_inc.nss` (ventanas "sub_*", las despacha `qst_nui`), `sub_load` (lo ejecuta `mod_onmoduleload`: crea un "Tablon de subastas" junto a cada vendedor de trampas, por tag de NPC, sin tocar las areas) y `sub_usar` (OnUsed). Base de campaña `rdo_subasta`: `sub` (publicaciones, objeto en `obj`) y `sub_ent` (entregas).
@@ -272,6 +281,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Impuesto `SUB_COMISION` (5 %); `SUB_fijarComision(ciudad, %)` queda para quien gobierne la ciudad (sistema de guerras, pendiente).
 - Balanza CIB como un trueque: comprador +valor IPS -precio; vendedor -valor al vender y +neto al cobrar. No sube el tope. Se rechaza publicar, comprar o pujar si alguna balanza no lo admite, y comprar lo publicado por la misma cuenta.
 - Duracion 1, 3 o 7 dias; los vencimientos se resuelven cuando alguien abre un tablon. Con pujas no se puede retirar.
+- Posicion del tablon: `SUB_crearTablon(tag, ciudad, distancia al este del vendedor, giro)`; Brosna 1.4 y -90 (paralelo a los puestos), Benzor giro 180. El frente del placeable es facing+180.
 - Dueño = CD key + nombre (sobrevive a rehacer el personaje).
 
 ## Cargas sin accion (12/2026, sin probar en el juego)
@@ -279,3 +289,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 `rdo_ev_carga` (`NWNX_ON_USE_FEAT_BEFORE`, como Volar): Carga (2823), Carga con embestida (3413), carga y golpe de escudo (3256/3257) y las cargas del radial 2898 no se "lanzan": el personaje corre al objetivo (hasta 40 m, con linea de vision, una por asalto) y al llegar se corre `DoCharge`/`DoShieldCharge` con `RDOcargaLlego` (distancia recorrida, sin moverse ni esperar); si interrumpe la carrera cae derribado 6 s. Luego sigue atacando. Sin NWNX queda el camino viejo (rango medio). Derribo, desarme, etc. siguen gastando la accion.
 
 Maniobras sin accion (tambien `rdo_ev_carga`): derribar, desarmar, embestir, golpe de escudo (una por asalto, local `RDOmaniobra`; si esta lejos camina y resuelve al llegar) y arrollar (la velocidad lleva tag `RDOarrollar`; `_RDOVigilarArrollar` derriba si el jugador abandona la carrera). La presa gasta accion a proposito. `SUBFEAT_ID` de los radiales sin verificar en juego (log `MANIOBRA radial`).
+
+Limites de subastas: 10 publicaciones por jugador (CD key); 1, 3 o 7 dias, y 30 solo en compra directa.
+
+Publicar: la ventana `sub_inv` muestra toda la mochila, con el motivo de lo que no se vende; un objeto sin marca CIB (estado 0) cuenta como propio. Log `SUBASTA inventario`.

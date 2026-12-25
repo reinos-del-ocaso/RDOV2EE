@@ -99,3 +99,5 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 - Personaje sin la marca `RDO_REHACER_MARCA` (lleva fecha y hora; cambiarla obliga a rehacer otra vez; base del .bic) que ya jugo = viejo: se queda en el inicio, ventana para rehacerlo; guarda objetos/oro en la campaña `rdo_rehacer` y borra el .bic (NWNX Administration, queda `.deleted0`). Sin el plugin el sistema queda apagado y corre `rdo_migrar`.
 - El nuevo con el mismo nombre y cuenta recibe XP (`SetXP` con la de la base), oro y objetos sin equipar.
 - Una marca nueva de "ya hecho" por personaje (campaña, por `oPC`) hay que borrarla en `RDO_rehacerGuardar`.
+- Dotes marcadoras (lista 2 en `cls_feat_*`): la tabla `cls_bfeat_*` debe dar hueco en ese nivel o `prc_enforce_mark` quita el nivel
+  (paso final de `Tools/prc8/mezcla.py`; fallaba en Spellsword y otras 22 clases).

@@ -259,6 +259,13 @@ void RS_setLootCorpseMethod() {
 void RS_marcarCriatura( struct RS_DatosSGE datosSGE, object criatura, float fraccionAporteEncuentro );
 void RS_marcarCriatura( struct RS_DatosSGE datosSGE, object criatura, float fraccionAporteEncuentro ) {
 
+    // (12/2026) guardias: ropa y nombre de la ciudad que pidio el SGE
+    string sCiudadGuardia = GetLocalString( OBJECT_SELF, "RDOciudadGuardia" );
+    if( sCiudadGuardia != "" ) {
+        SetLocalString( criatura, "RDOciudad", sCiudadGuardia );
+        ExecuteScript( "rdo_guardia_ves", criatura );
+    }
+
     // Llevar la vida de la criatura al promedio de sus dados (excluir con la variable int "Boss" = 1)
     RS_vida_ajustarAPromedio( criatura );
 
