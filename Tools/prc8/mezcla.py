@@ -518,6 +518,13 @@ for r in _t.rows.values():   # Desarme mejorado de PRC8 queda fuera: vale el del
 for f in _fuera:
     if f in _t.rows: _t.rows[f]['allclassescanuse']='0'
 _t.write(OUT+'/feat.2da')
+# (12/2026) el grupo de competencias exoticas propias (masterfeats 112) choca con Focused Lexicon de PRC8: pasa a una fila nueva
+_M=_out('masterfeats'); _mo=T_('ours','masterfeats').rows[112]; _mn=max(_M.rows)+1
+_M.rows[_mn]={c:_mo.get(c,E) for c in _M.low}; _M.write(OUT+'/masterfeats.2da')
+_F=_out('feat')
+for _r in _F.rows.values():
+    if _r.get('label','').startswith('WeaponProficiencyExotic_') and _r.get('masterfeat')=='112': _r['masterfeat']=str(_mn)
+_F.write(OUT+'/feat.2da')
 print('filtro: dotes fuera',len(_fuera),'filas quitadas',_quitadas)
 print('exigidas por una clase (quedan):',[(f,FT.rows[f]['label']) for f in _exigidas])
 json.dump(sorted(_fuera),open('fuera.json','w'))
