@@ -16,6 +16,7 @@ Solo se manejan las propiedades del tag; las "onCreation" (dotes, reduccion de p
 
 const string FORJA_TAG = "ForjaObjetosMagicos";
 const string FORJA_VENTANA = "forja_ventana";
+const string FORJA_CONFIRMA = "forja_confirma"; // (12/2026) aviso antes de quitar una maldicion
 const string FORJA_GEMA_PREFIJO = "FGEM";
 // (12/2026) lo que se paga es el precio al que un NPC nos venderia el objeto: valor x recargo de la tienda de articulos para magos (MarkUp 200% en tiendadearticulo.utm).
 // La dificultad de la tirada sigue saliendo del valor de la forja, sin recargo.
@@ -984,6 +985,15 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
             SendMessageToPC( oPJ, "No tienes suficiente oro: la extracción pagada cuesta " + IntToString( FORJA_precio( d.nValor ) ) + "." );
             return FALSE;
         }
+    }
+    // (12/2026) quitar una maldicion rompe el objeto la mitad de las veces, se pague o se tire
+    if( FORJA_esMaldicion( sD ) && d2() == 1 ) {
+        SendMessageToPC( oPJ, "La maldición se resiste y destroza el objeto." );
+        FORJA_efecto( oPJ, VFX_IMP_DOOM );
+        FORJA_destruir( oItem );
+        return TRUE;
+    }
+    if( bPagar ) {
         // sin segunda comprobacion: el oro ya se verifico arriba y GetGold puede seguir mostrando el valor anterior justo despues de cobrar (como en guardia_inc)
         AssignCommand( oPJ, TakeGoldFromCreature( FORJA_precio( d.nValor ), oPJ, TRUE ) );
     } else
@@ -1081,6 +1091,9 @@ int FORJA_encantar( object oPJ, object oItem, object oGema, int bPagar ) {
 
 void FORJA_cerrarVentana( object oPJ );
 void FORJA_cerrarVentana( object oPJ ) {
+    int nConf = NuiFindWindow( oPJ, FORJA_CONFIRMA );
+    if( nConf != 0 )
+        NuiDestroy( oPJ, nConf );
     int nTok = NuiFindWindow( oPJ, FORJA_VENTANA );
     if( nTok != 0 )
         NuiDestroy( oPJ, nTok );
@@ -1334,12 +1347,32 @@ void FORJA_abrirVentana( object oPJ, object oForja ) {
     NuiSetBind( oPJ, nTok, "e_ok", jEOk );
 }
 
+// (12/2026) Pide confirmacion antes de quitar la maldicion en la posicion nPos.
+void FORJA_confirmarMaldicion( object oPJ, object oItem, int nPos, int bPagar );
+void FORJA_confirmarMaldicion( object oPJ, object oItem, int nPos, int bPagar ) {
+    FORJA_cerrarVentana( oPJ );
+    string sDescs = FORJA_descriptores( oItem );
+    SetLocalInt( oPJ, "FORJAmpos", nPos );
+    SetLocalInt( oPJ, "FORJAmpag", bPagar );
+    SetLocalString( oPJ, "FORJAmdesc", FORJA_en( sDescs, nPos ) );
+    json jBot = JsonArray();
+    jBot = JsonArrayInsert( jBot, NuiId( NuiButton( JsonString( "Sí, arriesgarme" ) ), "m_si" ) );
+    jBot = JsonArrayInsert( jBot, NuiId( NuiButton( JsonString( "No, dejarlo así" ) ), "m_no" ) );
+    json jCol = JsonArray();
+    jCol = JsonArrayInsert( jCol, NuiText( JsonString( "Quitar una maldición tiene un 50% de probabilidad de destruir " + GetName( oItem ) +
+        " para siempre.\n\n¿Quieres continuar?" ), FALSE, NUI_SCROLLBARS_NONE ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiRow( jBot ), 40.0 ) );
+    NuiCreate( oPJ, NuiWindow( NuiCol( jCol ), JsonString( "Quitar maldición" ), NuiRect( -1.0, -1.0, 480.0, 230.0 ),
+        JSON_FALSE, JSON_FALSE, JSON_FALSE, JSON_FALSE, JSON_TRUE ), FORJA_CONFIRMA );
+}
+
 // Evento NUI de la ventana (lo despacha qst_nui).
 void FORJA_onNui();
 void FORJA_onNui() {
     object oPJ = NuiGetEventPlayer();
     int nTok = NuiGetEventWindow();
-    if( NuiGetWindowId( oPJ, nTok ) != FORJA_VENTANA || NuiGetEventType() != "click" )
+    string sVentana = NuiGetWindowId( oPJ, nTok );
+    if( ( sVentana != FORJA_VENTANA && sVentana != FORJA_CONFIRMA ) || NuiGetEventType() != "click" )
         return;
     string sElem = NuiGetEventElement();
     int nFila = NuiGetEventArrayIndex();
@@ -1357,8 +1390,22 @@ void FORJA_onNui() {
     int bCambio = FALSE;
     if( sElem == "x_tirar" || sElem == "x_pagar" ) {
         json jPos = GetLocalJson( oPJ, "FORJAxpos" );
-        if( nFila >= 0 && nFila < JsonGetLength( jPos ) )
-            bCambio = FORJA_extraer( oPJ, oItem, JsonGetInt( JsonArrayGet( jPos, nFila ) ), sElem == "x_pagar" );
+        if( nFila >= 0 && nFila < JsonGetLength( jPos ) ) {
+            int nPos = JsonGetInt( JsonArrayGet( jPos, nFila ) );
+            if( FORJA_esMaldicion( FORJA_en( FORJA_descriptores( oItem ), nPos ) ) ) {
+                FORJA_confirmarMaldicion( oPJ, oItem, nPos, sElem == "x_pagar" );
+                return;
+            }
+            bCambio = FORJA_extraer( oPJ, oItem, nPos, sElem == "x_pagar" );
+        }
+    } else if( sElem == "m_si" || sElem == "m_no" ) {
+        int nPos = GetLocalInt( oPJ, "FORJAmpos" );
+        NuiDestroy( oPJ, nTok );
+        // solo si la propiedad sigue siendo la que se confirmo
+        if( sElem == "m_si" && FORJA_en( FORJA_descriptores( oItem ), nPos ) == GetLocalString( oPJ, "FORJAmdesc" ) )
+            FORJA_extraer( oPJ, oItem, nPos, GetLocalInt( oPJ, "FORJAmpag" ) );
+        DeleteLocalString( oPJ, "FORJAmdesc" );
+        bCambio = TRUE; // vuelve a la ventana de la forja
     } else if( sElem == "e_tirar" || sElem == "e_pagar" ) {
         json jGem = GetLocalJson( oPJ, "FORJAgemas" );
         if( nFila >= 0 && nFila < JsonGetLength( jGem ) )

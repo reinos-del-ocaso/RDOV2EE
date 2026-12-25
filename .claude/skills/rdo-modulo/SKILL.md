@@ -250,3 +250,17 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - El dado del arma no cambia solo: `RDO_tamArma` suma/resta la diferencia (efecto `RDO_TAM_ARMA`) y se recalcula al equipar/quitar (`mod_onequip`, `mod_onunequip`) y al disipar.
 - Con tamaño real el motor aplica ataque y CA, por eso `EffectSizeChange` ya no los suma si hay NWNX.
 - Psionicos y maniobras (Expansion, Compression, Giant's Stance) no se usan.
+
+## Personajes rehechos y UUID (12/2026)
+
+- Borrar y recrear un PJ cambia su `GetObjectUUID`. Todo dato persistente por UUID (gremio `grm_miembro`/`grm_objeto`, apodos `nom_nombre`) tiene que mudarse en `GRM_vincularRehecho` (`grm_inc`, lo llama `grm_enter`). Si agregas otra tabla por UUID, sumala ahi.
+
+## Forja y dotes de fabricacion (12/2026)
+
+- Quitar una maldicion (`FORJA_extraer`) pide confirmacion (ventana `forja_confirma`) y rompe el objeto el 50% de las veces, antes de cobrar o tirar.
+- Dotes de fabricacion que se ofrecen: solo Brew Potion, Scribe Scroll, Craft Wand y Craft Staff (las demas las quita `Tools/prc8/mezcla.py`; requiere hak `rdo_2da_prc8` nuevo).
+
+## NPC que se acercan y vuelven (12/2026)
+
+- Antes de mover un NPC de su puesto (dormir, llamado o reclamo de mision) usar `QST_guardarCasa`; para devolverlo, `QST_programarVuelta` (`qst_inc`). El puesto no se pisa hasta que llegue de vuelta.
+- El manual omite lo que nadie elige: marcas de progresion del PRC (masterfeats 122/125) y dotes-conjuro (filas 10000-19499); ver `MARCAS` en `generar.py`.

@@ -502,6 +502,8 @@ for f,r in FT.rows.items():
     if f<1116 or f in _antes or r.get('label',E)==E or r.get('masterfeat') in _VARIANTE or _aprobada(f): continue
     if r.get('allclassescanuse')=='1' or len(_en.get(f,()))>=3 or (r.get('masterfeat') in _GRUPOS and f in _en): _fuera.add(f)
 _fuera|={5184,5196,5269,5271,5272,5371,24040,24041,24243,25998}   # propias de una o dos clases, sin "Activar"
+# (12/2026) de fabricacion solo quedan Brew Potion, Scribe Scroll, Craft Wand y Craft Staff (decision del responsable)
+_fuera|={2920,2925,2926,2927,2929,3004,3488,3489,3490,3491,3528}
 _exigidas=sorted(_fuera&_exige); _fuera-=_exige
 _quitadas=0
 for p in glob.glob(OUT+'/cls_feat_*.2da'):
@@ -516,6 +518,13 @@ for r in _t.rows.values():   # Desarme mejorado de PRC8 queda fuera: vale el del
 for f in _fuera:
     if f in _t.rows: _t.rows[f]['allclassescanuse']='0'
 _t.write(OUT+'/feat.2da')
+# (12/2026) el grupo de competencias exoticas propias (masterfeats 112) choca con Focused Lexicon de PRC8: pasa a una fila nueva
+_M=_out('masterfeats'); _mo=T_('ours','masterfeats').rows[112]; _mn=max(_M.rows)+1
+_M.rows[_mn]={c:_mo.get(c,E) for c in _M.low}; _M.write(OUT+'/masterfeats.2da')
+_F=_out('feat')
+for _r in _F.rows.values():
+    if _r.get('label','').startswith('WeaponProficiencyExotic_') and _r.get('masterfeat') in('112','138'): _r['masterfeat']=str(_mn)   # 138 no existe (latigo, hacha enana)
+_F.write(OUT+'/feat.2da')
 print('filtro: dotes fuera',len(_fuera),'filas quitadas',_quitadas)
 print('exigidas por una clase (quedan):',[(f,FT.rows[f]['label']) for f in _exigidas])
 json.dump(sorted(_fuera),open('fuera.json','w'))

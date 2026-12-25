@@ -90,6 +90,11 @@ for i, r in tabla("racialtypes").items():
 dominios = {i: r for i, r in tabla("domains").items() if T(r.get("name"))}
 visibles |= {num(r.get("grantedfeat")) for r in dominios.values()}
 
+# (12/2026) fuera del manual lo que nadie elige: marcas de progresion de lanzamiento o invocacion del PRC (masterfeats 122 y 125)
+# y las dotes-conjuro (filas 10000-19499), que son botones de cada conjuro
+MARCAS = {i for i, r in FEAT.items() if r.get("masterfeat") in ("122", "125") or 10000 <= i < 19500}
+visibles -= MARCAS
+
 # una sola entrada por (nombre, descripcion): los radiales repiten filas
 canon, por_texto = {}, {}
 for i in sorted(x for x in visibles if x is not None and nom_dote(x)):
@@ -231,7 +236,7 @@ def pagina_clase(c, r):
     atk, sal, gan = tabla(r["attackbonustable"]), tabla(r["savingthrowtable"]), tabla(r.get("spellgaintable", "") or "-")
     auto = {}
     for d, l, n in dotes_de_clase[c]:
-        if l == "3" and n > 0 and nom_dote(d):
+        if l == "3" and n > 0 and nom_dote(d) and d not in MARCAS:
             auto.setdefault(n, []).append(d)
     niveles_conj = [k for k in range(10) if any((f.get("spelllevel%d" % k) or "") != "" for f in gan.values())]
     filas = []

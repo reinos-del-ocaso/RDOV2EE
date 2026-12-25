@@ -213,6 +213,9 @@ void main()
             CreateItemOnObject("dmfi_pc_dicebag", oPC);
         if(!GetIsObjectValid(GetItemPossessedBy(oPC,"summon")))
             CreateItemOnObject("summon", oPC);
+        // (12/2026) los configuradores ya entregados no tenian descripcion
+        SetDescription(GetItemPossessedBy(oPC,"summon"), "Elige qué criatura acude cuando lanzas cada nivel de Convocar criatura (I a IX). Los druidas y exploradores eligen sus aliados naturales.\n\nUsa el objeto, elige el nivel del conjuro y después la criatura. En los niveles que lo ofrecen puedes pedir varias criaturas de un nivel menor en lugar de una.\n\nLa elección queda guardada y puedes cambiarla cuando quieras. Configura un nivel antes de lanzar su conjuro.");
+        SetDescription(GetItemPossessedBy(oPC,"summon"), "Elige qué criatura acude cuando lanzas cada nivel de Convocar criatura (I a IX). Los druidas y exploradores eligen sus aliados naturales.\n\nUsa el objeto, elige el nivel del conjuro y después la criatura. En los niveles que lo ofrecen puedes pedir varias criaturas de un nivel menor en lugar de una.\n\nLa elección queda guardada y puedes cambiarla cuando quieras. Configura un nivel antes de lanzar su conjuro.", FALSE);
         string languageTag = "hlslang_"+IntToString(GetDefaultRacialLanguage(oPC, FALSE));
         if(!GetIsObjectValid(GetItemPossessedBy(oPC, languageTag)))
             CreateItemOnObject(languageTag, oPC);

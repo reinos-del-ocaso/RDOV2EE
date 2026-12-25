@@ -5,6 +5,10 @@ void main() {
     object oPJ = OBJECT_SELF;
     if( !GetIsPC( oPJ ) || GetIsDM( oPJ ) )
         return;
+    // (12/2026) los kits ya entregados conservan el texto viejo ("Descubrir contra tu Enganar")
+    object oKit = GetItemActivated();
+    SetDescription( oKit, "Un juego de ropas, pelucas y afeites para pasar desapercibido. Al usarlo te pones el disfraz: quien no lo note (su Avistar contra tu Disfrazarse) no sabrá quién eres, y tus apodos se reinician. Úsalo de nuevo para quitártelo. Dura 30 días." );
+    SetDescription( oKit, "Un juego de ropas, pelucas y afeites para pasar desapercibido. Al usarlo te pones el disfraz: quien no lo note (su Avistar contra tu Disfrazarse) no sabrá quién eres, y tus apodos se reinician. Úsalo de nuevo para quitártelo. Dura 30 días.", FALSE );
     if( !RDO_nomActivo() ) {
         SendMessageToPC( oPJ, "El kit de disfraz no hace nada por ahora." );
         return;
@@ -15,6 +19,6 @@ void main() {
     }
     else {
         RDO_nomDisfrazActivar( oPJ );
-        SendMessageToPC( oPJ, "Te pones el disfraz. Quien no lo descubra (Descubrir contra tu Disfrazarse) no sabra quien eres." );
+        SendMessageToPC( oPJ, "Te pones el disfraz. Quien no lo descubra (su Avistar contra tu Disfrazarse) no sabra quien eres." );
     }
 }

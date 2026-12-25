@@ -97,6 +97,40 @@ int GRM_de( object oPJ ) {
     return GRM_num( "SELECT grm FROM grm_miembro WHERE pj = @s;", 0, 0, GetObjectUUID( oPJ ) );
 }
 
+// Cambia @v por @n en una consulta.
+void GRM_mudar( string sDb, string sSql, string sViejo, string sNuevo );
+void GRM_mudar( string sDb, string sSql, string sViejo, string sNuevo ) {
+    sqlquery q = SqlPrepareQueryCampaign( sDb, sSql );
+    SqlBindString( q, "@v", sViejo );
+    SqlBindString( q, "@n", sNuevo );
+    SqlStep( q );
+}
+
+// (12/2026) Un personaje rehecho (rdo_rehacer_inc) tiene otro UUID: le pasa su gremio y sus apodos. Se hace una sola vez.
+// A los rehechos antes de guardar el UUID viejo se los reconoce por nombre: el registro de rehacer ya prueba cuenta + nombre.
+void GRM_vincularRehecho( object oPJ );
+void GRM_vincularRehecho( object oPJ ) {
+    if( !GetCampaignInt( "rdo_rehacer", "estado", oPJ ) || GetCampaignInt( "rdo_rehacer", "vinculado", oPJ ) )
+        return;
+    SetCampaignInt( "rdo_rehacer", "vinculado", 1, oPJ );
+    string sNuevo = GetObjectUUID( oPJ );
+    string sViejo = GetCampaignString( "rdo_rehacer", "uuid", oPJ );
+    if( sViejo == "" && GRM_num( "SELECT COUNT(*) FROM grm_miembro WHERE nombre = @s;", 0, 0, GetName( oPJ ) ) == 1 )
+        sViejo = GRM_txt( "SELECT pj FROM grm_miembro WHERE nombre = @s;", 0, 0, GetName( oPJ ) );
+    if( sViejo == "" || sViejo == sNuevo )
+        return;
+    RDO_nomTablas();
+    GRM_mudar( RDO_NOM_DB, "UPDATE OR IGNORE nom_nombre SET obs = @n WHERE obs = @v;", sViejo, sNuevo );
+    GRM_mudar( RDO_NOM_DB, "UPDATE OR IGNORE nom_nombre SET obj = @n WHERE obj = @v;", sViejo, sNuevo );
+    if( GRM_num( "SELECT COUNT(*) FROM grm_miembro WHERE pj = @s;", 0, 0, sNuevo ) ||
+        !GRM_num( "SELECT COUNT(*) FROM grm_miembro WHERE pj = @s;", 0, 0, sViejo ) )
+        return;
+    GRM_mudar( GRM_DB, "UPDATE grm_miembro SET pj = @n WHERE pj = @v;", sViejo, sNuevo );
+    GRM_mudar( GRM_DB, "UPDATE grm_objeto SET pj = @n WHERE pj = @v;", sViejo, sNuevo );
+    WriteTimestampedLogEntry( "GRM: gremio recuperado para " + GetPCPlayerName( oPJ ) + " / " + GetName( oPJ ) );
+    SendMessageToPC( oPJ, "Recuperaste tu lugar en el gremio." );
+}
+
 int GRM_rango( object oPJ );
 int GRM_rango( object oPJ ) {
     return GRM_num( "SELECT rango FROM grm_miembro WHERE pj = @s;", 0, 0, GetObjectUUID( oPJ ) );

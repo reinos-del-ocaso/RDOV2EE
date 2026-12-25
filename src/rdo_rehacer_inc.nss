@@ -132,6 +132,9 @@ void RDO_rehacerGuardar( object oPC ) {
     SetCampaignInt( RDO_REHACER_DB, "n", n, oPC );
     SetCampaignInt( RDO_REHACER_DB, "oro", GetGold( oPC ), oPC );
     SetCampaignInt( RDO_REHACER_DB, "estado", 1, oPC );
+    // el nuevo tendra otro UUID: se guarda el viejo para reenganchar gremio y apodos (ver GRM_vincularRehecho)
+    SetCampaignString( RDO_REHACER_DB, "uuid", GetObjectUUID( oPC ), oPC );
+    SetCampaignInt( RDO_REHACER_DB, "vinculado", 0, oPC );
     // Marcas de "ya hecho" del personaje viejo: el nuevo tiene que volver a pasar por ellas
     DeleteCampaignVariable( "races", "SubRaces_DB_SUBRACE_WAS_SET", oPC );
     DeleteCampaignVariable( "rdlc", "NivelPrimeraClase", oPC );

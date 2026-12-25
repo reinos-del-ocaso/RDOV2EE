@@ -254,11 +254,13 @@ int RDO_dormirInterrumpido( object oPC ) {
             return FALSE; // vienen ordenados por distancia: ya no hay mas cerca
         if( !QST_esNpcDador( oNpc, oPC ) || GetIsInCombat( oNpc ) || !LineOfSightObject( oNpc, oPC ) )
             continue;
+        QST_guardarCasa( oNpc );
         AssignCommand( oNpc, ClearAllActions( TRUE ) );
         QST_correrHacia( oNpc, oPC, 2.0 );
         AssignCommand( oNpc, ActionDoCommand( SetFacingPoint( GetPosition( oPC ) ) ) );
         AssignCommand( oNpc, ActionSpeakString( "¡Eh, tú! Este no es lugar para dormir. Busca una posada." ) );
         AssignCommand( oNpc, ActionWait( 4.0 ) );
+        QST_programarVuelta( oNpc, 15.0 ); // despues de avisar, vuelve a su puesto
         FloatingTextStringOnCreature( "*" + GetName( oNpc ) + " te interrumpe: aqui no se puede dormir*", oPC, FALSE );
         return TRUE;
     }
