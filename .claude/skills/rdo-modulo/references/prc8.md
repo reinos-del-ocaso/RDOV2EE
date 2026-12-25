@@ -66,6 +66,7 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 
 - `rdo_arcana_inc.nss`: cada High Arcana cuesta un espacio (Fuego arcano 9, Elementos 8, Formas 6, Poder de conjuro 5, Aptitud sortilega 5). Se re-gasta tras descansar/entrar/subir (`rdo_arcana`) y `inc_bat_hechizos` no lo devuelve.
 - `rdo_arcana_cst.nss` + `rdo_ev_arcana.nss` (NWNX_ON_INPUT_CAST_SPELL_BEFORE): Fuego arcano y Aptitud sortilega son toggles sin accion que : Fuego arcano queda encendido; Aptitud sortilega gasta un uso y se apaga tras un conjuro; un conjuro por asalto.
+- Velocidad de jugadores: `creaturespeed.2da` fila 0 en 2.00/4.00 (juego base); PRC8 trae 1.75/3.50 y la mezcla la corrige. Los NPC toman la suya de su apariencia.
 - Velocidad por raza: switch `PRC_PNP_RACIAL_SPEED` en module.ifo (columna Endurance de racialtypes.2da). El tamaño no cambia la velocidad (3.5).
 - Traducciones: las filas 10000-19500 de feat.2da son dotes-conjuro (descripcion del conjuro); se traducen junto con los conjuros, no con las dotes de clase (q12.py las excluye).
 - Alcance de las traducciones (responsable, 24/12/2026): solo lo activo. Dotes de las clases habilitadas y conjuros de sus listas; lo desactivado y los rituales de legado (no hay objetos de legado en el modulo) quedan en ingles. /tmp/m8/q17.py cuenta los conjuros activos pendientes.

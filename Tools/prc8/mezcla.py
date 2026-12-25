@@ -729,3 +729,8 @@ for i,r in sorted(_cl.rows.items()):
             a['bonus']=b['bonus']; cambia=True
     if cambia: bt.write(bp); _n+=1
 print('huecos de dotes marcadoras: tablas corregidas',_n)
+
+# (12/2026) Los jugadores a la velocidad del juego base (PRC8 la baja a 1.75/3.50 y todo se sentia lento).
+_cs=Tab(OUT+'/creaturespeed.2da')
+_cs.rows[0]['walkrate']='2.00'; _cs.rows[0]['runrate']='4.00'
+_cs.write(OUT+'/creaturespeed.2da')
