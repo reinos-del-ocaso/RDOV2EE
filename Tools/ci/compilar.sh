@@ -30,7 +30,13 @@ LOG="$OUT/compilacion.log"
 
 # scripts compilables: los que tienen main o StartingConditional
 mapfile -t SCRIPTS < <(grep -l -i -E '(void[[:space:]]+main|int[[:space:]]+StartingConditional)[[:space:]]*\(' "$SRC"/*.nss || true)
-echo "Scripts a compilar: ${#SCRIPTS[@]}"
+# En GitHub se reparte entre varias máquinas: esta compila uno de cada PARTES, empezando en PARTE (desde 0)
+PARTES="${PARTES:-1}"
+PARTE="${PARTE:-0}"
+if [ "$PARTES" -gt 1 ]; then
+    mapfile -t SCRIPTS < <(printf '%s\n' "${SCRIPTS[@]}" | awk -v n="$PARTES" -v i="$PARTE" '(NR-1)%n==i')
+fi
+echo "Scripts a compilar: ${#SCRIPTS[@]} (parte $PARTE de $PARTES)"
 if [ "${#SCRIPTS[@]}" -eq 0 ]; then
     echo "No se encontraron scripts en $SRC"; exit 1
 fi
@@ -84,3 +90,6 @@ if [ "${#FALLARON[@]}" -gt 0 ]; then
     grep -E '^(E|F) ' "$LOG" | head -n 200 || tail -n 200 "$LOG"
     exit 1
 fi
+
+# lista de lo compilado: empaquetar.sh comprueba que estén todos, para no meter nunca un .ncs viejo del repo
+printf '%s\n' "${!GENERADOS[@]}" > "$OUT/ncs/lista-$PARTE.txt"

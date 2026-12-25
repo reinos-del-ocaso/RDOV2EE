@@ -10,6 +10,22 @@ ERF_ARGS="${ERF_ARGS:--c -e MOD --quiet}"
 
 chmod +x "$ERF"
 STAGE="$OUT/mod"
+# Tienen que estar las listas de todas las partes y cada .ncs que anotan (ver compilar.sh). Si falta
+# algo, el módulo llevaría el .ncs viejo de src: mejor no armarlo.
+PARTES="${PARTES:-1}"
+for ((i = 0; i < PARTES; i++)); do
+    lista="$OUT/ncs/lista-$i.txt"
+    [ -s "$lista" ] || { echo "::error::Falta la parte $i de la compilación"; exit 1; }
+done
+declare -A HAY=()
+for f in "$OUT"/ncs/*.ncs; do n=$(basename "$f" .ncs); HAY["${n,,}"]=1; done
+faltan=0
+while IFS= read -r n; do
+    [ -n "${HAY[$n]:-}" ] || { echo "Falta el compilado de $n"; faltan=$((faltan + 1)); }
+done < <(cat "$OUT"/ncs/lista-*.txt)
+[ "$faltan" -eq 0 ] || { echo "::error::Faltan $faltan scripts compilados"; exit 1; }
+echo "Compilados nuevos: ${#HAY[@]}"
+
 rm -rf "$STAGE"
 mkdir -p "$STAGE"
 
