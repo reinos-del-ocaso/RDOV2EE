@@ -13,6 +13,11 @@ void main()
 {
     object oTarget = GetSpellTargetObject();
     location targetLocation = GetSpellTargetLocation();
+    if (GetLocalInt(OBJECT_SELF, "RDOvolarDirecto")) // (12/2026) sin accion, desde rdo_ev_volar
+    {
+        oTarget = GetLocalObject(OBJECT_SELF, "RDOvolarObj");
+        targetLocation = GetLocalLocation(OBJECT_SELF, "RDOvolarLoc");
+    }
 	if (oTarget==OBJECT_SELF)
     {
         if (Fly_GetIsHovering())
