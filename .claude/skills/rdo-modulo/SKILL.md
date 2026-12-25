@@ -284,7 +284,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Solo se listan y publican objetos del IPS (tag `IPS0`) y gemas de la forja (`FORJAvalor`) de la mochila (`SUB_esDelMercado`). Los del IPS tienen `StolenFlag` a proposito (`IPS_Item_create`): la subasta no debe mirar esa marca.
 - Balanza CIB como un trueque: comprador +valor IPS -precio; vendedor -valor al vender y +neto al cobrar. No sube el tope. Se rechaza publicar, comprar o pujar si alguna balanza no lo admite, y comprar lo publicado por la misma cuenta.
 - Duracion 1, 3 o 7 dias; los vencimientos se resuelven cuando alguien abre un tablon. Con pujas no se puede retirar.
-- Posicion del tablon: `SUB_crearTablon(tag, ciudad, distancia al este del vendedor, giro)`; Brosna 1.4 y -90 (paralelo a los puestos), Benzor giro 180. El frente del placeable es facing+180.
+- Posicion del tablon: `SUB_crearTablon(tag, ciudad, distancia al este del vendedor, giro)`; Brosna 1.4 y -90 (paralelo a los puestos), Benzor 5.0 y 90 (posicion elegida por el responsable, estimada desde una captura). El frente del placeable es facing+180.
 - Las sondas `rata001` (tags `RS_sonda`, `QST_sonda`, `SUB_sonda`) son de faccion hostil: toda sonda nueva va tambien en la salvaguarda de `x2_def_spawn`, que la borra si sobrevive (si no, queda una rata hostil en la ciudad).
 - Dueño = CD key + nombre (sobrevive a rehacer el personaje).
 
