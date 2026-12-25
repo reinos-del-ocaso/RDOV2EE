@@ -240,5 +240,5 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 
 ## Imagen multiple (12/2026, sin probar en juego)
 
-- `sp_mirror` crea las copias y las guarda en el lanzador (`RDOimgN`, `RDOimg1..8`, `rdo_img_inc`); siguen con `ActionForceFollowObject` (sin bucle) y cambian de area con `rdo_img_area`.
+- Las imagenes NO son criaturas (pedido del responsable): cada una es un efecto visual (piedra ioun) con etiqueta `RDOimagen` sobre el lanzador (`rdo_img_inc`: `RDO_imgCrear/Contar/Borrar/Absorbe`). Se avisa cuantas quedan. Disipar, descansar o expirar las quita.
 - Ataques: `rdo_img_atk` (NWNX Damage, `NWNX_DAMAGE_SKIP=n` en `compose.yml`) y `GetAttackRoll` de PRC (`RDO_imgAbsorbe`); los toques directos usan `RDO_toqueCuerpo` / `RDO_toqueDistancia`. Vision verdadera las ignora. Conjuros sin tirada de ataque no se desvian.

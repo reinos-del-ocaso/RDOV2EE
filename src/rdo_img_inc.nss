@@ -1,65 +1,70 @@
-// (12/2026) Imagen múltiple: las imágenes reciben ataques en lugar del lanzador (ataques con arma y de toque).
-// El lanzador guarda RDOimgN (cuántas se crearon) y RDOimg1..8 (cada copia); cada copia tiene RDOimagen.
+// (12/2026) Imagen múltiple: cada imagen es un efecto visual sobre el lanzador (no hay criaturas).
+// Un ataque con arma o de toque que iba a acertar puede pegarle a una ilusión, que desaparece.
 // Quien tiene visión verdadera no se confunde y le pega al lanzador.
+// El estado son los propios efectos (etiqueta RDOimagen): disipar, descansar o expirar los quita.
 
-// Guarda una imagen nueva del lanzador
-void RDO_imgAgregar(object oLanzador, object oImagen);
-// Borra todas las imágenes del lanzador
+// Crea nImagenes sobre el lanzador (reemplaza las que tuviera). Llamar desde el script del conjuro.
+void RDO_imgCrear(object oLanzador, int nImagenes, float fDuracion);
+// Cuántas imágenes le quedan
+int RDO_imgContar(object oLanzador);
+// Quita todas las imágenes
 void RDO_imgBorrar(object oLanzador);
 // TRUE si el ataque de oAtacante contra oObjetivo lo recibe una ilusión (y la deshace)
 int RDO_imgAbsorbe(object oObjetivo, object oAtacante);
-// Cuántas imágenes le quedan al lanzador, ya en texto
-string RDO_imgQuedan(object oLanzador);
 int RDO_toqueCuerpo(object oObjetivo, int bAviso = TRUE);
 int RDO_toqueDistancia(object oObjetivo, int bAviso = TRUE);
 
-void RDO_imgAgregar(object oLanzador, object oImagen)
+string RDO_imgTexto(int n)
 {
-    int n = GetLocalInt(oLanzador, "RDOimgN") + 1;
-    SetLocalInt(oLanzador, "RDOimgN", n);
-    SetLocalObject(oLanzador, "RDOimg" + IntToString(n), oImagen);
-    SetLocalInt(oImagen, "RDOimagen", TRUE);
-    SetLocalObject(oImagen, "RDOduenio", oLanzador);
+    return IntToString(n) + (n == 1 ? " imagen." : " imágenes.");
+}
+
+effect RDO_imgEfecto(int i)
+{
+    int nVisual = VFX_DUR_IOUNSTONE;
+    switch (i % 4)
+    {
+        case 0: nVisual = VFX_DUR_IOUNSTONE_BLUE; break;
+        case 1: nVisual = VFX_DUR_IOUNSTONE_RED; break;
+        case 2: nVisual = VFX_DUR_IOUNSTONE_GREEN; break;
+        case 3: nVisual = VFX_DUR_IOUNSTONE_YELLOW; break;
+    }
+    // girada y, a partir de la quinta, un poco más alta, para que no se encimen
+    effect e = EffectVisualEffect(nVisual, FALSE, 1.0, Vector(0.0, 0.0, (i / 4) * 0.4), Vector(i * 45.0, 0.0, 0.0));
+    return TagEffect(e, "RDOimagen");
+}
+
+int RDO_imgContar(object oLanzador)
+{
+    int n = 0;
+    effect e = GetFirstEffect(oLanzador);
+    while (GetIsEffectValid(e))
+    {
+        if (GetEffectTag(e) == "RDOimagen")
+            n++;
+        e = GetNextEffect(oLanzador);
+    }
+    return n;
 }
 
 void RDO_imgBorrar(object oLanzador)
 {
+    effect e = GetFirstEffect(oLanzador);
+    while (GetIsEffectValid(e))
+    {
+        if (GetEffectTag(e) == "RDOimagen")
+            RemoveEffect(oLanzador, e);
+        e = GetNextEffect(oLanzador);
+    }
+}
+
+void RDO_imgCrear(object oLanzador, int nImagenes, float fDuracion)
+{
+    RDO_imgBorrar(oLanzador);
     int i;
-    for (i = GetLocalInt(oLanzador, "RDOimgN"); i > 0; i--)
-    {
-        object oImagen = GetLocalObject(oLanzador, "RDOimg" + IntToString(i));
-        if (GetIsObjectValid(oImagen))
-            DestroyObject(oImagen);
-        DeleteLocalObject(oLanzador, "RDOimg" + IntToString(i));
-    }
-    DeleteLocalInt(oLanzador, "RDOimgN");
-}
-
-void RDO_imgRomper(object oImagen)
-{
-    if (GetLocalInt(oImagen, "RDOrota"))
-        return;
-    SetLocalInt(oImagen, "RDOrota", TRUE);
-    SetPlotFlag(oImagen, FALSE);
-    SetImmortal(oImagen, FALSE);
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_DISPEL), GetLocation(oImagen));
-    DestroyObject(oImagen, 0.1);
-}
-
-string RDO_imgQuedan(object oLanzador)
-{
-    int i, n = 0;
-    for (i = GetLocalInt(oLanzador, "RDOimgN"); i > 0; i--)
-    {
-        object oImagen = GetLocalObject(oLanzador, "RDOimg" + IntToString(i));
-        if (GetIsObjectValid(oImagen) && !GetIsDead(oImagen) && !GetLocalInt(oImagen, "RDOrota"))
-            n++;
-    }
-    if (!n)
-        return "No te quedan imágenes.";
-    if (n == 1)
-        return "Te queda 1 imagen.";
-    return "Te quedan " + IntToString(n) + " imágenes.";
+    for (i = 0; i < nImagenes; i++)
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, RDO_imgEfecto(i), oLanzador, fDuracion);
+    SendMessageToPC(oLanzador, "Imagen múltiple: tienes " + RDO_imgTexto(nImagenes));
 }
 
 int RDO_imgVeVerdad(object oCriatura)
@@ -76,40 +81,19 @@ int RDO_imgVeVerdad(object oCriatura)
 
 int RDO_imgAbsorbe(object oObjetivo, object oAtacante)
 {
-    if (GetLocalInt(oObjetivo, "RDOimagen"))
-    {
-        SendMessageToPC(oAtacante, "Le pegaste a una ilusión.");
-        RDO_imgRomper(oObjetivo);
-        object oDuenio = GetLocalObject(oObjetivo, "RDOduenio");
-        SendMessageToPC(oDuenio, "Una de tus imágenes recibió el ataque. " + RDO_imgQuedan(oDuenio));
-        return TRUE;
-    }
-    int nTotal = GetLocalInt(oObjetivo, "RDOimgN");
-    if (!nTotal || RDO_imgVeVerdad(oAtacante))
+    int n = RDO_imgContar(oObjetivo);
+    if (!n || RDO_imgVeVerdad(oAtacante) || Random(n + 1) == 0) // el lanzador es un blanco más
         return FALSE;
 
-    object oElegida;
-    int i, nVivas = 0, nExisten = 0;
-    for (i = 1; i <= nTotal; i++)
-    {
-        object oImagen = GetLocalObject(oObjetivo, "RDOimg" + IntToString(i));
-        if (!GetIsObjectValid(oImagen) || GetIsDead(oImagen) || GetLocalInt(oImagen, "RDOrota"))
-            continue;
-        nExisten++;
-        if (GetArea(oImagen) != GetArea(oObjetivo))
-            continue;
-        nVivas++;
-        if (Random(nVivas) == 0) // una al azar entre las que hay
-            oElegida = oImagen;
-    }
-    if (!nExisten)
-        DeleteLocalInt(oObjetivo, "RDOimgN");
-    if (!nVivas || Random(nVivas + 1) == 0) // el lanzador es un blanco más
-        return FALSE;
+    effect e = GetFirstEffect(oObjetivo);
+    while (GetIsEffectValid(e) && GetEffectTag(e) != "RDOimagen")
+        e = GetNextEffect(oObjetivo);
+    RemoveEffect(oObjetivo, e);
+    ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_DISPEL), oObjetivo);
 
     SendMessageToPC(oAtacante, "Le pegaste a una ilusión.");
-    RDO_imgRomper(oElegida);
-    SendMessageToPC(oObjetivo, "Una de tus imágenes recibió el ataque. " + RDO_imgQuedan(oObjetivo));
+    SendMessageToPC(oObjetivo, "Una de tus imágenes recibió el ataque. " +
+        (n == 1 ? "No te quedan imágenes." : (n == 2 ? "Te queda " : "Te quedan ") + RDO_imgTexto(n - 1)));
     return TRUE;
 }
 

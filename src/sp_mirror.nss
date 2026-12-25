@@ -43,233 +43,29 @@ dead after being hit by a fireball).
 //:: Fixed By: Jaysyn
 //:: Fixed On: July 24, 2025
 //:://////////////////////////////////////////////
-#include "nw_inc_gff"
+// (12/2026) Las imágenes ya no son criaturas: son efectos visuales sobre el lanzador (ver rdo_img_inc).
 #include "prc_inc_spells"
-#include "prc_inc_json"
 #include "rdo_img_inc"
-
-void SetMirrorImageScripts(object oImage)
-{		
-	string sTag = GetTag(oImage);
-	
-	if(DEBUG) DoDebug("sp_mirror >> SetMirrorImageScripts: Setting OnSpellCastAt script on "+ sTag +".");
-	
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_DAMAGED, "");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_DEATH, "");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_DISTURBED, "");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_END_COMBATROUND, "");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_HEARTBEAT, "");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_MELEE_ATTACKED, "");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_NOTICE, "");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_RESTED, "");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_SPAWN_IN, "");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_SPELLCASTAT, "mirror_image_sa");
-	SetEventScript(oImage, EVENT_SCRIPT_CREATURE_ON_USER_DEFINED_EVENT, "");
-}
-
-void CleanCopy(object oImage)
-{
-    SetLootable(oImage, FALSE);
-    // remove inventory contents
-    object oItem = GetFirstItemInInventory(oImage);
-    while(GetIsObjectValid(oItem))
-    {
-        SetPlotFlag(oItem,FALSE);
-        if(GetHasInventory(oItem))
-        {
-            object oItem2 = GetFirstItemInInventory(oItem);
-            while(GetIsObjectValid(oItem2))
-            {
-                object oItem3 = GetFirstItemInInventory(oItem2);
-                while(GetIsObjectValid(oItem3))
-                {
-                    SetPlotFlag(oItem3,FALSE);
-                    DestroyObject(oItem3);
-                    oItem3 = GetNextItemInInventory(oItem2);
-                }
-                SetPlotFlag(oItem2,FALSE);
-                DestroyObject(oItem2);
-                oItem2 = GetNextItemInInventory(oItem);
-            }
-        }
-        DestroyObject(oItem);
-        oItem = GetNextItemInInventory(oImage);
-    }
-    // remove non-visible equipped items
-    int i;
-    for(i=0;i<NUM_INVENTORY_SLOTS;i++)//equipment
-    {
-        oItem = GetItemInSlot(i, oImage);
-        if(GetIsObjectValid(oItem))
-        {
-            if(i == INVENTORY_SLOT_HEAD || i == INVENTORY_SLOT_CHEST ||
-                i == INVENTORY_SLOT_RIGHTHAND || i == INVENTORY_SLOT_LEFTHAND ||
-                i == INVENTORY_SLOT_CLOAK) // visible equipped items
-            {
-                SetDroppableFlag(oItem, FALSE);
-                SetItemCursedFlag(oItem, TRUE);
-                // remove all item properties
-                itemproperty ipLoop=GetFirstItemProperty(oItem);
-                while (GetIsItemPropertyValid(ipLoop))
-                {
-                    RemoveItemProperty(oItem, ipLoop);
-                    ipLoop=GetNextItemProperty(oItem);
-                }
-            }
-            else // can't see it so destroy
-            {                
-                SetPlotFlag(oItem,FALSE);
-                DestroyObject(oItem);
-            }
-        }
-        
-    }
-    TakeGoldFromCreature(GetGold(oImage), oImage, TRUE);
-}
-
-void MakeMoreImages(object oImage, int iImages, int nDuration)
-{
-    string sImage = "PC_IMAGE"+ObjectToString(OBJECT_SELF)+"mirror";
-	
-	object oMaster = OBJECT_SELF;
-
-    if (!GetIsObjectValid(oMaster)) 
-    {
-        DoDebug("sp_mirror >> MakeMoreImages: oMaster invalid.");
-        return;
-    }
-
-	SetLocalObject(oImage, "oMaster", oMaster);
-
-    effect //eImage = EffectCutsceneParalyze();
-           eImage = SupernaturalEffect(eImage);
-    effect eGhost = EffectCutsceneGhost();
-           eGhost = SupernaturalEffect(eGhost);
-    effect eNoSpell = EffectSpellFailure(100);
-           eNoSpell = SupernaturalEffect(eNoSpell);
-	effect eSpeed = EffectMovementSpeedIncrease(200);
-			eSpeed = SupernaturalEffect(eSpeed);
-	
-    int iPlus;
-    for (iPlus = 0; iPlus < iImages; iPlus++)
-    {
-        object oImage2 = CopyObject(oImage, GetLocation(OBJECT_SELF), OBJECT_INVALID, sImage);
-        ApplyEffectToObject(DURATION_TYPE_PERMANENT, eImage, oImage2);
-        ApplyEffectToObject(DURATION_TYPE_PERMANENT, eNoSpell, oImage2);
-		ApplyEffectToObject(DURATION_TYPE_PERMANENT, eSpeed, oImage2);
-        ChangeFaction(oImage2, oImage);
-        SetIsTemporaryFriend(OBJECT_SELF, oImage2, FALSE);
-		DelayCommand(0.0f, SetMirrorImageScripts(oImage2));
-        DelayCommand(0.5f, ApplyEffectToObject(DURATION_TYPE_PERMANENT, eGhost, oImage2));
-        RDO_imgAgregar(oMaster, oImage2); // (12/2026) sin bucle: siguen solas
-        ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectPacified()), oImage2);
-        AssignCommand(oImage2, ActionForceFollowObject(oMaster, 1.0 + 0.3 * iPlus));
-        DestroyObject(oImage2, TurnsToSeconds(nDuration)); // they dissapear after a minute per level
-    }
-}
-
-void main2()
-{
-    object oCaster = OBJECT_SELF;
-	
-	int iLevel = PRCGetCasterLevel(oCaster);
-    int iAdd = iLevel/3;
-    int iImages = d4(1) + iAdd;
-    if(iImages >8)
-        iImages = 8;
-    SendMessageToPC(oCaster, "Imagen múltiple: tienes " + IntToString(iImages) + (iImages == 1 ? " imagen." : " imágenes.")); // (12/2026)
-    int nDuration = iLevel;
-    //Enter Metamagic conditions
-    int nMetaMagic = PRCGetMetaMagicFeat();
-    if (CheckMetaMagic(nMetaMagic, METAMAGIC_EXTEND))
-    {
-        nDuration = nDuration *2; //Duration is +100%
-    }    
-
-    string sImage = "PC_IMAGE"+ObjectToString(oCaster)+"mirror";
-
-    effect //eImage = EffectCutsceneParalyze();
-           eImage = SupernaturalEffect(eImage);
-    effect eGhost = EffectCutsceneGhost();
-           eGhost = SupernaturalEffect(eGhost);
-    effect eNoSpell = EffectSpellFailure(100);
-           eNoSpell = SupernaturalEffect(eNoSpell);
-	effect eSpeed = EffectMovementSpeedIncrease(200);
-			eSpeed = SupernaturalEffect(eSpeed);		   
-
-	//:: Convert to a construct. 
-	object oImage;	
-	json jImage = ObjectToJson(oCaster);
-	
-	jImage = json_ModifyRacialType(jImage, RACIAL_TYPE_CONSTRUCT);
-
-	oImage = JsonToObject(jImage, GetLocation(oCaster));
-	
-	if (!GetIsObjectValid(oImage))
-	{
-		DoDebug("sp_mirror: Image failed to spawn");
-		//SpeakString("Image failed to spawn.");
-		return;
-	}
-	
-    // make, then clean up, first image and copy it, not the PC for subsequent images
-    //object oImage = CopyObject(OBJECT_SELF, GetLocation(OBJECT_SELF), OBJECT_INVALID, sImage);
-
-	SetTag(oImage, sImage);
-	
-	CleanCopy(oImage);
-    
-	// images will have only 1 HP
-    //int iHP = GetCurrentHitPoints(oImage);
-    //--iHP;
-    //effect eDamage = PRCEffectDamage(oImage, iHP); // reduces image to 1 hp	
-	
-	// these need to be applied to every image
-    ApplyEffectToObject(DURATION_TYPE_PERMANENT, eImage, oImage);
-    ApplyEffectToObject(DURATION_TYPE_PERMANENT, eNoSpell, oImage);
-    //ApplyEffectToObject(DURATION_TYPE_PERMANENT, eDamage, oImage);   
-	ApplyEffectToObject(DURATION_TYPE_PERMANENT, eSpeed, oImage);	
-	
-	SetMirrorImageScripts(oImage);
-	
-	SetCurrentHitPoints(oImage, 1);
-	
-	DelayCommand(0.0, SetLocalObject(oImage, "oMaster", oCaster));
-
-    if(!GetIsPC(oCaster))
-        ChangeFaction(oImage, oCaster);
-    else
-        ChangeToStandardFaction(oImage, STANDARD_FACTION_DEFENDER);
-	
-    SetIsTemporaryFriend(oCaster, oImage, FALSE);
-    DelayCommand(0.5f, ApplyEffectToObject(DURATION_TYPE_PERMANENT, eGhost, oImage));
-    RDO_imgAgregar(oCaster, oImage); // (12/2026)
-    ApplyEffectToObject(DURATION_TYPE_PERMANENT, SupernaturalEffect(EffectPacified()), oImage);
-    AssignCommand(oImage, ActionForceFollowObject(oCaster, 1.0));
-    DestroyObject(oImage, TurnsToSeconds(nDuration)); // they dissapear after a minute per level
-    
-    --iImages; // made one already
-    DelayCommand(0.2, MakeMoreImages(oImage, iImages, nDuration));
-}
 
 void main()
 {
-	DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-	SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
+    DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
+    SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ILLUSION);
 
-    if (!X2PreSpellCastCode())
-    {
     // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
+    if (!X2PreSpellCastCode())
         return;
-    }
 
-// End of Spell Cast Hook
+    object oCaster = OBJECT_SELF;
+    int nNivel = PRCGetCasterLevel(oCaster);
+    int nImagenes = d4(1) + nNivel / 3;
+    if (nImagenes > 8)
+        nImagenes = 8;
+    float fDuracion = TurnsToSeconds(nNivel); // 1 min/nivel
+    if (CheckMetaMagic(PRCGetMetaMagicFeat(), METAMAGIC_EXTEND))
+        fDuracion *= 2;
 
-    RDO_imgBorrar(OBJECT_SELF); // (12/2026) las anteriores, sin recorrer el area
-    DelayCommand(0.1, main2());
+    RDO_imgCrear(oCaster, nImagenes, fDuracion);
 
-	DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
+    DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 }
