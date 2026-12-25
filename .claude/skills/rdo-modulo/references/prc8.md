@@ -94,3 +94,8 @@ Eye of Gruumsh usa la fila 39 y Shou Disciple la 40 (las de PRC8): sus filas vie
 ## Sin "Activar" no entra (24/12/2026)
 
 Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `Tools/prc8/mezcla.py` quita los conjuros que el modulo no daba a cada clase (ninguno de "Conjuros nuevos" esta marcado Activar), tambien de `cls_spell_*`/`cls_spcr_*` y dominios, los dominios nuevos, y los restos de invocadores, menu de monta, recetas y teletransporte. El Agente arpista queda sin conjuros. Si se marca algo "Activar", sumar la excepcion en ese bloque.
+
+## Rehacer personajes (`rdo_rehacer_inc`, 12/2026)
+- Personaje sin la marca `rdo_prc8` (base del .bic) que ya jugo = viejo: se queda en el inicio, ventana para rehacerlo; guarda objetos/oro en la campaña `rdo_rehacer` y borra el .bic (NWNX Administration, queda `.deleted0`). Sin el plugin el sistema queda apagado y corre `rdo_migrar`.
+- El nuevo con el mismo nombre y cuenta recibe XP (`SetXP` con la de la base), oro y objetos sin equipar.
+- Una marca nueva de "ya hecho" por personaje (campaña, por `oPC`) hay que borrarla en `RDO_rehacerGuardar`.

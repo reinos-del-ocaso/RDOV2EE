@@ -9,6 +9,7 @@ Se agrego el control de los clerigos.
 #include "RdO_Races_inc"
 #include "rdo_nomileg_inc"
 #include "rdo_dios_inc"
+#include "rdo_rehacer_inc"
 
 void main()
 {
@@ -18,6 +19,11 @@ void main()
         SendMessageToPC( oPC, "No puedes bajar sin elegir un nombre válido." );
         SetLocalInt( oPC, RDO_NOMILEG_PEND, TRUE );
         RDO_nombreVentana( oPC );
+        return;
+    }
+    // (12/2026) personaje anterior a PRC8: no baja
+    if( GetLocalInt( oPC, RDO_REHACER_VIEJO ) ) {
+        RDO_rehacerVentana( oPC );
         return;
     }
     string sID2 = GetName(oPC);

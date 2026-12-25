@@ -9,6 +9,7 @@
 #include "forja_inc"
 #include "rdo_nomileg_inc"
 #include "rdo_dios_inc"
+#include "rdo_rehacer_inc"
 void main() {
     QST_onNui();
     TAB_onNui();
@@ -21,4 +22,5 @@ void main() {
     FORJA_onNui();
     RDO_nombreOnNui();
     RDO_diosOnNui();
+    RDO_rehacerOnNui(); // (12/2026) rehacer personajes anteriores a PRC8
 }

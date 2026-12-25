@@ -4,6 +4,7 @@
 #include "LetoScript_inc"
 #include "rdo_nom_inc"
 #include "rdo_nomileg_inc"
+#include "rdo_rehacer_inc"
 
 void main()
 {
@@ -17,24 +18,27 @@ void main()
         RDO_nomSalir( oPC ); // (12/2026) nombres de jugadores: ultima conexion
         Leto_onExit( oPC );
 
-        // Persistencia de puntos de vida
-        int localHP = GetLocalInt(oPC, "vida");
-        SetCampaignInt("Vidade", "vida" + sID, localHP);
+        // (12/2026) un personaje a rehacer no guarda lugar ni vida, ni deja copia (ver rdo_rehacer_inc)
+        if( !GetLocalInt( oPC, RDO_REHACER_VIEJO ) ) {
+            // Persistencia de puntos de vida
+            int localHP = GetLocalInt(oPC, "vida");
+            SetCampaignInt("Vidade", "vida" + sID, localHP);
 
-        // Persistencia de la locacion
-        location locacionPJ = GetLocalLocation(oPC, "locacionPC");
-        object areaPJ = GetAreaFromLocation(locacionPJ);
-        SetCampaignVector("Lugares", "vector" + sID, GetPositionFromLocation(locacionPJ));
-        SetCampaignString("Lugares", "area" + sID, GetTag(areaPJ));
-        SetCampaignFloat("Lugares", "mirando" + sID, GetFacingFromLocation(locacionPJ));
+            // Persistencia de la locacion
+            location locacionPJ = GetLocalLocation(oPC, "locacionPC");
+            object areaPJ = GetAreaFromLocation(locacionPJ);
+            SetCampaignVector("Lugares", "vector" + sID, GetPositionFromLocation(locacionPJ));
+            SetCampaignString("Lugares", "area" + sID, GetTag(areaPJ));
+            SetCampaignFloat("Lugares", "mirando" + sID, GetFacingFromLocation(locacionPJ));
 
-        // Si el Area no es segura...
-        if(GetLocalInt(areaPJ, "seguro") != 1)
-            // ...crea una copia del pj en su lugar
-            salida_crearCopiaPJ(oPC, locacionPJ);
-        // Desactivado. Ver mod_oncliententr.nss(256)
-        //else
-            //SetLocalInt(GetModule(), "traer"+sID, 1);
+            // Si el Area no es segura...
+            if(GetLocalInt(areaPJ, "seguro") != 1)
+                // ...crea una copia del pj en su lugar
+                salida_crearCopiaPJ(oPC, locacionPJ);
+            // Desactivado. Ver mod_oncliententr.nss(256)
+            //else
+                //SetLocalInt(GetModule(), "traer"+sID, 1);
+        }
 
         object oSummon = GetFirstFactionMember(oPC, FALSE);
         while(GetIsObjectValid(oSummon))

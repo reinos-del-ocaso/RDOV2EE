@@ -8,6 +8,7 @@
 #include "druida_inc"
 #include "rdo_nomileg_inc"
 #include "reglasdelacasa"
+#include "rdo_rehacer_inc"
 
 
 void main() {
@@ -22,6 +23,8 @@ void main() {
     string nombrePCnosalta = GetLocalString(OBJECT_SELF, "nombrePCnosalta");  // El personaje cuyo nombre este en esta variable no salta a su posicion persistente
     if(
         !GetIsDM(oPC)
+        && !GetLocalInt(oPC, RDO_REHACER_VIEJO) // (12/2026) se queda en el inicio
+        && !(GetXP(oPC) == 0 && RDO_rehacerPendiente(oPC)) // rehecho que aun tiene que reloguear
         && (
             GetStringLength( nombrePCnosalta ) == 0
             || FindSubString( GetName(oPC), nombrePCnosalta ) < 0

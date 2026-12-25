@@ -17,6 +17,9 @@ ScrptName: x2_mod_def_aqu
 void main()
 // Original por Zero. Emprolijada y agregados por Inquisidor
 {
+    // (12/2026) devolucion a un personaje rehecho: sin controles de objeto ilegal ni limites
+    if( GetLocalInt( GetModuleItemAcquiredBy(), "RDOrehDando" ) )
+        return;
     object oItem = GetModuleItemAcquired();
     object oUser = GetModuleItemAcquiredBy();
     object giver = GetModuleItemAcquiredFrom();
