@@ -30,6 +30,7 @@ void AddWings(object oPC)
     //grant wings
     SetPersistantLocalInt(oPC, "WingsOff", FALSE);
     SetCreatureWingType(CREATURE_WING_TYPE_DEMON, oPC);
+    ExecuteScript("rdo_alas", oPC); // (12/2026)
 }
 
 void main()

@@ -263,6 +263,7 @@ void main()
 
     ExecuteScript("prc_onenter", oPC);
     DelayCommand( 6.0, ExecuteScript( "rdo_arcana", oPC ) ); // (12/2026) High Arcana
+    DelayCommand( 8.0, ExecuteScript( "rdo_alas", oPC ) ); // (12/2026) alas -> Volar
     DelayCommand( 6.0, ExecuteScript( "rdo_esquiva", oPC ) ); // (12/2026) Expeditious Dodge y Xaniqos
 }
 

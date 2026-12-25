@@ -233,6 +233,6 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 
 ## Volar y Montar (12/2026, sin probar en juego)
 
-- Volar (27133) no esta en ninguna tabla de clase: la da `Fly_otorgarDote` (`fly_inc`) al tener alas (`Fly_revisarAlas`, en el heartbeat; ignora polimorfismo y Shifter) o al lanzar/recibir `sp_fly`.
+- Volar (27133) no esta en ninguna tabla de clase: la da `Fly_otorgarDote` (`fly_inc`) al tener alas (`Fly_revisarAlas`, script `rdo_alas`, al entrar, subir de nivel, descansar y desplegar alas; ignora polimorfismo y Shifter; sin heartbeat) o al lanzar/recibir `sp_fly`.
 - Usar Volar no gasta accion: `rdo_ev_volar` (`NWNX_ON_USE_FEAT_BEFORE`) cancela el uso y corre `feat_fly` con locales `RDOvolar*`; la animacion es el unico costo.
 - Montar (27134): nivel 1 en todas las clases base (final de `mezcla.py`). `rdo_migrar` la agrega a los PJ viejos y les quita Volar una vez si no tienen alas ni el conjuro Volar (conocido o memorizado).

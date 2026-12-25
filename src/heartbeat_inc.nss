@@ -8,7 +8,6 @@
 //////////////////////////////////////////////////////////////////////////////
 
 #include "pct_obj_inc"
-#include "Fly_inc"
 #include "Horses_inc"
 #include "inc_bat_hechizos"
 #include "inc_bat_dotes"
@@ -102,7 +101,6 @@ void heartbeat_ejecutar() {
         heartbeat_controlLugar(oPC, sID);
         heartbeat_aplicarEfectos(oPC);
         heartbeat_sangrado(oPC);
-        Fly_revisarAlas(oPC); // (12/2026) alas -> dote Volar
         //heartbeat_controlAlineamientos(oPC, sID);
         heartbeat_adminPcExportation();
 
