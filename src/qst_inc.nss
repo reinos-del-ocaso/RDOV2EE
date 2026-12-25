@@ -1079,6 +1079,55 @@ void QST_correrHacia( object oNpc, object oDest, float fDist = 2.0 ) {
     AssignCommand( oNpc, ActionForceMoveToObject( oDest, TRUE, fDist, 20.0 ) );
 }
 
+// (12/2026) Puesto original del NPC. Se anota antes de moverlo y NO se pisa hasta que haya vuelto: si lo mueven varias veces
+// seguidas (intentos de dormir, reclamos de mision) sigue recordando el lugar real del que salio.
+void QST_guardarCasa( object npc );
+void QST_guardarCasa( object npc ) {
+    // cualquier vuelta en curso queda anulada
+    SetLocalInt( npc, "QSTcasaGen", GetLocalInt( npc, "QSTcasaGen" ) + 1 );
+    if( GetLocalInt( npc, "QSTcasaGuardada" ) )
+        return;
+    SetLocalLocation( npc, "QSTcasa", GetLocation( npc ) ); // posicion y orientacion
+    SetLocalInt( npc, "QSTcasaGuardada", TRUE );
+}
+
+// Camina de vuelta hasta llegar (OBJECT_SELF = NPC). nGen: la vuelta se anula si despues lo mandaron a otro lado.
+void QST_volverACasa( int nGen, int nIntento = 0 );
+void QST_volverACasa( int nGen, int nIntento = 0 ) {
+    object npc = OBJECT_SELF;
+    if( nGen != GetLocalInt( npc, "QSTcasaGen" ) || !GetLocalInt( npc, "QSTcasaGuardada" ) || GetIsDead( npc ) )
+        return;
+    location lCasa = GetLocalLocation( npc, "QSTcasa" );
+    // mientras llama con una oferta, habla o pelea, espera
+    if( ( GetLocalString( npc, "QSTid" ) != "" && GetLocalInt( npc, "QSTestado" ) == 1 ) || IsInConversation( npc ) || GetIsInCombat( npc ) ) {
+        DelayCommand( 10.0, QST_volverACasa( nGen, nIntento ) );
+        return;
+    }
+    float fDist = GetDistanceBetweenLocations( GetLocation( npc ), lCasa ); // -1 si esta en otra area
+    if( fDist >= 0.0 && fDist <= 1.5 ) {
+        SetFacing( GetFacingFromLocation( lCasa ) );
+        DeleteLocalInt( npc, "QSTcasaGuardada" );
+        DeleteLocalLocation( npc, "QSTcasa" );
+        return;
+    }
+    ClearAllActions( TRUE );
+    if( nIntento >= 6 )
+        ActionJumpToLocation( lCasa ); // no encuentra camino
+    else
+        ActionForceMoveToLocation( lCasa, FALSE, 30.0 );
+    DelayCommand( 10.0, QST_volverACasa( nGen, nIntento + 1 ) );
+}
+
+// Manda al NPC a su puesto dentro de fEspera segundos.
+void QST_programarVuelta( object npc, float fEspera );
+void QST_programarVuelta( object npc, float fEspera ) {
+    if( !GetLocalInt( npc, "QSTcasaGuardada" ) )
+        return;
+    int nGen = GetLocalInt( npc, "QSTcasaGen" ) + 1;
+    SetLocalInt( npc, "QSTcasaGen", nGen );
+    AssignCommand( npc, DelayCommand( fEspera, QST_volverACasa( nGen ) ) );
+}
+
 // (12/2026) Quien no puede caminar no da misiones: velocidad "Immobile" (WalkRate 1) o una apariencia sin distancia al correr (Armor Stand).
 int QST_puedeCaminar( object o );
 int QST_puedeCaminar( object o ) {
@@ -1261,11 +1310,12 @@ void QST_liberarNpc( object npc ) {
     DeleteLocalInt( npc, "QSTpulsoRec" );
     if( GetLocalInt( npc, "QSTtipo" ) != 3 ) {
         AssignCommand( npc, ClearAllActions( TRUE ) ); // (12/2026) si se rechaza o se rinde, deja de perseguir al PJ
-        if( GetLocalInt( npc, "QSTcasaGuardada" ) )
-            AssignCommand( npc, ActionMoveToLocation( GetLocalLocation( npc, "QSTcasa" ) ) ); // vuelve a su puesto
+        QST_programarVuelta( npc, 0.5 ); // vuelve a su puesto
     }
-    DeleteLocalInt( npc, "QSTcasaGuardada" );
-    DeleteLocalLocation( npc, "QSTcasa" );
+    else {
+        DeleteLocalInt( npc, "QSTcasaGuardada" );
+        DeleteLocalLocation( npc, "QSTcasa" );
+    }
     DeleteLocalInt( npc, "QSTtipo" );
     DeleteLocalInt( npc, "QSTcazaN" );
     DeleteLocalInt( npc, "QSTxp" );
@@ -1349,6 +1399,7 @@ void QST_cicloLlamado( string sId ) {
     if( nEstado == 1 && !IsInConversation( npc ) ) {
         // (12/2026) cada turno el NPC (de cualquier tipo de mision) trata de acercarse al PJ y lo persigue mientras llama
         if( GetDistanceBetween( npc, pc ) > 4.0 ) {
+            QST_guardarCasa( npc );
             AssignCommand( npc, ClearAllActions( TRUE ) );
             AssignCommand( npc, ActionMoveToObject( pc, TRUE, 3.0 ) );
         }
@@ -1948,10 +1999,7 @@ void QST_cicloReclamo( string sId ) {
             int nPulso = GetLocalInt( npc, "QSTpulsoRec" );
             SetLocalInt( npc, "QSTpulsoRec", nPulso + 1 );
             if( fMejor > 4.0 ) {
-                if( !GetLocalInt( npc, "QSTcasaGuardada" ) ) {
-                    SetLocalLocation( npc, "QSTcasa", GetLocation( npc ) ); // para volver a su puesto al terminar
-                    SetLocalInt( npc, "QSTcasaGuardada", TRUE );
-                }
+                QST_guardarCasa( npc ); // para volver a su puesto
                 ClearAllActions( TRUE );
                 ActionMoveToObject( oMejor, TRUE, 3.0 );
             }
@@ -1962,6 +2010,8 @@ void QST_cicloReclamo( string sId ) {
                 // vale para ese PJ; a los demas del grupo los trata como a desconocidos
                 SpeakString( "¡" + QST_tratamiento( oMejor, oMejor == GetLocalObject( npc, "QSTdueno" ) ? GetLocalInt( npc, "QSTforma" ) : 0 ) + "! ¡Por aquí! ¿Cómo te fue con lo que te pedí?" );
         }
+        else if( GetLocalInt( npc, "QSTcasaGuardada" ) && GetCurrentAction( npc ) == ACTION_INVALID )
+            QST_programarVuelta( npc, 15.0 ); // ya no hay a quien reclamarle
     }
     DelayCommand( QST_LLAMADO_PULSO, QST_cicloReclamo( sId ) );
 }
@@ -2579,6 +2629,7 @@ int QST_ofrecerEscolta( object pc, int nNivel ) {
     SetLocalInt( npc, "QSTcr", nNivel );
     SetLocalInt( npc, "QSTinicio", QST_ahora() );
     SetLocalObject( pc, "QSTnpcPend", npc );
+    QST_guardarCasa( npc );
     AssignCommand( npc, ClearAllActions( TRUE ) ); // (12/2026) por si aparecio sentado
     AssignCommand( npc, ActionMoveToObject( pc, TRUE, 3.0 ) );
     AssignCommand( npc, DelayCommand( 0.5, QST_cicloLlamado( sId ) ) );

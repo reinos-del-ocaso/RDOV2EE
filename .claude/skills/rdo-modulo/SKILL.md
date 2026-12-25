@@ -259,3 +259,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 
 - Quitar una maldicion (`FORJA_extraer`) pide confirmacion (ventana `forja_confirma`) y rompe el objeto el 50% de las veces, antes de cobrar o tirar.
 - Dotes de fabricacion que se ofrecen: solo Brew Potion, Scribe Scroll, Craft Wand y Craft Staff (las demas las quita `Tools/prc8/mezcla.py`; requiere hak `rdo_2da_prc8` nuevo).
+
+## NPC que se acercan y vuelven (12/2026)
+
+- Antes de mover un NPC de su puesto (dormir, llamado o reclamo de mision) usar `QST_guardarCasa`; para devolverlo, `QST_programarVuelta` (`qst_inc`). El puesto no se pisa hasta que llegue de vuelta.
