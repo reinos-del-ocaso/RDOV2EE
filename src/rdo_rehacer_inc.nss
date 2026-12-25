@@ -1,7 +1,7 @@
 /************************ Rehacer personajes por PRC8 ********************************
 (12/2026) Los personajes creados antes de PRC8 se rehacen: se guardan sus objetos, oro y XP, se borra el .bic (queda una copia .deleted en
 el servervault) y al crear otro personaje CON EL MISMO NOMBRE desde la misma cuenta se le devuelve todo.
-- Personaje "nuevo": tiene la marca rdo_prc8 en su propia base (la del .bic), puesta en su primer ingreso.
+- Personaje "nuevo": tiene la marca RDO_REHACER_MARCA en su propia base (la del .bic), puesta en su primer ingreso.
 - Personaje "viejo": no la tiene y ya habia jugado.
 - Lo guardado esta en la base de campaña "rdo_rehacer" (por cuenta + nombre). No se borra al entregarlo: queda como respaldo.
 Necesita el plugin NWNX Administration; sin el, el sistema queda apagado.
@@ -10,6 +10,8 @@ Necesita el plugin NWNX Administration; sin el, el sistema queda apagado.
 #include "nwnx_core"
 #include "nwnx_admin"
 
+// CORTE: todo personaje sin esta marca se rehace. Para obligar a rehacer de nuevo a los creados hasta ahora, cambiarla (fecha y hora).
+const string RDO_REHACER_MARCA   = "rdo_prc8_202612251045";
 const string RDO_REHACER_DB      = "rdo_rehacer";
 const string RDO_REHACER_VENTANA = "rdo_rehacer";
 const string RDO_REHACER_VIEJO   = "RDOrehViejo"; // [local PJ] hay que rehacerlo
@@ -39,13 +41,13 @@ int RDO_rehacerEntrar( object oPC );
 int RDO_rehacerEntrar( object oPC ) {
     DeleteLocalInt( oPC, RDO_REHACER_VIEJO );
     DeleteLocalInt( oPC, RDO_REHACER_DANDO );
-    if( !RDO_rehacerActivo() || RDO_rehacerHayFila( oPC, "rdo_prc8" ) )
+    if( !RDO_rehacerActivo() || RDO_rehacerHayFila( oPC, RDO_REHACER_MARCA ) )
         return FALSE;
     if( GetXP( oPC ) > 0 || RDO_rehacerHayFila( oPC, "rdo_migracion" ) ) {
         SetLocalInt( oPC, RDO_REHACER_VIEJO, TRUE );
         return TRUE;
     }
-    sqlquery q = SqlPrepareQueryObject( oPC, "INSERT INTO rdo_prc8 VALUES(1)" );
+    sqlquery q = SqlPrepareQueryObject( oPC, "INSERT INTO " + RDO_REHACER_MARCA + " VALUES(1)" );
     SqlStep( q );
     return FALSE;
 }
