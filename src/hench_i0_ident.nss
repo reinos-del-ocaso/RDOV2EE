@@ -9,6 +9,7 @@
 // 
 //void main() {}
 
+#include "rdo_sabmax_inc"
 int TalentIdentifyItem(object oItem, object oIdentifier = OBJECT_SELF)
 {
     if (GetIdentified(oItem))
@@ -17,7 +18,7 @@ int TalentIdentifyItem(object oItem, object oIdentifier = OBJECT_SELF)
     }
     SetIdentified(oItem,TRUE);
 
-    int nLore = GetSkillRank(SKILL_LORE, oIdentifier);
+    int nLore = RDO_SaberRango(oIdentifier);
 
     int nValue = GetGoldPieceValue(oItem) / GetNumStackedItems(oItem);
     if (nLore>=1 && nValue<=10 || nLore>=2 && nValue<=50

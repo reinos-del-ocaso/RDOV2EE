@@ -17,6 +17,7 @@ Credits: Bioware - Dicebag
                                             Encounter wand, DM Voice scripts, Faction wand
          J.R.R.Tolkien
 */
+#include "rdo_sabmax_inc"
 #include "dmfi_dmw_inc"
 #include "x2_inc_toollib"
 #include "skills_inc"
@@ -224,7 +225,7 @@ void DoDiceBagFunction(int iDice, object oUser, int iDMOverride = 0)
 
         case 81: iNum = 1; iSide = 20; sAbility="Chequeo de Provocar, "; iMod = GetSkillRank(SKILL_TAUNT, oUser); break;
         case 82: iNum = 1; iSide = 20; sAbility="Chequeo de Reunir Informacion, "; iMod = GetSkillRank(SKILL_GATHER_INF, oUser); break;
-        case 83: iNum = 1; iSide = 20; sAbility="Chequeo de Saber, "; iMod = GetSkillRank(SKILL_LORE, oUser); break;
+        case 83: iNum = 1; iSide = 20; sAbility="Chequeo de Saber, "; iMod = RDO_SaberRango(oUser); break;
         case 84: iNum = 1; iSide = 20; sAbility="Chequeo de Saltar, "; iMod = GetSkillRank(SKILL_JUMP, oUser); break;
         case 85: iNum = 1; iSide = 20; sAbility="Chequeo de Sanar, "; iMod = GetSkillRank(SKILL_HEAL, oUser); break;
         case 86: iNum = 1; iSide = 20; sAbility="Chequeo de Sujetar, "; iMod = GetSkillRank(SKILL_DISCIPLINE, oUser); break;

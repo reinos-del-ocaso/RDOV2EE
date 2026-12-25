@@ -1,3 +1,4 @@
+#include "rdo_sabmax_inc"
 #include "RDO_const_skill"
 
 // Da el modificador de iniciativa de 'sujeto'.
@@ -38,7 +39,7 @@ int DRC_spotModifier( object sujeto, int isBaseSkillRank=FALSE ) {
 
 int DRC_loreModifier( object sujeto, int isBaseSkillRank=FALSE );
 int DRC_loreModifier( object sujeto, int isBaseSkillRank=FALSE ) {
-    int modifier = GetSkillRank( SKILL_LORE, sujeto, isBaseSkillRank );
+    int modifier = RDO_SaberRango(sujeto, isBaseSkillRank);
     return modifier;
 }
 

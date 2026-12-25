@@ -11,7 +11,7 @@ int StartingConditional()
 {
 
     // Realizar las pruebas de habilidad
-    if(!(AutoDC(DC_EASY, SKILL_LORE, GetPCSpeaker())))
+    if(!(AutoDC(DC_EASY, 48, GetPCSpeaker())))
         return FALSE;
 
     // Agregar la aleatoriedad
