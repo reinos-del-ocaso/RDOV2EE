@@ -222,6 +222,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Regenerar cuando cambien los 2da o el TLK: `python3 -I Tools/manual/generar.py --2da <2da del hak> --2da <2da de PRC8> --2da <2da del juego base> --tlk rdo_prc8.tlk --dialog <dialog.tlk en español>`. El orden de los `--2da` es la prioridad; sin los del juego base quedan vacios ataque y salvaciones.
 - Se publica con GitHub Pages (rama `main`, carpeta `/docs`); no pasa por el servidor del juego ni genera version del modulo.
 - `conjuros.html` filtra y ordena por clase y nivel (`data-niv="clase:nivel"` en cada conjuro; logica en `buscar.js`, que escribe el generador).
+- `dotes.html` filtra por clase, tipo (`toolscategories`), como se obtiene (`data-cl="clase:a|e"`, `data-g`) y epicas (`data-ep`).
 
 ## Archimago: Maestria del contraconjuro (12/2026, sin probar en juego)
 

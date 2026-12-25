@@ -3,7 +3,7 @@
 name: Compilar y publicar módulo
 
 on:
-  # PR: compila siempre, para avisar si algo se rompió (no publica nada)
+  # PR: compila solo si hace falta (ver el job "cambios"); no publica nada
   pull_request:
   # merge a main: compila y, si pasa, publica la Release; solo si cambió el módulo
   push:
@@ -14,15 +14,57 @@ on:
 
 concurrency:
   group: modulo-${{ github.ref }}
-  cancel-in-progress: false
+  # en un PR, un commit nuevo cancela la corrida vieja; en main nunca se cancela
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   MODULE_NAME: RDO          # nombre del .mod (sin extensión)
   MODULE_SRC: src           # carpeta del repo con los archivos sueltos del módulo (.nss, .are, .git, .ifo, ...)
 
 jobs:
+  # En un PR, compara con el último commit de la rama que quedó en verde (o con main si no hay ninguno).
+  # Si desde entonces no cambió nada compilable, se saltea la compilación.
+  cambios:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      compilar: ${{ steps.ver.outputs.compilar }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: .github
+
+      - id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+          RAMA: ${{ github.event.pull_request.head.ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          compilar=true
+          if [ "$EVENTO" = pull_request ]; then
+            ref=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/modulo.yml/runs" \
+                  -f event=pull_request -f branch="$RAMA" -f status=success -f per_page=1 \
+                  --jq '.workflow_runs[0].head_sha // empty' || true)
+            # sin corrida en verde (o si el commit ya no existe): desde donde la rama salió de main
+            git cat-file -e "${ref:-ninguno}^{commit}" 2>/dev/null || ref=$(git merge-base "$BASE" HEAD)
+            if git diff --quiet --no-renames "$ref" HEAD -- src Tools/ci Tools/include Tools/version.txt .github/workflows/modulo.yml; then
+              compilar=false
+            fi
+            echo "Comparado con $ref: compilar=$compilar"
+          fi
+          echo "compilar=$compilar" >> "$GITHUB_OUTPUT"
+
   # Se compila TODO, repartido entre varias máquinas en paralelo (repo público: sin costo).
   compilar:
+    needs: cambios
+    if: needs.cambios.outputs.compilar == 'true'
     runs-on: ubuntu-latest
     strategy:
       matrix:

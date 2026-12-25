@@ -279,6 +279,12 @@ for c, l in dotes_de_clase.items():
     for d, _, _ in l:
         if d in canon:
             quien.setdefault(canon[d], set()).add(c)
+modos = {}      # dote -> {(clase, "a" la da la clase | "e" se puede elegir)}
+for c, l in dotes_de_clase.items():
+    for d, lista, _ in l:
+        if d in canon and lista in ("0", "1", "2", "3"):
+            modos.setdefault(canon[d], set()).add((c, "a" if lista == "3" else "e"))
+generales = {canon[d] for d in canon if FEAT[d].get("allclassescanuse") == "1"}
 grupos = {}
 for i in DOTES:
     grupos.setdefault(TIPOS.get(FEAT[i].get("toolscategories"), "Otras"), []).append(i)
@@ -291,13 +297,23 @@ for k, t in enumerate(TIPOS.values()):
         r = FEAT[i]
         q = requisitos_dote(r)
         cl = sorted(quien.get(i, ()), key=lambda c: orden(nom_clase(c)))
-        h.append('<article id="d%d" data-n="%s"><h3>%s</h3>%s%s%s</article>' % (
-            i, E(orden(nom_dote(i))), E(nom_dote(i)),
+        h.append('<article id="d%d" data-n="%s" data-cl="%s" data-t="%d" data-g="%d" data-ep="%d"><h3>%s</h3>%s%s%s</article>' % (
+            i, E(orden(nom_dote(i))), " ".join("%d:%s" % x for x in sorted(modos.get(i, ()))), k, i in generales,
+            r.get("prereqepic") == "1", E(nom_dote(i)),
             '<p class="req"><b>Requisitos:</b> %s</p>' % "; ".join(q) if q else "",
             parrafos(T(r.get("description"))),
             '<p class="clases"><b>Clases:</b> %s</p>' % ", ".join(enlace_clase(c) for c in cl) if cl else ""))
     h.append("</section>")
-pagina("dotes.html", "Dotes", "".join(h), buscar=True)
+con_dotes = sorted({c for v in modos.values() for c, _ in v}, key=lambda c: orden(nom_clase(c)))
+filtros = ('<p class="filtros"><label>Clase <select id="dclase"><option value="">Todas</option>%s</select></label>'
+           '<label>Tipo <select id="tipo"><option value="">Todos</option>%s</select></label>'
+           '<label>Se obtiene <select id="como"><option value="">Como sea</option><option value="a">La da la clase</option>'
+           '<option value="e">Elegible de clase</option><option value="g">General</option></select></label>'
+           '<label>Épicas <select id="epica"><option value="">Todas</option><option value="0">Sin épicas</option>'
+           '<option value="1">Solo épicas</option></select></label></p><p id="total"></p>') % (
+    "".join('<option value="%d">%s</option>' % (c, E(nom_clase(c))) for c in con_dotes),
+    "".join('<option value="%d">%s</option>' % (k, t) for k, t in enumerate(TIPOS.values()) if t in grupos))
+pagina("dotes.html", "Dotes", filtros + "".join(h), buscar=True)
 
 donde = {}
 for c, l in listas.items():
@@ -371,11 +387,23 @@ with open(os.path.join(SALIDA, "buscar.js"), "w") as f:
     var k=p.map(function(x){return normal(nombreClase[x[0]]||'')+' '+x[1];}).sort();
     return k.length?k[0]:'~';
   }
+  var dclase=document.getElementById('dclase'), tipo=document.getElementById('tipo'),
+      como=document.getElementById('como'), epica=document.getElementById('epica');
+  // TRUE si la dote cumple los filtros de la pagina de dotes
+  function dote(a){
+    if(tipo.value&&a.dataset.t!==tipo.value) return false;
+    if(epica.value&&a.dataset.ep!==epica.value) return false;
+    if(como.value==='g') return a.dataset.g==='1'&&(!dclase.value||(' '+a.dataset.cl).indexOf(' '+dclase.value+':')>=0);
+    if(!dclase.value&&!como.value) return true;
+    return (a.dataset.cl||'').split(' ').filter(Boolean).map(function(p){return p.split(':');})
+      .some(function(p){return (!dclase.value||p[0]===dclase.value)&&(!como.value||p[1]===como.value);});
+  }
   function aplicar(){
     var q=normal(buscar.value), n=0;
     todos.forEach(function(a){
       var filtra=clase&&(clase.value||nivel.value);
       a.hidden=a.dataset.n.indexOf(q)<0||!!(filtra&&!pares(a).length);
+      if(dclase&&!a.hidden) a.hidden=!dote(a);
       if(!a.hidden) n++;
     });
     if(lista){
@@ -386,9 +414,19 @@ with open(os.path.join(SALIDA, "buscar.js"), "w") as f:
       }).forEach(function(a){lista.appendChild(a);});
       total.textContent=n+' conjuros';
     }
+    if(dclase) total.textContent=n+' dotes';
     document.querySelectorAll('section').forEach(function(s){s.hidden=!s.querySelector('article:not([hidden])');});
   }
   buscar.addEventListener('input',aplicar);
+  if(dclase){
+    [dclase,tipo,como,epica].forEach(function(x){x.addEventListener('change',aplicar);});
+    // un enlace a una dote oculta por los filtros los limpia
+    window.addEventListener('hashchange',function(){
+      var a=document.getElementById(location.hash.slice(1));
+      if(a&&a.hidden){[buscar,dclase,tipo,como,epica].forEach(function(x){x.value='';}); aplicar(); a.scrollIntoView();}
+    });
+    aplicar();
+  }
   if(clase){
     clase.addEventListener('change',function(){if(clase.value) orden.value='nivel'; aplicar();});
     nivel.addEventListener('change',aplicar); orden.addEventListener('change',aplicar);
