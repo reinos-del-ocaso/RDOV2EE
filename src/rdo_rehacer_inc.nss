@@ -88,10 +88,10 @@ int RDO_rehacerEsDelSistema( object oItem ) {
     string s = GetStringLowerCase( GetResRef( oItem ) );
     if( s == "base_prc_skin" || s == "hidetoken" || GetStringLeft( s, 13 ) == "prc_sk_mblade" || GetStringLeft( s, 11 ) == "prc_eldrtch" )
         return TRUE;
-    // lo que mod_onenter le da a todos al entrar
+    // lo que mod_onenter le da a todos al entrar, los idiomas y los objetos que ya no se usan: no se devuelven
     string t = GetTag( oItem );
-    return t == "dmfi_pc_emote" || t == "dmfi_pc_dicebag" || t == "SEGURIDAD" || t == "SEGURIDAD2" || t == "summon" || t == "meditar" ||
-        t == "RDO_TUTORIAL";
+    return t == "dmfi_pc_emote" || t == "dmfi_pc_dicebag" || t == "summon" || t == "RDO_TUTORIAL" || GetStringLeft( t, 8 ) == "hlslang_" ||
+        t == "SEGURIDAD" || t == "SEGURIDAD2" || t == "meditar" || t == "Horses_TOOL" || t == "IPS_magnifyglass";
 }
 
 // Guarda todo y borra el personaje. Si algo no se puede guardar, no borra nada.
@@ -173,12 +173,8 @@ void RDO_rehacerEntregar( object oPC ) {
     int nDados = 0;
     for( i = 0; i < n; i++ ) {
         object oItem = RetrieveCampaignObject( RDO_REHACER_DB, "item" + IntToString( i ), GetLocation( oPC ), oPC, oPC, TRUE );
-        if( GetIsObjectValid( oItem ) ) {
+        if( GetIsObjectValid( oItem ) )
             nDados++;
-            // los idiomas raciales y de clase ya los recibio al entrar
-            if( GetStringLeft( GetTag( oItem ), 8 ) == "hlslang_" && GetItemPossessedBy( oPC, GetTag( oItem ) ) != oItem )
-                DestroyObject( oItem );
-        }
     }
     GiveGoldToCreature( oPC, GetCampaignInt( RDO_REHACER_DB, "oro", oPC ) );
     DelayCommand( 3.0, RDO_rehacerTerminar( oPC ) );

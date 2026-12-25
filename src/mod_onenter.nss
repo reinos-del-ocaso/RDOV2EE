@@ -211,14 +211,8 @@ void main()
             CreateItemOnObject("dmfi_pc_emote", oPC);
         if(!GetIsObjectValid(GetItemPossessedBy(oPC,"dmfi_pc_dicebag")))
             CreateItemOnObject("dmfi_pc_dicebag", oPC);
-        if(!GetIsObjectValid(GetItemPossessedBy(oPC,"SEGURIDAD")))
-            CreateItemOnObject("it_mthnmis002", oPC);
-        if(!GetIsObjectValid(GetItemPossessedBy(oPC,"SEGURIDAD2")))
-            CreateItemOnObject("it_mthnmis003", oPC);
         if(!GetIsObjectValid(GetItemPossessedBy(oPC,"summon")))
             CreateItemOnObject("summon", oPC);
-        if(!GetIsObjectValid(GetItemPossessedBy(oPC,"meditar")))
-            CreateItemOnObject("meditar", oPC);
         string languageTag = "hlslang_"+IntToString(GetDefaultRacialLanguage(oPC, FALSE));
         if(!GetIsObjectValid(GetItemPossessedBy(oPC, languageTag)))
             CreateItemOnObject(languageTag, oPC);

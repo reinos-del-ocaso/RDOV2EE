@@ -404,10 +404,6 @@ void Horses_onItemActivate( object oPC, object oTarget )
 void Horses_onClientEnter( object oPC );
 void Horses_onClientEnter( object oPC )
 {
-    // Entrega la herramienta de uso de caballos
-    if (!GetIsObjectValid(GetItemPossessedBy(oPC, Horses_TOOL_TAG)))
-        CreateItemOnObject(Horses_TOOL_RESREF, oPC);
-
     object oModule = GetModule();
     int horseId = GetLocalInt(oModule, Horses_DELOG_VAR_ID+GetStringLeft(GetName(oPC), 16));
 
