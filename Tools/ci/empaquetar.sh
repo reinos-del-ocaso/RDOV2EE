@@ -31,9 +31,17 @@ mkdir -p "$STAGE"
 
 # Todo se copia con el nombre en minúsculas: NWN no distingue mayúsculas y nwn_erf rechaza
 # dos archivos que solo difieren en eso (por ejemplo un .ncs viejo "acp_s35_MA_shoto" y el nuevo).
-for f in "$SRC"/*; do cp "$f" "$STAGE/$(basename "$f" | tr '[:upper:]' '[:lower:]')"; done
-# los .ncs nuevos pisan a los viejos (los viejos quedan solo si un script no compiló)
-for f in "$OUT"/ncs/*.ncs; do cp "$f" "$STAGE/$(basename "$f" | tr '[:upper:]' '[:lower:]')"; done
+# Primero src y después los .ncs nuevos, que pisan a los viejos.
+# (en un solo proceso: lanzar tr y cp por cada uno de los ~25.000 archivos tardaba minutos)
+python3 -I - "$SRC" "$OUT/ncs" "$STAGE" <<'PY'
+import os, shutil, sys
+src, ncs, destino = sys.argv[1:]
+for carpeta, extension in ((src, ""), (ncs, ".ncs")):
+    for nombre in sorted(os.listdir(carpeta)):
+        ruta = os.path.join(carpeta, nombre)
+        if nombre.endswith(extension) and os.path.isfile(ruta):
+            shutil.copyfile(ruta, os.path.join(destino, nombre.lower()))
+PY
 
 rm -f "$OUT/$MODULE_NAME.mod"
 # shellcheck disable=SC2086
