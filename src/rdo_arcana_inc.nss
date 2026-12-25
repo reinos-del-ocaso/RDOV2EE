@@ -2,6 +2,7 @@
 rdo_arcana_inc - High Arcana del Archmage (12/2026).
 Cada arcano superior elimina un espacio de conjuro de forma permanente (D&D 3.5, SRD):
   Fuego arcano 9, Maestria de los elementos 8, Maestria de formas 6,
+  Maestria del contraconjuro 7,
   Poder de conjuro 5, Aptitud sortilega 5.
 Si el personaje no tiene espacios de ese nivel se usa el siguiente mas alto (o el mas alto que tenga).
 El motor no deja bajar el maximo: se vuelven a gastar despues de cada descanso y al entrar, y la
@@ -78,6 +79,8 @@ int RDO_ArcanaCalcular( object oPC ) {
     RDO_ArcanaCobrar( oPC, nClase, 9, GetHasFeat( FEAT_ARCANE_FIRE, oPC, TRUE ) );
     RDO_ArcanaCobrar( oPC, nClase, 8, GetHasFeat( 3005, oPC, TRUE ) );
     RDO_ArcanaCobrar( oPC, nClase, 6, GetHasFeat( FEAT_MASTERY_SHAPES, oPC, TRUE ) );
+
+    RDO_ArcanaCobrar( oPC, nClase, 7, GetHasFeat( 27151, oPC, TRUE ) ); // maestria del contraconjuro
 
     int nCinco = 0;
     for( i = FEAT_SPELL_POWER_I; i <= FEAT_SPELL_POWER_V; i++ )

@@ -29,6 +29,13 @@
 
 void main()
 {
+    // (12/2026) conjuro devuelto por la Maestria del contraconjuro (rdo_ev_contra): pasa directo
+    if (GetLocalInt(OBJECT_SELF, "RDOcontraLibre"))
+    {
+        SetLocalInt(OBJECT_SELF, "PSCC_Ret", TRUE);
+        return;
+    }
+
     object oCaster = OBJECT_SELF;
     /*
     int nSpellID = GetLocalInt(oCaster, "PSCC_Id");

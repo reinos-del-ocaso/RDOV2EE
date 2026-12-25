@@ -220,3 +220,12 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - `docs/` es **generado**: no lo edites a mano. Lo arma `Tools/manual/generar.py` (clases, dotes, conjuros, dominios; HTML estatico).
 - Regenerar cuando cambien los 2da o el TLK: `python3 -I Tools/manual/generar.py --2da <2da del hak> --2da <2da de PRC8> --2da <2da del juego base> --tlk rdo_prc8.tlk --dialog <dialog.tlk en español>`. El orden de los `--2da` es la prioridad; sin los del juego base quedan vacios ataque y salvaciones.
 - Se publica con GitHub Pages (rama `main`, carpeta `/docs`); no pasa por el servidor del juego ni genera version del modulo.
+- `conjuros.html` filtra y ordena por clase y nivel (`data-niv="clase:nivel"` en cada conjuro; logica en `buscar.js`, que escribe el generador).
+
+## Archimago: Maestria del contraconjuro (12/2026, sin probar en juego)
+
+- Dote 27151 (`feat.2da`, `cls_feat_arch.2da`; la agrega el final de `Tools/prc8/mezcla.py`). Cuesta un espacio de nivel 7 (`rdo_arcana_inc`).
+- `rdo_ev_contra` (`NWNX_ON_CAST_SPELL_AFTER`, suscrito en `rdo_ev_init`): el evento con `COUNTERING_SPELL` marca al mago y el de `SPELL_COUNTERED` devuelve el conjuro (hostil al que lo lanzo, si no al mago). Lineas de log `CONTRA`.
+- Sale con `NWNX_Creature_DoItemCastSpell`: sin accion (no corta el modo contraconjuro) ni espacios, con conjuro, objetivo y nivel puestos por el motor. No usar `ExecuteScript` del script de impacto (pierde nivel y objetivo en los que no usan los wrappers de PRC).
+- `prc_prespell` deja pasar ese lanzamiento (local `RDOcontraLibre`): sin eso el chequeo anti-abuso de contraconjuro del spellhook lo frena.
+- Necesita el hak y el TLK nuevos en el servidor.
