@@ -1145,6 +1145,8 @@ void DoCharge(object oPC, object oTarget, int nDoAttack = TRUE, int nGenerateAoO
     {
         // Mark the PC as charging
         SetIsCharging(oPC);
+        // (12/2026) cargar es moverse al doble (3.5): tambien para llegar con armadura pesada o raza lenta
+        SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, ExtraordinaryEffect(EffectMovementSpeedIncrease(99)), oPC, 6.0);
         
         nDamage += _ChargeDamage(oPC);
         // (12/2026) como nuestra Carga: con lanza o Spirited Charge suma otro daño de arma

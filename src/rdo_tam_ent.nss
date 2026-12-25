@@ -1,4 +1,4 @@
-// (12/2026) Al entrar: velocidad de raza y tamaño según los efectos que traiga.
+// (12/2026) Al entrar: tamaño y velocidad según los efectos que traiga.
 #include "rdo_tam_inc"
 
 void main()

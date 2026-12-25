@@ -7,21 +7,8 @@
 // Velocidad por categoría de tamaño ganada o perdida (cambiar acá)
 const float RDO_VEL_AGRANDADO = 1.333; // 30 pies -> 40
 const float RDO_VEL_REDUCIDO  = 0.667; // 30 pies -> 20
-// Razas que en mesa caminan 20 pies (enano, gnomo, mediano)
-const float RDO_VEL_RAZA_LENTA = 0.667;
-
 // Deja tamaño, aspecto y velocidad de la criatura según sus efectos de tamaño
 void RDO_tamAjustar(object oCriatura);
-
-float RDO_velRaza(object oCriatura)
-{
-    if (!GetIsPC(oCriatura) || GetIsDM(oCriatura))
-        return 1.0; // los PNJ ya caminan según su aspecto
-    int nRaza = GetRacialType(oCriatura);
-    if (nRaza == RACIAL_TYPE_DWARF || nRaza == RACIAL_TYPE_GNOME || nRaza == RACIAL_TYPE_HALFLING)
-        return RDO_VEL_RAZA_LENTA;
-    return 1.0;
-}
 
 // +1 agrandado, -1 reducido, 0 normal. Varios agrandamientos no se suman (3.5); uno y uno se anulan.
 int RDO_tamCambio(object oCriatura)
@@ -79,10 +66,13 @@ void RDO_tamAjustar(object oCriatura)
         }
     }
 
-    // El modificador se mantiene aunque el juego recalcule la velocidad (efectos, carga, monje)
-    float fVel = RDO_velRaza(oCriatura);
-    if (nCambio > 0) fVel *= RDO_VEL_AGRANDADO;
-    if (nCambio < 0) fVel *= RDO_VEL_REDUCIDO;
-    if (fVel != 1.0 || nAntes)
+    // El modificador se mantiene aunque el juego recalcule la velocidad (efectos, carga, monje).
+    // La velocidad de raza y de armadura la pone prc_speed; esto solo suma el tamaño.
+    if (nCambio || nAntes)
+    {
+        float fVel = 1.0;
+        if (nCambio > 0) fVel = RDO_VEL_AGRANDADO;
+        if (nCambio < 0) fVel = RDO_VEL_REDUCIDO;
         NWNX_Creature_SetMovementRateFactorModifier(oCriatura, fVel);
+    }
 }
