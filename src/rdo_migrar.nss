@@ -4,18 +4,7 @@
 
 int doteNueva( int n ) {
     switch( n ) {
-        case 2548: return 878;
-        case 2549: return 982;
-        case 2669: return 4261;
-        case 2673: return 4261;
-        case 2683: return 4261;
-        case 2687: return 4261;
-        case 3143: return 28;
-        case 3144: return 19;
         case 3457: return 3136;
-        case 4242: return 4261;
-        case 4246: return 4261;
-        case 4435: return 3689;
         case 4459: return 24181;
         case 4460: return 24182;
         case 4461: return 24183;
@@ -227,10 +216,75 @@ int migrarMemorizados( object oPC, int nClase, int nNivel ) {
     return nCambios;
 }
 
+// (12/2026) La primera version convertia las radiales automaticas del PRC viejo (3143 y 3144, que no hacian nada)
+// en Ataque poderoso y Ataque poderoso mejorado. A quien ya paso por eso y las tiene: se quitan las regaladas
+// y se baja a nivel 1 devolviendo la XP, para que vuelva a elegir al subir.
+int estadoReparacion( object oPC ) { // -2 sin revisar, -1 listo, >= 0 XP pendiente de devolver
+    sqlquery q = SqlPrepareQueryObject( oPC, "CREATE TABLE IF NOT EXISTS rdo_reparacion(xp INTEGER)" );
+    SqlStep( q );
+    q = SqlPrepareQueryObject( oPC, "SELECT xp FROM rdo_reparacion" );
+    return SqlStep( q ) ? SqlGetInt( q, 0 ) : -2;
+}
+
+void anotarReparacion( object oPC, int nXP ) {
+    sqlquery q = SqlPrepareQueryObject( oPC, "DELETE FROM rdo_reparacion" );
+    SqlStep( q );
+    q = SqlPrepareQueryObject( oPC, "INSERT INTO rdo_reparacion VALUES(@xp)" );
+    SqlBindInt( q, "@xp", nXP );
+    SqlStep( q );
+}
+
+void devolverXP( object oPC ) {
+    int nXP = estadoReparacion( oPC );
+    if( !GetIsObjectValid( oPC ) || nXP < 0 )
+        return;
+    SetXP( oPC, nXP );
+    anotarReparacion( oPC, -1 );
+    ExportSingleCharacter( oPC );
+    SendMessageToPC( oPC, "Se corrigieron dotes que te habia dado de mas la actualizacion. Volviste a nivel 1 con toda tu XP: subi de nivel y elegi de nuevo." );
+}
+
+// En nivel 1 solo las regalaron a monjes y picaros; las que no tienen nivel no se van al bajar.
+void quitarRegalada( object oPC, int nDote ) {
+    if( !GetHasFeat( nDote, oPC, TRUE ) )
+        return;
+    int nNivel = NWNX_Creature_GetFeatGrantLevel( oPC, nDote );
+    int nPrimera = GetClassByPosition( 1, oPC );
+    if( nNivel == 0 || ( nNivel == 1 && ( nPrimera == CLASS_TYPE_MONK || nPrimera == CLASS_TYPE_ROGUE ) ) )
+        NWNX_Creature_RemoveFeat( oPC, nDote );
+}
+
+void reparar( object oPC ) {
+    if( estadoReparacion( oPC ) != -2 )
+        return;
+    if( !GetHasFeat( FEAT_POWER_ATTACK, oPC, TRUE ) && !GetHasFeat( FEAT_IMPROVED_POWER_ATTACK, oPC, TRUE ) ) {
+        anotarReparacion( oPC, -1 );
+        return;
+    }
+    anotarReparacion( oPC, GetXP( oPC ) ); // primero la XP, por si se desconecta a mitad
+    quitarRegalada( oPC, FEAT_IMPROVED_POWER_ATTACK );
+    quitarRegalada( oPC, FEAT_POWER_ATTACK );
+    NWNX_Creature_RemoveFeat( oPC, 3143 );
+    NWNX_Creature_RemoveFeat( oPC, 3144 );
+    WriteTimestampedLogEntry( "rdo_migrar: reparando " + GetName( oPC ) + " - XP " + IntToString( GetXP( oPC ) ) );
+    SetXP( oPC, 0 );
+    DelayCommand( 1.0, devolverXP( oPC ) );
+}
+
 void main() {
     object oPC = OBJECT_SELF;
-    if( !GetIsObjectValid( oPC ) || !GetIsPC( oPC ) || GetIsDM( oPC ) || !RDO_nwnxCreature() || yaMigrado( oPC ) )
+    if( !GetIsObjectValid( oPC ) || !GetIsPC( oPC ) || GetIsDM( oPC ) || !RDO_nwnxCreature() )
         return;
+    NWNX_Creature_RemoveFeat( oPC, 2360 ); // ritos del camino de sombras: la donacion ya no existe
+    if( estadoReparacion( oPC ) >= 0 ) { // quedo a medias: devolver la XP
+        devolverXP( oPC );
+        return;
+    }
+    if( yaMigrado( oPC ) ) {
+        reparar( oPC );
+        return;
+    }
+    anotarReparacion( oPC, -1 ); // con el mapa corregido no hace falta reparar
     if( GetXP( oPC ) == 0 ) { // personaje recien creado: ya usa los numeros nuevos
         marcar( oPC );
         return;

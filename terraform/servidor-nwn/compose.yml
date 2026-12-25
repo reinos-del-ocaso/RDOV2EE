@@ -30,6 +30,7 @@ services:
       # Lo sube Terraform desde servidor-nwn/settings.tml; solo lectura, así el servidor no lo reescribe al cerrar.
       - ./config/settings.tml:/nwn/run/settings.tml:ro
     environment:
+      NWNX_ADMINISTRATION_SKIP: "n"         # plugin Administration: borrar personajes a rehacer (src/rdo_rehacer_inc.nss)
       NWNX_CREATURE_SKIP: "n"               # activa el plugin Creature (NWNX_<PLUGIN>_SKIP=n)
       NWNX_OBJECT_SKIP: "n"                 # plugin Object: vida maxima real (SetMaxHitPoints, src/rdo_nwnx_inc.nss)
       NWNX_EVENTS_SKIP: "n"                 # plugin Events: reemplazo del oro tirado por la bolsa (src/rdo_ev_oro.nss)

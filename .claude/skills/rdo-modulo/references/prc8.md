@@ -8,6 +8,10 @@
 - Tabla vieja -> nueva: `Tools/prc8/mapa.json`. Script de mezcla: `Tools/prc8/mezcla.py`.
 
 ## Reglas de la mezcla
+- `rdo_migrar`: no mapear filas que solo coinciden por `label` (3143/3144 son radiales, no 28/19). La reparacion (`rdo_reparacion` en la base del PJ) quita las regaladas y baja a nivel 1 devolviendo la XP.
+- Razas jugables: solo las 7 del juego base (`PlayerRace=1` en las filas 0-6 de racialtypes.2da); las de PRC8 quedan en la tabla pero no se ofrecen al crear.
+- Competencias por arma (7901-7955): visibles salvo las exoticas propias (27003+). El modulo calcula el -4 en `competencias_inc` (ademas del de PRC en `prc_inc_wpnrest`): toda dote de competencia nueva va tambien en `Competencias_DotePorArma`.
+- PRC8 corrio filas de `visualeffects.2da` (751-800 -> 851-900 y otras; `ours` vs `out` por `label`). Scripts propios con numeros literales deben usar la fila nueva; `inc_vfx_const` es de PRC8 y no se toca.
 - Celda nuestra si la habiamos cambiado respecto del PRC viejo; si no, la de PRC8.
 - Dotes generales nuevas de PRC8: ocultas (`ALLCLASSESCANUSE=0`) salvo las de `activar.json`.
 - TLK: parte de `rdo_v1`; se agregan textos de PRC8 traducidos con lo ya traducido o con el `dialog.tlk` EE en espanol; el resto queda en ingles.
@@ -90,3 +94,8 @@ Eye of Gruumsh usa la fila 39 y Shou Disciple la 40 (las de PRC8): sus filas vie
 ## Sin "Activar" no entra (24/12/2026)
 
 Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `Tools/prc8/mezcla.py` quita los conjuros que el modulo no daba a cada clase (ninguno de "Conjuros nuevos" esta marcado Activar), tambien de `cls_spell_*`/`cls_spcr_*` y dominios, los dominios nuevos, y los restos de invocadores, menu de monta, recetas y teletransporte. El Agente arpista queda sin conjuros. Si se marca algo "Activar", sumar la excepcion en ese bloque.
+
+## Rehacer personajes (`rdo_rehacer_inc`, 12/2026)
+- Personaje sin la marca `rdo_prc8` (base del .bic) que ya jugo = viejo: se queda en el inicio, ventana para rehacerlo; guarda objetos/oro en la campaña `rdo_rehacer` y borra el .bic (NWNX Administration, queda `.deleted0`). Sin el plugin el sistema queda apagado y corre `rdo_migrar`.
+- El nuevo con el mismo nombre y cuenta recibe XP (`SetXP` con la de la base), oro y objetos sin equipar.
+- Una marca nueva de "ya hecho" por personaje (campaña, por `oPC`) hay que borrarla en `RDO_rehacerGuardar`.

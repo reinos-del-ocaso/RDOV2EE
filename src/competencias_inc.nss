@@ -12,6 +12,7 @@
 // - onClientEnter
 /////////////////
 
+#include "rdo_nwnx_inc"
 #include "RDO_const_feat"
 #include "RDO_const_skill"
 #include "inc_item_props"
@@ -127,6 +128,43 @@ int Competencias_GetWeaponProficiencyNeeded( object oItem )
     return tipoProficiencia;
 }
 
+// (12/2026) competencias por arma de PRC8 (filas 7901-7955 de feat.2da)
+int Competencias_DotePorArma( int nBase );
+int Competencias_DotePorArma( int nBase )
+{
+    switch( nBase ) {
+        case BASE_ITEM_SHORTSWORD: return 7901;
+        case BASE_ITEM_LONGSWORD: return 7902;
+        case BASE_ITEM_BATTLEAXE: return 7903;
+        case BASE_ITEM_LIGHTFLAIL: return 7905;
+        case BASE_ITEM_WARHAMMER: return 7906;
+        case BASE_ITEM_LONGBOW: return 7907;
+        case BASE_ITEM_LIGHTMACE: return 7908;
+        case BASE_ITEM_HALBERD: return 7909;
+        case BASE_ITEM_SHORTBOW: return 7910;
+        case BASE_ITEM_GREATSWORD: return 7912;
+        case BASE_ITEM_GREATAXE: return 7913;
+        case BASE_ITEM_DART: return 7914;
+        case BASE_ITEM_HEAVYFLAIL: return 7917;
+        case BASE_ITEM_LIGHTHAMMER: return 7918;
+        case BASE_ITEM_HANDAXE: return 7919;
+        case BASE_ITEM_MORNINGSTAR: return 7923;
+        case BASE_ITEM_RAPIER: return 7924;
+        case BASE_ITEM_SCIMITAR: return 7925;
+        case BASE_ITEM_SHORTSPEAR: return 7927;
+        case BASE_ITEM_SICKLE: return 7929;
+        case BASE_ITEM_SLING: return 7930;
+        case BASE_ITEM_THROWINGAXE: return 7931;
+        case BASE_ITEM_TRIDENT: return 7932;
+        case BASE_ITEM_LIGHTCROSSBOW: return 7951;
+        case BASE_ITEM_HEAVYCROSSBOW: return 7952;
+        case BASE_ITEM_QUARTERSTAFF: return 7953;
+        case BASE_ITEM_DAGGER: return 7954;
+        case BASE_ITEM_CLUB: return 7955;
+    }
+    return -1;
+}
+
 // Devuelve si oPC tiene competencia con el arma oWeapon
 int GetIsCreatureProficientWithWeapon( object oPC, object oWeapon );
 int GetIsCreatureProficientWithWeapon( object oPC, object oWeapon )
@@ -158,6 +196,9 @@ int GetIsCreatureProficientWithWeapon( object oPC, object oWeapon )
         }
         //SendMessageToPC(oPC, "hasFeat= "+IntToString(GetHasFeat(proficiency, oPC)));
     }
+    int nDote = Competencias_DotePorArma( GetBaseItemType(oWeapon) );
+    if( !isProficient && nDote >= 0 && GetHasFeat( nDote, oPC ) )
+        isProficient = TRUE;
     //SendMessageToPC(oPC, "isProficient= "+IntToString(isProficient));
     return isProficient;
 }
@@ -296,9 +337,23 @@ void Competencias_onUnequip( object oPC, object oItem )
 
 // Handler para el evento onEnter de las competencias
 // Debe ser llamado luego de que se cree la piel en el personaje
+// (12/2026) Como en 3.5, con competencia marcial el enano suma el hacha de guerra enana y el semiorco el hacha doble orca.
+void Competencias_armaRacial( object oPC );
+void Competencias_armaRacial( object oPC )
+{
+    if( !GetHasFeat( FEAT_WEAPON_PROFICIENCY_MARTIAL, oPC ) )
+        return;
+    int nRaza = GetRacialType( oPC );
+    if( nRaza == RACIAL_TYPE_DWARF )
+        RDO_doteAgregar( oPC, Item_WEAPON_PROFICIENCY_EXOTIC_BASEVALUE + BASE_ITEM_DWARVENWARAXE );
+    else if( nRaza == RACIAL_TYPE_HALFORC )
+        RDO_doteAgregar( oPC, Item_WEAPON_PROFICIENCY_EXOTIC_BASEVALUE + BASE_ITEM_DOUBLEAXE );
+}
+
 void Competencias_onEnter( object oPC );
 void Competencias_onEnter( object oPC )
 {
+    Competencias_armaRacial( oPC );
     object oSkin = GetItemInSlot(INVENTORY_SLOT_CARMOUR, oPC);
     if (GetHasFeat(FEAT_ARMOR_PROFICIENCY_HEAVY, oPC))
         SetLocalInt(oPC, Competencias_hasArmorProfHeavy_VN, TRUE);

@@ -521,7 +521,7 @@ print('exigidas por una clase (quedan):',[(f,FT.rows[f]['label']) for f in _exig
 json.dump(sorted(_fuera),open('fuera.json','w'))
 
 # (12/2026) "lo que no tiene Activar no entra": conjuros nuevos, dominios nuevos y restos de sistemas no traidos
-_QUITAR={38,1089,2919,4235,3263,3264,3265,3266,5323,25999}|set(range(4469,4485))|set(range(7700,7730))
+_QUITAR={2360,38,1089,2919,4235,3263,3264,3265,3266,5323,25999}|set(range(4469,4485))|set(range(7700,7730))
 for p in glob.glob(OUT+'/cls_feat_*.2da'):
     t=Tab(p)
     q=[r for i,r in sorted(t.rows.items()) if not (r.get('featindex',E).isdigit() and int(r['featindex']) in _QUITAR)]
@@ -562,3 +562,92 @@ for c in ('spellcaster','spellgaintable','spellknowntable','spelltablecolumn','e
     _k.rows[28][c]=T_('ours','classes').rows[28].get(c,E)
 _k.write(OUT+'/classes.2da')
 print('sin Activar: celdas de conjuro',_n,'entradas en libros',_m)
+_z=_out('racialtypes')   # (12/2026) al crear personaje solo las 7 razas del juego base
+for i,r in _z.rows.items():
+    if i>6 and r.get('playerrace')=='1': r['playerrace']='0'
+_z.write(OUT+'/racialtypes.2da')
+# (12/2026) posiciones donde el TLK anterior tenia texto propio encima de un texto de PRC8: se agregan al final
+_ARR={
+ 70202:'Trepar',
+ 70203:'Característica: Fuerza.\nRequiere entrenamiento: no.\nClases: muchas.\n\nPodés trepar acantilados y otros obstáculos. La CD de la mayoría de las paredes es 25.\n\nUso: automático.',
+ 70204:'Convocar muertos vivientes I',
+ 47209:'Golpe marcial santificado (látigo)',
+ 47210:'Golpe marcial santificado (tridente)',
+ 47211:'Golpe marcial vil (látigo)',
+ 47212:'Golpe marcial vil (tridente)',
+ 47940:'Shugenja épico',
+ 47942:'Foco elemental',
+ 47155:'Forma arquetípica',
+ 12358:'Tipo de dote: de clase.\nRequisitos: espía ninja de nivel 7.\n\nBeneficio: podés quitarte el disfraz y volver al instante a tu aspecto normal.\n\nUso: se activa.',
+}
+_nuevo={}
+for _k,_s in _ARR.items():
+    _f,_sn,_ln,_=p8t[_k]; _nuevo[str(B0+_k)]=str(B0+len(newtlk)); newtlk.append((_f|1,_sn,_ln,_s.encode('cp1252')))
+for _p in glob.glob(OUT+'/*.2da'):
+    _n=os.path.basename(_p)[:-4]; _src=T_('p8',_n)
+    if not _src: continue
+    _t=Tab(_p); _ch=False
+    for _i,_r in _t.rows.items():
+        _o=_src.rows.get(_i)
+        if not _o: continue
+        for _c,_v in _r.items():
+            if _c in STRCOLS and _v in _nuevo and _o.get(_c)==_v: _r[_c]=_nuevo[_v]; _ch=True
+    if _ch: _t.write(_p)
+wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
+print('tlk: textos corregidos',len(_ARR))
+# (12/2026) competencias por arma (se agregan): las exoticas que el modulo ya tiene (27003+) quedan solo con la nuestra
+_WP={
+ 7901:'Espada corta',
+ 7902:'Espada larga',
+ 7903:'Hacha de batalla',
+ 7905:'Mangual ligero',
+ 7906:'Martillo de guerra',
+ 7907:'Arco largo',
+ 7908:'Maza ligera',
+ 7909:'Alabarda',
+ 7910:'Arco corto',
+ 7912:'Espadón',
+ 7913:'Gran hacha',
+ 7914:'Dardo',
+ 7917:'Mangual pesado',
+ 7918:'Martillo ligero',
+ 7919:'Hacha de mano',
+ 7923:'Lucero del alba',
+ 7924:'Estoque',
+ 7925:'Cimitarra',
+ 7927:'Lanza',
+ 7929:'Hoz',
+ 7930:'Honda',
+ 7931:'Hacha arrojadiza',
+ 7932:'Tridente',
+ 7935:'Hoja élfica ligera',
+ 7936:'Hoja élfica fina',
+ 7937:'Hoja élfica de corte',
+ 7938:'Lanza ligera',
+ 7939:'Pico pesado',
+ 7940:'Pico ligero',
+ 7941:'Sai',
+ 7942:'Nunchaku',
+ 7943:'Cimitarra pesada (falchion)',
+ 7944:'Cachiporra',
+ 7945:'Katar',
+ 7946:'Maza pesada',
+ 7947:'Mazo',
+ 7948:'Cimitarra doble',
+ 7949:'Aguijada',
+ 7950:'Garra de águila',
+ 7951:'Ballesta ligera',
+ 7952:'Ballesta pesada',
+ 7953:'Bastón',
+ 7954:'Daga',
+ 7955:'Clava'}
+_F=_out('feat'); _tr={}
+def _nuevo(t):
+    newtlk.append((1,newtlk[0][1],0.0,t.encode('cp1252'))); return str(B0+len(newtlk)-1)
+for _i,_n in _WP.items():
+    _r=_F.rows[_i]; _r['allclassescanuse']='1'
+    _r['feat']=_nuevo('Competencia con arma (%s)'%_n)
+    _r['description']=_nuevo('Tipo de dote: competencia\n\nBeneficio: sos competente con %s, sin penalizador al ataque.\n\nUso: autom\u00e1tico.'%_n.lower())
+_F.write(OUT+'/feat.2da')
+wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
+print('competencias por arma',len(_WP))

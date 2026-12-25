@@ -46,7 +46,7 @@ void main()
     object oSound = CreateObject(OBJECT_TYPE_PLACEABLE,"plc_invisobj",lLoc,FALSE,"TBX_SOUND_OBJ");
 
     // visual effect == banjo
-    effect eVis = EffectVisualEffect(820);
+    effect eVis = EffectVisualEffect(797);
 
     // sound to play with animation
     string sSound;

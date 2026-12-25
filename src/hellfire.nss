@@ -62,7 +62,7 @@ void main()
     int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
     float fDelay;
-    effect eExplode = EffectVisualEffect(806);
+    effect eExplode = EffectVisualEffect(869);
     effect eVis = EffectVisualEffect(VFX_IMP_FLAME_M);
     effect eDam;
     //Get the spell target location as opposed to the spell target.

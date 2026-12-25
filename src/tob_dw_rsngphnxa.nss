@@ -41,7 +41,7 @@ void main()
         // AoE fire damage
         int nDamage;
         float fDelay;
-        effect eExplode = EffectVisualEffect(807);
+        effect eExplode = EffectVisualEffect(870);
         effect eVis = EffectVisualEffect(VFX_IMP_FLAME_M);
         effect eDam;
         //Get the spell target location as opposed to the spell target.

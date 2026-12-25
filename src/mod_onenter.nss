@@ -30,6 +30,7 @@
 #include "inc_bat_dotes"
 #include "inc_ca_arma"
 #include "rdo_nomileg_inc"
+#include "rdo_rehacer_inc"
 
 // Prepara un personaje recien creado
 void prepararPersonajeNivel1(object oPC);
@@ -63,13 +64,20 @@ void main()
     SetLocalInt( GetModule(), Mod_IS_PC_INITIALIZED_REF_PREFIX + GetName(oPC), TRUE ); // ver Mod_inc
     SetLocalInt( oPC, Mod_ON_PC_ENTERS_WORLD_LATCH, TRUE ); // ver Mod_inc y Mod_onWorldEnter
 
+    int bViejo = FALSE; // (12/2026) personaje a rehacer
+
     // Control de intercambio de bienes
     CIB_onClientEnter( oPC );
 
     if( GetIsPC(oPC) && !GetIsDM(oPC) ) {
         if( !RDO_nombreIlegal( GetName( oPC ) ) )
             RDO_nomEntrar( oPC ); // (12/2026) nombres de jugadores (NWNX Rename)
-        DelayCommand( 2.0, ExecuteScript( "rdo_migrar", oPC ) ); // (12/2026) numeros de dotes y conjuros de PRC8
+        // (12/2026) los personajes anteriores a PRC8 se rehacen (rdo_rehacer_inc); con eso no hace falta migrarlos
+        bViejo = RDO_rehacerEntrar( oPC );
+        if( !RDO_rehacerActivo() )
+            DelayCommand( 2.0, ExecuteScript( "rdo_migrar", oPC ) ); // (12/2026) numeros de dotes y conjuros de PRC8
+        if( bViejo )
+            DelayCommand( 10.0, RDO_rehacerVigilar( oPC ) );
         if( !RDO_nombreIlegal( GetName( oPC ) ) )
             DelayCommand( 8.0, RDO_oficioCobrar( oPC ) ); // (12/2026) ingresos de Oficio por el tiempo desconectado
         if( !RDO_nombreIlegal( GetName( oPC ) ) )
@@ -86,7 +94,7 @@ void main()
         // Trasladé el control de XP de acá al gate (area de inicio). Ver "gatein" y "gateout"
         if(
             GetStringLeft(GetPCPlayerName(oPC), 4) == "BETA"
-            || (GetXP(oPC)==0 && GetCampaignInt("XP", "Xp", oPC) != 0)  // esto se cumple si entra con un nuevo PJ con el mismo nombre que otro existente
+            || (GetXP(oPC)==0 && !bViejo && !RDO_rehacerPendiente(oPC) && GetCampaignInt("XP", "Xp", oPC) != 0)  // esto se cumple si entra con un nuevo PJ con el mismo nombre que otro existente
         ) {
             BootPC(oPC);
             return;
@@ -128,8 +136,15 @@ void main()
         IPS_Pj_onModuleEnter( oPC );
 
         // Si un personaje es recien creado, se lo prepara
-        if (GetXP(oPC) == 0)
+        if (GetXP(oPC) == 0 && !bViejo)
             prepararPersonajeNivel1(oPC);
+
+        // (12/2026) personaje rehecho: devolver objetos y oro cuando ya termino de prepararse
+        if( !bViejo && RDO_rehacerPendiente( oPC ) && !GetLocalInt( oPC, STOP_ON_ENTER_STUFF ) )
+        {
+            DelayCommand( 12.0, RDO_rehacerEntregar( oPC ) );
+            DelayCommand( 18.0, InventarioReducido_onEnter( oPC ) ); // volver a contar
+        }
 
         DestroyObject(GetItemInSlot(INVENTORY_SLOT_CARMOUR, oPC), 0.0);
 
@@ -285,7 +300,12 @@ void prepararPersonajeNivel1( object oPC )
         int xpInicial = nivelInicial * (nivelInicial-1) * 1000 / 2;
         if (xpInicial <= 0) xpInicial = 1;
 
-        if (GetLocalInt(oPC, STOP_ON_ENTER_STUFF)==FALSE)
+        if (GetLocalInt(oPC, STOP_ON_ENTER_STUFF)==FALSE && RDO_rehacerPendiente(oPC))
+        {
+            // (12/2026) personaje rehecho: su XP de siempre; objetos y oro los da RDO_rehacerEntregar
+            SetXP( oPC, GetCampaignInt("XP", "Xp", oPC) );
+        }
+        else if (GetLocalInt(oPC, STOP_ON_ENTER_STUFF)==FALSE)
         {
             Experience_poner( oPC, xpInicial );
             GiveGoldToCreature(oPC, 8000); // (12/2026) antes 4000

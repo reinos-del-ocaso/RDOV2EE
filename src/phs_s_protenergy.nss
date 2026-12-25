@@ -46,28 +46,28 @@ void main()
     // Check spell
     if(nSpellId == PHS_SPELL_PROTECTION_FROM_ENERGY_ACID)
     {
-    eDur = EffectVisualEffect(786);
+    eDur = EffectVisualEffect(886);
         nDamageType = DAMAGE_TYPE_ACID;
     }
     else if(nSpellId == PHS_SPELL_PROTECTION_FROM_ENERGY_COLD)
     {
-    eDur = EffectVisualEffect(787);
+    eDur = EffectVisualEffect(887);
         nDamageType = DAMAGE_TYPE_COLD;
     }
     else if(nSpellId == PHS_SPELL_PROTECTION_FROM_ENERGY_ELECTRICAL)
     {
-    eDur = EffectVisualEffect(789);
+    eDur = EffectVisualEffect(889);
         nDamageType = DAMAGE_TYPE_ELECTRICAL;
     }
     else if(nSpellId == PHS_SPELL_PROTECTION_FROM_ENERGY_SONIC)
     {
-    eDur = EffectVisualEffect(790);
+    eDur = EffectVisualEffect(890);
         nDamageType = DAMAGE_TYPE_SONIC;
     }
     // Default to fire
     else // if(nSpellId == PHS_SPELL_PROTECTION_FROM_ENERGY_FIRE)
     {
-    eDur = EffectVisualEffect(788);
+    eDur = EffectVisualEffect(888);
         nDamageType = DAMAGE_TYPE_FIRE;
     }
 
