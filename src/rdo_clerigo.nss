@@ -35,6 +35,8 @@ string RDO_ciudadGuardia( object o ) {
         return "trom";
     if( FindSubString( sTag, "ornalguard" ) == 0 || FindSubString( sTag, "ornaljail" ) == 0 || FindSubString( sTag, "ornalcomm" ) == 0 )
         return "ornal";
+    if( FindSubString( sTag, "lastrest" ) == 0 )
+        return "trom";
     return "";
 }
 
@@ -63,6 +65,8 @@ string RDO_ciudadPorNombre( object oArea ) {
         return "bria";
     if( FindSubString( s, "Mror" ) >= 0 )
         return "mror";
+    if( FindSubString( s, "Darak" ) >= 0 )
+        return "darak";
     return "benz"; // clerigo de Ilmater
 }
 
@@ -95,8 +99,8 @@ void RDO_anotar( object oCaido ) {
         return;
     string sCiudad = RDO_ciudadArea( oArea );
     if( sCiudad == "" ) {
-        // sin guardias solo en interiores: el clerigo aparecera solo a los 10 minutos
-        if( !GetIsAreaInterior( oArea ) )
+        // sin guardias solo en interiores y en Darak Tokan: el clerigo aparecera solo a los 10 minutos
+        if( !GetIsAreaInterior( oArea ) && GetResRef( oArea ) != "trondor" )
             return;
         sCiudad = RDO_ciudadPorNombre( oArea );
     }
@@ -211,6 +215,8 @@ object RDO_crearClerigo( string sCiudad, location l ) {
     string sResref = "milmatercler08m", sNombre = "Clérigo de Ilmater";
     if( sCiudad == "bro" )
         sNombre = "Clérigo de Tyr";
+    else if( sCiudad == "darak" )
+        sNombre = "Clérigo de Gruumsh";
     else if( sCiudad == "tob" ) {
         sResref = "mtormcleric08m";
         sNombre = "Sacerdote de Torm";
@@ -267,6 +273,7 @@ void RDO_paso( object oArea ) {
                 DeleteLocalObject( oArea, "RDOclGuardia" );
                 DeleteLocalObject( oArea, "RDOclLanza" );
                 oClerigo = RDO_crearClerigo( GetLocalString( oArea, "RDOclCiudad" ), GetLocation( oCaido ) );
+                ChangeFaction( oClerigo, oCaido ); // para que no choque con los locales
                 ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SUMMON_MONSTER_1 ), GetLocation( oCaido ) );
                 SetLocalObject( oArea, "RDOclClerigo", oClerigo );
                 RDO_estado( oArea, RDO_CL_REVIVE );
