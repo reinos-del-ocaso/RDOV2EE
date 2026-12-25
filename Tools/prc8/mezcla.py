@@ -674,6 +674,7 @@ _S=_out('spells')
 _S.rows[19598]['spelldesc']=_nuevo('Escuela: transmutación.\nComponentes: verbal y somático.\nAlcance: toque.\nDuración: 1 asalto por nivel de lanzador.\n\nLa criatura tocada gana 33% de velocidad de movimiento y queda flotando. Mientras dure, con la dote Volar puede elevarse o posarse (usándola sobre sí misma) y volar hasta un punto (usándola sobre el terreno).')
 _S.rows[2086]['spelldesc']=_S.rows[1568]['spelldesc']; _S.write(OUT+'/spells.2da')
 wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ajustes.py'),encoding='utf-8').read())
 
 # (12/2026) el hak viejo daba dos dotes propias (sin efecto) por nivel de clase; al mezclar quedaron como Ataque
 # poderoso (28) y mejorado (19) reales y gratis. Se quitan esas concesiones automaticas (List 3).
