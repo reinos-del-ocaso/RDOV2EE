@@ -8,7 +8,7 @@ on:
   # merge a main: compila y, si pasa, publica la Release; solo si cambió el módulo
   push:
     branches: [main]
-    paths: ['src/**']
+    paths: ['src/**', 'Tools/version.txt']
   # a mano desde la pestaña Actions
   workflow_dispatch:
 
