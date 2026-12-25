@@ -21,9 +21,38 @@ void Fly_otorgarDote( object oPC )
 {
     if (!GetIsPC(oPC) || GetIsDM(oPC) || GetHasFeat(FEAT_FLY, oPC, TRUE))
         return;
-    RDO_doteAgregar(oPC, FEAT_FLY);
+    if (RDO_nwnxCreature())
+        RDO_doteAgregar(oPC, FEAT_FLY);
+    else
+    {   // sin NWNX (pruebas en una PC): dote prestada por un efecto que no se quita al descansar
+        effect eDote = TagEffect(SupernaturalEffect(EffectBonusFeat(FEAT_FLY)), "RDOvolar");
+        ApplyEffectToObject(DURATION_TYPE_PERMANENT, eDote, oPC);
+    }
     if (GetHasFeat(FEAT_FLY, oPC, TRUE))
         SendMessageToPC(oPC, "Aprendiste a volar: tenes la dote Volar.");
+}
+
+// (12/2026) Conoce (o tiene memorizado) el conjuro Volar.
+int Fly_tieneConjuro( object oPC );
+int Fly_tieneConjuro( object oPC )
+{
+    int nPos, nNivel, i;
+    for (nPos = 1; nPos <= 8; nPos++)
+    {
+        int nClase = GetClassByPosition(nPos, oPC);
+        if (nClase == CLASS_TYPE_INVALID)
+            continue;
+        for (nNivel = 0; nNivel <= 9; nNivel++)
+        {
+            for (i = 0; i < GetKnownSpellCount(oPC, nClase, nNivel); i++)
+                if (GetKnownSpellId(oPC, nClase, nNivel, i) == SPELL_FLY)
+                    return TRUE;
+            for (i = 0; i < GetMemorizedSpellCountByLevel(oPC, nClase, nNivel); i++)
+                if (GetMemorizedSpellId(oPC, nClase, nNivel, i) == SPELL_FLY)
+                    return TRUE;
+        }
+    }
+    return FALSE;
 }
 
 // Las alas de una forma polimorfada o cambiada son prestadas: no ensenan a volar.
@@ -32,6 +61,11 @@ void Fly_revisarAlas( object oPC )
 {
     if (GetHasFeat(FEAT_FLY, oPC, TRUE))
         return;
+    if (Fly_tieneConjuro(oPC))
+    {
+        Fly_otorgarDote(oPC);
+        return;
+    }
     int wingModel = GetCreatureWingType(oPC);
     if (wingModel <= 0 || wingModel >= 60 || GetPersistantLocalInt(oPC, "nPCShifted"))
         return;

@@ -236,7 +236,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 
 ## Volar y Montar (12/2026, sin probar en juego)
 
-- Volar (27133) no esta en ninguna tabla de clase: la da `Fly_otorgarDote` (`fly_inc`) al tener alas (`Fly_revisarAlas`, script `rdo_alas`, al entrar, subir de nivel, descansar y desplegar alas; ignora polimorfismo y Shifter; sin heartbeat) o al lanzar/recibir `sp_fly`.
+- Volar (27133) no esta en ninguna tabla de clase: la da `Fly_otorgarDote` (`fly_inc`) al tener alas (`Fly_revisarAlas`, script `rdo_alas`, al entrar, subir de nivel, descansar y desplegar alas; ignora polimorfismo y Shifter; sin heartbeat) o al lanzar/recibir `sp_fly`, o conocer/memorizar el conjuro (`Fly_tieneConjuro`; tambien al perder un pergamino, por si lo copio al libro). Sin NWNX la dote se presta con `EffectBonusFeat` (efecto `RDOvolar`).
 - Usar Volar no gasta accion: `rdo_ev_volar` (`NWNX_ON_USE_FEAT_BEFORE`) cancela el uso y corre `feat_fly` con locales `RDOvolar*`; la animacion es el unico costo.
 - Montar (27134): nivel 1 en todas las clases base (final de `mezcla.py`). `rdo_migrar` la agrega a los PJ viejos y les quita Volar una vez si no tienen alas ni el conjuro Volar (conocido o memorizado).
 
@@ -248,7 +248,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 ## Tamaño y velocidad (12/2026, sin probar en juego)
 
 - Todo pasa por `RDO_tamAjustar` (`rdo_tam_inc`): lee los efectos (`PRC_SIZE_INCREASE`/`PRC_SIZE_DECREASE`/`RDO_TAM_SUBE`), pone el tamaño real (NWNX SetSize), la escala visual y el daño del arma. Lo disparan los eventos NWNX de efecto aplicado/quitado (`rdo_tam_ev`) y la entrada (`rdo_tam_ent`). Para un conjuro nuevo de tamaño alcanza con etiquetar su efecto.
-- Velocidad: la de raza (enano, gnomo, mediano 20 pies) la pone PRC (`prc_speed`, switch `PRC_PNP_RACIAL_SPEED` del modulo): no sumarla otra vez. Armadura (regla de la casa, `prc_speed`, con aviso): media -5 pies (-3 si camina 20: gnomo y mediano quedan en 17), pesada -10 (-5 si camina 20 o menos); enanos no se frenan. El tamaño NO cambia la velocidad (3.5, decision del responsable).
+- Velocidad (`prc_speed`, switch `PRC_PNP_RACIAL_SPEED`): raza y armadura son un multiplicador sobre 4.00 (correr). Razas de 20 pies (enano, gnomo, mediano) 0.875 = 3.50; media x0.925 (3.70), pesada x0.875 (3.50); gnomo y mediano suman ambos (media 3.24, pesada 3.06); enanos no se frenan con armadura. Con NWNX se aplica con `SetMovementRateFactorModifier` (sin efecto); sin NWNX, con el efecto. Montado no corre. El tamaño NO cambia la velocidad.
 - El dado del arma no cambia solo: `RDO_tamArma` suma/resta la diferencia (efecto `RDO_TAM_ARMA`) y se recalcula al equipar/quitar (`mod_onequip`, `mod_onunequip`) y al disipar.
 - Con tamaño real el motor aplica ataque y CA, por eso `EffectSizeChange` ya no los suma si hay NWNX.
 - Psionicos y maniobras (Expansion, Compression, Giant's Stance) no se usan.
@@ -279,10 +279,12 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 `sub_inc.nss` (logica) + `sub_nui_inc.nss` (ventanas "sub_*", las despacha `qst_nui`), `sub_load` (lo ejecuta `mod_onmoduleload`: crea un "Tablon de subastas" junto a cada vendedor de trampas, por tag de NPC, sin tocar las areas) y `sub_usar` (OnUsed). Base de campaña `rdo_subasta`: `sub` (publicaciones, objeto en `obj`) y `sub_ent` (entregas).
 - Mercado unico. Lo del vendedor (oro, objeto vencido o retirado) se cobra solo en la ciudad donde publico, con el impuesto de esa ciudad descontado al cobrar; lo del comprador, en cualquier tablon.
 - Impuesto `SUB_COMISION` (5 %); `SUB_fijarComision(ciudad, %)` queda para quien gobierne la ciudad (sistema de guerras, pendiente).
+- Ventanas NUI: todo elemento usa el ancho completo del recuadro (un elemento sin ancho queda en una columna angosta; `SUB_abrirVentana` le pone `fAncho - 30`), y las columnas de una lista deben dejar lugar a la barra de desplazamiento.
+- La ventana de publicar ofrece 30 dias solo en compra directa (`SUB_opcionesDias`, con watch sobre "tipo").
 - Solo se listan y publican objetos del IPS (tag `IPS0`) y gemas de la forja (`FORJAvalor`) de la mochila (`SUB_esDelMercado`). Los del IPS tienen `StolenFlag` a proposito (`IPS_Item_create`): la subasta no debe mirar esa marca.
 - Balanza CIB como un trueque: comprador +valor IPS -precio; vendedor -valor al vender y +neto al cobrar. No sube el tope. Se rechaza publicar, comprar o pujar si alguna balanza no lo admite, y comprar lo publicado por la misma cuenta.
 - Duracion 1, 3 o 7 dias; los vencimientos se resuelven cuando alguien abre un tablon. Con pujas no se puede retirar.
-- Posicion del tablon: `SUB_crearTablon(tag, ciudad, distancia al este del vendedor, giro)`; Brosna 1.4 y -90 (paralelo a los puestos), Benzor giro 180. El frente del placeable es facing+180.
+- Posicion del tablon: `SUB_crearTablon(tag, ciudad, distancia al este del vendedor, giro)`; Brosna 1.4 y -90 (paralelo a los puestos), Benzor y Tobaro usan un punto fijo (`fX`,`fY`; `fGiro` = orientacion), elegido por el responsable y estimado desde capturas. El frente del placeable es facing+180.
 - Las sondas `rata001` (tags `RS_sonda`, `QST_sonda`, `SUB_sonda`) son de faccion hostil: toda sonda nueva va tambien en la salvaguarda de `x2_def_spawn`, que la borra si sobrevive (si no, queda una rata hostil en la ciudad).
 - Dueño = CD key + nombre (sobrevive a rehacer el personaje).
 
@@ -294,4 +296,8 @@ Maniobras sin accion (tambien `rdo_ev_carga`): derribar, desarmar, embestir, gol
 
 Limites de subastas: 10 publicaciones por jugador (CD key); 1, 3 o 7 dias, y 30 solo en compra directa.
 
-Publicar: la ventana `sub_inv` muestra toda la mochila, con el motivo de lo que no se vende; un objeto sin marca CIB (estado 0) cuenta como propio. Log `SUBASTA inventario`.
+Publicar: la ventana `sub_inv` muestra solo lo del IPS y las gemas; un objeto sin marca CIB (estado 0) cuenta como propio. Log `SUBASTA inventario`.
+
+## Limites de inventario (`invred_inc.nss`, 12/2026, sin probar en el juego)
+
+No hay contadores guardados: `InvRed_contar` recorre mochila (con contenedores) y ranuras 0..13 cada vez que se adquiere o equipa algo, y cuenta cada objeto una vez. Los contadores anteriores (sumar/restar en cada evento, con reglas distintas) contaban doble. Grupo de cada tipo base en `InvRed_grupo`, maximos `InvRed_MAXIMO_*`, cuanto suma cada objeto en `InvRed_cantidad` (municion y arrojadizas: solo magicas, por unidades; pociones: por unidades; resto: 1). Lo que se manda tirar lleva `InvRed_tirado` unos segundos para no contarlo.
