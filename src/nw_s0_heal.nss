@@ -16,6 +16,7 @@
 //::Added code to maximize for Faith Healing and Blast Infidel
 //::Aaon Graywolf - Jan 7, 2004
 
+#include "rdo_img_inc"
 #include "spinc_common"
 
 #include "NW_I0_SPELLS"
@@ -57,7 +58,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
             //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_HEAL));
             //Make a touch attack
-            if (TouchAttackMelee(oTarget))
+            if (RDO_toqueCuerpo(oTarget))
             {
                 //Make SR check
                 if (!MyPRCResistSpell(OBJECT_SELF, oTarget))

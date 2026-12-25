@@ -2,6 +2,7 @@
 // Does 1d6 cold damage plus 1 point strength damage to touched creatures.
 // Undead take no damage but instead are "turned" for 1d4 + 1 rounds.
 
+#include "rdo_img_inc"
 #include "spinc_common"
 
 void main()
@@ -47,7 +48,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
         iColdDam = 6;
     }
 
-    if (TouchAttackMelee(oTarget, GetSpellCastItem() == OBJECT_INVALID) > 0)
+    if (RDO_toqueCuerpo(oTarget, GetSpellCastItem() == OBJECT_INVALID) > 0)
     {
         if (!GetIsReactionTypeFriendly(oTarget))
         {

@@ -17,6 +17,7 @@
 //Added code into spellsCure to maximize for Faith Healing and Blast Infidel
 //Aaon Graywolf - Jan 6, 2003
 
+#include "rdo_img_inc"
 #include "prc_inc_function"
 #include "inc_dispel"
 #include "prcsp_engine"
@@ -196,7 +197,7 @@ void spellsCure(int nDamage, int nMaxExtraDamage, int nMaximized, int vfx_impact
     //Check that the target is undead
     else
     {
-        int nTouch = TouchAttackMelee(oTarget);
+        int nTouch = RDO_toqueCuerpo(oTarget);
         if (nTouch > 0)
         {
             if(!GetIsReactionTypeFriendly(oTarget))

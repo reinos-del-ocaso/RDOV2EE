@@ -832,6 +832,7 @@ int iVorpalSaveDC = 0;
 #include "prc_inc_onhit"
 #include "prc_misc_const"
 #include "prc_inc_fork"
+#include "rdo_img_inc" // (12/2026) Imagen multiple
 
 //:://///////////////////////////////////////////////////////////////////////////
 //::  Utility functions (BAB, # Attacks) - mostly used inline, but good to have them here to copy
@@ -4128,6 +4129,8 @@ int GetAttackRoll(object oDefender, object oAttacker, object oWeapon, int iOffha
         //if (bDebug) SendMessageToPC(oAttacker, sDebugFeedback);
     }
    // if (DEBUG) DoDebug("GetAttackRoll: End Section #6");
+    if(iReturn && RDO_imgAbsorbe(oDefender, oAttacker)) // (12/2026) Imagen multiple
+        iReturn = 0;
     return iReturn;
 }
 

@@ -12,6 +12,7 @@
 //:: Created On: Dec 14, 2002
 //:://////////////////////////////////////////////
 
+#include "rdo_img_inc"
 #include "NW_I0_GENERIC"
 void SpikeAttack(object oTarget);
 void main()
@@ -106,7 +107,7 @@ void main()
 }
 void SpikeAttack(object oTarget)
 {
-    int iAttack = TouchAttackRanged(oTarget);
+    int iAttack = RDO_toqueDistancia(oTarget);
     effect eHit = EffectVisualEffect(VFX_COM_BLOOD_CRT_RED);
     effect eDmg;
     switch(iAttack)

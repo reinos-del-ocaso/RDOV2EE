@@ -11,6 +11,7 @@
 //:: Modified On: 19.12.2005
 //:://////////////////////////////////////////////
 
+#include "rdo_img_inc"
 #include "inc_newspellbook"
 #include "prc_inc_domain"
 
@@ -30,5 +31,5 @@ void main()
     int nRoll = d6(nDices);
 
     // If the roll is greater or equal and you hit on a melee touch attack
-    if(nRoll >= nHP && TouchAttackMelee(oTarget) > 0) ApplyEffectToObject(DURATION_TYPE_INSTANT, eLink, oTarget);
+    if(nRoll >= nHP && RDO_toqueCuerpo(oTarget) > 0) ApplyEffectToObject(DURATION_TYPE_INSTANT, eLink, oTarget);
 }

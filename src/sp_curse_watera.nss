@@ -13,6 +13,7 @@ Temples to evil deities sell cursed water at cost (making no profit).
 //:: Created By: Jasperre
 //::////////////////////////////////////////////*/
 
+#include "rdo_img_inc"
 #include "prc_inc_spells"
 
 // Grenade attack
@@ -39,7 +40,7 @@ void PRCDoGrenade(int nDirectDam, int nSplashDam, int nVisVFX, int nAOEVFX, int 
     // is valid, nTouch is a ranged touch attack, else it is false anyway.
     if(GetIsObjectValid(oTarget))
     {
-        nTouch = TouchAttackRanged(oTarget);
+        nTouch = RDO_toqueDistancia(oTarget);
     }
     // Check if we hit, or even have anything to hit!
     if(nTouch >= 1)

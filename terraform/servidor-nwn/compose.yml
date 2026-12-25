@@ -33,6 +33,7 @@ services:
       NWNX_ADMINISTRATION_SKIP: "n"         # plugin Administration: borrar personajes a rehacer (src/rdo_rehacer_inc.nss)
       NWNX_CREATURE_SKIP: "n"               # activa el plugin Creature (NWNX_<PLUGIN>_SKIP=n)
       NWNX_OBJECT_SKIP: "n"                 # plugin Object: vida maxima real (SetMaxHitPoints, src/rdo_nwnx_inc.nss)
+      NWNX_DAMAGE_SKIP: "n"                 # plugin Damage: Imagen multiple (src/rdo_img_atk.nss)
       NWNX_EVENTS_SKIP: "n"                 # plugin Events: reemplazo del oro tirado por la bolsa (src/rdo_ev_oro.nss)
       NWNX_REVEAL_SKIP: "n"                 # plugin Reveal: muestra criaturas en sigilo a quien las detecta (src/rdo_reveal_inc.nss)
       # Plugin Rename: cada jugador ve a los demas como "Desconocido" hasta ponerles nombre con /nombre (src/rdo_nom_inc.nss)

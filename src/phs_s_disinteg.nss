@@ -1,3 +1,4 @@
+#include "rdo_img_inc"
 #include "spinc_common"
 #include "PHS_INC_SPELLS"
 void main()
@@ -22,7 +23,7 @@ void main()
                 EffectBeam(PHS_VFX_BEAM_DISINTEGRATE, OBJECT_SELF, BODY_NODE_HAND), oTarget, 1.0,FALSE);
 
             // Make the touch attack.
-            int nTouchAttack = TouchAttackRanged(oTarget);
+            int nTouchAttack = RDO_toqueDistancia(oTarget);
             if (nTouchAttack > 0)
             {
                 // Fort save or die time, but we implement death by doing massive damage
