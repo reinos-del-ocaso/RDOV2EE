@@ -149,15 +149,22 @@ string SUB_textoPropiedad(itemproperty ip)
     return s;
 }
 
+// Lo unico que va a la casa de subastas: objetos del IPS y gemas de la forja.
+int SUB_esDelMercado(object oItem);
+int SUB_esDelMercado(object oItem)
+{
+    return IPS_Item_getIsAdept(oItem) || GetLocalInt(oItem, "FORJAvalor") > 0;
+}
+
 // Motivo por el que no se puede publicar ("" si se puede).
 string SUB_motivo(object oPJ, object oItem);
 string SUB_motivo(object oPJ, object oItem)
 {
     if (!GetIsObjectValid(oItem) || GetItemPossessor(oItem) != oPJ) return "Ya no tienes ese objeto.";
     if (GetResRef(oItem) == CIB_Oro_item_RR) return "El oro no se publica.";
-    // (12/2026) solo objetos del IPS. Llevan la marca de robado a proposito (para que no los compren las tiendas
+    // (12/2026) solo objetos del IPS y gemas. Los del IPS llevan la marca de robado a proposito (para que no los compren las tiendas
     // comunes), asi que esa marca no se mira; los que todavia no son del PJ se descartan mas abajo por su estado.
-    if (!IPS_Item_getIsAdept(oItem)) return "Solo se publican objetos del IPS.";
+    if (!SUB_esDelMercado(oItem)) return "Solo se publican objetos del IPS y gemas.";
     if (GetPlotFlag(oItem) || GetItemCursedFlag(oItem)) return "Ese objeto no se puede vender.";
     if (GetLocalInt(oItem, "GRMen")) return "Ese objeto es del gremio.";
     // sin marca (objetos del equipo inicial o creados antes de terminar de entrar) se consideran propios
