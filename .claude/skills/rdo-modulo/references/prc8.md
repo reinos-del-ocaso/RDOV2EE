@@ -102,4 +102,4 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 - Una marca nueva de "ya hecho" por personaje (campaña, por `oPC`) hay que borrarla en `RDO_rehacerGuardar`.
 - Dotes marcadoras (lista 2 en `cls_feat_*`): la tabla `cls_bfeat_*` debe dar hueco en ese nivel o `prc_enforce_mark` quita el nivel
   (paso final de `Tools/prc8/mezcla.py`; fallaba en Spellsword y otras 22 clases).
-- Escudos (filas 14, 56 y 57 de `baseitems.2da`) van sin `ReqFeat`: PRC8 exige la competencia para equiparlos y entonces la penalizacion de `competencias_inc.nss` nunca corre. La mezcla lo quita.
+- Los escudos conservan el `ReqFeat` de PRC8: `competencias_inc.nss` presta la competencia en la piel (como con las armaduras) y aplica la penalizacion a quien no la tiene de verdad. No quitar ese prestamo.

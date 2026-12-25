@@ -448,10 +448,6 @@ for n in names:
         elif br is None or any(r.get(c,E).lower()!=br.get(c,E).lower() for c in r):
             rep['fila en conflicto, queda la de PRC8 salvo baseitems'].append('%s %d nuestra=%s prc8=%s'%(n,i,r.get('label'),tr_.get('label')))
             if n=='baseitems': t.rows[i]={c:r.get(c,E) for c in t.low}
-    if n=='baseitems':
-        # escudos sin requisito de dote: la penalizacion la aplica competencias_inc.nss
-        for i in (14,56,57):
-            for k in range(5): t.rows[i]['reqfeat%d'%k]=E
     emit(t,n)
 _i=int(FT.rows[2510]['description'])-B0
 f_,snd_,ln_,_=newtlk[_i]; newtlk[_i]=(f_,snd_,ln_,'Tipo de dote: General\nRequisitos: Soltura en Conjuración\n\nBeneficio: cada criatura que convoques con un conjuro de invocación gana +4 a Fuerza y Constitución mientras dure.\n\nUso: automático.'.encode('cp1252'))
