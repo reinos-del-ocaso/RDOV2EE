@@ -53,7 +53,7 @@ void main()
     DelayCommand(8.0, SUB_crearTablon("Comerciantetrambro", "brosna", 1.4, -90.0));  // paralelo a los puestos, hacia la calle
     DelayCommand(8.0, SUB_crearTablon("Comerciantetram", "benzor", 0.0, 180.0, 121.4, 89.4));  // frente al este, hacia la plaza
     DelayCommand(8.0, SUB_crearTablon("Trommeltrampas", "trommel"));
-    DelayCommand(8.0, SUB_crearTablon("Comerciantetramtoba", "tobaro", 0.0, 180.0, 85.8, 66.4));  // junto al puesto, hacia la calle
+    DelayCommand(8.0, SUB_crearTablon("Comerciantetramtoba", "tobaro", 0.0, 270.0, 85.8, 66.4));  // junto al puesto, hacia la calle
     DelayCommand(8.0, SUB_crearTablon("OrnalTrampas", "ornal"));
     DelayCommand(8.0, SUB_crearTablon("BriaVariadoSeller", "bria"));
 }
