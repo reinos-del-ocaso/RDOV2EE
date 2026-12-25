@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de 34f54bf0; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de f0f6d44c; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -110,17 +110,17 @@ _June 1: moved RestoreEffects into plot include_
 - L45 `void ClearArena(object oPC,string sArena)`
 - L82 `void main()`
 
-## mod_onrest.nss (315 lineas)
-incluye: matasumon, vendas_inc, rs_inc, spc_inc, mod_inc, experience_inc, domains_inc, reglasdelacasa, time_inc, speed_inc, skills_sinergy, horses_inc, clericctrl_inc, mercenario_inc, inc_bat_hechizos, inc_bat_dotes, qst_inc
-- L22 `void RestMeUp(int initialDamage)`
-- L107 `void doRestingStuff_removePositiveEffects(object creature, object effectCreator)`
-- L144 `int doRestingStuff_isAnyCreatureRestingInArea(object area)`
-- L158 `void doRestingStuff_enterDream()`
-- L173 `void doRestingStuff_monitorCheck(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
-- L184 `void doRestingStuff_monitorSetUp(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
-- L189 `void doRestingStuff_main()`
-- L246 `int RDO_dormirInterrumpido(object oPC)`
-- L271 `void main()`
+## mod_onrest.nss (317 lineas)
+incluye: matasumon, vendas_inc, rs_inc, spc_inc, mod_inc, experience_inc, domains_inc, competencias_inc, reglasdelacasa, time_inc, speed_inc, skills_sinergy, horses_inc, clericctrl_inc, mercenario_inc, inc_bat_hechizos, inc_bat_dotes, qst_inc
+- L23 `void RestMeUp(int initialDamage)`
+- L109 `void doRestingStuff_removePositiveEffects(object creature, object effectCreator)`
+- L146 `int doRestingStuff_isAnyCreatureRestingInArea(object area)`
+- L160 `void doRestingStuff_enterDream()`
+- L175 `void doRestingStuff_monitorCheck(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
+- L186 `void doRestingStuff_monitorSetUp(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
+- L191 `void doRestingStuff_main()`
+- L248 `int RDO_dormirInterrumpido(object oPC)`
+- L273 `void main()`
 consts: doRestingStuff_REST_TIME_PARTITION, RDO_DORMIR_DISTANCIA
 
 ## mod_onunacquire.nss (112 lineas)

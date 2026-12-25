@@ -59,6 +59,10 @@ Para entender un tramo: `rdo.py leer qst_inc --funcion <nombre>` (cada funcion e
 ## Vida real de la escolta con NWNX (12/2026)
 `QST_escCrearPlebeyo`: HP = 6xCR. Con NWNX sube la vida del nivel 1 (`RDO_vidaCambiar`); a los 0.3 s `QST_escVidaVerificar` fija la vida maxima real con NWNX Object (`RDO_vidaFijarMaxima`, plugin `NWNX_OBJECT_SKIP: "n"`) y solo si eso tampoco sirve completa con puntos temporales permanentes si NWNX no hizo efecto y cura al maximo. Includes NWNX en `src/` (`nwnx_core.nss`, `nwnx_creature.nss`, commit 4674a24f); helper `src/rdo_nwnx_inc.nss`. Servidor: imagen `nwnxee/unified:build8193.37.17` con `NWNX_CREATURE_SKIP: "n"` en `terraform/servidor-nwn/compose.yml` (el tag debe seguir al build de nwserver).
 
+### Rumbo en las rutas (12/2026)
+`QST_camino` y `TAB_ruta` arman "al norte hasta A, baja a B" con `QST_paso`. El rumbo de cada conexion se guarda al armar el grafo en `qst_rumbo(a, b, r)` (`QST_rumbo`):
+primero el piso que dice el nombre del area (`QST_piso`: subsuelo, sotano, nivel, piso, planta alta, falla up/down), luego el tag (subir/arriba/bajar/abajo/trampilla), bajo tierra o interior contra exterior y, si no, el borde del area donde esta la salida.
+
 ### Ruta del tablón (12/2026)
 `TAB_ruta(areaTablon, centro)` (alcance `TAB_DIST_MAX`) se calcula al armar el evento y se guarda en `TABruta<k>`; sale en el chat al aceptar, en el NUI del anuncio y en el diario (token `62000+cat*10+4`, entrada 1 de `rdo_tablonN`).
 
