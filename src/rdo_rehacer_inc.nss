@@ -91,7 +91,7 @@ int RDO_rehacerEsDelSistema( object oItem ) {
     // lo que mod_onenter le da a todos al entrar, los idiomas y los objetos que ya no se usan: no se devuelven
     string t = GetTag( oItem );
     return t == "dmfi_pc_emote" || t == "dmfi_pc_dicebag" || t == "summon" || t == "RDO_TUTORIAL" || GetStringLeft( t, 8 ) == "hlslang_" ||
-        t == "SEGURIDAD" || t == "SEGURIDAD2" || t == "meditar" || t == "Horses_TOOL" || t == "IPS_magnifyglass";
+        t == "SEGURIDAD" || t == "SEGURIDAD2" || t == "meditar" || t == "Horses_TOOL" || t == "IPS_magnifyglass" || t == "cib_oro_racionad";
 }
 
 // Guarda todo y borra el personaje. Si algo no se puede guardar, no borra nada.
