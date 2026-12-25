@@ -521,7 +521,7 @@ print('exigidas por una clase (quedan):',[(f,FT.rows[f]['label']) for f in _exig
 json.dump(sorted(_fuera),open('fuera.json','w'))
 
 # (12/2026) "lo que no tiene Activar no entra": conjuros nuevos, dominios nuevos y restos de sistemas no traidos
-_QUITAR={38,1089,2919,4235,3263,3264,3265,3266,5323,25999}|set(range(4469,4485))|set(range(7700,7730))
+_QUITAR={2360,38,1089,2919,4235,3263,3264,3265,3266,5323,25999}|set(range(4469,4485))|set(range(7700,7730))
 for p in glob.glob(OUT+'/cls_feat_*.2da'):
     t=Tab(p)
     q=[r for i,r in sorted(t.rows.items()) if not (r.get('featindex',E).isdigit() and int(r['featindex']) in _QUITAR)]

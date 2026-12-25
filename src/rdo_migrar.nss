@@ -275,6 +275,7 @@ void main() {
     object oPC = OBJECT_SELF;
     if( !GetIsObjectValid( oPC ) || !GetIsPC( oPC ) || GetIsDM( oPC ) || !RDO_nwnxCreature() )
         return;
+    NWNX_Creature_RemoveFeat( oPC, 2360 ); // ritos del camino de sombras: la donacion ya no existe
     if( estadoReparacion( oPC ) >= 0 ) { // quedo a medias: devolver la XP
         devolverXP( oPC );
         return;
