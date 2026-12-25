@@ -27,7 +27,7 @@ void main()
         int nMetaMagic = PRCGetMetaMagicFeat();
         int nDamage;
         float fDelay;
-        effect eExplode = EffectVisualEffect(807);
+        effect eExplode = EffectVisualEffect(870);
         effect eVis = EffectVisualEffect(VFX_FNF_HELLFIRESTORM);
         effect eDam;
         

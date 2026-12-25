@@ -33,7 +33,7 @@ void main()
 {
         object oPC = OBJECT_SELF;
         location lLoc = PRCGetSpellTargetLocation();
-        effect eVis = EffectVisualEffect(806);
+        effect eVis = EffectVisualEffect(869);
         effect eExplode = EffectVisualEffect(VFX_FNF_HELLFIRE); 
         effect eDam;
         int nCasterLvl = PRCGetCasterLevel(oPC);

@@ -53,7 +53,7 @@ void main()
 
     // Delcare impact effect
     effect eVis = EffectVisualEffect(VFX_FNF_SCREEN_SHAKE);
-    effect eVis2 = EffectVisualEffect(785);
+    effect eVis2 = EffectVisualEffect(885);
     // A duration effect, just so it is something to check.
     effect eDur = EffectVisualEffect(VFX_DUR_GLOBE_INVULNERABILITY);
 

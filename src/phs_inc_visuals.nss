@@ -111,20 +111,20 @@ const int PHS_VFX_DUR_UNSUPPORTED_FLAME_L   = 510;
 // Visual effect constants
 
 // NEW ONES
-const int PHS_VFX_FNF_AWAKEN                = 761;
-const int PHS_VFX_FNF_CHAOS_HAMMER          = 762;
-const int PHS_VFX_IMP_DIMENSION_DOOR_DISS   = 777;
-const int PHS_VFX_IMP_DIMENSION_DOOR_APPR   = 776;
-const int PHS_VFX_IMP_DISINTEGRATION        = 780;
-const int PHS_VFX_FNF_FREEZING_SPHERE       = 763;
-const int PHS_VFX_FNF_GLITTERDUST           = 783;
-const int PHS_VFX_FNF_IMPRISONMENT          = 785;
-const int PHS_VFX_IMP_INSANITY              = 784;
-const int PHS_VFX_FNF_MAZE                  = 764;
-const int PHS_VFX_FNF_PWBLIND               = 752;
-const int PHS_VFX_DUR_PROTECTION_ARROWS     = 768;
-const int PHS_VFX_DUR_PROTECTION_ENERGY     = 786;
-const int PHS_VFX_IMP_SHOCKING_GRASP        = 760;
+const int PHS_VFX_FNF_AWAKEN                = 861;
+const int PHS_VFX_FNF_CHAOS_HAMMER          = 862;
+const int PHS_VFX_IMP_DIMENSION_DOOR_DISS   = 877;
+const int PHS_VFX_IMP_DIMENSION_DOOR_APPR   = 876;
+const int PHS_VFX_IMP_DISINTEGRATION        = 880;
+const int PHS_VFX_FNF_FREEZING_SPHERE       = 863;
+const int PHS_VFX_FNF_GLITTERDUST           = 883;
+const int PHS_VFX_FNF_IMPRISONMENT          = 885;
+const int PHS_VFX_IMP_INSANITY              = 884;
+const int PHS_VFX_FNF_MAZE                  = 864;
+const int PHS_VFX_FNF_PWBLIND               = 852;
+const int PHS_VFX_DUR_PROTECTION_ARROWS     = 868;
+const int PHS_VFX_DUR_PROTECTION_ENERGY     = 886;
+const int PHS_VFX_IMP_SHOCKING_GRASP        = 860;
 
 // Not used
 const int PHS_VFX_DUR_ELEMENTAL_SHIELD_WARM = 147;// Default VFX_DUR_ELEMENTAL_SHIELD

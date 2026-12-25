@@ -36,7 +36,7 @@ void main()
     int nDamageMax = PHS_LimitInteger(nCasterLevel * 10, 100);
 
     // Delcare effects
-    effect eDur = EffectVisualEffect(771);
+    effect eDur = EffectVisualEffect(871);
     effect eDamageResistance = EffectDamageResistance(DAMAGE_TYPE_PIERCING, 10, nDamageMax);
     effect eCessate = EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE);
 
