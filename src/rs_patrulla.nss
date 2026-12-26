@@ -108,8 +108,10 @@ void main() {
     object oArea = OBJECT_SELF;
     object oPC = GetLocalObject( oArea, "PATpj" );
     int nCr = GetLocalInt( oArea, RS_crArea_PN ); // CR de la zona, sin el fta
-    if( GetArea( oPC ) != oArea || nCr <= 1 || GetIsAreaInterior( oArea ) || GetLocalInt( oArea, "QSTsolo" )
-        || GetLocalInt( oArea, RS_factorTransitoArea_PN ) > PATRULLA_FTA_MAXIMO || !GetLocalInt( GetModule(), "QSTgrafoListo" ) )
+    if( GetArea( oPC ) != oArea || nCr < 1 || GetIsAreaInterior( oArea ) || GetLocalInt( oArea, "QSTsolo" )
+        || GetLocalInt( oArea, RS_factorTransitoArea_PN ) > PATRULLA_FTA_MAXIMO
+        || ( nCr * ( 100 + GetLocalInt( oArea, RS_factorTransitoArea_PN ) ) + 50 ) / 100 <= 1 // CR efectivo mayor a 1
+        || !GetLocalInt( GetModule(), "QSTgrafoListo" ) )
         return;
     if( GetLocalInt( oArea, "PATn" ) > 0 )
         return; // ya hay una
