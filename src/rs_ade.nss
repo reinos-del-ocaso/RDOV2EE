@@ -3195,3 +3195,47 @@ string ADE_Dragon_Cromatico_get() {
     arregloDMDs += "023,S,023,110,????????,drgblue012       "; // Dragón azul Gran Sierpe D&D
     return arregloDMDs;
 }
+
+// (12/2026) Criaturas menores (CR 1 y 2): para que las zonas con fta negativo no queden vacias
+string ADE_Menores_BosqueDia_getVariado() {
+    string arregloDVDs;
+                 // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
+    arregloDVDs +=  "001,M,030,110,????????,badger001        "; // Tejón
+    arregloDVDs +=  "002,M,030,110,????????,boar001          "; // Jabalí
+    arregloDVDs +=  "002,M,030,110,????????,natural004       "; // Oso negro
+    arregloDVDs +=  "002,M,030,110,????????,natural012       "; // Glotón
+    arregloDVDs +=  "002,M,030,110,????????,direbadg001      "; // Tejón terrible
+    arregloDVDs +=  "002,M,030,110,????????,zep_weasel004    "; // Hurón terrible
+    return arregloDVDs;
+}
+
+string ADE_Menores_BosqueNoche_getVariado() {
+    string arregloDVDs;
+                 // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
+    arregloDVDs +=  "002,M,030,110,????????,zep_catcloudl004 "; // Puma
+    arregloDVDs +=  "002,M,030,110,????????,zep_catcloudl003 "; // Pantera
+    arregloDVDs +=  "002,M,030,110,????????,zep_catcloudl001 "; // Leopardo
+    arregloDVDs +=  "002,M,030,110,????????,bat002           "; // Murciélago terrible
+    return arregloDVDs;
+}
+
+string ADE_Menores_QuebradasDia_getVariado() {
+    string arregloDVDs;
+                 // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
+    arregloDVDs +=  "001,M,030,110,????????,zep_eagle001     "; // Águila
+    arregloDVDs +=  "002,M,030,110,????????,boar001          "; // Jabalí
+    arregloDVDs +=  "002,M,030,110,????????,natural016       "; // Serpiente constrictora
+    return arregloDVDs;
+}
+
+string ADE_Menores_QuebradasNoche_getVariado() {
+    string arregloDVDs;
+                 // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
+    arregloDVDs +=  "001,M,030,110,????????,btlfire001       "; // Escarabajo de fuego
+    arregloDVDs +=  "001,M,030,110,????????,zep_scorpg004    "; // Escorpión mediano
+    arregloDVDs +=  "001,M,030,110,????????,zep_giantantw001 "; // Hormiga obrera
+    arregloDVDs +=  "002,M,030,110,????????,zep_meddesert001 "; // Víbora del desierto
+    arregloDVDs +=  "002,M,030,110,????????,btlbomb001       "; // Escarabajo bombardero
+    arregloDVDs +=  "002,M,030,110,????????,zep_gantsoldi001 "; // Hormiga soldado
+    return arregloDVDs;
+}

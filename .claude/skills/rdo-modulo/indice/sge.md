@@ -1,4 +1,4 @@
-# Indice de `sge` (generado de 52dd9f87; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `sge` (generado de 55267e96; regenerar: `python3 -I scripts/rdo.py indice`)
 
 Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados | lineas
 
@@ -19,7 +19,7 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgebenriverboca`: Rio Benzor, Desembocadura | - | 33l
 - `sgebenrivercr`: Rio Benzor - Puente del Camino del Este | - | 44l
 - `sgebenriverhigh`: Rio Benzor, Entrando al Canion | - | 33l
-- `sgebensewer`: Script Generador de Encuentros - Grupales simples | template author: Inquisidor | script n | Animales_Alimanias_getVariado, Cienos_getVariado, Humanoid_Lizardmen_getMelee, Insect_Spider_getVariado, Insects_Ants_get, Insects_Beetle_getVariado, NPC_Bandits_get | 44l
+- `sgebensewer`: Script Generador de Encuentros - Grupales simples | template author: Inquisidor | script n | Animales_Alimanias_getVariado, Cienos_getVariado, Humanoid_Lizardmen_getMelee, Insect_Spider_getVariado, Insects_Ants_get, Insects_Beetle_getVariado, NPC_Bandits_get | 38l
 - `sgebenshills1`: Benzor South Hills 1 | - | 19l
 - `sgebenshills2`: Benzor South Hills 2 | - | 34l
 - `sgebenshillsman`: Benzor South Hills Manantial Cave (1) | Elemental_Water_getVariado, Humanoid_Minotauro_get, Insects_Ants_get, Pantas_VPygmy_get, Planar_MefitW_getVariado | 36l
