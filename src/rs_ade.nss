@@ -79,8 +79,6 @@ string ADE_Animales_Alimanias_getVariado();
 string ADE_Animales_Alimanias_getVariado() {
     string arregloDVDs;
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
-    arregloDVDs +=  "001,M,018,110,????????,rata001          "; // Rata
-    arregloDVDs +=  "001,M,018,110,????????,rata002          "; // Rata Negra
     arregloDVDs +=  "001,L,018,150,????????,natural001       "; // Rata terrible (lider, sale con ratas rat003)
     arregloDVDs +=  "001,L,018,150,????????,ratdire002       "; // Rata terrible (lider, sale con ratas rat003)
     arregloDVDs +=  "004,M,030,150,????????,am001            "; // animal 6 (3hp x hd) "Animals / Other / Murciélago D&D" 3.68 Alimañas             Visto paso
