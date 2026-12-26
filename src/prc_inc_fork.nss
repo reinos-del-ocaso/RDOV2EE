@@ -873,6 +873,10 @@ int GetWeaponSize(object oWeapon)
 
     int iBaseType = GetBaseItemType(oWeapon);
 
+    // (12/2026) la lanza va a una mano (con escudo) para criaturas medianas
+    if(iBaseType == BASE_ITEM_SHORTSPEAR)
+        return 3;
+
     // weapons hard-coded by PRC
     switch(iBaseType)
     {
@@ -884,7 +888,6 @@ int GetWeaponSize(object oWeapon)
         case BASE_ITEM_QUARTERSTAFF:
         //case BASE_ITEM_MAGICSTAFF:		
         case BASE_ITEM_SCYTHE:
-        case BASE_ITEM_SHORTSPEAR:
         case BASE_ITEM_ELVEN_COURTBLADE:
 		case BASE_ITEM_MAUL:        
         case BASE_ITEM_FALCHION:
