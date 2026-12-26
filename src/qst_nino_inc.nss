@@ -1,8 +1,8 @@
 // qst_nino_inc - Mision del nino perdido (12/2026). Incluido al final de qst_inc. Diseno: doc "Mision del nino perdido";
 // resumen en el skill (references/qst.md, seccion "Nino perdido").
 //
-// Un grupo con mas de 2000 de XP transitoria en promedio, que descanso desde el ultimo encuentro, tiene un 10 % al entrar a un area
-// nueva y vacia de su CR (nivel - 1 o mas) de cruzarse con un nino perdido. Se apaga el SGE del area y aparece el nino (campesino o
+// Un grupo con mas de 2000 de XP transitoria en promedio, que descanso desde la ultima tirada, tira una vez un 10 % al entrar a un area
+// nueva y vacia de su CR (si falla, no vuelve a tirar hasta que alguien del grupo complete otro descanso) (nivel - 1 o mas) de cruzarse con un nino perdido. Se apaga el SGE del area y aparece el nino (campesino o
 // noble, escala de nino). Llevarlo a la zona segura mas cercana (area QSTciudad del grafo, a 3 mapas o mas) paga 200 XP por mapa del
 // trayecto minimo. En el 10 % de los encuentros es un demonio (CR del grupo + 2, del SGE sgedemonios o sgediablos, con todo lo de un
 // jefe) que se revela por Detectar el mal + 3 preguntas, Vision verdadera, intento de teleport, un PJ bajo el 60 % de HP o a 2 mapas
@@ -769,8 +769,6 @@ void NIN_onEnter( object area, object pc ) {
             return;
         if( NIN_xpPromedio( pc ) <= NIN_XP_MIN_TRANS )
             return;
-        if( Random( 100 ) >= NIN_PROB )
-            return;
     }
     object m = GetFirstFactionMember( pc, TRUE );
     while( GetIsObjectValid( m ) ) {
@@ -790,12 +788,14 @@ void NIN_onEnter( object area, object pc ) {
         QST_dbg( pc, "nino perdido: la zona segura queda a menos de " + IntToString( NIN_DIST_MIN ) + " mapas" );
         return;
     }
-    // el encuentro se consume: hace falta otro descanso
+    // la tirada se hace una sola vez por descanso: salga o no, todo el grupo necesita otro descanso completo para volver a tirar
     m = GetFirstFactionMember( pc, TRUE );
     while( GetIsObjectValid( m ) ) {
         DeleteLocalInt( m, "NINlisto" );
         m = GetNextFactionMember( pc, TRUE );
     }
+    if( !bDbg && Random( 100 ) >= NIN_PROB )
+        return;
     // se apaga el SGE del area mientras dura el encuentro
     SetLocalInt( area, "NINapagada", TRUE );
     SetLocalInt( area, "NINcrOrig", GetLocalInt( area, RS_crArea_PN ) );
