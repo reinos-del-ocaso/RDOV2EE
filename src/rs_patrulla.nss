@@ -5,7 +5,7 @@
 #include "RS_sgeTools"
 #include "RS_ADE"
 
-const int PATRULLA_FTA_MAXIMO = -60;     // solo areas exteriores con fta igual o menor que este
+const int PATRULLA_FTA_MAXIMO = -61;     // solo areas exteriores con fta menor a -60
 const int PATRULLA_MAX_AREAS = 8;        // distancia maxima a la ciudad, en areas
 const int PATRULLA_ESPERA = 600;         // segundos minimos entre dos patrullas en la misma area
 const int PATRULLA_MINIMO = 3;
@@ -108,7 +108,7 @@ void main() {
     object oArea = OBJECT_SELF;
     object oPC = GetLocalObject( oArea, "PATpj" );
     int nCr = GetLocalInt( oArea, RS_crArea_PN ); // CR de la zona, sin el fta
-    if( GetArea( oPC ) != oArea || nCr < 1 || GetIsAreaInterior( oArea ) || GetLocalInt( oArea, "QSTsolo" )
+    if( GetArea( oPC ) != oArea || nCr <= 1 || GetIsAreaInterior( oArea ) || GetLocalInt( oArea, "QSTsolo" )
         || GetLocalInt( oArea, RS_factorTransitoArea_PN ) > PATRULLA_FTA_MAXIMO || !GetLocalInt( GetModule(), "QSTgrafoListo" ) )
         return;
     if( GetLocalInt( oArea, "PATn" ) > 0 )
