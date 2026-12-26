@@ -1,4 +1,4 @@
-# Indice de `rs` (generado de ba752e32; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de 921e18c9; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rs_ade.nss (3241 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
@@ -461,7 +461,7 @@ _on Creature generated handler que renombra a la criatura | pakage: RandomSpawn 
 incluye: vnnpc_inc
 - L11 `void main()`
 
-## rs_fge_inc.nss (1357 lineas)
+## rs_fge_inc.nss (1355 lineas)
 _Funciones Generadoras de Encuentro | Package: Random Spawn - Funciones Generadoras de Encuentro - include | Autor: Inquisidor_
 incluye: rs_sgetools, rs_ade, handlerslist
 - L115 `void FGE_Planar_Formicida(struct RS_DatosSGE datosSGE)`
@@ -507,47 +507,47 @@ incluye: rs_sgetools, rs_ade, handlerslist
 - L738 `string FGE_Pantano_getVariado()`
 - L772 `string FGE_PraderaDia_getVariado()`
 - L783 `string FGE_PraderaNoche_getVariado()`
-- L797 `string FGE_PraderaUnder_getVariado()`
-- L808 `string FGE_Pradera_getVariado()`
-- L827 `string FGE_ColinasDia_getVariado()`
-- L840 `string FGE_ColinasDiaWild_getVariado()`
-- L849 `string FGE_ColinasNoche_getVariado()`
-- L864 `string FGE_ColinasNocheWild_getVariado()`
-- L873 `string FGE_ColinasUnder_getVariado()`
-- L885 `string FGE_ColinasUnderWild_getVariado()`
-- L894 `string FGE_Colinas_getVariado()`
-- L927 `string FGE_MontanasDia_getVariado()`
-- L937 `string FGE_MontanasDiaWild_getVariado()`
-- L946 `string FGE_MontanasNoche_getVariado()`
-- L957 `string FGE_MontanasNocheWild_getVariado()`
-- L966 `string FGE_MontanasUnder_getVariado()`
-- L976 `string FGE_MontanasUnderWild_getVariado()`
-- L985 `string FGE_Montanas_getVariado()`
-- L1018 `string FGE_QuebradasDia_getVariado()`
-- L1030 `string FGE_QuebradasDiaWild_getVariado()`
-- L1039 `string FGE_QuebradasNoche_getVariado()`
-- L1050 `string FGE_QuebradasNocheWild_getVariado()`
-- L1059 `string FGE_QuebradasUnder_getVariado()`
-- L1069 `string FGE_QuebradasUnderWild_getVariado()`
-- L1078 `string FGE_Quebradas_getVariado()`
-- L1112 `string FGE_DesiertoDia_getVariado()`
-- L1121 `string FGE_DesiertoDiaWild_getVariado()`
-- L1130 `string FGE_DesiertoNoche_getVariado()`
-- L1143 `string FGE_DesiertoNocheWild_getVariado()`
-- L1152 `string FGE_DesiertoUnder_getVariado()`
-- L1163 `string FGE_DesiertoUnderWild_getVariado()`
-- L1172 `string FGE_Desierto_getVariado()`
-- L1207 `string FGE_TundraDia_getVariado()`
-- L1218 `string FGE_TundraNoche_getVariado()`
-- L1228 `string FGE_TundraUnder_getVariado()`
-- L1238 `string FGE_Tundra_getVariado()`
-- L1258 `string FGE_DungeonCity_getVariado()`
-- L1273 `string FGE_DungeonWild_getVariado()`
-- L1289 `string FGE_Infraoscuridad_getVariado()`
-- L1312 `void FGE_Guardia_Ciudad(struct RS_DatosSGE datosSGE, string sCiudad)`
-- L1330 `void FGE_Guardia_Benzor(struct RS_DatosSGE datosSGE)`
-- L1336 `void FGE_Guardia_Mror(struct RS_DatosSGE datosSGE)`
-- L1350 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
+- L796 `string FGE_PraderaUnder_getVariado()`
+- L807 `string FGE_Pradera_getVariado()`
+- L826 `string FGE_ColinasDia_getVariado()`
+- L839 `string FGE_ColinasDiaWild_getVariado()`
+- L848 `string FGE_ColinasNoche_getVariado()`
+- L862 `string FGE_ColinasNocheWild_getVariado()`
+- L871 `string FGE_ColinasUnder_getVariado()`
+- L883 `string FGE_ColinasUnderWild_getVariado()`
+- L892 `string FGE_Colinas_getVariado()`
+- L925 `string FGE_MontanasDia_getVariado()`
+- L935 `string FGE_MontanasDiaWild_getVariado()`
+- L944 `string FGE_MontanasNoche_getVariado()`
+- L955 `string FGE_MontanasNocheWild_getVariado()`
+- L964 `string FGE_MontanasUnder_getVariado()`
+- L974 `string FGE_MontanasUnderWild_getVariado()`
+- L983 `string FGE_Montanas_getVariado()`
+- L1016 `string FGE_QuebradasDia_getVariado()`
+- L1028 `string FGE_QuebradasDiaWild_getVariado()`
+- L1037 `string FGE_QuebradasNoche_getVariado()`
+- L1048 `string FGE_QuebradasNocheWild_getVariado()`
+- L1057 `string FGE_QuebradasUnder_getVariado()`
+- L1067 `string FGE_QuebradasUnderWild_getVariado()`
+- L1076 `string FGE_Quebradas_getVariado()`
+- L1110 `string FGE_DesiertoDia_getVariado()`
+- L1119 `string FGE_DesiertoDiaWild_getVariado()`
+- L1128 `string FGE_DesiertoNoche_getVariado()`
+- L1141 `string FGE_DesiertoNocheWild_getVariado()`
+- L1150 `string FGE_DesiertoUnder_getVariado()`
+- L1161 `string FGE_DesiertoUnderWild_getVariado()`
+- L1170 `string FGE_Desierto_getVariado()`
+- L1205 `string FGE_TundraDia_getVariado()`
+- L1216 `string FGE_TundraNoche_getVariado()`
+- L1226 `string FGE_TundraUnder_getVariado()`
+- L1236 `string FGE_Tundra_getVariado()`
+- L1256 `string FGE_DungeonCity_getVariado()`
+- L1271 `string FGE_DungeonWild_getVariado()`
+- L1287 `string FGE_Infraoscuridad_getVariado()`
+- L1310 `void FGE_Guardia_Ciudad(struct RS_DatosSGE datosSGE, string sCiudad)`
+- L1328 `void FGE_Guardia_Benzor(struct RS_DatosSGE datosSGE)`
+- L1334 `void FGE_Guardia_Mror(struct RS_DatosSGE datosSGE)`
+- L1348 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
 
 ## rs_inc.nss (135 lineas)
 _Package: RandomSpawn - include (very coupled) | Author: Inquisidor | Version: 0.1 | Descripcon: nombres de variables locales usadas por el RandomSpawn_

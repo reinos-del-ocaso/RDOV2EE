@@ -786,7 +786,6 @@ string FGE_PraderaNoche_getVariado() {
         +ADE_Animales_Campo_getVariado()
         +ADE_Animales_FelinoTemplado_getVariado()
         +ADE_Animales_Lobos_getVariado()
-        +ADE_Animales_SerpentDesert_getVariado()
         +ADE_Insects_Ants_get()
         +ADE_Insects_Beetle_getVariado()
         ;
@@ -851,7 +850,6 @@ string FGE_ColinasNoche_getVariado() {
         ADE_Animales_AveNocturna_getVariado()
         +ADE_Animales_FelinoTemplado_getVariado()
         +ADE_Animales_Lobos_getVariado()
-        +ADE_Animales_SerpentDesert_getVariado()
         +ADE_Insects_Ants_get()
         +ADE_Insects_Beetle_getVariado()
         +ADE_Giant_Ettin_getVariado()
