@@ -1038,8 +1038,7 @@ string FGE_QuebradasDiaWild_getVariado() {
 string FGE_QuebradasNoche_getVariado();
 string FGE_QuebradasNoche_getVariado() {
     return
-        ADE_Animales_SerpentDesert_getVariado()
-        +ADE_Insects_Beetle_getVariado()
+        ADE_Insects_Beetle_getVariado()
         +ADE_Insects_ScorpionBlack_getVariado()
         +ADE_Giant_Ettin_getVariado()
         +ADE_Menores_QuebradasNoche_getVariado()

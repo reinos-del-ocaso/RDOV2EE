@@ -1,4 +1,4 @@
-# Indice de `rs` (generado de c1dc5a25; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de ba752e32; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rs_ade.nss (3241 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
@@ -461,7 +461,7 @@ _on Creature generated handler que renombra a la criatura | pakage: RandomSpawn 
 incluye: vnnpc_inc
 - L11 `void main()`
 
-## rs_fge_inc.nss (1358 lineas)
+## rs_fge_inc.nss (1357 lineas)
 _Funciones Generadoras de Encuentro | Package: Random Spawn - Funciones Generadoras de Encuentro - include | Autor: Inquisidor_
 incluye: rs_sgetools, rs_ade, handlerslist
 - L115 `void FGE_Planar_Formicida(struct RS_DatosSGE datosSGE)`
@@ -526,28 +526,28 @@ incluye: rs_sgetools, rs_ade, handlerslist
 - L1018 `string FGE_QuebradasDia_getVariado()`
 - L1030 `string FGE_QuebradasDiaWild_getVariado()`
 - L1039 `string FGE_QuebradasNoche_getVariado()`
-- L1051 `string FGE_QuebradasNocheWild_getVariado()`
-- L1060 `string FGE_QuebradasUnder_getVariado()`
-- L1070 `string FGE_QuebradasUnderWild_getVariado()`
-- L1079 `string FGE_Quebradas_getVariado()`
-- L1113 `string FGE_DesiertoDia_getVariado()`
-- L1122 `string FGE_DesiertoDiaWild_getVariado()`
-- L1131 `string FGE_DesiertoNoche_getVariado()`
-- L1144 `string FGE_DesiertoNocheWild_getVariado()`
-- L1153 `string FGE_DesiertoUnder_getVariado()`
-- L1164 `string FGE_DesiertoUnderWild_getVariado()`
-- L1173 `string FGE_Desierto_getVariado()`
-- L1208 `string FGE_TundraDia_getVariado()`
-- L1219 `string FGE_TundraNoche_getVariado()`
-- L1229 `string FGE_TundraUnder_getVariado()`
-- L1239 `string FGE_Tundra_getVariado()`
-- L1259 `string FGE_DungeonCity_getVariado()`
-- L1274 `string FGE_DungeonWild_getVariado()`
-- L1290 `string FGE_Infraoscuridad_getVariado()`
-- L1313 `void FGE_Guardia_Ciudad(struct RS_DatosSGE datosSGE, string sCiudad)`
-- L1331 `void FGE_Guardia_Benzor(struct RS_DatosSGE datosSGE)`
-- L1337 `void FGE_Guardia_Mror(struct RS_DatosSGE datosSGE)`
-- L1351 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
+- L1050 `string FGE_QuebradasNocheWild_getVariado()`
+- L1059 `string FGE_QuebradasUnder_getVariado()`
+- L1069 `string FGE_QuebradasUnderWild_getVariado()`
+- L1078 `string FGE_Quebradas_getVariado()`
+- L1112 `string FGE_DesiertoDia_getVariado()`
+- L1121 `string FGE_DesiertoDiaWild_getVariado()`
+- L1130 `string FGE_DesiertoNoche_getVariado()`
+- L1143 `string FGE_DesiertoNocheWild_getVariado()`
+- L1152 `string FGE_DesiertoUnder_getVariado()`
+- L1163 `string FGE_DesiertoUnderWild_getVariado()`
+- L1172 `string FGE_Desierto_getVariado()`
+- L1207 `string FGE_TundraDia_getVariado()`
+- L1218 `string FGE_TundraNoche_getVariado()`
+- L1228 `string FGE_TundraUnder_getVariado()`
+- L1238 `string FGE_Tundra_getVariado()`
+- L1258 `string FGE_DungeonCity_getVariado()`
+- L1273 `string FGE_DungeonWild_getVariado()`
+- L1289 `string FGE_Infraoscuridad_getVariado()`
+- L1312 `void FGE_Guardia_Ciudad(struct RS_DatosSGE datosSGE, string sCiudad)`
+- L1330 `void FGE_Guardia_Benzor(struct RS_DatosSGE datosSGE)`
+- L1336 `void FGE_Guardia_Mror(struct RS_DatosSGE datosSGE)`
+- L1350 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
 
 ## rs_inc.nss (135 lineas)
 _Package: RandomSpawn - include (very coupled) | Author: Inquisidor | Version: 0.1 | Descripcon: nombres de variables locales usadas por el RandomSpawn_
