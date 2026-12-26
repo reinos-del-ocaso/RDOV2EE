@@ -2265,7 +2265,10 @@ void QST_cicloMision( string sId ) {
     if( GetLocalString( npc, "QSTid" ) != sId || GetLocalInt( npc, "QSTestado" ) != 3 )
         return;
     if( QST_ahora() > GetLocalInt( npc, "QSTfin" ) ) {
-        QST_fallarMision( npc, "Se acabó el tiempo." );
+        // (12/2026) mensajero: la carta se deshace al vencer el plazo
+        QST_fallarMision( npc, GetLocalInt( npc, "QSTtipo" ) == 4
+            ? "Se acabó el tiempo. La carta comienza a desintegrarse ante tus ojos hasta no dejar más que polvo entre tus dedos."
+            : "Se acabó el tiempo." );
         return;
     }
     QST_tokenTiempo( npc );
