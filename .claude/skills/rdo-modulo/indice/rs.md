@@ -1,4 +1,4 @@
-# Indice de `rs` (generado de 2c8f768e; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de a6d79dde; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rs_ade.nss (3241 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._

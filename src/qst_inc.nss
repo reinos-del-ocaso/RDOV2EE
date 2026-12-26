@@ -5,7 +5,7 @@ Autor: Claude para Reinos del Ocaso (12/2026). Diseno: documento "RDO - Sistema 
 Cada 1 a 2 horas de juego (tiempo real), un NPC fijo de un area con CR 0 llama al personaje
 (o al lider del grupo) y le pide matar a un jefe en una zona vacia de su CR, a no mas de
 10 areas de distancia. La zona sube a CR +2 y el encuentro se genera de antemano, sin
-refuerzos. Hay 30 minutos para matarlo y volver. Al entregar se cobran entre 1000 y 1500 de
+refuerzos. Hay 30 minutos (+4 por zona a mas de 5) para matarlo y volver. Al entregar se cobran entre 1000 y 1500 de
 XP (la caceria, el doble y un botin) (mas oro, como la varita de premios de DM) y se puede regatear. La fama es persistente.
 
 Enganches (todos de una linea):
@@ -50,6 +50,8 @@ const int    QST_ESPERA             = 3600;  // reloj necesario para una mision 
 const int    QST_ESPERA_AZAR        = 3600;  // segundos extra al azar de espera (0..1 hora)
 const int    QST_DIVISOR_OFFLINE    = 4;     // el tiempo desconectado cuenta 1/4
 const int    QST_PLAZO              = 1800;  // segundos para matar al jefe y volver (30 minutos)
+const int    QST_JEFE_DIST_MIN      = 5;     // (12/2026) desde esta distancia (en areas) el plazo del jefe crece
+const int    QST_JEFE_PLAZO_EXTRA   = 240;   // (12/2026) segundos extra por cada area por encima de QST_JEFE_DIST_MIN
 const int    QST_ESPERA_ATENCION    = 210;   // segundos que el NPC llama antes de rendirse
 const int    QST_ENFRIAMIENTO       = 300;   // segundos sin buscar NPC tras rechazar o ignorar
 const int    QST_PROB_BUSCAR        = 10;    // % por chequeo (cada 30 s) de buscar NPC cuando el reloj llego
@@ -172,6 +174,13 @@ int QST_nivelPj( object pc ) {
 // (12/2026) Oro de una recompensa de mision: proporcional a la XP y sin depender del nivel del PJ (como la XP).
 // Pedido del responsable: oro = XP x QST_ORO_POR_XP. La apuesta de Gloin (arn_inc) y el tablon siguen escalando.
 const int QST_ORO_POR_XP = 2;
+// (12/2026) Plazo de la mision de jefe: base + 4 minutos por cada area por encima de QST_JEFE_DIST_MIN.
+int QST_plazoJefe( int nDist );
+int QST_plazoJefe( int nDist ) {
+    int nExtra = nDist - QST_JEFE_DIST_MIN;
+    return QST_PLAZO + ( nExtra > 0 ? nExtra * QST_JEFE_PLAZO_EXTRA : 0 );
+}
+
 int QST_oroDeXp( int nXp );
 int QST_oroDeXp( int nXp ) {
     return nXp * QST_ORO_POR_XP;
@@ -1053,7 +1062,9 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     object oJefe = OBJECT_INVALID;
     int nNivelJefe = -1;
     int nEmpatados = 0;
-    int nTimer = ( QST_PLAZO + QST_ESPERA_ATENCION ) / 6 + 30; // pulsos de 6 s fuera de combate antes de desaparecer
+    int nPlazoZona = GetLocalInt( area, "QSTplazoZona" ); // (12/2026) plazo de la mision de jefe (con el extra por distancia)
+    if( nPlazoZona <= 0 ) nPlazoZona = QST_PLAZO;
+    int nTimer = ( nPlazoZona + QST_ESPERA_ATENCION ) / 6 + 30; // pulsos de 6 s fuera de combate antes de desaparecer
     int nCant = 0;
     for( i = 0; i < nCapt; i++ ) {
         object c = GetLocalObject( area, "QSTcapt" + IntToString( i ) );
@@ -1566,6 +1577,9 @@ void QST_ofrecer( object pc, object npc, object area ) {
     int nSubDbg = QST_esDebug( pc ) && GetLocalInt( pc, "QSTdbgTipo" ) == 1 ? GetLocalInt( pc, "QSTdbgSub" ) : 0;
     if( nSubDbg == 1 ) SetLocalInt( area, "QSTdbgSolo", TRUE );
     if( nSubDbg == 2 ) SetLocalInt( area, "QSTdbgGrupo", TRUE );
+    int nDist = QST_camino( GetArea( npc ), area ); // (12/2026) antes de preparar: el plazo (y la vida del jefe) dependen de la distancia
+    string sCamino = GetLocalString( GetModule(), "QSTcamino" );
+    SetLocalInt( area, "QSTplazoZona", QST_plazoJefe( nDist ) );
     object oJefe = QST_prepararZona( area, sId, GetLocalString( oFuente, RS_sge_PN ) );
     if( !GetIsObjectValid( oJefe ) && oFuente != area ) { // si el SGE de la otra area no genero nada, el de la zona
         oFuente = area;
@@ -1573,11 +1587,12 @@ void QST_ofrecer( object pc, object npc, object area ) {
     }
     DeleteLocalInt( area, "QSTdbgSolo" );
     DeleteLocalInt( area, "QSTdbgGrupo" );
+    DeleteLocalInt( area, "QSTplazoZona" );
     if( !GetIsObjectValid( oJefe ) )
         return;
     QST_dbg( pc, "encuentro con el SGE de " + GetName( oFuente ) + " (" + GetResRef( oFuente ) + ")" );
-    SetLocalInt( npc, "QSTdist", QST_camino( GetArea( npc ), area ) );
-    SetLocalString( npc, "QSTcamino", GetLocalString( GetModule(), "QSTcamino" ) );
+    SetLocalInt( npc, "QSTdist", nDist );
+    SetLocalString( npc, "QSTcamino", sCamino );
     SetLocalString( npc, "QSTfuente", oFuente == area ? "" : GetName( oFuente ) );
     SetLocalString( GetModule(), "QSTslot" + IntToString( nSlot ), sId );
     QST_slotRegistrar( nSlot, npc, 1, area, 0 );
@@ -2063,7 +2078,7 @@ void QST_abrirOferta( object pc, object npc ) {
             sTexto += ": " + sCamino;
         sTexto += ".";
     }
-    sTexto += "\n\nTienes " + QST_minutos( QST_PLAZO ) + " minutos para encargarte y volver a contármelo. " +
+    sTexto += "\n\nTienes " + QST_minutos( QST_plazoJefe( GetLocalInt( npc, "QSTdist" ) ) ) + " minutos para encargarte y volver a contármelo. " +
         "Si lo logras, sabré recompensarte como mereces.";
     if( GetLocalInt( npc, "QSTtipo" ) == 2 ) {
         sTexto =
@@ -2204,7 +2219,7 @@ void QST_aceptar( object pc, object npc ) {
     SetLocalObject( npc, "QSTdueno", pc );
     int bCaza = GetLocalInt( npc, "QSTtipo" ) == 2;
     int bEsc = GetLocalInt( npc, "QSTtipo" ) == 3;
-    int nPlazo = bEsc ? QST_plazoEscolta( npc ) : ( bCaza ? QST_PLAZO_CAZA : QST_PLAZO );
+    int nPlazo = bEsc ? QST_plazoEscolta( npc ) : ( bCaza ? QST_PLAZO_CAZA : QST_plazoJefe( GetLocalInt( npc, "QSTdist" ) ) );
     SetLocalInt( npc, "QSTfin", QST_ahora() + nPlazo );
     QST_tokenTiempo( npc );
     DeleteLocalObject( pc, "QSTnpcPend" );

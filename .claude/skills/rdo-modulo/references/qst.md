@@ -43,6 +43,7 @@ Variante **caceria** (`QST_ofrecerCaza`, `QST_buscarGrupoCaza`): 70/30 con jefe,
 
 ## Escolta y eventos de tablon (12/2026)
 
+- Plazo del jefe (12/2026): `QST_plazoJefe(dist)` = `QST_PLAZO` (30 min) + `QST_JEFE_PLAZO_EXTRA` (4 min) por cada area por encima de `QST_JEFE_DIST_MIN` (5); la distancia se mide antes de `QST_prepararZona`, que lee `QSTplazoZona` del area para el temporizador de inactividad de los spawns.
 - Tipos de oferta: 60 % jefe, 20 % caceria (`QST_PROB_CAZA`), 20 % escolta (`QST_PROB_ESCOLTA`). `QSTtipo` del NPC: 0 jefe, 2 caceria, 3 escolta. Diario: entradas 5/6 de `rdo_misionN`.
 - **Escolta** (seccion "escolta" de `qst_inc`): un plebeyo (`plebeyo`/`plebeyo001`, el script de aparicion le pone nombre) se crea junto al PJ, sin scripts salvo
   `qst_onconv`, `qst_escmuerte`, `qst_escblock`; pasa a ser asociado (`AddHenchman`), HP = 6 x CR. Destino: area exterior sin ciudad con CR efectivo = nivel maximo del grupo (+-1, se prefiere el exacto; antes era CR 0 sin SGE) (`QSTciudad`, se marca al armar el grafo con las
