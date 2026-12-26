@@ -14,7 +14,7 @@ Autores: Inquisidor y Dragoncin
 #include "Carreta_enter_h"
 
 // (12/2026) Dentro de la carreta la camara queda cerca; def_area_onexit la libera
-const float CARRETA_CAMARA_DIST = 5.0; // metros
+const float CARRETA_CAMARA_DIST = 4.0; // metros
 
 void Carreta_fijarCamara( object oPC ) {
     if( GetArea( oPC ) != OBJECT_SELF )
@@ -47,7 +47,12 @@ void main() {
 
             Nigromancia_onAreaEnter( enteringObject );
 
+            // de entrada y repetido: el cliente puede estar cargando todavia y perder los primeros
+            Carreta_fijarCamara( enteringObject );
+            DelayCommand( 0.1, Carreta_fijarCamara( enteringObject ) );
+            DelayCommand( 0.4, Carreta_fijarCamara( enteringObject ) );
             DelayCommand( 1.0, Carreta_fijarCamara( enteringObject ) );
+            DelayCommand( 2.5, Carreta_fijarCamara( enteringObject ) );
         }
 
         Carreta_onPcEntersArea();
