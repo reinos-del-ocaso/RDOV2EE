@@ -88,6 +88,9 @@ void PAT_caminar( object oSalida ) {
         nQuedan++;
         if( GetIsInCombat( g ) || IsInConversation( g ) || GetIsDMPossessed( g ) )
             continue;
+        object oBuscado = GetLocalObject( g, "GRDpersigue" ); // esta atendiendo un caso (guardia_inc): no interrumpirlo
+        if( GetIsObjectValid( oBuscado ) && GetLocalObject( oBuscado, "GRDguardia" ) == g )
+            continue;
         float fDist = GetDistanceBetween( g, oSalida );
         if( fDist >= 0.0 && fDist < 4.0 ) {
             DestroyObject( g );
