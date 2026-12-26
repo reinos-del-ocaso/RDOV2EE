@@ -1,0 +1,800 @@
+// qst_nino_inc - Mision del nino perdido (12/2026). Incluido al final de qst_inc. Diseno: doc "Mision del nino perdido";
+// resumen en el skill (references/qst.md, seccion "Nino perdido").
+//
+// Un grupo con mas de 2000 de XP transitoria en promedio, que descanso desde el ultimo encuentro, tiene un 10 % al entrar a un area
+// nueva y vacia de su CR (nivel - 1 o mas) de cruzarse con un nino perdido. Se apaga el SGE del area y aparece el nino (campesino o
+// noble, escala de nino). Llevarlo a la zona segura mas cercana (area QSTciudad del grafo, a 3 mapas o mas) paga 200 XP por mapa del
+// trayecto minimo. En el 10 % de los encuentros es un demonio (CR del grupo + 2, del SGE sgedemonios o sgediablos, con todo lo de un
+// jefe) que se revela por Detectar el mal + 3 preguntas, Vision verdadera, intento de teleport, un PJ bajo el 60 % de HP o a 2 mapas
+// de la zona segura. Cumplir (llevarlo o matar al demonio) deja al PJ 2 dias reales sin otro nino.
+// Debug (qst_debug): sin requisito de XP, CR, descanso ni enfriamiento, 100 %; qst_debug_forzar tipo 5: sub 1 nino, 2 demonio.
+
+const int    NIN_XP_MIN_TRANS   = 2000;
+const int    NIN_PROB           = 10;
+const int    NIN_PROB_DEMONIO   = 10;
+const int    NIN_XP_POR_MAPA    = 200;
+const int    NIN_DIST_MIN       = 3;
+const int    NIN_DIST_REVELA    = 2;
+const int    NIN_DIST_MAX       = 30;
+const int    NIN_ENFRIA_EXITO   = 172800; // 2 dias reales
+const float  NIN_DIST_HUIDA     = 20.0;   // distancia de una bola de fuego
+const float  NIN_PULSO          = 2.0;
+const int    NIN_HP_REVELA      = 60;
+const int    NIN_SPELL_DETECTAR_MAL = 3201; // SPELL_DETECT_EVIL de prc_spell_const
+const int    NIN_FASE_LLAMA     = 1;
+const int    NIN_FASE_LLEVA     = 2;
+const int    NIN_FASE_SOLO      = 3;
+
+/////////////////////////////// grupo y persistencia //////////////////////////
+
+int NIN_xpPromedio( object pc );
+int NIN_xpPromedio( object pc ) {
+    int nSuma = 0;
+    int nCant = 0;
+    object m = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( m ) ) {
+        if( !GetIsDM( m ) ) {
+            nSuma += GetLocalInt( m, SPC_xpTransitoriaPorMil_VN ) / 1000;
+            nCant++;
+        }
+        m = GetNextFactionMember( pc, TRUE );
+    }
+    return nCant > 0 ? nSuma / nCant : 0;
+}
+
+int NIN_nivelGrupo( object pc );
+int NIN_nivelGrupo( object pc ) {
+    int nMax = QST_nivelPj( pc );
+    object m = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( m ) ) {
+        if( !GetIsDM( m ) && QST_nivelPj( m ) > nMax )
+            nMax = QST_nivelPj( m );
+        m = GetNextFactionMember( pc, TRUE );
+    }
+    return nMax;
+}
+
+void NIN_tabla();
+void NIN_tabla() {
+    SqlStep( SqlPrepareQueryCampaign( QST_DB, "CREATE TABLE IF NOT EXISTS qst_nino(clave TEXT PRIMARY KEY, hasta INTEGER NOT NULL DEFAULT 0);" ) );
+}
+
+// TRUE si algun PJ del grupo cumplio una mision del nino hace menos de 2 dias reales.
+int NIN_enfriado( object pc );
+int NIN_enfriado( object pc ) {
+    NIN_tabla();
+    int nAhora = QST_ahora();
+    object m = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( m ) ) {
+        sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT hasta FROM qst_nino WHERE clave = @k;" );
+        SqlBindString( q, "@k", QST_clave( m ) );
+        if( SqlStep( q ) && SqlGetInt( q, 0 ) > nAhora )
+            return TRUE;
+        m = GetNextFactionMember( pc, TRUE );
+    }
+    return FALSE;
+}
+
+void NIN_enfriar( object m );
+void NIN_enfriar( object m ) {
+    NIN_tabla();
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "INSERT INTO qst_nino(clave, hasta) VALUES(@k, @h) ON CONFLICT(clave) DO UPDATE SET hasta = @h;" );
+    SqlBindString( q, "@k", QST_clave( m ) );
+    SqlBindInt( q, "@h", QST_ahora() + NIN_ENFRIA_EXITO );
+    SqlStep( q );
+}
+
+// Al completar un descanso (mod_onrest, RestMeUp): todo el grupo vuelve a poder cruzarse con un nino, desde el proximo mapa.
+void NIN_onDescanso( object pc );
+void NIN_onDescanso( object pc ) {
+    if( !GetIsPC( pc ) || GetIsDM( pc ) )
+        return;
+    object m = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( m ) ) {
+        SetLocalInt( m, "NINlisto", TRUE );
+        m = GetNextFactionMember( pc, TRUE );
+    }
+}
+
+// La zona segura mas cercana (area con ciudad del grafo) y su distancia en "NINdist" del modulo (-1 si no hay).
+object NIN_ciudadCercana( object origen );
+object NIN_ciudadCercana( object origen ) {
+    object oMod = GetModule();
+    SetLocalInt( oMod, "NINdist", -1 );
+    if( GetLocalInt( origen, "QSTciudad" ) ) {
+        SetLocalInt( oMod, "NINdist", 0 );
+        return origen;
+    }
+    sqlquery q = SqlPrepareQueryObject( oMod,
+        "WITH RECURSIVE r(ref, d) AS (SELECT @o, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
+        "SELECT ref, MIN(d) AS dd FROM r GROUP BY ref ORDER BY dd;" );
+    SqlBindString( q, "@o", GetResRef( origen ) );
+    SqlBindInt( q, "@max", NIN_DIST_MAX );
+    while( SqlStep( q ) ) {
+        object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( q, 0 ) );
+        if( GetIsObjectValid( a ) && GetLocalInt( a, "QSTciudad" ) ) {
+            SetLocalInt( oMod, "NINdist", SqlGetInt( q, 1 ) );
+            return a;
+        }
+    }
+    return OBJECT_INVALID;
+}
+
+int NIN_esMiembro( object nino, object m );
+int NIN_esMiembro( object nino, object m ) {
+    return FindSubString( GetLocalString( nino, "NINmiembros" ), "|" + QST_clave( m ) + "|" ) != -1;
+}
+
+void NIN_anotar( object nino, object m );
+void NIN_anotar( object nino, object m ) {
+    if( NIN_esMiembro( nino, m ) )
+        return;
+    string s = GetLocalString( nino, "NINmiembros" );
+    SetLocalString( nino, "NINmiembros", ( s == "" ? "|" : s ) + QST_clave( m ) + "|" );
+    SetLocalObject( m, "NINnino", nino );
+}
+
+/////////////////////////////// el area ///////////////////////////////////////
+
+int NIN_tieneEfecto( object m, int nTipo );
+int NIN_tieneEfecto( object m, int nTipo ) {
+    effect e = GetFirstEffect( m );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == nTipo )
+            return TRUE;
+        e = GetNextEffect( m );
+    }
+    return FALSE;
+}
+
+int NIN_veVerdad( object m );
+int NIN_veVerdad( object m ) {
+    return GetHasSpellEffect( SPELL_TRUE_SEEING, m ) || NIN_tieneEfecto( m, EFFECT_TYPE_TRUESEEING );
+}
+
+// El area sirve si tiene spawn, no es ciudad ni segura, nadie la toco (otra mision, tablon, escolta) y esta vacia: pasiva y sin otros PJ.
+int NIN_areaApta( object area, object pc, int bDbg );
+int NIN_areaApta( object area, object pc, int bDbg ) {
+    if( GetLocalString( area, RS_sge_PN ) == "" || GetLocalInt( area, RS_crArea_PN ) <= 0 || GetLocalInt( area, "QSTciudad" ) || GetLocalInt( area, "seguro" ) )
+        return FALSE;
+    if( GetLocalString( area, "QSTid" ) != "" || GetLocalInt( area, "QSTcazaAlt" ) || GetLocalInt( area, "QSTescApag" ) || GetLocalString( area, "TABid" ) != ""
+        || GetIsObjectValid( GetLocalObject( area, "NINnino" ) ) )
+        return FALSE;
+    if( GetLocalInt( area, RS_estado_VN ) != RS_Estado_PASIVO )
+        return FALSE;
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( c != pc && GetArea( c ) == area && !GetFactionEqual( c, pc ) )
+            return FALSE;
+        c = GetNextPC();
+    }
+    if( !bDbg && QST_crEfectivo( area ) < NIN_nivelGrupo( pc ) - 1 )
+        return FALSE;
+    return TRUE;
+}
+
+// Devuelve el CR al area (si el encuentro se lo saco) y, con bSpawn y un PJ adentro, genera el spawn como si recien entrara.
+void NIN_restaurarArea( object area, int bSpawn );
+void NIN_restaurarArea( object area, int bSpawn ) {
+    if( !GetLocalInt( area, "NINapagada" ) )
+        return;
+    DeleteLocalInt( area, "NINapagada" );
+    SetLocalInt( area, RS_crArea_PN, GetLocalInt( area, "NINcrOrig" ) );
+    DeleteLocalInt( area, "NINcrOrig" );
+    if( !bSpawn )
+        return;
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( GetArea( c ) == area && !GetIsDM( c ) && !GetIsDead( c ) ) {
+            SetLocalInt( area, RS_estado_VN, RS_Estado_PASIVO );
+            SetLocalObject( area, "NINrsPj", c );
+            ExecuteScript( "qst_nino_rs", area );
+            DeleteLocalObject( area, "NINrsPj" );
+            return;
+        }
+        c = GetNextPC();
+    }
+}
+
+/////////////////////////////// textos /////////////////////////////////////////
+
+string NIN_historia( int n, object nino );
+string NIN_historia( int n, object nino ) {
+    switch( n ) {
+        case 1: return "Se me escapó la cabra del corral y la seguí monte adentro... y se hizo de noche. No sé volver.";
+        case 2: return "Unos bandidos entraron a la granja. Papá me gritó que corriera y corrí y corrí... y ahora no sé dónde estoy.";
+        case 3: return "Estaba juntando hongos con la abuela y ella se cayó por una barranca. La llamé mucho... no me contesta.";
+        case 4: return "Me mandaron a llevarle la comida al leñador y agarré el sendero equivocado. Ya no sé cuál es el bueno.";
+        case 5: return "Vi una lucecita que bailaba entre los árboles y la seguí. Cuando se apagó... ya no sabía volver.";
+        case 6: return "Los chicos del pueblo me desafiaron a pasar la noche en el bosque. Oí aullidos y escapé... para el lado equivocado.";
+        case 7: return "Mi carruaje volcó. Los guardias pelearon con algo enorme y yo huí entre los árboles. Mi familia pagará bien si me lleváis a salvo.";
+        case 8: return "Me escapé de mi institutriz para ver la feria del pueblo y tomé un atajo. Fue una pésima idea, lo admito.";
+        case 9: return "Salí de cacería con mi tío. El caballo se espantó, me tiró al suelo y se fue al galope. Estoy solo desde entonces.";
+        case 10: return "Me raptaron para pedir un rescate a mi familia. Esta noche se emborracharon y logré escaparme. Por favor, no dejéis que me encuentren.";
+    }
+    return "Me perdí... y tengo mucho miedo.";
+}
+
+string NIN_llanto();
+string NIN_llanto() {
+    switch( Random( 4 ) ) {
+        case 0: return "¡Ayuda! ¿Hay alguien ahí?";
+        case 1: return "*solloza* Quiero volver a casa...";
+        case 2: return "¡Por favor! ¡Que alguien me ayude!";
+    }
+    return "*llora en voz baja*";
+}
+
+string NIN_pregunta( int n );
+string NIN_pregunta( int n ) {
+    if( n == 0 ) return "Siento algo extraño en ti. ¿Quién eres en realidad?";
+    if( n == 1 ) return "No me mientas. Hay algo oscuro dentro de ti.";
+    return "Deja de fingir. Sé perfectamente lo que eres.";
+}
+
+string NIN_negativa( int n );
+string NIN_negativa( int n ) {
+    if( n == 0 ) return "¿Q-qué? Soy... soy solo un niño. Quiero volver a casa.";
+    return "¡No sé de qué hablas! Me estás asustando...";
+}
+
+/////////////////////////////// huida ////////////////////////////////////////////
+
+// (definida en qst_inc: QST_huirDeHostiles) corre en sentido contrario del hostil mas cercano a menos de NIN_DIST_HUIDA.
+
+int NIN_visto( object nino );
+int NIN_visto( object nino ) {
+    object area = GetArea( nino );
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( GetArea( c ) == area && !GetIsDM( c ) && GetObjectSeen( nino, c ) )
+            return TRUE;
+        c = GetNextPC();
+    }
+    return FALSE;
+}
+
+void NIN_avisarArea( object area, string sMsg );
+void NIN_avisarArea( object area, string sMsg ) {
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( GetArea( c ) == area )
+            SendMessageToPC( c, sMsg );
+        c = GetNextPC();
+    }
+}
+
+void NIN_avisarMiembros( object nino, string sChat, string sFlot );
+void NIN_avisarMiembros( object nino, string sChat, string sFlot ) {
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( NIN_esMiembro( nino, c ) )
+            QST_avisar( c, sChat, sFlot );
+        c = GetNextPC();
+    }
+}
+
+/////////////////////////////// fin /////////////////////////////////////////////
+
+// Libera a los miembros y al area. bDestruir: el nino desaparece.
+void NIN_terminar( object nino, int bDestruir );
+void NIN_terminar( object nino, int bDestruir ) {
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( GetLocalObject( c, "NINnino" ) == nino )
+            DeleteLocalObject( c, "NINnino" );
+        c = GetNextPC();
+    }
+    object area = GetLocalObject( nino, "NINorigen" );
+    NIN_restaurarArea( area, TRUE ); // antes de soltar el area: el spawn que genera no puede volver a tirar otro nino
+    if( GetLocalObject( area, "NINnino" ) == nino )
+        DeleteLocalObject( area, "NINnino" );
+    DeleteLocalString( nino, "NINid" ); // corta el pulso
+    if( bDestruir ) {
+        object oMaestro = GetMaster( nino );
+        if( GetIsObjectValid( oMaestro ) )
+            RemoveHenchman( oMaestro, nino );
+        SetPlotFlag( nino, FALSE );
+        AssignCommand( nino, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+        DestroyObject( nino, 0.5 );
+    }
+}
+
+// Abandonado o muerto: grito en el area (no en todo el servidor).
+void NIN_gritoFinal( object nino );
+void NIN_gritoFinal( object nino ) {
+    NIN_avisarArea( GetArea( nino ), "A lo lejos se oye el grito desgarrador de un niño... que se apaga de golpe." );
+    NIN_terminar( nino, TRUE );
+}
+
+void NIN_llegar( object nino );
+void NIN_llegar( object nino ) {
+    object area = GetArea( nino );
+    int nXp = NIN_XP_POR_MAPA * GetLocalInt( nino, "NINdist" );
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( GetArea( c ) == area && NIN_esMiembro( nino, c ) ) {
+            Experience_dar( c, nXp );
+            SendMessageToPC( c, "Misión cumplida: " + GetName( nino ) + " está a salvo. Recibes " + IntToString( nXp ) + " de experiencia." );
+            NIN_enfriar( c );
+        }
+        c = GetNextPC();
+    }
+    AssignCommand( nino, SpeakString( "¡Gracias, gracias! Desde aquí ya sé volver." ) );
+    object oMaestro = GetMaster( nino );
+    if( GetIsObjectValid( oMaestro ) )
+        RemoveHenchman( oMaestro, nino );
+    AssignCommand( nino, ClearAllActions( TRUE ) );
+    AssignCommand( nino, ActionMoveAwayFromLocation( GetLocation( nino ), FALSE, 20.0 ) );
+    SetLocalInt( nino, "NINfase", 0 );
+    DelayCommand( 6.0, NIN_terminar( nino, TRUE ) );
+}
+
+/////////////////////////////// el demonio ///////////////////////////////////////
+
+void NIN_limpiarDemonio( object area, string sId );
+void NIN_limpiarDemonio( object area, string sId ) {
+    if( GetLocalString( area, "QSTid" ) == sId )
+        QST_deshacerZona( area, TRUE );
+}
+
+// Revela al demonio en el lugar del nino. FALSE si no se pudo (area ocupada por otra mision o sin criatura del SGE): se reintenta.
+int NIN_revelar( object nino, string sFrase );
+int NIN_revelar( object nino, string sFrase ) {
+    if( GetLocalInt( nino, "NINrevelado" ) || !GetLocalInt( nino, "NINdemonio" ) )
+        return FALSE;
+    object area = GetArea( nino );
+    if( GetLocalString( area, "QSTid" ) != "" || GetLocalInt( area, "QSTcazaAlt" ) || GetLocalInt( area, "QSTescApag" ) || GetLocalString( area, "TABid" ) != "" )
+        return FALSE;
+    string sId = GetLocalString( nino, "NINid" );
+    object pc = GetMaster( nino );
+    if( !GetIsObjectValid( pc ) ) pc = GetLocalObject( nino, "NINpj" );
+    // los PJ del area quedan anotados (por si se revela antes de aceptarlo)
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( GetArea( c ) == area && !GetIsDM( c ) && GetFactionEqual( c, pc ) )
+            NIN_anotar( nino, c );
+        c = GetNextPC();
+    }
+    if( GetLocalObject( area, "NINnino" ) == nino ) // area de origen: primero vuelve su CR (el demonio se arma con el suyo)
+        NIN_restaurarArea( area, FALSE );
+    location l = GetLocation( nino );
+    SetLocalInt( area, "QSTcrForzado", NIN_nivelGrupo( pc ) + 2 );
+    SetLocalInt( area, "QSTforzarSolo", TRUE );
+    SetLocalInt( area, "QSTsinExtras", TRUE );
+    SetLocalLocation( area, "QSTjefeLoc", l );
+    string sSge = Random( 2 ) == 0 ? "sgedemonios" : "sgediablos";
+    object oDem = QST_prepararZona( area, sId, sSge );
+    if( !GetIsObjectValid( oDem ) )
+        oDem = QST_prepararZona( area, sId, sSge == "sgedemonios" ? "sgediablos" : "sgedemonios" );
+    DeleteLocalInt( area, "QSTcrForzado" );
+    DeleteLocalInt( area, "QSTforzarSolo" );
+    DeleteLocalInt( area, "QSTsinExtras" );
+    DeleteLocalLocation( area, "QSTjefeLoc" );
+    if( !GetIsObjectValid( oDem ) )
+        return FALSE;
+    SetLocalInt( nino, "NINrevelado", TRUE );
+    AssignCommand( nino, SpeakString( sFrase ) );
+    NIN_avisarArea( area, GetName( nino ) + ": " + sFrase );
+    ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SUMMON_GATE ), l );
+    ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), l );
+    SetLocalString( oDem, "NINid", sId );
+    SetLocalString( oDem, "NINmiembros", GetLocalString( nino, "NINmiembros" ) );
+    SetLocalInt( oDem, "NINxp", NIN_XP_POR_MAPA * GetLocalInt( nino, "NINdist" ) );
+    NIN_avisarMiembros( nino, "¡No era un niño! Un demonio se alza entre el humo.", "¡Un demonio!" );
+    AssignCommand( area, DelayCommand( 1800.0, NIN_limpiarDemonio( area, sId ) ) ); // si nadie lo mata, la zona vuelve a la normalidad
+    NIN_terminar( nino, TRUE );
+    return TRUE;
+}
+
+// Muerte de una criatura (qst_muerte, una vez por PJ en el area): el demonio paga la XP del viaje a cada miembro, una vez.
+void NIN_onMuerteCriatura( object criatura, object m );
+void NIN_onMuerteCriatura( object criatura, object m ) {
+    string sId = GetLocalString( criatura, "NINid" );
+    if( sId == "" || GetIsDM( m ) || FindSubString( GetLocalString( criatura, "NINmiembros" ), "|" + QST_clave( m ) + "|" ) == -1
+        || GetLocalInt( criatura, "NINpago_" + QST_clave( m ) ) )
+        return;
+    SetLocalInt( criatura, "NINpago_" + QST_clave( m ), TRUE );
+    int nXp = GetLocalInt( criatura, "NINxp" );
+    Experience_dar( m, nXp );
+    SendMessageToPC( m, "Has acabado con el demonio que se hacía pasar por un niño. Recibes " + IntToString( nXp ) + " de experiencia." );
+    NIN_enfriar( m );
+    object area = GetArea( criatura );
+    if( GetLocalString( area, "QSTid" ) == sId )
+        AssignCommand( area, DelayCommand( 5.0, NIN_limpiarDemonio( area, sId ) ) );
+}
+
+// Intento de teleport de un miembro (rdo_spellhook via qst_nino_tp): con el demonio, el hechizo se contrarresta y se revela.
+int NIN_onTeleport( object pc );
+int NIN_onTeleport( object pc ) {
+    object nino = GetLocalObject( pc, "NINnino" );
+    if( !GetIsObjectValid( nino ) || !GetLocalInt( nino, "NINdemonio" ) || GetLocalInt( nino, "NINrevelado" ) )
+        return FALSE;
+    SendMessageToPC( pc, GetName( nino ) + " contrarresta tu hechizo." );
+    FloatingTextStringOnCreature( "¡Hechizo contrarrestado!", pc, FALSE );
+    NIN_revelar( nino, "¿Creías que te dejaría escapar así de fácil?" );
+    return TRUE;
+}
+
+/////////////////////////////// ventana ///////////////////////////////////////////
+
+void NIN_abrir( object pc, object nino );
+void NIN_abrir( object pc, object nino ) {
+    int nTok = NuiFindWindow( pc, "qst_nin" );
+    if( nTok != 0 )
+        NuiDestroy( pc, nTok );
+    int nFase = GetLocalInt( nino, "NINfase" );
+    string sTexto = nFase == NIN_FASE_LLAMA
+        ? NIN_historia( GetLocalInt( nino, "NINhist" ), nino ) + "\n\n¿Me llevas a un lugar seguro? Por favor...\n\n(Llévalo a la zona segura más cercana. Nadie te dirá el camino.)"
+        : "¿Falta mucho? Tengo miedo...";
+    if( GetLocalString( nino, "NINultima" ) != "" ) {
+        sTexto = GetLocalString( nino, "NINultima" ) + "\n\n" + sTexto;
+        DeleteLocalString( nino, "NINultima" );
+    }
+    json jFila = NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( nino ) ), QST_texto( sTexto, 410.0, 200.0 ) ) );
+    json jCol = JsonArrayInsert( JsonArray(), jFila );
+    if( nFase == NIN_FASE_LLAMA ) {
+        jCol = JsonArrayInsert( jCol, QST_boton( "qst_nin_llevar", "Ven conmigo, te llevaré a un lugar seguro.", 550.0 ) );
+        jCol = JsonArrayInsert( jCol, QST_boton( "qst_nin_dejar", "Lo siento, no puedo ayudarte.", 550.0 ) );
+    }
+    else
+        jCol = JsonArrayInsert( jCol, QST_boton( "qst_nin_ok", "Ya falta poco. Quédate cerca.", 550.0 ) );
+    if( GetLocalInt( nino, "NINde_" + QST_clave( pc ) ) && !GetLocalInt( nino, "NINrevelado" ) )
+        jCol = JsonArrayInsert( jCol, QST_boton( "qst_nin_preg", NIN_pregunta( GetLocalInt( nino, "NINpreg" ) ), 550.0 ) );
+    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( GetName( nino ) ), NuiRect( -1.0, -1.0, 580.0, 400.0 ),
+        JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
+    NuiCreate( pc, jVentana, "qst_nin" );
+    SetLocalObject( pc, "QSTnpcVentana", nino );
+}
+
+void NIN_pulso( string sId );
+
+void NIN_aceptar( object pc, object nino );
+void NIN_aceptar( object pc, object nino ) {
+    if( GetLocalInt( nino, "NINfase" ) != NIN_FASE_LLAMA )
+        return;
+    SetLocalInt( nino, "NINfase", NIN_FASE_LLEVA );
+    AddHenchman( pc, nino );
+    object area = GetArea( nino );
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( GetArea( c ) == area && !GetIsDM( c ) && GetFactionEqual( c, pc ) )
+            NIN_anotar( nino, c );
+        c = GetNextPC();
+    }
+    NIN_avisarMiembros( nino, "Misión: lleva a " + GetName( nino ) + " a la zona segura más cercana. Si muere, la misión fracasa.", "Nueva misión" );
+    AssignCommand( nino, SpeakString( "¡Gracias! Me quedo cerquita, lo prometo." ) );
+    float fVuelta = IntToFloat( 10 + Random( 11 ) ); // el SGE del area vuelve en 10 a 20 s
+    AssignCommand( area, DelayCommand( fVuelta, NIN_restaurarArea( area, TRUE ) ) );
+}
+
+void NIN_rechazar( object pc, object nino );
+void NIN_rechazar( object pc, object nino ) {
+    if( GetLocalInt( nino, "NINfase" ) != NIN_FASE_LLAMA )
+        return;
+    SetLocalInt( nino, "NINfase", NIN_FASE_SOLO );
+    AssignCommand( nino, SpeakString( "Por favor... no me dejéis aquí..." ) );
+    AssignCommand( nino, ClearAllActions( TRUE ) );
+    AssignCommand( nino, ActionMoveAwayFromObject( pc, FALSE, 15.0 ) );
+    object area = GetArea( nino );
+    float fVuelta = IntToFloat( 10 + Random( 11 ) );
+    AssignCommand( area, DelayCommand( fVuelta, NIN_restaurarArea( area, TRUE ) ) );
+}
+
+void NIN_preguntar( object pc, object nino );
+void NIN_preguntar( object pc, object nino ) {
+    if( !GetLocalInt( nino, "NINde_" + QST_clave( pc ) ) || GetLocalInt( nino, "NINrevelado" ) )
+        return;
+    int n = GetLocalInt( nino, "NINpreg" );
+    if( n >= 2 ) {
+        if( NIN_revelar( nino, "Muy bien... ya no tiene sentido seguir fingiendo." ) )
+            return;
+        SetLocalString( nino, "NINultima", NIN_negativa( 1 ) );
+    }
+    else {
+        SetLocalInt( nino, "NINpreg", n + 1 );
+        SetLocalString( nino, "NINultima", NIN_negativa( n ) );
+    }
+    NIN_abrir( pc, nino );
+}
+
+void NIN_onNui( object pc, object nino, string sElem );
+void NIN_onNui( object pc, object nino, string sElem ) {
+    if( !GetIsObjectValid( nino ) || GetLocalString( nino, "NINid" ) == "" )
+        return;
+    if( sElem == "qst_nin_llevar" ) NIN_aceptar( pc, nino );
+    else if( sElem == "qst_nin_dejar" ) NIN_rechazar( pc, nino );
+    else if( sElem == "qst_nin_preg" ) NIN_preguntar( pc, nino );
+}
+
+// Clic en el nino (qst_onconv).
+void NIN_hablar( object pc, object nino );
+void NIN_hablar( object pc, object nino ) {
+    int nFase = GetLocalInt( nino, "NINfase" );
+    if( nFase == NIN_FASE_SOLO ) {
+        AssignCommand( nino, SpeakString( "*te mira con los ojos llenos de lágrimas y se aleja*" ) );
+        return;
+    }
+    if( nFase == NIN_FASE_LLEVA && !NIN_esMiembro( nino, pc ) ) {
+        AssignCommand( nino, SpeakString( "Ya me están llevando a casa." ) );
+        return;
+    }
+    if( nFase == NIN_FASE_LLAMA && !GetFactionEqual( pc, GetLocalObject( nino, "NINpj" ) ) ) {
+        AssignCommand( nino, SpeakString( "*se esconde, asustado*" ) );
+        return;
+    }
+    AssignCommand( nino, SetFacingPoint( GetPosition( pc ) ) );
+    NIN_abrir( pc, nino );
+}
+
+/////////////////////////////// pulso ///////////////////////////////////////////////
+
+// Senales del demonio (fases 1 y 2): Detectar el mal (habilita las preguntas), Vision verdadera; en la fase 2, un PJ bajo el 60 %.
+void NIN_senales( object nino );
+void NIN_senales( object nino ) {
+    if( !GetLocalInt( nino, "NINdemonio" ) || GetLocalInt( nino, "NINrevelado" ) )
+        return;
+    object area = GetArea( nino );
+    object grupo = GetLocalObject( nino, "NINpj" );
+    int bLleva = GetLocalInt( nino, "NINfase" ) == NIN_FASE_LLEVA;
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( GetArea( c ) == area && !GetIsDM( c ) && !GetIsDead( c ) && ( NIN_esMiembro( nino, c ) || GetFactionEqual( c, grupo ) ) ) {
+            if( NIN_veVerdad( c ) && GetDistanceBetween( c, nino ) < 30.0 ) {
+                SendMessageToPC( c, "Con la visión verdadera lo ves tal cual es: " + GetName( nino ) + " no es un niño. Es un demonio." );
+                if( NIN_revelar( nino, "Ahora que puedes verme, no tiene sentido ocultarme." ) )
+                    return;
+            }
+            string sK = "NINde_" + QST_clave( c );
+            if( !GetLocalInt( nino, sK ) && GetHasSpellEffect( NIN_SPELL_DETECTAR_MAL, c ) ) {
+                SetLocalInt( nino, sK, TRUE );
+                SendMessageToPC( c, "Sientes una presencia maligna muy fuerte emanando de " + GetName( nino ) + ". Quizá deberías hablar con él." );
+            }
+            if( bLleva && NIN_esMiembro( nino, c ) && GetCurrentHitPoints( c ) * 100 < GetMaxHitPoints( c ) * NIN_HP_REVELA ) {
+                if( NIN_revelar( nino, "Estaba esperando este momento." ) )
+                    return;
+            }
+        }
+        c = GetNextPC();
+    }
+}
+
+object NIN_heredero( object nino );
+object NIN_heredero( object nino ) {
+    object area = GetArea( nino );
+    object oOtro = OBJECT_INVALID;
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( !GetIsDM( c ) && !GetIsDead( c ) && NIN_esMiembro( nino, c ) ) {
+            SetLocalObject( c, "NINnino", nino ); // por si se reconecto
+            if( GetArea( c ) == area )
+                return c;
+            if( !GetIsObjectValid( oOtro ) )
+                oOtro = c;
+        }
+        c = GetNextPC();
+    }
+    return oOtro;
+}
+
+void NIN_pulso( string sId ) {
+    object nino = OBJECT_SELF;
+    if( GetLocalString( nino, "NINid" ) != sId || GetIsDead( nino ) )
+        return;
+    int nFase = GetLocalInt( nino, "NINfase" );
+    int nN = GetLocalInt( nino, "NINn" ) + 1;
+    SetLocalInt( nino, "NINn", nN );
+    object area = GetArea( nino );
+    if( nFase == NIN_FASE_LLAMA ) {
+        NIN_senales( nino );
+        if( GetLocalString( nino, "NINid" ) != sId ) return;
+        if( !QST_huirDeHostiles( nino ) ) {
+            object grupo = GetLocalObject( nino, "NINpj" );
+            object pc = GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, nino );
+            if( GetIsObjectValid( pc ) && GetDistanceBetween( pc, nino ) < 6.0 && GetFactionEqual( pc, grupo ) && !GetLocalInt( nino, "NINhablo" ) ) {
+                SetLocalInt( nino, "NINhablo", TRUE );
+                AssignCommand( nino, SetFacingPoint( GetPosition( pc ) ) );
+                NIN_abrir( pc, nino );
+            }
+            else if( nN % 3 == 0 )
+                AssignCommand( nino, SpeakString( NIN_llanto() ) );
+        }
+        if( nN > 150 || ( nN > 15 && !NIN_visto( nino ) && !GetIsObjectValid( GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, nino ) ) ) ) {
+            // nadie lo ayudo en 5 minutos o se fueron todos: abandonado
+            SetLocalInt( nino, "NINfase", NIN_FASE_SOLO );
+            NIN_restaurarArea( area, TRUE );
+        }
+    }
+    else if( nFase == NIN_FASE_LLEVA ) {
+        object pc = GetMaster( nino );
+        if( !GetIsObjectValid( pc ) ) {
+            pc = NIN_heredero( nino );
+            if( GetIsObjectValid( pc ) ) {
+                AddHenchman( pc, nino );
+                SendMessageToPC( pc, GetName( nino ) + " ahora te sigue a ti." );
+                DeleteLocalInt( nino, "NINsinDueno" );
+            }
+            else if( GetLocalInt( nino, "NINsinDueno" ) + 1 > 150 ) { // 5 minutos sin nadie del grupo conectado
+                NIN_terminar( nino, TRUE );
+                return;
+            }
+            else
+                SetLocalInt( nino, "NINsinDueno", GetLocalInt( nino, "NINsinDueno" ) + 1 );
+        }
+        NIN_senales( nino );
+        if( GetLocalString( nino, "NINid" ) != sId ) return;
+        if( GetArea( nino ) != GetLocalObject( nino, "NINareaUlt" ) ) {
+            SetLocalObject( nino, "NINareaUlt", area );
+            if( GetLocalInt( area, "QSTciudad" ) ) {
+                if( !GetLocalInt( nino, "NINdemonio" ) || !NIN_revelar( nino, "Maldita sea... no pienso entrar ahí." ) )
+                    NIN_llegar( nino );
+                return;
+            }
+            if( GetLocalInt( nino, "NINdemonio" ) ) {
+                NIN_ciudadCercana( area );
+                int nFalta = GetLocalInt( GetModule(), "NINdist" );
+                if( nFalta >= 0 && nFalta <= NIN_DIST_REVELA )
+                    SetLocalInt( nino, "NINcerca", TRUE );
+            }
+        }
+        if( GetLocalInt( nino, "NINcerca" ) && NIN_revelar( nino, "Maldita sea, esperaba que algo os debilitara... pero no puedo demorarlo más." ) )
+            return;
+        if( GetIsObjectValid( pc ) && !QST_huirDeHostiles( nino ) ) {
+            if( GetArea( pc ) != area ) {
+                int nLejos = GetLocalInt( nino, "NINlejos" ) + 1;
+                if( nLejos >= 2 ) {
+                    nLejos = 0;
+                    QST_escJuntoA( nino, pc );
+                }
+                SetLocalInt( nino, "NINlejos", nLejos );
+            }
+            else {
+                DeleteLocalInt( nino, "NINlejos" );
+                if( GetDistanceBetween( nino, pc ) > 4.0 && GetCurrentAction( nino ) == ACTION_INVALID )
+                    AssignCommand( nino, ActionMoveToObject( pc, TRUE, 2.5 ) );
+            }
+        }
+    }
+    else if( nFase == NIN_FASE_SOLO ) {
+        QST_huirDeHostiles( nino );
+        int nNoVisto = NIN_visto( nino ) ? 0 : GetLocalInt( nino, "NINnoVisto" ) + 1;
+        SetLocalInt( nino, "NINnoVisto", nNoVisto );
+        if( nNoVisto >= 2 || nN > 300 ) {
+            NIN_gritoFinal( nino );
+            return;
+        }
+    }
+    else
+        return;
+    DelayCommand( NIN_PULSO, NIN_pulso( sId ) );
+}
+
+// Muerte del nino (qst_nino_muerte).
+void NIN_onMuerteNino( object nino );
+void NIN_onMuerteNino( object nino ) {
+    if( GetLocalString( nino, "NINid" ) == "" )
+        return;
+    if( GetLocalInt( nino, "NINfase" ) == NIN_FASE_LLEVA )
+        NIN_avisarMiembros( nino, GetName( nino ) + " ha muerto. La misión ha fracasado.", "Misión fallida" );
+    NIN_avisarArea( GetArea( nino ), "Un grito de niño se apaga de golpe." );
+    NIN_terminar( nino, FALSE );
+}
+
+/////////////////////////////// aparicion /////////////////////////////////////////////
+
+object NIN_crear( object area, object pc, int nDist, int bDbg );
+object NIN_crear( object area, object pc, int nDist, int bDbg ) {
+    int bNoble = Random( 100 ) < 40;
+    int nHist = bNoble ? 7 + Random( 4 ) : 1 + Random( 6 );
+    string sRes = bNoble ? "dr_noble" + IntToString( 1 + Random( 4 ) ) : ( Random( 2 ) == 0 ? "plebeyo" : "plebeyo001" );
+    location l = QST_ubicCerca( GetLocation( pc ), 14.0, IntToFloat( Random( 360 ) ) );
+    object o = CreateObject( OBJECT_TYPE_CREATURE, sRes, l, FALSE, "QSTnino" );
+    if( !GetIsObjectValid( o ) )
+        return OBJECT_INVALID;
+    if( !GetIsObjectValid( GetItemInSlot( INVENTORY_SLOT_CHEST, o ) ) ) {
+        object oRopa = CreateItemOnObject( "nw_cloth001", o );
+        if( GetIsObjectValid( oRopa ) ) {
+            SetDroppableFlag( oRopa, FALSE );
+            AssignCommand( o, ActionEquipItem( oRopa, INVENTORY_SLOT_CHEST ) );
+        }
+    }
+    object it = GetFirstItemInInventory( o ); // el nino no tira nada
+    while( GetIsObjectValid( it ) ) {
+        SetDroppableFlag( it, FALSE );
+        it = GetNextItemInInventory( o );
+    }
+    string sNombre = GetGender( o ) == GENDER_FEMALE ? RandomName( NAME_FIRST_HUMAN_FEMALE ) : RandomName( NAME_FIRST_GENERIC_MALE );
+    if( bNoble )
+        sNombre += " de " + RandomName( NAME_LAST_HUMAN );
+    SetName( o, sNombre );
+    SetLocalInt( o, "TieneNombrePropio", TRUE );
+    SetObjectVisualTransform( o, OBJECT_VISUAL_TRANSFORM_SCALE, 0.65 );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_HEARTBEAT, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_NOTICE, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_SPELLCASTAT, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_MELEE_ATTACKED, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DAMAGED, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DISTURBED, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_END_COMBATROUND, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_RESTED, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_USER_DEFINED_EVENT, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_onconv" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DEATH, "qst_nino_muerte" );
+    AssignCommand( o, ClearAllActions( TRUE ) );
+    string sId = "NIN" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
+    SetLocalString( o, "NINid", sId );
+    SetLocalInt( o, "NINnpc", TRUE );
+    SetLocalInt( o, "NINfase", NIN_FASE_LLAMA );
+    SetLocalInt( o, "NINdist", nDist );
+    SetLocalInt( o, "NINhist", nHist );
+    SetLocalObject( o, "NINpj", pc );
+    SetLocalObject( o, "NINorigen", area );
+    SetLocalObject( o, "NINareaUlt", area );
+    // demonio: 10 %, salvo que alguien del grupo en el area ya tenga Vision verdadera o Detectar el mal (debug: forzado con qst_debug_forzar tipo 5)
+    int bDem = Random( 100 ) < NIN_PROB_DEMONIO;
+    QST_dbgLeer( pc );
+    int bForzado = bDbg && GetLocalInt( pc, "QSTdbgTipo" ) == 5 && GetLocalInt( pc, "QSTdbgSub" ) > 0;
+    if( bForzado )
+        bDem = GetLocalInt( pc, "QSTdbgSub" ) == 2;
+    else if( bDem ) {
+        object c = GetFirstPC();
+        while( GetIsObjectValid( c ) ) {
+            if( GetArea( c ) == area && GetFactionEqual( c, pc ) && ( NIN_veVerdad( c ) || GetHasSpellEffect( NIN_SPELL_DETECTAR_MAL, c ) ) )
+                bDem = FALSE;
+            c = GetNextPC();
+        }
+    }
+    SetLocalInt( o, "NINdemonio", bDem );
+    SetLocalObject( area, "NINnino", o );
+    QST_dbg( pc, "nino perdido: " + ( bDem ? "DEMONIO" : "nino" ) + ", zona segura a " + IntToString( nDist ) + " mapas" );
+    AssignCommand( o, DelayCommand( 1.0, NIN_pulso( sId ) ) );
+    return o;
+}
+
+// Entrada de un PJ a un area con spawn (RS_onPcEntersArea, via qst_nino_enter), antes de generar el spawn.
+void NIN_onEnter( object area, object pc );
+void NIN_onEnter( object area, object pc ) {
+    if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) )
+        return;
+    // tira el primer PJ del grupo que entra a un area vacia (NIN_areaApta exige el area pasiva)
+    int bDbg = QST_esDebug( pc );
+    if( !bDbg ) {
+        if( !GetLocalInt( pc, "NINlisto" ) )
+            return;
+        if( NIN_xpPromedio( pc ) <= NIN_XP_MIN_TRANS )
+            return;
+        if( Random( 100 ) >= NIN_PROB )
+            return;
+    }
+    object m = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( m ) ) {
+        if( GetIsObjectValid( GetLocalObject( m, "NINnino" ) ) )
+            return; // ya llevan uno
+        m = GetNextFactionMember( pc, TRUE );
+    }
+    if( !NIN_areaApta( area, pc, bDbg ) ) {
+        QST_dbg( pc, "nino perdido: el area no sirve" );
+        return;
+    }
+    if( !bDbg && NIN_enfriado( pc ) )
+        return;
+    object ciudad = NIN_ciudadCercana( area );
+    int nDist = GetLocalInt( GetModule(), "NINdist" );
+    if( !GetIsObjectValid( ciudad ) || nDist < NIN_DIST_MIN ) {
+        QST_dbg( pc, "nino perdido: la zona segura queda a menos de " + IntToString( NIN_DIST_MIN ) + " mapas" );
+        return;
+    }
+    // el encuentro se consume: hace falta otro descanso
+    m = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( m ) ) {
+        DeleteLocalInt( m, "NINlisto" );
+        m = GetNextFactionMember( pc, TRUE );
+    }
+    // se apaga el SGE del area mientras dura el encuentro
+    SetLocalInt( area, "NINapagada", TRUE );
+    SetLocalInt( area, "NINcrOrig", GetLocalInt( area, RS_crArea_PN ) );
+    SetLocalInt( area, RS_crArea_PN, 0 );
+    if( !GetIsObjectValid( NIN_crear( area, pc, nDist, bDbg ) ) )
+        NIN_restaurarArea( area, FALSE );
+}

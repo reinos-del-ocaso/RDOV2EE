@@ -4,4 +4,5 @@ void main() {
     object miembro = GetLocalObject( GetModule(), "QSTmiembro" );
     QST_onMuerteCriatura( OBJECT_SELF, miembro );
     TAB_onMuerteCriatura( OBJECT_SELF, miembro );
+    NIN_onMuerteCriatura( OBJECT_SELF, miembro ); // (12/2026) demonio del nino perdido
 }

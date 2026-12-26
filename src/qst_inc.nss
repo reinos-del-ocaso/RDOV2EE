@@ -176,6 +176,20 @@ int QST_nivelPj( object pc ) {
 const int QST_ORO_POR_XP = 2;
 // (12/2026) Plazo de la mision de jefe: base + 4 minutos por cada area por encima de QST_JEFE_DIST_MIN.
 void QST_ocultarJefe( object area, object oJefe ); // (12/2026) definida junto a QST_heartbeatPJ
+// (12/2026) mision del nino perdido (qst_nino_inc, incluido al final)
+void NIN_hablar( object pc, object nino );
+void NIN_onNui( object pc, object nino, string sElem );
+
+// (12/2026) Huida: si hay un hostil a menos de 20 m (una bola de fuego), corre en sentido contrario. Nino perdido y escolta.
+int QST_huirDeHostiles( object o );
+int QST_huirDeHostiles( object o ) {
+    object h = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, o, 1, CREATURE_TYPE_IS_ALIVE, TRUE );
+    if( !GetIsObjectValid( h ) || GetDistanceBetween( o, h ) > 20.0 )
+        return FALSE;
+    AssignCommand( o, ClearAllActions( TRUE ) );
+    AssignCommand( o, ActionMoveAwayFromObject( h, TRUE, 30.0 ) );
+    return TRUE;
+}
 // (12/2026) Jefe oculto: mientras esta oculto, el OnEnter del area pasa a qst_jefe_enter (corre el original y lo revela
 // en el acto al entrar el dueno). Esto devuelve el script original.
 void QST_restaurarEnter( object area );
@@ -983,13 +997,18 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     if( sSge == "" )
         return OBJECT_INVALID;
     object oSonda = OBJECT_INVALID;
-    if( GetLocalInt( area, "QSTmsjSalidaOk" ) ) // emboscada del mensajero: el jefe espera junto a la salida
+    location lJefeLoc = GetLocalLocation( area, "QSTjefeLoc" ); // (12/2026) opcion: el jefe aparece en ese lugar (demonio del nino perdido)
+    if( GetAreaFromLocation( lJefeLoc ) == area )
+        oSonda = CreateObject( OBJECT_TYPE_CREATURE, QST_SONDA, lJefeLoc, FALSE, "QST_sonda" );
+    if( !GetIsObjectValid( oSonda ) && GetLocalInt( area, "QSTmsjSalidaOk" ) ) // emboscada del mensajero: el jefe espera junto a la salida
         oSonda = CreateObject( OBJECT_TYPE_CREATURE, QST_SONDA, GetLocalLocation( area, "QSTmsjSalida" ), FALSE, "QST_sonda" );
     if( !GetIsObjectValid( oSonda ) )
         oSonda = QST_sondaAzar( area );
     if( !GetIsObjectValid( oSonda ) )
         return OBJECT_INVALID;
-    QST_limpiarSpawnPrevio( area ); // (12/2026) nada del spawn anterior queda sumado al encuentro
+    int bSinExtras = GetLocalInt( area, "QSTsinExtras" ); // (12/2026) opcion: sin limpiar el spawn previo ni grupos extra (demonio del nino perdido)
+    if( !bSinExtras )
+        QST_limpiarSpawnPrevio( area ); // (12/2026) nada del spawn anterior queda sumado al encuentro
 
     // marcar la zona: CR efectivo (con el fta) +2 y fta en 0 mientras dura, sin refuerzos, activa (asi un PJ
     // que entre no genera el spawn inicial)
@@ -1118,7 +1137,8 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalObject( area, "QSTjefe", oJefe );
     // (12/2026) otros grupos comunes en la zona, separados del jefe: salen con el CR propio de la zona, no con el subido del jefe
     SetLocalInt( area, RS_crArea_PN, nCr );
-    QST_gruposExtra( area, sSge, lSondaJefe );
+    if( !bSinExtras )
+        QST_gruposExtra( area, sSge, lSondaJefe );
     SetLocalInt( area, RS_crArea_PN, nForz > 0 ? nForz : nCr + QST_SUBA_CR ); // la zona sigue subida mientras dura la mision
     // (12/2026) opcion: marca de area QSTocultarJefe (la pone quien llama, hoy solo la mision de jefe): ver QST_ocultarJefe
     if( GetLocalInt( area, "QSTocultarJefe" ) )
@@ -3411,6 +3431,10 @@ void QST_escPulso( string sId ) {
     object area = GetLocalObject( npc, "QSTarea" );
     int nN = GetLocalInt( npc, "QSTescN" ) + 1;
     SetLocalInt( npc, "QSTescN", nN );
+    if( nFase != 4 && QST_huirDeHostiles( npc ) ) { // (12/2026) huye de lo hostil que se le acerca (salvo hablando con el lider)
+        DelayCommand( 3.0, QST_escPulso( sId ) );
+        return;
+    }
     if( nFase == 1 && GetIsObjectValid( pc ) && !GetIsDead( pc ) ) {
         if( GetArea( pc ) != GetArea( npc ) ) {
             // los asociados sin script de IA no cruzan solos las transiciones
@@ -3483,6 +3507,11 @@ void QST_onConversacion();
 void QST_onConversacion() {
     object npc = OBJECT_SELF;
     object oHablante = GetLastSpeaker();
+    if( GetLocalInt( npc, "NINnpc" ) ) { // (12/2026) nino perdido (qst_nino_inc)
+        if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
+            NIN_hablar( oHablante, npc );
+        return;
+    }
     if( GetIsObjectValid( GetLocalObject( npc, "QSTmsjH" ) ) ) { // destinatario de una correspondencia: dialogo normal
         if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
             QST_msjConversar( oHablante, npc );
@@ -3559,6 +3588,10 @@ void QST_onNui() {
     }
     else if( sElem == "qst_msj_ok" )
         NuiDestroy( pc, nTok );
+    else if( GetStringLeft( sElem, 8 ) == "qst_nin_" ) { // (12/2026) nino perdido
+        NuiDestroy( pc, nTok );
+        NIN_onNui( pc, npc, sElem );
+    }
     else if( GetStringLeft( sElem, 9 ) == "qst_resc_" ) {
         NuiDestroy( pc, nTok );
         int nResc = sElem == "qst_resc_pagar" ? 0 : ( sElem == "qst_resc_persuadir" ? 1 : ( sElem == "qst_resc_enganar" ? 2 : ( sElem == "qst_resc_intimidar" ? 3 : 4 ) ) );
@@ -3580,4 +3613,5 @@ void QST_onModuleLoad() {
     ExecuteScript( "grm_load", GetModule() ); // gremios de jugadores (grm_inc)
 }
 
-#include "qst_msj_inc"
+#include "qst_msj_inc"
+#include "qst_nino_inc" // (12/2026) mision del nino perdido

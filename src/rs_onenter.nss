@@ -179,6 +179,11 @@ void RS_onPcEntersArea( object pc ) {
         SetLocalObject( OBJECT_SELF, "QSTmsjPj", pc );
         ExecuteScript( "qst_msj_area", OBJECT_SELF );
     }
+    // (12/2026) mision del nino perdido: antes del spawn puede apagar el SGE del area y crear al nino (qst_nino_inc)
+    if( !GetIsDM(pc) && GetIsPC(pc) ) {
+        SetLocalObject( OBJECT_SELF, "NINpjEntra", pc );
+        ExecuteScript( "qst_nino_enter", OBJECT_SELF );
+    }
     if( !GetIsDM(pc) ) {
         string sge = GetLocalString( OBJECT_SELF, RS_sge_PN );
         if( sge == "" && GetLocalInt( OBJECT_SELF, RS_crArea_PN ) > 1 ) { // se compara con uno y no con cero porque el uno se usa para las áreas que no asimilan la XP transitoria al dormir.

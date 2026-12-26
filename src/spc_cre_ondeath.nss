@@ -60,12 +60,13 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
         // Va por un script aparte (qst_muerte) porque qst_inc incluye a spc_inc.
         object areaMuerte = GetArea( criaturaAgredida );
         int bTab = GetLocalString( criaturaAgredida, "TABid" ) != "";
+        int bNin = GetLocalString( criaturaAgredida, "NINid" ) != ""; // (12/2026) demonio del nino perdido: cuenta estar en el area
         object miembroQst = GetFirstPC();
         while( GetIsObjectValid( miembroQst ) ) {
-            if( GetArea( miembroQst ) == areaMuerte && ( bTab || GetLocalString( miembroQst, "QSTid" ) != "" ) ) {
+            if( GetArea( miembroQst ) == areaMuerte && ( bTab || bNin || GetLocalString( miembroQst, "QSTid" ) != "" ) ) {
                 object liderQst = GetFactionLeader( miembroQst );
                 string sQstM = GetLocalString( miembroQst, "QSTid" );
-                if( liderQst == liderEquipoAgresor || GetLocalInt( criaturaAgredida, GetName( liderQst, TRUE ) + SPC_danioAcumulado_FIELD ) > 0
+                if( bNin || liderQst == liderEquipoAgresor || GetLocalInt( criaturaAgredida, GetName( liderQst, TRUE ) + SPC_danioAcumulado_FIELD ) > 0
                     || ( sQstM != "" && GetLocalString( criaturaAgredida, "QSTid" ) == sQstM ) ) {
                     SetLocalObject( GetModule(), "QSTmiembro", miembroQst );
                     ExecuteScript( "qst_muerte", criaturaAgredida );
