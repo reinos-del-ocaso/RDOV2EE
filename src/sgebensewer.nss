@@ -20,6 +20,9 @@ void main() {
                 "001,M,018,110,????????,rat003           " // Rata negra D&D (CR 1/6, 2 pg)
                 + "001,M,018,110,????????,rata001          " // Rata
                 + "002,M,018,110,????????,rata002          " // Rata Negra
+                + "001,L,018,150,????????,natural001       " // Rata terrible (lider)
+                + "001,L,018,150,????????,ratdire002       " // Rata terrible (lider)
+                , 1.1, 1.5 // 1.5: con CR 2 el lider necesita lugar para al menos 2 seguidores
             );
         } else if( selector <= 10 ) {
             fae = RS_generarMezclado(
