@@ -245,6 +245,7 @@ void QST_msjSinIA( object o ) {
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "" );
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_onconv" );
     SetPlotFlag( o, TRUE );
+    SetActionMode( o, ACTION_MODE_DETECT, FALSE ); // (12/2026) las copias de guardias en modo detectar caminaban
     AssignCommand( o, ClearAllActions( TRUE ) );
 }
 
@@ -452,7 +453,6 @@ void QST_msjArrestar( object real, object impostor ) {
         object g = QST_msjCrearGuardia( area, QST_ubicCerca( GetLocation( impostor ), 10.0, IntToFloat( i * 120 + Random( 60 ) ) ), "QSTmsjGuardia" );
         if( !GetIsObjectValid( g ) )
             continue;
-        ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectMovementSpeedIncrease( 50 ) ), g );
         AssignCommand( g, ActionForceMoveToObject( impostor, TRUE, 1.5, 6.0 ) );
         if( i == 0 )
             DelayCommand( 2.0, AssignCommand( g, SpeakString( "¡Quieto! Vienes con nosotros." ) ) );
@@ -541,6 +541,12 @@ void QST_msjSqlTabla() {
     SqlStep( q );
 }
 
+// entrada 4 de "rdo_mision": entregada la carta, falta el mensajero con la respuesta (la 2 o la 3 la reemplazan)
+void QST_msjDiarioEspera( object pc );
+void QST_msjDiarioEspera( object pc ) {
+    AddJournalQuestEntry( QST_DIARIO, 4, pc, FALSE, FALSE, TRUE );
+}
+
 void QST_msjEntregar( object pc, object npc ) {
     object holder = GetLocalObject( npc, "QSTmsjH" );
     if( !GetIsObjectValid( holder ) || GetLocalObject( holder, "QSTdueno" ) != pc || !QST_msjTieneCarta( pc ) )
@@ -563,6 +569,7 @@ void QST_msjEntregar( object pc, object npc ) {
     SendMessageToPC( pc, "Has entregado la correspondencia." );
     QST_salirMiembro( pc, FALSE );
     QST_terminar( holder, FALSE );
+    QST_msjDiarioEspera( pc );
 }
 
 void QST_msjVentana( object pc, object npc, string sTexto );
@@ -677,8 +684,10 @@ void QST_msjPulsoPj( object pc ) {
         QST_msjSqlTabla();
         sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT 1 FROM qst_msj WHERE clave = @c;" );
         SqlBindString( q, "@c", QST_clave( pc ) );
-        if( SqlStep( q ) )
+        if( SqlStep( q ) ) {
             SetLocalInt( pc, "QSTmsjRes", TRUE );
+            QST_msjDiarioEspera( pc ); // el diario no sobrevive a una reconexion
+        }
     }
     // correspondencia de una mision que ya termino (o de una sesion anterior): desaparece
     object oCarta = GetItemPossessedBy( pc, QST_MSJ_ITEM );
