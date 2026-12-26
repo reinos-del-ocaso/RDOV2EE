@@ -1,4 +1,4 @@
-# Arreglos de criaturas (rs_ade.nss) - generado de 55267e96
+# Arreglos de criaturas (rs_ade.nss) - generado de c1dc5a25
 
 Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ver references/rs-sge.md.
 
@@ -165,4 +165,4 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Menores_BosqueDia_getVariado` | 3200 | 1,2 | 6 | rs_ade |
 | `ADE_Menores_BosqueNoche_getVariado` | 3212 | 2 | 4 | rs_ade |
 | `ADE_Menores_QuebradasDia_getVariado` | 3222 | 1,2 | 3 | rs_ade, rs_fge_inc |
-| `ADE_Menores_QuebradasNoche_getVariado` | 3231 | 1,2 | 6 | rs_ade, rs_fge_inc |
+| `ADE_Menores_QuebradasNoche_getVariado` | 3231 | 1,2 | 5 | rs_ade, rs_fge_inc |

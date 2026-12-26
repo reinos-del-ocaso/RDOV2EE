@@ -3234,7 +3234,6 @@ string ADE_Menores_QuebradasNoche_getVariado() {
     arregloDVDs +=  "001,M,030,110,????????,btlfire001       "; // Escarabajo de fuego
     arregloDVDs +=  "001,M,030,110,????????,zep_scorpg004    "; // Escorpión mediano
     arregloDVDs +=  "001,M,030,110,????????,zep_giantantw001 "; // Hormiga obrera
-    arregloDVDs +=  "002,M,030,110,????????,zep_meddesert001 "; // Víbora del desierto
     arregloDVDs +=  "002,M,030,110,????????,btlbomb001       "; // Escarabajo bombardero
     arregloDVDs +=  "002,M,030,110,????????,zep_gantsoldi001 "; // Hormiga soldado
     return arregloDVDs;

@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de 55267e96; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de c1dc5a25; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
