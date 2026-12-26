@@ -6,6 +6,7 @@
 const int    QST_MSJ_PLAZO         = 900;   // 15 minutos
 const int    QST_MSJ_PLAZO_EXTRA   = 120;   // +2 minutos por cada mapa mas alla de QST_MSJ_DIST
 const int    QST_MSJ_DIST          = 5;
+const int    QST_MSJ_DIST_MAX      = 30;    // (12/2026) busqueda de ruta: Benzor-Trommel son ~17 mapas y Benzor-Tobaro ~22 (QST_DIST_AREAS no alcanzaba)
 const int    QST_MSJ_XP_MIN        = 1000;
 const int    QST_MSJ_XP_MAX        = 1500;
 const int    QST_MSJ_XP_EXTRA      = 100;   // por cada mapa mas alla de QST_MSJ_DIST
@@ -197,7 +198,7 @@ int QST_msjOfrecer( object pc, int nNivel ) {
     SetLocalString( npc, "QSTmsjSena", QST_msjFrase( nFrase ) );
     SetLocalString( npc, "QSTmsjFalsa", QST_msjFrase( ( nFrase + 1 + Random( QST_MSJ_FRASES - 1 ) ) % QST_MSJ_FRASES ) );
 
-    int nDist = QST_camino( GetArea( pc ), dest );
+    int nDist = QST_camino( GetArea( pc ), dest, QST_MSJ_DIST_MAX );
     SetLocalInt( npc, "QSTdist", nDist );
     SetLocalString( npc, "QSTcamino", GetLocalString( GetModule(), "QSTcamino" ) );
     int nExtra = nDist > QST_MSJ_DIST ? nDist - QST_MSJ_DIST : 0;
@@ -900,7 +901,7 @@ void QST_msjMarcarSalida( object pc, object area, object destino ) {
         "SELECT v.b, MIN(r.d) AS dd FROM qst_vec v JOIN r ON r.ref = v.b WHERE v.a = @cur GROUP BY v.b ORDER BY dd LIMIT 1;" );
     SqlBindString( q, "@dest", GetResRef( destino ) );
     SqlBindString( q, "@cur", GetResRef( area ) );
-    SqlBindInt( q, "@max", QST_DIST_AREAS + 1 );
+    SqlBindInt( q, "@max", QST_MSJ_DIST_MAX );
     if( !SqlStep( q ) )
         return;
     string sSiguiente = SqlGetString( q, 0 );

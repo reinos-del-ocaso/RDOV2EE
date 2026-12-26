@@ -1,4 +1,4 @@
-# Indice de `rs` (generado de aab1aaed; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de ca43680e; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rs_ade.nss (3241 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
@@ -598,20 +598,21 @@ incluye: prc_inc_spells
 - L47 `void ControlledRegeneration(object oTarget, int nRegenRate)`
 - L67 `void main()`
 
-## rs_sgeinterface.nss (370 lineas)
+## rs_sgeinterface.nss (400 lineas)
 _Package: RandomSpawn - SGE interface | Author: Inquisidor | Descripcon: Toda area que pretenda generar RandomSpawn tiene un scrip asociado que | se encarga de generar encuentros con criaturas correspondientes al area. Este script,_
 incluye: rs_itf, location_tools, area_generic, dice_roll_check, resourceslist, rs_vida_inc
 - L39 `float RS_getPoderRelativoBase(int crArea)`
 - L58 `struct RS_DatosSGE RS_getDatosSGE_sinUbicacion(float factorPoderEncuentro=1.0, float factorPremio=1.0)`
 - L117 `float RS_distanciaPjMasCercano(location ubicacion)`
-- L135 `struct RS_DatosSGE RS_generarUbicacionSGE(struct RS_DatosSGE datosSGE)`
-- L202 `struct RS_DatosSGE RS_getDatosSGE(float factorPoderEncuentro=1.0, float factorPremio=1.0)`
-- L211 `object RS_crearCriatura(string plantilla, location ubicacion)`
-- L220 `struct RS_DatosSGE RS_setFaccion(struct RS_DatosSGE datosSGE, int faccionId)`
-- L227 `void RS_setInitalBehavior(object target, int initiativeDc, int spotDc, int listenDc)`
-- L245 `void RS_setLootCorpseMethod()`
-- L260 `void RS_marcarCriatura(struct RS_DatosSGE datosSGE, object criatura, float fraccionAporteEncuentro)`
-- L345 `void RS_copiarMarcasCriatura(object criaturaOrigen, object criaturaDestino)`
+- L135 `location RS_ubicacionEmboscada(location lPj, float fMinima, float fMarco, location lDefecto)`
+- L162 `struct RS_DatosSGE RS_generarUbicacionSGE(struct RS_DatosSGE datosSGE)`
+- L232 `struct RS_DatosSGE RS_getDatosSGE(float factorPoderEncuentro=1.0, float factorPremio=1.0)`
+- L241 `object RS_crearCriatura(string plantilla, location ubicacion)`
+- L250 `struct RS_DatosSGE RS_setFaccion(struct RS_DatosSGE datosSGE, int faccionId)`
+- L257 `void RS_setInitalBehavior(object target, int initiativeDc, int spotDc, int listenDc)`
+- L275 `void RS_setLootCorpseMethod()`
+- L290 `void RS_marcarCriatura(struct RS_DatosSGE datosSGE, object criatura, float fraccionAporteEncuentro)`
+- L375 `void RS_copiarMarcasCriatura(object criaturaOrigen, object criaturaDestino)`
 - L20 struct `RS_DatosSGE`
 consts: RS_PLANTILLA_SONDA, RS_INTENTOS_UBICACION_SONDA, RS_FRACCION_DISTANCIA_MINIMA_SONDA
 

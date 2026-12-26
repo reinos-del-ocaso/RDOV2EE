@@ -609,21 +609,23 @@ object QST_elegirFuente( object zona ) {
 
 // Camino mas corto de 'origen' a 'destino' por el grafo de areas. Devuelve la cantidad de pasos y deja
 // en la variable local del modulo "QSTcamino" los pasos con su rumbo (ver QST_paso), separados por ", ".
-int QST_camino( object origen, object destino );
-int QST_camino( object origen, object destino ) {
+// (12/2026) nMax: profundidad maxima de la busqueda (0 = QST_DIST_AREAS + 1). Mas lejos devuelve 0 pasos y camino vacio.
+int QST_camino( object origen, object destino, int nMax = 0 );
+int QST_camino( object origen, object destino, int nMax = 0 ) {
+    if( nMax <= 0 ) nMax = QST_DIST_AREAS + 1;
     object oMod = GetModule();
     string sDest = GetResRef( destino );
     string sCur = GetResRef( origen );
     string sCamino = "";
     int nPasos = 0;
     string sAnterior = "";
-    while( sCur != sDest && nPasos < QST_DIST_AREAS + 2 ) {
+    while( sCur != sDest && nPasos < nMax + 1 ) {
         sqlquery q = SqlPrepareQueryObject( oMod,
             "WITH RECURSIVE r(ref, d) AS (SELECT @dest, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
             "SELECT v.b, MIN(r.d) AS dd FROM qst_vec v JOIN r ON r.ref = v.b WHERE v.a = @cur GROUP BY v.b ORDER BY dd LIMIT 1;" );
         SqlBindString( q, "@dest", sDest );
         SqlBindString( q, "@cur", sCur );
-        SqlBindInt( q, "@max", QST_DIST_AREAS + 1 );
+        SqlBindInt( q, "@max", nMax );
         if( !SqlStep( q ) )
             break;
         string sDe = sCur;
