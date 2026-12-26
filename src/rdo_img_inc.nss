@@ -94,6 +94,11 @@ int RDO_imgAbsorbe(object oObjetivo, object oAtacante)
     SendMessageToPC(oAtacante, "Le pegaste a una ilusión.");
     SendMessageToPC(oObjetivo, "Una de tus imágenes recibió el ataque. " +
         (n == 1 ? "No te quedan imágenes." : (n == 2 ? "Te queda " : "Te quedan ") + RDO_imgTexto(n - 1)));
+    if (n == 1) // (12/2026) era la última: se termina el efecto y que se vea
+    {
+        RDO_imgBorrar(oObjetivo);
+        FloatingTextStringOnCreature("Imagen múltiple terminó.", oObjetivo, FALSE);
+    }
     return TRUE;
 }
 
