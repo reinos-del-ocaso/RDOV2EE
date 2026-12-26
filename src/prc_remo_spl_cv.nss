@@ -81,8 +81,7 @@ int BuildSpellChoiceList(object oPC)
 		effect e = GetFirstEffect(oTarget);
 		while (GetIsEffectValid(e))
 		{
-			if (GetEffectCreator(e) == oPC)
-				AgregarConjuro(oPC, GetEffectSpellId(e));
+			AgregarConjuro(oPC, RDO_CancelSpellMio(oPC, e)); // incluye lo que viene de mis áreas
 			e = GetNextEffect(oTarget);
 		}
 	}

@@ -19,17 +19,23 @@ int RDO_CancelSpellDeArea( object oAoE ) {
     return GetLocalInt( oAoE, "X2_AoE_SpellID" );
 }
 
-// Quita de oTarget los efectos de conjuros puestos por oPC. nSpell = RDO_CANCEL_TODOS para cualquiera.
-void RDO_CancelQuitar( object oPC, object oTarget, int nSpell, int bSoloNegativos = FALSE ) {
-    effect e = GetFirstEffect( oTarget );
-    while( GetIsEffectValid( e ) ) {
-        int nId = GetEffectSpellId( e );
-        if( nId >= 0 && GetEffectCreator( e ) == oPC
-            && ( nSpell == RDO_CANCEL_TODOS || nId == nSpell )
-            && ( !bSoloNegativos || RDO_CancelEsNegativo( nId ) ) )
-            RemoveEffect( oTarget, e );
-        e = GetNextEffect( oTarget );
-    }
+// El área mía que puso este efecto (telaraña, grasa...), o OBJECT_INVALID
+object RDO_CancelAreaDelEfecto( object oPC, effect e ) {
+    object o = GetEffectCreator( e );
+    if( GetIsObjectValid( o ) && GetObjectType( o ) == OBJECT_TYPE_AREA_OF_EFFECT && GetAreaOfEffectCreator( o ) == oPC )
+        return o;
+    return OBJECT_INVALID;
+}
+
+// Conjuro del efecto si es mío (lanzado directo o desde un área mía); -1 si no lo es
+int RDO_CancelSpellMio( object oPC, effect e ) {
+    object oAoE = RDO_CancelAreaDelEfecto( oPC, e );
+    if( GetEffectCreator( e ) != oPC && !GetIsObjectValid( oAoE ) )
+        return -1;
+    int nId = GetEffectSpellId( e );
+    if( nId < 0 && GetIsObjectValid( oAoE ) )
+        nId = RDO_CancelSpellDeArea( oAoE );
+    return nId;
 }
 
 // Quita lo que el área le dejó puesto a las criaturas cercanas
@@ -44,6 +50,39 @@ void RDO_CancelRestosDeArea( object oAoE ) {
             e = GetNextEffect( o );
         }
         o = GetNextObjectInShape( SHAPE_SPHERE, RDO_CANCEL_RADIO * 2.0, l );
+    }
+}
+
+// Termina un área: saca lo que dejó puesto y la borra
+void RDO_CancelTerminarArea( object oAoE ) {
+    if( !GetIsObjectValid( oAoE ) )
+        return;
+    RDO_CancelRestosDeArea( oAoE );
+    DestroyObject( oAoE );
+}
+
+// Quita de oTarget los efectos de conjuros míos. nSpell = RDO_CANCEL_TODOS para cualquiera.
+// Si el efecto viene de un área mía (o hay una del mismo conjuro encima), el área también se termina.
+// Las áreas se terminan con DelayCommand: así se puede llamar dentro de un recorrido de formas.
+void RDO_CancelQuitar( object oPC, object oTarget, int nSpell, int bSoloNegativos = FALSE ) {
+    effect e = GetFirstEffect( oTarget );
+    while( GetIsEffectValid( e ) ) {
+        int nId = RDO_CancelSpellMio( oPC, e );
+        if( nId >= 0 && ( nSpell == RDO_CANCEL_TODOS || nId == nSpell )
+            && ( !bSoloNegativos || RDO_CancelEsNegativo( nId ) ) ) {
+            object oAoE = RDO_CancelAreaDelEfecto( oPC, e );
+            if( GetIsObjectValid( oAoE ) )
+                DelayCommand( 0.0, RDO_CancelTerminarArea( oAoE ) );
+            int i = 1;
+            oAoE = GetNearestObject( OBJECT_TYPE_AREA_OF_EFFECT, oTarget, i );
+            while( GetIsObjectValid( oAoE ) && GetDistanceBetween( oTarget, oAoE ) <= RDO_CANCEL_RADIO ) {
+                if( GetAreaOfEffectCreator( oAoE ) == oPC && RDO_CancelSpellDeArea( oAoE ) == nId )
+                    DelayCommand( 0.0, RDO_CancelTerminarArea( oAoE ) );
+                oAoE = GetNearestObject( OBJECT_TYPE_AREA_OF_EFFECT, oTarget, ++i );
+            }
+            RemoveEffect( oTarget, e );
+        }
+        e = GetNextEffect( oTarget );
     }
 }
 
@@ -62,7 +101,6 @@ void RDO_CancelQuitarAreas( object oPC, location l, int nSpell ) {
         string sVar = "RDOCancelA" + IntToString( --n );
         oAoE = GetLocalObject( oPC, sVar );
         DeleteLocalObject( oPC, sVar );
-        RDO_CancelRestosDeArea( oAoE );
-        DestroyObject( oAoE );
+        RDO_CancelTerminarArea( oAoE );
     }
 }
