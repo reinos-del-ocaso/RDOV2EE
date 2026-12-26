@@ -17,7 +17,6 @@ void main() {
     case 0:
     case 1:
         arregloDMDs += "001,A,????????????????,rata001          "; // "animal / other / Rata"
-        arregloDMDs += "002,A,????????????????,rata003          "; // "animal / other / Rata(Terrible)"
         RS_generarGrupo( datosSGE, arregloDMDs, 1.0, 0.1, 1, 0.5, 1, 0.2 );
         break;
 
