@@ -13,14 +13,21 @@ void main() {
     float fae;
     do {
         int selector = Random(20);
-        if( selector <= 10 ) {
+        // (12/2026) ratas: la tabla de alimanias empieza en CR 3 y con el fta aqui no salia ninguna
+        if( selector <= 5 ) {
+            fae = RS_generarMezclado(
+                datosSGE,
+                "001,M,018,110,????????,rata001          " // Rata
+                + "002,M,018,110,????????,rata002          " // Rata Negra
+                + "003,M,018,110,????????,rat002           " // Rata D&D
+            );
+        } else if( selector <= 10 ) {
             fae = RS_generarMezclado(
                 datosSGE,
                 ADE_Insect_Spider_getVariado()
                 + ADE_Animales_Alimanias_getVariado()
                 + ADE_Insects_Beetle_getVariado()
                 + ADE_Cienos_getVariado()
-                , 0.60
             );
         } else if( selector <= 14 ) {
             fae = RS_generarGrupo( datosSGE, ADE_NPC_Bandits_get() );
