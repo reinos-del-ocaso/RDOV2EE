@@ -201,6 +201,46 @@ void SUB_abrirLista(object oPJ)
     SUB_refrescar(oPJ, nTok);
 }
 
+// (12/2026) muestra como queda la balanza con ese precio y apaga el boton si pasaria del 100%.
+// Usa las mismas cuentas que SUB_comprar, que sigue siendo quien decide.
+void SUB_previaCompra(object oPJ, int nTok);
+void SUB_previaCompra(object oPJ, int nTok)
+{
+    sqlquery q = SUB_q("SELECT tipo, precio, puja, ciudad, valor, vnom FROM sub WHERE id = @i;");
+    SqlBindInt(q, "@i", GetLocalInt(oPJ, "SUBver"));
+    if (!SqlStep(q)) return;
+    int nTipo = SqlGetInt(q, 0);
+    int nPrecio = SqlGetInt(q, 1);
+    int nPuja = SqlGetInt(q, 2);
+    int nValor = SqlGetInt(q, 4);
+    int nMinima = nPuja > 0 ? nPuja + 1 + nPuja * SUB_PUJA_MINIMA / 100 : nPrecio;
+    int nOferta = nTipo == SUB_DIRECTA ? nPrecio : StringToInt(JsonGetString(NuiGetBind(oPJ, nTok, "oferta")));
+
+    struct CIB_Balance b = CIB_getBalance(GetName(oPJ, TRUE));
+    int nAhora = CIB_getBalancePorcentual(b.recibido - b.dado, b);
+    string sTexto;
+    int bPuede = FALSE;
+    if (nOferta < nMinima || nOferta > SUB_PRECIO_MAXIMO)
+        sTexto = "Tu balanza: " + IntToString(nAhora) + "%. Puja mínima: " + IntToString(nMinima) + ".";
+    else
+    {
+        int nSube = nValor - nOferta;
+        int nOtras = SUB_comprometido(GetName(oPJ, TRUE), GetLocalInt(oPJ, "SUBver"));
+        int nQueda = CIB_getBalancePorcentual(b.recibido + nSube + nOtras - b.dado, b);
+        bPuede = nSube <= 0 || SUB_admite(GetName(oPJ, TRUE), nSube + nOtras);
+        if (!bPuede && nQueda <= 100) nQueda = 101; // el porcentaje se redondea hacia abajo
+        sTexto = "Tu balanza: " + IntToString(nAhora) + "% -> " + IntToString(nQueda) + "%" +
+            (nTipo == SUB_DIRECTA ? "" : " si ganas") + (nOtras > 0 ? " con tus otras pujas" : "") + (bPuede ? "." : " (pasa del 100%).");
+        if (bPuede && !SUB_admite(SqlGetString(q, 5), SUB_neto(nOferta, SqlGetString(q, 3)) - nValor))
+        {
+            bPuede = FALSE;
+            sTexto = "La balanza de quien vende no admite cobrar tanto.";
+        }
+    }
+    NuiSetBind(oPJ, nTok, "bal", JsonString(sTexto));
+    NuiSetBind(oPJ, nTok, "puede", JsonBool(bPuede));
+}
+
 void SUB_abrirDetalle(object oPJ, int nId);
 void SUB_abrirDetalle(object oPJ, int nId)
 {
@@ -224,19 +264,27 @@ void SUB_abrirDetalle(object oPJ, int nId)
         (nPuja > 0 ? "Puja actual: " + IntToString(nPuja) : "Puja inicial: " + IntToString(nPrecio))));
     jCol = JsonArrayInsert(jCol, SUB_texto("Termina en " + SUB_plazo(SqlGetInt(q, 5) - SUB_ahora()) +
         ". Publicado en " + SUB_nombreCiudad(SqlGetString(q, 6)) + "."));
-    if (SqlGetString(q, 8) == SUB_clave(oPJ))
+    int bMia = SqlGetString(q, 8) == SUB_clave(oPJ);
+    if (!bMia)
+        jCol = JsonArrayInsert(jCol, NuiHeight(NuiLabel(NuiBind("bal"), JsonInt(NUI_HALIGN_LEFT), JsonInt(NUI_VALIGN_MIDDLE)), 24.0));
+    if (bMia)
         jCol = JsonArrayInsert(jCol, NuiEnabled(SUB_boton("Retirar publicación", "s_quitar", 200.0), JsonBool(nPuja == 0)));
     else if (nTipo == SUB_DIRECTA)
-        jCol = JsonArrayInsert(jCol, SUB_boton("Comprar por " + IntToString(nPrecio), "s_comprar", 220.0));
+        jCol = JsonArrayInsert(jCol, NuiEnabled(SUB_boton("Comprar por " + IntToString(nPrecio), "s_comprar", 220.0), NuiBind("puede")));
     else
     {
         if (SqlGetString(q, 10) == SUB_clave(oPJ))
             jCol = JsonArrayInsert(jCol, SUB_texto("Vas ganando."));
         jCol = JsonArrayInsert(jCol, SUB_fila2(NuiHeight(NuiWidth(NuiTextEdit(JsonString("Tu puja"), NuiBind("oferta"), 9, FALSE), 140.0), 32.0),
-            SUB_boton("Pujar", "s_comprar", 100.0)));
+            NuiEnabled(SUB_boton("Pujar", "s_comprar", 100.0), NuiBind("puede"))));
     }
-    int nTok = SUB_abrirVentana(oPJ, SUB_V_VER, SqlGetString(q, 0), jCol, 440.0, 460.0);
+    int nTok = SUB_abrirVentana(oPJ, SUB_V_VER, SqlGetString(q, 0), jCol, 440.0, 500.0);
     NuiSetBind(oPJ, nTok, "oferta", JsonString(IntToString(nMinima)));
+    if (!bMia)
+    {
+        SUB_previaCompra(oPJ, nTok);
+        NuiSetBindWatch(oPJ, nTok, "oferta", TRUE);
+    }
 }
 
 void SUB_abrirInventario(object oPJ);
@@ -351,6 +399,11 @@ void SUB_onNui()
         NuiSetBind(oPJ, nTok, "opdias", SUB_opcionesDias(nTipo));
         if (nTipo != SUB_DIRECTA && JsonGetInt(NuiGetBind(oPJ, nTok, "dias")) == 30)
             NuiSetBind(oPJ, nTok, "dias", JsonInt(7));
+        return;
+    }
+    if (sVentana == SUB_V_VER && NuiGetEventType() == "watch" && NuiGetEventElement() == "oferta")
+    {
+        SUB_previaCompra(oPJ, nTok);
         return;
     }
     if (NuiGetEventType() != "click")

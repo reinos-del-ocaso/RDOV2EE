@@ -188,11 +188,30 @@ int SUB_admite(string sNombre, int nSube)
     return CIB_examinarPosibilidadAdquirir(CIB_getBalance(sNombre), nSube);
 }
 
+// (12/2026) lo que ya tiene comprometido en pujas que va ganando (sin contar la publicacion nId):
+// sin esto, varias pujas baratas pasarian el tope una por una.
+int SUB_comprometido(string sNombre, int nId);
+int SUB_comprometido(string sNombre, int nId)
+{
+    sqlquery q = SUB_q("SELECT COALESCE(SUM(MAX(valor - puja, 0)), 0) FROM sub WHERE pnom = @n AND puja > 0 AND id != @i;");
+    SqlBindString(q, "@n", sNombre);
+    SqlBindInt(q, "@i", nId);
+    return SqlStep(q) ? SqlGetInt(q, 0) : 0;
+}
+
 void SUB_balanza(string sNombre, int nRecibe, int nDa);
 void SUB_balanza(string sNombre, int nRecibe, int nDa)
 {
     CIB_registrarAdquisicion(CIB_getBalance(sNombre), nRecibe);
     CIB_registrarPerdida(CIB_getBalance(sNombre), nDa);
+    if (nRecibe <= 0 && nDa <= 0) return;
+    // (12/2026) avisa como queda, si el PJ esta conectado
+    object oPC = GetFirstPC();
+    while (GetIsObjectValid(oPC) && GetName(oPC, TRUE) != sNombre)
+        oPC = GetNextPC();
+    if (!GetIsObjectValid(oPC)) return;
+    struct CIB_Balance b = CIB_getBalance(sNombre);
+    SendMessageToPC(oPC, "Tu balanza de intercambio quedó en " + IntToString(CIB_getBalancePorcentual(b.recibido - b.dado, b)) + "%.");
 }
 
 /////////////////////////////// entregas //////////////////////////////////////
@@ -477,7 +496,8 @@ string SUB_comprar(object oPJ, int nId, int nOferta)
         if (nOferta < nMinima) return "La puja mínima es " + IntToString(nMinima) + ".";
         if (nOferta > SUB_PRECIO_MAXIMO) return "Es demasiado.";
     }
-    if (!SUB_admite(GetName(oPJ, TRUE), nValor - nOferta))
+    int nSube = nValor - nOferta;
+    if (nSube > 0 && !SUB_admite(GetName(oPJ, TRUE), nSube + SUB_comprometido(GetName(oPJ, TRUE), nId)))
         return "Tu balanza de intercambio está muy elevada para recibir este objeto a ese precio.";
     if (!SUB_admite(sVendNom, SUB_neto(nOferta, sCiudad) - nValor))
         return "La balanza de quien vende no admite cobrar tanto.";

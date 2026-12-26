@@ -13,6 +13,17 @@ Autores: Inquisidor y Dragoncin
 #include "Nigromancia_inc"
 #include "Carreta_enter_h"
 
+// (12/2026) Dentro de la carreta la camara queda cerca; def_area_onexit la libera
+const float CARRETA_CAMARA_DIST = 5.0; // metros
+
+void Carreta_fijarCamara( object oPC ) {
+    if( GetArea( oPC ) != OBJECT_SELF )
+        return;
+    SetCameraLimits( oPC, -1.0, -1.0, CARRETA_CAMARA_DIST, CARRETA_CAMARA_DIST );
+    AssignCommand( oPC, SetCameraFacing( -1.0, CARRETA_CAMARA_DIST, -1.0 ) );
+    SetLocalInt( oPC, "CarretaCamara", TRUE );
+}
+
 void main() {
     object enteringObject = GetEnteringObject();
 
@@ -35,6 +46,8 @@ void main() {
                 SendMessageToPC(enteringObject, "Este area es segura para desloguear");
 
             Nigromancia_onAreaEnter( enteringObject );
+
+            DelayCommand( 1.0, Carreta_fijarCamara( enteringObject ) );
         }
 
         Carreta_onPcEntersArea();

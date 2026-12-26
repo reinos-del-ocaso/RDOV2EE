@@ -31,6 +31,7 @@
 #include "inc_ca_arma"
 #include "rdo_nomileg_inc"
 #include "rdo_rehacer_inc"
+#include "rdo_nwnx_inc"
 
 // Prepara un personaje recien creado
 void prepararPersonajeNivel1(object oPC);
@@ -74,6 +75,8 @@ void main()
             RDO_nomEntrar( oPC ); // (12/2026) nombres de jugadores (NWNX Rename)
         // (12/2026) los personajes anteriores a PRC8 se rehacen (rdo_rehacer_inc); con eso no hace falta migrarlos
         bViejo = RDO_rehacerEntrar( oPC );
+        // (12/2026) Montar (27134) es de nivel 1: se la devuelve a quien no la tenga (necesita NWNX Creature)
+        DelayCommand( 3.0, RDO_doteAgregar( oPC, 27134 ) );
         if( !RDO_rehacerActivo() )
             DelayCommand( 2.0, ExecuteScript( "rdo_migrar", oPC ) ); // (12/2026) numeros de dotes y conjuros de PRC8
         if( bViejo )

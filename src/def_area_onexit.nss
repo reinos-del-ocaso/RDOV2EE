@@ -16,6 +16,10 @@ void main() {
     if (GetIsPC(exitingObject) && !GetIsDM(exitingObject)) {
         Skills_Sinergy_areaOnExit( exitingObject );
         Nigromancia_onAreaExit( exitingObject );
+        if( GetLocalInt( exitingObject, "CarretaCamara" ) ) { // (12/2026) libera la camara de la carreta
+            DeleteLocalInt( exitingObject, "CarretaCamara" );
+            SetCameraLimits( exitingObject );
+        }
     }
 
     MagiaMuerta_onAreaExit( exitingObject );

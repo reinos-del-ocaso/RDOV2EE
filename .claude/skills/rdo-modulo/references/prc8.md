@@ -104,4 +104,4 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
   (paso final de `Tools/prc8/mezcla.py`; fallaba en Spellsword y otras 22 clases).
 - Los escudos conservan el `ReqFeat` de PRC8: `competencias_inc.nss` presta la competencia en la piel (como con las armaduras) y aplica la penalizacion a quien no la tiene de verdad. No quitar ese prestamo.
 - `Tools/prc8/ajustes.py` (lo ejecuta `mezcla.py` al final): textos que quedaban con la numeracion de PRC8 (columnas `hint`, `crafteddescription`, `gamestring`, `short`, `baseitemstatref`; se agregan al final del TLK para no mover los demas),
-  Circulo magico (conjuros 103-106, deshabilitados) sin nivel en `spells.2da` y `cls_spell_*`, dominios Mal/Bien con Animar muertos/Rezo, y sin consejos de carga de PRC8.
+  Circulo magico (conjuros 103-106, deshabilitados) sin nivel en `spells.2da` y `cls_spell_*`, dominios Mal/Bien con Animar muertos/Rezo, sin consejos de carga de PRC8, y la lanza (fila 58) sin `WeaponWield` 4 para usarla con escudo.

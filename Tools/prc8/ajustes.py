@@ -62,3 +62,6 @@ _L = _leer('out/loadhints.2da')
 _filas = [l for l in _L[3:] if l.strip() and not re.match(r'\s*\d+\s+PRC', l)]
 _L = _L[:3] + [re.sub(r'^(\s*)\d+', lambda m, n=n: m.group(1) + str(n), l) for n, l in enumerate(_filas)] + ['']
 _guardar('out/loadhints.2da', _L)
+
+# 3) La lanza (fila 58) se usa con una mano y escudo: sin empunadura de asta, como en PRC8
+_editar('out/baseitems.2da', lambda i, f: {'weaponwield': '****'} if i == 58 else {})
