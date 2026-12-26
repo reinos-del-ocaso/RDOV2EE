@@ -17,7 +17,7 @@ Indices: `indice/rs.md`, `indice/sge.md` (zona -> areas -> tablas ADE usadas), `
 
 | funcion | usa tabla | que hace |
 |---|---|---|
-| `RS_generarGrupo(datos, arregloDMDs, faeBuscado=1.0, tol=0.08, ignoranMax=1, filtroFaeMax=0.5, ignoranMin=0, filtroFaeMin=0.16)` | DMD (ordenada por CR) | sortea criaturas elegibles hasta llegar a `faeBuscado`; completa con la mas cercana |
+| `RS_generarGrupo(datos, arregloDMDs, faeBuscado=1.0, tol=0.08, ignoranMax=1, filtroFaeMax=1.1, ignoranMin=0, filtroFaeMin=0.16)` | DMD (ordenada por CR) | sortea criaturas elegibles hasta llegar a `faeBuscado`; completa con la mas cercana |
 | `RS_generarSolitario(datos, arreglo, fae=1.0, tol=0.2)` | DMD | una sola criatura, la mas cercana al FAE pedido (busqueda binaria) |
 | `RS_generarMezclado(datos, arregloDVDs, faeMaximo=1.1, faeBuscado=1.0, tol=0.1)` | DVD ("Variado") | mezcla grupos de distinto tipo; no exige orden |
 | `RS_generarGrupoHomogeneo`, `RS_generarCriatura` | - | una plantilla, N copias |
@@ -29,7 +29,8 @@ Ejemplo verificado: hormiga trabajadora `in001` (CR 3) en un encuentro CR 9 -> F
 
 Filtros de `RS_generarGrupo` (por criatura, sobre su FAE):
 - `filtroFaeCriaturaMin` = 0.16: se descartan criaturas con FAE menor. **0.192 > 0.16 -> la hormiga CR3 SI es elegible en un area CR 9.** Subir el minimo reduce cuantas criaturas debiles pueden salir.
-- `filtroFaeCriaturaMax` = 0.5: se descartan las de FAE mayor (las `ignoranFiltroFaeCriaturaMax` primeras lo ignoran; los lideres con sequito tambien).
+- `filtroFaeCriaturaMax` = 1.1 (era 0.5 hasta 12/2026): no hay tope de medio encuentro por criatura; no volver a ponerlo. Se descartan las de FAE mayor (las `ignoranFiltroFaeCriaturaMax` primeras lo ignoran; los lideres con sequito tambien).
+- El `fta` negativo baja el CR objetivo: en zonas muy negativas las tablas pueden quedarse sin criaturas elegibles.
 - Lideres (`L`): salen solo si entran al menos 2 seguidores en el FAE que falta; el sequito completa el grupo. El relleno final no usa lideres.
 
 ## Formato de descriptor (40 caracteres fijos, ver `rs_sgetools.nss` ~L380 y ~L607)

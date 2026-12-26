@@ -389,8 +389,8 @@ struct RS_CotasDmdMasCercano RS_acotarDmdMasCercano( int dificultadEncuentro, st
 // Tipos de DMD definidos: (por ahora hay uno solo)
 // "A": la plantilla designada debe ser de una criatura cuyo CR real (no necesariamente el indicado en la plantilla de la criatura) sea el especificado en el campo CR del DMD. No usa datos propios, por ende son ignorados. Ejemplo de DMD: "123,045,A,????????????,nombreResRef     " ---> CR=12.3, tope del porcentaje aporte acumulado=45%, nombre de la plantilla de criatur="nombreResRef"
 float RS_generarSolitario( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeSolitarioBuscado=1.0, float toleranciaFaeSolitarioBuscado=0.2 );
-float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriaturaMax=1, float filtroFaeCriaturaMax=0.5, int ignoranFiltroFaeCriaturaMin=0, float filtroFaeCriaturaMin=0.16 );
-float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriaturaMax=1, float filtroFaeCriaturaMax=0.5, int ignoranFiltroFaeCriaturaMin=0, float filtroFaeCriaturaMin=0.16 ) {
+float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriaturaMax=1, float filtroFaeCriaturaMax=1.1, int ignoranFiltroFaeCriaturaMin=0, float filtroFaeCriaturaMin=0.16 );
+float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriaturaMax=1, float filtroFaeCriaturaMax=1.1, int ignoranFiltroFaeCriaturaMin=0, float filtroFaeCriaturaMin=0.16 ) {
     // (12/2026) Misiones de NPC (qst_inc): con la marca de area "QSTsolo" el encuentro es una sola criatura;
     // "QSTsoloHecho" la pone RS_marcarCriatura al crearla, y desde ahi no se genera nada mas.
     if( GetLocalInt( OBJECT_SELF, "QSTsoloHecho" ) )

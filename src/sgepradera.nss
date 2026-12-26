@@ -10,13 +10,6 @@ names of the areas this script is asociated with:
 void main()
 {
     struct RS_DatosSGE datosSGE = RS_getDatosSGE();
-    float faeMaximo;
-    if( datosSGE.dificultadEncuentro <= 4 )
-        faeMaximo = 0.5;
-    else if( datosSGE.dificultadEncuentro == 5 )
-        faeMaximo = 0.7;
-    else
-        faeMaximo = 1.1;
-
-    RS_generarMezclado( datosSGE, FGE_Pradera_getVariado(), faeMaximo );
+    // (12/2026) sin tope de medio encuentro por criatura: con el CR reducido por el fta no salia nada
+    RS_generarMezclado( datosSGE, FGE_Pradera_getVariado() );
 }

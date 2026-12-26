@@ -12,5 +12,5 @@ void main() {
     struct RS_DatosSGE datosSGE = RS_getDatosSGE();
     datosSGE.faccionId = STANDARD_FACTION_HOSTILE; // clerigos, no-muertos y vampiros son de facciones distintas
     float faeNigromante = RS_generarGrupo( datosSGE, ADE_Iglesia_Bane_getCaster(), 0.25, 0.10, 0, 0.3, 3 ); // no poner casters con FAE > 30%
-    RS_generarGrupo( datosSGE, RS_ArregloDMDs_sumar( FGE_Undead_get(), ADE_Undead_Vampire_getMelee() ), 1.0 - faeNigromante, 0.1, 1, 0.5 );
+    RS_generarGrupo( datosSGE, RS_ArregloDMDs_sumar( FGE_Undead_get(), ADE_Undead_Vampire_getMelee() ), 1.0 - faeNigromante, 0.1, 1, 1.1 );
 }
