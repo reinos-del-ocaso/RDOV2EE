@@ -17,7 +17,8 @@ void main() {
         if( selector <= 5 ) {
             fae = RS_generarMezclado(
                 datosSGE,
-                "001,M,018,110,????????,rata001          " // Rata
+                "001,M,018,110,????????,rat003           " // Rata negra D&D (CR 1/6, 2 pg)
+                + "001,M,018,110,????????,rata001          " // Rata
                 + "002,M,018,110,????????,rata002          " // Rata Negra
                 + "003,M,018,110,????????,rat002           " // Rata D&D
             );
