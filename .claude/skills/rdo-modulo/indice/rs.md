@@ -1,4 +1,4 @@
-# Indice de `rs` (generado de 189e6c30; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de dafe6647; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rs_ade.nss (3196 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
@@ -579,13 +579,13 @@ _Package: RandomSpawn - Area_onExit handler | Author: Inquisidor | Version: 0.1 
 incluye: rs_inc, location_tools
 - L13 `void RS_onExit(object exitingObject)`
 
-## rs_patrulla.nss (185 lineas)
+## rs_patrulla.nss (190 lineas)
 incluye: rs_sgetools, rs_ade
 - L16 `string PAT_ciudad(int i)`
 - L35 `int PAT_buscarCiudad(object oArea)`
 - L64 `object PAT_salida(object oArea)`
 - L80 `void PAT_caminar(object oSalida)`
-- L107 `void main()`
+- L110 `void main()`
 consts: PATRULLA_FTA_MAXIMO, PATRULLA_MAX_AREAS, PATRULLA_ESPERA, PATRULLA_MINIMO, PATRULLA_PASO
 
 ## rs_regen_wounds.nss (98 lineas)

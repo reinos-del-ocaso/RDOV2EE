@@ -14,7 +14,7 @@
 	- StartDynamicConversation("prc_remo_spl_cv", OBJECT_SELF);
  */
  //:://///////////////////////////////////////////////////////////////
-#include "prc_effect_inc"
+#include "rdo_cancel_inc"
 #include "inc_dynconv"
 
 const int STAGE_ENTRY = 0;
@@ -39,32 +39,57 @@ string PRCGetSpellName(int nSpell)
 	return sName;
 }
 
-// Build list of unique self-cast active spells on oPC, one choice per spell id.
-// Returns count of unique spells found.
+// (12/2026) Conjuros míos sobre la criatura elegida, o mis áreas cerca del punto elegido (rdo_cancel_inc)
+void AgregarConjuro(object oPC, int nSpell)
+{
+	if (nSpell < 0 || array_get_int(oPC, "PC_SPELL_LIST", nSpell))
+		return;
+	if (!GetLocalInt(oPC, "RDOCancelCuantos"))
+		AddChoice("TODO", RDO_CANCEL_TODOS, oPC);
+	AddChoice(PRCGetSpellName(nSpell), nSpell, oPC);
+	array_set_int(oPC, "PC_SPELL_LIST", nSpell, 1);
+	SetLocalInt(oPC, "RDOCancelCuantos", GetLocalInt(oPC, "RDOCancelCuantos") + 1);
+}
+
 int BuildSpellChoiceList(object oPC)
 {
-	int nCount = 0;
-
+	DeleteLocalInt(oPC, "RDOCancelCuantos");
 	array_create(oPC, "PC_SPELL_LIST");
-	
-	effect e = GetFirstEffect(oPC);
-	
-	while (GetIsEffectValid(e))
+
+	if (GetLocalInt(oPC, RDO_CANCEL_AREA_LN))
 	{
-		int nSpell = GetEffectSpellId(e);
-		if (nSpell >= 0 && GetEffectCreator(e) == oPC)
+		location l = GetLocalLocation(oPC, RDO_CANCEL_LOC_LL);
+		object oAoE = GetFirstObjectInShape(SHAPE_SPHERE, RDO_CANCEL_RADIO, l, FALSE, OBJECT_TYPE_AREA_OF_EFFECT);
+		while (GetIsObjectValid(oAoE))
 		{
-			if (array_get_int(oPC, "PC_SPELL_LIST", nSpell) == 0)
+			if (GetAreaOfEffectCreator(oAoE) == oPC)
 			{
-				AddChoice(PRCGetSpellName(nSpell), nSpell, oPC);
-				array_set_int(oPC, "PC_SPELL_LIST", nSpell, 1);
-				nCount++;
+				// TODO se ofrece aunque alguna área no diga de qué conjuro es
+				if (!GetLocalInt(oPC, "RDOCancelCuantos"))
+				{
+					AddChoice("TODO", RDO_CANCEL_TODOS, oPC);
+					SetLocalInt(oPC, "RDOCancelCuantos", 1);
+				}
+				AgregarConjuro(oPC, RDO_CancelSpellDeArea(oAoE));
 			}
+			oAoE = GetNextObjectInShape(SHAPE_SPHERE, RDO_CANCEL_RADIO, l, FALSE, OBJECT_TYPE_AREA_OF_EFFECT);
 		}
-	
-		e = GetNextEffect(oPC);	
 	}
+	else
+	{
+		object oTarget = GetLocalObject(oPC, RDO_CANCEL_OBJ_LO);
+		effect e = GetFirstEffect(oTarget);
+		while (GetIsEffectValid(e))
+		{
+			if (GetEffectCreator(e) == oPC)
+				AgregarConjuro(oPC, GetEffectSpellId(e));
+			e = GetNextEffect(oTarget);
+		}
+	}
+
 	array_delete(oPC, "PC_SPELL_LIST");
+	int nCount = GetLocalInt(oPC, "RDOCancelCuantos");
+	DeleteLocalInt(oPC, "RDOCancelCuantos");
 	return nCount;
 }
 	
@@ -88,11 +113,11 @@ void main()
 
 				if (nList > 0)
 				{
-					SetHeader("Which of your active spells would you like to end:");
+					SetHeader("¿Qué conjuro tuyo querés cancelar?");
 				}
 				else
 				{
-					SetHeader("You have no self-cast active spells available to end.");
+					SetHeader("No hay conjuros tuyos para cancelar ahí.");
 				}
 
 				MarkStageSetUp(nStage, oPC);
@@ -119,7 +144,10 @@ void main()
 		if (nStage == STAGE_ENTRY)
 		{
 			// End the spell
-			PRCRemoveSpellEffects(nSpellId, oPC, oPC);
+			if (GetLocalInt(oPC, RDO_CANCEL_AREA_LN))
+				RDO_CancelQuitarAreas(oPC, GetLocalLocation(oPC, RDO_CANCEL_LOC_LL), nSpellId);
+			else
+				RDO_CancelQuitar(oPC, GetLocalObject(oPC, RDO_CANCEL_OBJ_LO), nSpellId);
 
 			// Rebuild list
 			ClearCurrentStage(oPC);
