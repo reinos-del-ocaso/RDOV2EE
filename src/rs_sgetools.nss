@@ -219,6 +219,9 @@ int RS_lider_planear( struct RS_DatosSGE datosSGE, string sPlantilla, float faeR
     int nInicio;
     for( nInicio = 1; nInicio <= 3; nInicio++ ) {
         float faeLibre = faeRestante + RS_LIDER_EXCESO;
+        // (12/2026) un SGE puede dar mas margen a un lider puntual (variable de area "RSlidExceso_<plantilla>")
+        if( GetLocalFloat( OBJECT_SELF, "RSlidExceso_" + sPlantilla ) > RS_LIDER_EXCESO )
+            faeLibre = faeRestante + GetLocalFloat( OBJECT_SELF, "RSlidExceso_" + sPlantilla );
         int n1 = 0; int n2 = 0; int n3 = 0;
         int bAgrego = TRUE;
         while( bAgrego && n1 + n2 + n3 < 30 ) {
@@ -732,6 +735,19 @@ float RS_generarVariado( struct RS_DatosSGE datosSGE, string arregloDVDs, float 
                     return 0.0;
                 }
             } else if( dvdTipo == "L" ) {
+                // (12/2026) manada con margen extra: el premio se reparte para que no pague mas que un encuentro normal
+                if( GetLocalFloat( OBJECT_SELF, "RSlidExceso_" + dvdPlantilla ) > 0.0
+                        && RS_lider_planear( datosSGE, dvdPlantilla, faeBuscado - criaturaFae ) > 0 ) {
+                    float faeManada = criaturaFae;
+                    int k;
+                    for( k = 1; k <= 3; k++ ) {
+                        int nSeg = GetLocalInt( GetModule(), "RSlidN" + IntToString( k ) );
+                        if( nSeg > 0 )
+                            faeManada += IntToFloat( nSeg ) * RS_lider_faeSeguidor( datosSGE, GetLocalInt( GetModule(), "RSlidCr" + IntToString( k ) + "_" + dvdPlantilla ) );
+                    }
+                    if( faeManada > faeBuscado )
+                        datosSGE.factorPremio *= faeBuscado / faeManada;
+                }
                 object criatura = RS_crearCriatura( dvdPlantilla, datosSGE.ubicacionEncuentro );
                 if( GetIsObjectValid( criatura ) ) {
                     RS_marcarCriatura( datosSGE, criatura, criaturaFae );

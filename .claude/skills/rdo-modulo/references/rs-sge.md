@@ -30,6 +30,7 @@ Ejemplo verificado: hormiga trabajadora `in001` (CR 3) en un encuentro CR 9 -> F
 Filtros de `RS_generarGrupo` (por criatura, sobre su FAE):
 - `filtroFaeCriaturaMin` = 0.16: se descartan criaturas con FAE menor. **0.192 > 0.16 -> la hormiga CR3 SI es elegible en un area CR 9.** Subir el minimo reduce cuantas criaturas debiles pueden salir.
 - `filtroFaeCriaturaMax` = 1.1 (era 0.5 hasta 12/2026): no hay tope de medio encuentro por criatura; no volver a ponerlo. Se descartan las de FAE mayor (las `ignoranFiltroFaeCriaturaMax` primeras lo ignoran; los lideres con sequito tambien).
+- `RSlidExceso_<plantilla>` (float, variable de area puesta por el SGE): mas margen que 0.2 para el sequito de ese lider; en `RS_generarVariado` el premio se reparte para no dar XP extra. Ej. `sgebensewer` con `ratdire002`.
 - El `fta` negativo baja el CR objetivo: en zonas muy negativas las tablas pueden quedarse sin criaturas elegibles.
 - Lideres (`L`): salen solo si entran al menos 2 seguidores en el FAE que falta; el sequito completa el grupo. El relleno final no usa lideres.
 
