@@ -38,6 +38,8 @@ services:
       NWNX_REVEAL_SKIP: "n"                 # plugin Reveal: muestra criaturas en sigilo a quien las detecta (src/rdo_reveal_inc.nss)
       # Plugin Rename: cada jugador ve a los demas como "Desconocido" hasta ponerles nombre con /nombre (src/rdo_nom_inc.nss)
       NWNX_CHAT_SKIP: "n"                   # plugin Chat: radio de voz e idiomas (src/rdo_chat_inc.nss; el script de chat se registra desde el modulo)
+      NWNX_TWEAKS_SKIP: "n"                 # plugin Tweaks (https://nwnxee.github.io/unified/group__tweaks.html)
+      NWNX_TWEAKS_HIDE_CLASSES_ON_CHAR_LIST: "true"   # la lista de jugadores al conectarse no muestra las clases
       NWNX_RENAME_SKIP: "n"
       NWNX_PLAYER_SKIP: "n"                 # plugin Player: nombre por jugador de copias de deslogueados y cadáveres (src/rdo_nom_inc.nss)
       NWNX_RENAME_ON_MODULE_CHAR_LIST: "true"   # la lista de personajes al conectarse tambien muestra los nombres reemplazados
