@@ -1936,6 +1936,7 @@ void QST_reincorporar( object pc ) {
         SetLocalObject( pc, "QSTnpc", npc );
         SetLocalInt( pc, "QSTslot", GetLocalInt( npc, "QSTslot" ) );
         SetLocalInt( pc, "QSTtipo", GetLocalInt( npc, "QSTtipo" ) );
+        SetLocalInt( pc, "QSTreinc", TRUE ); // cobra al entregar aunque todavia no lo hayan vuelto a sumar al grupo
         QST_diarioSlot( pc, nEst );
         if( !GetIsObjectValid( GetLocalObject( npc, "QSTdueno" ) ) )
             QST_ponerDueno( npc, pc, OBJECT_INVALID );
@@ -2448,6 +2449,7 @@ void QST_salirMiembro( object m, int bFallo ) {
     DeleteLocalInt( m, "QSTslot" );
     DeleteLocalInt( m, "QSTtipo" );
     DeleteLocalInt( m, "QSTdiarioMin" );
+    DeleteLocalInt( m, "QSTreinc" );
 }
 
 // Termina la mision de este NPC: la zona vuelve a lo normal y el NPC queda libre.
@@ -2539,7 +2541,7 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
     int bHay = FALSE;
     object c = GetFirstPC();
     while( GetIsObjectValid( c ) && !bHay ) {
-        if( GetLocalString( c, "QSTid" ) == sId && GetLocalInt( c, "QSTest" ) == 2 && ( c == pc || GetFactionEqual( c, pc ) ) )
+        if( GetLocalString( c, "QSTid" ) == sId && GetLocalInt( c, "QSTest" ) == 2 && ( c == pc || GetFactionEqual( c, pc ) || GetLocalInt( c, "QSTreinc" ) ) )
             bHay = TRUE;
         c = GetNextPC();
     }
@@ -2575,7 +2577,7 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
     object m = GetFirstPC();
     while( GetIsObjectValid( m ) ) {
         if( GetLocalString( m, "QSTid" ) == sId ) {
-            if( GetLocalInt( m, "QSTest" ) == 2 && ( m == pc || GetFactionEqual( m, pc ) ) ) {
+            if( GetLocalInt( m, "QSTest" ) == 2 && ( m == pc || GetFactionEqual( m, pc ) || GetLocalInt( m, "QSTreinc" ) ) ) { // (12/2026) el que se reconecto cobra aunque no este en el grupo
                 int nXp = QST_premio( m );
                 Experience_dar( m, nXp );
                 int nOro = QST_oroDeXp( nXp ); // (12/2026) sin escalar por nivel
