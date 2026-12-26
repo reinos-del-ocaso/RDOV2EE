@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 9f4e4991; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 41d8cbd5; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_escblock.nss (6 lineas)
 incluye: qst_inc
@@ -8,7 +8,7 @@ incluye: qst_inc
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_inc.nss (3547 lineas)
+## qst_inc.nss (3554 lineas)
 _Misiones de NPC (qst) | Package: Misiones de NPC | Autor: Claude para Reinos del Ocaso (12/2026). Diseno: documento "RDO - Sistema de misiones de NPC". | Cada 1 a 2 horas de juego (tiempo real), un NPC fijo de un area con CR 0 llama al personaje_
 incluye: xpw_inc, rs_inc, area_generic, nw_inc_nui, rdo_const_skill, rtg_inc, random_inc, rdo_nwnx_inc, infamia_inc, cib_registro, qst_msj_inc
 - L115 `int QST_esDebug(object pc)`
@@ -57,96 +57,96 @@ incluye: xpw_inc, rs_inc, area_generic, nw_inc_nui, rdo_const_skill, rtg_inc, ra
 - L934 `int QST_jefeEsBestia(object area, int nCapt)`
 - L957 `void QST_limpiarSpawnPrevio(object area)`
 - L969 `object QST_prepararZona(object area, string sId, string sSge)`
-- L1117 `string QST_tratamiento(object pc, int nForma)`
-- L1139 `string QST_fraseLlamado(object pc, int nForma)`
-- L1158 `int QST_reconoce(object pc, object npc)`
-- L1174 `void QST_famaEntrega(object pc, object npc, int nDelta)`
-- L1186 `int QST_formaDeLlamar(object pc, object npc)`
-- L1219 `void QST_correrHacia(object oNpc, object oDest, float fDist = 2.0)`
-- L1228 `void QST_guardarCasa(object npc)`
-- L1239 `void QST_volverACasa(int nGen, int nIntento = 0)`
-- L1266 `void QST_programarVuelta(object npc, float fEspera)`
-- L1276 `int QST_puedeCaminar(object o)`
-- L1284 `int QST_esNpcDador(object o, object pc)`
-- L1304 `int QST_esNpcCandidato(object o, object pc)`
-- L1309 `object QST_buscarNpc(object pc)`
-- L1326 `void QST_cazaAlterarArea(object a, int nCrMas, string sSge)`
-- L1344 `void QST_cazaRestaurarReintento(object a)`
-- L1352 `void QST_cazaRestaurarArea(object a)`
-- L1379 `void QST_slotRegistrar(int nSlot, object npc, int nTipo, object oArea, int nAreasCaza)`
-- L1397 `void QST_slotBorrarRegistro(int nSlot)`
-- L1412 `string QST_cazaSgeVecino(int nAreas)`
-- L1442 `void QST_liberarNpc(object npc)`
-- L1505 `void QST_cerrarVentanas(object pc)`
-- L1516 `void QST_cancelarOferta(object npc, int bDestruir, int bOlvidalo)`
-- L1533 `void QST_cicloLlamado(string sId)`
-- L1572 `void QST_ofrecer(object pc, object npc, object area)`
-- L1630 `int QST_buscarGrupoCaza(object origen, int nNivel)`
-- L1676 `int QST_muestraEncuentro(object area)`
-- L1712 `int QST_ofrecerCaza(object pc, object npc, int nNivel)`
-- L1807 `void QST_vigilarSlots()`
-- L1847 `string QST_claveMiembro(object pc)`
-- L1853 `object QST_buscarHeredero(object npc, object viejo)`
-- L1873 `void QST_ponerDueno(object npc, object nuevo, object viejo)`
-- L1885 `void QST_heredarDueno(object npc, object viejo)`
-- L1896 `void QST_reincorporar(object pc)`
-- L1931 `void QST_vigilarPJ(object pc)`
-- L1960 `void QST_refrescarDiario(object pc)`
-- L1984 `void QST_ocultarJefe(object area, object oJefe)`
-- L1997 `void QST_revelarJefe(object pc)`
-- L2019 `void QST_heartbeatPJ(object pc)`
-- L2163 `json QST_retrato(object npc)`
-- L2173 `json QST_texto(string sTexto, float fAncho, float fAlto)`
-- L2180 `json QST_boton(string sId, string sTexto, float fAncho)`
-- L2188 `int QST_plazoEscolta(object npc)`
-- L2194 `string QST_minutos(int nSegundos)`
-- L2199 `void QST_abrirOferta(object pc, object npc)`
-- L2262 `void QST_abrirEntrega(object pc, object npc)`
-- L2291 `void QST_cicloReclamo(string sId)`
-- L2332 `void QST_tokenTiempo(object npc)`
-- L2343 `void QST_aceptar(object pc, object npc)`
-- L2399 `void QST_salirMiembro(object m, int bFallo)`
-- L2420 `void QST_terminar(object npc, int bDestruirEncuentro)`
-- L2428 `void QST_fallarMision(object npc, string sMotivo)`
-- L2445 `void QST_cicloMision(string sId)`
-- L2461 `void QST_onMuertePJ(object pc)`
-- L2482 `void QST_onSalirPJ(object pc)`
-- L2497 `void QST_entregar(object pc, object npc, int nOpcion)`
-- L2580 `void QST_avisoFlotante(object pc, string sTexto)`
-- L2584 `void QST_avisar(object pc, string sChat, string sFlotante)`
-- L2592 `void QST_onMuerteCriatura(object criatura, object miembro)`
-- L2637 `location QST_ubicCerca(location l, float fDist, float fAng)`
-- L2663 `void QST_escVidaVerificar(object o, int nHp)`
-- L2680 `void QST_plebeyosModelo()`
-- L2706 `object QST_escCrearPlebeyo(location lUbic, int nCr)`
-- L2782 `void QST_escDespedir(object o)`
-- L2810 `void QST_escApagarSpawn(object area)`
-- L2819 `void QST_escRestaurarSpawn(object area)`
-- L2829 `void QST_escRestaurarCiclo(object area, int nFin)`
-- L2841 `void QST_escLimpiar(object npc)`
-- L2887 `void QST_escJuntoA(object o, object pc)`
-- L2897 `int QST_escOro(object pc, int nXp)`
-- L2904 `object QST_escBuscarDestino(object origen, int nNivel)`
-- L2928 `int QST_ofrecerEscolta(object pc, int nNivel)`
-- L2985 `void QST_escMuerte(object o)`
-- L2996 `void QST_escBloqueado(object o)`
-- L3008 `void QST_escCompletar(object npc)`
-- L3024 `void QST_escPagarDirecto(object npc)`
-- L3050 `int QST_escBandidosMuertos(object area)`
-- L3063 `void QST_escHostiles(object npc, int bContraNpc)`
-- L3086 `void QST_escLiberar(object npc, object pc, int bCritico)`
-- L3107 `void QST_escTraicion(object npc, object lider)`
-- L3149 `void QST_resolverRescate(object pc, object lider, int nOpcion)`
-- L3192 `void QST_abrirRescate(object pc, object lider)`
-- L3217 `void QST_escHablarBandido(object pc, object bandido)`
-- L3230 `object QST_escEmboscada(object npc, object area, int nVar)`
-- L3279 `void QST_escLlegada(object npc, object pc)`
-- L3337 `void QST_escPulsoA(object npc, object pc, object otro)`
-- L3368 `void QST_escPulso(string sId)`
-- L3435 `void QST_escIniciar(object npc, object pc)`
-- L3446 `void QST_onConversacion()`
-- L3496 `void QST_onNui()`
-- L3538 `void QST_onModuleLoad()`
+- L1120 `string QST_tratamiento(object pc, int nForma)`
+- L1142 `string QST_fraseLlamado(object pc, int nForma)`
+- L1161 `int QST_reconoce(object pc, object npc)`
+- L1177 `void QST_famaEntrega(object pc, object npc, int nDelta)`
+- L1189 `int QST_formaDeLlamar(object pc, object npc)`
+- L1222 `void QST_correrHacia(object oNpc, object oDest, float fDist = 2.0)`
+- L1231 `void QST_guardarCasa(object npc)`
+- L1242 `void QST_volverACasa(int nGen, int nIntento = 0)`
+- L1269 `void QST_programarVuelta(object npc, float fEspera)`
+- L1279 `int QST_puedeCaminar(object o)`
+- L1287 `int QST_esNpcDador(object o, object pc)`
+- L1307 `int QST_esNpcCandidato(object o, object pc)`
+- L1312 `object QST_buscarNpc(object pc)`
+- L1329 `void QST_cazaAlterarArea(object a, int nCrMas, string sSge)`
+- L1347 `void QST_cazaRestaurarReintento(object a)`
+- L1355 `void QST_cazaRestaurarArea(object a)`
+- L1382 `void QST_slotRegistrar(int nSlot, object npc, int nTipo, object oArea, int nAreasCaza)`
+- L1400 `void QST_slotBorrarRegistro(int nSlot)`
+- L1415 `string QST_cazaSgeVecino(int nAreas)`
+- L1445 `void QST_liberarNpc(object npc)`
+- L1508 `void QST_cerrarVentanas(object pc)`
+- L1519 `void QST_cancelarOferta(object npc, int bDestruir, int bOlvidalo)`
+- L1536 `void QST_cicloLlamado(string sId)`
+- L1575 `void QST_ofrecer(object pc, object npc, object area)`
+- L1634 `int QST_buscarGrupoCaza(object origen, int nNivel)`
+- L1680 `int QST_muestraEncuentro(object area)`
+- L1716 `int QST_ofrecerCaza(object pc, object npc, int nNivel)`
+- L1811 `void QST_vigilarSlots()`
+- L1851 `string QST_claveMiembro(object pc)`
+- L1857 `object QST_buscarHeredero(object npc, object viejo)`
+- L1877 `void QST_ponerDueno(object npc, object nuevo, object viejo)`
+- L1889 `void QST_heredarDueno(object npc, object viejo)`
+- L1900 `void QST_reincorporar(object pc)`
+- L1935 `void QST_vigilarPJ(object pc)`
+- L1964 `void QST_refrescarDiario(object pc)`
+- L1989 `void QST_ocultarJefe(object area, object oJefe)`
+- L2002 `void QST_revelarJefe(object pc)`
+- L2026 `void QST_heartbeatPJ(object pc)`
+- L2170 `json QST_retrato(object npc)`
+- L2180 `json QST_texto(string sTexto, float fAncho, float fAlto)`
+- L2187 `json QST_boton(string sId, string sTexto, float fAncho)`
+- L2195 `int QST_plazoEscolta(object npc)`
+- L2201 `string QST_minutos(int nSegundos)`
+- L2206 `void QST_abrirOferta(object pc, object npc)`
+- L2269 `void QST_abrirEntrega(object pc, object npc)`
+- L2298 `void QST_cicloReclamo(string sId)`
+- L2339 `void QST_tokenTiempo(object npc)`
+- L2350 `void QST_aceptar(object pc, object npc)`
+- L2406 `void QST_salirMiembro(object m, int bFallo)`
+- L2427 `void QST_terminar(object npc, int bDestruirEncuentro)`
+- L2435 `void QST_fallarMision(object npc, string sMotivo)`
+- L2452 `void QST_cicloMision(string sId)`
+- L2468 `void QST_onMuertePJ(object pc)`
+- L2489 `void QST_onSalirPJ(object pc)`
+- L2504 `void QST_entregar(object pc, object npc, int nOpcion)`
+- L2587 `void QST_avisoFlotante(object pc, string sTexto)`
+- L2591 `void QST_avisar(object pc, string sChat, string sFlotante)`
+- L2599 `void QST_onMuerteCriatura(object criatura, object miembro)`
+- L2644 `location QST_ubicCerca(location l, float fDist, float fAng)`
+- L2670 `void QST_escVidaVerificar(object o, int nHp)`
+- L2687 `void QST_plebeyosModelo()`
+- L2713 `object QST_escCrearPlebeyo(location lUbic, int nCr)`
+- L2789 `void QST_escDespedir(object o)`
+- L2817 `void QST_escApagarSpawn(object area)`
+- L2826 `void QST_escRestaurarSpawn(object area)`
+- L2836 `void QST_escRestaurarCiclo(object area, int nFin)`
+- L2848 `void QST_escLimpiar(object npc)`
+- L2894 `void QST_escJuntoA(object o, object pc)`
+- L2904 `int QST_escOro(object pc, int nXp)`
+- L2911 `object QST_escBuscarDestino(object origen, int nNivel)`
+- L2935 `int QST_ofrecerEscolta(object pc, int nNivel)`
+- L2992 `void QST_escMuerte(object o)`
+- L3003 `void QST_escBloqueado(object o)`
+- L3015 `void QST_escCompletar(object npc)`
+- L3031 `void QST_escPagarDirecto(object npc)`
+- L3057 `int QST_escBandidosMuertos(object area)`
+- L3070 `void QST_escHostiles(object npc, int bContraNpc)`
+- L3093 `void QST_escLiberar(object npc, object pc, int bCritico)`
+- L3114 `void QST_escTraicion(object npc, object lider)`
+- L3156 `void QST_resolverRescate(object pc, object lider, int nOpcion)`
+- L3199 `void QST_abrirRescate(object pc, object lider)`
+- L3224 `void QST_escHablarBandido(object pc, object bandido)`
+- L3237 `object QST_escEmboscada(object npc, object area, int nVar)`
+- L3286 `void QST_escLlegada(object npc, object pc)`
+- L3344 `void QST_escPulsoA(object npc, object pc, object otro)`
+- L3375 `void QST_escPulso(string sId)`
+- L3442 `void QST_escIniciar(object npc, object pc)`
+- L3453 `void QST_onConversacion()`
+- L3503 `void QST_onNui()`
+- L3545 `void QST_onModuleLoad()`
 consts: QST_DB, QST_DIARIO, QST_MAX_ACTIVAS, QST_TOKEN_BASE, QST_ESPERA, QST_ESPERA_AZAR, QST_DIVISOR_OFFLINE, QST_PLAZO, QST_JEFE_DIST_MIN, QST_JEFE_PLAZO_EXTRA, QST_ESPERA_ATENCION, QST_ENFRIAMIENTO, QST_PROB_BUSCAR, QST_DIST_NPC, QST_DIST_AREAS, QST_SUBA_CR, QST_INTENTOS_ENCUENTRO, QST_FAE_MIN, QST_FAE_MAX, QST_PROB_JEFE_SOLO, QST_DIST_SGE, QST_PROB_CAZA, QST_PROB_ESCOLTA, QST_PROB_MSJ, QST_PLAZO_ESCOLTA, QST_ESC_PLAZO_EXTRA, QST_ESC_DIST_MIN, QST_ESC_PROB_A, QST_ESC_PROB_B, QST_ESC_XP_A_MIN, QST_ESC_XP_A_MAX, QST_ESC_XP_BC_MIN, QST_ESC_XP_BC_MAX, QST_ESC_SGE, QST_ESC_BANDIDOS_MIN, QST_ESC_ESPERA_ATENCION, QST_LLAMADO_PULSO, QST_LLAMADO_FRASE_CADA, QST_ESC_PLAZO_ENCUENTRO, QST_ESC_JUNTOS ...
 
 ## qst_msj_a1.nss (6 lineas)

@@ -1107,6 +1107,9 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalInt( area, RS_crArea_PN, nCr );
     QST_gruposExtra( area, sSge, lSondaJefe );
     SetLocalInt( area, RS_crArea_PN, nForz > 0 ? nForz : nCr + QST_SUBA_CR ); // la zona sigue subida mientras dura la mision
+    // (12/2026) opcion: marca de area QSTocultarJefe (la pone quien llama, hoy solo la mision de jefe): ver QST_ocultarJefe
+    if( GetLocalInt( area, "QSTocultarJefe" ) )
+        QST_ocultarJefe( area, oJefe );
     return oJefe;
 }
 
@@ -1582,6 +1585,7 @@ void QST_ofrecer( object pc, object npc, object area ) {
     int nDist = QST_camino( GetArea( npc ), area ); // (12/2026) antes de preparar: el plazo (y la vida del jefe) dependen de la distancia
     string sCamino = GetLocalString( GetModule(), "QSTcamino" );
     SetLocalInt( area, "QSTplazoZona", QST_plazoJefe( nDist ) );
+    SetLocalInt( area, "QSTocultarJefe", TRUE ); // (12/2026) jefe oculto hasta que entre el dueno de la mision
     object oJefe = QST_prepararZona( area, sId, GetLocalString( oFuente, RS_sge_PN ) );
     if( !GetIsObjectValid( oJefe ) && oFuente != area ) { // si el SGE de la otra area no genero nada, el de la zona
         oFuente = area;
@@ -1590,9 +1594,9 @@ void QST_ofrecer( object pc, object npc, object area ) {
     DeleteLocalInt( area, "QSTdbgSolo" );
     DeleteLocalInt( area, "QSTdbgGrupo" );
     DeleteLocalInt( area, "QSTplazoZona" );
+    DeleteLocalInt( area, "QSTocultarJefe" );
     if( !GetIsObjectValid( oJefe ) )
         return;
-    QST_ocultarJefe( area, oJefe ); // (12/2026) hasta que entre alguien con la mision
     QST_dbg( pc, "encuentro con el SGE de " + GetName( oFuente ) + " (" + GetResRef( oFuente ) + ")" );
     SetLocalInt( npc, "QSTdist", nDist );
     SetLocalString( npc, "QSTcamino", sCamino );
@@ -1976,7 +1980,8 @@ void QST_refrescarDiario( object pc ) {
         QST_diarioSlot( pc, nFase );
 }
 
-// (12/2026) Jefe oculto (solo la mision de jefe): desde que se arma la zona hasta que entra alguien con esa mision, el
+// (12/2026) Jefe oculto (opcion de QST_prepararZona con la marca de area QSTocultarJefe; hoy solo la mision de jefe):
+// desde que se arma la zona hasta que entra el dueno de la mision (QSTdueno del NPC), el
 // jefe queda invisible, paralizado, intangible y plot, para que nadie de afuera lo mate antes (y no se pueda abusar
 // pidiendo misiones para que otros maten al jefe). Lo revela QST_revelarJefe desde el pulso del PJ (cada 6 s).
 const string QST_TAG_OCULTO = "QSToculto";
@@ -1996,11 +2001,13 @@ void QST_ocultarJefe( object area, object oJefe ) {
 void QST_revelarJefe( object pc );
 void QST_revelarJefe( object pc ) {
     string sId = GetLocalString( pc, "QSTid" );
-    if( sId == "" || GetLocalInt( pc, "QSTtipo" ) != 0 )
+    if( sId == "" )
         return;
     object area = GetArea( pc );
     if( !GetLocalInt( area, QST_TAG_OCULTO ) || GetLocalString( area, "QSTid" ) != sId )
         return;
+    if( GetLocalObject( GetLocalObject( pc, "QSTnpc" ), "QSTdueno" ) != pc )
+        return; // solo el dueno de la mision lo hace aparecer
     DeleteLocalInt( area, QST_TAG_OCULTO );
     object oJefe = GetLocalObject( area, "QSTjefe" );
     if( !GetIsObjectValid( oJefe ) )
@@ -2018,7 +2025,7 @@ void QST_revelarJefe( object pc ) {
 
 void QST_heartbeatPJ( object pc ) {
     QST_msjPulsoPj( pc ); // mensajero: correspondencia perdida o ajena (cada 6 s)
-    QST_revelarJefe( pc ); // (12/2026) mision de jefe: aparece cuando entra alguien con la mision
+    QST_revelarJefe( pc ); // (12/2026) mision de jefe: aparece cuando entra el dueno de la mision
     // cada 5 pulsos (30 s)
     int nTick = GetLocalInt( pc, "QSTtick" ) + 1;
     if( nTick >= 5 ) nTick = 0;
