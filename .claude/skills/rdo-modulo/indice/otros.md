@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de a6d79dde; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 4b9986a4; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -82,7 +82,7 @@ incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias
 ## mod_onheartbeat.nss (9 lineas)
 - L5 `void main()`
 
-## mod_onleave.nss (61 lineas)
+## mod_onleave.nss (63 lineas)
 incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc, rdo_nomileg_inc, rdo_rehacer_inc
 - L9 `void main()`
 

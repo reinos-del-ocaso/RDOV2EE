@@ -53,21 +53,27 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
         // Determina el equipo que realizo el danio
         object liderEquipoAgresor = GetFactionLeader( sujetoAgresor );
 
-        // Si el equipo no es de PCs, saltear premios.
-        if( GetIsPC( liderEquipoAgresor ) ) {
-
-            // (12/2026) Misiones de NPC (qst_inc): jefe cumplido o criatura de una caceria. Solo al morir la
-            // criatura (antes iba en el reparto de XP, que tambien corre al danarla). Se avisa a los miembros del
-            // party que mato que esten en el area y tengan mision, aunque el premio de XP salga en cero.
-            // Va por un script aparte (qst_muerte) porque qst_inc incluye a spc_inc.
-            object miembroQst = GetFirstFactionMember( liderEquipoAgresor, TRUE );
-            while( GetIsObjectValid( miembroQst ) ) {
-                if( ( GetLocalString( miembroQst, "QSTid" ) != "" || GetLocalString( criaturaAgredida, "TABid" ) != "" ) && GetArea( miembroQst ) == GetArea( criaturaAgredida ) ) {
+        // (12/2026) Misiones de NPC (qst_inc) y eventos de tablon: jefe cumplido o criatura de una caceria. Solo al morir la
+        // criatura (el reparto de XP tambien corre al danarla). Cuenta para cada PJ con mision que este en el area y cuyo
+        // grupo sea el que la remato o le haya hecho dano (antes solo el grupo del golpe final; si la remataba otro, nada).
+        // Va por un script aparte (qst_muerte) porque qst_inc incluye a spc_inc.
+        object areaMuerte = GetArea( criaturaAgredida );
+        int bTab = GetLocalString( criaturaAgredida, "TABid" ) != "";
+        object miembroQst = GetFirstPC();
+        while( GetIsObjectValid( miembroQst ) ) {
+            if( GetArea( miembroQst ) == areaMuerte && ( bTab || GetLocalString( miembroQst, "QSTid" ) != "" ) ) {
+                object liderQst = GetFactionLeader( miembroQst );
+                if( liderQst == liderEquipoAgresor || GetLocalInt( criaturaAgredida, GetName( liderQst, TRUE ) + SPC_danioAcumulado_FIELD ) > 0 ) {
                     SetLocalObject( GetModule(), "QSTmiembro", miembroQst );
                     ExecuteScript( "qst_muerte", criaturaAgredida );
                 }
-                miembroQst = GetNextFactionMember( liderEquipoAgresor, TRUE );
             }
+            miembroQst = GetNextPC();
+        }
+
+        // Si el equipo no es de PCs, saltear premios.
+        if( GetIsPC( liderEquipoAgresor ) ) {
+
 //            SendMessageToPC( sujetoAgresor, "Premio_onCriaturaAfligida: 4" );
 
             // Actualiza el danio realizado a la criatura correspondiente al equipo que hizo el danio que disparo la llamada a este handler

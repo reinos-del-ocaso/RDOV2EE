@@ -41,6 +41,9 @@ Variante **caceria** (`QST_ofrecerCaza`, `QST_buscarGrupoCaza`): 70/30 con jefe,
 - `QST_onModuleLoad` registra `qst_nui` y llama a `QST_grafoConstruir()` (grafo de areas, armado por lotes con `QST_grafoLote`); `QST_camino(origen, destino, nMax = 0)` mide la distancia en areas (0 = `QST_DIST_AREAS` + 1; mas lejos devuelve 0 pasos y camino vacio).
 - La interfaz es NUI (`QST_abrirOferta`, `QST_abrirEntrega`, `json`): los textos estan en el propio `qst_inc` (textos neutros, `QST_tratamiento`, `QST_fraseLlamado`).
 
+- **Desconexion y reconexion (12/2026)**: `mod_onleave` ejecuta `qst_salida` (`QST_onSalirPJ`): cancela su oferta pendiente, guarda en el NPC su estado (`QSTm_<clave>e`) y, si era el responsable (`QSTdueno`), la mision pasa a otro miembro conectado (`QST_heredarDueno`: lider del grupo, alguien del grupo o cualquiera con la mision; en escolta en viaje el plebeyo pasa a seguirlo). No es un fallo ni resta fama. Al aceptar, el NPC anota a cada miembro (`QSTm_<clave>` = id, clave `QST_clave`); `QST_salirMiembro` lo borra. Al volver a entrar, `QST_vigilarPJ` llama a `QST_reincorporar`: lo suma con el estado mas avanzado entre el guardado y el de los demas miembros conectados, y si la mision no tiene responsable lo toma. El mensajero (tipo 4) queda afuera: tiene su propia persistencia.
+- **Credito al morir (12/2026)**: `spc_cre_ondeath` recorre los PJ del area con mision (o si la criatura es de un tablon) y llama a `qst_muerte` por cada uno cuyo grupo la remato o le hizo dano (`<lider>.SEdA` en la criatura). Antes solo el grupo del golpe final y solo si lo daba un PJ.
+
 ## Escolta y eventos de tablon (12/2026)
 
 - Plazo del jefe (12/2026): `QST_plazoJefe(dist)` = `QST_PLAZO` (30 min) + `QST_JEFE_PLAZO_EXTRA` (4 min) por cada area por encima de `QST_JEFE_DIST_MIN` (5); la distancia se mide antes de `QST_prepararZona`, que lee `QSTplazoZona` del area para el temporizador de inactividad de los spawns.

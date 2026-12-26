@@ -1837,6 +1837,93 @@ void QST_vigilarSlots() {
 }
 
 // PJ con una mision u oferta que ya no existe (por ejemplo, termino mientras estaba desconectado).
+// (12/2026) Reconexion y herencia de la mision.
+// El NPC guarda a cada miembro (QSTm_<clave> = id de la mision, QSTm_<clave>e = estado al desconectarse) para
+// sumarlo de nuevo si vuelve a entrar mientras la mision siga activa. El mensajero (tipo 4) tiene su propia persistencia.
+string QST_claveMiembro( object pc );
+string QST_claveMiembro( object pc ) {
+    return "QSTm_" + QST_clave( pc );
+}
+
+// Le pasa la mision a otro miembro conectado (primero el lider del grupo, despues alguien del grupo, despues cualquiera).
+object QST_buscarHeredero( object npc, object viejo );
+object QST_buscarHeredero( object npc, object viejo ) {
+    string sId = GetLocalString( npc, "QSTid" );
+    object lider = GetFactionLeader( viejo );
+    if( GetIsObjectValid( lider ) && lider != viejo && GetIsPC( lider ) && GetLocalString( lider, "QSTid" ) == sId )
+        return lider;
+    object oOtro = OBJECT_INVALID;
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( c != viejo && !GetIsDM( c ) && GetLocalString( c, "QSTid" ) == sId ) {
+            if( GetFactionEqual( c, viejo ) )
+                return c;
+            if( !GetIsObjectValid( oOtro ) )
+                oOtro = c;
+        }
+        c = GetNextPC();
+    }
+    return oOtro;
+}
+
+void QST_ponerDueno( object npc, object nuevo, object viejo );
+void QST_ponerDueno( object npc, object nuevo, object viejo ) {
+    SetLocalObject( npc, "QSTdueno", nuevo );
+    // escolta en viaje: el plebeyo pasa a seguir al nuevo responsable
+    if( GetLocalInt( npc, "QSTtipo" ) == 3 && GetLocalInt( npc, "QSTescFase" ) == 1 ) {
+        object oMaestro = GetMaster( npc );
+        if( GetIsObjectValid( oMaestro ) && oMaestro != nuevo )
+            RemoveHenchman( oMaestro, npc );
+        DelayCommand( 1.0, AddHenchman( nuevo, npc ) );
+    }
+}
+
+void QST_heredarDueno( object npc, object viejo );
+void QST_heredarDueno( object npc, object viejo ) {
+    object nuevo = QST_buscarHeredero( npc, viejo );
+    if( !GetIsObjectValid( nuevo ) )
+        return; // nadie mas: la mision espera a que vuelva (o vence el plazo)
+    QST_ponerDueno( npc, nuevo, viejo );
+    SendMessageToPC( nuevo, GetName( viejo ) + " se ha ido: ahora respondes tú ante " + GetName( npc ) + " por el encargo." );
+}
+
+// Al volver a entrar: si el NPC lo tiene anotado en una mision activa, lo suma con el estado mas avanzado entre el
+// que tenia y el de los demas miembros conectados (si mataron al jefe mientras no estaba, ya figura cumplido).
+void QST_reincorporar( object pc );
+void QST_reincorporar( object pc ) {
+    if( GetLocalInt( pc, "QSTrevisado" ) )
+        return;
+    SetLocalInt( pc, "QSTrevisado", TRUE );
+    string sClave = QST_claveMiembro( pc );
+    object oMod = GetModule();
+    int n;
+    for( n = 1; n <= QST_MAX_ACTIVAS; n++ ) {
+        string sId = GetLocalString( oMod, "QSTslot" + IntToString( n ) );
+        object npc = GetLocalObject( oMod, "QSTslotNpc" + IntToString( n ) );
+        if( sId == "" || !GetIsObjectValid( npc ) || GetLocalString( npc, "QSTid" ) != sId
+            || GetLocalInt( npc, "QSTestado" ) != 3 || GetLocalString( npc, sClave ) != sId )
+            continue;
+        int nEst = GetLocalInt( npc, sClave + "e" );
+        if( nEst < 1 ) nEst = 1;
+        object c = GetFirstPC();
+        while( GetIsObjectValid( c ) ) {
+            if( c != pc && GetLocalString( c, "QSTid" ) == sId && GetLocalInt( c, "QSTest" ) > nEst )
+                nEst = GetLocalInt( c, "QSTest" );
+            c = GetNextPC();
+        }
+        SetLocalString( pc, "QSTid", sId );
+        SetLocalInt( pc, "QSTest", nEst );
+        SetLocalObject( pc, "QSTnpc", npc );
+        SetLocalInt( pc, "QSTslot", GetLocalInt( npc, "QSTslot" ) );
+        SetLocalInt( pc, "QSTtipo", GetLocalInt( npc, "QSTtipo" ) );
+        QST_diarioSlot( pc, nEst );
+        if( !GetIsObjectValid( GetLocalObject( npc, "QSTdueno" ) ) )
+            QST_ponerDueno( npc, pc, OBJECT_INVALID );
+        SendMessageToPC( pc, "Retomas el encargo de " + GetName( npc ) + ( nEst == 2 ? ": el objetivo ya está cumplido, vuelve a cobrar." : "." ) );
+        return;
+    }
+}
+
 void QST_vigilarPJ( object pc );
 void QST_vigilarPJ( object pc ) {
     string sId = GetLocalString( pc, "QSTid" );
@@ -1849,7 +1936,13 @@ void QST_vigilarPJ( object pc ) {
             QST_salirMiembro( pc, FALSE );
             SendMessageToPC( pc, "Tu encargo ya no está vigente." );
         }
+        else if( GetLocalInt( npc, "QSTtipo" ) != 4 && GetLocalInt( npc, "QSTestado" ) == 3 && !GetIsObjectValid( GetLocalObject( npc, "QSTdueno" ) ) ) {
+            QST_ponerDueno( npc, pc, OBJECT_INVALID ); // (12/2026) el responsable se fue y nadie lo heredo al salir
+            SendMessageToPC( pc, "Quien aceptó el encargo ya no está: ahora respondes tú ante " + GetName( npc ) + "." );
+        }
     }
+    else
+        QST_reincorporar( pc ); // (12/2026) volvio a entrar en medio de una mision
     object npcPend = GetLocalObject( pc, "QSTnpcPend" );
     if( GetLocalObject( pc, "QSTnpcPend" ) != OBJECT_INVALID
         && ( !GetIsObjectValid( npcPend ) || GetLocalObject( npcPend, "QSTpj" ) != pc ) )
@@ -2238,6 +2331,7 @@ void QST_aceptar( object pc, object npc ) {
             SetLocalString( m, "QSTid", sId );
             SetLocalInt( m, "QSTest", 1 );
             SetLocalObject( m, "QSTnpc", npc );
+            SetLocalString( npc, QST_claveMiembro( m ), sId ); // (12/2026) para reincorporarlo si se reconecta
             SetLocalInt( m, "QSTslot", GetLocalInt( npc, "QSTslot" ) );
             SetLocalInt( m, "QSTtipo", GetLocalInt( npc, "QSTtipo" ) );
             DeleteLocalInt( m, "QSTsorteoOk" ); // al aceptar se vuelve a necesitar todo: reloj y sorteo
@@ -2259,6 +2353,11 @@ void QST_aceptar( object pc, object npc ) {
 // Saca a un PJ de la mision. bFallo: diario "fallida" y pierde fama.
 void QST_salirMiembro( object m, int bFallo );
 void QST_salirMiembro( object m, int bFallo ) {
+    object npcM = GetLocalObject( m, "QSTnpc" );
+    if( GetIsObjectValid( npcM ) ) { // (12/2026) ya no se lo reincorpora
+        DeleteLocalString( npcM, QST_claveMiembro( m ) );
+        DeleteLocalInt( npcM, QST_claveMiembro( m ) + "e" );
+    }
     if( bFallo ) {
         QST_diario( m, 3 );
         SendMessageToPC( m, "Misión fallida." );
@@ -2331,6 +2430,22 @@ void QST_onMuertePJ( object pc ) {
         SendMessageToPC( pc, "Has caído y pierdes tu parte de la misión." );
         QST_salirMiembro( pc, TRUE );
     }
+}
+
+// (12/2026) Al desconectarse (mod_onleave via qst_salida): se cancela su oferta pendiente, se guarda su estado en el NPC
+// para cuando vuelva y, si era el responsable, la mision pasa a otro miembro conectado. No es un fallo: no resta fama.
+void QST_onSalirPJ( object pc );
+void QST_onSalirPJ( object pc ) {
+    object npcPend = GetLocalObject( pc, "QSTnpcPend" );
+    if( GetIsObjectValid( npcPend ) && GetLocalObject( npcPend, "QSTpj" ) == pc )
+        QST_cancelarOferta( npcPend, TRUE, FALSE );
+    string sId = GetLocalString( pc, "QSTid" );
+    object npc = GetLocalObject( pc, "QSTnpc" );
+    if( sId == "" || !GetIsObjectValid( npc ) || GetLocalString( npc, "QSTid" ) != sId || GetLocalInt( npc, "QSTtipo" ) == 4 )
+        return;
+    SetLocalInt( npc, QST_claveMiembro( pc ) + "e", GetLocalInt( pc, "QSTest" ) );
+    if( GetLocalObject( npc, "QSTdueno" ) == pc )
+        QST_heredarDueno( npc, pc );
 }
 
 // Opcion de entrega: 0 gracias, 1 persuadir, 2 enganar, 3 intimidar.

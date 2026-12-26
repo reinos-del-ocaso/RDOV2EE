@@ -11,6 +11,8 @@ void main()
 
     object oMod = GetModule();
     object oPC = GetExitingObject();
+    if( !GetIsDM( oPC ) )
+        ExecuteScript( "qst_salida", oPC ); // (12/2026) misiones de NPC: herencia del encargo y estado para cuando vuelva
     string sID = GetStringLeft(GetName(oPC), 25);
 
     if(!(GetIsDM(oPC)) && !GetLocalInt( oPC, RDO_NOMILEG_PEND )) // (12/2026) sin nombre valido no hay nada que guardar
