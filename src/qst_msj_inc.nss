@@ -149,7 +149,17 @@ int QST_msjOfrecer( object pc, int nNivel ) {
         QST_dbg( pc, "mensajero: falta el area de destino o el empleado del Pony del Sur" );
         return FALSE;
     }
-    object npc = CopyObject( oEmpleado, QST_ubicCerca( GetLocation( pc ), 12.0, IntToFloat( Random( 360 ) ) ), OBJECT_INVALID, "QSTmensajero" );
+    // (12/2026) si la copia falla (visto en Brosna) se prueba mas cerca y, al final, se crea desde el blueprint
+    float fAng = IntToFloat( Random( 360 ) );
+    object npc = CopyObject( oEmpleado, QST_ubicCerca( GetLocation( pc ), 12.0, fAng ), OBJECT_INVALID, "QSTmensajero" );
+    if( !GetIsObjectValid( npc ) ) {
+        QST_dbg( pc, "mensajero: fallo la copia a 12 m, pruebo junto al PJ" );
+        npc = CopyObject( oEmpleado, GetLocation( pc ), OBJECT_INVALID, "QSTmensajero" );
+    }
+    if( !GetIsObjectValid( npc ) ) {
+        QST_dbg( pc, "mensajero: fallo la copia junto al PJ, lo creo desde el blueprint" );
+        npc = CreateObject( OBJECT_TYPE_CREATURE, GetResRef( oEmpleado ), GetLocation( pc ), FALSE, "QSTmensajero" );
+    }
     if( !GetIsObjectValid( npc ) ) {
         QST_dbg( pc, "mensajero: no se pudo crear el mensajero en este punto" );
         return FALSE;

@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de ea8c5288; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de ac6cbd12; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_escblock.nss (6 lineas)
 incluye: qst_inc
@@ -153,7 +153,7 @@ incluye: qst_inc
 ## qst_msj_c1.nss (7 lineas)
 - L2 `int StartingConditional()`
 
-## qst_msj_inc.nss (751 lineas)
+## qst_msj_inc.nss (761 lineas)
 - L24 `string QST_msjAreas(int nCiudad)`
 - L40 `string QST_msjVecinas(int nCiudad)`
 - L55 `int QST_msjCiudadDe(object area)`
@@ -163,30 +163,30 @@ incluye: qst_inc
 - L119 `int QST_msjTieneCarta(object pc)`
 - L125 `void QST_msjBorrarCarta(object holder)`
 - L137 `int QST_msjOfrecer(object pc, int nNivel)`
-- L200 `string QST_msjTextoOferta(object npc, string sTrato)`
-- L211 `int QST_msjPlazo(object npc)`
-- L217 `void QST_msjSinIA(object o)`
-- L236 `void QST_msjAceptar(object pc, object npc)`
-- L314 `int QST_msjEsGuardia(object o)`
-- L322 `object QST_msjGuardiaModelo(object area)`
-- L342 `object QST_msjCrearGuardia(object area, location lUbic, string sTag)`
-- L354 `object QST_msjCrearDestinatario(object holder, object pc, int bImpostor, float fDist)`
-- L368 `void QST_msjAcercar(object npc, object pc)`
-- L403 `void QST_msjRetirar(object o)`
-- L412 `void QST_msjArrestar(object real, object impostor)`
-- L431 `void QST_msjPulso(string sId)`
-- L482 `void QST_msjConversar(object pc, object npc)`
-- L488 `void QST_msjLimpiar(object holder)`
-- L502 `void QST_msjSqlTabla()`
-- L507 `void QST_msjEntregar(object pc, object npc)`
-- L532 `void QST_msjVentana(object pc, object npc, string sTexto)`
-- L542 `void QST_msjResultadoDar(object pc, object npc)`
-- L582 `void QST_msjResultadoPulso(object npc, object pc, int nPulso)`
-- L604 `void QST_msjResultado(object pc)`
-- L635 `void QST_msjPulsoPj(object pc)`
-- L680 `void QST_msjRestaurar(object area, string sId)`
-- L691 `void QST_msjAvanzarEmboscada(object area, object pc)`
-- L704 `void QST_msjAlEntrar(object pc, object area)`
+- L210 `string QST_msjTextoOferta(object npc, string sTrato)`
+- L221 `int QST_msjPlazo(object npc)`
+- L227 `void QST_msjSinIA(object o)`
+- L246 `void QST_msjAceptar(object pc, object npc)`
+- L324 `int QST_msjEsGuardia(object o)`
+- L332 `object QST_msjGuardiaModelo(object area)`
+- L352 `object QST_msjCrearGuardia(object area, location lUbic, string sTag)`
+- L364 `object QST_msjCrearDestinatario(object holder, object pc, int bImpostor, float fDist)`
+- L378 `void QST_msjAcercar(object npc, object pc)`
+- L413 `void QST_msjRetirar(object o)`
+- L422 `void QST_msjArrestar(object real, object impostor)`
+- L441 `void QST_msjPulso(string sId)`
+- L492 `void QST_msjConversar(object pc, object npc)`
+- L498 `void QST_msjLimpiar(object holder)`
+- L512 `void QST_msjSqlTabla()`
+- L517 `void QST_msjEntregar(object pc, object npc)`
+- L542 `void QST_msjVentana(object pc, object npc, string sTexto)`
+- L552 `void QST_msjResultadoDar(object pc, object npc)`
+- L592 `void QST_msjResultadoPulso(object npc, object pc, int nPulso)`
+- L614 `void QST_msjResultado(object pc)`
+- L645 `void QST_msjPulsoPj(object pc)`
+- L690 `void QST_msjRestaurar(object area, string sId)`
+- L701 `void QST_msjAvanzarEmboscada(object area, object pc)`
+- L714 `void QST_msjAlEntrar(object pc, object area)`
 consts: QST_MSJ_PLAZO, QST_MSJ_PLAZO_EXTRA, QST_MSJ_DIST, QST_MSJ_XP_MIN, QST_MSJ_XP_MAX, QST_MSJ_XP_EXTRA, QST_MSJ_PROB_IMPOSTOR, QST_MSJ_AVISTAR, QST_MSJ_PROB_EMBOSCADA, QST_MSJ_DEMORA, QST_MSJ_ITEM, QST_MSJ_RESREF, QST_MSJ_PLACA, QST_MSJ_FRASES
 
 ## qst_msj_sc.nss (11 lineas)
