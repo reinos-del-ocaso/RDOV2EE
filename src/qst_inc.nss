@@ -175,6 +175,7 @@ int QST_nivelPj( object pc ) {
 // Pedido del responsable: oro = XP x QST_ORO_POR_XP. La apuesta de Gloin (arn_inc) y el tablon siguen escalando.
 const int QST_ORO_POR_XP = 2;
 // (12/2026) Plazo de la mision de jefe: base + 4 minutos por cada area por encima de QST_JEFE_DIST_MIN.
+void QST_ocultarJefe( object area, object oJefe ); // (12/2026) definida junto a QST_heartbeatPJ
 int QST_plazoJefe( int nDist );
 int QST_plazoJefe( int nDist ) {
     int nExtra = nDist - QST_JEFE_DIST_MIN;
@@ -801,6 +802,7 @@ void QST_deshacerZona( object area, int bDestruir ) {
         DeleteLocalString( area, "QSTsgeOrig" );
     }
     DeleteLocalObject( area, "QSTjefe" );
+    DeleteLocalInt( area, "QSToculto" ); // (12/2026) jefe oculto de la mision
     DeleteLocalString( area, "QSTid" );
     AssignCommand( area, QST_limpiarAlVaciar( area ) );
 }
@@ -1590,6 +1592,7 @@ void QST_ofrecer( object pc, object npc, object area ) {
     DeleteLocalInt( area, "QSTplazoZona" );
     if( !GetIsObjectValid( oJefe ) )
         return;
+    QST_ocultarJefe( area, oJefe ); // (12/2026) hasta que entre alguien con la mision
     QST_dbg( pc, "encuentro con el SGE de " + GetName( oFuente ) + " (" + GetResRef( oFuente ) + ")" );
     SetLocalInt( npc, "QSTdist", nDist );
     SetLocalString( npc, "QSTcamino", sCamino );
@@ -1973,8 +1976,49 @@ void QST_refrescarDiario( object pc ) {
         QST_diarioSlot( pc, nFase );
 }
 
+// (12/2026) Jefe oculto (solo la mision de jefe): desde que se arma la zona hasta que entra alguien con esa mision, el
+// jefe queda invisible, paralizado, intangible y plot, para que nadie de afuera lo mate antes (y no se pueda abusar
+// pidiendo misiones para que otros maten al jefe). Lo revela QST_revelarJefe desde el pulso del PJ (cada 6 s).
+const string QST_TAG_OCULTO = "QSToculto";
+void QST_ocultarJefe( object area, object oJefe );
+void QST_ocultarJefe( object area, object oJefe ) {
+    if( !GetIsObjectValid( oJefe ) )
+        return;
+    SetLocalInt( oJefe, "QSTplotOrig", GetPlotFlag( oJefe ) );
+    SetPlotFlag( oJefe, TRUE );
+    effect e = EffectLinkEffects( EffectVisualEffect( VFX_DUR_CUTSCENE_INVISIBILITY ), EffectCutsceneParalyze() );
+    e = EffectLinkEffects( e, EffectCutsceneGhost() );
+    e = TagEffect( SupernaturalEffect( e ), QST_TAG_OCULTO );
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, e, oJefe );
+    SetLocalInt( area, QST_TAG_OCULTO, TRUE );
+}
+
+void QST_revelarJefe( object pc );
+void QST_revelarJefe( object pc ) {
+    string sId = GetLocalString( pc, "QSTid" );
+    if( sId == "" || GetLocalInt( pc, "QSTtipo" ) != 0 )
+        return;
+    object area = GetArea( pc );
+    if( !GetLocalInt( area, QST_TAG_OCULTO ) || GetLocalString( area, "QSTid" ) != sId )
+        return;
+    DeleteLocalInt( area, QST_TAG_OCULTO );
+    object oJefe = GetLocalObject( area, "QSTjefe" );
+    if( !GetIsObjectValid( oJefe ) )
+        return;
+    effect e = GetFirstEffect( oJefe );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectTag( e ) == QST_TAG_OCULTO )
+            RemoveEffect( oJefe, e );
+        e = GetNextEffect( oJefe );
+    }
+    SetPlotFlag( oJefe, GetLocalInt( oJefe, "QSTplotOrig" ) );
+    DeleteLocalInt( oJefe, "QSTplotOrig" );
+}
+
+
 void QST_heartbeatPJ( object pc ) {
     QST_msjPulsoPj( pc ); // mensajero: correspondencia perdida o ajena (cada 6 s)
+    QST_revelarJefe( pc ); // (12/2026) mision de jefe: aparece cuando entra alguien con la mision
     // cada 5 pulsos (30 s)
     int nTick = GetLocalInt( pc, "QSTtick" ) + 1;
     if( nTick >= 5 ) nTick = 0;

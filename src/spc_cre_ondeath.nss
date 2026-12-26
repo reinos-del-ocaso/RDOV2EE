@@ -56,6 +56,7 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
         // (12/2026) Misiones de NPC (qst_inc) y eventos de tablon: jefe cumplido o criatura de una caceria. Solo al morir la
         // criatura (el reparto de XP tambien corre al danarla). Cuenta para cada PJ con mision que este en el area y cuyo
         // grupo sea el que la remato o le haya hecho dano (antes solo el grupo del golpe final; si la remataba otro, nada).
+        // El jefe de su propia mision le cuenta con solo estar en el area (lo haya matado quien sea).
         // Va por un script aparte (qst_muerte) porque qst_inc incluye a spc_inc.
         object areaMuerte = GetArea( criaturaAgredida );
         int bTab = GetLocalString( criaturaAgredida, "TABid" ) != "";
@@ -63,7 +64,9 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
         while( GetIsObjectValid( miembroQst ) ) {
             if( GetArea( miembroQst ) == areaMuerte && ( bTab || GetLocalString( miembroQst, "QSTid" ) != "" ) ) {
                 object liderQst = GetFactionLeader( miembroQst );
-                if( liderQst == liderEquipoAgresor || GetLocalInt( criaturaAgredida, GetName( liderQst, TRUE ) + SPC_danioAcumulado_FIELD ) > 0 ) {
+                string sQstM = GetLocalString( miembroQst, "QSTid" );
+                if( liderQst == liderEquipoAgresor || GetLocalInt( criaturaAgredida, GetName( liderQst, TRUE ) + SPC_danioAcumulado_FIELD ) > 0
+                    || ( sQstM != "" && GetLocalString( criaturaAgredida, "QSTid" ) == sQstM ) ) {
                     SetLocalObject( GetModule(), "QSTmiembro", miembroQst );
                     ExecuteScript( "qst_muerte", criaturaAgredida );
                 }
