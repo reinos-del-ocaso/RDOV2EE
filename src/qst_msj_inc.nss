@@ -730,6 +730,8 @@ void QST_msjRestaurar( object area, string sId ) {
     }
     if( GetLocalString( area, "QSTid" ) == sId )
         QST_deshacerZona( area, FALSE );
+    DeleteLocalInt( area, "QSTmsjSalidaOk" );
+    DeleteLocalInt( area, "QSTmsjPuntos" );
     QST_cazaRestaurarArea( area );
 }
 
@@ -739,9 +741,45 @@ void QST_msjAvanzarEmboscada( object area, object pc ) {
     int i;
     for( i = 0; i < n; i++ ) {
         object c = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        // (12/2026) esperan en su puesto y recien avanzan cuando el PJ esta a 30 m
         if( GetIsObjectValid( c ) && !GetIsDead( c ) && !GetIsInCombat( c ) && GetArea( c ) == area
+            && ( !GetLocalInt( area, "QSTmsjSalidaOk" ) || GetDistanceBetween( c, pc ) <= 30.0 )
             && GetDistanceBetween( c, pc ) > 8.0 && GetCurrentAction( c ) != ACTION_MOVETOPOINT )
             AssignCommand( c, ActionMoveToObject( pc, FALSE, 6.0 ) );
+    }
+}
+
+// (12/2026) Los bandidos esperan en el camino: marca el area con el punto junto a la transicion hacia el mapa siguiente
+// de la ruta (8 m hacia el PJ). Lo usan QST_prepararZona, QST_gruposExtra y el spawn inicial del RandomSpawn.
+void QST_msjMarcarSalida( object pc, object area, object destino );
+void QST_msjMarcarSalida( object pc, object area, object destino ) {
+    DeleteLocalInt( area, "QSTmsjSalidaOk" );
+    DeleteLocalInt( area, "QSTmsjPuntos" );
+    sqlquery q = SqlPrepareQueryObject( GetModule(),
+        "WITH RECURSIVE r(ref, d) AS (SELECT @dest, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
+        "SELECT v.b, MIN(r.d) AS dd FROM qst_vec v JOIN r ON r.ref = v.b WHERE v.a = @cur GROUP BY v.b ORDER BY dd LIMIT 1;" );
+    SqlBindString( q, "@dest", GetResRef( destino ) );
+    SqlBindString( q, "@cur", GetResRef( area ) );
+    SqlBindInt( q, "@max", QST_DIST_AREAS + 1 );
+    if( !SqlStep( q ) )
+        return;
+    string sSiguiente = SqlGetString( q, 0 );
+    object o = GetFirstObjectInArea( area );
+    while( GetIsObjectValid( o ) ) {
+        int nTipo = GetObjectType( o );
+        if( ( nTipo == OBJECT_TYPE_DOOR || nTipo == OBJECT_TYPE_TRIGGER )
+            && GetResRef( GetArea( GetTransitionTarget( o ) ) ) == sSiguiente ) {
+            vector vSal = GetPosition( o );
+            vector vDir = GetPosition( pc ) - vSal;
+            float fDist = VectorMagnitude( vDir );
+            if( fDist < 35.0 )
+                return; // la salida esta junto al PJ: que caigan como siempre
+            SetLocalLocation( area, "QSTmsjSalida", Location( area, vSal + VectorNormalize( vDir ) * 8.0, 0.0 ) );
+            SetLocalInt( area, "QSTmsjSalidaOk", TRUE );
+            QST_dbg( pc, "emboscada: junto a la salida hacia " + sSiguiente );
+            return;
+        }
+        o = GetNextObjectInArea( area );
     }
 }
 
@@ -772,6 +810,7 @@ void QST_msjAlEntrar( object pc, object area ) {
     int bJefe = Random( nNorm + nJefe ) < nJefe;
     int nCr = GetLocalInt( holder, "QSTcr" );
     string sId = GetLocalString( holder, "QSTid" );
+    QST_msjMarcarSalida( pc, area, GetLocalObject( holder, "QSTarea" ) );
     QST_cazaAlterarArea( area, 0, QST_ESC_SGE ); // SGE de bandidos, con el CR de la mision
     SetLocalInt( area, RS_crArea_PN, nCr );
     if( bJefe ) {

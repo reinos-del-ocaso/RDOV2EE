@@ -817,7 +817,8 @@ void QST_gruposExtra( object area, string sSge, location lJefe ) {
             vector vMejor = vPrev0;
             float fMejor = -1.0;
             int c;
-            for( c = 0; c < 8; c++ ) {
+            int bSalida = GetLocalInt( area, "QSTmsjSalidaOk" );
+            for( c = 0; c < ( bSalida ? 24 : 8 ); c++ ) {
                 vector v = Vector( fAncho * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 ),
                                    fAlto  * ( 0.15 + 0.70 * IntToFloat( Random( 1000 ) ) / 1000.0 ), 0.0 );
                 float fD = GetDistanceBetweenLocations( Location( area, v, 0.0 ), lBoss );
@@ -831,6 +832,9 @@ void QST_gruposExtra( object area, string sSge, location lJefe ) {
                     if( fD2 < fD )
                         fD = fD2;
                 }
+                // mensajero: entre los separados, el mas cercano a la salida
+                if( bSalida && fD >= QST_GRUPOS_SEPARACION )
+                    fD = 100000.0 - GetDistanceBetweenLocations( Location( area, v, 0.0 ), GetLocalLocation( area, "QSTmsjSalida" ) );
                 if( fD > fMejor ) {
                     fMejor = fD;
                     vMejor = v;
@@ -944,7 +948,11 @@ void QST_limpiarSpawnPrevio( object area ) {
 object QST_prepararZona( object area, string sId, string sSge ) {
     if( sSge == "" )
         return OBJECT_INVALID;
-    object oSonda = QST_sondaAzar( area );
+    object oSonda = OBJECT_INVALID;
+    if( GetLocalInt( area, "QSTmsjSalidaOk" ) ) // emboscada del mensajero: el jefe espera junto a la salida
+        oSonda = CreateObject( OBJECT_TYPE_CREATURE, QST_SONDA, GetLocalLocation( area, "QSTmsjSalida" ), FALSE, "QST_sonda" );
+    if( !GetIsObjectValid( oSonda ) )
+        oSonda = QST_sondaAzar( area );
     if( !GetIsObjectValid( oSonda ) )
         return OBJECT_INVALID;
     QST_limpiarSpawnPrevio( area ); // (12/2026) nada del spawn anterior queda sumado al encuentro

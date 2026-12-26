@@ -130,6 +130,33 @@ float RS_distanciaPjMasCercano( location ubicacion ) {
 }
 
 
+// Entre varios puntos al azar, el mas cercano a "QSTmsjSalida" que quede a 25 m o mas de los encuentros ya puestos.
+location RS_ubicacionEmboscada( location lPj, float fMinima, float fMarco, location lDefecto );
+location RS_ubicacionEmboscada( location lPj, float fMinima, float fMarco, location lDefecto ) {
+    location lSalida = GetLocalLocation( OBJECT_SELF, "QSTmsjSalida" );
+    int nPuestos = GetLocalInt( OBJECT_SELF, "QSTmsjPuntos" );
+    location lMejor = lDefecto;
+    float fMejor = 100000.0;
+    int c;
+    for( c = 0; c < 24; c++ ) {
+        location l = Location_createRandomAllAreaExcludingCircle( lPj, fMinima, fMarco );
+        int bLibre = TRUE;
+        int i;
+        for( i = 0; i < nPuestos; i++ )
+            if( GetDistanceBetweenLocations( l, GetLocalLocation( OBJECT_SELF, "QSTmsjPunto" + IntToString( i ) ) ) < 25.0 )
+                bLibre = FALSE;
+        float fD = GetDistanceBetweenLocations( l, lSalida );
+        if( bLibre && fD < fMejor ) {
+            fMejor = fD;
+            lMejor = l;
+        }
+    }
+    SetLocalLocation( OBJECT_SELF, "QSTmsjPunto" + IntToString( nPuestos ), lMejor );
+    SetLocalInt( OBJECT_SELF, "QSTmsjPuntos", nPuestos + 1 );
+    return lMejor;
+}
+
+
 // Modifica los datos del SGE concernientes a la ubicacion del encuentro con una nueva ubicacin generada al azar.
 struct RS_DatosSGE RS_generarUbicacionSGE( struct RS_DatosSGE datosSGE );
 struct RS_DatosSGE RS_generarUbicacionSGE( struct RS_DatosSGE datosSGE ) {
@@ -145,6 +172,9 @@ struct RS_DatosSGE RS_generarUbicacionSGE( struct RS_DatosSGE datosSGE ) {
     else if( datosSGE.numeroEncuentroSucesivo == 0 ) {
         float marco = GetIsAreaNatural( OBJECT_SELF ) && !GetIsAreaInterior(OBJECT_SELF) ? 0.15 : 0.01;
         datosSGE.ubicacionEncuentro = Location_createRandomAllAreaExcludingCircle( GetLocation( datosSGE.enteringPj ), distanciaMinima, marco );
+        // (12/2026) emboscada del mensajero (qst_msj_inc): cerca de la salida, con separacion entre un encuentro y otro
+        if( GetLocalInt( OBJECT_SELF, "QSTmsjSalidaOk" ) )
+            datosSGE.ubicacionEncuentro = RS_ubicacionEmboscada( GetLocation( datosSGE.enteringPj ), distanciaMinima, marco, datosSGE.ubicacionEncuentro );
     // si es para un encuentro sucesivo
     } else {
 
