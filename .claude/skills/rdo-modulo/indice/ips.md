@@ -1,6 +1,6 @@
-# Indice de `ips` (generado de f0f6d44c; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `ips` (generado de 189e6c30; regenerar: `python3 -I scripts/rdo.py indice`)
 
-## ips_basic_inc.nss (231 lineas)
+## ips_basic_inc.nss (236 lineas)
 _Item Properties System | package: Item Properties System - low level include | Autor: Inquisidor | Descripcion: sistema manejador de propiedades de items._
 incluye: base62_inc, item_inc
 - L59 `float IPS_levelToQuality(float level)`
@@ -17,9 +17,10 @@ incluye: base62_inc, item_inc
 - L149 `float IPS_Item_getCr(object item)`
 - L157 `int IPS_Item_levelx31ToGenuineGoldValue(object item, int levelx31)`
 - L177 `int IPS_Item_getGenuineGoldValue(object item)`
-- L188 `int IPS_Item_getApparentGoldValue(object item, object inspector)`
-- L201 `void IPS_Item_adjustGoldValue(object item, object inspector=OBJECT_INVALID)`
-- L218 `void IPS_Subject_removePropertyOfAllEquipedItems(object subject, int propertyPrimaryType, int propertySecundaryType)`
+- L189 `float IPS_Item_getAvanceTasacion(object item, object sujeto)`
+- L194 `int IPS_Item_getApparentGoldValue(object item, object inspector)`
+- L206 `void IPS_Item_adjustGoldValue(object item, object inspector=OBJECT_INVALID)`
+- L223 `void IPS_Subject_removePropertyOfAllEquipedItems(object subject, int propertyPrimaryType, int propertySecundaryType)`
 consts: IPS_ITEM_VALUE_PER_LEVEL, IPS_ITEM_CR_TO_LEVEL_EXPONENT, IPS_ITEM_LEVEL_TO_CR_EXPONENT, IPS_AMMO_VALUE_DIVISOR, IPS_ITEM_QUALITY_PER_LEVEL, IPS_ITEM_TAG_PREFIX, IPS_ITEM_TAG_PREFIX_WIDTH, IPS_ITEM_TAG_GOLD_VALUE_OFFSET, IPS_ITEM_TAG_GOLD_VALUE_WIDTH, IPS_ITEM_TAG_FLAGS_OFFSET, IPS_ITEM_TAG_FLAGS_WIDTH, IPS_ITEM_TAG_PROPERTIES_OFFSET, IPS_PACKET_NAME_PREFIX, IPS_PACKET_NAME_PREFIX_LENGTH, IPS_ITEM_FLAG_IS_CURSED, IPS_FLEETING_ITEM_RESREF, Tesoro_ITEM_TAG
 
 ## ips_examen_inc.nss (226 lineas)

@@ -1,4 +1,4 @@
-# Arreglos de criaturas (rs_ade.nss) - generado de f0f6d44c
+# Arreglos de criaturas (rs_ade.nss) - generado de 189e6c30
 
 Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ver references/rs-sge.md.
 
@@ -148,9 +148,9 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Merc_HOrcSorcerer_get` | 2701 | 4,6,8,10,13,16,18 | 14 | rs_ade, rs_fge_inc |
 | `ADE_WildElves_Barbarian_getMelee` | 2724 | 3,5,7,9,12,14,16,18,20,22,24 | 18 | rs_ade, rs_fge_inc |
 | `ADE_WildElves_Sorcerer_getCaster` | 2751 | 3,5,7,9,11,14,16,19,23 | 15 | rs_ade, rs_fge_inc |
-| `ADE_Guardia_Base_get` | 2780 | 1,2,3 | 18 | rs_ade, rs_fge_inc |
-| `ADE_Guardia_Benzor_get` | 2807 | 4,6,8,10,13,16,18 | 42 | rs_ade, rs_fge_inc |
-| `ADE_Guardia_Mror_get` | 2858 | 4,6,8,11,14 | 20 | rs_ade, rs_fge_inc |
+| `ADE_Guardia_Base_get` | 2780 | 1,2,3 | 18 | rs_ade, rs_fge_inc, rs_patrulla |
+| `ADE_Guardia_Benzor_get` | 2807 | 4,6,8,10,13,16,18 | 42 | rs_ade, rs_fge_inc, rs_patrulla |
+| `ADE_Guardia_Mror_get` | 2858 | 4,6,8,11,14 | 20 | rs_ade, rs_fge_inc, rs_patrulla |
 | `ADE_Guardia_Benzor_getCaster` | 2887 | 6,8,10,13,16 | 10 | rs_ade, rs_fge_inc |
 | `ADE_Guardia_Tobaro_getCaster` | 2905 | 6,8,10,13,16,19 | 12 | rs_ade, rs_fge_inc |
 | `ADE_Guardia_Mror_getCaster` | 2925 | 6,7,10,13,15,17 | 6 | rs_ade, rs_fge_inc |

@@ -1,4 +1,4 @@
-# Indice de `rs` (generado de f0f6d44c; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de 189e6c30; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rs_ade.nss (3196 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
@@ -563,7 +563,7 @@ _Package: RandomSpawn - include (not coupled) | Author: Inquisidor | Version: 0.
 - L142 `void RS_generarEncuentro(object area, float factorPremio=1.0)`
 consts: RS_PODER_RELATIVO_TIPICO_ENCUENTROS_INCIALES, RS_CANTIDAD_TIPICA_REFUERZOS, RS_PODER_RELATIVO_BASE, RS_PORCENTAJE_TIPICO_AUMENTO_PODER_ULTIMO_REFUERZO, RS_PODER_RELATIVO_TIPICO_DESPOJOS, RS_CNE_COEFICIENTE_PODER_RELATIVO, RS_CNE_UMBRAL_DIFICULTAD_ENCUENTRO, RS_RETARDO_TIPICO_PRIMER_ENCUENTRO, RS_PERIODO_TIPICO_ENTRE_ENCUENTROS_SUCESIVOS_CUANDO_CINCO_SUJETOS, RS_CRIATURA_TAG, RS_scriptPreparacionArea_PN, RS_crArea_PN, RS_modificadorCrSpawnInicial_PN, RS_modificadorPeriodoSpawn_PN, RS_distanciaMinima_PN, RS_distanciaMaxima_PN, RS_superficieEncuentro_PN, RS_sge_PN, RS_tipoSpawn_PN, RS_factorTransitoArea_PN, RS_porcentajeModificadorCantidadRefuerzos_PN, RS_procentajeModificadorPorcentajeAumentoPoderUltimoRefuerzo_PN, RS_procentajeModificadorPoderDespojos_PN, RS_numeroEncuentroSucesivo_VN, RS_cantSujetosEnArea_VN, RS_enteringPj_VN, RS_dadoCicloEstado_VN, RS_estado_VN, RS_Estado_PASIVO, RS_Estado_ACTIVO, RS_Estado_HOSTIL, RS_hostilArmado_VN, RS_sinLugar_VN, RS_puertaNoEsAbriblePorCriaturasGeneradasPorElRandoSpawn_PN, RS_plantillaSeguidores_PN, RS_crSeguidor_PN, RS_nivelPremio_LN, RS_fraccionAporteEncuentro_LN, RS_factorPremioEncuentro_VN, RS_isInitialSpawn_LN ...
 
-## rs_onenter.nss (265 lineas)
+## rs_onenter.nss (271 lineas)
 _Package: RandomSpawn - Area_onEnter handler | Author: Inquisidor | Version: 0.1 | Descripcon: Aqui esta el handler que debe ser llamado desde el onEnter handler de_
 incluye: rs_inc, area_generic
 - L15 `int getCantidadHenchman(object pj)`
@@ -578,6 +578,15 @@ incluye: rs_inc, area_generic
 _Package: RandomSpawn - Area_onExit handler | Author: Inquisidor | Version: 0.1 | Descripcon: Aqui esta el handler que debe ser llamado desde el onExit handler de_
 incluye: rs_inc, location_tools
 - L13 `void RS_onExit(object exitingObject)`
+
+## rs_patrulla.nss (185 lineas)
+incluye: rs_sgetools, rs_ade
+- L16 `string PAT_ciudad(int i)`
+- L35 `int PAT_buscarCiudad(object oArea)`
+- L64 `object PAT_salida(object oArea)`
+- L80 `void PAT_caminar(object oSalida)`
+- L107 `void main()`
+consts: PATRULLA_FTA_MAXIMO, PATRULLA_MAX_AREAS, PATRULLA_ESPERA, PATRULLA_MINIMO, PATRULLA_PASO
 
 ## rs_regen_wounds.nss (98 lineas)
 _@file Regenerate X Wounds | (Masters of the Wild: A Guidebook to Barbarians, | Druids, and Rangers) | Conjuration (Healing)_
