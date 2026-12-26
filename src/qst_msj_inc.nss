@@ -468,7 +468,7 @@ void QST_msjPulso( string sId ) {
                     if( GetIsObjectValid( primero ) ) {
                         SetLocalInt( holder, "QSTmsjSorteado", TRUE );
                         SetLocalObject( holder, bImp ? "QSTmsjPrimero" : "QSTmsjReal", primero );
-                        if( bImp && GetIsSkillSuccessful( pc, SKILL_SPOT, QST_MSJ_AVISTAR + GetLocalInt( holder, "QSTcr" ) ) )
+                        if( bImp && d20() + GetSkillRank( SKILL_SPOT, pc ) >= QST_MSJ_AVISTAR + GetLocalInt( holder, "QSTcr" ) ) // tirada oculta: si se ve, delata al impostor
                             FloatingTextStringOnCreature( "Notas claramente que esa no es la persona que buscas.", pc, FALSE );
                     }
                 }
