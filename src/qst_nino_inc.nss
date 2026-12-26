@@ -759,6 +759,11 @@ void NIN_onEnter( object area, object pc ) {
         return;
     // tira el primer PJ del grupo que entra a un area vacia (NIN_areaApta exige el area pasiva)
     int bDbg = QST_esDebug( pc );
+    if( bDbg ) {
+        QST_dbgLeer( pc );
+        if( GetLocalInt( pc, "QSTdbgTipo" ) == 6 )
+            return; // depurando el mercader ambulante
+    }
     if( !bDbg ) {
         if( !GetLocalInt( pc, "NINlisto" ) )
             return;

@@ -178,6 +178,7 @@ const int QST_ORO_POR_XP = 2;
 void QST_ocultarJefe( object area, object oJefe ); // (12/2026) definida junto a QST_heartbeatPJ
 // (12/2026) mision del nino perdido (qst_nino_inc, incluido al final)
 void NIN_hablar( object pc, object nino );
+void AMB_hablar( object pc, object npc ); // (12/2026) mercader ambulante (qst_amb_inc)
 void NIN_onNui( object pc, object nino, string sElem );
 
 // (12/2026) Huida: si hay un hostil a menos de 20 m (una bola de fuego), corre en sentido contrario. Nino perdido y escolta.
@@ -3507,6 +3508,11 @@ void QST_onConversacion();
 void QST_onConversacion() {
     object npc = OBJECT_SELF;
     object oHablante = GetLastSpeaker();
+    if( GetLocalInt( npc, "AMBnpc" ) ) { // (12/2026) mercader ambulante (qst_amb_inc)
+        if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
+            AMB_hablar( oHablante, npc );
+        return;
+    }
     if( GetLocalInt( npc, "NINnpc" ) ) { // (12/2026) nino perdido (qst_nino_inc)
         if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
             NIN_hablar( oHablante, npc );
@@ -3614,4 +3620,5 @@ void QST_onModuleLoad() {
 }
 
 #include "qst_msj_inc"
-#include "qst_nino_inc" // (12/2026) mision del nino perdido
+#include "qst_nino_inc" // (12/2026) mision del nino perdido
+#include "qst_amb_inc" // (12/2026) mercader ambulante

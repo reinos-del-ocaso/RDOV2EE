@@ -1,0 +1,279 @@
+// qst_amb_inc - Mercader ambulante (12/2026). Incluido al final de qst_inc. Diseno: doc "Eventos de ruta: carreta rota y mercader ambulante".
+//
+// Al entrar a un area vacia cuyo nombre tenga "Ruta" o "Camino" (RS_onPcEntersArea -> qst_nino_enter), 2 %: el area queda sin spawn y
+// aparece un mercader parado en el camino con su carreta (zep_wagon001) y dos caballos (caballo90), como el sistema de carretas, y al
+// menos 4 mercenarios (bandidos del SGE sgehumanbandit, CR real del mapa, vida completa) en la faccion de los mercaderes. Los mercenarios
+// no dan XP, oro ni botin. El mercader vende entre 5 y 10 objetos del botin del CR del area al 400 % (tienda creada desde "armaduras",
+// con los scripts amb_tienda_open/close: mismas reglas que las tiendas de ciudad) y no compra nada. Si alguien ataca al mercader o a un
+// mercenario, el mercader tira algo al piso, sale humo y se va con la carreta y los caballos; los mercenarios se vuelven hostiles.
+// Debug (qst_debug + qst_debug_forzar tipo 6): sale siempre en mapas de ruta.
+
+#include "location_tools"
+
+const int    AMB_PROB            = 2;
+const string AMB_MERCADER        = "vendedor";
+const string AMB_CARRETA         = "zep_wagon001";
+const string AMB_CABALLO         = "caballo90";
+const string AMB_TIENDA_BASE     = "armaduras"; // MarkUp 400
+const string AMB_SGE_MERC        = "sgehumanbandit";
+const float  AMB_PULSO           = 2.0;
+const int    AMB_VIDA            = 1800;        // segundos que se queda si nadie lo molesta
+
+int AMB_esRuta( object area );
+int AMB_esRuta( object area ) {
+    string s = GetStringLowerCase( GetName( area ) );
+    return FindSubString( s, "ruta" ) != -1 || FindSubString( s, "camino" ) != -1;
+}
+
+void AMB_sinIA( object o, string sConv );
+void AMB_sinIA( object o, string sConv ) {
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_HEARTBEAT, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_NOTICE, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_SPELLCASTAT, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_MELEE_ATTACKED, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DAMAGED, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DISTURBED, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_END_COMBATROUND, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_RESTED, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_USER_DEFINED_EVENT, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DEATH, "" );
+    SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, sConv );
+    AssignCommand( o, ClearAllActions( TRUE ) );
+}
+
+// TRUE si alguien de un grupo de PJ ataco o dano a 'o'.
+int AMB_atacado( object o );
+int AMB_atacado( object o ) {
+    object a = GetLastAttacker( o );
+    object d = GetLastDamager( o );
+    return ( GetIsObjectValid( a ) && GetIsPC( GetFactionLeader( a ) ) ) || ( GetIsObjectValid( d ) && GetIsPC( GetFactionLeader( d ) ) )
+        || GetCurrentHitPoints( o ) < GetMaxHitPoints( o );
+}
+
+// El mercader se va: tira algo al piso, humo, y desaparece con la carreta, los caballos y la tienda. Con bTraicion los
+// mercenarios se vuelven hostiles; si no, solo dejan de estar exentos de la limpieza del area.
+void AMB_irse( object npc, int bTraicion );
+void AMB_irse( object npc, int bTraicion ) {
+    if( GetLocalInt( npc, "AMByendo" ) )
+        return;
+    SetLocalInt( npc, "AMByendo", TRUE );
+    object area = GetArea( npc );
+    string sId = GetLocalString( npc, "AMBid" );
+    if( bTraicion ) {
+        AssignCommand( npc, SpeakString( "¡Traidores! ¡A ellos, muchachos!" ) );
+        int n = GetLocalInt( area, "QSTcN" );
+        int i;
+        for( i = 0; i < n; i++ ) {
+            object c = GetLocalObject( area, "QSTc" + IntToString( i ) );
+            if( !GetIsObjectValid( c ) || GetIsDead( c ) )
+                continue;
+            ChangeToStandardFaction( c, STANDARD_FACTION_HOSTILE );
+            AssignCommand( c, ClearAllActions( TRUE ) );
+            object pc = GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, c );
+            if( GetIsObjectValid( pc ) )
+                AssignCommand( c, ActionAttack( pc ) );
+        }
+    }
+    else
+        AssignCommand( npc, SpeakString( "Bueno, el camino me espera. ¡Buen viaje!" ) );
+    AssignCommand( npc, ClearAllActions( TRUE ) );
+    AssignCommand( npc, ActionPlayAnimation( ANIMATION_LOOPING_GET_LOW, 1.0, 1.0 ) );
+    object oCarreta = GetLocalObject( npc, "AMBcarreta" );
+    object oCab1 = GetLocalObject( npc, "AMBcaballo1" );
+    object oCab2 = GetLocalObject( npc, "AMBcaballo2" );
+    object oTienda = GetLocalObject( npc, "AMBtienda" );
+    location l = GetLocation( npc );
+    DelayCommand( 1.0, ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), l ) );
+    DelayCommand( 1.2, ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), GetLocation( oCarreta ) ) );
+    DelayCommand( 1.3, ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), GetLocation( oCab1 ) ) );
+    DelayCommand( 1.4, ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), GetLocation( oCab2 ) ) );
+    DelayCommand( 1.5, ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_DISPEL_DISJUNCTION ), l ) );
+    object c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( GetArea( c ) == area && GetLocalObject( c, "QSTnpcVentana" ) == npc ) {
+            int nTok = NuiFindWindow( c, "qst_amb" );
+            if( nTok != 0 ) NuiDestroy( c, nTok );
+        }
+        c = GetNextPC();
+    }
+    SetPlotFlag( npc, FALSE );
+    SetPlotFlag( oCarreta, FALSE );
+    SetPlotFlag( oCab1, FALSE );
+    SetPlotFlag( oCab2, FALSE );
+    AssignCommand( npc, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+    AssignCommand( oCab1, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+    AssignCommand( oCab2, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+    DestroyObject( npc, 1.8 );
+    DestroyObject( oCarreta, 1.8 );
+    DestroyObject( oCab1, 1.8 );
+    DestroyObject( oCab2, 1.8 );
+    DestroyObject( oTienda, 1.8 );
+    DeleteLocalObject( area, "AMBnpc" );
+    if( GetLocalString( area, "QSTid" ) == sId )
+        QST_deshacerZona( area, FALSE ); // los mercenarios quedan (sin exencion de limpieza) y el area vuelve a su spawn
+}
+
+void AMB_pulso( string sId );
+void AMB_pulso( string sId ) {
+    object npc = OBJECT_SELF;
+    if( GetLocalString( npc, "AMBid" ) != sId || GetLocalInt( npc, "AMByendo" ) )
+        return;
+    object area = GetArea( npc );
+    // ataque al mercader o a un mercenario
+    int bAtaque = AMB_atacado( npc );
+    int n = GetLocalInt( area, "QSTcN" );
+    int i;
+    for( i = 0; i < n && !bAtaque; i++ ) {
+        object c = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        if( GetIsObjectValid( c ) && ( GetIsDead( c ) || AMB_atacado( c ) ) )
+            bAtaque = TRUE;
+    }
+    if( bAtaque ) {
+        AMB_irse( npc, TRUE );
+        return;
+    }
+    // se va solo si pasa su tiempo o el area queda vacia un rato
+    int nVacio = Area_isAPjInside( area ) ? 0 : GetLocalInt( npc, "AMBvacio" ) + 1;
+    SetLocalInt( npc, "AMBvacio", nVacio );
+    if( QST_ahora() > GetLocalInt( npc, "AMBhasta" ) || nVacio > 90 ) { // 3 minutos sin nadie
+        AMB_irse( npc, FALSE );
+        return;
+    }
+    DelayCommand( AMB_PULSO, AMB_pulso( sId ) );
+}
+
+// Clic en el mercader (qst_onconv): abre la tienda.
+void AMB_hablar( object pc, object npc );
+void AMB_hablar( object pc, object npc ) {
+    if( GetLocalInt( npc, "AMByendo" ) )
+        return;
+    object oTienda = GetLocalObject( npc, "AMBtienda" );
+    if( !GetIsObjectValid( oTienda ) )
+        return;
+    AssignCommand( npc, SetFacingPoint( GetPosition( pc ) ) );
+    AssignCommand( npc, SpeakString( "¡Pase, pase! Lo mejor que se puede encontrar entre ciudad y ciudad. Eso sí, no compro nada." ) );
+    SetStoreGold( oTienda, 0 );
+    SetStoreMaxBuyPrice( oTienda, 0 );
+    OpenStore( oTienda, pc );
+}
+
+// Arma el evento en 'area' para 'pc' que acaba de entrar. Devuelve TRUE si salio.
+int AMB_crear( object area, object pc );
+int AMB_crear( object area, object pc ) {
+    int nCr = GetLocalInt( area, RS_crArea_PN ); // CR real del mapa (sin el factor de transito)
+    location lPc = GetLocation( pc );
+    location lCarreta = Location_createRelative( lPc, 20.0, 0.0, 180.0 ); // en el camino, delante de quien entra; la carreta esta girada 180
+    location lNpc = Location_createRelative( lPc, 17.0, 2.5, 180.0 );
+    string sId = "AMB" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
+    // mercenarios: como la emboscada de la escolta, en la faccion de los mercaderes
+    SetLocalInt( area, "QSTcrForzado", nCr > 0 ? nCr : 1 );
+    SetLocalInt( area, "QSTforzarGrupo", TRUE );
+    SetLocalInt( area, "QSTsinExtras", TRUE );
+    SetLocalLocation( area, "QSTjefeLoc", lNpc );
+    object oJefe = QST_prepararZona( area, sId, AMB_SGE_MERC );
+    DeleteLocalInt( area, "QSTcrForzado" );
+    DeleteLocalInt( area, "QSTforzarGrupo" );
+    DeleteLocalInt( area, "QSTsinExtras" );
+    DeleteLocalLocation( area, "QSTjefeLoc" );
+    if( !GetIsObjectValid( oJefe ) )
+        return FALSE;
+    int n = GetLocalInt( area, "QSTcN" );
+    if( n < 3 ) {
+        QST_deshacerZona( area, TRUE );
+        return FALSE;
+    }
+    int i;
+    for( i = 0; i < n; i++ ) {
+        object c = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        if( !GetIsObjectValid( c ) )
+            continue;
+        ChangeToStandardFaction( c, STANDARD_FACTION_MERCHANT );
+        AssignCommand( c, ClearAllActions( TRUE ) );
+        SetName( c, GetGender( c ) == GENDER_FEMALE ? "Mercenaria" : "Mercenario" );
+        DeleteLocalString( c, "QSTid" );
+        // sin XP, oro ni botin
+        DeleteLocalInt( c, RS_nivelPremio_LN );
+        DelayCommand( 1.0, DeleteLocalInt( c, RS_nivelPremio_LN ) );
+        TakeGoldFromCreature( GetGold( c ), c, TRUE );
+        object it = GetFirstItemInInventory( c );
+        while( GetIsObjectValid( it ) ) {
+            SetDroppableFlag( it, FALSE );
+            it = GetNextItemInInventory( c );
+        }
+        int nSlot;
+        for( nSlot = 0; nSlot < NUM_INVENTORY_SLOTS; nSlot++ ) {
+            object e = GetItemInSlot( nSlot, c );
+            if( GetIsObjectValid( e ) )
+                SetDroppableFlag( e, FALSE );
+        }
+    }
+    DeleteLocalObject( area, "QSTjefe" );
+    // mercader, carreta, caballos y tienda
+    object npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, lNpc, FALSE, "AMBmercader" );
+    object oCarreta = CreateObject( OBJECT_TYPE_PLACEABLE, AMB_CARRETA, lCarreta );
+    object oCab1 = CreateObject( OBJECT_TYPE_CREATURE, AMB_CABALLO, Location_createRelative( lPc, 26.0, 1.0, 0.0 ) );
+    object oCab2 = CreateObject( OBJECT_TYPE_CREATURE, AMB_CABALLO, Location_createRelative( lPc, 26.0, -1.0, 0.0 ) );
+    object oTienda = CreateObject( OBJECT_TYPE_STORE, AMB_TIENDA_BASE, lNpc, FALSE, "AMBtienda" );
+    if( !GetIsObjectValid( npc ) || !GetIsObjectValid( oTienda ) ) {
+        DestroyObject( npc );
+        DestroyObject( oCarreta );
+        DestroyObject( oCab1 );
+        DestroyObject( oCab2 );
+        DestroyObject( oTienda );
+        QST_deshacerZona( area, TRUE );
+        return FALSE;
+    }
+    SetName( npc, "Mercader ambulante" );
+    AMB_sinIA( npc, "qst_onconv" );
+    SetPlotFlag( npc, TRUE );
+    SetLocalInt( npc, "AMBnpc", TRUE );
+    SetLocalString( npc, "AMBid", sId );
+    SetLocalInt( npc, "AMBhasta", QST_ahora() + AMB_VIDA );
+    SetLocalObject( npc, "AMBcarreta", oCarreta );
+    SetLocalObject( npc, "AMBcaballo1", oCab1 );
+    SetLocalObject( npc, "AMBcaballo2", oCab2 );
+    SetLocalObject( npc, "AMBtienda", oTienda );
+    SetPlotFlag( oCarreta, TRUE );
+    AMB_sinIA( oCab1, "" );
+    AMB_sinIA( oCab2, "" );
+    SetPlotFlag( oCab1, TRUE );
+    SetPlotFlag( oCab2, TRUE );
+    // tienda: mismas reglas que las de ciudad (amb_tienda_open/close), 5 a 10 objetos del botin del CR del area, no compra nada
+    SetName( oTienda, "Mercader ambulante" );
+    SetEventScript( oTienda, EVENT_SCRIPT_STORE_ON_OPEN, "amb_tienda_open" );
+    SetEventScript( oTienda, EVENT_SCRIPT_STORE_ON_CLOSE, "amb_tienda_close" );
+    SetLocalInt( oTienda, "AMBcr", nCr > 0 ? nCr : 1 );
+    SetLocalObject( oTienda, "AMBnpc", npc );
+    ExecuteScript( "amb_tienda_stock", oTienda );
+    SetStoreGold( oTienda, 0 );
+    SetStoreMaxBuyPrice( oTienda, 0 );
+    SetLocalObject( area, "AMBnpc", npc );
+    AssignCommand( npc, SpeakString( "¡Eh, viajero! ¡Mercancía fina en mitad del camino!" ) );
+    AssignCommand( npc, DelayCommand( AMB_PULSO, AMB_pulso( sId ) ) );
+    QST_dbg( pc, "mercader ambulante con " + IntToString( n ) + " mercenarios de CR " + IntToString( nCr ) );
+    return TRUE;
+}
+
+// Entrada de un PJ a un area con spawn (qst_nino_enter), antes del spawn. Devuelve TRUE si salio el mercader.
+int AMB_onEnter( object area, object pc );
+int AMB_onEnter( object area, object pc ) {
+    if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) || !AMB_esRuta( area ) )
+        return FALSE;
+    int bDbg = QST_esDebug( pc );
+    if( bDbg ) {
+        QST_dbgLeer( pc );
+        if( GetLocalInt( pc, "QSTdbgTipo" ) != 6 )
+            bDbg = FALSE;
+    }
+    if( !bDbg && Random( 100 ) >= AMB_PROB )
+        return FALSE;
+    if( GetLocalString( area, RS_sge_PN ) == "" || GetLocalInt( area, "QSTciudad" ) || GetLocalInt( area, "seguro" )
+        || GetLocalString( area, "QSTid" ) != "" || GetLocalInt( area, "QSTcazaAlt" ) || GetLocalInt( area, "QSTescApag" ) || GetLocalString( area, "TABid" ) != ""
+        || GetIsObjectValid( GetLocalObject( area, "NINnino" ) ) || GetIsObjectValid( GetLocalObject( area, "AMBnpc" ) )
+        || GetLocalInt( area, RS_estado_VN ) != RS_Estado_PASIVO ) {
+        QST_dbg( pc, "mercader ambulante: el area no sirve" );
+        return FALSE;
+    }
+    return AMB_crear( area, pc );
+}
