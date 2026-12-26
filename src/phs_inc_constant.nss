@@ -224,7 +224,7 @@ const int PHS_SPELL_ALIGN_WEAPON_LAWFUL             = -50;
 //const int PHS_SPELL_ANIMATE_OBJECTS             = -10;
 //const int PHS_SPELL_ANIMATE_PLANTS              = -10;
 const int PHS_SPELL_ANIMATE_ROPE                = -10;
-const int PHS_SPELL_ANTILIFE_SHELL              = 1505;
+const int PHS_SPELL_ANTILIFE_SHELL              = 4072; // (12/2026) fila de spells.2da de PRC8 (antes 1505)
 //const int PHS_SPELL_ANTIMAGIC_FIELD             = -10;
 //const int PHS_SPELL_ANTIPATHY                   = -10;
 //const int PHS_SPELL_ANITPLANT_SHELL             = -10;
@@ -319,7 +319,7 @@ const int PHS_SPELL_CURE_SERIOUS_WOUNDS_MASS    = -10;
 
 /*DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD*/
 
-const int PHS_SPELL_DANCING_LIGHTS              = 1509;
+const int PHS_SPELL_DANCING_LIGHTS              = 4073; // (12/2026) fila de spells.2da de PRC8 (antes 1509)
 
 const int PHS_SPELL_DAZE                        = -10;
 
@@ -331,11 +331,11 @@ const int PHS_SPELL_DESTRUCTION                 = -10;
 
 const int PHS_SPELL_DETECT_POISON               = -10;
 
-const int PHS_SPELL_DIMENSION_DOOR              = 1510;
+const int PHS_SPELL_DIMENSION_DOOR              = 4074; // (12/2026) fila de spells.2da de PRC8 (antes 1510)
 const int PHS_SPELL_DIMENSIONAL_ANCHOR          = -666;
 const int PHS_SPELL_DIMENSIONAL_LOCK            = -777;
 
-const int PHS_SPELL_DISINTEGRATE                = 1511;
+const int PHS_SPELL_DISINTEGRATE                = 4075; // (12/2026) fila de spells.2da de PRC8 (antes 1511)
 const int PHS_SPELL_DISRUPT_UNDEAD              = -11;
 const int PHS_SPELL_DISRUPTING_WEAPON           = -10;
 
@@ -394,7 +394,7 @@ const int PHS_SPELL_FOXS_CUNNING                = -10;
 const int PHS_SPELL_FOXS_CUNNING_MASS           = -10;
 const int PHS_SPELL_FREEDOM                     = -10;
 const int PHS_SPELL_FREEDOM_OF_MOVEMENT         = -10;
-const int PHS_SPELL_FREEZING_SPHERE             = 1512;
+const int PHS_SPELL_FREEZING_SPHERE             = 4076; // (12/2026) fila de spells.2da de PRC8 (antes 1512)
 
 /*GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG*/
 
@@ -406,7 +406,7 @@ const int PHS_SPELL_GHOST_SOUND_WIND                = -10;
 const int PHS_SPELL_GHOST_SOUND_CUSTOM              = -10;
 const int PHS_SPELL_GHOUL_TOUCH                 = -10;
 
-const int PHS_SPELL_GLIBNESS                    = 1513;
+const int PHS_SPELL_GLIBNESS                    = 4077; // (12/2026) fila de spells.2da de PRC8 (antes 1513)
 
 const int PHS_SPELL_GLITTERDUST                 = 1514;
 const int PHS_SPELL_GLOBE_OF_INVUNRABILITY        = -10;
@@ -459,7 +459,7 @@ const int PHS_SPELL_HEROISM_GREATER             = -10;
 //const int PHS_SPELL_ILLUSORY_WALL               = -10;
 //const int PHS_SPELL_IMBUNE_WITH_SPELL_ABILITY   = -10;
 const int PHS_SPELL_IMPLOSION                   = -10;
-const int PHS_SPELL_IMPRISONMENT                = 1515;
+const int PHS_SPELL_IMPRISONMENT                = 4078; // (12/2026) fila de spells.2da de PRC8 (antes 1515)
 //const int PHS_SPELL_INCENDIARY_CLOUD            = -10;
 const int PHS_SPELL_INFLICT_CRITICAL_WOUNDS     = -10;
 const int PHS_SPELL_INFLICT_CRITICAL_WOUNDS_MASS = -10;
@@ -470,7 +470,7 @@ const int PHS_SPELL_INFLICT_MODERATE_WOUNDS     = -10;
 const int PHS_SPELL_INFLICT_MODERATE_WOUNDS_MASS = -10;
 const int PHS_SPELL_INFLICT_SERIOUS_WOUNDS      = -10;
 const int PHS_SPELL_INFLICT_SERIOUS_WOUNDS_MASS = -10;
-const int PHS_SPELL_INSANITY                    = 1516;
+const int PHS_SPELL_INSANITY                    = 4079; // (12/2026) fila de spells.2da de PRC8 (antes 1516)
 //const int PHS_SPELL_INSECT_PLAGUE               = -10;
 //const int PHS_SPELL_INSTANT_SUMMONS             = -10;
 //const int PHS_SPELL_INTERPOSING_HAND            = -10;
@@ -514,7 +514,7 @@ const int PHS_SPELL_MAGIC_MISSILE               = -10;
 const int PHS_SPELL_MAGIC_MISSILE_SINGLE            = -10;
 const int PHS_SPELL_MAGIC_MISSILE_AREA              = -10;
 
-const int PHS_SPELL_MAZE                        = 1517;
+const int PHS_SPELL_MAZE                        = 4080; // (12/2026) fila de spells.2da de PRC8 (antes 1517)
 
 /*NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN*/
 
@@ -555,7 +555,7 @@ const int PHS_SPELL_PHANTASMAL_KILLER           = -10;
 const int PHS_SPELL_POLAR_RAY                   = -10;
 //const int PHS_SPELL_POLYMORPH                   = -10;
 //const int PHS_SPELL_POLYMORPH_ANY_OBJECT        = -10;
-const int PHS_SPELL_POWER_WORD_BLIND            = 1518;
+const int PHS_SPELL_POWER_WORD_BLIND            = 4081; // (12/2026) fila de spells.2da de PRC8 (antes 1518)
 const int PHS_SPELL_POWER_WORD_KILL             = -10;
 const int PHS_SPELL_POWER_WORD_STUN             = 1519;
 //const int PHS_SPELL_PRAYER                      = -10;
@@ -566,14 +566,14 @@ const int PHS_SPELL_PRISMATIC_SPRAY             = -10;
 //const int PHS_SPELL_PRODUCE_FLAME               = -10;
 //const int PHS_SPELL_PROGRAMMED_IMAGE            = -10;
 //const int PHS_SPELL_PROJECT_IMAGE               = -10;
-const int PHS_SPELL_PROTECTION_FROM_ARROWS      = 1520;
+const int PHS_SPELL_PROTECTION_FROM_ARROWS      = 4082; // (12/2026) fila de spells.2da de PRC8 (antes 1520)
 //const int PHS_SPELL_PROTECTION_FROM_CHAOS       = -10;
-const int PHS_SPELL_PROTECTION_FROM_ENERGY      = 1521;
-const int PHS_SPELL_PROTECTION_FROM_ENERGY_ACID     = 1522;
-const int PHS_SPELL_PROTECTION_FROM_ENERGY_COLD     = 1523;
-const int PHS_SPELL_PROTECTION_FROM_ENERGY_ELECTRICAL = 1524;
-const int PHS_SPELL_PROTECTION_FROM_ENERGY_FIRE     = 1525;
-const int PHS_SPELL_PROTECTION_FROM_ENERGY_SONIC    = 1526;
+const int PHS_SPELL_PROTECTION_FROM_ENERGY      = 19616; // (12/2026) fila de spells.2da de PRC8 (antes 1521)
+const int PHS_SPELL_PROTECTION_FROM_ENERGY_ACID     = 19617; // (12/2026) fila de spells.2da de PRC8 (antes 1522)
+const int PHS_SPELL_PROTECTION_FROM_ENERGY_COLD     = 19618; // (12/2026) fila de spells.2da de PRC8 (antes 1523)
+const int PHS_SPELL_PROTECTION_FROM_ENERGY_ELECTRICAL = 19619; // (12/2026) fila de spells.2da de PRC8 (antes 1524)
+const int PHS_SPELL_PROTECTION_FROM_ENERGY_FIRE     = 19620; // (12/2026) fila de spells.2da de PRC8 (antes 1525)
+const int PHS_SPELL_PROTECTION_FROM_ENERGY_SONIC    = 19621; // (12/2026) fila de spells.2da de PRC8 (antes 1526)
 //const int PHS_SPELL_PROTECTION_FROM_EVIL        = -10;
 //const int PHS_SPELL_PROTECTION_FROM_GOOD        = -10;
 //const int PHS_SPELL_PROTECTION_FROM_LAW         = -10;
@@ -655,7 +655,7 @@ const int PHS_SPELL_SHIELD                      = -10;
 //const int PHS_SPELL_SHIELD_OF_LAW               = -10;
 const int PHS_SPELL_SHIELD_OTHER                = -10;
 //const int PHS_SHILLELAGH                        = -10;
-const int PHS_SPELL_SHOCKING_GRASP              = 1527;
+const int PHS_SPELL_SHOCKING_GRASP              = 4083; // (12/2026) fila de spells.2da de PRC8 (antes 1527)
 //const int PHS_SPELL_SHOUT                       = -10;
 //const int PHS_SPELL_SHOUT_GREATER               = -10;
 //const int PHS_SPELL_SHRINK_ITEM                 = -10;
