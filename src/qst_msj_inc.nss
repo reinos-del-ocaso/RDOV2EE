@@ -157,8 +157,12 @@ int QST_msjOfrecer( object pc, int nNivel ) {
         npc = CopyObject( oEmpleado, GetLocation( pc ), OBJECT_INVALID, "QSTmensajero" );
     }
     if( !GetIsObjectValid( npc ) ) {
-        QST_dbg( pc, "mensajero: fallo la copia junto al PJ, lo creo desde el blueprint" );
-        npc = CreateObject( OBJECT_TYPE_CREATURE, GetResRef( oEmpleado ), GetLocation( pc ), FALSE, "QSTmensajero" );
+        QST_dbg( pc, "mensajero: fallo la copia junto al PJ, visto a un plebeyo con el uniforme" );
+        npc = CreateObject( OBJECT_TYPE_CREATURE, Random( 2 ) == 0 ? "plebeyo" : "plebeyo001", GetLocation( pc ), FALSE, "QSTmensajero" );
+        if( GetIsObjectValid( npc ) ) {
+            object oRopa = CreateItemOnObject( "rdo_ropa_pony", npc );
+            SetDroppableFlag( oRopa, FALSE );
+        }
     }
     if( !GetIsObjectValid( npc ) ) {
         QST_dbg( pc, "mensajero: no se pudo crear el mensajero en este punto" );
@@ -200,6 +204,9 @@ int QST_msjOfrecer( object pc, int nNivel ) {
     SetLocalInt( npc, "QSTinicio", QST_ahora() );
     SetLocalObject( pc, "QSTnpcPend", npc );
     AssignCommand( npc, ClearAllActions( TRUE ) );
+    object oUniforme = GetItemPossessedBy( npc, "rdo_ropa_pony" );
+    if( GetIsObjectValid( oUniforme ) )
+        AssignCommand( npc, ActionEquipItem( oUniforme, INVENTORY_SLOT_CHEST ) );
     AssignCommand( npc, ActionMoveToObject( pc, TRUE, 3.0 ) );
     AssignCommand( npc, DelayCommand( 0.5, QST_cicloLlamado( sId ) ) );
     QST_dbg( pc, "mensajero: destino " + GetName( dest ) );
