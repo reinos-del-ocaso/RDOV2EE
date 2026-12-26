@@ -53,6 +53,7 @@ void RDO_nomTablas() {
     SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_nombre(obs TEXT NOT NULL, obj TEXT NOT NULL, disfraz TEXT NOT NULL DEFAULT '', nombre TEXT NOT NULL, PRIMARY KEY(obs, obj, disfraz));" ) );
     SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_disfraz(pj TEXT PRIMARY KEY, desde INTEGER NOT NULL, token TEXT NOT NULL);" ) );
     SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_vencido(pj TEXT NOT NULL, obs TEXT NOT NULL, gano INTEGER NOT NULL, PRIMARY KEY(pj, obs));" ) );
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_retrato(pj TEXT PRIMARY KEY, retrato TEXT NOT NULL);" ) );
 }
 
 // Identificador persistente de un PJ (UUID del personaje).
@@ -224,6 +225,29 @@ void RDO_nomReaplicarA( object oPJ ) {
     }
 }
 
+// (12/2026) Disfraz: retrato generico (el juego solo trae uno generico de humano, segun el sexo). El retrato es el mismo
+// para todos los que miran; el propio se guarda en "nom_retrato" y vuelve al quitarse el disfraz o al entrar si vencio.
+void RDO_nomRetratoPoner( object oPJ );
+void RDO_nomRetratoPoner( object oPJ ) {
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "INSERT OR IGNORE INTO nom_retrato(pj, retrato) VALUES(@p, @r);" );
+    SqlBindString( q, "@p", RDO_nomId( oPJ ) );
+    SqlBindString( q, "@r", GetPortraitResRef( oPJ ) );
+    SqlStep( q );
+    SetPortraitResRef( oPJ, GetGender( oPJ ) == GENDER_FEMALE ? "po_hu_f_99_" : "po_hu_m_99_" );
+}
+
+void RDO_nomRetratoDevolver( object oPJ );
+void RDO_nomRetratoDevolver( object oPJ ) {
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "SELECT retrato FROM nom_retrato WHERE pj = @p;" );
+    SqlBindString( q, "@p", RDO_nomId( oPJ ) );
+    if( !SqlStep( q ) )
+        return;
+    SetPortraitResRef( oPJ, SqlGetString( q, 0 ) );
+    q = SqlPrepareQueryCampaign( RDO_NOM_DB, "DELETE FROM nom_retrato WHERE pj = @p;" );
+    SqlBindString( q, "@p", RDO_nomId( oPJ ) );
+    SqlStep( q );
+}
+
 // Al conectarse un jugador: se registra, se limpian los nombres de jugadores que ya no estan activos y se aplica todo.
 void RDO_nomEntrar( object oPJ );
 void RDO_nomEntrar( object oPJ ) {
@@ -241,10 +265,14 @@ void RDO_nomEntrar( object oPJ ) {
     // disfraz vigente (persiste entre sesiones)
     q = SqlPrepareQueryCampaign( RDO_NOM_DB, "SELECT token FROM nom_disfraz WHERE pj = @p;" );
     SqlBindString( q, "@p", sId );
-    if( SqlStep( q ) )
+    if( SqlStep( q ) ) {
         SetLocalString( oPJ, "RDOdisfTok", SqlGetString( q, 0 ) );
-    else
+        RDO_nomRetratoPoner( oPJ );
+    }
+    else {
         DeleteLocalString( oPJ, "RDOdisfTok" );
+        RDO_nomRetratoDevolver( oPJ );
+    }
     // todos lo ven "Desconocido" salvo el mismo
     NWNX_Rename_SetPCNameOverride( oPJ, RDO_NOM_DESCONOCIDO, RDO_NOM_GRIS, "</c>", NWNX_RENAME_PLAYERNAME_DEFAULT );
     NWNX_Rename_SetPCNameOverride( oPJ, GetName( oPJ, TRUE ), "", "", NWNX_RENAME_PLAYERNAME_DEFAULT, oPJ );
@@ -346,6 +374,7 @@ void RDO_nomDisfrazActivar( object oPJ ) {
     SqlBindString( q, "@p", sId );
     SqlStep( q );
     SetLocalString( oPJ, "RDOdisfTok", sTok );
+    RDO_nomRetratoPoner( oPJ );
     object o = GetFirstPC();
     while( GetIsObjectValid( o ) ) {
         DeleteLocalString( o, "RDOt_" + sId );
@@ -372,6 +401,7 @@ void RDO_nomDisfrazQuitar( object oPJ ) {
     SqlBindString( q, "@p", sId );
     SqlStep( q );
     DeleteLocalString( oPJ, "RDOdisfTok" );
+    RDO_nomRetratoDevolver( oPJ );
     object o = GetFirstPC();
     while( GetIsObjectValid( o ) ) {
         DeleteLocalString( o, "RDOt_" + sId );
