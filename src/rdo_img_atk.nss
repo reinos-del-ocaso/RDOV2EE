@@ -6,7 +6,7 @@
 void main()
 {
     struct NWNX_Damage_AttackEventData d = NWNX_Damage_GetAttackEventData();
-    if (!GetLocalInt(d.oTarget, "RDOimgN") && !GetLocalInt(d.oTarget, "RDOimagen"))
+    if (!RDO_imgContar(d.oTarget)) // (12/2026) las imagenes son efectos, no variables
         return;
     int r = d.iAttackResult; // 1 acierto, 3 crítico, 5 resistido, 7 automático, 10 crítico devastador
     if (r != 1 && r != 3 && r != 5 && r != 7 && r != 10)
