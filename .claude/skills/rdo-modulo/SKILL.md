@@ -281,7 +281,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 - Impuesto `SUB_COMISION` (5 %); `SUB_fijarComision(ciudad, %)` queda para quien gobierne la ciudad (sistema de guerras, pendiente).
 - Ventanas NUI: todo elemento usa el ancho completo del recuadro (un elemento sin ancho queda en una columna angosta; `SUB_abrirVentana` le pone `fAncho - 30`), y las columnas de una lista deben dejar lugar a la barra de desplazamiento.
 - La ventana de publicar ofrece 30 dias solo en compra directa (`SUB_opcionesDias`, con watch sobre "tipo").
-- Solo se listan y publican objetos del IPS (tag `IPS0`) y gemas de la forja (`FORJAvalor`) de la mochila (`SUB_esDelMercado`). Los del IPS tienen `StolenFlag` a proposito (`IPS_Item_create`): la subasta no debe mirar esa marca.
+- Solo se listan y publican objetos del IPS (tag `IPS0`) gemas de la forja (`FORJAvalor`), pociones, pergaminos, varitas y bastones magicos (sin las `dmfi*`) de la mochila (`SUB_esDelMercado`). Los del IPS tienen `StolenFlag` a proposito (`IPS_Item_create`): la subasta no debe mirar esa marca.
 - Balanza CIB como un trueque: comprador +valor IPS -precio; vendedor -valor al vender y +neto al cobrar. No sube el tope. Se rechaza publicar, comprar o pujar si alguna balanza no lo admite, y comprar lo publicado por la misma cuenta.
 - Duracion 1, 3 o 7 dias; los vencimientos se resuelven cuando alguien abre un tablon. Con pujas no se puede retirar.
 - Posicion del tablon: `SUB_crearTablon(tag, ciudad, distancia al este del vendedor, giro)`; Brosna 1.4 y -90 (paralelo a los puestos), Benzor y Tobaro usan un punto fijo (`fX`,`fY`; `fGiro` = orientacion), elegido por el responsable y estimado desde capturas. El frente del placeable es facing+180.

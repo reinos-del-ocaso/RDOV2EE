@@ -102,7 +102,7 @@ int SUB_categoria(object oItem)
     if (n == BASE_ITEM_RING || n == BASE_ITEM_AMULET) return 3;
     if (n == BASE_ITEM_BOOTS || n == BASE_ITEM_CLOAK || n == BASE_ITEM_BELT || n == BASE_ITEM_GLOVES || n == BASE_ITEM_BRACER) return 4;
     if (n == BASE_ITEM_POTIONS || n == BASE_ITEM_SCROLL || n == BASE_ITEM_SPELLSCROLL || n == BASE_ITEM_ENCHANTED_SCROLL ||
-        n == BASE_ITEM_ENCHANTED_POTION || n == BASE_ITEM_ENCHANTED_WAND || n == BASE_ITEM_MAGICWAND || n == BASE_ITEM_MAGICROD ||
+        n == BASE_ITEM_ENCHANTED_POTION || n == BASE_ITEM_ENCHANTED_WAND || n == BASE_ITEM_MAGICWAND || n == BASE_ITEM_MAGICSTAFF || n == BASE_ITEM_MAGICROD ||
         n == BASE_ITEM_HEALERSKIT || n == BASE_ITEM_TRAPKIT || n == BASE_ITEM_THIEVESTOOLS) return 5;
     if (Get2DAString("baseitems", "WeaponType", n) != "") return 1;
     return 7;
@@ -149,10 +149,15 @@ string SUB_textoPropiedad(itemproperty ip)
     return s;
 }
 
-// Lo unico que va a la casa de subastas: objetos del IPS y gemas de la forja.
+// Lo unico que va a la casa de subastas: objetos del IPS, gemas de la forja, pociones, pergaminos, varitas y bastones magicos.
 int SUB_esDelMercado(object oItem);
 int SUB_esDelMercado(object oItem)
 {
+    int n = GetBaseItemType(oItem);
+    if (n == BASE_ITEM_POTIONS || n == BASE_ITEM_ENCHANTED_POTION || n == BASE_ITEM_SCROLL ||
+        n == BASE_ITEM_SPELLSCROLL || n == BASE_ITEM_ENCHANTED_SCROLL) return TRUE;
+    if (n == BASE_ITEM_MAGICWAND || n == BASE_ITEM_ENCHANTED_WAND || n == BASE_ITEM_MAGICSTAFF)
+        return GetStringLeft(GetResRef(oItem), 4) != "dmfi"; // las varitas de herramientas no
     return IPS_Item_getIsAdept(oItem) || GetLocalInt(oItem, "FORJAvalor") > 0;
 }
 
@@ -164,7 +169,7 @@ string SUB_motivo(object oPJ, object oItem)
     if (GetResRef(oItem) == CIB_Oro_item_RR) return "El oro no se publica.";
     // (12/2026) solo objetos del IPS y gemas. Los del IPS llevan la marca de robado a proposito (para que no los compren las tiendas
     // comunes), asi que esa marca no se mira; los que todavia no son del PJ se descartan mas abajo por su estado.
-    if (!SUB_esDelMercado(oItem)) return "Solo se publican objetos del IPS y gemas.";
+    if (!SUB_esDelMercado(oItem)) return "Solo se publican objetos del IPS, gemas, pociones, pergaminos, varitas y bastones.";
     if (GetPlotFlag(oItem) || GetItemCursedFlag(oItem)) return "Ese objeto no se puede vender.";
     if (GetLocalInt(oItem, "GRMen")) return "Ese objeto es del gremio.";
     // sin marca (objetos del equipo inicial o creados antes de terminar de entrar) se consideran propios
