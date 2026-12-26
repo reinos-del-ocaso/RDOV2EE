@@ -620,7 +620,7 @@ void QST_msjResultadoDar( object pc, object npc ) {
         QST_msjVentana( pc, npc, sDice );
         SendMessageToPC( pc, "Mensajero: " + sDice );
         Experience_dar( pc, nXp );
-        int nOro = FloatToInt( IntToFloat( nXp * QST_nivelPj( pc ) ) * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL );
+        int nOro = QST_oroDeXp( nXp ); // (12/2026) sin escalar por nivel
         GiveGoldToCreature( pc, nOro );
         CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nOro );
         SendMessageToPC( pc, "Recompensa de la misión: " + IntToString( nXp ) + " de experiencia y " + IntToString( nOro ) + " de oro." );

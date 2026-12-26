@@ -37,7 +37,7 @@ Variante **caceria** (`QST_ofrecerCaza`, `QST_buscarGrupoCaza`): 70/30 con jefe,
 - `QST_prepararZona` / `QST_deshacerZona(Reintento)` **modifican variables del area** (`Cr`, factor de transito, `QSTcrOrig/QSTftaOrig/QSTpmcrOrig` guardan los originales).
   Cualquier camino de error que no llame a `QST_deshacerZona*` deja el area con CR +2.
 - La XP de mision **no pasa por el SPC ni por la curva de sobrenivel**: `QST_entregar` la da directo con `Experience_dar(m, QST_premio(m))`. `QST_premio` (L126) es la variable `QSTxp` del NPC o,
-  si no existe, el promedio de `QST_XP_MIN`/`QST_XP_MAX`. El oro sale de `XP * nivel * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL`.
+  si no existe, el promedio de `QST_XP_MIN`/`QST_XP_MAX`. El oro sale de `QST_oroDeXp(XP)` = XP x `QST_ORO_POR_XP` (2), sin depender del nivel (12/2026; antes XP x nivel x 0,4). Lo usan jefe/caceria (con el bono de regateo), escolta (pago y rescate, `QST_escOro`) y mensajero. Siguen escalando la apuesta de Gloin (`ARN_apuesta`) y el tablon (`TABoro` por CR del evento).
 - `QST_onModuleLoad` registra `qst_nui` y llama a `QST_grafoConstruir()` (grafo de areas, armado por lotes con `QST_grafoLote`); `QST_camino(origen, destino, nMax = 0)` mide la distancia en areas (0 = `QST_DIST_AREAS` + 1; mas lejos devuelve 0 pasos y camino vacio).
 - La interfaz es NUI (`QST_abrirOferta`, `QST_abrirEntrega`, `json`): los textos estan en el propio `qst_inc` (textos neutros, `QST_tratamiento`, `QST_fraseLlamado`).
 

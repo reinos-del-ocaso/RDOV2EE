@@ -169,6 +169,14 @@ int QST_nivelPj( object pc ) {
 }
 
 // XP que se cobra al entregar (y fama que se gana o pierde): la sorteada para la mision (1000-1500, caceria x2).
+// (12/2026) Oro de una recompensa de mision: proporcional a la XP y sin depender del nivel del PJ (como la XP).
+// Pedido del responsable: oro = XP x QST_ORO_POR_XP. La apuesta de Gloin (arn_inc) y el tablon siguen escalando.
+const int QST_ORO_POR_XP = 2;
+int QST_oroDeXp( int nXp );
+int QST_oroDeXp( int nXp ) {
+    return nXp * QST_ORO_POR_XP;
+}
+
 int QST_premio( object pc );
 int QST_premio( object pc ) {
     int nXp = GetLocalInt( GetLocalObject( pc, "QSTnpc" ), "QSTxp" );
@@ -2361,7 +2369,7 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
             if( GetLocalInt( m, "QSTest" ) == 2 && ( m == pc || GetFactionEqual( m, pc ) ) ) {
                 int nXp = QST_premio( m );
                 Experience_dar( m, nXp );
-                int nOro = FloatToInt( IntToFloat( nXp * QST_nivelPj( m ) ) * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL );
+                int nOro = QST_oroDeXp( nXp ); // (12/2026) sin escalar por nivel
                 nOro += nOro * nBonoOro / 100;
                 GiveGoldToCreature( m, nOro );
                 CIB_registrarAdquiridoFueraDeTrueque( GetName( m, TRUE ), nOro );
@@ -2710,10 +2718,10 @@ void QST_escJuntoA( object o, object pc ) {
     AssignCommand( o, ActionJumpToLocation( QST_ubicCerca( GetLocation( pc ), 2.5, fAng ) ) );
 }
 
-// Segundos de oro que vale una XP dada para un PJ (la misma cuenta que al entregar una mision).
+// Oro que vale una XP dada (la misma cuenta que al entregar una mision; ya no depende del PJ).
 int QST_escOro( object pc, int nXp );
 int QST_escOro( object pc, int nXp ) {
-    return FloatToInt( IntToFloat( nXp * QST_nivelPj( pc ) ) * RTG_TOKEN_VALUE_PER_CR / SPC_PREMIO_XP_NOMINAL );
+    return QST_oroDeXp( nXp ); // (12/2026) sin escalar por nivel
 }
 
 // Destino: area exterior sin ciudad, con CR efectivo del nivel maximo del grupo (nNivel; se acepta +-1 y se prefiere el exacto),
