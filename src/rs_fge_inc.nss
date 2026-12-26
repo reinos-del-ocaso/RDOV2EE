@@ -18,6 +18,7 @@ string FGE_Animal_BosqueDiurno_getVariado() {
         ADE_Animales_Campo_getVariado()
         + ADE_Animales_FelinoCalido_getVariado()
         + ADE_Animales_Osos_getVariado()
+        +ADE_Menores_BosqueDia_getVariado()
         ;
 }
 
@@ -29,6 +30,7 @@ string FGE_Animal_BosqueNocturno_getVariado() {
         ADE_Animales_Alimanias_getVariado()
         + ADE_Animales_Lobos_getVariado()
         + ADE_Animales_FelinoTemplado_getVariado()
+        +ADE_Menores_BosqueNoche_getVariado()
         ;
 }
 
@@ -784,7 +786,6 @@ string FGE_PraderaNoche_getVariado() {
         +ADE_Animales_Campo_getVariado()
         +ADE_Animales_FelinoTemplado_getVariado()
         +ADE_Animales_Lobos_getVariado()
-        +ADE_Animales_SerpentDesert_getVariado()
         +ADE_Insects_Ants_get()
         +ADE_Insects_Beetle_getVariado()
         ;
@@ -849,7 +850,6 @@ string FGE_ColinasNoche_getVariado() {
         ADE_Animales_AveNocturna_getVariado()
         +ADE_Animales_FelinoTemplado_getVariado()
         +ADE_Animales_Lobos_getVariado()
-        +ADE_Animales_SerpentDesert_getVariado()
         +ADE_Insects_Ants_get()
         +ADE_Insects_Beetle_getVariado()
         +ADE_Giant_Ettin_getVariado()
@@ -1019,6 +1019,7 @@ string FGE_QuebradasDia_getVariado() {
         +ADE_Animales_Osos_getVariado()
         +ADE_Insects_Avispa_getVariado()
         +ADE_Giant_Ettin_getVariado()
+        +ADE_Menores_QuebradasDia_getVariado()
         ;
 }
 
@@ -1035,10 +1036,10 @@ string FGE_QuebradasDiaWild_getVariado() {
 string FGE_QuebradasNoche_getVariado();
 string FGE_QuebradasNoche_getVariado() {
     return
-        ADE_Animales_SerpentDesert_getVariado()
-        +ADE_Insects_Beetle_getVariado()
+        ADE_Insects_Beetle_getVariado()
         +ADE_Insects_ScorpionBlack_getVariado()
         +ADE_Giant_Ettin_getVariado()
+        +ADE_Menores_QuebradasNoche_getVariado()
         ;
 }
 

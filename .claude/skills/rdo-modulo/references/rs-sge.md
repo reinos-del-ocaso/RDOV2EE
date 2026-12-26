@@ -43,6 +43,7 @@ Filtros de `RS_generarGrupo` (por criatura, sobre su FAE):
 - `CCC` CR **declarado** (con ceros a la izquierda). Es el que usa el generador, no el del blueprint. `rdo.py ade-validar` compara ambos.
 - `T`: `M` grupo homogeneo, `S` solitario, `L` lider con sequito (el seguidor se define con variables locales en el blueprint del lider, ver `rs_itf.nss`).
 - Tablas **Variado** (`*_getVariado`, para `RS_generarMezclado`): `DDD`,`EEE` = porcentaje de aporte al grupo minimo y maximo (PAG = 100*FAE/faeBuscado); la criatura solo es elegible si su PAG esta en ese rango. Sin orden requerido.
+- `ADE_Menores_{BosqueDia,BosqueNoche,QuebradasDia,QuebradasNoche}_getVariado`: animales y alimañas CR 1-2 que suman las `FGE_*` de bosque y quebradas, para que las zonas con fta negativo (CR efectivo 2) no queden vacias. Los SGE que llaman tablas `ADE_*` directo no las usan.
 - Tablas no-Variado (`*_get`, `*_getMelee`, `*_getCaster`, para `RS_generarGrupo`/`Solitario`): `DDD`,`EEE` no se leen; **deben ir en orden de CR creciente** (el algoritmo usa cotas y busqueda binaria).
 - `????????` reservado. El resref ocupa 16 caracteres + 1 espacio. **Cada descriptor mide exactamente 40**; el parser lee con `i*40`, asi que uno mas corto o largo corre todos los siguientes de esa tabla.
 - Lineas con `//` o dentro de `/* ... */` no existen para el motor (varias tablas viejas estan "FUERA DE USO" asi).
