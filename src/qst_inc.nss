@@ -1675,8 +1675,10 @@ int QST_muestraEncuentro( object area ) {
 int QST_ofrecerCaza( object pc, object npc, int nNivel );
 int QST_ofrecerCaza( object pc, object npc, int nNivel ) {
     int nSlot = QST_slotLibre();
-    if( nSlot == 0 )
+    if( nSlot == 0 ) {
+        QST_dbg( pc, "caceria: no hay ranura de mision libre" );
         return FALSE;
+    }
     object oMod = GetModule();
     int nAreas = QST_buscarGrupoCaza( GetArea( npc ), nNivel );
     if( nAreas == 0 ) {
@@ -1968,7 +1970,7 @@ void QST_heartbeatPJ( object pc ) {
     if( bCaza && QST_ofrecerCaza( pc, npc, nNivel ) )
         return;
     if( bForzado && ( bEscolta || bCaza || bMensajero ) ) {
-        QST_dbg( pc, "el tipo forzado no se pudo ofrecer ahora" );
+        QST_dbg( pc, "el tipo forzado " + IntToString( GetLocalInt( pc, "QSTdbgTipo" ) ) + " no se pudo ofrecer ahora en " + GetResRef( oArea ) );
         return;
     }
     object oZona = QST_buscarZona( oArea, nNivel );
@@ -2733,8 +2735,10 @@ object QST_escBuscarDestino( object origen, int nNivel ) {
 int QST_ofrecerEscolta( object pc, int nNivel );
 int QST_ofrecerEscolta( object pc, int nNivel ) {
     int nSlot = QST_slotLibre();
-    if( nSlot == 0 )
+    if( nSlot == 0 ) {
+        QST_dbg( pc, "escolta: no hay ranura de mision libre" );
         return FALSE;
+    }
     object dest = QST_escBuscarDestino( GetArea( pc ), nNivel );
     if( !GetIsObjectValid( dest ) ) {
         QST_dbg( pc, "escolta: no hay un area de CR " + IntToString( nNivel ) + " (+-1) sin ciudad a " + IntToString( QST_ESC_DIST_MIN ) + " a " + IntToString( QST_DIST_AREAS ) + " areas" );
@@ -2742,8 +2746,10 @@ int QST_ofrecerEscolta( object pc, int nNivel ) {
     }
     float fAng = IntToFloat( Random( 360 ) );
     object npc = QST_escCrearPlebeyo( QST_ubicCerca( GetLocation( pc ), 14.0, fAng ), nNivel );
-    if( !GetIsObjectValid( npc ) )
+    if( !GetIsObjectValid( npc ) ) {
+        QST_dbg( pc, "escolta: no se pudo crear el plebeyo en este punto" );
         return FALSE;
+    }
     string sId = IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
     int nTirada = Random( 100 );
     int nVar = nTirada < QST_ESC_PROB_A ? 1 : ( nTirada < QST_ESC_PROB_A + QST_ESC_PROB_B ? 2 : 3 );

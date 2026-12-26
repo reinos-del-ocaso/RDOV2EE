@@ -150,8 +150,10 @@ int QST_msjOfrecer( object pc, int nNivel ) {
         return FALSE;
     }
     object npc = CopyObject( oEmpleado, QST_ubicCerca( GetLocation( pc ), 12.0, IntToFloat( Random( 360 ) ) ), OBJECT_INVALID, "QSTmensajero" );
-    if( !GetIsObjectValid( npc ) )
+    if( !GetIsObjectValid( npc ) ) {
+        QST_dbg( pc, "mensajero: no se pudo crear el mensajero en este punto" );
         return FALSE;
+    }
     SetName( npc, "Mensajero" );
     QST_msjSinIA( npc );
     SetLocalInt( npc, "QSTmsjTemporal", TRUE );
