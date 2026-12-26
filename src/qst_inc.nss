@@ -1251,6 +1251,10 @@ int QST_puedeCaminar( object o ) {
 
 int QST_esNpcDador( object o, object pc );
 int QST_esNpcDador( object o, object pc ) {
+    // (12/2026) los animales no dan misiones (el perro Midos de Benzor ofrecio una)
+    int nRaza = GetRacialType( o );
+    if( nRaza == RACIAL_TYPE_ANIMAL || nRaza == RACIAL_TYPE_VERMIN || nRaza == RACIAL_TYPE_BEAST )
+        return FALSE;
     return GetIsObjectValid( o )
         && !GetIsPC( o ) && !GetIsDM( o ) && !GetIsDead( o )
         && !GetIsObjectValid( GetMaster( o ) )
