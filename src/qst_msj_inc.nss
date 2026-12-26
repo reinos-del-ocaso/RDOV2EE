@@ -12,6 +12,7 @@ const int    QST_MSJ_XP_EXTRA      = 100;   // por cada mapa mas alla de QST_MSJ
 const int    QST_MSJ_PROB_IMPOSTOR = 25;
 const int    QST_MSJ_AVISTAR       = 10;    // CD = 10 + CR de la mision
 const int    QST_MSJ_PROB_EMBOSCADA = 20;   // por cada mapa vacio que se cruza
+const float  QST_MSJ_ESPERA        = 20.0;  // tras el santo y seña correcto: lo que tardaría en llegar el verdadero
 const int    QST_MSJ_DEMORA        = 180;   // segundos hasta que puede aparecer el mensajero con el resultado
 const string QST_MSJ_ITEM          = "QSTcarta";      // tag de la correspondencia
 const string QST_MSJ_RESREF        = "posurbriben";   // correspondencia del Pony del Sur Bria-Benzor
@@ -133,6 +134,30 @@ void QST_msjBorrarCarta( object holder ) {
 
 ///////////////////////////////// oferta ///////////////////////////////////////////
 
+// Un empleado del Pony del Sur con su uniforme, junto al PJ. (12/2026) si la copia falla (visto en Brosna) se prueba
+// mas cerca y, al final, se crea desde el blueprint.
+object QST_msjCrearEmpleado( object pc, float fDist, string sTag );
+object QST_msjCrearEmpleado( object pc, float fDist, string sTag ) {
+    object oEmpleado = GetObjectByTag( "PonySurBria" );
+    object npc = OBJECT_INVALID;
+    if( GetIsObjectValid( oEmpleado ) ) {
+        npc = CopyObject( oEmpleado, QST_ubicCerca( GetLocation( pc ), fDist, IntToFloat( Random( 360 ) ) ), OBJECT_INVALID, sTag );
+        if( !GetIsObjectValid( npc ) ) {
+            QST_dbg( pc, "mensajero: fallo la copia lejos, pruebo junto al PJ" );
+            npc = CopyObject( oEmpleado, GetLocation( pc ), OBJECT_INVALID, sTag );
+        }
+    }
+    if( !GetIsObjectValid( npc ) ) {
+        QST_dbg( pc, "mensajero: fallo la copia junto al PJ, visto a un plebeyo con el uniforme" );
+        npc = CreateObject( OBJECT_TYPE_CREATURE, Random( 2 ) == 0 ? "plebeyo" : "plebeyo001", GetLocation( pc ), FALSE, sTag );
+        if( GetIsObjectValid( npc ) ) {
+            object oRopa = CreateItemOnObject( "rdo_ropa_pony", npc );
+            SetDroppableFlag( oRopa, FALSE );
+        }
+    }
+    return npc;
+}
+
 int QST_msjOfrecer( object pc, int nNivel );
 int QST_msjOfrecer( object pc, int nNivel ) {
     int nSlot = QST_slotLibre();
@@ -149,21 +174,7 @@ int QST_msjOfrecer( object pc, int nNivel ) {
         QST_dbg( pc, "mensajero: falta el area de destino o el empleado del Pony del Sur" );
         return FALSE;
     }
-    // (12/2026) si la copia falla (visto en Brosna) se prueba mas cerca y, al final, se crea desde el blueprint
-    float fAng = IntToFloat( Random( 360 ) );
-    object npc = CopyObject( oEmpleado, QST_ubicCerca( GetLocation( pc ), 12.0, fAng ), OBJECT_INVALID, "QSTmensajero" );
-    if( !GetIsObjectValid( npc ) ) {
-        QST_dbg( pc, "mensajero: fallo la copia a 12 m, pruebo junto al PJ" );
-        npc = CopyObject( oEmpleado, GetLocation( pc ), OBJECT_INVALID, "QSTmensajero" );
-    }
-    if( !GetIsObjectValid( npc ) ) {
-        QST_dbg( pc, "mensajero: fallo la copia junto al PJ, visto a un plebeyo con el uniforme" );
-        npc = CreateObject( OBJECT_TYPE_CREATURE, Random( 2 ) == 0 ? "plebeyo" : "plebeyo001", GetLocation( pc ), FALSE, "QSTmensajero" );
-        if( GetIsObjectValid( npc ) ) {
-            object oRopa = CreateItemOnObject( "rdo_ropa_pony", npc );
-            SetDroppableFlag( oRopa, FALSE );
-        }
-    }
+    object npc = QST_msjCrearEmpleado( pc, 12.0, "QSTmensajero" );
     if( !GetIsObjectValid( npc ) ) {
         QST_dbg( pc, "mensajero: no se pudo crear el mensajero en este punto" );
         return FALSE;
@@ -331,7 +342,7 @@ void QST_msjAceptar( object pc, object npc ) {
 int QST_msjEsGuardia( object o );
 int QST_msjEsGuardia( object o ) {
     return GetObjectType( o ) == OBJECT_TYPE_CREATURE && !GetIsPC( o ) && !GetIsDead( o )
-        && GetTag( o ) != "QSTmsjDest" && GetTag( o ) != "QSTmsjGuardia"
+        && GetTag( o ) != "QSTmsjDest" && GetTag( o ) != "QSTmsjGuardia" && GetTag( o ) != "QSTmsjAsesino"
         && ( GetEventScript( o, EVENT_SCRIPT_CREATURE_ON_HEARTBEAT ) == "dw_weaponcheck" || FindSubString( GetResRef( o ), "guard" ) >= 0 );
 }
 
@@ -548,6 +559,8 @@ void QST_msjDiarioEspera( object pc ) {
 }
 
 void QST_msjEntregar( object pc, object npc ) {
+    if( GetLocalInt( npc, "QSTmsjFlecha" ) ) // la flecha ya esta en el aire
+        return;
     object holder = GetLocalObject( npc, "QSTmsjH" );
     if( !GetIsObjectValid( holder ) || GetLocalObject( holder, "QSTdueno" ) != pc || !QST_msjTieneCarta( pc ) )
         return;
@@ -661,17 +674,18 @@ void QST_msjResultado( object pc ) {
         return;
     if( !GetIsObjectValid( QST_buscarNpc( pc ) ) )
         return;
-    object npc = QST_escCrearPlebeyo( QST_ubicCerca( GetLocation( pc ), 14.0, IntToFloat( Random( 360 ) ) ), 1 );
+    object npc = QST_msjCrearEmpleado( pc, 14.0, "QSTmsjNoticia" ); // (12/2026) con uniforme, como los que dan el encargo
     if( !GetIsObjectValid( npc ) )
         return;
     SetName( npc, "Mensajero" );
+    QST_msjSinIA( npc );
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "" );
-    SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DEATH, "" );
-    SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "" );
-    SetPlotFlag( npc, TRUE );
+    object oUniforme = GetItemPossessedBy( npc, "rdo_ropa_pony" );
+    if( GetIsObjectValid( oUniforme ) )
+        AssignCommand( npc, ActionEquipItem( oUniforme, INVENTORY_SLOT_CHEST ) );
     SetLocalObject( pc, "QSTmsjPortador", npc );
     AssignCommand( npc, SpeakString( "¡" + GetName( pc ) + "! ¡Tengo noticias para ti!" ) );
-    AssignCommand( npc, DelayCommand( 1.0, QST_msjResultadoPulso( npc, pc, 0 ) ) );
+    AssignCommand( npc, DelayCommand( 2.0, QST_msjResultadoPulso( npc, pc, 0 ) ) );
 }
 
 // Cada 6 s por PJ: correspondencia perdida, entregada a otro o a un seguidor, y resultado pendiente al volver a entrar.
@@ -717,6 +731,67 @@ void QST_msjPulsoPj( object pc ) {
     QST_fallarMision( holder, GetIsObjectValid( GetItemPossessor( oCarta ) )
         ? "Miras en tus bolsillos y parece que no encuentras la mensajería que te dieron."
         : "Has dejado atrás la correspondencia: se ha perdido." );
+}
+
+///////////////////////////////// el asesino ///////////////////////////////////////
+// (12/2026) Con el santo y seña correcto, esperar no es seguro: si en QST_MSJ_ESPERA segundos no se entrego, un asesino
+// que nadie ve dispara una flecha envenenada desde lo alto, el destinatario muere y la mision falla. OBJECT_SELF = la placa.
+
+void QST_msjImpacto( object npc, string sId );
+void QST_msjImpacto( object npc, string sId ) {
+    object holder = OBJECT_SELF;
+    if( GetLocalString( holder, "QSTid" ) != sId || !GetIsObjectValid( npc ) )
+        return;
+    string sNombre = GetName( npc );
+    SetPlotFlag( npc, FALSE );
+    SetImmortal( npc, FALSE );
+    AssignCommand( npc, ClearAllActions( TRUE ) );
+    AssignCommand( npc, SpeakString( "¡Agh...! Ve... neno..." ) );
+    AssignCommand( npc, SetIsDestroyable( FALSE, FALSE, FALSE ) ); // el cuerpo queda hasta que se limpie la mision
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, EffectVisualEffect( VFX_DUR_ARROW_IN_STERNUM ), npc );
+    ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_POISON_L ), npc );
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectSavingThrowDecrease( SAVING_THROW_FORT, 20 ) ), npc );
+    // el veneno no se deja a la tirada: muere siempre
+    DelayCommand( 1.5, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDeath(), npc ) );
+    DelayCommand( 2.5, QST_fallarMision( holder, "Una flecha envenenada, caída casi del cielo, mata al " + sNombre +
+        " antes de que le entregues la correspondencia." ) );
+}
+
+void QST_msjDisparar( object npc, string sId );
+void QST_msjDisparar( object npc, string sId ) {
+    object holder = OBJECT_SELF;
+    if( GetLocalString( holder, "QSTid" ) != sId || !GetIsObjectValid( npc ) )
+        return;
+    object pc = GetLocalObject( holder, "QSTdueno" );
+    // que ocurra a la vista: si el PJ no esta, esta caido o no tiene la carta, se espera
+    if( !GetIsObjectValid( pc ) || GetIsDead( pc ) || GetArea( pc ) != GetArea( npc ) || !QST_msjTieneCarta( pc ) ) {
+        DelayCommand( 3.0, QST_msjDisparar( npc, sId ) );
+        return;
+    }
+    SetLocalInt( npc, "QSTmsjFlecha", TRUE );
+    object oAsesino = CreateObject( OBJECT_TYPE_CREATURE, "mbenguard06lsm",
+        QST_ubicCerca( GetLocation( npc ), 18.0, IntToFloat( Random( 360 ) ) ), FALSE, "QSTmsjAsesino" );
+    if( GetIsObjectValid( oAsesino ) ) {
+        QST_msjSinIA( oAsesino );
+        SetName( oAsesino, " " );
+        ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectVisualEffect( VFX_DUR_CUTSCENE_INVISIBILITY ) ), oAsesino );
+        ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectCutsceneGhost() ), oAsesino );
+        SetObjectVisualTransform( oAsesino, OBJECT_VISUAL_TRANSFORM_TRANSLATE_Z, 15.0 );
+        // flecha de trampa con trayectoria muy alta: baja casi desde el cielo
+        DelayCommand( 0.5, AssignCommand( oAsesino, ActionCastFakeSpellAtObject( SPELL_TRAP_ARROW, npc, PROJECTILE_PATH_TYPE_HIGH_BALLISTIC ) ) );
+        DelayCommand( 8.0, QST_msjRetirar( oAsesino ) );
+    }
+    DelayCommand( 4.0, QST_msjImpacto( npc, sId ) );
+}
+
+// arranca el reloj (una vez por destinatario verdadero)
+void QST_msjEsperar( object npc );
+void QST_msjEsperar( object npc ) {
+    object holder = GetLocalObject( npc, "QSTmsjH" );
+    if( !GetIsObjectValid( holder ) || GetLocalInt( npc, "QSTmsjReloj" ) )
+        return;
+    SetLocalInt( npc, "QSTmsjReloj", TRUE );
+    AssignCommand( holder, DelayCommand( QST_MSJ_ESPERA, QST_msjDisparar( npc, GetLocalString( holder, "QSTid" ) ) ) );
 }
 
 ///////////////////////////////// emboscadas ///////////////////////////////////////
