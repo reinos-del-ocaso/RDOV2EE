@@ -342,7 +342,8 @@ object QST_msjGuardiaModelo( object area ) {
     int nVistos = 0;
     object o = GetFirstObjectInArea( area );
     while( GetIsObjectValid( o ) ) {
-        if( QST_msjEsGuardia( o ) ) {
+        // (12/2026) hay guardias colocados como inmoviles (velocidad 1): la copia no podia caminar
+        if( QST_msjEsGuardia( o ) && GetMovementRate( o ) != 1 ) {
             oAlguno = o;
             if( GetGender( o ) == GENDER_MALE ) {
                 nVistos++;
@@ -358,9 +359,11 @@ object QST_msjGuardiaModelo( object area ) {
 object QST_msjCrearGuardia( object area, location lUbic, string sTag );
 object QST_msjCrearGuardia( object area, location lUbic, string sTag ) {
     object oModelo = QST_msjGuardiaModelo( area );
-    if( !GetIsObjectValid( oModelo ) )
-        return OBJECT_INVALID;
-    object o = CopyObject( oModelo, lUbic, OBJECT_INVALID, sTag );
+    object o = OBJECT_INVALID;
+    if( GetIsObjectValid( oModelo ) )
+        o = CopyObject( oModelo, lUbic, OBJECT_INVALID, sTag );
+    if( !GetIsObjectValid( o ) ) // ningun guardia del area puede moverse
+        o = CreateObject( OBJECT_TYPE_CREATURE, "mbenguard06lsm", lUbic, FALSE, sTag );
     if( GetIsObjectValid( o ) )
         QST_msjSinIA( o );
     return o;
@@ -425,6 +428,21 @@ void QST_msjRetirar( object o ) {
     DestroyObject( o );
 }
 
+// lo que grita el impostor cuando lo arrestan: ruegos y enojo
+string QST_msjRuego();
+string QST_msjRuego() {
+    switch( Random( 8 ) ) {
+        case 0: return "¡NO! ¡Por favor, no!";
+        case 1: return "¡No, no, no! ¡Es un error, lo juro!";
+        case 2: return "¡Piedad! ¡Me obligaron a hacerlo!";
+        case 3: return "¡Suéltenme! ¡Tengo familia, por favor!";
+        case 4: return "¡Malditos sean! ¡Quítenme las manos de encima!";
+        case 5: return "¡Esto no queda así! ¡Me las vas a pagar!";
+        case 6: return "¡Imbéciles! ¡No saben con quién se están metiendo!";
+    }
+    return "¡Por un puñado de monedas... NO! ¡Déjenme ir!";
+}
+
 void QST_msjArrestar( object real, object impostor );
 void QST_msjArrestar( object real, object impostor ) {
     AssignCommand( real, SpeakString( "¡Guardias! ¡Arresten a ese impostor!" ) );
@@ -434,12 +452,14 @@ void QST_msjArrestar( object real, object impostor ) {
         object g = QST_msjCrearGuardia( area, QST_ubicCerca( GetLocation( impostor ), 10.0, IntToFloat( i * 120 + Random( 60 ) ) ), "QSTmsjGuardia" );
         if( !GetIsObjectValid( g ) )
             continue;
+        ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectMovementSpeedIncrease( 50 ) ), g );
         AssignCommand( g, ActionForceMoveToObject( impostor, TRUE, 1.5, 6.0 ) );
         if( i == 0 )
             DelayCommand( 2.0, AssignCommand( g, SpeakString( "¡Quieto! Vienes con nosotros." ) ) );
         AssignCommand( g, DelayCommand( 7.0, QST_msjRetirar( g ) ) );
     }
     AssignCommand( impostor, ClearAllActions( TRUE ) );
+    DelayCommand( 3.5, AssignCommand( impostor, SpeakString( QST_msjRuego() ) ) );
     DeleteLocalObject( impostor, "QSTmsjH" ); // ya no atiende
     AssignCommand( impostor, DelayCommand( 7.0, QST_msjRetirar( impostor ) ) );
 }
