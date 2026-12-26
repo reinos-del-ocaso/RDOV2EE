@@ -5,7 +5,7 @@
 #include "RS_sgeTools"
 #include "RS_ADE"
 
-const int PATRULLA_FTA_MAXIMO = -30;     // solo areas exteriores con fta igual o menor que este
+const int PATRULLA_FTA_MAXIMO = -60;     // solo areas exteriores con fta igual o menor que este
 const int PATRULLA_MAX_AREAS = 8;        // distancia maxima a la ciudad, en areas
 const int PATRULLA_ESPERA = 600;         // segundos minimos entre dos patrullas en la misma area
 const int PATRULLA_MINIMO = 3;
