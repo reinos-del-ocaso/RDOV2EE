@@ -176,6 +176,14 @@ int QST_nivelPj( object pc ) {
 const int QST_ORO_POR_XP = 2;
 // (12/2026) Plazo de la mision de jefe: base + 4 minutos por cada area por encima de QST_JEFE_DIST_MIN.
 void QST_ocultarJefe( object area, object oJefe ); // (12/2026) definida junto a QST_heartbeatPJ
+// (12/2026) Jefe oculto: mientras esta oculto, el OnEnter del area pasa a qst_jefe_enter (corre el original y lo revela
+// en el acto al entrar el dueno). Esto devuelve el script original.
+void QST_restaurarEnter( object area );
+void QST_restaurarEnter( object area ) {
+    if( GetEventScript( area, EVENT_SCRIPT_AREA_ON_ENTER ) == "qst_jefe_enter" )
+        SetEventScript( area, EVENT_SCRIPT_AREA_ON_ENTER, GetLocalString( area, "QSTenterOrig" ) );
+    DeleteLocalString( area, "QSTenterOrig" );
+}
 int QST_plazoJefe( int nDist );
 int QST_plazoJefe( int nDist ) {
     int nExtra = nDist - QST_JEFE_DIST_MIN;
@@ -803,6 +811,11 @@ void QST_deshacerZona( object area, int bDestruir ) {
     }
     DeleteLocalObject( area, "QSTjefe" );
     DeleteLocalInt( area, "QSToculto" ); // (12/2026) jefe oculto de la mision
+    int nOc = GetLocalInt( area, "QSTocN" );
+    for( i = 0; i < nOc; i++ )
+        DeleteLocalObject( area, "QSToc" + IntToString( i ) );
+    DeleteLocalInt( area, "QSTocN" );
+    QST_restaurarEnter( area );
     DeleteLocalString( area, "QSTid" );
     AssignCommand( area, QST_limpiarAlVaciar( area ) );
 }
@@ -1996,6 +2009,14 @@ void QST_ocultarJefe( object area, object oJefe ) {
     e = TagEffect( SupernaturalEffect( e ), QST_TAG_OCULTO );
     ApplyEffectToObject( DURATION_TYPE_PERMANENT, e, oJefe );
     SetLocalInt( area, QST_TAG_OCULTO, TRUE );
+    // el area guarda la lista de criaturas ocultas (QSTocN / QSToc<i>): al entrar el dueno se les saca el efecto a todas
+    int nOc = GetLocalInt( area, "QSTocN" );
+    SetLocalObject( area, "QSToc" + IntToString( nOc ), oJefe );
+    SetLocalInt( area, "QSTocN", nOc + 1 );
+    if( GetEventScript( area, EVENT_SCRIPT_AREA_ON_ENTER ) != "qst_jefe_enter" ) { // aparece en el acto al entrar el dueno
+        SetLocalString( area, "QSTenterOrig", GetEventScript( area, EVENT_SCRIPT_AREA_ON_ENTER ) );
+        SetEventScript( area, EVENT_SCRIPT_AREA_ON_ENTER, "qst_jefe_enter" );
+    }
 }
 
 void QST_revelarJefe( object pc );
@@ -2009,23 +2030,30 @@ void QST_revelarJefe( object pc ) {
     if( GetLocalObject( GetLocalObject( pc, "QSTnpc" ), "QSTdueno" ) != pc )
         return; // solo el dueno de la mision lo hace aparecer
     DeleteLocalInt( area, QST_TAG_OCULTO );
-    object oJefe = GetLocalObject( area, "QSTjefe" );
-    if( !GetIsObjectValid( oJefe ) )
-        return;
-    effect e = GetFirstEffect( oJefe );
-    while( GetIsEffectValid( e ) ) {
-        if( GetEffectTag( e ) == QST_TAG_OCULTO )
-            RemoveEffect( oJefe, e );
-        e = GetNextEffect( oJefe );
+    QST_restaurarEnter( area );
+    int nOc = GetLocalInt( area, "QSTocN" );
+    int i;
+    for( i = 0; i < nOc; i++ ) {
+        object oJefe = GetLocalObject( area, "QSToc" + IntToString( i ) );
+        DeleteLocalObject( area, "QSToc" + IntToString( i ) );
+        if( !GetIsObjectValid( oJefe ) )
+            continue;
+        effect e = GetFirstEffect( oJefe );
+        while( GetIsEffectValid( e ) ) {
+            if( GetEffectTag( e ) == QST_TAG_OCULTO )
+                RemoveEffect( oJefe, e );
+            e = GetNextEffect( oJefe );
+        }
+        SetPlotFlag( oJefe, GetLocalInt( oJefe, "QSTplotOrig" ) );
+        DeleteLocalInt( oJefe, "QSTplotOrig" );
     }
-    SetPlotFlag( oJefe, GetLocalInt( oJefe, "QSTplotOrig" ) );
-    DeleteLocalInt( oJefe, "QSTplotOrig" );
+    DeleteLocalInt( area, "QSTocN" );
 }
 
 
 void QST_heartbeatPJ( object pc ) {
     QST_msjPulsoPj( pc ); // mensajero: correspondencia perdida o ajena (cada 6 s)
-    QST_revelarJefe( pc ); // (12/2026) mision de jefe: aparece cuando entra el dueno de la mision
+    QST_revelarJefe( pc ); // (12/2026) respaldo de qst_jefe_enter (jefe oculto de la mision)
     // cada 5 pulsos (30 s)
     int nTick = GetLocalInt( pc, "QSTtick" ) + 1;
     if( nTick >= 5 ) nTick = 0;
