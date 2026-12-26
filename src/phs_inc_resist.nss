@@ -1,3 +1,5 @@
+#include "prcsp_engine" // (12/2026) PRCDoResistSpell
+#include "prc_inc_castlvl"
 /*:://////////////////////////////////////////////
 //:: Name Spell Resistance, spell immunity checking Include
 //:: FileName phs_inc_resist
@@ -50,7 +52,12 @@ int PHS_SpellResistanceCheck(object oCaster, object oTarget, float fDelay = 0.0)
     {
         fDelay -= 0.1;
     }
-    int nResist = ResistSpell(oCaster, oTarget);
+    // (12/2026) resistencia de PRC (Spell Penetration y demas); PRCDoResistSpell ya muestra el efecto visual
+    if(PRCDoResistSpell(oCaster, oTarget, PRCGetCasterLevel(oCaster) + SPGetPenetr(oCaster), fDelay))
+        return TRUE;
+    return FALSE;
+
+    int nResist = 0; // (12/2026) lo de abajo quedo sin uso (lo hace PRCDoResistSpell)
     effect eSR = EffectVisualEffect(VFX_IMP_MAGIC_RESISTANCE_USE);
     effect eGlobe = EffectVisualEffect(VFX_IMP_GLOBE_USE);
     effect eMantle = EffectVisualEffect(VFX_IMP_SPELL_MANTLE_USE);

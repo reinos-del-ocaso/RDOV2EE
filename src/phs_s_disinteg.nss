@@ -1,3 +1,4 @@
+#include "x2_inc_spellhook" // (12/2026) primero: si no, PHS_INC_SPELLS supera la profundidad de includes
 #include "rdo_img_inc"
 #include "spinc_common"
 #include "PHS_INC_SPELLS"

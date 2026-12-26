@@ -18,6 +18,7 @@
 //::////////////////////////////////////////////*/
 
 // - Contains the normal Use Magical Device checks
+#include "x2_inc_spellhook" // (12/2026) X2PreSpellCastCode de PRC
 #include "PHS_INC_UMDCHECK"
 // - Contains the pre-spell checks, such as Blinking
 #include "PHS_INC_PRESPELL"
@@ -124,6 +125,10 @@ int PHS_SpellHookCheck(int nSpellID = -1)
         }
     }
 */
+    // (12/2026) pasa por el spellhook de PRC y del modulo (prespell, contraconjuro, rdo_spellhook) como los demas conjuros
+    if(!X2PreSpellCastCode())
+        return FALSE;
+
     // Return TRUE if we can cast the spell
     return TRUE;
 }

@@ -19,6 +19,7 @@
 //:: Created By: Jasperre
 //::////////////////////////////////////////////*/
 
+#include "prc_inc_spells" // (12/2026) PRCGetMetaMagicFeat
 #include "PHS_INC_SPELLS"
 
 void main()
@@ -29,7 +30,7 @@ void main()
     //Declare major variables
     object oCaster = OBJECT_SELF;
     object oTarget = GetSpellTargetObject();
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nCasterLevel = PHS_GetCasterLevel();
     int nSpellId = GetSpellId();
     effect eDur;

@@ -24,6 +24,7 @@
 //:: Created By: Jasperre
 //::////////////////////////////////////////////*/
 
+#include "prc_inc_spells" // (12/2026) PRCGetMetaMagicFeat
 #include "PHS_INC_SPELLS"
 
 const string PHS_DANCING_LIGHT_SET  = "PHS_DANCING_LIGHT_SET";
@@ -37,7 +38,7 @@ void main()
     object oCaster = OBJECT_SELF;
     object oTarget = GetSpellTargetObject();  // Should be OBJECT_SELF.
     location lTarget = GetLocation(oTarget);
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     string sResRef = "phs_dancinglight";
     int iCnt;
     object oLight;
