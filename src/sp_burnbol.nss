@@ -44,7 +44,7 @@ void main()
         int nPenetr= nCasterLvl + SPGetPenetr();
         float fDist = GetDistanceBetween(oCaster, oTarget);
         float fDelay = fDist/(3.0 * log(fDist) + 2.0);
-        effect eMissile = EffectVisualEffect(VFX_IMP_MIRV_FLAME);
+        effect eMissile = EffectVisualEffect(853); // (12/2026) VFX_IMP_RED_MISSLE, el de antes de PRC8
 
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(oCaster, SPELL_BURNING_BOLT));
@@ -56,7 +56,7 @@ void main()
             int nCnt;
             int nMissiles = (nCasterLvl + 1)/2;
             float fDelay2, fTime;
-            effect eVis = EffectVisualEffect(VFX_IMP_FLAME_S);
+            effect eVis = EffectVisualEffect(854); // VFX_IMP_MAGRED
 
             // Get the proper damage type adjusted for classes/feats.
             int nDamageType = ChangedElementalDamage(oCaster, DAMAGE_TYPE_FIRE);
