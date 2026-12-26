@@ -786,8 +786,8 @@ void QST_deshacerZona( object area, int bDestruir ) {
 }
 
 // (12/2026) Grupos extra en la zona del jefe (mision de BOSS y eventos de tablon): encuentros comunes del SGE con el CR
-// subido de la zona, sin marca de jefe, sin refuerzo de botin y sin captura, separados del jefe y entre si.
-// Se llama con la zona ya preparada (CR subido, refuerzos en -100). No se usa con jefe forzado solo (dragon), escolta ni debug solo.
+// propio de la zona (sin el +2 del jefe), sin marca de jefe, sin refuerzo de botin y sin captura, separados del jefe y entre si.
+// Se llama con el CR de la zona sin subir y los refuerzos en -100. No se usa con jefe forzado solo (dragon), escolta ni debug solo.
 const int    QST_GRUPOS_EXTRA_MIN = 2;      // de 2 a 3 grupos
 const int    QST_GRUPOS_EXTRA_MAX = 3;
 const float  QST_GRUPOS_SEPARACION = 25.0;  // metros minimos entre encuentros (del jefe y entre si)
@@ -1071,7 +1071,10 @@ object QST_prepararZona( object area, string sId, string sSge ) {
     SetLocalInt( oJefe, RS_esUltimoRefuerzo_VN, TRUE );
     SetLocalString( oJefe, "QSTid", sId );
     SetLocalObject( area, "QSTjefe", oJefe );
-    QST_gruposExtra( area, sSge, lSondaJefe ); // (12/2026) otros grupos comunes en la zona, separados del jefe
+    // (12/2026) otros grupos comunes en la zona, separados del jefe: salen con el CR propio de la zona, no con el subido del jefe
+    SetLocalInt( area, RS_crArea_PN, nCr );
+    QST_gruposExtra( area, sSge, lSondaJefe );
+    SetLocalInt( area, RS_crArea_PN, nForz > 0 ? nForz : nCr + QST_SUBA_CR ); // la zona sigue subida mientras dura la mision
     return oJefe;
 }
 
