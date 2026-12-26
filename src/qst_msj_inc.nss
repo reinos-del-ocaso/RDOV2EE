@@ -643,6 +643,13 @@ void QST_msjPulsoPj( object pc ) {
     }
     // correspondencia de una mision que ya termino (o de una sesion anterior): desaparece
     object oCarta = GetItemPossessedBy( pc, QST_MSJ_ITEM );
+    // quien se desconecta y vuelve es otro objeto: la carta y la mision siguen siendo suyas
+    if( GetIsObjectValid( oCarta ) && GetLocalInt( pc, "QSTtipo" ) == 4 && !GetIsObjectValid( GetLocalObject( oCarta, "QSTmsjDueno" ) )
+        && GetLocalString( oCarta, "QSTmsjId" ) == GetLocalString( pc, "QSTid" ) ) {
+        SetLocalObject( oCarta, "QSTmsjDueno", pc );
+        SetLocalObject( GetLocalObject( pc, "QSTnpc" ), "QSTdueno", pc );
+        SetLocalObject( GetLocalObject( pc, "QSTnpc" ), "QSTmsjCarta", oCarta );
+    }
     if( GetIsObjectValid( oCarta ) && !QST_msjCartaVigente( oCarta ) ) {
         SetPlotFlag( oCarta, FALSE );
         DestroyObject( oCarta );
