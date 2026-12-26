@@ -398,7 +398,7 @@ object QST_msjCrearDestinatario( object holder, object pc, int bImpostor, float 
 // el destinatario se acerca al PJ llamando su atencion; si se traba, se lo mueve
 void QST_msjAcercar( object npc, object pc );
 void QST_msjAcercar( object npc, object pc ) {
-    if( GetArea( npc ) != GetArea( pc ) || IsInConversation( npc ) )
+    if( GetLocalInt( npc, "QSTmsjFlecha" ) || GetArea( npc ) != GetArea( pc ) || IsInConversation( npc ) )
         return;
     float fDist = GetDistanceBetween( npc, pc );
     int nPulso = GetLocalInt( npc, "QSTpulso" ) + 1;
@@ -533,8 +533,10 @@ void QST_msjConversar( object pc, object npc ) {
 }
 
 // Al terminar la mision (entregada o fallida).
+void QST_msjRetirarArqueros( object holder );
 void QST_msjLimpiar( object holder ) {
     QST_msjBorrarCarta( holder );
+    QST_msjRetirarArqueros( holder );
     object o = GetLocalObject( holder, "QSTmsjPrimero" );
     if( GetIsObjectValid( o ) )
         AssignCommand( o, DelayCommand( 10.0, QST_escDespedir( o ) ) ); // en el NPC: la placa desaparece antes
@@ -733,9 +735,56 @@ void QST_msjPulsoPj( object pc ) {
         : "Has dejado atrás la correspondencia: se ha perdido." );
 }
 
-///////////////////////////////// el asesino ///////////////////////////////////////
-// (12/2026) Con el santo y seña correcto, esperar no es seguro: si en QST_MSJ_ESPERA segundos no se entrego, un asesino
-// que nadie ve dispara una flecha envenenada desde lo alto, el destinatario muere y la mision falla. OBJECT_SELF = la placa.
+///////////////////////////////// los asesinos ///////////////////////////////////////
+// (12/2026) Con el santo y seña correcto, esperar no es seguro: si en QST_MSJ_ESPERA segundos no se entrego, dos
+// arqueros que nadie ve, en alto, le tiran al destinatario hasta que una flecha envenenada lo alcanza; muere y la mision
+// falla. Son dos y con bono de ataque para que un 1 en la tirada no lo salve. OBJECT_SELF = la placa.
+
+void QST_msjRetirarArqueros( object holder );
+void QST_msjRetirarArqueros( object holder ) {
+    int i;
+    for( i = 0; i < 2; i++ )
+        QST_msjRetirar( GetLocalObject( holder, "QSTmsjArq" + IntToString( i ) ) );
+}
+
+// un punto con linea de tiro hasta el objetivo, lo mas lejos posible
+location QST_msjPuestoTiro( object npc, int nAngBase );
+location QST_msjPuestoTiro( object npc, int nAngBase ) {
+    vector vAlto = Vector( 0.0, 0.0, 1.5 );
+    float fDist;
+    int i;
+    for( fDist = 18.0; fDist >= 6.0; fDist -= 4.0 ) {
+        for( i = 0; i < 8; i++ ) {
+            location l = QST_ubicCerca( GetLocation( npc ), fDist, IntToFloat( ( nAngBase + i * 45 ) % 360 ) );
+            if( LineOfSightVector( GetPositionFromLocation( l ) + vAlto, GetPosition( npc ) + vAlto ) )
+                return l;
+        }
+    }
+    return QST_ubicCerca( GetLocation( npc ), 3.0, IntToFloat( nAngBase ) );
+}
+
+object QST_msjCrearArquero( object npc, int nAngBase );
+object QST_msjCrearArquero( object npc, int nAngBase ) {
+    object o = CreateObject( OBJECT_TYPE_CREATURE, "mbenguard06lsm", QST_msjPuestoTiro( npc, nAngBase ), FALSE, "QSTmsjAsesino" );
+    if( !GetIsObjectValid( o ) )
+        return OBJECT_INVALID;
+    QST_msjSinIA( o );
+    SetName( o, " " );
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectVisualEffect( VFX_DUR_CUTSCENE_INVISIBILITY ) ), o );
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectCutsceneGhost() ), o );
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectCutsceneImmobilize() ), o );
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectAttackIncrease( 20 ) ), o );
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectDamageIncrease( DAMAGE_BONUS_20, DAMAGE_TYPE_PIERCING ) ), o );
+    SetObjectVisualTransform( o, OBJECT_VISUAL_TRANSFORM_TRANSLATE_Z, 15.0 );
+    object oArco = CreateItemOnObject( "nw_wbwln001", o );
+    object oFlechas = CreateItemOnObject( "nw_wamar001", o, 99 );
+    SetDroppableFlag( oArco, FALSE );
+    SetDroppableFlag( oFlechas, FALSE );
+    AssignCommand( o, ActionEquipItem( oArco, INVENTORY_SLOT_RIGHTHAND ) );
+    AssignCommand( o, ActionEquipItem( oFlechas, INVENTORY_SLOT_ARROWS ) );
+    SetIsTemporaryEnemy( npc, o ); // enemistad solo entre el arquero y el destinatario
+    return o;
+}
 
 void QST_msjImpacto( object npc, string sId );
 void QST_msjImpacto( object npc, string sId ) {
@@ -743,18 +792,38 @@ void QST_msjImpacto( object npc, string sId ) {
     if( GetLocalString( holder, "QSTid" ) != sId || !GetIsObjectValid( npc ) )
         return;
     string sNombre = GetName( npc );
-    SetPlotFlag( npc, FALSE );
-    SetImmortal( npc, FALSE );
-    AssignCommand( npc, ClearAllActions( TRUE ) );
-    AssignCommand( npc, SpeakString( "¡Agh...! Ve... neno..." ) );
-    AssignCommand( npc, SetIsDestroyable( FALSE, FALSE, FALSE ) ); // el cuerpo queda hasta que se limpie la mision
-    ApplyEffectToObject( DURATION_TYPE_PERMANENT, EffectVisualEffect( VFX_DUR_ARROW_IN_STERNUM ), npc );
-    ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_POISON_L ), npc );
-    ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectSavingThrowDecrease( SAVING_THROW_FORT, 20 ) ), npc );
-    // el veneno no se deja a la tirada: muere siempre
-    DelayCommand( 1.5, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDeath(), npc ) );
-    DelayCommand( 2.5, QST_fallarMision( holder, "Una flecha envenenada, caída casi del cielo, mata al " + sNombre +
+    if( !GetIsDead( npc ) ) {
+        AssignCommand( npc, ClearAllActions( TRUE ) );
+        AssignCommand( npc, SpeakString( "¡Agh...! Ve... neno..." ) );
+        ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_POISON_L ), npc );
+        ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectSavingThrowDecrease( SAVING_THROW_FORT, 20 ) ), npc );
+        // el veneno no se deja a la tirada: muere siempre
+        DelayCommand( 1.0, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDeath(), npc ) );
+    }
+    DelayCommand( 2.0, QST_fallarMision( holder, "Una flecha envenenada, caída casi del cielo, mata al " + sNombre +
         " antes de que le entregues la correspondencia." ) );
+}
+
+// cada segundo: siguen tirando hasta que le pegan (a los 30 s cae igual, por si no tienen como tirar)
+void QST_msjTiroteo( object npc, string sId, int nVida, int nSeg );
+void QST_msjTiroteo( object npc, string sId, int nVida, int nSeg ) {
+    object holder = OBJECT_SELF;
+    if( GetLocalString( holder, "QSTid" ) != sId || !GetIsObjectValid( npc ) ) {
+        QST_msjRetirarArqueros( holder );
+        return;
+    }
+    if( GetIsDead( npc ) || GetCurrentHitPoints( npc ) < nVida || nSeg >= 30 ) {
+        QST_msjRetirarArqueros( holder );
+        QST_msjImpacto( npc, sId );
+        return;
+    }
+    int i;
+    for( i = 0; i < 2; i++ ) {
+        object o = GetLocalObject( holder, "QSTmsjArq" + IntToString( i ) );
+        if( GetIsObjectValid( o ) && GetCurrentAction( o ) != ACTION_ATTACKOBJECT )
+            AssignCommand( o, ActionAttack( npc ) );
+    }
+    DelayCommand( 1.0, QST_msjTiroteo( npc, sId, nVida, nSeg + 1 ) );
 }
 
 void QST_msjDisparar( object npc, string sId );
@@ -768,20 +837,16 @@ void QST_msjDisparar( object npc, string sId ) {
         DelayCommand( 3.0, QST_msjDisparar( npc, sId ) );
         return;
     }
-    SetLocalInt( npc, "QSTmsjFlecha", TRUE );
-    object oAsesino = CreateObject( OBJECT_TYPE_CREATURE, "mbenguard06lsm",
-        QST_ubicCerca( GetLocation( npc ), 18.0, IntToFloat( Random( 360 ) ) ), FALSE, "QSTmsjAsesino" );
-    if( GetIsObjectValid( oAsesino ) ) {
-        QST_msjSinIA( oAsesino );
-        SetName( oAsesino, " " );
-        ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectVisualEffect( VFX_DUR_CUTSCENE_INVISIBILITY ) ), oAsesino );
-        ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectCutsceneGhost() ), oAsesino );
-        SetObjectVisualTransform( oAsesino, OBJECT_VISUAL_TRANSFORM_TRANSLATE_Z, 15.0 );
-        // flecha de trampa con trayectoria muy alta: baja casi desde el cielo
-        DelayCommand( 0.5, AssignCommand( oAsesino, ActionCastFakeSpellAtObject( SPELL_TRAP_ARROW, npc, PROJECTILE_PATH_TYPE_HIGH_BALLISTIC ) ) );
-        DelayCommand( 8.0, QST_msjRetirar( oAsesino ) );
-    }
-    DelayCommand( 4.0, QST_msjImpacto( npc, sId ) );
+    SetLocalInt( npc, "QSTmsjFlecha", TRUE ); // ya no se puede entregar
+    SetPlotFlag( npc, FALSE );
+    SetImmortal( npc, FALSE );
+    AssignCommand( npc, ClearAllActions( TRUE ) );
+    AssignCommand( npc, SetIsDestroyable( FALSE, FALSE, FALSE ) ); // el cuerpo queda hasta que se limpie la mision
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectCutsceneImmobilize() ), npc );
+    int nAng = Random( 360 );
+    SetLocalObject( holder, "QSTmsjArq0", QST_msjCrearArquero( npc, nAng ) );
+    SetLocalObject( holder, "QSTmsjArq1", QST_msjCrearArquero( npc, ( nAng + 120 ) % 360 ) );
+    DelayCommand( 1.0, QST_msjTiroteo( npc, sId, GetCurrentHitPoints( npc ), 0 ) );
 }
 
 // arranca el reloj (una vez por destinatario verdadero)
