@@ -91,7 +91,7 @@ int RDO_imgAbsorbe(object oObjetivo, object oAtacante)
     RemoveEffect(oObjetivo, e);
     ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_DISPEL), oObjetivo);
 
-    SendMessageToPC(oAtacante, "Le pegaste a una ilusión.");
+    FloatingTextStringOnCreature("Al golpear ves que era una ilusión.", oAtacante, FALSE); // flota y queda en el chat
     SendMessageToPC(oObjetivo, "Una de tus imágenes recibió el ataque. " +
         (n == 1 ? "No te quedan imágenes." : (n == 2 ? "Te queda " : "Te quedan ") + RDO_imgTexto(n - 1)));
     if (n == 1) // (12/2026) era la última: se termina el efecto y que se vea
