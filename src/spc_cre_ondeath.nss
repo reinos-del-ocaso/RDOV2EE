@@ -106,7 +106,7 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
 
                 // El premio que recibe el party es proporcional a la dificultadRelativa, afectado por los bonos y penas.
                 float premioNominal = dificultadRelativa * factorPremioEncuentro;
-                if( premioNominal > 0.0 ) {
+                if( premioNominal > 0.0 && !GetLocalInt( OBJECT_SELF, "SPCsinPremio" ) ) { // (12/2026) los guardias no dan XP ni botin
 
                     float factorAporteEncuentro = GetLocalFloat( criaturaAgredida, RS_fraccionAporteEncuentro_LN );
 
@@ -133,16 +133,13 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
                         premioTotal *= 5;
 
                     // generar el tesoro
-                    int reporte = 0;
-                    if( !GetLocalInt( OBJECT_SELF, "SPCsinLoot" ) ) { // (12/2026) los guardias no dejan botin
-                        reporte = RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( nivelPremio ), premioTotal, sujetoAgresor, 100.0, IntToFloat( nivelPremio ) );
+                    int reporte = RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( nivelPremio ), premioTotal, sujetoAgresor, 100.0, IntToFloat( nivelPremio ) );
 
-                        // (12/2026) los magos pueden dejar un pergamino de su nivel
-                        if( RDO_soltarPergamino( OBJECT_SELF, 100.0 ) )
-                            reporte |= 1;
+                    // (12/2026) los magos pueden dejar un pergamino de su nivel
+                    if( RDO_soltarPergamino( OBJECT_SELF, 100.0 ) )
+                        reporte |= 1;
 
-                        // si se generó algo de tesoro y el destino del tesoro es el mismo cuerpo de la criatura, hacer que no se desvanezca hasta pasado cierto tiempo.
-                    }
+                    // si se generó algo de tesoro y el destino del tesoro es el mismo cuerpo de la criatura, hacer que no se desvanezca hasta pasado cierto tiempo.
                     if( (reporte&1)!=0 ) {
                         SetIsDestroyable( FALSE, TRUE, TRUE );
                         DelayCommand( 120.0, SistemaPremioCombate_desvanecerCuerpo() );

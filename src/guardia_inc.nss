@@ -615,6 +615,10 @@ void GRD_heartbeat( object oGuardia, object oPC ) {
         }
     }
 
+    // (12/2026) en areas con CR (peligrosas) nadie pide que bajes el arma
+    if( GetLocalInt( GetArea( oPC ), "Cr" ) > 0 )
+        return;
+
     // 3) arma desenvainada: como antes, cada guardia por su cuenta avisa en sus latidos (1 "baje su arma", 2 "dije que bajara", 3 "no lo repetire" y camina hacia
     // el jugador). Solo despues del "no lo repetire" actua UN guardia: el que primero llega al 4o latido abre la ventana; los demas esperan.
     if( !GRD_armaDesenvainada( oPC ) ) {
