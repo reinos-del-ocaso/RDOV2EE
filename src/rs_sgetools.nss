@@ -219,6 +219,9 @@ int RS_lider_planear( struct RS_DatosSGE datosSGE, string sPlantilla, float faeR
     int nInicio;
     for( nInicio = 1; nInicio <= 3; nInicio++ ) {
         float faeLibre = faeRestante + RS_LIDER_EXCESO;
+        // (12/2026) un SGE puede dar mas margen a un lider puntual (variable de area "RSlidExceso_<plantilla>")
+        if( GetLocalFloat( OBJECT_SELF, "RSlidExceso_" + sPlantilla ) > RS_LIDER_EXCESO )
+            faeLibre = faeRestante + GetLocalFloat( OBJECT_SELF, "RSlidExceso_" + sPlantilla );
         int n1 = 0; int n2 = 0; int n3 = 0;
         int bAgrego = TRUE;
         while( bAgrego && n1 + n2 + n3 < 30 ) {
@@ -389,8 +392,8 @@ struct RS_CotasDmdMasCercano RS_acotarDmdMasCercano( int dificultadEncuentro, st
 // Tipos de DMD definidos: (por ahora hay uno solo)
 // "A": la plantilla designada debe ser de una criatura cuyo CR real (no necesariamente el indicado en la plantilla de la criatura) sea el especificado en el campo CR del DMD. No usa datos propios, por ende son ignorados. Ejemplo de DMD: "123,045,A,????????????,nombreResRef     " ---> CR=12.3, tope del porcentaje aporte acumulado=45%, nombre de la plantilla de criatur="nombreResRef"
 float RS_generarSolitario( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeSolitarioBuscado=1.0, float toleranciaFaeSolitarioBuscado=0.2 );
-float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriaturaMax=1, float filtroFaeCriaturaMax=0.5, int ignoranFiltroFaeCriaturaMin=0, float filtroFaeCriaturaMin=0.16 );
-float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriaturaMax=1, float filtroFaeCriaturaMax=0.5, int ignoranFiltroFaeCriaturaMin=0, float filtroFaeCriaturaMin=0.16 ) {
+float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriaturaMax=1, float filtroFaeCriaturaMax=1.1, int ignoranFiltroFaeCriaturaMin=0, float filtroFaeCriaturaMin=0.16 );
+float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriaturaMax=1, float filtroFaeCriaturaMax=1.1, int ignoranFiltroFaeCriaturaMin=0, float filtroFaeCriaturaMin=0.16 ) {
     // (12/2026) Misiones de NPC (qst_inc): con la marca de area "QSTsolo" el encuentro es una sola criatura;
     // "QSTsoloHecho" la pone RS_marcarCriatura al crearla, y desde ahi no se genera nada mas.
     if( GetLocalInt( OBJECT_SELF, "QSTsoloHecho" ) )
@@ -732,6 +735,19 @@ float RS_generarVariado( struct RS_DatosSGE datosSGE, string arregloDVDs, float 
                     return 0.0;
                 }
             } else if( dvdTipo == "L" ) {
+                // (12/2026) manada con margen extra: el premio se reparte para que no pague mas que un encuentro normal
+                if( GetLocalFloat( OBJECT_SELF, "RSlidExceso_" + dvdPlantilla ) > 0.0
+                        && RS_lider_planear( datosSGE, dvdPlantilla, faeBuscado - criaturaFae ) > 0 ) {
+                    float faeManada = criaturaFae;
+                    int k;
+                    for( k = 1; k <= 3; k++ ) {
+                        int nSeg = GetLocalInt( GetModule(), "RSlidN" + IntToString( k ) );
+                        if( nSeg > 0 )
+                            faeManada += IntToFloat( nSeg ) * RS_lider_faeSeguidor( datosSGE, GetLocalInt( GetModule(), "RSlidCr" + IntToString( k ) + "_" + dvdPlantilla ) );
+                    }
+                    if( faeManada > faeBuscado )
+                        datosSGE.factorPremio *= faeBuscado / faeManada;
+                }
                 object criatura = RS_crearCriatura( dvdPlantilla, datosSGE.ubicacionEncuentro );
                 if( GetIsObjectValid( criatura ) ) {
                     RS_marcarCriatura( datosSGE, criatura, criaturaFae );

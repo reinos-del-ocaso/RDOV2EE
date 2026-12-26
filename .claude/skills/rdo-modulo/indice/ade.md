@@ -1,4 +1,4 @@
-# Arreglos de criaturas (rs_ade.nss) - generado de d3c8e218
+# Arreglos de criaturas (rs_ade.nss) - generado de 52dd9f87
 
 Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ver references/rs-sge.md.
 
@@ -8,8 +8,8 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Aberrations_Beholder_getVariado` | 35 | 1,13 | 2 | rs_ade, rs_fge_inc |
 | `ADE_Aberrations_Drana_get` | 47 | 7 | 2 | rs_ade |
 | `ADE_Aberrations_Underground_getVariado` | 59 | 5,8,10,14 | 4 | rs_ade, rs_fge_inc, sgebenzormine |
-| `ADE_Animales_Alimanias_getVariado` | 79 | 3,4,5,7 | 4 | rs_ade, rs_fge_inc, sgebensewer, sgeoristmo |
-| `ADE_Animales_Ratas_getVariado` | 94 | 3,5 | 2 | rs_ade, sgesaltyrats |
+| `ADE_Animales_Alimanias_getVariado` | 79 | 1,4,7 | 4 | rs_ade, rs_fge_inc, sgebensewer, sgeoristmo |
+| `ADE_Animales_Ratas_getVariado` | 94 | 1 | 2 | rs_ade, sgesaltyrats |
 | `ADE_Animales_AveDiurna_getVariado` | 106 | 3,12 | 2 | rs_ade, rs_fge_inc, sgeoristmo, sgetrommbru, sgetrommfhe, sgetrommhif |
 | `ADE_Animales_AveNocturna_getVariado` | 126 | 3 | 1 | rs_ade, rs_fge_inc |
 | `ADE_Animales_Campo_getVariado` | 141 | 3,4,6,7,8,11,13,15 | 8 | rs_ade, rs_fge_inc, sgeoristmo |

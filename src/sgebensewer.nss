@@ -10,6 +10,8 @@ void main() {
     struct RS_DatosSGE datosSGE = RS_getDatosSGE();
     datosSGE.faccionId = STANDARD_FACTION_HOSTILE;
 
+    // (12/2026) la rata terrible sale con 2 ratas rat003 aunque el grupo pase el tamano normal (sin XP extra)
+    SetLocalFloat( OBJECT_SELF, "RSlidExceso_ratdire002", 0.4 );
     float fae;
     do {
         int selector = Random(20);
@@ -20,7 +22,6 @@ void main() {
                 + ADE_Animales_Alimanias_getVariado()
                 + ADE_Insects_Beetle_getVariado()
                 + ADE_Cienos_getVariado()
-                , 0.60
             );
         } else if( selector <= 14 ) {
             fae = RS_generarGrupo( datosSGE, ADE_NPC_Bandits_get() );

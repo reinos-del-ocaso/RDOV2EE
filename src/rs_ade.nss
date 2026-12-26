@@ -74,28 +74,30 @@ string ADE_Aberrations_Underground_getVariado() {
 ////////////////////////////////////////////////////////////////////////////////
 
 //____________________________Animales / Alimañas _______________________________
-// CRs: 3,4,5,7       Factions: Alimañas     Notas: Nocturnos
+// CRs: 1,4,7         Factions: Alimañas     Notas: Nocturnos
 string ADE_Animales_Alimanias_getVariado();
 string ADE_Animales_Alimanias_getVariado() {
     string arregloDVDs;
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
-    arregloDVDs +=  "003,M,018,055,????????,rat002           "; // animal 5 (3hp x hd) "Animals / Other / Rata D&D" 2.79 Alimañas                   Visto paso
+    arregloDVDs +=  "001,L,018,150,????????,natural001       "; // Rata terrible (lider, sale con ratas rat003)
+    arregloDVDs +=  "001,L,018,150,????????,ratdire002       "; // Rata terrible (lider, sale con ratas rat003)
     arregloDVDs +=  "004,M,030,150,????????,am001            "; // animal 6 (3hp x hd) "Animals / Other / Murciélago D&D" 3.68 Alimañas             Visto paso
-    arregloDVDs +=  "005,M,023,110,????????,rata003          "; // animal 5 (6hp x hd) "Animals / Other / Rata Terrible D&D" 4.77 Alimañas          Visto paso
     arregloDVDs +=  "007,M,023,110,????????,am001a           "; // animal 10(6hp x hd) "Animals / Other / Murciélago Terrible D&D" 7.45 Alimañas    Visto mod
     return arregloDVDs;
 }
 
 
 //____________________________Animales / Alimañas / Ratas _______________________________
-// CRs: 3,5       Factions: Alimañas     Notas: Nocturnos
+// CRs: 1         Factions: Alimañas     Notas: Nocturnos
 // Solo se usa en miniquest Perro Salado
 string ADE_Animales_Ratas_getVariado();
 string ADE_Animales_Ratas_getVariado() {
     string arregloDVDs;
                  // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
-    arregloDVDs +=  "003,M,018,055,????????,rat002           "; // animal 5 (3hp x hd) Rata D&D
-    arregloDVDs +=  "005,M,023,110,????????,rata003          "; // animal 6 (6hp x hd) Rata Terrible D&D cr2
+    arregloDVDs +=  "001,M,018,110,????????,rata001          "; // Rata
+    arregloDVDs +=  "001,M,018,110,????????,rata002          "; // Rata Negra
+    arregloDVDs +=  "001,L,018,150,????????,natural001       "; // Rata terrible (lider, sale con ratas rat003)
+    arregloDVDs +=  "001,L,018,150,????????,ratdire002       "; // Rata terrible (lider, sale con ratas rat003)
     return arregloDVDs;
 }
 

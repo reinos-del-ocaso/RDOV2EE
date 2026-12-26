@@ -31,7 +31,7 @@ Variante **caceria** (`QST_ofrecerCaza`, `QST_buscarGrupoCaza`): 70/30 con jefe,
 
 ## Puntos delicados
 
-- **Quién puede dar misiones** (`QST_esNpcDador`): además de no ser asociado, mercenario ni criatura del RS, tiene que poder caminar (`QST_puedeCaminar`): quedan fuera los `WalkRate` 1 (guardias de puesto) y las apariencias con `RUNDIST` 0 (Armor Stand, `zep_armorstand*`, que tienen diálogo).
+- **Quién puede dar misiones** (`QST_esNpcDador`): además de no ser asociado, mercenario ni criatura del RS, tiene que poder caminar (`QST_puedeCaminar`): quedan fuera los `WalkRate` 1 (guardias de puesto) y las apariencias con `RUNDIST` 0 (Armor Stand, `zep_armorstand*`, que tienen diálogo). Tampoco animales, sabandijas ni bestias (raza `ANIMAL`, `VERMIN`, `BEAST`): el perro Midos (`benzormercad`) ofreció una (12/2026).
 - **CR efectivo**: `QST_crEfectivo(area)` (L289) usa el CR del area **con el factor de transito**, igual que el RS (PR #3 `qst-cr-efectivo`, commit `ef1177e6`).
   Si cambia como el RS calcula `dificultadEncuentro`, hay que cambiar tambien aqui.
 - `QST_prepararZona` / `QST_deshacerZona(Reintento)` **modifican variables del area** (`Cr`, factor de transito, `QSTcrOrig/QSTftaOrig/QSTpmcrOrig` guardan los originales).
