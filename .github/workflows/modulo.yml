@@ -1,5 +1,7 @@
 # Compila todos los scripts del módulo, falla si alguno no compila, empaqueta el .mod
 # y, en main, lo publica como Release con la versión de Tools/version.txt y el parche aumentado.
+# Si un PR de este repositorio ya armó el .mod con exactamente los mismos archivos, el merge publica ese
+# (sin volver a compilar).
 name: Compilar y publicar módulo
 
 on:
@@ -31,11 +33,12 @@ jobs:
       contents: read
     outputs:
       compilar: ${{ steps.ver.outputs.compilar }}
+      clave: ${{ steps.ver.outputs.clave }}
+      corrida: ${{ steps.ver.outputs.corrida }}
     steps:
       - uses: actions/checkout@v4
-        if: github.event_name == 'pull_request'
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: .github
@@ -59,7 +62,22 @@ jobs:
             fi
             echo "Comparado con $ref: compilar=$compilar"
           fi
+          # Clave del contenido que se compila (en un PR, el merge con main): mismos árboles = mismo .mod
+          git fetch -q --filter=blob:none --depth=1 origin "$GITHUB_SHA"
+          clave=$(git rev-parse "$GITHUB_SHA:src" "$GITHUB_SHA:Tools" "$GITHUB_SHA:.github/workflows/modulo.yml" | sha1sum | cut -c1-40)
+          corrida=
+          if [ "$EVENTO" = push ]; then
+            # Solo paquetes armados por ramas de este repositorio: un PR de un fork podría subir uno propio
+            corrida=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=modulo-$clave&per_page=30" \
+              --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].workflow_run.id // empty' || true)
+            if [ -n "$corrida" ]; then
+              compilar=false
+              echo "Se reutiliza el .mod de la corrida $corrida"
+            fi
+          fi
           echo "compilar=$compilar" >> "$GITHUB_OUTPUT"
+          echo "clave=$clave" >> "$GITHUB_OUTPUT"
+          echo "corrida=$corrida" >> "$GITHUB_OUTPUT"
 
   # Se compila TODO, repartido entre varias máquinas en paralelo (repo público: sin costo).
   compilar:
@@ -113,7 +131,7 @@ jobs:
           retention-days: 7
 
   build:
-    needs: compilar
+    needs: [cambios, compilar]
     runs-on: ubuntu-latest
     # Empaquetar en el mismo contenedor: en la máquina de GitHub tardaba el triple.
     container:
@@ -142,23 +160,29 @@ jobs:
       - name: Guardar el .mod para el paso de publicación
         uses: actions/upload-artifact@v4
         with:
-          name: modulo
+          name: modulo-${{ needs.cambios.outputs.clave }}
           path: build/${{ env.MODULE_NAME }}.mod
-          retention-days: 3
+          retention-days: 14
 
   release:
-    needs: build
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    needs: [cambios, build]
+    # build queda salteado cuando se reutiliza el .mod de un PR
+    if: >-
+      !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+      && (needs.build.result == 'success' || needs.cambios.outputs.corrida != '')
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/download-artifact@v4
         with:
-          name: modulo
+          name: modulo-${{ needs.cambios.outputs.clave }}
           path: dist
+          run-id: ${{ needs.cambios.outputs.corrida || github.run_id }}
+          github-token: ${{ github.token }}
 
       - name: Calcular la versión
         id: version

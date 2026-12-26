@@ -108,9 +108,31 @@ void Store_abrir( object oStore, object oPC ) {
 
 // Debe ser llamada desde el handler del evento onItemAcquire si se pretende que
 // los mercaderes consuman oro.
+// (12/2026) Descuento por Tasacion al comprar objetos del IPS: hasta pagar el 60% con Tasacion = CR + 10. El motor cobra el
+// precio completo (la tienda es la misma para todos) y aca se devuelve la diferencia. Solo en tiendas que venden al 400% o mas:
+// en las de 200% se podria comprar con descuento y revender a una especializada (compran al 200%) ganando oro.
+void Store_descuentoTasacion( object item, object comprador, object tienda );
+void Store_descuentoTasacion( object item, object comprador, object tienda ) {
+    if( !GetIsPC( comprador ) || GetIsDM( comprador ) || !IPS_Item_getIsAdept( item ) )
+        return;
+    int nMargen = JsonGetInt( JsonPointer( ObjectToJson( tienda ), "/MarkUp/value" ) );
+    if( nMargen < 400 )
+        return;
+    int nPrecio = GetGoldPieceValue( item ) * nMargen / 100;
+    int nDescuento = FloatToInt( IntToFloat( nPrecio ) * 0.4 * IPS_Item_getAvanceTasacion( item, comprador ) );
+    if( nDescuento <= 0 )
+        return;
+    GiveGoldToCreature( comprador, nDescuento );
+    CIB_Oro_ajustarTrueque( comprador, nDescuento );
+    if( GetStoreGold( tienda ) >= 0 )
+        SetStoreGold( tienda, GetStoreGold( tienda ) > nDescuento ? GetStoreGold( tienda ) - nDescuento : 0 );
+    SendMessageToPC( comprador, "Tu Tasación te consigue una rebaja de " + IntToString( nDescuento ) + " monedas." );
+}
+
 void Store_Subject_onAcquire( object item, object acquirer, object giver );
 void Store_Subject_onAcquire( object item, object acquirer, object giver ) {
     if( GetObjectType( giver ) == OBJECT_TYPE_STORE ) {
+        Store_descuentoTasacion( item, acquirer, giver );
         int goldAcquired = GetGoldPieceValue( item );
         SetStoreGold( giver, GetStoreGold( giver ) - goldAcquired/2 );
     }

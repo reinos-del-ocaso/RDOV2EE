@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de f0f6d44c; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de d3c8e218; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -49,7 +49,7 @@ incluye: experience_inc, item_inc
 - L46 `int Mod_esItemHabilitadoEquipar(object item)`
 consts: Mod_IS_PC_INITIALIZED_REF_PREFIX, Mod_GATE_WAYPOINT_TAG, Mod_WAS_FIRST_PC_INITIALIZATION_AFTER_MODULE_RESET_DONE, Mod_ON_PC_ENTERS_WORLD_LATCH, Mod_isResting_VN
 
-## mod_onacquire.nss (92 lineas)
+## mod_onacquire.nss (105 lineas)
 _onItemAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScrptName: x2_mod_def_aqu_
 incluye: x2_inc_switches, cib_frente, invred_inc, muerte_inc, ips_pj_inc, store_inc, inventario_inc, mercenario_inc
 
@@ -68,11 +68,11 @@ _This script handles the default behavior | that occurs when a player is dying. 
 incluye: prc_feat_const, prc_spell_const, prc_class_const, nw_i0_generic, domains_inc
 - L22 `void main()`
 
-## mod_onenter.nss (538 lineas)
-incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, rdo_dios_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma, rdo_nomileg_inc, rdo_rehacer_inc
-- L41 `void main()`
-- L274 `void prepararPersonajeNivel1(object oPC)`
-- L464 `void darVaritas(object oPC)`
+## mod_onenter.nss (541 lineas)
+incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, rdo_dios_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma, rdo_nomileg_inc, rdo_rehacer_inc, rdo_nwnx_inc
+- L42 `void main()`
+- L277 `void prepararPersonajeNivel1(object oPC)`
+- L467 `void darVaritas(object oPC)`
 
 ## mod_onequip.nss (85 lineas)
 incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc, inc_ca_arma

@@ -106,7 +106,7 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
 
                 // El premio que recibe el party es proporcional a la dificultadRelativa, afectado por los bonos y penas.
                 float premioNominal = dificultadRelativa * factorPremioEncuentro;
-                if( premioNominal > 0.0 ) {
+                if( premioNominal > 0.0 && !GetLocalInt( OBJECT_SELF, "SPCsinPremio" ) ) { // (12/2026) los guardias no dan XP ni botin
 
                     float factorAporteEncuentro = GetLocalFloat( criaturaAgredida, RS_fraccionAporteEncuentro_LN );
 

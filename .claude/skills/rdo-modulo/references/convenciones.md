@@ -18,6 +18,7 @@
 - GitHub Actions `Compilar y publicar modulo` (`.github/workflows/modulo.yml`): en cada PR compila todos los scripts con `main`/`StartingConditional`
   (`Tools/ci/compilar.sh`, `nwn_script_comp`, contra los datos del juego de la imagen `urothis/nwserver`), y en `main` empaqueta el `.mod` (`Tools/ci/empaquetar.sh`)
   y publica una Release con la version de `Tools/version.txt` (`2.0`) y parche autoincrementado. Solo si cambia `src/**`.
+- (12/2026) Al mergear no recompila si un PR de este repo ya armo el `.mod` con los mismos `src`, `Tools` y workflow: el artefacto se llama `modulo-<clave>` (hash de esos arboles en el merge con `main`), se guarda 14 dias y se ignoran los de forks. Si `main` cambio en el medio, compila como siempre.
 - Un script falla si no se genera su `.ncs`. Los que ya no compilaban estan en `Tools/compile_ignore.txt` (sobre todo `prc_*`); si arreglas uno, sacalo de la lista.
 - `Tools/include/` trae los includes base del juego para compilar sin instalacion.
 - `terraform/` levanta el servidor (settings.tml, `sincronizar.sh`); no tocarlo al trabajar en scripts.

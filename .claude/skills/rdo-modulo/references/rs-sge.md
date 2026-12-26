@@ -68,6 +68,9 @@ Los `rs_dmc_*` son la varita de control del DM (cambiar CR, periodo, forzar spaw
 ## Guardias por ciudad (12/2026, sin probar en juego)
 `FGE_Guardia_Ciudad(datos, ciudad)` (`rs_fge_inc`): guerreros `ADE_Guardia_Base_get` (CR 1-3: `rdoguard0N` espada, `s` lanza, `b` ballesta) + `ADE_Guardia_Benzor_get` (o `_Mror_get`), con cuerpo a cuerpo y ballesta en cada nivel (`mbenguardNNb*`, `mmrorguardNNx*`); ninguno lanza conjuros. Grupo aparte de clerigos: `ADE_Guardia_{Benzor,Tobaro,Mror}_getCaster` (desde CR 6; `bro`, `bria` y `trom` usan los de Benzor). Ciudades: `benz`, `bro`, `tob`, `bria`, `trom`, `mror`; SGE `sgeguard<ciudad>`. El local de area `RDOciudadGuardia` hace que `RS_marcarCriatura` ejecute `rdo_guardia_ves` (ropa sin propiedades y nombre; el nombre define la ciudad de infamia). La varita DM solo tiene entradas para Benzor y Mror.
 
+### Patrulla en los caminos (`rs_patrulla`, 12/2026, sin probar en juego)
+`RS_onPcEntersArea` la llama (10%) sobre el area. Solo exteriores con `fta` <= -45, CR efectivo > 1 y una ciudad a 5 areas o menos (`qst_vec`, lista `PAT_ciudad`). Crea 3-4 guardias (sin clerigos) del CR del area (no el efectivo), uniforme de la ciudad, que caminan a la transicion hacia ella y desaparecen. Los guardias generados (`rdo_guardia_ves`) usan `dw_weaponcheck`, salen con la vida completa (`Boss`=1) y no dan XP, botin ni oro (`SPCsinPremio`); en areas con `Cr` > 0 nadie pide bajar el arma (`guardia_inc`). Una por area a la vez y cada 10 min.
+
 ## Problemas conocidos (via `rdo.py ade-validar`, a fecha del indice)
 
 - Descriptores de 36/37/41 caracteres (corren la tabla): `ADE_Elemental_Water/Cyclone`, `ADE_Humanoid_YuanTis_*`, `ADE_Giant_Ogro_getCaster`, `ADE_Undead_EsqueletoH_*`, `ADE_Iglesia_Malar_get`. Existen desde el commit inicial.

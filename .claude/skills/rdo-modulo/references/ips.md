@@ -10,6 +10,8 @@ aleatorio de tesoros (RTG) fabrica items completos a partir de eso.
 
 ## Capas (de abajo hacia arriba)
 
+Tasacion en tiendas (12/2026): avance = Tasacion / (CR del objeto + 10), de 0 a 1. Al vender se reconoce del 50% al 100% del valor genuino (`IPS_Item_getApparentGoldValue`, `IPS_Item_getAvanceTasacion`). Al comprar, rebaja de hasta el 40% (`Store_descuentoTasacion` en `store_inc`, se devuelve el oro tras la compra). Los margenes de tienda (200/400) van encima; la rebaja solo vale con MarkUp >= 400 para que no se pueda comprar y revender con ganancia.
+
 | archivo | rol | funciones destacadas |
 |---|---|---|
 | `ips_basic_inc.nss` | bajo nivel: nivel <-> calidad <-> CR, valor en oro aparente y genuino | `IPS_levelToCr`, `IPS_crToLevel`, `IPS_Item_getLevel/getCr`, `IPS_Item_getGenuineGoldValue` |

@@ -174,6 +174,11 @@ void RS_distribuirSpawnInicial( string sge, int cantiEncuentrosFaltantes, float 
 void RS_onPcEntersArea( object pc );
 void RS_onPcEntersArea( object pc ) {
 //    SendMessageToPC( GetFirstPC(), "onEnter: begin for "+GetTag(OBJECT_SELF)+", enterigObject="+GetName(pc));
+    // (12/2026) mensajero: antes del spawn puede cambiar el SGE del area por el de bandidos (emboscada)
+    if( !GetIsDM(pc) && GetIsPC(pc) && GetLocalInt( pc, "QSTtipo" ) == 4 ) {
+        SetLocalObject( OBJECT_SELF, "QSTmsjPj", pc );
+        ExecuteScript( "qst_msj_area", OBJECT_SELF );
+    }
     if( !GetIsDM(pc) ) {
         string sge = GetLocalString( OBJECT_SELF, RS_sge_PN );
         if( sge == "" && GetLocalInt( OBJECT_SELF, RS_crArea_PN ) > 1 ) { // se compara con uno y no con cero porque el uno se usa para las áreas que no asimilan la XP transitoria al dormir.
@@ -258,6 +263,12 @@ void RS_onPcEntersArea( object pc ) {
 
         if( GetPCPublicCDKey(pc)=="RFJKFCQW" )
             SendMessageToPC( pc, "CR="+IntToString(GetLocalInt( OBJECT_SELF, RS_crArea_PN ))+", fta="+IntToString(GetLocalInt(OBJECT_SELF,RS_factorTransitoArea_PN))+", sge="+sge+", tipo="+tipoSpawn );
+    }
+
+    // (12/2026) patrulla de guardias en los caminos (rs_patrulla): solo ambientacion, 10% al entrar
+    if( GetIsPC( pc ) && !GetIsDM( pc ) && Random( 100 ) < 10 ) {
+        SetLocalObject( OBJECT_SELF, "PATpj", pc );
+        DelayCommand( 6.0, ExecuteScript( "rs_patrulla", OBJECT_SELF ) );
     }
 
 //    SendMessageToPC( GetFirstPC(), "onEnter: end for "+GetTag(OBJECT_SELF) );

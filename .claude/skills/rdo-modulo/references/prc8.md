@@ -38,6 +38,7 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 
 ## Arreglos de dotes (12/2026)
 
+- `race_skin.nss` de PRC8 ponia -50 en la piel a Provocar y Parar a todos; aca van en 0 (se usan). Al actualizar PRC, volver a anularlo.
 - Saber son las filas 43-52 de skills.2da (Lore esta apagada): conjuros epicos, Relic Hunter y Master of Knowledge usan Saber.
 - Improved Trip no se ofrece: vale Derribo mejorado (17). Mother Cyst y los conjuros necroticos estan apagados.
 - El Asesino es espontaneo (`inc_newspellbook`). Disipar areas usa +11, y Spell Girding mira a quien lanzo el efecto (`inc_dispel`).
@@ -106,3 +107,5 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 - `Tools/prc8/ajustes.py` (lo ejecuta `mezcla.py` al final): textos que quedaban con la numeracion de PRC8 (columnas `hint`, `crafteddescription`, `gamestring`, `short`, `baseitemstatref`; se agregan al final del TLK para no mover los demas),
   Circulo magico (conjuros 103-106, deshabilitados) sin nivel en `spells.2da` y `cls_spell_*`, dominios Mal/Bien con Animar muertos/Rezo, sin consejos de carga de PRC8, y la lanza (fila 58) sin `WeaponWield` 4 para usarla con escudo.
   Ademas `GetWeaponSize` de `prc_inc_fork.nss` la tenia anotada como arma de dos manos (4) y `prc_inc_wpnrest` sacaba el escudo; devuelve 3. PRC tiene tamanos de arma escritos en el script: cambiar el 2da no alcanza.
+
+- Cancelar conjuro (`prc_remo_spell`): cursor con radio de bola de fuego (`rdo_nom_tgt` → `rdo_cancel_tgt`, include `rdo_cancel_inc`). Criatura: lista lo que le lancé, con TODO primero; suelo: mis áreas. Cancelar un efecto que viene de un área mía (telaraña) también termina el área. En combate no pregunta: borra mis áreas y sólo lo hostil (`HostileSetting`) sobre mí y aliados. `prc_remo_spell` y `prc_remo_spl_cv` son de PRC8 modificados: conservar al actualizar.

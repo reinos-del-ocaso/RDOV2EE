@@ -41,6 +41,12 @@ void RDO_vestir( string sResref, int nSlot ) {
 
 void main() {
     string sCiudad = GetLocalString( OBJECT_SELF, "RDOciudad" );
+    // (12/2026) todo guardia generado se comporta como los demas: latido de guardia (arma desenvainada, reconocer infames,
+    // arresto) y no da XP, botin ni oro (ver spc_cre_ondeath)
+    SetEventScript( OBJECT_SELF, EVENT_SCRIPT_CREATURE_ON_HEARTBEAT, "dw_weaponcheck" );
+    SetLocalInt( OBJECT_SELF, "SPCsinPremio", TRUE );
+    SetLocalInt( OBJECT_SELF, "Boss", 1 ); // vida completa: RS_vida_inc no la baja al promedio
+    TakeGoldFromCreature( GetGold( OBJECT_SELF ), OBJECT_SELF, TRUE );
     int bRecluta = GetStringLeft( GetResRef( OBJECT_SELF ), 8 ) == "rdoguard";
     string sNombre, sArmadura, sCasco, sCapa;
     if( sCiudad == "benz" ) {
