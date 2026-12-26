@@ -24,8 +24,9 @@ void main()
     
     // Any PC that needs this feat will have a claw, which they're automatically proficient in
     IPSafeAddItemProperty(oSkin, ItemPropertyBonusFeat(IP_CONST_FEAT_WEAPON_PROF_CREATURE), 0.0f, X2_IP_ADDPROP_POLICY_KEEP_EXISTING, FALSE, FALSE);
-    SetCompositeBonus(oSkin, "DieDieDie_Taunt", 50, ITEM_PROPERTY_DECREASED_SKILL_MODIFIER, SKILL_TAUNT);
-    SetCompositeBonus(oSkin, "DieDieDie_Parry", 50, ITEM_PROPERTY_DECREASED_SKILL_MODIFIER, SKILL_PARRY);
+    // (12/2026) PRC8 anulaba Provocar y Parar a todos; aca se usan. El 0 quita la penalizacion ya puesta.
+    SetCompositeBonus(oSkin, "DieDieDie_Taunt", 0, ITEM_PROPERTY_DECREASED_SKILL_MODIFIER, SKILL_TAUNT);
+    SetCompositeBonus(oSkin, "DieDieDie_Parry", 0, ITEM_PROPERTY_DECREASED_SKILL_MODIFIER, SKILL_PARRY);
     /*int nTumble = GetSkillRank(SKILL_TUMBLE, oPC, TRUE);
     int nSpellCraft = GetSkillRank(SKILL_SPELLCRAFT, oPC);
     if (nTumble >= 5)

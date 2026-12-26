@@ -38,6 +38,7 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 
 ## Arreglos de dotes (12/2026)
 
+- `race_skin.nss` de PRC8 ponia -50 en la piel a Provocar y Parar a todos; aca van en 0 (se usan). Al actualizar PRC, volver a anularlo.
 - Saber son las filas 43-52 de skills.2da (Lore esta apagada): conjuros epicos, Relic Hunter y Master of Knowledge usan Saber.
 - Improved Trip no se ofrece: vale Derribo mejorado (17). Mother Cyst y los conjuros necroticos estan apagados.
 - El Asesino es espontaneo (`inc_newspellbook`). Disipar areas usa +11, y Spell Girding mira a quien lanzo el efecto (`inc_dispel`).
