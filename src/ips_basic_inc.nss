@@ -185,11 +185,16 @@ int IPS_Item_getGenuineGoldValue( object item ) {
 // Se asume que el item es adepto al IPS
 // Si 'item' es una pila de items apilables, da el valor de uno de ellos.
 int IPS_Item_getApparentGoldValue( object item, object inspector );
+float IPS_Item_getAvanceTasacion( object item, object sujeto );
+float IPS_Item_getAvanceTasacion( object item, object sujeto ) {
+    float avance = IntToFloat( GetSkillRank( SKILL_APPRAISE, sujeto ) ) / ( IPS_Item_getCr( item ) + 10.0 );
+    return avance < 0.0 ? 0.0 : ( avance > 1.0 ? 1.0 : avance );
+}
+
 int IPS_Item_getApparentGoldValue( object item, object inspector ) {
-    int levelx31 = IPS_Item_getLevelx31( item );
-    int precioGenuino = IPS_Item_levelx31ToGenuineGoldValue( item, levelx31 );
-    float relacion = IntToFloat( GetSkillRank( SKILL_APPRAISE, inspector )*31 + 155 ) / IntToFloat( levelx31 + 155 );  // = (appraise+5)/(level+5)
-    return relacion >= 1.0 ? precioGenuino : FloatToInt( IntToFloat(precioGenuino) * pow( relacion, 0.666667 ) );
+    int precioGenuino = IPS_Item_levelx31ToGenuineGoldValue( item, IPS_Item_getLevelx31( item ) );
+    // (12/2026) con Tasacion 0 se reconoce el 50% y sube parejo hasta el 100% con Tasacion = CR + 10
+    return FloatToInt( IntToFloat( precioGenuino ) * ( 0.5 + 0.5 * IPS_Item_getAvanceTasacion( item, inspector ) ) );
 }
 
 // Le pone al item el valor en oro que le corresponde segun su calidad.
