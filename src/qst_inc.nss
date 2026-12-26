@@ -64,6 +64,7 @@ const int    QST_DIST_SGE           = 4;
 // Mision de caceria: cazar N criaturas en un grupo de areas conectadas (no toca las areas).
 const int    QST_PROB_CAZA          = 20;    // % de las ofertas que son de caceria
 const int    QST_PROB_ESCOLTA       = 20;    // % de las ofertas que son de escolta (el resto, 60 %, de jefe)
+const int    QST_PROB_MSJ          = 20;    // % de las ofertas (con fama alta) que son de mensajero; jefe 40, caceria 20, escolta 20
 // Escolta (QSTtipo 3): ver la seccion "escolta".
 const int    QST_PLAZO_ESCOLTA      = 900;   // segundos para llegar y resolver el encargo (15 minutos)
 const int    QST_ESC_PLAZO_EXTRA    = 120;   // (12/2026) segundos extra por cada area por encima de QST_ESC_DIST_MIN
@@ -196,7 +197,7 @@ void QST_diarioSlot( object pc, int nFase ) {
     if( nSlot <= 0 )
         return;
     int nTipo = GetLocalInt( pc, "QSTtipo" );
-    int nEntrada = nFase + ( nTipo == 2 ? 2 : ( nTipo == 3 ? 4 : 0 ) ); // escolta: entradas 5 (en curso) y 6 (volver a cobrar)
+    int nEntrada = nTipo == 4 ? 7 : nFase + ( nTipo == 2 ? 2 : ( nTipo == 3 ? 4 : 0 ) ); // mensajero: entrada 7 // escolta: entradas 5 (en curso) y 6 (volver a cobrar)
     AddJournalQuestEntry( QST_DIARIO + IntToString( nSlot ), nEntrada, pc, FALSE, FALSE, TRUE );
 }
 
@@ -1164,6 +1165,20 @@ int QST_formaDeLlamar( object pc, object npc ) {
     return nNivelFama >= QST_FAMA_TITULO ? 2 : 1;
 }
 
+// (12/2026) mensajero (qst_msj_inc, incluido al final)
+int QST_msjOfrecer( object pc, int nNivel );
+void QST_msjAceptar( object pc, object npc );
+int QST_msjPlazo( object npc );
+string QST_msjTextoOferta( object npc, string sTrato );
+void QST_msjSinIA( object o );
+void QST_msjPulso( string sId );
+void QST_msjPulsoPj( object pc );
+void QST_msjResultado( object pc );
+void QST_msjLimpiar( object holder );
+void QST_msjConversar( object pc, object npc );
+void QST_msjAvanzarEmboscada( object area, object pc );
+void QST_escDespedir( object o );
+
 /////////////////////////////// NPC que ofrece //////////////////////////////////
 
 // (12/2026) NPC que podria dar una mision (sin mirar si ya tiene una en curso).
@@ -1241,6 +1256,7 @@ int QST_esNpcDador( object o, object pc ) {
         && !GetIsObjectValid( GetMaster( o ) )
         && GetAssociateType( o ) == ASSOCIATE_TYPE_NONE
         && !GetLocalInt( o, "merc" )
+        && GetStringLeft( GetTag( o ), 6 ) != "QSTmsj" && GetTag( o ) != "QSTmensajero" // destinatarios y mensajeros no dan misiones
         && GetTag( o ) != Mercenario_ES_DE_TABERNA_TAG
         && GetTag( o ) != RS_CRIATURA_TAG
         && !GetIsEnemy( pc, o )
@@ -1391,6 +1407,7 @@ void QST_liberarNpc( object npc );
 void QST_liberarNpc( object npc ) {
     if( GetLocalInt( npc, "QSTtipo" ) == 3 )
         QST_escLimpiar( npc ); // escolta: suelta al asociado y despide a los dos plebeyos
+    int bMsj = GetLocalInt( npc, "QSTtipo" ) == 4;
     // caceria: las areas del grupo dejan de estar marcadas
     int nGrupo = GetLocalInt( npc, "QSTgrupoN" );
     int g;
@@ -1441,6 +1458,12 @@ void QST_liberarNpc( object npc ) {
     DeleteLocalString( npc, "QSTcamino" );
     DeleteLocalInt( npc, "QSTgrpN" ); // grupo de la oferta (QST_guardarGrupoOferta)
     DeleteLocalString( npc, "QSTfuente" );
+    if( bMsj ) {
+        if( GetLocalInt( npc, "QSTmsjTemporal" ) )
+            QST_escDespedir( npc ); // oferta rechazada o ignorada: el mensajero se va
+        else
+            QST_msjLimpiar( npc ); // la placa de la mision
+    }
 }
 
 void QST_cerrarVentanas( object pc );
@@ -1489,7 +1512,7 @@ void QST_cicloLlamado( string sId ) {
         return;
     }
     // con la ventana abierta, lo que pase en la zona ya no anula la oferta
-    if( nEstado == 1 && nTipoLl != 2 && nTipoLl != 3 && ( Area_isAPjInside( area ) || !GetIsObjectValid( oJefe ) || GetIsDead( oJefe ) ) ) {
+    if( nEstado == 1 && nTipoLl != 2 && nTipoLl != 3 && nTipoLl != 4 && ( Area_isAPjInside( area ) || !GetIsObjectValid( oJefe ) || GetIsDead( oJefe ) ) ) {
         QST_cancelarOferta( npc, FALSE, TRUE );
         return;
     }
@@ -1819,6 +1842,7 @@ void QST_refrescarDiario( object pc ) {
 }
 
 void QST_heartbeatPJ( object pc ) {
+    QST_msjPulsoPj( pc ); // mensajero: correspondencia perdida o ajena (cada 6 s)
     // cada 5 pulsos (30 s)
     int nTick = GetLocalInt( pc, "QSTtick" ) + 1;
     if( nTick >= 5 ) nTick = 0;
@@ -1844,6 +1868,11 @@ void QST_heartbeatPJ( object pc ) {
             nGuardar = 0;
         SetLocalInt( pc, "QSTguardarN", nGuardar );
         QST_setReloj( pc, nReloj, nGuardar == 0 );
+    }
+
+    if( GetLocalInt( pc, "QSTmsjRes" ) ) { // falta la respuesta de una correspondencia: no hay otras ofertas hasta recibirla
+        QST_msjResultado( pc );
+        return;
     }
 
     // solo el lider (o el PJ solo) hace los calculos
@@ -1904,14 +1933,19 @@ void QST_heartbeatPJ( object pc ) {
         return;
     }
     // 60 % jefe, 20 % caceria, 20 % escolta; si la elegida no se puede, se prueba otra (en depuracion con tipo forzado, no)
+    // con fama de nivel 6 o mas: 40 % jefe, 20 % caceria, 20 % escolta, 20 % mensajero
     int nTirada = Random( 100 );
-    int bEscolta = nTirada >= 100 - QST_PROB_ESCOLTA;
-    int bCaza = !bEscolta && nTirada >= 100 - QST_PROB_ESCOLTA - QST_PROB_CAZA;
+    int bFamoso = QST_nivelFama( QST_getFama( pc ) ) > QST_FAMA_NOMBRE;
+    int bMensajero = bFamoso && nTirada >= 100 - QST_PROB_MSJ;
+    int nResto = bFamoso ? nTirada + QST_PROB_MSJ : nTirada;
+    int bEscolta = !bMensajero && nResto >= 100 - QST_PROB_ESCOLTA;
+    int bCaza = !bMensajero && !bEscolta && nResto >= 100 - QST_PROB_ESCOLTA - QST_PROB_CAZA;
     int bForzado = FALSE;
     if( bDebug ) {
         QST_dbgLeer( pc );
         int nForzado = GetLocalInt( pc, "QSTdbgTipo" );
-        if( nForzado >= 1 && nForzado <= 3 ) {
+        if( nForzado >= 1 && nForzado <= 4 ) {
+            bMensajero = nForzado == 4;
             bEscolta = nForzado == 3;
             bCaza = nForzado == 2;
             bForzado = TRUE;
@@ -1923,11 +1957,13 @@ void QST_heartbeatPJ( object pc ) {
         QST_dbg( pc, "escolta descartada: tampoco habria zona de jefe ni grupo de caceria desde aqui" );
         bEscolta = FALSE;
     }
+    if( bMensajero && QST_msjOfrecer( pc, nNivel ) )
+        return;
     if( bEscolta && QST_ofrecerEscolta( pc, nNivel ) )
         return;
     if( bCaza && QST_ofrecerCaza( pc, npc, nNivel ) )
         return;
-    if( bForzado && ( bEscolta || bCaza ) ) {
+    if( bForzado && ( bEscolta || bCaza || bMensajero ) ) {
         QST_dbg( pc, "el tipo forzado no se pudo ofrecer ahora" );
         return;
     }
@@ -2031,6 +2067,8 @@ void QST_abrirOferta( object pc, object npc ) {
         sTexto += "\n\nTienes " + QST_minutos( QST_plazoEscolta( npc ) ) + " minutos para llegar. " +
             "Si me proteges, sabré recompensarte como mereces.";
     }
+    if( GetLocalInt( npc, "QSTtipo" ) == 4 )
+        sTexto = QST_msjTextoOferta( npc, sTrato );
     json jFila1 = NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ), QST_texto( sTexto, 440.0, 280.0 ) ) );
     json jBotones = JsonArray();
     jBotones = JsonArrayInsert( jBotones, NuiSpacer() );
@@ -2130,6 +2168,10 @@ void QST_aceptar( object pc, object npc ) {
     string sId = GetLocalString( npc, "QSTid" );
     if( sId == "" || GetLocalObject( npc, "QSTpj" ) != pc ) {
         SendMessageToPC( pc, "Esa oferta ya no está disponible." );
+        return;
+    }
+    if( GetLocalInt( npc, "QSTtipo" ) == 4 ) {
+        QST_msjAceptar( pc, npc );
         return;
     }
     object area = GetLocalObject( npc, "QSTarea" );
@@ -3199,6 +3241,11 @@ void QST_onConversacion();
 void QST_onConversacion() {
     object npc = OBJECT_SELF;
     object oHablante = GetLastSpeaker();
+    if( GetIsObjectValid( GetLocalObject( npc, "QSTmsjH" ) ) ) { // destinatario de una correspondencia: dialogo normal
+        if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
+            QST_msjConversar( oHablante, npc );
+        return;
+    }
     if( GetLocalInt( npc, "QSTbandido" ) ) { // lider de la emboscada de una escolta
         if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
             QST_escHablarBandido( oHablante, npc );
@@ -3268,6 +3315,8 @@ void QST_onNui() {
             QST_cancelarOferta( npc, TRUE, FALSE );
         }
     }
+    else if( sElem == "qst_msj_ok" )
+        NuiDestroy( pc, nTok );
     else if( GetStringLeft( sElem, 9 ) == "qst_resc_" ) {
         NuiDestroy( pc, nTok );
         int nResc = sElem == "qst_resc_pagar" ? 0 : ( sElem == "qst_resc_persuadir" ? 1 : ( sElem == "qst_resc_enganar" ? 2 : ( sElem == "qst_resc_intimidar" ? 3 : 4 ) ) );
@@ -3288,3 +3337,5 @@ void QST_onModuleLoad() {
     ExecuteScript( "arn_load", GetModule() ); // reto de la arena de Gloin (arn_inc)
     ExecuteScript( "grm_load", GetModule() ); // gremios de jugadores (grm_inc)
 }
+
+#include "qst_msj_inc"

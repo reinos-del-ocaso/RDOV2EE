@@ -26,6 +26,11 @@ location RDO_TP_destino(object oCaster)
 // TRUE si oCreature puede teletransportarse a lDestino. Si no puede, se lo avisa.
 int RDO_TP_puede(object oCreature, location lDestino)
 {
+    if (GetIsObjectValid(GetItemPossessedBy(oCreature, "QSTcarta"))) // (12/2026) mensajero (qst_msj_inc)
+    {
+        SendMessageToPC(oCreature, "Al parecer algo está interfiriendo con la magia.");
+        return FALSE;
+    }
     if (GetLocalInt(oCreature, RDO_TP_VAR_CRIATURA) > 0 ||
         GetHasSpellEffect(RDO_TP_SPELL_ANCLA, oCreature) ||
         GetHasSpellEffect(RDO_TP_SPELL_CERROJO, oCreature))

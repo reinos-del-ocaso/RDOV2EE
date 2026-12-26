@@ -26,6 +26,19 @@ void main()
     int cuanto = GetModuleItemAcquiredStackSize();
     string tagItem = GetTag(oItem);
 
+    // (12/2026) mensajero: un seguidor no se queda con la correspondencia, la devuelve
+    if( tagItem == "QSTcarta" && !GetIsPC( oUser ) && GetIsObjectValid( GetMaster( oUser ) ) ) {
+        object oAmo = GetMaster( oUser );
+        AssignCommand( oUser, SpeakString( "Esto es tu encargo, no el mío. No quiero saber nada." ) );
+        object oCopia = CopyItem( oItem, oAmo, TRUE );
+        if( GetIsObjectValid( oCopia ) ) {
+            SetLocalObject( GetLocalObject( oAmo, "QSTnpc" ), "QSTmsjCarta", oCopia );
+            SetPlotFlag( oItem, FALSE );
+            DestroyObject( oItem );
+        }
+        return;
+    }
+
     // marcar los ítems tomados del módulo (para diferenciarlos de los ítems traidos del vault del cliente DM)
     if ( GetIsDM(oUser) ) {
         if( Mod_isPcInitialized( oUser ) )

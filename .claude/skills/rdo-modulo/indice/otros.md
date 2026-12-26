@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de 9de1e626; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de d3c8e218; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -49,7 +49,7 @@ incluye: experience_inc, item_inc
 - L46 `int Mod_esItemHabilitadoEquipar(object item)`
 consts: Mod_IS_PC_INITIALIZED_REF_PREFIX, Mod_GATE_WAYPOINT_TAG, Mod_WAS_FIRST_PC_INITIALIZATION_AFTER_MODULE_RESET_DONE, Mod_ON_PC_ENTERS_WORLD_LATCH, Mod_isResting_VN
 
-## mod_onacquire.nss (92 lineas)
+## mod_onacquire.nss (105 lineas)
 _onItemAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScrptName: x2_mod_def_aqu_
 incluye: x2_inc_switches, cib_frente, invred_inc, muerte_inc, ips_pj_inc, store_inc, inventario_inc, mercenario_inc
 

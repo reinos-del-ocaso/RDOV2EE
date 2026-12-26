@@ -631,6 +631,13 @@ int GetCanTeleport(object oCreature, location lTarget, int bMovesCreature = FALS
     if(GetPRCSwitch(PRC_DISABLE_TELEPORTATION))
         bReturn = FALSE;
 
+    // (12/2026) Reinos del Ocaso: la correspondencia del mensajero (qst_msj_inc) impide teletransportarse
+    if(bMovesCreature && GetIsObjectValid(GetItemPossessedBy(oCreature, "QSTcarta")))
+    {
+        SendMessageToPC(oCreature, "Al parecer algo está interfiriendo con la magia.");
+        return FALSE;
+    }
+
     // If the creature would be actually moved around, do some extra tests
     if(bMovesCreature)
     {

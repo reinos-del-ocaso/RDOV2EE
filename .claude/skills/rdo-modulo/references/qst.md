@@ -109,6 +109,16 @@ Un area que es parte de una mision (jefe `QSTid`, caceria `QSTcaza`/`QSTcazaAlt`
 - **Con el Kit de disfraz puesto** (`kit_disfraz`, estado `RDOdisfTok` en el PJ, ver `rdo_nom_inc`) la tirada es contra el disfraz: la dificultad suma solo Disfrazarse (`SKILL_DISGUISE`, igual que `guardia_inc`). El sistema de nombres (`rdo_nom_inc`) tambien usa Disfrazarse en su contratirada contra Spot. Sin disfraz no suma ninguna habilidad (antes sumaba siempre Disfrazarse).
 - **Fama con disfraz**: al entregar, `QST_famaEntrega` solo suma (o resta) fama si `QST_reconoce(pc, npc)`: d20 + Saber local + nivel de fama contra 10 + Disfrazarse, a cualquier nivel de fama, una tirada por mision y por puesta de disfraz (la misma que decide el trato). El tablon (`TAB_pagarReclamo`) no da fama a quien cobra disfrazado. Como la fama del gremio sale de la de sus miembros, tampoco suma ahi. La penalizacion por mision fallida no cambia.
 
+## Mensajero (12/2026, sin probar en juego)
+`qst_msj_inc` (lo incluye `qst_inc` al final; prototipos antes de "NPC que ofrece"). `QSTtipo` 4, diario entrada 7 de `rdo_misionN`, debug tipo 4.
+- **Oferta**: nivel de fama > `QST_FAMA_NOMBRE` (5) y solo en las ciudades de `QST_msjAreas` (Benzor, Brosna, Tobaro, Trommel Pueblo Alto y El Cruce, Bria, Ornal, Sholo); destino a un paso (`QST_msjVecinas`). Probabilidades con fama alta: jefe 40, caceria 20, escolta 20, mensajero 20. Mensajero = copia de `PonySurBria`. NUI con Aceptar/Rechazar.
+- **Estado**: al aceptar, una placa `plc_invisobj` ocupa el lugar del "NPC" de la mision (ranura, plazo, `QST_cicloMision`); el mensajero se va. El encargo es individual.
+- **Pago**: XP/fama 1000-1500 + 100 por mapa sobre 5; plazo 15 min + 2 por mapa sobre 5. Fallar resta la misma fama.
+- **Carta** (`posurbriben`, tag `QSTcarta`): impide teletransportarse (`RDO_TP_puede`, `GetCanTeleport`); un henchman la devuelve (`mod_onacquire`); cambiar de mapa sin ella falla (`QST_msjPulsoPj`, desde `QST_heartbeatPJ`); una carta sin mision vigente se borra.
+- **Destinatario**: copia de un guardia del area (`QST_msjEsGuardia`), dialogo normal `qst_msj.dlg` (scripts `qst_msj_sc/c1/a1/a2`; es el unico dialogo, lo demas es NUI). 25 % impostor (Avistar CD 10 + CR avisa). Si responde mal aparece el verdadero, que manda arrestar al impostor.
+- **Resultado**: tabla de campana `qst_msj`; a los 3 min, en area CR 0 con un NPC valido y con el sorteo normal, llega otro mensajero (copia de plebeyo) y paga o resta fama (ventana `qst_msj_res`). Mientras esta pendiente no hay otras ofertas para ese PJ.
+- **Emboscadas** (`rs_onenter` -> `qst_msj_area`, antes del spawn): 20 % por mapa con CR, vacio de otros jugadores y sin spawn activo; hasta 2 normales (SGE `sgehumanbandit`, CR de la mision) y 1 boss (`QST_prepararZona` = CR+2 y marca Boss, mas `QST_gruposExtra` al CR de la mision). `QST_msjRestaurar` devuelve el area cuando queda vacia.
+
 ## Reto de la arena de Gloin (12/2026)
 `arn_inc` + `arn_load` (lo llama `QST_onModuleLoad`, asigna `arn_gloin` como OnConversation de `LastRestGLOIN`), `ARN_onNui` en `qst_nui` y `ARN_onMuertePJ` en `mod_ondeath`.
 - Nivel efectivo 4 a 13 (`QST_nivelPj`, incluye subraza); criatura de CR = nivel + 2 (`ARN_lista`, CR 6 a 15): sin golems, demonios, diablos, dragones, humanoides (ni formícidas) ni beholder, y cada nombre una sola vez.
