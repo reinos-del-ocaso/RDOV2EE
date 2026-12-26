@@ -11,6 +11,7 @@
 - `rdo_migrar`: no mapear filas que solo coinciden por `label` (3143/3144 son radiales, no 28/19). La reparacion (`rdo_reparacion` en la base del PJ) quita las regaladas y baja a nivel 1 devolviendo la XP.
 - Razas jugables: solo las 7 del juego base (`PlayerRace=1` en las filas 0-6 de racialtypes.2da); las de PRC8 quedan en la tabla pero no se ofrecen al crear.
 - Competencias por arma (7901-7955): visibles salvo las exoticas propias (27003+). El modulo calcula el -4 en `competencias_inc` (ademas del de PRC en `prc_inc_wpnrest`): toda dote de competencia nueva va tambien en `Competencias_DotePorArma`.
+- Exoticas propias: foco, critico, etc. deben alcanzarse solo con ellas. `mezcla.py` (al final) suma la propia a `OrReqFeat`; sin eso PRC8 pide ademas la exotica general (44) o la suya.
 - PRC8 corrio filas de `visualeffects.2da` (751-800 -> 851-900 y otras; `ours` vs `out` por `label`). Scripts propios con numeros literales deben usar la fila nueva; `inc_vfx_const` es de PRC8 y no se toca.
 - Celda nuestra si la habiamos cambiado respecto del PRC viejo; si no, la de PRC8.
 - Dotes generales nuevas de PRC8: ocultas (`ALLCLASSESCANUSE=0`) salvo las de `activar.json`.

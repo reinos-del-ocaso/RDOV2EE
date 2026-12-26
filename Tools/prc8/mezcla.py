@@ -735,3 +735,15 @@ print('huecos de dotes marcadoras: tablas corregidas',_n)
 _cs=Tab(OUT+'/creaturespeed.2da')
 _cs.rows[0]['walkrate']='2.00'; _cs.rows[0]['runrate']='4.00'
 _cs.write(OUT+'/creaturespeed.2da')
+
+# (12/2026) Con la competencia exotica propia (27003+) alcanza para foco, critico, etc.: PRC8 pide ademas
+# (OrReqFeat) la exotica general o la suya, que el semiorco del hacha doble no tiene. Se suma la propia a la lista "o".
+_F=_out('feat'); _n=0
+for _i,_r in _F.rows.items():
+    _p=_r.get('prereqfeat1','****')
+    if not (_p.isdigit() and _F.rows.get(int(_p),{}).get('label','').startswith('WeaponProficiencyExotic_')): continue
+    _o=[_r.get('orreqfeat%d'%k,'****') for k in range(5)]
+    if all(x=='****' for x in _o) or _p in _o or '45' in _o or '****' not in _o: continue
+    _r['orreqfeat%d'%_o.index('****')]=_p; _n+=1
+_F.write(OUT+'/feat.2da')
+print('dotes de armas exoticas propias sin requisito extra',_n)
