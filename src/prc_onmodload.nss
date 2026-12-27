@@ -148,6 +148,8 @@ void main()
 {
     object oModule = GetModule();
     PersonalSwitch(oModule);
+    // RDO (12/2026): True Seeing = ver invisibilidad + ultravision + 15 a Spot; el del motor revelaba a los que van en sigilo
+    SetPRCSwitch(PRC_PNP_TRUESEEING, TRUE);
 	
 	SetAbilityBonusLimit(50);
 

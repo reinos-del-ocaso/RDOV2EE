@@ -101,6 +101,10 @@ void RDO_imgCrear(object oLanzador, int nImagenes, float fDuracion)
 
 int RDO_imgVeVerdad(object oCriatura)
 {
+    // (12/2026) con PRC_PNP_TRUESEEING el conjuro (186), el poder psionico (14186) y el arco simple (16404) ya no ponen el
+    // efecto True Seeing: se reconocen por el conjuro
+    if (GetHasSpellEffect(186, oCriatura) || GetHasSpellEffect(14186, oCriatura) || GetHasSpellEffect(16404, oCriatura))
+        return TRUE;
     effect e = GetFirstEffect(oCriatura);
     while (GetIsEffectValid(e))
     {
