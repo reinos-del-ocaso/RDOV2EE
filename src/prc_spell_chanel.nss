@@ -3,6 +3,7 @@
 #include "prc_alterations"
 #include "x2_inc_switches"
 #include "x2_inc_spellhook"
+#include "rdo_canal_inc"
 
 const int SPELL_SPELLSWORD_CHANNELSPELL = 1700;
 
@@ -36,126 +37,61 @@ int nFeat)
 }
 
 
-//This function runs whenever a spell is cast.
+// Se canalizan los conjuros ofensivos (HostileSetting 1) y los de disipar (disipar, breach, disyuncion)
+int RDO_canalizable(int nSpell)
+{
+    if(Get2DAString("spells", "UserType", nSpell) != "1")
+        return FALSE;
+    string sLabel = Get2DAString("spells", "Label", nSpell);
+    return Get2DAString("spells", "HostileSetting", nSpell) == "1"
+        || FindSubString(sLabel, "Dispel") >= 0
+        || FindSubString(sLabel, "Disjunction") >= 0;
+}
+
+// Corre antes de cada hechizo mientras la canalizacion esta activa (rdo_canal_inc).
+// No hace falta apuntar al arma: el proximo conjuro canalizable, sea a quien sea, se guarda en ella.
 void main()
 {
     object oPC = OBJECT_SELF;
-    int iLevel = GetLevelByClass(CLASS_TYPE_SPELLSWORD,oPC);
-
-//If the caster is not a spellsword of at least fourth level we do nothing.
+    int iLevel = GetLevelByClass(CLASS_TYPE_SPELLSWORD, oPC);
     if(iLevel < 4)
-    {
-    return;
-    }
-
-//If the caster is a spellsword of at least fourth level, we get the
-//target of the spell casted.
-    object oWeapon = GetSpellTargetObject();
-
-
-if (oWeapon == GetItemInSlot(INVENTORY_SLOT_RIGHTHAND,oPC))
-{
-
-//If the target is an equiped ranged weapon, we inform the spellsword
-//that channeling doesnt work with ranged weapons and exit the function
-    if(!IPGetIsMeleeWeapon(oWeapon))
-        {
-        FloatingTextStringOnCreature("Spell Channeling doesnt work with ranged weapons",oPC);
-        DelayCommand(1.5,FloatingTextStringOnCreature("Equip a melee weapon and try again",oPC));
-        PRCSetUserSpecificSpellScriptFinished();
         return;
-        }
 
+    // una descarga en curso o un objeto (varita, pergamino) no se canalizan
+    if(GetLocalInt(oPC, "spellswd_aoe") || GetIsObjectValid(GetSpellCastItem()))
+        return;
 
-//If the target is an equiped melee weapon, we get the spell ID of the casted
-//spell the caster level of the spellsword and the metamagic feat.
-int nSpell = GetSpellId();
-int nClevel =(PRCGetCasterLevel(oPC));
-int nFeat = GetMetaMagicFeat();
+    int nSpell = PRCGetSpellId();
+    if(!RDO_canalizable(nSpell))
+        return; // sale normal y la canalizacion sigue activa
 
-
-//This stops the original spellscript (and all craft item code)
-// from being executed.
-PRCSetUserSpecificSpellScriptFinished();
-
-
-
-//Here we check if the spellsword has the multiple channel spell ability
-//and store the spell on the weapon with the StoreSpells function.
-//If there are multiple channels, we inform the function in which order
-//they are stored with the help of a local integer.
-    if(iLevel >= 4 && iLevel < 10)
+    if(!RDO_canalUsos(oPC))
     {
-    StoreSpells (nSpell ,nClevel ,oWeapon , oPC,"1", nFeat);
+        RDO_canalApagar(oPC);
+        return;
     }
-    if(iLevel >= 10 && iLevel < 20)
+
+    object oWeapon = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oPC);
+    if(!GetIsObjectValid(oWeapon) || !IPGetIsMeleeWeapon(oWeapon))
     {
-    int mSpell = GetLocalInt(oPC,"multispell");
-    if(mSpell == 0)
-        {
-        StoreSpells(nSpell ,nClevel ,oWeapon , oPC,"1", nFeat);
-        SetLocalInt(oPC,"multispell",1);
-        }
-    if(mSpell == 1)
-        {
-        StoreSpells(nSpell ,nClevel ,oWeapon , oPC,"2", nFeat);
-        SetLocalInt(oPC,"multispell",0);
-        }
+        FloatingTextStringOnCreature("Para canalizar necesitás un arma cuerpo a cuerpo: el conjuro sale normal", oPC, FALSE);
+        return;
     }
-    if(iLevel >= 20 && iLevel < 30)
-    {
-    int mSpell = GetLocalInt(oPC,"multispell");
-    if(mSpell == 0)
-        {
-        StoreSpells(nSpell ,nClevel ,oWeapon , oPC,"1", nFeat);
-        SetLocalInt(oPC,"multispell",1);
-        }
-    if(mSpell == 1)
-        {
-        StoreSpells(nSpell ,nClevel ,oWeapon , oPC,"2", nFeat);
-        SetLocalInt(oPC,"multispell",2);
-        }
-    if(mSpell == 2)
-        {
-        StoreSpells(nSpell ,nClevel ,oWeapon , oPC,"2", nFeat);
-        SetLocalInt(oPC,"multispell",0);
-        }
-    }
-    if(iLevel == 30)
-    {
-    int mSpell = GetLocalInt(oPC,"multispell");
-    if(mSpell == 0)
-        {
-        StoreSpells(nSpell ,nClevel ,oWeapon , oPC,"1", nFeat);
-        SetLocalInt(oPC,"multispell",1);
-        }
-    if(mSpell == 1)
-        {
-        StoreSpells(nSpell ,nClevel ,oWeapon , oPC,"2", nFeat);
-        SetLocalInt(oPC,"multispell",2);
-        }
-    if(mSpell == 2)
-        {
-        StoreSpells(nSpell ,nClevel ,oWeapon , oPC,"3", nFeat);
-        SetLocalInt(oPC,"multispell",3);
-        }
-   if(mSpell == 3)
-        {
-        StoreSpells(nSpell ,nClevel ,oWeapon , oPC,"4", nFeat);
-        SetLocalInt(oPC,"multispell",0);
-        }
-   }
-effect eVis = GetFirstEffect(oPC);
-while(GetIsEffectValid(eVis))
-{
-if(GetEffectSpellId(eVis) == SPELL_SPELLSWORD_CHANNELSPELL) // prc_chan_feat.nss
-{
-RemoveEffect(oPC,eVis);
-}
-eVis = GetNextEffect(oPC);
-}
-FloatingTextStringOnCreature("Spell stored",OBJECT_SELF);
-FloatingTextStringOnCreature("Channeling Deactivated",OBJECT_SELF);
-PRCSetUserSpecificSpellScript(GetLocalString(OBJECT_SELF,"ovscript"));
-}
+
+    int nClevel = PRCGetCasterLevel(oPC);
+    int nFeat = PRCGetMetaMagicFeat();
+
+    // el conjuro no sale: queda en el arma
+    PRCSetUserSpecificSpellScriptFinished();
+
+    // Espacios en el arma: 1 (nivel 4), 2 (10), 3 (20), 4 (30); si estan llenos se pisa el mas viejo
+    int nMax = iLevel >= 30 ? 4 : (iLevel >= 20 ? 3 : (iLevel >= 10 ? 2 : 1));
+    int nPos = GetLocalInt(oWeapon, "rdoChanPos") % nMax + 1;
+    SetLocalInt(oWeapon, "rdoChanPos", nPos);
+    StoreSpells(nSpell, nClevel, oWeapon, oPC, IntToString(nPos), nFeat);
+    SetLocalInt(oWeapon, "rdoChanId" + IntToString(nPos), nSpell);
+    SetLocalInt(oWeapon, "rdoChanNivel" + IntToString(nPos), nClevel);
+    SetPersistantLocalInt(oPC, "rdoChanUsados", GetPersistantLocalInt(oPC, "rdoChanUsados") + 1);
+    FloatingTextStringOnCreature("Conjuro guardado en el arma", oPC, FALSE);
+    RDO_canalApagar(oPC);
 }

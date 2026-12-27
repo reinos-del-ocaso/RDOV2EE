@@ -33,6 +33,7 @@ void main()
             DeleteLocalInt(oItem,"spell");
             DeleteLocalInt(oPC,"spellswd_aoe");
             DeleteLocalInt(oPC,"spell_metamagic");
+            DeleteLocalInt(oItem,"rdoChanPos");
         }
         oItem = GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
         if(GetLocalInt(oItem, "spell"))
@@ -49,13 +50,22 @@ void main()
             DeleteLocalInt(oPC,"spellswd_aoe");
             DeleteLocalInt(oPC,"spell_metamagic");
         }
-        //set the charges remaining
+        // usos diarios de canalizar (rdo_canal_inc)
         if(GetLevelByClass(CLASS_TYPE_SPELLSWORD, oPC) > 3)
         {
-            int nUses = (GetLevelByClass(CLASS_TYPE_SPELLSWORD, oPC)/2)+1;
-            SetPersistantLocalInt(oPC, "spellswordchannelcharges", nUses);
-            SendMessageToPC(oPC, IntToString(nUses)+" uses of channel spell left");
+            DeletePersistantLocalInt(oPC, "rdoChanUsados");
+            SendMessageToPC(oPC, "Canalizar conjuro: " + IntToString(GetLevelByClass(CLASS_TYPE_SPELLSWORD, oPC)/2+1) + " usos");
         }
     }
-}
 
+    // boton para canalizar sin gastar accion (12/2026): se abre la primera vez y al descansar
+    if(GetIsPC(oPC) && GetLevelByClass(CLASS_TYPE_SPELLSWORD, oPC) > 3)
+    {
+        if(GetLocalInt(oPC, "ONREST") || !GetLocalInt(oPC, "rdoCanalVisto"))
+        {
+            SetLocalInt(oPC, "rdoCanalVisto", TRUE);
+            SetLocalInt(oPC, "rdoCanalAbrir", TRUE);
+        }
+        DelayCommand(2.0, ExecuteScript("rdo_canal", oPC));
+    }
+}

@@ -147,6 +147,8 @@ int RDO_imgAbsorbe(object oObjetivo, object oAtacante, int bDistancia = FALSE)
 
 int RDO_toqueCuerpo(object oObjetivo, int bAviso = TRUE)
 {
+    if (GetLocalInt(OBJECT_SELF, "AttackHasHit")) // conjuro soltado por un golpe que ya acertó
+        return GetLocalInt(OBJECT_SELF, "AttackHasHit");
     int n = TouchAttackMelee(oObjetivo, bAviso);
     if (n && RDO_imgAbsorbe(oObjetivo, OBJECT_SELF))
         return 0;
@@ -155,6 +157,8 @@ int RDO_toqueCuerpo(object oObjetivo, int bAviso = TRUE)
 
 int RDO_toqueDistancia(object oObjetivo, int bAviso = TRUE)
 {
+    if (GetLocalInt(OBJECT_SELF, "AttackHasHit")) // conjuro soltado por un golpe que ya acertó
+        return GetLocalInt(OBJECT_SELF, "AttackHasHit");
     int n = TouchAttackRanged(oObjetivo, bAviso);
     if (n && RDO_imgAbsorbe(oObjetivo, OBJECT_SELF, TRUE))
         return 0;

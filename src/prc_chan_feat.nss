@@ -1,11 +1,7 @@
-#include "x2_inc_switches"
-#include "x2_inc_spellhook"
-
+// Dote Channel Spell: igual que el boton (rdo_canal_inc), que no gasta accion.
 void main()
 {
-    effect eVis = EffectVisualEffect(VFX_DUR_SPELLTURNING);
-    ApplyEffectToObject(DURATION_TYPE_PERMANENT,ExtraordinaryEffect(eVis),OBJECT_SELF);
-    FloatingTextStringOnCreature("Channeling Activated",OBJECT_SELF);
-    SetLocalString(OBJECT_SELF,"ovscript",PRCGetUserSpecificSpellScript());
-    PRCSetUserSpecificSpellScript("prc_spell_chanel");
+    SetLocalInt(OBJECT_SELF, "rdoCanalAbrir", TRUE);
+    ExecuteScript("rdo_canal", OBJECT_SELF);
+    ExecuteScript("rdo_canal_tog", OBJECT_SELF);
 }
