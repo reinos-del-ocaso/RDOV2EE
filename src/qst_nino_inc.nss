@@ -200,6 +200,7 @@ void NIN_restaurarArea( object area, int bSpawn ) {
     DeleteLocalInt( area, "NINcrOrig" );
     if( !bSpawn )
         return;
+    SetLocalInt( area, "NINsinSpawn", TRUE ); // si ya no hay nadie, el spawn sale con el proximo que entre (qst_nino_enter)
     object c = GetFirstPC();
     while( GetIsObjectValid( c ) ) {
         if( GetArea( c ) == area && !GetIsDM( c ) && !GetIsDead( c ) ) {
