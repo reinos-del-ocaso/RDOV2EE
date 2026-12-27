@@ -19,9 +19,11 @@ string PAT_ciudad( int i ) {
     return "";
 }
 
-// Busca la ciudad mas cercana. Deja en el area "PATciudad" y "PATdestino" (area vecina por donde se va). FALSE si no hay.
-int PAT_buscarCiudad( object oArea, int nMax );
-int PAT_buscarCiudad( object oArea, int nMax ) {
+// Busca la ciudad mas cercana. Deja en el area "PATciudad" y "PATvecina" (area vecina por donde se va). FALSE si no hay.
+// bCamino: solo pasa por caminos entre ciudades (variable de area RDOcamino) y areas de Cr 0.
+int PAT_buscarCiudad( object oArea, int nMax, int bCamino = FALSE );
+int PAT_buscarCiudad( object oArea, int nMax, int bCamino = FALSE ) {
+    string sFiltro = bCamino ? " AND v.b IN (SELECT ref FROM qst_area WHERE camino = 1)" : "";
     object oMod = GetModule();
     int nMejor = nMax + 1;
     int i = 0;
@@ -31,8 +33,8 @@ int PAT_buscarCiudad( object oArea, int nMax ) {
         object oCiudad = GetObjectByTag( GetStringRight( sDato, GetStringLength( sDato ) - nSep - 1 ) );
         if( GetIsObjectValid( oCiudad ) && oCiudad != oArea ) {
             sqlquery q = SqlPrepareQueryObject( oMod,
-                "WITH RECURSIVE c(ref, primero, d) AS (SELECT b, b, 1 FROM qst_vec WHERE a = @o " +
-                "UNION SELECT v.b, c.primero, c.d + 1 FROM qst_vec v JOIN c ON v.a = c.ref WHERE c.d < @max AND v.b <> @o) " +
+                "WITH RECURSIVE c(ref, primero, d) AS (SELECT v.b, v.b, 1 FROM qst_vec v WHERE v.a = @o" + sFiltro + " " +
+                "UNION SELECT v.b, c.primero, c.d + 1 FROM qst_vec v JOIN c ON v.a = c.ref WHERE c.d < @max AND v.b <> @o" + sFiltro + ") " +
                 "SELECT primero, d FROM c WHERE ref = @c ORDER BY d LIMIT 1;" );
             SqlBindString( q, "@o", GetResRef( oArea ) );
             SqlBindString( q, "@c", GetResRef( oCiudad ) );

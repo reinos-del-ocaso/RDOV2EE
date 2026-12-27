@@ -8,8 +8,8 @@
 #include "rdo_junto_inc"
 #include "rdo_ciudad_inc"
 
-const int PATRULLA_FTA_MAXIMO = -45;     // solo areas exteriores con fta de -45 o menos
-const int PATRULLA_MAX_AREAS = 5;          // distancia maxima a la ciudad, en areas
+// Solo areas con la variable RDOcamino = 1: los caminos que unen las ciudades. Van por el camino hasta la ciudad.
+const int PATRULLA_MAX_AREAS = 12;         // distancia maxima a la ciudad, en areas
 const int PATRULLA_ESPERA = 600;         // segundos minimos entre dos patrullas en la misma area
 const int PATRULLA_MINIMO = 3;
 const float PATRULLA_PASO = 6.0;         // cada cuanto se revisa que sigan caminando
@@ -50,7 +50,7 @@ void main() {
     object oPC = GetLocalObject( oArea, "PATpj" );
     int nCr = GetLocalInt( oArea, RS_crArea_PN ); // CR de la zona, sin el fta
     if( GetArea( oPC ) != oArea || nCr < 1 || GetIsAreaInterior( oArea ) || GetLocalInt( oArea, "QSTsolo" )
-        || GetLocalInt( oArea, RS_factorTransitoArea_PN ) > PATRULLA_FTA_MAXIMO
+        || !GetLocalInt( oArea, "RDOcamino" )
         || ( nCr * ( 100 + GetLocalInt( oArea, RS_factorTransitoArea_PN ) ) + 50 ) / 100 <= 1 // CR efectivo mayor a 1
         || !GetLocalInt( GetModule(), "QSTgrafoListo" ) )
         return;
@@ -60,7 +60,7 @@ void main() {
     int nAhora = SqlStep( t ) ? SqlGetInt( t, 0 ) : 0;
     if( nAhora - GetLocalInt( oArea, "PATultima" ) < PATRULLA_ESPERA )
         return;
-    if( !PAT_buscarCiudad( oArea, PATRULLA_MAX_AREAS ) )
+    if( !PAT_buscarCiudad( oArea, PATRULLA_MAX_AREAS, TRUE ) )
         return;
     object oSalida = PAT_salida( oArea );
     if( !GetIsObjectValid( oSalida ) )

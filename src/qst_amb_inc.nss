@@ -1,6 +1,6 @@
 // qst_amb_inc - Mercader ambulante (12/2026). Incluido al final de qst_inc. Diseno: doc "Eventos de ruta: carreta rota y mercader ambulante".
 //
-// Al entrar a un area vacia cuyo nombre tenga "Ruta" o "Camino" (RS_onPcEntersArea -> qst_nino_enter), 2 %: el area queda sin spawn y
+// Al entrar a un area vacia con RDOcamino, o con "Ruta" o "Camino" en el nombre (RS_onPcEntersArea -> qst_nino_enter), 2 %: el area queda sin spawn y
 // aparece un mercader parado en el camino con su carreta (zep_wagon001) y dos caballos (caballo90), como el sistema de carretas, y al
 // menos 4 mercenarios (los blueprints party* de las posadas, del nivel mas cercano al CR del mapa) en la faccion de los mercaderes. Los mercenarios
 // no dan XP, oro ni botin. El mercader vende entre 5 y 10 objetos del botin del CR del area + 2 al 400 % (tienda creada desde "armaduras",
@@ -20,8 +20,11 @@ const int    AMB_MERCENARIOS     = 4;
 const float  AMB_PULSO           = 2.0;
 const int    AMB_VIDA            = 1800;        // segundos que se queda si nadie lo molesta
 
+// Ruta: camino entre ciudades (variable de area RDOcamino) o "ruta"/"camino" en el nombre.
 int AMB_esRuta( object area );
 int AMB_esRuta( object area ) {
+    if( GetLocalInt( area, "RDOcamino" ) )
+        return TRUE;
     string s = GetStringLowerCase( GetName( area ) );
     return FindSubString( s, "ruta" ) != -1 || FindSubString( s, "camino" ) != -1;
 }
@@ -381,7 +384,7 @@ int AMB_onEnter( object area, object pc ) {
     string sPre = "mercader ambulante [" + GetName( area ) + "]: ";
     if( !AMB_esRuta( area ) ) {
         if( nTipo == 6 )
-            QST_dbg( pc, sPre + "no sale, el nombre del area no tiene 'ruta' ni 'camino'" );
+            QST_dbg( pc, sPre + "no sale, el area no es camino (RDOcamino) ni tiene 'ruta' o 'camino' en el nombre" );
         return FALSE;
     }
     if( nTipo != 6 ) {

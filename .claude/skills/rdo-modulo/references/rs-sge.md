@@ -34,6 +34,19 @@ Filtros de `RS_generarGrupo` (por criatura, sobre su FAE):
 - El `fta` negativo baja el CR objetivo: en zonas muy negativas las tablas pueden quedarse sin criaturas elegibles.
 - Lideres (`L`): salen solo si entran al menos 2 seguidores en el FAE que falta; el sequito completa el grupo. El relleno final no usa lideres.
 
+## Reparto del CR por el mapa (`Cr` y `fta`, 12/2026)
+
+El CR efectivo (`Cr` x (100+`fta`)/100) sube de a 1 por mapa al alejarse de las ciudades. Reglas para no romperlo al tocar o agregar un area:
+
+- Entre mapas de superficie vecinos: diferencia maxima 1. Al bajar de la superficie a una cueva: hasta 2. Dentro de una cueva: 1.
+- Minimos alrededor de cada ciudad: Trommel, Brosna y Tobaro 6; Sholo 5; Bria 4; istmo de Ornal 3. M'ror cuenta como ciudad aunque este vacia; Galanodel (dentro del Bosque de los Susurros) esta sin conectar y no influye.
+- Se ajusta el `fta`, no el `Cr` base. Excepciones ya hechas: `bosquedelossu020` (Cr 21) y `area041` (Cr 6).
+- Areas con numero delante del nombre o `fta` -100 (Rashemi, Viento Helado, Brizuela) quedaron fuera.
+
+### Caminos entre ciudades (`RDOcamino`)
+
+Variable de area int `RDOcamino` = 1 en los 58 mapas del camino mas facil entre ciudades: Benzor-Ornal, Benzor-Bria, Bria-M'ror, Benzor-Trommel (Ruta del Este), Trommel-Tobaro, Trommel-Sholo, Sholo-Brosna, Brosna-Karak Kadrim. La usan `rs_patrulla` y `AMB_esRuta` (mercader ambulante; ademas acepta "ruta"/"camino" en el nombre; los mercenarios de `qst_mer_inc` salen donde NO es ruta). Para sumar un mapa al camino basta con ponerle la variable.
+
 ## Formato de descriptor (40 caracteres fijos, ver `rs_sgetools.nss` ~L380 y ~L607)
 
 ```
@@ -72,7 +85,7 @@ Los `rs_dmc_*` son la varita de control del DM (cambiar CR, periodo, forzar spaw
 `FGE_Guardia_Ciudad(datos, ciudad)` (`rs_fge_inc`): guerreros `ADE_Guardia_Base_get` (CR 1-3: `rdoguard0N` espada, `s` lanza, `b` ballesta) + `ADE_Guardia_Benzor_get` (o `_Mror_get`), con cuerpo a cuerpo y ballesta en cada nivel (`mbenguardNNb*`, `mmrorguardNNx*`); ninguno lanza conjuros. Grupo aparte de clerigos: `ADE_Guardia_{Benzor,Tobaro,Mror}_getCaster` (desde CR 6; `bro`, `bria` y `trom` usan los de Benzor). Ciudades: `benz`, `bro`, `tob`, `bria`, `trom`, `mror`; SGE `sgeguard<ciudad>`. El local de area `RDOciudadGuardia` hace que `RS_marcarCriatura` ejecute `rdo_guardia_ves` (ropa sin propiedades y nombre; el nombre define la ciudad de infamia). La varita DM solo tiene entradas para Benzor y Mror.
 
 ### Patrulla en los caminos (`rs_patrulla`, 12/2026, sin probar en juego)
-`RS_onPcEntersArea` la llama (10%, a los 15 s) sobre el area. Aparece junto a una criatura hostil del spawn (`rdo_junto_inc`: `RDO_criaturaSpawn`, `RDO_juntoA`, `RDO_pelear` + `rdo_atacar`) y pelea; a los 12 s sigue camino. Sin criatura no hay patrulla. Solo exteriores con `fta` <= -45, CR efectivo > 1 y una ciudad a 5 areas o menos (`qst_vec`, lista `PAT_ciudad`). Crea 3-4 guardias (sin clerigos) del CR del area (no el efectivo), uniforme de la ciudad, que caminan a la transicion hacia ella y desaparecen. Los guardias generados (`rdo_guardia_ves`) usan `dw_weaponcheck`, salen con la vida completa (`Boss`=1) y no dan XP, botin ni oro (`SPCsinPremio`); en areas con `Cr` > 0 nadie pide bajar el arma (`guardia_inc`). Una por area a la vez y cada 10 min.
+`RS_onPcEntersArea` la llama (10%, a los 15 s) sobre el area. Aparece junto a una criatura hostil del spawn (`rdo_junto_inc`: `RDO_criaturaSpawn`, `RDO_juntoA`, `RDO_pelear` + `rdo_atacar`) y pelea; a los 12 s sigue camino. Sin criatura no hay patrulla. Solo exteriores con la variable de area `RDOcamino` = 1, CR efectivo > 1 y una ciudad a 12 areas o menos yendo por caminos (`PAT_buscarCiudad(..., TRUE)`: solo pasa por areas con `qst_area.camino` = 1, o sea `RDOcamino`, `Cr` 0 o tag `Mror`; lista `PAT_ciudad`). Crea 3-4 guardias (sin clerigos) del CR del area (no el efectivo), uniforme de la ciudad, que caminan a la transicion hacia ella y desaparecen. Los guardias generados (`rdo_guardia_ves`) usan `dw_weaponcheck`, salen con la vida completa (`Boss`=1) y no dan XP, botin ni oro (`SPCsinPremio`); en areas con `Cr` > 0 nadie pide bajar el arma (`guardia_inc`). Una por area a la vez y cada 10 min.
 
 ## Problemas conocidos (via `rdo.py ade-validar`, a fecha del indice)
 
