@@ -170,3 +170,5 @@ Despues de `NuiCreate` llamar `RDO_gestoHablar(npc, pc, idVentana)`: gesto de ha
 Infamia: los mercenarios de la carreta y de los grupos llevan `INFcivil`; `grd_agresion` los cuenta como civiles (infamia al matarlos, en la ciudad segun el area) aunque ya sean hostiles.
 
 Recorrido (`MER_pulso`, sobre el area): los que vuelven salen hacia la ciudad mas cercana; los que van cazan enemigos del spawn (`MER_buscarEnemigo`, max 8 min) y salen para el lado contrario. La orientacion esta en `rdo_ciudad_inc` (`PAT_buscarCiudad`, `PAT_salida`, `PAT_salidaOpuesta`), compartida con la patrulla. Si cae el lider dirige el siguiente.
+
+Grafo de areas (`qst_vec`): sale de `GetTransitionTarget`, asi que una puerta decorativa enlazada a un tag repetido crea un paso falso. Paso en `brotemple` (puerta `FancyDoor` -> `FancyDoor`, unia Brosna con Tobaro; corregido 12/2026).
