@@ -40,9 +40,8 @@ services:
       NWNX_CHAT_SKIP: "n"                   # plugin Chat: radio de voz e idiomas (src/rdo_chat_inc.nss; el script de chat se registra desde el modulo)
       NWNX_TWEAKS_SKIP: "n"                 # plugin Tweaks (https://nwnxee.github.io/unified/group__tweaks.html)
       NWNX_TWEAKS_HIDE_CLASSES_ON_CHAR_LIST: "true"   # la lista de jugadores al conectarse no muestra las clases
-      # Al ocultar las clases, Tweaks arma esa lista por su cuenta con el nombre real y anula NWNX_RENAME_ON_MODULE_CHAR_LIST.
-      # Por eso ademas se sacan los PJ de la lista: 1 = oculta DMs, 2 = oculta PJ, 3 = ambos. Los DMs siguen viendo a todos.
-      NWNX_TWEAKS_HIDE_PLAYERS_ON_CHAR_LIST: "2"
+      # Limitacion: al ocultar las clases, la lista previa a entrar muestra el nombre real (NWNX_RENAME_ON_MODULE_CHAR_LIST no
+      # la cambia). No usar NWNX_TWEAKS_HIDE_PLAYERS_ON_CHAR_LIST = 2: con eso los PJ faltaron tambien en la lista dentro del juego.
       NWNX_RENAME_SKIP: "n"
       NWNX_PLAYER_SKIP: "n"                 # plugin Player: nombre por jugador de copias de deslogueados y cadáveres (src/rdo_nom_inc.nss)
       NWNX_RENAME_ON_MODULE_CHAR_LIST: "true"   # la lista de personajes al conectarse tambien muestra los nombres reemplazados
