@@ -731,18 +731,19 @@ object NIN_crear( object area, object pc, int nDist, int bDbg ) {
     SetLocalObject( o, "NINpj", pc );
     SetLocalObject( o, "NINorigen", area );
     SetLocalObject( o, "NINareaUlt", area );
-    // demonio: 10 %, salvo que alguien del grupo en el area ya tenga Vision verdadera o Detectar el mal (debug: forzado con qst_debug_forzar tipo 5)
+    // demonio: 10 %, salvo que alguien del grupo (este o no ya en el area: al cruzar entran de a uno) tenga Vision verdadera o Detectar el mal
+    // activos al aparecer el nino (debug: forzado con qst_debug_forzar tipo 5)
     int bDem = Random( 100 ) < NIN_PROB_DEMONIO;
     QST_dbgLeer( pc );
     int bForzado = bDbg && GetLocalInt( pc, "QSTdbgTipo" ) == 5 && GetLocalInt( pc, "QSTdbgSub" ) > 0;
     if( bForzado )
         bDem = GetLocalInt( pc, "QSTdbgSub" ) == 2;
     else if( bDem ) {
-        object c = GetFirstPC();
+        object c = GetFirstFactionMember( pc, TRUE );
         while( GetIsObjectValid( c ) ) {
-            if( GetArea( c ) == area && GetFactionEqual( c, pc ) && ( NIN_veVerdad( c ) || GetHasSpellEffect( NIN_SPELL_DETECTAR_MAL, c ) ) )
+            if( NIN_veVerdad( c ) || GetHasSpellEffect( NIN_SPELL_DETECTAR_MAL, c ) )
                 bDem = FALSE;
-            c = GetNextPC();
+            c = GetNextFactionMember( pc, TRUE );
         }
     }
     SetLocalInt( o, "NINdemonio", bDem );
