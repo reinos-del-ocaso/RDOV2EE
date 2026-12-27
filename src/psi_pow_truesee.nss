@@ -22,6 +22,7 @@
     As the true seeing spell, except as noted here.
 */
 
+#include "rdo_vision_inc"
 #include "psi_inc_psifunc"
 #include "psi_inc_pwresist"
 #include "psi_spellhook"
@@ -66,8 +67,7 @@ void main()
         if(GetPRCSwitch(PRC_PNP_TRUESEEING))
         {
             // RDO (12/2026): como en mesa, sin bono a Spot
-            eTrueSee = EffectLinkEffects(EffectSeeInvisible(), EffectUltravision());
-            eTrueSee = EffectLinkEffects(eTrueSee, EffectBonusFeat(FEAT_BLIND_FIGHT)); // repite la tirada de ocultacion
+            eTrueSee = RDO_visionVerdadera(EffectSeeInvisible());
         }
 
         // Finish the effect link

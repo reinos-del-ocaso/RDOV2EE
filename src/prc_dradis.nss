@@ -10,6 +10,7 @@
 //:: Created On: Apr 27, 2005
 //:://////////////////////////////////////////////
 
+#include "rdo_vision_inc"
 #include "prc_inc_natweap"
 #include "prc_ip_srcost"
 #include "pnp_shft_poly"
@@ -81,7 +82,7 @@ void SeeTrue(object oPC ,object oSkin ,int nLevel)
         effect eUltra = EffectUltravision();
         eSight = EffectLinkEffects(eSight, eSpot);
         eSight = EffectLinkEffects(eSight, eUltra);
-        eSight = SupernaturalEffect(eSight);
+        eSight = SupernaturalEffect(RDO_visionVerdadera(eSight)); // RDO (12/2026)
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, eSight, oPC);
     }
     else

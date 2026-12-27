@@ -12,6 +12,7 @@ INTERRUPTOR: RDO_RENAME_ACTIVO. Ponerlo en FALSE si se desactiva NWNX_RENAME en 
 Los nombres reales NO cambian para los scripts (NWNX_RENAME_OVERWRITE_DISPLAY_NAME=false): GetName sigue dando el real.
 *********************************************************************************/
 
+#include "rdo_vision_inc"
 #include "nwnx_core"
 #include "nwnx_rename"
 #include "nwnx_player"
@@ -215,21 +216,12 @@ string RDO_nomForma( object oPJ ) {
     return "";
 }
 
-// TRUE si oObs sabe quien esta bajo la forma: lo vio transformarse o tiene Vision Verdadera (conjuro 186, poder 14186,
-// arco simple 16404 o el efecto del juego).
+// TRUE si oObs sabe quien esta bajo la forma: lo vio transformarse o tiene Vision Verdadera (rdo_vision_inc).
 int RDO_nomSabeForma( object oObj, object oObs, string sForma );
 int RDO_nomSabeForma( object oObj, object oObs, string sForma ) {
     if( GetLocalString( oObs, "RDOvio_" + RDO_nomId( oObj ) ) == sForma )
         return TRUE;
-    if( GetHasSpellEffect( 186, oObs ) || GetHasSpellEffect( 14186, oObs ) || GetHasSpellEffect( 16404, oObs ) )
-        return TRUE;
-    effect e = GetFirstEffect( oObs );
-    while( GetIsEffectValid( e ) ) {
-        if( GetEffectType( e ) == EFFECT_TYPE_TRUESEEING )
-            return TRUE;
-        e = GetNextEffect( oObs );
-    }
-    return FALSE;
+    return RDO_veVerdad( oObs );
 }
 
 // Nombre que oObs le puso a oObj, sin contar la forma ("" = Desconocido).

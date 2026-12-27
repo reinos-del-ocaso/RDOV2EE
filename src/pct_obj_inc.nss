@@ -8,6 +8,7 @@ la ubicacion se da en cordenadas cartecianas, y si se lo percibio auditivamente
 (listen vs move silently) la ubicacion se da en cordenadas polares con magnitudes
 difusas.
 *******************************************************************************/
+#include "rdo_vision_inc"
 #include "SkillSys"
 #include "rdo_reveal_inc"
 #include "rdo_nom_inc"
@@ -170,6 +171,18 @@ float PerceptionSys_detectionSuccessesPerFailsEsperance( object detector, float 
 
 // Toda criatura o PJ cuyo onHeartBeat handler llame a esta rutina, sera
 // percibido con el sistema especial de percepcion por todos los PJs.
+// (12/2026) TRUE si la criatura esta etera o bajo santuario (conjuros 154 y 443 u otra fuente).
+int PerceptionSys_esEtereo( object o );
+int PerceptionSys_esEtereo( object o ) {
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == EFFECT_TYPE_SANCTUARY || GetEffectType( e ) == EFFECT_TYPE_ETHEREAL )
+            return TRUE;
+        e = GetNextEffect( o );
+    }
+    return FALSE;
+}
+
 // (12/2026) bSoloDetect: pasada intermedia (a los 3 s) en la que solo tiran los PJs con el modo Detectar activo.
 void PerceptionSys_revisar( int bSoloDetect );
 void PerceptionSys_revisar( int bSoloDetect ) {
@@ -185,13 +198,15 @@ void PerceptionSys_revisar( int bSoloDetect ) {
     int detectableHasDarknessEffect = GetHasSpellEffect( SPELL_DARKNESS, detectable );
     int detectableIsInStealthMode = GetStealthMode(detectable) == STEALTH_MODE_ACTIVATED;
 
+    int detectableEsEtereo = PerceptionSys_esEtereo( detectable );
     vector actualPosition = GetPosition( detectable );
     // si 'detectable' esta oculto
     if(
         detectableHasInvisibilityEffect ||
         detectableHasImprovedInvisibilityEffect ||
         detectableHasDarknessEffect ||
-        detectableIsInStealthMode
+        detectableIsInStealthMode ||
+        detectableEsEtereo
     ) {
         // averiguar si detectable permanecio inmovil. En caso afirmativo saltear los checkeos de listen contra el.
         vector previousPosition = GetPositionFromLocation( GetLocalLocation( detectable, PerceptionSys_location_VN ) );
@@ -225,6 +240,20 @@ void PerceptionSys_revisar( int bSoloDetect ) {
                 && !GetObjectSeen( detectable, detector ) //<----------  comentado para testeo, luego descomentar
             ) {
 
+                // (12/2026) etereo o santuario: no hay tirada; solo lo percibe quien tiene Vision Verdadera, con un destello azul
+                if( detectableEsEtereo ) {
+                    if( RDO_veVerdad( detector ) && LineOfSightObject( detector, detectable ) ) {
+                        SendMessageToPC( detector, "Ves algo moviéndose en el plano etéreo " + PerceptionSys_relativePositionToText( PerceptionSys_getRelativePosition( GetLocation( detector ), GetPosition( detectable ) ) ) );
+                        if( NWNX_Core_PluginExists( "NWNX_Player" ) ) {
+                            vector vAzul = GetPosition( detectable );
+                            vAzul.z += 1.0;
+                            NWNX_Player_ShowVisualEffect( detector, VFX_COM_HIT_FROST, vAzul );
+                        }
+                    }
+                    detector = GetNextPC();
+                    continue;
+                }
+
                 // calcular la esperanza de la relacion entre exitos y fallas del "spot" de detector contra el "hide" de detectable.
                 float spotSuccessesPerFailsEsperance = PerceptionSys_detectionSuccessesPerFailsEsperance(
                     detector,
@@ -236,7 +265,7 @@ void PerceptionSys_revisar( int bSoloDetect ) {
                 // si detectable esta magicamente invisible (normal o mejorada) y detector no puede ver lo invisible, reducir la relacion
                 // entre exitos y fallas del spot contra hide. (12/2026) Bono de 40 puntos para ambas (antes 20.4 y 17.7): solo el spot mas alto lo ve.
                 if( detectableHasImprovedInvisibilityEffect || detectableHasInvisibilityEffect ) {
-                    if( !GetHasSpellEffect( SPELL_SEE_INVISIBILITY, detector ) && !GetHasSpellEffect( SPELL_TRUE_SEEING, detector ) )
+                    if( !GetHasSpellEffect( SPELL_SEE_INVISIBILITY, detector ) && !RDO_veVerdad( detector ) )
                         spotSuccessesPerFailsEsperance /= pow( 1.21, PerceptionSys_BONO_INVISIBILIDAD );
                 }
 
@@ -244,7 +273,7 @@ void PerceptionSys_revisar( int bSoloDetect ) {
                 // solo oirlo (se saltea la tirada de spot y se resuelve el listen).
                 int detectorSinVista = FALSE;
                 if( detectableHasDarknessEffect ) {
-                    if( !GetHasSpellEffect( SPELL_DARKVISION, detector ) && !GetHasSpellEffect( SPELL_TRUE_SEEING, detector ) )
+                    if( !GetHasSpellEffect( SPELL_DARKVISION, detector ) && !RDO_veVerdad( detector ) )
                         detectorSinVista = TRUE;
                 }
 

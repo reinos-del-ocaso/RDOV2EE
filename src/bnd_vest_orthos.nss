@@ -25,6 +25,7 @@ Every creature in the area can attempt a Reflex save to halve the damage, and mu
 Once you have used this ability, you cannot do so again for 5 rounds.
 */
 
+#include "rdo_vision_inc"
 #include "bnd_inc_bndfunc"
 
 void main()
@@ -51,6 +52,7 @@ void main()
                 nSpot = 15;
             effect eSpot = EffectSkillIncrease(SKILL_SPOT, nSpot);
             eTrueSee     = EffectLinkEffects(eTrueSee , eSpot);
+            eTrueSee = RDO_visionVerdadera(eTrueSee); // RDO (12/2026)
         }
 
         // Finish the effect link

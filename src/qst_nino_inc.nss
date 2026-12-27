@@ -8,6 +8,7 @@
 // jefe) que se revela por Detectar el mal + 3 preguntas, Vision verdadera, intento de teleport, un PJ bajo el 60 % de HP o a 2 mapas
 // de la zona segura. Cumplir (llevarlo o matar al demonio) deja al PJ 2 dias reales sin otro nino.
 // Debug (qst_debug): sin requisito de XP, CR, descanso ni enfriamiento, 100 %; qst_debug_forzar tipo 5: sub 1 nino, 2 demonio.
+#include "rdo_vision_inc"
 
 const int    NIN_XP_MIN_TRANS   = 2000;
 const int    NIN_PROB           = 10;
@@ -165,7 +166,7 @@ int NIN_tieneEfecto( object m, int nTipo ) {
 
 int NIN_veVerdad( object m );
 int NIN_veVerdad( object m ) {
-    return GetHasSpellEffect( SPELL_TRUE_SEEING, m ) || NIN_tieneEfecto( m, EFFECT_TYPE_TRUESEEING );
+    return RDO_veVerdad( m );
 }
 
 // El area sirve si tiene spawn, no es ciudad ni segura, nadie la toco (otra mision, tablon, escolta) y esta vacia: pasiva y sin otros PJ.

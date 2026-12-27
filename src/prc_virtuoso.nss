@@ -13,6 +13,7 @@
     Modified: Jul 9, 2006
 */
 
+#include "rdo_vision_inc"
 #include "prc_inc_clsfunc"
 
 void main()
@@ -181,6 +182,7 @@ void main()
                 effect eUltra = EffectUltravision();
                 eSight = EffectLinkEffects(eSight, eSpot);
                 eSight = EffectLinkEffects(eSight, eUltra);
+            eSight = RDO_visionVerdadera(eSight); // RDO (12/2026)
             }
             eLink = EffectLinkEffects(eVis, eSight);
             eLink = EffectLinkEffects(eLink, eDur);

@@ -34,6 +34,7 @@ You see all things as they truly are, as if you were constantly under the effect
 //:: Double Chakra Bind support added
 //::
 //::////////////////////////////////////////////////////////
+#include "rdo_vision_inc"
 #include "moi_inc_moifunc"
 
 void main()
@@ -56,7 +57,7 @@ void main()
         	effect eUltra = EffectUltravision();
         	eSight = EffectLinkEffects(eSight, eSpot);
         	eSight = EffectLinkEffects(eSight, eUltra);
-        	eSight = EffectLinkEffects(eSight, eLink);
+        	eLink = EffectLinkEffects(RDO_visionVerdadera(eSight), eLink); // RDO (12/2026): antes no se aplicaba
     	}    
     }
 

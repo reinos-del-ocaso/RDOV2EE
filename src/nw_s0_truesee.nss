@@ -9,6 +9,7 @@
     Modified: Jun 28, 2006
 */
 
+#include "rdo_vision_inc"
 #include "prc_sp_func"
 
 //Implements the spell impact, put code here
@@ -25,8 +26,7 @@ int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
     if(GetPRCSwitch(PRC_PNP_TRUESEEING))
     {
         // RDO (12/2026): como en mesa, sin bono a Spot
-        eSight = EffectLinkEffects(EffectSeeInvisible(), EffectUltravision());
-        eSight = EffectLinkEffects(eSight, EffectBonusFeat(FEAT_BLIND_FIGHT)); // repite la tirada de ocultacion
+        eSight = RDO_visionVerdadera(EffectSeeInvisible());
     }
     effect eLink = EffectLinkEffects(eVis, eSight);
     eLink = EffectLinkEffects(eLink, eDur);

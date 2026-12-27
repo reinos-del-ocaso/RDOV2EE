@@ -1,3 +1,4 @@
+#include "rdo_vision_inc"
 // (12/2026) Imagen múltiple: cada imagen es un efecto visual sobre el lanzador (no hay criaturas).
 // Un ataque con arma o de toque que iba a acertar puede pegarle a una ilusión, que desaparece.
 // Quien tiene visión verdadera no se confunde y le pega al lanzador; tampoco quien ataca cuerpo a cuerpo con una
@@ -101,18 +102,7 @@ void RDO_imgCrear(object oLanzador, int nImagenes, float fDuracion)
 
 int RDO_imgVeVerdad(object oCriatura)
 {
-    // (12/2026) con PRC_PNP_TRUESEEING el conjuro (186), el poder psionico (14186) y el arco simple (16404) ya no ponen el
-    // efecto True Seeing: se reconocen por el conjuro
-    if (GetHasSpellEffect(186, oCriatura) || GetHasSpellEffect(14186, oCriatura) || GetHasSpellEffect(16404, oCriatura))
-        return TRUE;
-    effect e = GetFirstEffect(oCriatura);
-    while (GetIsEffectValid(e))
-    {
-        if (GetEffectType(e) == EFFECT_TYPE_TRUESEEING)
-            return TRUE;
-        e = GetNextEffect(oCriatura);
-    }
-    return FALSE;
+    return RDO_veVerdad(oCriatura);
 }
 
 // (12/2026) dotes de blindsense/blindsight: 5, 10 y 60 pies (485, 486, 488), Eye of Gruumsh 5 y 10 (4605, 4606),
