@@ -3,7 +3,7 @@
 // Al entrar a un area vacia cuyo nombre tenga "Ruta" o "Camino" (RS_onPcEntersArea -> qst_nino_enter), 2 %: el area queda sin spawn y
 // aparece un mercader parado en el camino con su carreta (zep_wagon001) y dos caballos (caballo90), como el sistema de carretas, y al
 // menos 4 mercenarios (bandidos del SGE sgehumanbandit, CR real del mapa, vida completa) en la faccion de los mercaderes. Los mercenarios
-// no dan XP, oro ni botin. El mercader vende entre 5 y 10 objetos del botin del CR del area al 400 % (tienda creada desde "armaduras",
+// no dan XP, oro ni botin. El mercader vende entre 5 y 10 objetos del botin del CR del area + 2 al 400 % (tienda creada desde "armaduras",
 // con los scripts amb_tienda_open/close: mismas reglas que las tiendas de ciudad) y no compra nada. Si alguien ataca al mercader o a un
 // mercenario, el mercader tira algo al piso, sale humo y se va con la carreta y los caballos; los mercenarios se vuelven hostiles.
 // Debug (qst_debug + qst_debug_forzar tipo 6): sale siempre en mapas de ruta.
