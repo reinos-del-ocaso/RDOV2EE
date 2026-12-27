@@ -643,8 +643,8 @@ void QST_msjResultadoIrse( object npc, int nIntento = 0 );
 void QST_msjResultadoIrse( object npc, int nIntento = 0 ) {
     if( !GetIsObjectValid( npc ) )
         return;
-    if( nIntento < 30 && RDO_hablando( npc ) ) {
-        DelayCommand( 2.0, QST_msjResultadoIrse( npc, nIntento + 1 ) );
+    if( nIntento < 120 && RDO_hablando( npc ) ) {
+        DelayCommand( 0.5, QST_msjResultadoIrse( npc, nIntento + 1 ) );
         return;
     }
     QST_escDespedir( npc );
