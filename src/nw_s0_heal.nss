@@ -17,93 +17,82 @@
 //::Aaon Graywolf - Jan 7, 2004
 
 #include "rdo_img_inc"
+#include "rdo_heal_inc"
+#include "prc_add_spell_dc"
+#include "prc_sp_func"
 #include "spinc_common"
 
 #include "NW_I0_SPELLS"
 #include "x2_inc_spellhook"
 
-void main()
+int DoSpell(object oTarget)
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-/*
-  Spellcast Hook Code
-  Added 2003-06-23 by GeorgZ
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+  int nHeal = RDO_healPuntos(PRCGetCasterLevel(OBJECT_SELF), 150);
 
-*/
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
-
-  //Declare major variables
-  object oTarget = GetSpellTargetObject();
-  effect eKill, eHeal;
-  int nDamage, nHeal, nModify, nMetaMagic, nTouch;
-  int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-  effect eSun = EffectVisualEffect(VFX_IMP_SUNSTRIKE);
-  effect eHealVis = EffectVisualEffect(VFX_IMP_HEALING_X);
-    //Check to see if the target is an undead
+    //Contra un no muerto actua como Harm
     if (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_UNDEAD)
     {
         if(!GetIsReactionTypeFriendly(oTarget))
         {
-            //Fire cast spell at event for the specified target
             SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_HEAL));
-            //Make a touch attack
-            if (RDO_toqueCuerpo(oTarget))
+            int nTouch = RDO_toqueCuerpo(oTarget);
+            if (nTouch && !MyPRCResistSpell(OBJECT_SELF, oTarget))
             {
-                //Make SR check
-                if (!MyPRCResistSpell(OBJECT_SELF, oTarget))
+                //Voluntad mitad; no puede bajar de 1 pg
+                if (PRCMySavingThrow(SAVING_THROW_WILL, oTarget, PRCGetSaveDC(oTarget, OBJECT_SELF)))
                 {
-                    //Roll damage
-                    nModify = d4();
-                    nMetaMagic = GetMetaMagicFeat();
-                    //Make metamagic check
-                    int iBlastFaith = BlastInfidelOrFaithHeal(OBJECT_SELF, oTarget, DAMAGE_TYPE_POSITIVE, TRUE);
-                    if (nMetaMagic == METAMAGIC_MAXIMIZE || iBlastFaith)
-                    {
-                        nModify = 1;
-                    }
-                    //Figure out the amount of damage to inflict
-                    nDamage =  GetCurrentHitPoints(oTarget) - nModify;
-			  if(nDamage > 150)
-				nDamage = 150;
-                    //Set damage
-                    eKill = EffectDamage(nDamage, DAMAGE_TYPE_POSITIVE);
-                    //Apply damage effect and VFX impact
-                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eKill, oTarget);
-                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, eSun, oTarget);
+                    nHeal /= 2;
+                    if (GetHasMettle(oTarget, SAVING_THROW_WILL))
+                        nHeal = 0;
+                }
+                if (nHeal >= GetCurrentHitPoints(oTarget))
+                    nHeal = GetCurrentHitPoints(oTarget) - 1;
+                if (nHeal > 0)
+                {
+                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(nHeal, DAMAGE_TYPE_POSITIVE), oTarget);
+                    SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_SUNSTRIKE), oTarget);
                 }
             }
+            return nTouch;
         }
+        return FALSE;
     }
     else
     {
-        //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_HEAL, FALSE));
-        //Figure out how much to heal
-        nHeal = GetMaxHitPoints(oTarget);
-	  if(nHeal > 150)
-		nHeal = 150;
-        //Set the heal effect
-        eHeal = EffectHeal(nHeal);
-        //Apply the heal effect and the VFX impact
-        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eHealVis, oTarget);
-        SPApplyEffectToObject(DURATION_TYPE_INSTANT, eHeal, oTarget);
-        
+        RDO_healRestaura(oTarget);
+        SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_HEALING_X), oTarget);
+        SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectHeal(nHeal), oTarget);
+
         // Code for FB to remove damage that would be caused at end of Frenzy
         SetLocalInt(oTarget, "PC_Damage", 0);
     }
+    return TRUE;
+}
 
+void main()
+{
+    PRCSetSchool(SPELL_SCHOOL_CONJURATION);
+    // If the PreSpellCastHook returns FALSE, do not run this spell
+    if(!X2PreSpellCastCode()) return;
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT);
+    if(!nEvent) // lanzamiento normal
+    {
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   // mantener la carga: lanzado sobre uno mismo
+            SetLocalSpellVariables(oCaster, 1);
+            PRCSetSchool();
+            return;
+        }
+        DoSpell(oTarget);
+    }
+    else if(nEvent & PRC_SPELL_EVENT_ATTACK)
+    {   // entrega de la carga: solo se gasta si el toque acierta
+        if(DoSpell(oTarget))
+            DecrementSpellCharges(oCaster);
+    }
+    PRCSetSchool();
 }

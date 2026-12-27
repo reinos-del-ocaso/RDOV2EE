@@ -3,6 +3,15 @@
 void main() {
     object pc = GetLocalObject( OBJECT_SELF, "NINpjEntra" );
     DeleteLocalObject( OBJECT_SELF, "NINpjEntra" );
+    // el area quedo activa sin spawn (el nino la habia apagado y ya no habia nadie): arranca de nuevo
+    if( GetLocalInt( OBJECT_SELF, "NINsinSpawn" ) && !GetLocalInt( OBJECT_SELF, "NINapagada" ) && GetLocalString( OBJECT_SELF, "QSTid" ) == "" ) {
+        DeleteLocalInt( OBJECT_SELF, "NINsinSpawn" );
+        if( GetLocalInt( OBJECT_SELF, RS_estado_VN ) == RS_Estado_ACTIVO ) {
+            SetLocalInt( OBJECT_SELF, RS_estado_VN, RS_Estado_PASIVO );
+            DeleteLocalInt( OBJECT_SELF, RS_numeroEncuentroSucesivo_VN );
+            DeleteLocalInt( OBJECT_SELF, RS_hostilArmado_VN );
+        }
+    }
     NIN_onEnter( OBJECT_SELF, pc );
     AMB_onEnter( OBJECT_SELF, pc ); // (12/2026) mercader ambulante (qst_amb_inc); no sale si ya aparecio el nino
 }

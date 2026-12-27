@@ -185,25 +185,26 @@ void main()
 	        object oPC = oSpellOrigin;
 	        
 	        SetLocalInt(oPC,"spellswd_aoe",1);
-	        SetLocalInt(oPC,"spell_metamagic",GetLocalInt(oItem,"metamagic_feat_1"));
-	        string sSpellString1 = GetLocalString(oItem,"spellscript1");
-	        ExecuteScript(sSpellString1,oPC);
-	
-	        SetLocalInt(oPC,"spell_metamagic",GetLocalInt(oItem,"metamagic_feat_2"));
-	        string sSpellString2 = GetLocalString(oItem,"spellscript2");
-	        ExecuteScript(sSpellString2,oPC);
-	
-	        SetLocalInt(oPC,"spell_metamagic",GetLocalInt(oItem,"metamagic_feat_3"));
-	        string sSpellString3 = GetLocalString(oItem,"spellscript3");
-	        ExecuteScript(sSpellString3,oPC);
-	
-	        SetLocalInt(oPC,"spell_metamagic",GetLocalInt(oItem,"metamagic_feat_4"));
-	        string sSpellString4 = GetLocalString(oItem,"spellscript4");
-	        ExecuteScript(sSpellString4,oPC);
-	        DeleteLocalString(oItem,"spellscript1");
-	        DeleteLocalString(oItem,"spellscript2");
-	        DeleteLocalString(oItem,"spellscript3");
-	        DeleteLocalString(oItem,"spellscript4");
+	        // (12/2026) cada conjuro guardado sale con su id y nivel, y sin tirar un toque aparte: ya acerto el arma
+	        int nCanal;
+	        for(nCanal = 1; nCanal <= 4; nCanal++)
+	        {
+	            string sN = IntToString(nCanal);
+	            string sScript = GetLocalString(oItem, "spellscript" + sN);
+	            if(sScript == "")
+	                continue;
+	            int nId = GetLocalInt(oItem, "rdoChanId" + sN);
+	            SetLocalInt(oPC, "spell_metamagic", GetLocalInt(oItem, "metamagic_feat_" + sN));
+	            SetLocalInt(oPC, "PRC_SPELLID_OVERRIDE", nId ? nId : -1);
+	            SetLocalInt(oPC, "PRC_CASTERLEVEL_OVERRIDE", GetLocalInt(oItem, "rdoChanNivel" + sN));
+	            SetLocalInt(oPC, "AttackHasHit", 1);
+	            ExecuteScript(sScript, oPC);
+	            DeleteLocalInt(oPC, "AttackHasHit");
+	            DeleteLocalInt(oPC, "PRC_SPELLID_OVERRIDE");
+	            DeleteLocalInt(oPC, "PRC_CASTERLEVEL_OVERRIDE");
+	            DeleteLocalString(oItem, "spellscript" + sN);
+	        }
+	        DeleteLocalInt(oItem,"rdoChanPos");
 	        DeleteLocalInt(oItem,"spell");
 	        DeleteLocalInt(oPC,"spellswd_aoe");
         	DeleteLocalInt(oPC,"spell_metamagic");

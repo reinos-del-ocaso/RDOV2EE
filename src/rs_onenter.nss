@@ -73,8 +73,11 @@ float RS_periodoEnSegundos( int n ) {
 // de sujetos intrusos en el area.
 // Llamada por primera vez desde RS_onEnter()
 // Esta funcion es privada al RandomSpawn. No esta pensada para ser usada para otra cosa.
-void RS_routine( int numeroEncuentroSucesivo, int temporizadorLimpieza );
-void RS_routine( int numeroEncuentroSucesivo, int temporizadorLimpieza ) {
+void RS_routine( int numeroEncuentroSucesivo, int temporizadorLimpieza, int nGen );
+void RS_routine( int numeroEncuentroSucesivo, int temporizadorLimpieza, int nGen ) {
+    // (12/2026) si el area volvio a arrancar su spawn, la rutina vieja se corta (no quedan dos)
+    if( nGen != GetLocalInt( OBJECT_SELF, "RSgen" ) )
+        return;
 
 //    SendMessageToPC( GetFirstPC(), "routine: begin "+GetTag(OBJECT_SELF) );
     float periodo;
@@ -148,7 +151,7 @@ void RS_routine( int numeroEncuentroSucesivo, int temporizadorLimpieza ) {
     }
 
     // ciclo de la rutina
-    DelayCommand( periodo, RS_routine( numeroEncuentroSucesivo, temporizadorLimpieza ) );
+    DelayCommand( periodo, RS_routine( numeroEncuentroSucesivo, temporizadorLimpieza, nGen ) );
 
 //    SendMessageToPC( GetFirstPC(), "routine: end for "+GetTag(OBJECT_SELF) );
 }
@@ -260,7 +263,10 @@ void RS_onPcEntersArea( object pc ) {
 
             // poner en marcha la rutina de muestreo y generaciond del spawn sucesivo
             float retardoPrimerEncuentro = RS_RETARDO_TIPICO_PRIMER_ENCUENTRO*( 1.0 + GetLocalFloat( OBJECT_SELF, RS_modificadorPeriodoSpawn_PN ) );
-            DelayCommand( retardoPrimerEncuentro, RS_routine( cantRefuerzosSalteadosPorPersecucion, 0 ) );
+            int nGen = GetLocalInt( OBJECT_SELF, "RSgen" ) + 1;
+            SetLocalInt( OBJECT_SELF, "RSgen", nGen );
+            DeleteLocalInt( OBJECT_SELF, "NINsinSpawn" );
+            DelayCommand( retardoPrimerEncuentro, RS_routine( cantRefuerzosSalteadosPorPersecucion, 0, nGen ) );
         }
 
         // guardar el estado actualizado. Lo usa la rutina de muestreo y generacion de spawn sucesivo.

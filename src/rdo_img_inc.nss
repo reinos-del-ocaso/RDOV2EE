@@ -130,6 +130,10 @@ int RDO_imgAbsorbe(object oObjetivo, object oAtacante, int bDistancia = FALSE)
     RemoveEffect(oObjetivo, e);
     ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_DISPEL), oObjetivo);
 
+    // (12/2026) al soltar una carga mantenida, tocar una imagen también la gasta
+    if (GetLocalInt(oAtacante, "PRC_SPELL_EVENT") & 1)
+        SetLocalInt(oAtacante, "PRC_SPELL_CHARGE_COUNT", GetLocalInt(oAtacante, "PRC_SPELL_CHARGE_COUNT") - 1);
+
     FloatingTextStringOnCreature("Al golpear ves que era una ilusión.", oAtacante, FALSE); // flota y queda en el chat
     SendMessageToPC(oObjetivo, "Una de tus imágenes recibió el ataque. " +
         (n == 1 ? "No te quedan imágenes." : (n == 2 ? "Te queda " : "Te quedan ") + RDO_imgTexto(n - 1)));
@@ -143,6 +147,8 @@ int RDO_imgAbsorbe(object oObjetivo, object oAtacante, int bDistancia = FALSE)
 
 int RDO_toqueCuerpo(object oObjetivo, int bAviso = TRUE)
 {
+    if (GetLocalInt(OBJECT_SELF, "AttackHasHit")) // conjuro soltado por un golpe que ya acertó
+        return GetLocalInt(OBJECT_SELF, "AttackHasHit");
     int n = TouchAttackMelee(oObjetivo, bAviso);
     if (n && RDO_imgAbsorbe(oObjetivo, OBJECT_SELF))
         return 0;
@@ -151,6 +157,8 @@ int RDO_toqueCuerpo(object oObjetivo, int bAviso = TRUE)
 
 int RDO_toqueDistancia(object oObjetivo, int bAviso = TRUE)
 {
+    if (GetLocalInt(OBJECT_SELF, "AttackHasHit")) // conjuro soltado por un golpe que ya acertó
+        return GetLocalInt(OBJECT_SELF, "AttackHasHit");
     int n = TouchAttackRanged(oObjetivo, bAviso);
     if (n && RDO_imgAbsorbe(oObjetivo, OBJECT_SELF, TRUE))
         return 0;

@@ -24,35 +24,15 @@
 #include "prc_inc_racial"
 #include "x2_inc_spellhook"
 #include "prc_add_spell_dc"
+#include "prc_sp_func"
 
-void main()
+int DoSpell(object oTarget)
 {
-    DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-    SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_NECROMANCY);
-
-    /*
-      Spellcast Hook Code
-      Added 2003-06-23 by GeorgZ
-      If you want to make changes to all spells,
-      check x2_inc_spellhook.nss to find out more
-
-    */
-
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
-    }
-
-// End of Spell Cast Hook
-
-
     //Declare major variables
-    object oTarget = GetSpellTargetObject();
     int nDamage, nHeal;
     int nModPorNivel = 10;
     int nMetaMagic = GetMetaMagicFeat();
-    int nTouch = RDO_toqueCuerpo(oTarget);
+    int nTouch;
     int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     effect eVis = EffectVisualEffect(246);
     effect eVis2 = EffectVisualEffect(VFX_IMP_HEALING_G);
@@ -76,8 +56,10 @@ void main()
         ApplyEffectToObject(DURATION_TYPE_INSTANT, eVis2, oTarget);
         //Fire cast spell at event for the specified target
         SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_HARM, FALSE));
+        return TRUE;
     }
-    else if (nTouch) //== TRUE) 1 or 2 are valid return numbers from TouchAttackMelee
+    nTouch = RDO_toqueCuerpo(oTarget);
+    if (nTouch) //== TRUE) 1 or 2 are valid return numbers from TouchAttackMelee
     {
         if(!GetIsReactionTypeFriendly(oTarget))
         {
@@ -91,8 +73,12 @@ void main()
                     nDamage = 150;
                 // will save for half damage and only drop to 1 hp
                 if ( PRCMySavingThrow( SAVING_THROW_WILL, oTarget, ( GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF) ) ) != 0 )
+                {
                     nDamage /= 2;
-                if( nDamage > GetCurrentHitPoints(oTarget) )
+                    if (GetHasMettle(oTarget, SAVING_THROW_WILL))
+                        nDamage = 0;
+                }
+                if( nDamage >= GetCurrentHitPoints(oTarget) )
                     nDamage = GetCurrentHitPoints(oTarget) - 1;
 
                 eDam = EffectDamage(nDamage,DAMAGE_TYPE_NEGATIVE);
@@ -102,7 +88,32 @@ void main()
             }
         }
     }
+    return nTouch;
+}
 
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
+void main()
+{
+    PRCSetSchool(SPELL_SCHOOL_NECROMANCY);
+    // If the PreSpellCastHook returns FALSE, do not run this spell
+    if(!X2PreSpellCastCode()) return;
+
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT);
+    if(!nEvent) // lanzamiento normal
+    {
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   // mantener la carga: lanzado sobre uno mismo
+            SetLocalSpellVariables(oCaster, 1);
+            PRCSetSchool();
+            return;
+        }
+        DoSpell(oTarget);
+    }
+    else if(nEvent & PRC_SPELL_EVENT_ATTACK)
+    {   // entrega de la carga: solo se gasta si el toque acierta
+        if(DoSpell(oTarget))
+            DecrementSpellCharges(oCaster);
+    }
+    PRCSetSchool();
 }

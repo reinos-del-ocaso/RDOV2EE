@@ -17,6 +17,8 @@
 //::Aaon Graywolf - Jan 7, 2004
 
 #include "rdo_img_inc"
+#include "rdo_heal_inc"
+#include "prc_add_spell_dc"
 #include "spinc_common"
 
 #include "NW_I0_SPELLS"
@@ -50,13 +52,12 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
   effect eHeal;
   effect eVis2 = EffectVisualEffect(VFX_IMP_HEALING_G);
   effect eStrike = EffectVisualEffect(VFX_FNF_LOS_HOLY_10);
-  int nTouch, nModify, nDamage, nHeal;
-  int nMetaMagic = GetMetaMagicFeat();
+  int nTouch, nDamage, nHeal;
   float fDelay;
   location lLoc =  GetSpellTargetLocation();
 
   int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-  CasterLvl +=SPGetPenetr();
+  int nSR = CasterLvl + SPGetPenetr();
 
   //Apply VFX area impact
   ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eStrike, lLoc);
@@ -77,20 +78,18 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
                 if(!GetIsReactionTypeFriendly(oTarget))
                 {
                     //Make an SR check
-                    if (!MyPRCResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay))
+                    if (!MyPRCResistSpell(OBJECT_SELF, oTarget,nSR, fDelay))
                     {
-                        //Roll damage
-                        nModify = d4();
-                        //make metamagic check
-                        int iBlastFaith = BlastInfidelOrFaithHeal(OBJECT_SELF, oTarget, DAMAGE_TYPE_POSITIVE, FALSE);
-                        if (nMetaMagic == METAMAGIC_MAXIMIZE || iBlastFaith)
+                        //Como Harm en masa: Voluntad mitad, no baja de 1 pg
+                        nDamage = RDO_healPuntos(CasterLvl, 250);
+                        if (PRCMySavingThrow(SAVING_THROW_WILL, oTarget, PRCGetSaveDC(oTarget, OBJECT_SELF)))
                         {
-                            nModify = 1;
+                            nDamage /= 2;
+                            if (GetHasMettle(oTarget, SAVING_THROW_WILL))
+                                nDamage = 0;
                         }
-                        //Detemine the damage to inflict to the undead
-                        nDamage =  10 * CasterLvl;
-				if(nDamage > 250)
-					nDamage = 250;
+                        if (nDamage >= GetCurrentHitPoints(oTarget))
+                            nDamage = GetCurrentHitPoints(oTarget) - 1;
                         //Set the damage effect
                         eKill = EffectDamage(nDamage, DAMAGE_TYPE_POSITIVE);
                         //Apply the VFX impact and damage effect
@@ -108,9 +107,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
                 //Fire cast spell at event for the specified target
                 SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_MASS_HEAL, FALSE));
                 //Determine amount to heal
-                nHeal = 10 * CasterLvl;
-		    if(nHeal > 250)
-			nHeal = 250;
+                nHeal = RDO_healPuntos(CasterLvl, 250);
+                RDO_healRestaura(oTarget);
                 //Set the damage effect
                 eHeal = EffectHeal(nHeal);
                 //Apply the VFX impact and heal effect

@@ -200,6 +200,7 @@ void NIN_restaurarArea( object area, int bSpawn ) {
     DeleteLocalInt( area, "NINcrOrig" );
     if( !bSpawn )
         return;
+    SetLocalInt( area, "NINsinSpawn", TRUE ); // si ya no hay nadie, el spawn sale con el proximo que entre (qst_nino_enter)
     object c = GetFirstPC();
     while( GetIsObjectValid( c ) ) {
         if( GetArea( c ) == area && !GetIsDM( c ) && !GetIsDead( c ) ) {
@@ -698,7 +699,7 @@ void NIN_pulso( string sId ) {
             if( GetIsObjectValid( pc ) && GetDistanceBetween( pc, nino ) < 6.0 && GetFactionEqual( pc, grupo ) && !GetLocalInt( nino, "NINhablo" ) ) {
                 SetLocalInt( nino, "NINhablo", TRUE );
                 AssignCommand( nino, SetFacingPoint( GetPosition( pc ) ) );
-                NIN_abrir( pc, nino );
+                AssignCommand( nino, SpeakString( "*te mira entre lágrimas* ¿Me ayudas?" ) ); // la ventana solo al hablarle
             }
             else if( nN % 3 == 0 && !NIN_ocupado( nino, OBJECT_INVALID ) )
                 AssignCommand( nino, SpeakString( NIN_llanto() ) );

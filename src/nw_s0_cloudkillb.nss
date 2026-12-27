@@ -17,42 +17,9 @@
 
 //:: modified by mr_bumpkin Dec 4, 2003
 //:: modified by Ornedan Dec 22, 2004
-#include "prc_inc_spells"
+#include "rdo_ck_inc"
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
-
-    //Declare major variables
-    //Get the object that is exiting the AOE
-    object oTarget = GetExitingObject();
-    int bValid = FALSE;
-    effect eAOE;
-    if(GetHasSpellEffect(SPELL_CLOUDKILL, oTarget))
-    {
-        //Search through the valid effects on the target.
-        eAOE = GetFirstEffect(oTarget);
-        while (GetIsEffectValid(eAOE) && bValid == FALSE)
-        {
-            if (GetEffectCreator(eAOE) == GetAreaOfEffectCreator())
-            {
-                if(GetEffectType(eAOE) == EFFECT_TYPE_CONCEALMENT)
-                {
-                    //If the effect was created by the spell then remove it
-                    if(GetEffectSpellId(eAOE) == SPELL_CLOUDKILL)
-                    {
-                        RemoveEffect(oTarget, eAOE);
-                        bValid = TRUE;
-                    }
-                }
-            }
-            //Get next effect on the target
-            eAOE = GetNextEffect(oTarget);
-        }
-    }
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
+    RDO_ckQuitarNiebla(GetExitingObject());
 }
-

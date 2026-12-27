@@ -8,16 +8,9 @@
 
 #include "prc_inc_sp_tch"
 #include "prc_add_spell_dc"
-void main()
+#include "prc_sp_func"
+int DoSpell(object oTarget)
 {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-    if (!X2PreSpellCastCode()) return;
-
-    PRCSetSchool(SPELL_SCHOOL_CONJURATION);
-
-    // Get the target and raise the spell cast event.
-    object oTarget = PRCGetSpellTargetObject();
-    // Compute the damage to add to the dice roll.
     int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
     int nAdd = nCasterLvl;
     if (nAdd > 20) nAdd = 20;
@@ -74,30 +67,56 @@ void main()
     {
         PRCSignalSpellEvent(oTarget);
 
-        if (!PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr))
+        int nTouch = PRCDoMeleeTouchAttack(oTarget);
+        if (nTouch > 0 && !PRCDoResistSpell(OBJECT_SELF, oTarget,nPenetr))
         {
-            int nTouch = PRCDoMeleeTouchAttack(oTarget);;
-            if (nTouch > 0)
-            {
                 // Roll the damage (allowing for a critical) and let the target make a will save to
                 // halve the damage.
-                int nDamage = PRCGetMetaMagicDamage(DAMAGE_TYPE_POSITIVE, 1 == nTouch ? 1 : 2, 8, 0, nAdd);
-                nDamage += SpellDamagePerDice(OBJECT_SELF, 1);
-                if (PRCMySavingThrow(SAVING_THROW_WILL, oTarget, PRCGetSaveDC(oTarget,OBJECT_SELF)))
-                {
-                    nDamage /= 2;
-                        if (GetHasMettle(oTarget, SAVING_THROW_WILL)) // Ignores partial effects
-                        {
-                        nDamage = 0;
-                        }
-                }
-
-                // Apply damage and VFX.
-                SPApplyEffectToObject(DURATION_TYPE_INSTANT, PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_POSITIVE), oTarget);
-                SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_SUNSTRIKE), oTarget);
+            int nDamage = PRCGetMetaMagicDamage(DAMAGE_TYPE_POSITIVE, 1 == nTouch ? 1 : 2, 8, 0, nAdd);
+            nDamage += SpellDamagePerDice(OBJECT_SELF, 1);
+            if (PRCMySavingThrow(SAVING_THROW_WILL, oTarget, PRCGetSaveDC(oTarget,OBJECT_SELF)))
+            {
+                nDamage /= 2;
+                    if (GetHasMettle(oTarget, SAVING_THROW_WILL)) // Ignores partial effects
+                    {
+                    nDamage = 0;
+                    }
             }
-        }
-    }
 
+            // Apply damage and VFX.
+            SPApplyEffectToObject(DURATION_TYPE_INSTANT, PRCEffectDamage(oTarget, nDamage, DAMAGE_TYPE_POSITIVE), oTarget);
+            SPApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_SUNSTRIKE), oTarget);
+        }
+        return nTouch;
+    }
+    else
+        return FALSE;
+    return TRUE;
+}
+
+void main()
+{
+    PRCSetSchool(SPELL_SCHOOL_CONJURATION);
+    // If the PreSpellCastHook returns FALSE, do not run this spell
+    if(!X2PreSpellCastCode()) return;
+
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT);
+    if(!nEvent) // lanzamiento normal
+    {
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   // mantener la carga: lanzado sobre uno mismo
+            SetLocalSpellVariables(oCaster, 1);
+            PRCSetSchool();
+            return;
+        }
+        DoSpell(oTarget);
+    }
+    else if(nEvent & PRC_SPELL_EVENT_ATTACK)
+    {   // entrega de la carga: solo se gasta si el toque acierta
+        if(DoSpell(oTarget))
+            DecrementSpellCharges(oCaster);
+    }
     PRCSetSchool();
 }
