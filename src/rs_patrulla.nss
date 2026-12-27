@@ -6,77 +6,13 @@
 #include "RS_sgeTools"
 #include "RS_ADE"
 #include "rdo_junto_inc"
+#include "rdo_ciudad_inc"
 
 const int PATRULLA_FTA_MAXIMO = -45;     // solo areas exteriores con fta de -45 o menos
-const int PATRULLA_MAX_AREAS = 5;        // distancia maxima a la ciudad, en areas
+const int PATRULLA_MAX_AREAS = 5;          // distancia maxima a la ciudad, en areas
 const int PATRULLA_ESPERA = 600;         // segundos minimos entre dos patrullas en la misma area
 const int PATRULLA_MINIMO = 3;
 const float PATRULLA_PASO = 6.0;         // cada cuanto se revisa que sigan caminando
-
-// ciudad de guardias segun el tag del area
-string PAT_ciudad( int i );
-string PAT_ciudad( int i ) {
-    switch( i ) {
-        case 0: return "benz:BenzorDistritodelosmercaderes";
-        case 1: return "benz:BenzorDistritodelTemplo";
-        case 2: return "benz:BenzorDistritodelosmuelles";
-        case 3: return "benz:BenzorBarriosbajos";
-        case 4: return "bro:Brosna1";
-        case 5: return "bro:Brosna3";
-        case 6: return "tob:01TobaroPuertaSur";
-        case 7: return "tob:03TobaroBarriodelapuertanorte";
-        case 8: return "bria:ColinaBria";
-        case 9: return "trom:08BosquesdeTrommelBosqueAltoLaal";
-        case 10: return "mror:Mror";
-    }
-    return "";
-}
-
-// Busca la ciudad mas cercana. Deja en el area "PATciudad" y "PATdestino" (area vecina por donde se va). FALSE si no hay.
-int PAT_buscarCiudad( object oArea );
-int PAT_buscarCiudad( object oArea ) {
-    object oMod = GetModule();
-    int nMejor = PATRULLA_MAX_AREAS + 1;
-    int i = 0;
-    string sDato = PAT_ciudad( 0 );
-    while( sDato != "" ) {
-        int nSep = FindSubString( sDato, ":" );
-        object oCiudad = GetObjectByTag( GetStringRight( sDato, GetStringLength( sDato ) - nSep - 1 ) );
-        if( GetIsObjectValid( oCiudad ) && oCiudad != oArea ) {
-            sqlquery q = SqlPrepareQueryObject( oMod,
-                "WITH RECURSIVE c(ref, primero, d) AS (SELECT b, b, 1 FROM qst_vec WHERE a = @o " +
-                "UNION SELECT v.b, c.primero, c.d + 1 FROM qst_vec v JOIN c ON v.a = c.ref WHERE c.d < @max AND v.b <> @o) " +
-                "SELECT primero, d FROM c WHERE ref = @c ORDER BY d LIMIT 1;" );
-            SqlBindString( q, "@o", GetResRef( oArea ) );
-            SqlBindString( q, "@c", GetResRef( oCiudad ) );
-            SqlBindInt( q, "@max", PATRULLA_MAX_AREAS );
-            if( SqlStep( q ) && SqlGetInt( q, 1 ) < nMejor ) {
-                nMejor = SqlGetInt( q, 1 );
-                SetLocalString( oArea, "PATciudad", GetStringLeft( sDato, nSep ) );
-                SetLocalString( oArea, "PATvecina", SqlGetString( q, 0 ) );
-            }
-        }
-        sDato = PAT_ciudad( ++i );
-    }
-    return nMejor <= PATRULLA_MAX_AREAS;
-}
-
-// Puerta o trigger del area que lleva a la vecina elegida.
-object PAT_salida( object oArea );
-object PAT_salida( object oArea ) {
-    string sVecina = GetLocalString( oArea, "PATvecina" );
-    object o = GetFirstObjectInArea( oArea );
-    while( GetIsObjectValid( o ) ) {
-        int nTipo = GetObjectType( o );
-        if( nTipo == OBJECT_TYPE_DOOR || nTipo == OBJECT_TYPE_TRIGGER ) {
-            object oDestino = GetTransitionTarget( o );
-            if( GetIsObjectValid( oDestino ) && GetResRef( GetArea( oDestino ) ) == sVecina )
-                return o;
-        }
-        o = GetNextObjectInArea( oArea );
-    }
-    return OBJECT_INVALID;
-}
 
 void PAT_caminar( object oSalida );
 void PAT_caminar( object oSalida ) {
@@ -124,7 +60,7 @@ void main() {
     int nAhora = SqlStep( t ) ? SqlGetInt( t, 0 ) : 0;
     if( nAhora - GetLocalInt( oArea, "PATultima" ) < PATRULLA_ESPERA )
         return;
-    if( !PAT_buscarCiudad( oArea ) )
+    if( !PAT_buscarCiudad( oArea, PATRULLA_MAX_AREAS ) )
         return;
     object oSalida = PAT_salida( oArea );
     if( !GetIsObjectValid( oSalida ) )

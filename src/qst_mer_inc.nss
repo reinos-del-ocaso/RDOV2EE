@@ -4,14 +4,19 @@
 // una criatura del spawn 4 mercenarios (blueprints party* de las posadas) y pelean con ella. Al menos uno es lanzador (letra b,
 // clerigo/druida, o e, mago/hechicero). Nivel = CR efectivo del area (minimo 4, el de los blueprints mas bajos). El primero es
 // el lider: saluda al ver un PJ si no hay enemigos cerca y, al hablarle (de a uno), cuenta que estuvo haciendo y si va o vuelve.
-// No dan XP, oro ni botin y los saca la limpieza normal del area (tag del spawn, sin exencion).
+// Despues: los que vuelven salen hacia la ciudad mas cercana; los que van siguen cazando enemigos del spawn (hasta 8 min) y salen
+// para el lado contrario. Mientras hablan con un PJ esperan. No dan XP, oro ni botin y los saca la limpieza normal del area (tag del spawn, sin exencion).
 // Debug (qst_debug + qst_debug_forzar tipo 7): 100 %.
 #include "rdo_junto_inc"
+#include "rdo_ciudad_inc"
 
 const int   MER_PROB    = 1;
 const int   MER_CANT    = 4;
 const float MER_PULSO   = 4.0;
 const float MER_ESPERA  = 15.0;
+const int   MER_CIUDAD_MAX = 12;    // distancia maxima (areas) para orientarse hacia una ciudad
+const int   MER_CAZA_PULSOS = 120;  // 8 minutos como mucho buscando enemigos
+const int   MER_OBJETIVO_PULSOS = 20; // si no puede matarlo en este tiempo (inalcanzable), busca otro
 
 int MER_enemigosCerca( object lider );
 int MER_enemigosCerca( object lider ) {
@@ -21,24 +26,137 @@ int MER_enemigosCerca( object lider ) {
     return GetIsObjectValid( e ) && GetDistanceBetween( e, lider ) < 20.0;
 }
 
-void MER_pulso( object lider );
-void MER_pulso( object lider ) {
-    if( !GetIsObjectValid( lider ) || GetIsDead( lider ) )
+// El enemigo del spawn mas cercano al lider.
+object MER_buscarEnemigo( object lider );
+object MER_buscarEnemigo( object lider ) {
+    object pc = GetFirstPC();
+    while( GetIsObjectValid( pc ) && ( GetIsDM( pc ) || GetArea( pc ) != GetArea( lider ) ) )
+        pc = GetNextPC();
+    int i = 1;
+    object o = GetNearestObject( OBJECT_TYPE_CREATURE, lider, i );
+    while( GetIsObjectValid( o ) ) {
+        if( GetTag( o ) == RS_CRIATURA_TAG && !GetIsDead( o ) && !GetLocalInt( o, "SPCsinPremio" ) && !GetLocalInt( o, "MERsalta" )
+            && ( GetIsEnemy( o, lider ) || ( GetIsObjectValid( pc ) && GetIsEnemy( pc, o ) ) ) )
+            return o;
+        o = GetNearestObject( OBJECT_TYPE_CREATURE, lider, ++i );
+    }
+    return OBJECT_INVALID;
+}
+
+// Por donde se van: los que vuelven, hacia la ciudad mas cercana; los que van, para el lado contrario.
+object MER_salida( object area, int bVuelve );
+object MER_salida( object area, int bVuelve ) {
+    if( GetLocalInt( GetModule(), "QSTgrafoListo" ) && PAT_buscarCiudad( area, MER_CIUDAD_MAX ) ) {
+        object s = bVuelve ? PAT_salida( area ) : PAT_salidaOpuesta( area, MER_CIUDAD_MAX );
+        if( GetIsObjectValid( s ) )
+            return s;
+    }
+    // sin ciudad a la vista: cualquier transicion
+    object oElegida = OBJECT_INVALID;
+    int n = 0;
+    object o = GetFirstObjectInArea( area );
+    while( GetIsObjectValid( o ) ) {
+        int nTipo = GetObjectType( o );
+        if( ( nTipo == OBJECT_TYPE_DOOR || nTipo == OBJECT_TYPE_TRIGGER ) && GetIsObjectValid( GetTransitionTarget( o ) ) && Random( ++n ) == 0 )
+            oElegida = o;
+        o = GetNextObjectInArea( area );
+    }
+    return oElegida;
+}
+
+void MER_saludar( object lider );
+void MER_saludar( object lider ) {
+    object pc = GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, lider );
+    if( !GetIsObjectValid( pc ) || GetIsDM( pc ) || GetIsEnemy( pc, lider ) || GetDistanceBetween( pc, lider ) >= 15.0
+        || !GetObjectSeen( pc, lider ) || GetLocalInt( lider, "MERsaludo_" + QST_clave( pc ) ) )
         return;
-    if( !RDO_hablando( lider ) && !MER_enemigosCerca( lider ) ) {
-        object pc = GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, lider );
-        if( GetIsObjectValid( pc ) && !GetIsDM( pc ) && !GetIsEnemy( pc, lider ) && GetDistanceBetween( pc, lider ) < 15.0
-            && GetObjectSeen( pc, lider ) && !GetLocalInt( lider, "MERsaludo_" + QST_clave( pc ) ) ) {
-            SetLocalInt( lider, "MERsaludo_" + QST_clave( pc ), TRUE );
-            string s = "¡Salud, viajero! Acércate si quieres cambiar unas palabras.";
-            if( GetGender( pc ) == GENDER_FEMALE )
-                s = "¡Salud, viajera! Acércate si quieres cambiar unas palabras.";
-            AssignCommand( lider, SetFacingPoint( GetPosition( pc ) ) );
-            AssignCommand( lider, PlayAnimation( ANIMATION_FIREFORGET_GREETING ) );
-            AssignCommand( lider, SpeakString( s ) );
+    SetLocalInt( lider, "MERsaludo_" + QST_clave( pc ), TRUE );
+    SetLocalInt( lider, "MERpausa", QST_ahora() + 20 ); // espera a que se acerquen
+    string s = "¡Salud, viajero! Acércate si quieres cambiar unas palabras.";
+    if( GetGender( pc ) == GENDER_FEMALE )
+        s = "¡Salud, viajera! Acércate si quieres cambiar unas palabras.";
+    AssignCommand( lider, ClearAllActions() );
+    AssignCommand( lider, SetFacingPoint( GetPosition( pc ) ) );
+    AssignCommand( lider, PlayAnimation( ANIMATION_FIREFORGET_GREETING ) );
+    AssignCommand( lider, SpeakString( s ) );
+}
+
+// Ciclo del grupo (OBJECT_SELF = el area): pelear, buscar enemigos y despues irse.
+void MER_pulso();
+void MER_pulso() {
+    object area = OBJECT_SELF;
+    object lider = OBJECT_INVALID;
+    int bCombate = FALSE;
+    int i;
+    for( i = 0; i < MER_CANT; i++ ) {
+        object c = GetLocalObject( area, "MERg" + IntToString( i ) );
+        if( !GetIsObjectValid( c ) || GetIsDead( c ) )
+            continue;
+        if( !GetIsObjectValid( lider ) )
+            lider = c;
+        if( GetIsInCombat( c ) )
+            bCombate = TRUE;
+        SetLocalObject( c, "MERlider", lider ); // si cae el lider, dirige el siguiente
+    }
+    if( !GetIsObjectValid( lider ) ) {
+        DeleteLocalObject( area, "MERlider" );
+        return;
+    }
+    SetLocalObject( area, "MERlider", lider );
+    DelayCommand( MER_PULSO, MER_pulso() );
+    if( bCombate || MER_enemigosCerca( lider ) && GetLocalInt( area, "MERsale" ) )
+        return;
+    if( !RDO_hablando( lider ) && !MER_enemigosCerca( lider ) )
+        MER_saludar( lider );
+    if( RDO_hablando( lider ) || GetLocalInt( lider, "MERpausa" ) > QST_ahora() )
+        return;
+
+    object oObjetivo = GetLocalObject( area, "MERobj" );
+    int nPulsos = GetLocalInt( area, "MERpulsos" ) + 1;
+    SetLocalInt( area, "MERpulsos", nPulsos );
+    if( !GetLocalInt( area, "MERsale" ) ) {
+        int nEnObjetivo = GetLocalInt( area, "MERenObj" ) + 1;
+        SetLocalInt( area, "MERenObj", nEnObjetivo );
+        if( GetIsObjectValid( oObjetivo ) && !GetIsDead( oObjetivo ) && nEnObjetivo > MER_OBJETIVO_PULSOS ) {
+            SetLocalInt( oObjetivo, "MERsalta", TRUE );
+            oObjetivo = OBJECT_INVALID;
+        }
+        if( !GetIsObjectValid( oObjetivo ) || GetIsDead( oObjetivo ) ) {
+            // los que vuelven ya mataron y siguen a casa; los que van buscan mas
+            oObjetivo = GetLocalInt( area, "MERvuelve" ) || nPulsos > MER_CAZA_PULSOS ? OBJECT_INVALID : MER_buscarEnemigo( lider );
+            if( GetIsObjectValid( oObjetivo ) ) {
+                SetLocalObject( area, "MERobj", oObjetivo );
+                SetLocalInt( area, "MERenObj", 0 );
+            }
+            else {
+                SetLocalInt( area, "MERsale", TRUE );
+                SetLocalObject( area, "MERsalida", MER_salida( area, GetLocalInt( area, "MERvuelve" ) ) );
+            }
         }
     }
-    DelayCommand( MER_PULSO, MER_pulso( lider ) );
+    object oSalida = GetLocalObject( area, "MERsalida" );
+    for( i = 0; i < MER_CANT; i++ ) {
+        object c = GetLocalObject( area, "MERg" + IntToString( i ) );
+        if( !GetIsObjectValid( c ) || GetIsDead( c ) )
+            continue;
+        if( !GetLocalInt( area, "MERsale" ) ) {
+            if( GetDistanceBetween( c, oObjetivo ) > 10.0 ) {
+                AssignCommand( c, ClearAllActions() );
+                AssignCommand( c, ActionForceMoveToObject( oObjetivo, TRUE, 5.0, 30.0 ) );
+            }
+            else
+                RDO_pelear( c, oObjetivo );
+        }
+        else if( GetIsObjectValid( oSalida ) ) {
+            float fDist = GetDistanceBetween( c, oSalida );
+            if( fDist >= 0.0 && fDist < 4.0 )
+                DestroyObject( c );
+            else if( GetCurrentAction( c ) != ACTION_MOVETOPOINT ) {
+                AssignCommand( c, ClearAllActions() );
+                AssignCommand( c, ActionForceMoveToObject( oSalida, FALSE, 1.0, 600.0 ) );
+            }
+        }
+    }
 }
 
 string MER_relato( int bVuelve );
@@ -82,7 +200,7 @@ void MER_hablar( object pc, object npc ) {
     }
     string sTexto = GetLocalString( npc, "MERrelato" );
     if( sTexto == "" ) {
-        sTexto = MER_relato( GetLocalInt( npc, "MERvuelve" ) );
+        sTexto = MER_relato( GetLocalInt( GetArea( npc ), "MERvuelve" ) );
         SetLocalString( npc, "MERrelato", sTexto );
     }
     QST_cerrarVentanas( pc );
@@ -128,7 +246,6 @@ void MER_crear( object pc, int nNivel ) {
         if( !GetIsObjectValid( lider ) ) {
             lider = c;
             SetName( c, GetGender( c ) == GENDER_FEMALE ? "Capitana mercenaria" : "Capitán mercenario" );
-            SetLocalInt( c, "MERvuelve", bVuelve );
         }
         SetEventScript( c, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_onconv" ); // sin el dialogo de posada
         SetLocalInt( c, "MERnpc", TRUE );
@@ -148,12 +265,19 @@ void MER_crear( object pc, int nNivel ) {
             if( GetIsObjectValid( e ) )
                 SetDroppableFlag( e, FALSE );
         }
+        SetLocalObject( area, "MERg" + IntToString( i ), c );
         RDO_pelear( c, oObjetivo );
     }
     if( !GetIsObjectValid( lider ) )
         return;
     SetLocalObject( area, "MERlider", lider );
-    AssignCommand( area, DelayCommand( MER_PULSO, MER_pulso( lider ) ) );
+    SetLocalInt( area, "MERvuelve", bVuelve );
+    SetLocalObject( area, "MERobj", oObjetivo );
+    DeleteLocalInt( area, "MERenObj" );
+    DeleteLocalInt( area, "MERpulsos" );
+    DeleteLocalInt( area, "MERsale" );
+    DeleteLocalObject( area, "MERsalida" );
+    AssignCommand( area, DelayCommand( MER_PULSO, MER_pulso() ) );
     QST_dbg( pc, "mercenarios: SALE un grupo de nivel " + IntToString( nNivel ) + ( bVuelve ? ", volviendo" : ", yendo" ) );
 }
 
