@@ -135,3 +135,8 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 - Daño de CON: un efecto de 1 punto por cada punto, sin ID de conjuro (`SetEffectSpellId(e, -1)`), tag `RDOck_con`, para que se acumule; tope 30; se recupera 1 por día de juego. El motor no baja la CON de 3: si la nube la deja en 3 o menos, mata. No afecta a inmunes a veneno, no muertos ni constructos (solo se ocultan en la niebla); los inmunes a muerte no mueren de golpe.
 - Cada 6 s el heartbeat borra la AoE y la recrea 10 pies más lejos del lanzador (misma `RDOck_id`). El daño lo hace solo el OnEnter de la nube nueva; una vez por asalto y por nube (dos nubes distintas suman).
 - El viejo `cloudk.nss` ya no se usa.
+
+## Heal / Mass Heal / Harm (reglas de mesa)
+- `rdo_heal_inc.nss`, `nw_s0_heal`, `nw_s0_masheal`, `nw_s0_harm`. 10 pg por nivel de lanzador; tope 150 (Mass Heal 250).
+- Heal y Mass Heal quitan bajas de característica, ceguera, sordera, enfermedad, veneno, confusión, aturdimiento (no niveles negativos). Contra no muertos: como Harm (Voluntad mitad, no baja de 1 pg).
+- `nw_s0_healharm` (Greater/Mass Harm) es del PRC, sin tocar.

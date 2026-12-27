@@ -91,8 +91,12 @@ void main()
                     nDamage = 150;
                 // will save for half damage and only drop to 1 hp
                 if ( PRCMySavingThrow( SAVING_THROW_WILL, oTarget, ( GetSpellSaveDC()+ GetChangesToSaveDC(oTarget,OBJECT_SELF) ) ) != 0 )
+                {
                     nDamage /= 2;
-                if( nDamage > GetCurrentHitPoints(oTarget) )
+                    if (GetHasMettle(oTarget, SAVING_THROW_WILL))
+                        nDamage = 0;
+                }
+                if( nDamage >= GetCurrentHitPoints(oTarget) )
                     nDamage = GetCurrentHitPoints(oTarget) - 1;
 
                 eDam = EffectDamage(nDamage,DAMAGE_TYPE_NEGATIVE);
