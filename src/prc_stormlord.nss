@@ -14,119 +14,62 @@ void ResElec(int iLevel)
     SetLocalInt(oSkin, "StormLResElec", iLevel);
 }
 
-void ShockWeap(int iEquip)
+// (12/2026) Arma de choque / arma del trueno (Stormlord): reescrito. Antes, al equipar se agregaba el dano a un objeto
+// invalido (oItem sin asignar) pero quedaba la marca STShock en la lanza; al desequipar la marca se borraba de otro objeto,
+// asi que al volver a equipar la lanza ya marcada no recibia nada. Tambien cortaba la mano izquierda si la derecha ya
+// estaba marcada, y las propiedades de 9999 s vencian dejando la marca. Ahora cada propiedad lleva un tag y se quita y se
+// vuelve a poner en cada evaluacion (equipar, descansar, subir de nivel): es idempotente y no depende de marcas.
+const string STORML_TAG_CHOQUE = "STShock";
+const string STORML_TAG_TRUENO = "STThund";
+
+void StormL_quitar(object oItem, string sTag)
 {
-    object oItem, oItem1, oItem2;
-
-    if(iEquip == 2)        // On Equip
+    if(!GetIsObjectValid(oItem)) return;
+    itemproperty ip = GetFirstItemProperty(oItem);
+    while(GetIsItemPropertyValid(ip))
     {
-        oItem1 = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
-
-        if(GetLocalInt(oItem1, "STShock")) return ;
-		
-		oItem2 = GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
-
-        if(GetLocalInt(oItem2, "STShock")) return ;
-
-        if(GetBaseItemType(oItem1)==BASE_ITEM_SHORTSPEAR)
+        if(GetItemPropertyTag(ip) == sTag)
         {
-            AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonus(IP_CONST_DAMAGETYPE_ELECTRICAL,IP_CONST_DAMAGEBONUS_1d6),oItem,9999.0);
-            SetLocalInt(oItem1, "STShock", 1);
+            RemoveItemProperty(oItem, ip);
+            ip = GetFirstItemProperty(oItem);
         }
-		
-        if(GetBaseItemType(oItem2)==BASE_ITEM_SHORTSPEAR)
-        {
-            AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonus(IP_CONST_DAMAGETYPE_ELECTRICAL,IP_CONST_DAMAGEBONUS_1d6),oItem,9999.0);
-            SetLocalInt(oItem2, "STShock", 1);
-        }		
+        else
+            ip = GetNextItemProperty(oItem);
     }
-    else if(iEquip == 1)     // Unequip
-    {
-        oItem = GetItemLastUnequipped();
-        if(GetBaseItemType(oItem) != BASE_ITEM_SHORTSPEAR) return;
-        if(GetLocalInt(oItem, "STShock"))
-        {
-            RemoveSpecificProperty(oItem,ITEM_PROPERTY_DAMAGE_BONUS,IP_CONST_DAMAGETYPE_ELECTRICAL,IP_CONST_DAMAGEBONUS_1d6,1,"",-1,DURATION_TYPE_TEMPORARY);
-            DeleteLocalInt(oItem1, "STShock");
-        }
-    }
-    else
-    {
-        oItem1 = GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
-        if(GetLocalInt(oItem1,"STShock")) return ;
-		
-        oItem2 = GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
-        if(GetLocalInt(oItem2,"STShock")) return ;		
-
-     if (GetBaseItemType(oItem1)==BASE_ITEM_SHORTSPEAR)
-     {
-       AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonus(IP_CONST_DAMAGETYPE_ELECTRICAL,IP_CONST_DAMAGEBONUS_1d6),oItem1,9999.0);
-       SetLocalInt(oItem1,"STShock",1);
-     }
-	 if (GetBaseItemType(oItem2)==BASE_ITEM_SHORTSPEAR)
-     {
-       AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyDamageBonus(IP_CONST_DAMAGETYPE_ELECTRICAL,IP_CONST_DAMAGEBONUS_1d6),oItem2,9999.0);
-       SetLocalInt(oItem2,"STShock",1);
-     }
-  }
-
+    DeleteLocalInt(oItem, sTag);
 }
 
-void ShockingWeap(int iEquip)
+void StormL_poner(object oItem, string sTag, itemproperty ip)
 {
-  object oItem, oItem1, oItem2 ;
-
-  if (iEquip==2)
-  {
-     oItem1=GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
-     if ( GetLocalInt(oItem1,"STThund"))
-         return;
-
-     if (GetBaseItemType(oItem1)==BASE_ITEM_SHORTSPEAR)
-     {
-        AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyOnHitCastSpell(IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER,1),oItem1,9999.0);
-
-        SetLocalInt(oItem1,"STThund",1);
-     }
-     
-	 oItem2=GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
-     if ( GetLocalInt(oItem2,"STThund"))
-         return;
-
-     if (GetBaseItemType(oItem2)==BASE_ITEM_SHORTSPEAR)
-     {
-        AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyOnHitCastSpell(IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER,1),oItem2,9999.0);
-
-        SetLocalInt(oItem2,"STThund",1);
-     }	 
-  }
-  else if (iEquip==1)
-  {
-      oItem=GetItemLastUnequipped();
-      if (GetBaseItemType(oItem)!=BASE_ITEM_SHORTSPEAR) return;
-         RemoveSpecificProperty(oItem,ITEM_PROPERTY_ONHITCASTSPELL,IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER,0,1,"",-1,DURATION_TYPE_TEMPORARY);
-      DeleteLocalInt(oItem,"STThund");
-  }
-   else
-  {
-     oItem1=GetItemInSlot(INVENTORY_SLOT_RIGHTHAND);
-     if ( !GetLocalInt(oItem,"STThund")&& GetBaseItemType(oItem1)==BASE_ITEM_SHORTSPEAR )
-     {
-       AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyOnHitCastSpell(IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER,1),oItem1,9999.0);
-        SetLocalInt(oItem1,"STThund",1);
-     }
-     
-	 oItem2=GetItemInSlot(INVENTORY_SLOT_LEFTHAND);
-     if ( !GetLocalInt(oItem2,"STThund")&& GetBaseItemType(oItem)==BASE_ITEM_SHORTSPEAR )
-     {
-       AddItemProperty(DURATION_TYPE_TEMPORARY,ItemPropertyOnHitCastSpell(IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER,1),oItem2,9999.0);
-        SetLocalInt(oItem2,"STThund",1);
-     }	 
-  }
-
-
+    StormL_quitar(oItem, sTag);
+    if(!GetIsObjectValid(oItem) || GetBaseItemType(oItem) != BASE_ITEM_SHORTSPEAR) return;
+    ip = TagItemProperty(ip, sTag);
+    // temporal, como espera PRC: DeletePRCLocalIntsT borra las propiedades temporales antes de cada evaluacion y esta las vuelve a poner
+    AddItemProperty(DURATION_TYPE_TEMPORARY, ip, oItem, 86400.0);
+    SetLocalInt(oItem, sTag, 1);
 }
 
+// iEquip: 2 al equipar, 1 al desequipar, 0 en el resto de las evaluaciones (descanso, nivel, entrada).
+void StormL_armas(int iEquip, int bChoque, int bTrueno)
+{
+    if(iEquip == 1)
+    {   // la lanza que se saca pierde lo que le dio el Stormlord
+        object oSale = GetItemLastUnequipped();
+        StormL_quitar(oSale, STORML_TAG_CHOQUE);
+        StormL_quitar(oSale, STORML_TAG_TRUENO);
+    }
+    int i;
+    for(i = 0; i < 2; i++)
+    {
+        object oItem = GetItemInSlot(i == 0 ? INVENTORY_SLOT_RIGHTHAND : INVENTORY_SLOT_LEFTHAND);
+        if(iEquip == 1 && oItem == GetItemLastUnequipped())
+            continue;
+        if(bChoque)
+            StormL_poner(oItem, STORML_TAG_CHOQUE, ItemPropertyDamageBonus(IP_CONST_DAMAGETYPE_ELECTRICAL, IP_CONST_DAMAGEBONUS_1d6));
+        if(bTrueno)
+            StormL_poner(oItem, STORML_TAG_TRUENO, ItemPropertyOnHitCastSpell(IP_CONST_ONHIT_CASTSPELL_ONHIT_UNIQUEPOWER, 1));
+    }
+}
 
 void main()
 {
@@ -140,6 +83,5 @@ void main()
     else if(GetHasFeat(FEAT_ELECTRIC_RES_10)) bResElec = IP_CONST_DAMAGERESIST_10;
 
     if(bResElec) ResElec(bResElec);
-    if(GetHasFeat(FEAT_SHOCK_WEAPON)) ShockWeap(bEquip);
-    if(GetHasFeat(FEAT_THUNDER_WEAPON)) ShockingWeap(bEquip);
+    StormL_armas(bEquip, GetHasFeat(FEAT_SHOCK_WEAPON), GetHasFeat(FEAT_THUNDER_WEAPON)); // (12/2026)
 }
