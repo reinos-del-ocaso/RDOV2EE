@@ -9,6 +9,14 @@
 const string Mod_IS_PC_INITIALIZED_REF_PREFIX = "ModIPI#";
 const string Mod_GATE_WAYPOINT_TAG = "ModGateAreaWP"; // tag of a waypoint that lays in the gate area of the module.
 
+// (12/2026) tipos de objeto que solo salen de la creacion de objetos magicos de PRC8 (prc_misc_const: BASE_ITEM_CRAFTED_*).
+// Sin ellos, el control de objetos ilegales tiraba el baston de Craft Staff al cambiarle la apariencia (la copia vuelve a pasar por onAcquire).
+const int Mod_BASE_VARA_CREADA = 199;
+const int Mod_BASE_BASTON_CREADO = 201;
+const int Mod_BASE_CETRO_CREADO = 249;
+const int Mod_BASE_VIAL_CREADO = 250;
+const int Mod_BASE_HIERBA_CREADA = 253;
+
 //////////////////////////// PC variable names /////////////////////////////////
 
 const string Mod_WAS_FIRST_PC_INITIALIZATION_AFTER_MODULE_RESET_DONE = "ModWFIAMRD"; // [boolean] Se asume que se pone en FALSE cuando se resetea el módulo. Es puesto en TRUE al comienzo de "Mod_onEnter"
@@ -61,6 +69,11 @@ int Mod_esItemHabilitadoEquipar( object item ) {
             || itemType == BASE_ITEM_ENCHANTED_WAND
             || itemType == BASE_ITEM_ENCHANTED_POTION
             || itemType == BASE_ITEM_ENCHANTED_SCROLL
+            || itemType == Mod_BASE_VARA_CREADA
+            || itemType == Mod_BASE_BASTON_CREADO
+            || itemType == Mod_BASE_CETRO_CREADO
+            || itemType == Mod_BASE_VIAL_CREADO
+            || itemType == Mod_BASE_HIERBA_CREADA
         ;
     }
 }

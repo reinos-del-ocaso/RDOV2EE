@@ -1,4 +1,4 @@
-# Arreglos de criaturas (rs_ade.nss) - generado de 9bad39d4
+# Arreglos de criaturas (rs_ade.nss) - generado de 86e8c0b6
 
 Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ver references/rs-sge.md.
 
@@ -140,9 +140,9 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_EsterosCentrales_Camino_getVariado` | 2503 | 2,4,6,9 | 4 | rs_ade, sgeesteroscent |
 | `ADE_Benzor_Trommel_getVariado` | 2517 | 7,8,9,15 | 6 | rs_ade, sgetrommel |
 | `ADE_Merc_HuBarb_get` | 2537 | 3,5,7,9,12,14,17 | 14 | rs_ade, rs_fge_inc |
-| `ADE_Merc_HuFight_get` | 2560 | 3,5,7,10,12,15,18 | 14 | rs_ade, rs_fge_inc |
+| `ADE_Merc_HuFight_get` | 2560 | 3,5,7,10,12,15,18 | 14 | qst_ase_band, rs_ade, rs_fge_inc |
 | `ADE_Merc_HuSorc_get` | 2583 | 3,5,7,9,12,14,16 | 14 | rs_ade, rs_fge_inc |
-| `ADE_Merc_HuRogue_get` | 2606 | 3,5,7,9,11,13,16 | 28 | rs_ade, rs_fge_inc |
+| `ADE_Merc_HuRogue_get` | 2606 | 3,5,7,9,11,13,16 | 28 | qst_ase_band, rs_ade, rs_fge_inc |
 | `ADE_Halflings_Fighter_getMelee` | 2643 | 3,5,7,10,12,15,18 | 14 | rs_ade |
 | `ADE_Merc_HOrcBarbarians_get` | 2666 | 4,6,8,10,13,16,18 | 28 | rs_ade, rs_fge_inc |
 | `ADE_Merc_HOrcSorcerer_get` | 2703 | 4,6,8,10,13,16,18 | 14 | rs_ade, rs_fge_inc |

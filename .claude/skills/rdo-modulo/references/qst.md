@@ -164,6 +164,19 @@ Encuentro aparte de las misiones de NPC (sin ranura ni diario; avisos por chat y
 ## Grupos de mercenarios (`qst_mer_inc`, 12/2026, sin probar en juego)
 `MER_onEnter` (desde `qst_nino_enter`): 1% en areas con spawn que no son ruta/camino. A los 15 s, 4 `party*` junto a una criatura del spawn (al menos uno letra b o e). Nivel = CR efectivo (minimo 4; `LevelUpHenchman` completa entre niveles de blueprint). Faccion mercader, tag del spawn, sin XP/oro/botin. El primero es el lider: saluda (`MER_pulso`) y al hablarle abre `qst_mer` con un relato de ida o vuelta (de a un PJ). Los demas lo derivan. `OnDialogue` = `qst_onconv` (`MERnpc`; los gritos van a `x2_def_onconv`). Debug: `qst_debug_forzar` tipo 7.
 
+## Mercenario herido (`qst_ase_inc`, prefijo `ASE_`, 12/2026, sin probar en juego)
+Bandidos a punto de matar a un mercenario derribado, entre sus companeros muertos.
+- **Disparo**: `qst_nino_enter` -> `ASE_onEnter`: 2 % en areas con spawn que NO son ruta (`AMB_esRuta`), PASIVAS, libres (`QST_areaLibre`), CR efectivo >= 5 (los bandidos mas flojos son CR 3) y sin otros grupos. Una semana real sin repetir por personaje (tabla `qst_ase(clave, hasta)`), que corre desde que la escena empieza, no desde que se crea. Debug: `qst_debug_forzar` tipo 8.
+- **Lugar** (`ASE_buscarLugar`): a 25-40 m de la entrada, hacia el centro del mapa; todo el circulo (8 puntos a 2,5 m y 8 a 5,5 m) caminable y con desnivel maximo `AMB_DESNIVEL`, y a 2 m como mucho de la altura del PJ. Prefiere linea de vision; bajo techo es obligatoria.
+- **Escena**: el area se marca como la del mercader (`QSTid`, `*Orig`, ACTIVA) y se devuelve con `QST_deshacerZona` cuando se vacia. Los 3-4 bandidos los crea `qst_ase_band` (aparte porque `RS_ADE` es muy grande): cada uno aporta ~1/N de un encuentro del CR efectivo; dan XP y botin normales. Faccion mercader hasta que se rompe el trato. Los cuerpos son `party*` sin botin (`ASEm<i>`). El herido esta derribado con `EffectKnockdown` (etiqueta `ASEderribo`), respaldo `ReplaceObjectAnimation` a `kdfntps`; es plot hasta que se decide su suerte.
+- **Pulso** (`ASE_pulso`, en el area, cada 1 s), `ASEfase`: 1 espera a que un PJ los perciba, 2 charla (una frase cada 5 s; a los 30 s lo matan y se van; con la ventana abierta el tiempo se detiene hasta 45 s), 3 pelea, 4 salvado, 5 fin. A 10 m del jefe se abre sola la ventana `qst_ase` (no si el PJ va oculto).
+- **Negociar** (`ASE_negociar`): d20 + Persuadir/Enganar/Intimidar contra 10 + CR. Exito: se van; por 10 o mas dejan 250-500 de oro fijo. Fallo: solo queda atacar o irse (`ASEultima`). Fallo por 10 o mas: matan al herido y atacan.
+- **Viaje** (`ASEviaje` en el mercenario, asociado sin IA, huye con `QST_huirDeHostiles`): a cualquier `ASE_esCiudad` (`QSTciudad` o lista `ASE_CIUDADES`; las posadas no cuentan). Paga 300 XP por mapa de distancia a la ciudad mas cercana, a cada miembro presente. `ASE_alEntrar`: emboscadas como las del mensajero (20 % por mapa nuevo, 2 normales y 1 con jefe) y bloquea los otros encuentros de `qst_nino_enter`.
+- **Hito**: al cumplir, `RDO_hitoPoner(pc, RDO_HITO_DETUVO_ASESINATO)`.
+
+## Hitos permanentes del personaje (`rdo_hito_inc`)
+Tabla `rdo_hitos(clave, hito, veces, fecha)` en `rdo_misiones`. `RDO_hitoPoner(pc, hito)` y `RDO_hitoVeces(pc, hito)` (0 = nunca). Para que los NPC reaccionen a lo que hizo un PJ. Agregar ahi las constantes nuevas.
+
 ## Cuadro abierto (`rdo_habla_inc`)
 Despues de `NuiCreate` llamar `RDO_gestoHablar(npc, pc, idVentana)`: gesto de hablar mientras siga abierta. Todo ciclo que llame la atencion (frase o acercarse) debe saltearse si `RDO_hablando(npc)`. Usado en oferta, entrega, rescate, mensajero, nino y mercenarios.
 
