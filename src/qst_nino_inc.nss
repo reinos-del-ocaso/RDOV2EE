@@ -96,12 +96,24 @@ void NIN_onDescanso( object pc ) {
     }
 }
 
-// La zona segura mas cercana (area con ciudad del grafo) y su distancia en "NINdist" del modulo (-1 si no hay).
+// (12/2026) Zona segura: ciudad, area "seguro" o cualquier area sin encuentros (CR 0, como una posada). Antes solo contaban
+// las ciudades y el nino podia aparecer pegado a El Troll Ebrio. El CR es el guardado en el grafo al cargar el modulo:
+// el del area cambia mientras un encuentro le apaga el spawn y no sirve para esto.
+int NIN_esSegura( object a );
+int NIN_esSegura( object a ) {
+    if( GetLocalInt( a, "QSTciudad" ) || GetLocalInt( a, "seguro" ) )
+        return TRUE;
+    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT cr FROM qst_area WHERE ref = @r;" );
+    SqlBindString( q, "@r", GetResRef( a ) );
+    return SqlStep( q ) && SqlGetInt( q, 0 ) <= 0;
+}
+
+// La zona segura mas cercana (NIN_esSegura, por el grafo) y su distancia en "NINdist" del modulo (-1 si no hay).
 object NIN_ciudadCercana( object origen );
 object NIN_ciudadCercana( object origen ) {
     object oMod = GetModule();
     SetLocalInt( oMod, "NINdist", -1 );
-    if( GetLocalInt( origen, "QSTciudad" ) ) {
+    if( NIN_esSegura( origen ) ) {
         SetLocalInt( oMod, "NINdist", 0 );
         return origen;
     }
@@ -112,7 +124,7 @@ object NIN_ciudadCercana( object origen ) {
     SqlBindInt( q, "@max", NIN_DIST_MAX );
     while( SqlStep( q ) ) {
         object a = GetLocalObject( oMod, "QSTA_" + SqlGetString( q, 0 ) );
-        if( GetIsObjectValid( a ) && GetLocalInt( a, "QSTciudad" ) ) {
+        if( GetIsObjectValid( a ) && NIN_esSegura( a ) ) {
             SetLocalInt( oMod, "NINdist", SqlGetInt( q, 1 ) );
             return a;
         }
@@ -625,7 +637,7 @@ void NIN_pulso( string sId ) {
         if( GetLocalString( nino, "NINid" ) != sId ) return;
         if( GetArea( nino ) != GetLocalObject( nino, "NINareaUlt" ) ) {
             SetLocalObject( nino, "NINareaUlt", area );
-            if( GetLocalInt( area, "QSTciudad" ) ) {
+            if( NIN_esSegura( area ) ) {
                 if( !GetLocalInt( nino, "NINdemonio" ) || !NIN_revelar( nino, "Maldita sea... no pienso entrar ahí." ) )
                     NIN_llegar( nino );
                 return;
