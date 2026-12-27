@@ -1,5 +1,12 @@
 // Reinos del Ocaso - Heal y Harm con reglas de mesa (3.5)
 
+// Penalidad que viene con un conjuro beneficioso (Agrandar, etc.): se respeta
+int RDO_healEsBeneficioso(effect e)
+{
+    int nSpell = GetEffectSpellId(e);
+    return nSpell >= 0 && Get2DAString("spells", "HostileSetting", nSpell) == "0";
+}
+
 // Lo que quita Heal ademas de curar. No quita niveles negativos.
 void RDO_healRestaura(object oTarget)
 {
@@ -7,7 +14,8 @@ void RDO_healRestaura(object oTarget)
     while(GetIsEffectValid(e))
     {
         int nTipo = GetEffectType(e);
-        if(nTipo == EFFECT_TYPE_ABILITY_DECREASE || nTipo == EFFECT_TYPE_BLINDNESS
+        if((nTipo == EFFECT_TYPE_ABILITY_DECREASE && !RDO_healEsBeneficioso(e))
+        || nTipo == EFFECT_TYPE_BLINDNESS
         || nTipo == EFFECT_TYPE_DEAF     || nTipo == EFFECT_TYPE_DISEASE
         || nTipo == EFFECT_TYPE_POISON   || nTipo == EFFECT_TYPE_CONFUSED
         || nTipo == EFFECT_TYPE_DAZED    || nTipo == EFFECT_TYPE_STUNNED)
