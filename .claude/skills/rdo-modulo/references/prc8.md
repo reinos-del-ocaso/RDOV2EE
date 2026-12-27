@@ -122,5 +122,5 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 ## armor.2da (12/2026)
 - La tabla efectiva venia de `rdo_top_v1g` (2do hak): armadura completa (fila 8) con 45 % de fallo arcano. El `rdo2da.hak` viejo (pre PRC8) la tenia en 35 %, que es lo que quiere el responsable.
 - Se agrego `armor.2da` a `rdo_2da_prc8` (1er hak, gana): copia de la de `rdo_top_v1g` con la fila 8 en 35 %. Respaldo: `rdo-trabajo/hak/foco/rdo_2da_prc8_antes_armadura.hak`.
-- BASEITEMSTATREF de las filas 2-8 apunta a lineas nuevas del tlk propio (`rdo_prc8.tlk`, indices 93020-93026, strref 16777216+i): los textos del dialog.tlk base mostraban destreza/penalizador/fallo del juego base, no los de RDO. La fila 0 y 1 coinciden y siguen en 5411/5432.
-- El tlk nuevo se dejo en `rdo-trabajo/hak/foco/rdo_prc8.tlk` (la carpeta `NWN/tlk` es solo lectura para Claude); el responsable lo copia a `NWN/tlk`.
+- BASEITEMSTATREF de las filas 2-8 apunta a lineas nuevas del tlk propio (`rdo_prc8.tlk`, indices 93368-93374, strref 16777216+i): los textos del dialog.tlk base mostraban destreza/penalizador/fallo del juego base, no los de RDO. La fila 0 y 1 coinciden y siguen en 5411/5432.
+- OJO: la base mas nueva del tlk es `rdo-trabajo/tlk/rdo_prc8.tlk` (y del hak `rdo-trabajo/hak/`), NO `NWN/tlk` ni `NWN/hak` (vivos, mas viejos). Antes de editar un tlk/hak comparar los tres. La version con armaduras esta en `rdo-trabajo/hak/foco/` (tlk y hak); el responsable la copia a `NWN`.
