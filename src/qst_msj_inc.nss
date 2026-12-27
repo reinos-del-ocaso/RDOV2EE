@@ -638,6 +638,18 @@ void QST_msjResultadoDar( object pc, object npc ) {
     }
 }
 
+// (12/2026) Se va cuando el PJ cierra el cuadro o se aleja; como maximo espera un minuto.
+void QST_msjResultadoIrse( object npc, int nIntento = 0 );
+void QST_msjResultadoIrse( object npc, int nIntento = 0 ) {
+    if( !GetIsObjectValid( npc ) )
+        return;
+    if( nIntento < 30 && RDO_hablando( npc ) ) {
+        DelayCommand( 2.0, QST_msjResultadoIrse( npc, nIntento + 1 ) );
+        return;
+    }
+    QST_escDespedir( npc );
+}
+
 // El mensajero del resultado corre hacia el PJ y, al llegar (o si no puede), se lo dice.
 void QST_msjResultadoPulso( object npc, object pc, int nPulso );
 void QST_msjResultadoPulso( object npc, object pc, int nPulso ) {
@@ -652,7 +664,7 @@ void QST_msjResultadoPulso( object npc, object pc, int nPulso ) {
         AssignCommand( npc, SetFacingPoint( GetPosition( pc ) ) );
         QST_msjResultadoDar( pc, npc );
         DeleteLocalObject( pc, "QSTmsjPortador" );
-        DelayCommand( 8.0, QST_escDespedir( npc ) );
+        DelayCommand( 4.0, QST_msjResultadoIrse( npc ) );
         return;
     }
     AssignCommand( npc, ClearAllActions( TRUE ) );

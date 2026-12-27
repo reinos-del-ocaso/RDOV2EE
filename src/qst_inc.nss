@@ -2880,6 +2880,7 @@ void QST_escDespedir( object o ) {
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "" );
     DeleteLocalObject( o, "QSTprincipal" );
     DeleteLocalObject( o, "QSTotro" );
+    DeleteLocalInt( o, "HABtok" ); // (12/2026) corta el gesto de hablar (rdo_habla_inc): con el cuadro abierto lo frenaba cada 2 s y no se iba
     SetPlotFlag( o, FALSE );
     AssignCommand( o, SetIsDestroyable( TRUE, FALSE, FALSE ) );
     if( GetIsDead( o ) ) {
