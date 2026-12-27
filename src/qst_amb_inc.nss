@@ -11,6 +11,7 @@
 #include "location_tools"
 
 const int    AMB_PROB            = 2;
+const float  AMB_DESNIVEL        = 0.75; // diferencia de altura maxima entre carreta, mercader y caballos
 const string AMB_MERCADER        = "vendedor";
 const string AMB_CARRETA         = "zep_wagon001";
 const string AMB_CABALLO         = "caballo90";
@@ -216,12 +217,59 @@ int AMB_crearMercenarios( object area, string sId, location lPc, int nCr ) {
     return n;
 }
 
+// Punto a ( adelante, lado ) del PJ, apoyado en el suelo
+location AMB_enSuelo( location lPc, float fAdel, float fLado, float fGiro );
+location AMB_enSuelo( location lPc, float fAdel, float fLado, float fGiro ) {
+    location l = Location_createRelative( lPc, fAdel, fLado, fGiro );
+    vector v = GetPositionFromLocation( l );
+    v.z = GetGroundHeight( l );
+    return Location( GetAreaFromLocation( l ), v, GetFacingFromLocation( l ) );
+}
+
+// TRUE si la carreta, el mercader y los dos caballos quedan en suelo caminable y a la misma altura (desnivel max AMB_DESNIVEL)
+int AMB_lugarBueno( location lPc, float fAdel, float fLado );
+int AMB_lugarBueno( location lPc, float fAdel, float fLado ) {
+    object area = GetAreaFromLocation( lPc );
+    float fAncho = GetAreaSize( AREA_WIDTH, area ) * 10.0;
+    float fAlto = GetAreaSize( AREA_HEIGHT, area ) * 10.0;
+    float fBase = GetGroundHeight( Location_createRelative( lPc, 20.0 + fAdel, fLado, 0.0 ) );
+    int i;
+    for( i = 0; i < 4; i++ ) {
+        float a = i == 0 ? 20.0 : ( i == 1 ? 17.0 : 26.0 );
+        float t = i == 0 ? 0.0 : ( i == 1 ? 2.5 : ( i == 2 ? 1.0 : -1.0 ) );
+        location l = Location_createRelative( lPc, a + fAdel, t + fLado, 0.0 );
+        vector v = GetPositionFromLocation( l );
+        if( v.x < 0.0 || v.y < 0.0 || v.x > fAncho || v.y > fAlto )
+            return FALSE;
+        if( Get2DAString( "surfacemat", "Walk", GetSurfaceMaterial( l ) ) != "1" )
+            return FALSE;
+        if( fabs( GetGroundHeight( l ) - fBase ) > AMB_DESNIVEL )
+            return FALSE;
+    }
+    return TRUE;
+}
+
 int AMB_crear( object area, object pc );
 int AMB_crear( object area, object pc ) {
     int nCr = GetLocalInt( area, RS_crArea_PN ); // CR real del mapa (sin el factor de transito)
     location lPc = GetLocation( pc );
-    location lCarreta = Location_createRelative( lPc, 20.0, 0.0, 180.0 ); // en el camino, delante de quien entra; la carreta esta girada 180
-    location lNpc = Location_createRelative( lPc, 17.0, 2.5, 180.0 );
+    // buscar un lugar parejo delante de quien entra, corriendo el conjunto si hace falta
+    float fAdel = 0.0;
+    float fLado = 0.0;
+    int bOk = FALSE;
+    int k;
+    for( k = 0; k < 15 && !bOk; k++ ) {
+        int a = k / 3;
+        fAdel = a == 0 ? 0.0 : ( a == 1 ? -4.0 : ( a == 2 ? 4.0 : ( a == 3 ? 8.0 : 12.0 ) ) );
+        fLado = k % 3 == 0 ? 0.0 : ( k % 3 == 1 ? 3.0 : -3.0 );
+        bOk = AMB_lugarBueno( lPc, fAdel, fLado );
+    }
+    if( !bOk ) {
+        AMB_log( area, "NO sale, no hay un lugar parejo para la carreta y los caballos" );
+        return FALSE;
+    }
+    location lCarreta = AMB_enSuelo( lPc, 20.0 + fAdel, fLado, 180.0 ); // en el camino, delante de quien entra; la carreta esta girada 180
+    location lNpc = AMB_enSuelo( lPc, 17.0 + fAdel, 2.5 + fLado, 180.0 );
     string sId = "AMB" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
     // mercenarios de posada, en la faccion de los mercaderes
     int n = AMB_crearMercenarios( area, sId, lPc, nCr );
@@ -255,8 +303,8 @@ int AMB_crear( object area, object pc ) {
     // mercader, carreta, caballos y tienda
     object npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, lNpc, FALSE, "AMBmercader" );
     object oCarreta = CreateObject( OBJECT_TYPE_PLACEABLE, AMB_CARRETA, lCarreta );
-    object oCab1 = CreateObject( OBJECT_TYPE_CREATURE, AMB_CABALLO, Location_createRelative( lPc, 26.0, 1.0, 0.0 ) );
-    object oCab2 = CreateObject( OBJECT_TYPE_CREATURE, AMB_CABALLO, Location_createRelative( lPc, 26.0, -1.0, 0.0 ) );
+    object oCab1 = CreateObject( OBJECT_TYPE_CREATURE, AMB_CABALLO, AMB_enSuelo( lPc, 26.0 + fAdel, 1.0 + fLado, 0.0 ) );
+    object oCab2 = CreateObject( OBJECT_TYPE_CREATURE, AMB_CABALLO, AMB_enSuelo( lPc, 26.0 + fAdel, -1.0 + fLado, 0.0 ) );
     object oTienda = CreateObject( OBJECT_TYPE_STORE, AMB_TIENDA_BASE, lNpc, FALSE, "AMBtienda" );
     if( !GetIsObjectValid( npc ) || !GetIsObjectValid( oTienda ) ) {
         AMB_log( area, "NO sale, fallo la creacion de: " + ( GetIsObjectValid( npc ) ? "" : "mercader (" + AMB_MERCADER + ") " ) + ( GetIsObjectValid( oTienda ) ? "" : "tienda (" + AMB_TIENDA_BASE + ")" ) );

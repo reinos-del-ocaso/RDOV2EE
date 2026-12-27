@@ -12,6 +12,7 @@
 //:: Created On: Jan 7, 2002
 //:://////////////////////////////////////////////
 #include "spinc_common"
+#include "rdo_heal_inc"
 #include "x2_inc_spellhook"
 
 void main()
@@ -42,14 +43,15 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     //Search for negative effects
     while(GetIsEffectValid(eBad))
     {
-        if (GetEffectType(eBad) == EFFECT_TYPE_ABILITY_DECREASE ||
+        if (!RDO_healEsBeneficioso(eBad) &&
+           (GetEffectType(eBad) == EFFECT_TYPE_ABILITY_DECREASE ||
             GetEffectType(eBad) == EFFECT_TYPE_AC_DECREASE ||
             GetEffectType(eBad) == EFFECT_TYPE_ATTACK_DECREASE ||
             GetEffectType(eBad) == EFFECT_TYPE_DAMAGE_DECREASE ||
             GetEffectType(eBad) == EFFECT_TYPE_DAMAGE_IMMUNITY_DECREASE ||
             GetEffectType(eBad) == EFFECT_TYPE_SAVING_THROW_DECREASE ||
             GetEffectType(eBad) == EFFECT_TYPE_SPELL_RESISTANCE_DECREASE ||
-            GetEffectType(eBad) == EFFECT_TYPE_SKILL_DECREASE)
+            GetEffectType(eBad) == EFFECT_TYPE_SKILL_DECREASE))
         {
             // Nota por Dragoncin: esto evita que este conjuro quite efectos aplicados por
             // sistemas del modulo

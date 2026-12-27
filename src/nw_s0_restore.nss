@@ -14,6 +14,7 @@
 //:: VFX Pass By: Preston W, On: June 22, 2001
 
 #include "spinc_common"
+#include "rdo_heal_inc"
 #include "x2_inc_spellhook"
 
 void main()
@@ -46,7 +47,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     //Search for negative effects
     while(GetIsEffectValid(eBad))
     {
-        if (GetEffectType(eBad) == EFFECT_TYPE_ABILITY_DECREASE ||
+        if (!RDO_healEsBeneficioso(eBad) &&
+           (GetEffectType(eBad) == EFFECT_TYPE_ABILITY_DECREASE ||
             GetEffectType(eBad) == EFFECT_TYPE_AC_DECREASE ||
             GetEffectType(eBad) == EFFECT_TYPE_ATTACK_DECREASE ||
             GetEffectType(eBad) == EFFECT_TYPE_DAMAGE_DECREASE ||
@@ -57,7 +59,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
             GetEffectType(eBad) == EFFECT_TYPE_BLINDNESS ||
             GetEffectType(eBad) == EFFECT_TYPE_DEAF ||
             GetEffectType(eBad) == EFFECT_TYPE_PARALYZE ||
-            GetEffectType(eBad) == EFFECT_TYPE_NEGATIVELEVEL)
+            GetEffectType(eBad) == EFFECT_TYPE_NEGATIVELEVEL))
             {
                 // Nota por Dragoncin: esto evita que este conjuro quite efectos aplicados por
                 // sistemas del modulo

@@ -138,5 +138,5 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 
 ## Heal / Mass Heal / Harm (reglas de mesa)
 - `rdo_heal_inc.nss`, `nw_s0_heal`, `nw_s0_masheal`, `nw_s0_harm`. 10 pg por nivel de lanzador; tope 150 (Mass Heal 250).
-- Heal y Mass Heal quitan bajas de característica, ceguera, sordera, enfermedad, veneno, confusión, aturdimiento (no niveles negativos). Respeta las bajas de característica de conjuros con `HostileSetting` 0 en spells.2da (Agrandar, etc.). Contra no muertos: como Harm (Voluntad mitad, no baja de 1 pg).
+- Heal y Mass Heal quitan bajas de característica, ceguera, sordera, enfermedad, veneno, confusión, aturdimiento (no niveles negativos). Restauración (las tres) usa el mismo filtro de conjuros beneficiosos. Respeta las bajas de característica de conjuros con `HostileSetting` 0 en spells.2da (Agrandar, etc.). Contra no muertos: como Harm (Voluntad mitad, no baja de 1 pg).
 - `nw_s0_healharm` (Greater/Mass Harm) es del PRC, sin tocar.
