@@ -211,6 +211,26 @@ void RDO_mostrar( object oGuardia ) {
     SetPlotFlag( oGuardia, GetLocalInt( oGuardia, "RDOclPlot" ) );
 }
 
+// (12/2026) Corta la pelea de los NPC pacificos del area con 'o' (fuego amigo, una rencilla previa): sin esto los
+// guardias le pegan sin parar al clerigo protegido, o vuelven a matar al que acaba de revivir.
+void RDO_calmar( object oArea, object o ) {
+    object c = GetFirstObjectInArea( oArea );
+    while( GetIsObjectValid( c ) ) {
+        if( c != o && GetObjectType( c ) == OBJECT_TYPE_CREATURE && !GetIsPC( c ) && !GetIsDead( c )
+            && !GetIsObjectValid( GetMaster( c ) ) && !GetIsDMPossessed( c )
+            && ( RDO_ciudadGuardia( c ) != "" || GetStandardFactionReputation( STANDARD_FACTION_DEFENDER, c ) >= 50 )
+            && ( GetAttackTarget( c ) == o || GetIsEnemy( o, c ) || GetIsEnemy( c, o ) ) ) {
+            ClearPersonalReputation( o, c );
+            ClearPersonalReputation( c, o );
+            SetIsTemporaryFriend( o, c, TRUE, 120.0 );
+            SetIsTemporaryFriend( c, o, TRUE, 120.0 );
+            if( GetAttackTarget( c ) == o )
+                AssignCommand( c, ClearAllActions( TRUE ) );
+        }
+        c = GetNextObjectInArea( oArea );
+    }
+}
+
 object RDO_crearClerigo( string sCiudad, location l ) {
     string sResref = "milmatercler08m", sNombre = "Clérigo de Ilmater";
     if( sCiudad == "bro" )
@@ -235,6 +255,11 @@ object RDO_crearClerigo( string sCiudad, location l ) {
     SetLocalInt( o, "RDOrevivido", TRUE ); // sin premio
     SetPlotFlag( o, TRUE );                // no se lo puede atacar ni matar
     SetLootable( o, FALSE );
+    // sin IA de combate: solo camina y revive (si peleaba, sus conjuros de area ponian a los guardias en su contra)
+    int e;
+    for( e = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; e <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; e++ )
+        if( e != EVENT_SCRIPT_CREATURE_ON_DEATH && e != EVENT_SCRIPT_CREATURE_ON_SPAWN_IN )
+            SetEventScript( o, e, "" );
     return o;
 }
 
@@ -312,6 +337,7 @@ void RDO_paso( object oArea ) {
             AssignCommand( oGuardia, JumpToLocation( lSalida ) );
             RDO_mostrar( oGuardia );
             oClerigo = RDO_crearClerigo( GetLocalString( oArea, "RDOclCiudad" ), lSalida );
+            ChangeFaction( oClerigo, oGuardia );
             SetLocalObject( oArea, "RDOclClerigo", oClerigo );
             object oCaido = RDO_proximoCaido( oArea, oClerigo );
             if( GetIsObjectValid( oCaido ) )
@@ -323,14 +349,14 @@ void RDO_paso( object oArea ) {
     else if( nEstado == RDO_CL_REVIVE ) {
         if( !GetIsObjectValid( oClerigo ) || GetIsDead( oClerigo ) )
             RDO_estado( oArea, RDO_CL_BUSCA ); // cayo el clerigo: hay que ir por otro
-        else if( GetIsInCombat( oClerigo ) )
-            SetLocalInt( oArea, "RDOclTick", nTick - 1 );
-        else {
+        else { // aunque lo ataquen sigue: esta protegido, y esperar a que termine la pelea lo dejaba trabado
+            RDO_calmar( oArea, oClerigo );
             object oCaido = GetLocalObject( oArea, "RDOclLanza" );
             if( GetIsObjectValid( oCaido ) ) {
                 DeleteLocalObject( oArea, "RDOclLanza" );
                 SetLocalInt( oCaido, "RDOclIntentos", GetLocalInt( oCaido, "RDOclIntentos" ) + 1 );
                 RDO_revivir( oCaido );
+                DelayCommand( 1.0, RDO_calmar( oArea, oCaido ) );
                 SetLocalInt( oArea, "RDOclTick", 0 );
             }
             else {

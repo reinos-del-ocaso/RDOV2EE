@@ -518,10 +518,11 @@ void QST_grafoArea( object a ) {
     object oMod = GetModule();
     string sRef = GetResRef( a );
     SetLocalObject( oMod, "QSTA_" + sRef, a );
-    sqlquery q = SqlPrepareQueryObject( oMod, "INSERT OR REPLACE INTO qst_area(ref, cr, sge) VALUES(@r, @c, @s);" );
+    sqlquery q = SqlPrepareQueryObject( oMod, "INSERT OR REPLACE INTO qst_area(ref, cr, sge, camino) VALUES(@r, @c, @s, @k);" );
     SqlBindString( q, "@r", sRef );
     SqlBindInt( q, "@c", QST_crEfectivo( a ) ); // CR real de sus encuentros (con el fta)
     SqlBindString( q, "@s", GetLocalString( a, RS_sge_PN ) );
+    SqlBindInt( q, "@k", GetLocalInt( a, "RDOcamino" ) || GetLocalInt( a, RS_crArea_PN ) <= 0 || GetTag( a ) == "Mror" ); // por donde van las patrullas
     SqlStep( q );
     object o = GetFirstObjectInArea( a );
     while( GetIsObjectValid( o ) ) {
@@ -579,7 +580,7 @@ void QST_grafoLote( int nDesde ) {
 void QST_grafoConstruir();
 void QST_grafoConstruir() {
     object oMod = GetModule();
-    SqlStep( SqlPrepareQueryObject( oMod, "CREATE TABLE IF NOT EXISTS qst_area(ref TEXT PRIMARY KEY, cr INTEGER, sge TEXT);" ) );
+    SqlStep( SqlPrepareQueryObject( oMod, "CREATE TABLE IF NOT EXISTS qst_area(ref TEXT PRIMARY KEY, cr INTEGER, sge TEXT, camino INTEGER);" ) );
     SqlStep( SqlPrepareQueryObject( oMod, "CREATE TABLE IF NOT EXISTS qst_vec(a TEXT, b TEXT, PRIMARY KEY(a, b));" ) );
     SqlStep( SqlPrepareQueryObject( oMod, "CREATE TABLE IF NOT EXISTS qst_rumbo(a TEXT, b TEXT, r TEXT, PRIMARY KEY(a, b));" ) );
     int n = 0;
