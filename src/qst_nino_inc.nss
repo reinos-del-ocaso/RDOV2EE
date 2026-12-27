@@ -876,8 +876,8 @@ void NIN_onEnter( object area, object pc ) {
     int bDbg = QST_esDebug( pc );
     if( bDbg ) {
         QST_dbgLeer( pc );
-        if( GetLocalInt( pc, "QSTdbgTipo" ) == 6 )
-            return; // depurando el mercader ambulante
+        if( GetLocalInt( pc, "QSTdbgTipo" ) == 6 || GetLocalInt( pc, "QSTdbgTipo" ) == 8 )
+            return; // depurando el mercader ambulante o el mercenario herido
     }
     if( !bDbg ) {
         if( !GetLocalInt( pc, "NINlisto" ) )

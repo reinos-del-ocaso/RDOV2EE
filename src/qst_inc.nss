@@ -181,6 +181,8 @@ void QST_ocultarJefe( object area, object oJefe ); // (12/2026) definida junto a
 void NIN_hablar( object pc, object nino );
 void AMB_hablar( object pc, object npc ); // (12/2026) mercader ambulante (qst_amb_inc)
 void MER_hablar( object pc, object npc ); // qst_mer_inc
+void ASE_hablar( object pc, object npc ); // (12/2026) mercenario herido (qst_ase_inc)
+void ASE_onNui( object pc, object npc, string sElem );
 void NIN_onNui( object pc, object nino, string sElem );
 
 // (12/2026) Huida: si hay un hostil a menos de 20 m (una bola de fuego), corre en sentido contrario. Nino perdido y escolta.
@@ -3554,6 +3556,15 @@ void QST_onConversacion() {
             MER_hablar( oHablante, npc );
         return;
     }
+    if( GetLocalInt( npc, "ASEnpc" ) ) { // (12/2026) mercenario herido y sus bandidos (qst_ase_inc)
+        if( GetListenPatternNumber() != -1 ) {
+            if( npc != GetLocalObject( GetArea( npc ), "ASEherido" ) && !GetLocalInt( npc, "ASEviaje" ) )
+                ExecuteScript( "x2_def_onconv", npc ); // gritos de combate de los bandidos
+        }
+        else if( GetIsPC( oHablante ) )
+            ASE_hablar( oHablante, npc );
+        return;
+    }
     if( GetLocalInt( npc, "NINnpc" ) ) { // (12/2026) nino perdido (qst_nino_inc)
         if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
             NIN_hablar( oHablante, npc );
@@ -3639,6 +3650,10 @@ void QST_onNui() {
         NuiDestroy( pc, nTok );
         NIN_onNui( pc, npc, sElem );
     }
+    else if( GetStringLeft( sElem, 8 ) == "qst_ase_" ) { // (12/2026) mercenario herido
+        NuiDestroy( pc, nTok );
+        ASE_onNui( pc, npc, sElem );
+    }
     else if( GetStringLeft( sElem, 9 ) == "qst_resc_" ) {
         NuiDestroy( pc, nTok );
         int nResc = sElem == "qst_resc_pagar" ? 0 : ( sElem == "qst_resc_persuadir" ? 1 : ( sElem == "qst_resc_enganar" ? 2 : ( sElem == "qst_resc_intimidar" ? 3 : 4 ) ) );
@@ -3664,3 +3679,4 @@ void QST_onModuleLoad() {
 #include "qst_nino_inc" // (12/2026) mision del nino perdido
 #include "qst_amb_inc" // (12/2026) mercader ambulante
 #include "qst_mer_inc" // (12/2026) grupos de mercenarios
+#include "qst_ase_inc" // (12/2026) mercenario herido entre bandidos
