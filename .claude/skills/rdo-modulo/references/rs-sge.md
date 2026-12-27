@@ -84,3 +84,6 @@ Antes de tocar una tabla, correr el validador y comparar contra esta lista.
 
 ## Vida promedio con NWNX (12/2026)
 `rs_vida_inc.nss` (`RS_vida_ajustarAPromedio`): si `RDO_nwnxCreature()` (NWNX Creature cargado), baja la vida por nivel con `NWNX_Creature_SetMaxHitPointsByLevel` (via `RDO_vidaCambiar`) sin tocar Constitucion/Fortaleza; a los 0.3 s recalcula y, si NWNX no hizo efecto o quedo sobrante, sigue el metodo anterior (CON en la piel + Fortaleza). Variables de criatura: `RSvidaNx`, `RSvidaDan`. Excluir: `Boss`=1.
+
+### Puertas trabadas al volver (`rdo_puerta_inc`)
+`RS_onPcEntersArea` destraba la puerta por la que se llego (la que apunta al area anterior), para no quedar encerrado. Solo en areas cuyo OnEnter pasa por `RS_onPcEntersArea` (`def_area_onenter`, `entrada`).
