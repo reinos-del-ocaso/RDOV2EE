@@ -189,6 +189,16 @@ int QST_huirDeHostiles( object o ) {
         return FALSE;
     AssignCommand( o, ClearAllActions( TRUE ) );
     AssignCommand( o, ActionMoveAwayFromObject( h, TRUE, 30.0 ) );
+    if( QST_ahora() - GetLocalInt( o, "QSTgrito" ) >= 6 ) { // (12/2026) grita mientras escapa (nino y escolta)
+        SetLocalInt( o, "QSTgrito", QST_ahora() );
+        string s = "¡No me hagas daño! ¡Socorro!";
+        switch( Random( 4 ) ) {
+            case 0: s = "¡AAAH! ¡Aléjate, aléjate!"; break;
+            case 1: s = "¡Auxilio! ¡Que alguien me ayude!"; break;
+            case 2: s = "¡Nos va a matar! ¡Corre!"; break;
+        }
+        AssignCommand( o, SpeakString( s ) );
+    }
     return TRUE;
 }
 // (12/2026) Jefe oculto: mientras esta oculto, el OnEnter del area pasa a qst_jefe_enter (corre el original y lo revela

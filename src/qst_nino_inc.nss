@@ -15,6 +15,8 @@ const int    NIN_PROB_DEMONIO   = 10;
 const int    NIN_XP_POR_MAPA    = 200;
 const int    NIN_DIST_MIN       = 3;
 const int    NIN_DIST_REVELA    = 2;
+const int    NIN_SEG_MAPA       = 5;     // segundos tras cambiar de mapa antes de llegar o revelarse por distancia
+const float  NIN_SEG_TRANSFORMA = 3.5;   // entre la frase del demonio y la transformacion
 const int    NIN_DIST_MAX       = 30;
 const int    NIN_ENFRIA_EXITO   = 172800; // 2 dias reales
 const float  NIN_DIST_HUIDA     = 20.0;   // distancia de una bola de fuego
@@ -96,16 +98,17 @@ void NIN_onDescanso( object pc ) {
     }
 }
 
-// (12/2026) Zona segura: ciudad, area "seguro" o cualquier area sin encuentros (CR 0, como una posada). Antes solo contaban
-// las ciudades y el nino podia aparecer pegado a El Troll Ebrio. El CR es el guardado en el grafo al cargar el modulo:
-// el del area cambia mientras un encuentro le apaga el spawn y no sirve para esto.
+// (12/2026) Zona segura: ciudad (puertas), area "seguro" o una de las aldeas, barrios y posadas sin puerta de ciudad de la
+// lista. No alcanza con que el area no tenga encuentros: hay cuevas y alcantarillas sin spawn.
+const string NIN_AREAS_SEGURAS =
+    "|ornalpen|colinabria|area072|area125|benzormercad|bencityse1|bencityne1|bencityno1|broantiguo|bromerca|brotemple|broolddok" +
+    "|bronewdok|bropuertaocc|tobdistfortaleza|tobdisttemple|tobdistnorthgate" + // aldeas y barrios
+    "|posadacamino|33kktavern001|caminoinns|caminoinns002|caminoinns006|ponysur|ponysur001|ponysur002|posadabenin" +
+    "|vposadapuertovie|broposvipb|bensalty|eldescansodeltem|silentbird0|th_synd01|"; // posadas
+
 int NIN_esSegura( object a );
 int NIN_esSegura( object a ) {
-    if( GetLocalInt( a, "QSTciudad" ) || GetLocalInt( a, "seguro" ) )
-        return TRUE;
-    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT cr FROM qst_area WHERE ref = @r;" );
-    SqlBindString( q, "@r", GetResRef( a ) );
-    return SqlStep( q ) && SqlGetInt( q, 0 ) <= 0;
+    return GetLocalInt( a, "QSTciudad" ) || GetLocalInt( a, "seguro" ) || FindSubString( NIN_AREAS_SEGURAS, "|" + GetResRef( a ) + "|" ) >= 0;
 }
 
 // La zona segura mas cercana (NIN_esSegura, por el grafo) y su distancia en "NINdist" del modulo (-1 si no hay).
@@ -210,6 +213,22 @@ void NIN_restaurarArea( object area, int bSpawn ) {
 
 /////////////////////////////// textos /////////////////////////////////////////
 
+// (12/2026) Se llama "Niño" o "Niña" hasta que alguien le pregunta el nombre.
+int NIN_esNina( object nino );
+int NIN_esNina( object nino ) {
+    return GetGender( nino ) == GENDER_FEMALE;
+}
+
+// Como se lo nombra en los avisos: su nombre si ya lo dijo; si no, "el niño" / "la niña" (bMay: con mayuscula).
+string NIN_ref( object nino, int bMay = FALSE );
+string NIN_ref( object nino, int bMay = FALSE ) {
+    if( GetLocalInt( nino, "NINsabido" ) )
+        return GetName( nino );
+    if( bMay )
+        return NIN_esNina( nino ) ? "La niña" : "El niño";
+    return NIN_esNina( nino ) ? "la niña" : "el niño";
+}
+
 string NIN_historia( int n, object nino );
 string NIN_historia( int n, object nino ) {
     switch( n ) {
@@ -221,7 +240,7 @@ string NIN_historia( int n, object nino ) {
         case 6: return "Los chicos del pueblo me desafiaron a pasar la noche en el bosque. Oí aullidos y escapé... para el lado equivocado.";
         case 7: return "Mi carruaje volcó. Los guardias pelearon con algo enorme y yo huí entre los árboles. Mi familia pagará bien si me lleváis a salvo.";
         case 8: return "Me escapé de mi institutriz para ver la feria del pueblo y tomé un atajo. Fue una pésima idea, lo admito.";
-        case 9: return "Salí de cacería con mi tío. El caballo se espantó, me tiró al suelo y se fue al galope. Estoy solo desde entonces.";
+        case 9: return "Salí de cacería con mi tío. El caballo se espantó, me tiró al suelo y se fue al galope. Estoy " + ( NIN_esNina( nino ) ? "sola" : "solo" ) + " desde entonces.";
         case 10: return "Me raptaron para pedir un rescate a mi familia. Esta noche se emborracharon y logré escaparme. Por favor, no dejéis que me encuentren.";
     }
     return "Me perdí... y tengo mucho miedo.";
@@ -244,9 +263,9 @@ string NIN_pregunta( int n ) {
     return "Deja de fingir. Sé perfectamente lo que eres.";
 }
 
-string NIN_negativa( int n );
-string NIN_negativa( int n ) {
-    if( n == 0 ) return "¿Q-qué? Soy... soy solo un niño. Quiero volver a casa.";
+string NIN_negativa( int n, object nino );
+string NIN_negativa( int n, object nino ) {
+    if( n == 0 ) return "¿Q-qué? Soy... soy solo " + ( NIN_esNina( nino ) ? "una niña" : "un niño" ) + ". Quiero volver a casa.";
     return "¡No sé de qué hablas! Me estás asustando...";
 }
 
@@ -315,7 +334,7 @@ void NIN_terminar( object nino, int bDestruir ) {
 // Abandonado o muerto: grito en el area (no en todo el servidor).
 void NIN_gritoFinal( object nino );
 void NIN_gritoFinal( object nino ) {
-    NIN_avisarArea( GetArea( nino ), "A lo lejos se oye el grito desgarrador de un niño... que se apaga de golpe." );
+    NIN_avisarArea( GetArea( nino ), "A lo lejos se oye el grito desgarrador de " + ( NIN_esNina( nino ) ? "una niña" : "un niño" ) + "... que se apaga de golpe." );
     NIN_terminar( nino, TRUE );
 }
 
@@ -327,7 +346,7 @@ void NIN_llegar( object nino ) {
     while( GetIsObjectValid( c ) ) {
         if( GetArea( c ) == area && NIN_esMiembro( nino, c ) ) {
             Experience_dar( c, nXp );
-            SendMessageToPC( c, "Misión cumplida: " + GetName( nino ) + " está a salvo. Recibes " + IntToString( nXp ) + " de experiencia." );
+            SendMessageToPC( c, "Misión cumplida: " + NIN_ref( nino, TRUE ) + " está a salvo. Recibes " + IntToString( nXp ) + " de experiencia." );
             NIN_enfriar( c );
         }
         c = GetNextPC();
@@ -352,12 +371,27 @@ void NIN_limpiarDemonio( object area, string sId ) {
 
 // Revela al demonio en el lugar del nino. FALSE si no se pudo (area ocupada por otra mision o sin criatura del SGE): se reintenta.
 int NIN_revelar( object nino, string sFrase );
+void NIN_transformar( object nino, string sFrase );
+
+// Dice la frase y a los NIN_SEG_TRANSFORMA segundos se transforma (NIN_transformar).
 int NIN_revelar( object nino, string sFrase ) {
-    if( GetLocalInt( nino, "NINrevelado" ) || !GetLocalInt( nino, "NINdemonio" ) )
+    if( !GetIsObjectValid( nino ) || GetLocalInt( nino, "NINrevelado" ) || GetLocalString( nino, "NINid" ) == "" )
         return FALSE;
+    if( GetLocalInt( nino, "NINrevelando" ) )
+        return TRUE;
+    SetLocalInt( nino, "NINrevelando", TRUE );
+    SetPlotFlag( nino, TRUE );
+    AssignCommand( nino, ClearAllActions( TRUE ) );
+    AssignCommand( nino, SpeakString( sFrase ) );
+    NIN_avisarArea( GetArea( nino ), GetName( nino ) + ": " + sFrase );
+    AssignCommand( GetModule(), DelayCommand( NIN_SEG_TRANSFORMA, NIN_transformar( nino, sFrase ) ) );
+    return TRUE;
+}
+
+void NIN_transformar( object nino, string sFrase ) {
+    if( !GetIsObjectValid( nino ) || GetLocalString( nino, "NINid" ) == "" )
+        return;
     object area = GetArea( nino );
-    if( GetLocalString( area, "QSTid" ) != "" || GetLocalInt( area, "QSTcazaAlt" ) || GetLocalInt( area, "QSTescApag" ) || GetLocalString( area, "TABid" ) != "" )
-        return FALSE;
     string sId = GetLocalString( nino, "NINid" );
     object pc = GetMaster( nino );
     if( !GetIsObjectValid( pc ) ) pc = GetLocalObject( nino, "NINpj" );
@@ -371,6 +405,10 @@ int NIN_revelar( object nino, string sFrase ) {
     if( GetLocalObject( area, "NINnino" ) == nino ) // area de origen: primero vuelve su CR (el demonio se arma con el suyo)
         NIN_restaurarArea( area, FALSE );
     location l = GetLocation( nino );
+    if( GetIsObjectValid( pc ) && GetIsObjectValid( GetArea( pc ) ) && GetArea( pc ) != area ) { // se fueron mientras hablaba
+        area = GetArea( pc );
+        l = QST_ubicCerca( GetLocation( pc ), 6.0, IntToFloat( Random( 360 ) ) );
+    }
     SetLocalInt( area, "QSTcrForzado", NIN_nivelGrupo( pc ) + 2 );
     SetLocalInt( area, "QSTforzarSolo", TRUE );
     SetLocalInt( area, "QSTsinExtras", TRUE );
@@ -383,20 +421,23 @@ int NIN_revelar( object nino, string sFrase ) {
     DeleteLocalInt( area, "QSTforzarSolo" );
     DeleteLocalInt( area, "QSTsinExtras" );
     DeleteLocalLocation( area, "QSTjefeLoc" );
-    if( !GetIsObjectValid( oDem ) )
-        return FALSE;
+    if( !GetIsObjectValid( oDem ) ) { // no se pudo armar el demonio: sigue como un niño comun
+        DeleteLocalInt( nino, "NINrevelando" );
+        DeleteLocalInt( nino, "NINdemonio" );
+        SetPlotFlag( nino, FALSE );
+        DeleteLocalObject( nino, "NINareaUlt" );
+        return;
+    }
     SetLocalInt( nino, "NINrevelado", TRUE );
-    AssignCommand( nino, SpeakString( sFrase ) );
-    NIN_avisarArea( area, GetName( nino ) + ": " + sFrase );
     ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SUMMON_GATE ), l );
     ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), l );
     SetLocalString( oDem, "NINid", sId );
     SetLocalString( oDem, "NINmiembros", GetLocalString( nino, "NINmiembros" ) );
     SetLocalInt( oDem, "NINxp", NIN_XP_POR_MAPA * GetLocalInt( nino, "NINdist" ) );
-    NIN_avisarMiembros( nino, "¡No era un niño! Un demonio se alza entre el humo.", "¡Un demonio!" );
+    NIN_avisarMiembros( nino, "¡No era " + ( NIN_esNina( nino ) ? "una niña" : "un niño" ) + "! Un demonio se alza entre el humo.", "¡Un demonio!" );
     AssignCommand( area, DelayCommand( 1800.0, NIN_limpiarDemonio( area, sId ) ) ); // si nadie lo mata, la zona vuelve a la normalidad
+    SetPlotFlag( nino, FALSE );
     NIN_terminar( nino, TRUE );
-    return TRUE;
 }
 
 // Muerte de una criatura (qst_muerte, una vez por PJ en el area): el demonio paga la XP del viaje a cada miembro, una vez.
@@ -422,7 +463,7 @@ int NIN_onTeleport( object pc ) {
     object nino = GetLocalObject( pc, "NINnino" );
     if( !GetIsObjectValid( nino ) || !GetLocalInt( nino, "NINdemonio" ) || GetLocalInt( nino, "NINrevelado" ) )
         return FALSE;
-    SendMessageToPC( pc, GetName( nino ) + " contrarresta tu hechizo." );
+    SendMessageToPC( pc, "Algo en " + NIN_ref( nino ) + " contrarresta tu hechizo." );
     FloatingTextStringOnCreature( "¡Hechizo contrarrestado!", pc, FALSE );
     NIN_revelar( nino, "¿Creías que te dejaría escapar así de fácil?" );
     return TRUE;
@@ -430,8 +471,23 @@ int NIN_onTeleport( object pc ) {
 
 /////////////////////////////// ventana ///////////////////////////////////////////
 
+// (12/2026) Habla con uno a la vez: TRUE si otro PJ (distinto de pc) tiene abierta su ventana y sigue cerca.
+int NIN_ocupado( object nino, object pc );
+int NIN_ocupado( object nino, object pc ) {
+    object h = GetLocalObject( nino, "NINhablaCon" );
+    return GetIsObjectValid( h ) && h != pc && NuiFindWindow( h, "qst_nin" ) != 0 && GetArea( h ) == GetArea( nino )
+        && GetDistanceBetween( h, nino ) < 10.0;
+}
+
 void NIN_abrir( object pc, object nino );
 void NIN_abrir( object pc, object nino ) {
+    if( GetLocalInt( nino, "NINrevelando" ) )
+        return;
+    if( NIN_ocupado( nino, pc ) ) {
+        SendMessageToPC( pc, NIN_ref( nino, TRUE ) + " está hablando con " + GetName( GetLocalObject( nino, "NINhablaCon" ) ) + "." );
+        return;
+    }
+    SetLocalObject( nino, "NINhablaCon", pc );
     int nTok = NuiFindWindow( pc, "qst_nin" );
     if( nTok != 0 )
         NuiDestroy( pc, nTok );
@@ -451,9 +507,11 @@ void NIN_abrir( object pc, object nino ) {
     }
     else
         jCol = JsonArrayInsert( jCol, QST_boton( "qst_nin_ok", "Ya falta poco. Quédate cerca.", 550.0 ) );
+    if( !GetLocalInt( nino, "NINsabido" ) )
+        jCol = JsonArrayInsert( jCol, QST_boton( "qst_nin_nombre", "¿Cómo te llamas?", 550.0 ) );
     if( GetLocalInt( nino, "NINde_" + QST_clave( pc ) ) && !GetLocalInt( nino, "NINrevelado" ) )
         jCol = JsonArrayInsert( jCol, QST_boton( "qst_nin_preg", NIN_pregunta( GetLocalInt( nino, "NINpreg" ) ), 550.0 ) );
-    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( GetName( nino ) ), NuiRect( -1.0, -1.0, 580.0, 400.0 ),
+    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( GetName( nino ) ), NuiRect( -1.0, -1.0, 580.0, 450.0 ),
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
     NuiCreate( pc, jVentana, "qst_nin" );
     SetLocalObject( pc, "QSTnpcVentana", nino );
@@ -474,7 +532,7 @@ void NIN_aceptar( object pc, object nino ) {
             NIN_anotar( nino, c );
         c = GetNextPC();
     }
-    NIN_avisarMiembros( nino, "Misión: lleva a " + GetName( nino ) + " a la zona segura más cercana. Si muere, la misión fracasa.", "Nueva misión" );
+    NIN_avisarMiembros( nino, "Misión: " + NIN_ref( nino, TRUE ) + " tiene que llegar a la zona segura más cercana. Si muere, la misión fracasa.", "Nueva misión" );
     AssignCommand( nino, SpeakString( "¡Gracias! Me quedo cerquita, lo prometo." ) );
     float fVuelta = IntToFloat( 10 + Random( 11 ) ); // el SGE del area vuelve en 10 a 20 s
     AssignCommand( area, DelayCommand( fVuelta, NIN_restaurarArea( area, TRUE ) ) );
@@ -501,19 +559,29 @@ void NIN_preguntar( object pc, object nino ) {
     if( n >= 2 ) {
         if( NIN_revelar( nino, "Muy bien... ya no tiene sentido seguir fingiendo." ) )
             return;
-        SetLocalString( nino, "NINultima", NIN_negativa( 1 ) );
+        SetLocalString( nino, "NINultima", NIN_negativa( 1, nino ) );
     }
     else {
         SetLocalInt( nino, "NINpreg", n + 1 );
-        SetLocalString( nino, "NINultima", NIN_negativa( n ) );
+        SetLocalString( nino, "NINultima", NIN_negativa( n, nino ) );
     }
     NIN_abrir( pc, nino );
 }
 
 void NIN_onNui( object pc, object nino, string sElem );
 void NIN_onNui( object pc, object nino, string sElem ) {
-    if( !GetIsObjectValid( nino ) || GetLocalString( nino, "NINid" ) == "" )
+    if( !GetIsObjectValid( nino ) || GetLocalString( nino, "NINid" ) == "" || GetLocalInt( nino, "NINrevelando" )
+        || GetLocalObject( nino, "NINhablaCon" ) != pc )
         return;
+    if( sElem == "qst_nin_nombre" ) {
+        SetName( nino, GetLocalString( nino, "NINnombre" ) );
+        SetLocalInt( nino, "NINsabido", TRUE );
+        string sDice = "Me llamo " + GetLocalString( nino, "NINnombre" ) + ".";
+        AssignCommand( nino, SpeakString( sDice ) );
+        SetLocalString( nino, "NINultima", sDice );
+        NIN_abrir( pc, nino );
+        return;
+    }
     if( sElem == "qst_nin_llevar" ) NIN_aceptar( pc, nino );
     else if( sElem == "qst_nin_dejar" ) NIN_rechazar( pc, nino );
     else if( sElem == "qst_nin_preg" ) NIN_preguntar( pc, nino );
@@ -544,7 +612,7 @@ void NIN_hablar( object pc, object nino ) {
 // Senales del demonio (fases 1 y 2): Detectar el mal (habilita las preguntas), Vision verdadera; en la fase 2, un PJ bajo el 60 %.
 void NIN_senales( object nino );
 void NIN_senales( object nino ) {
-    if( !GetLocalInt( nino, "NINdemonio" ) || GetLocalInt( nino, "NINrevelado" ) )
+    if( !GetLocalInt( nino, "NINdemonio" ) || GetLocalInt( nino, "NINrevelado" ) || GetLocalInt( nino, "NINrevelando" ) )
         return;
     object area = GetArea( nino );
     object grupo = GetLocalObject( nino, "NINpj" );
@@ -553,14 +621,14 @@ void NIN_senales( object nino ) {
     while( GetIsObjectValid( c ) ) {
         if( GetArea( c ) == area && !GetIsDM( c ) && !GetIsDead( c ) && ( NIN_esMiembro( nino, c ) || GetFactionEqual( c, grupo ) ) ) {
             if( NIN_veVerdad( c ) && GetDistanceBetween( c, nino ) < 30.0 ) {
-                SendMessageToPC( c, "Con la visión verdadera lo ves tal cual es: " + GetName( nino ) + " no es un niño. Es un demonio." );
+                SendMessageToPC( c, "Con la visión verdadera lo ves tal cual es: " + NIN_ref( nino ) + " es en realidad un demonio." );
                 if( NIN_revelar( nino, "Ahora que puedes verme, no tiene sentido ocultarme." ) )
                     return;
             }
             string sK = "NINde_" + QST_clave( c );
             if( !GetLocalInt( nino, sK ) && GetHasSpellEffect( NIN_SPELL_DETECTAR_MAL, c ) ) {
                 SetLocalInt( nino, sK, TRUE );
-                SendMessageToPC( c, "Sientes una presencia maligna muy fuerte emanando de " + GetName( nino ) + ". Quizá deberías hablar con él." );
+                SendMessageToPC( c, "Sientes una presencia maligna muy fuerte: " + NIN_ref( nino ) + " la emana. Quizá deberías hablarle." );
             }
             if( bLleva && NIN_esMiembro( nino, c ) && GetCurrentHitPoints( c ) * 100 < GetMaxHitPoints( c ) * NIN_HP_REVELA ) {
                 if( NIN_revelar( nino, "Estaba esperando este momento." ) )
@@ -593,6 +661,10 @@ void NIN_pulso( string sId ) {
     object nino = OBJECT_SELF;
     if( GetLocalString( nino, "NINid" ) != sId || GetIsDead( nino ) )
         return;
+    if( GetLocalInt( nino, "NINrevelando" ) ) { // hablando antes de transformarse
+        DelayCommand( NIN_PULSO, NIN_pulso( sId ) );
+        return;
+    }
     int nFase = GetLocalInt( nino, "NINfase" );
     int nN = GetLocalInt( nino, "NINn" ) + 1;
     SetLocalInt( nino, "NINn", nN );
@@ -608,7 +680,7 @@ void NIN_pulso( string sId ) {
                 AssignCommand( nino, SetFacingPoint( GetPosition( pc ) ) );
                 NIN_abrir( pc, nino );
             }
-            else if( nN % 3 == 0 )
+            else if( nN % 3 == 0 && !NIN_ocupado( nino, OBJECT_INVALID ) )
                 AssignCommand( nino, SpeakString( NIN_llanto() ) );
         }
         if( nN > 150 || ( nN > 15 && !NIN_visto( nino ) && !GetIsObjectValid( GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, nino ) ) ) ) {
@@ -623,7 +695,7 @@ void NIN_pulso( string sId ) {
             pc = NIN_heredero( nino );
             if( GetIsObjectValid( pc ) ) {
                 AddHenchman( pc, nino );
-                SendMessageToPC( pc, GetName( nino ) + " ahora te sigue a ti." );
+                SendMessageToPC( pc, "Ahora te sigue a ti " + NIN_ref( nino ) + "." );
                 DeleteLocalInt( nino, "NINsinDueno" );
             }
             else if( GetLocalInt( nino, "NINsinDueno" ) + 1 > 150 ) { // 5 minutos sin nadie del grupo conectado
@@ -637,9 +709,16 @@ void NIN_pulso( string sId ) {
         if( GetLocalString( nino, "NINid" ) != sId ) return;
         if( GetArea( nino ) != GetLocalObject( nino, "NINareaUlt" ) ) {
             SetLocalObject( nino, "NINareaUlt", area );
+            SetLocalInt( nino, "NINcambio", QST_ahora() );
+        }
+        // llegada y revelacion por distancia: recien NIN_SEG_MAPA segundos despues de cambiar de mapa
+        if( GetLocalInt( nino, "NINcambio" ) && QST_ahora() - GetLocalInt( nino, "NINcambio" ) >= NIN_SEG_MAPA ) {
+            DeleteLocalInt( nino, "NINcambio" );
             if( NIN_esSegura( area ) ) {
                 if( !GetLocalInt( nino, "NINdemonio" ) || !NIN_revelar( nino, "Maldita sea... no pienso entrar ahí." ) )
                     NIN_llegar( nino );
+                else
+                    DelayCommand( NIN_PULSO, NIN_pulso( sId ) );
                 return;
             }
             if( GetLocalInt( nino, "NINdemonio" ) ) {
@@ -649,8 +728,10 @@ void NIN_pulso( string sId ) {
                     SetLocalInt( nino, "NINcerca", TRUE );
             }
         }
-        if( GetLocalInt( nino, "NINcerca" ) && NIN_revelar( nino, "Maldita sea, esperaba que algo os debilitara... pero no puedo demorarlo más." ) )
+        if( GetLocalInt( nino, "NINcerca" ) && NIN_revelar( nino, "Maldita sea, estaba esperando que algo os debilitara, pero no puedo demorar más esto." ) ) {
+            DelayCommand( NIN_PULSO, NIN_pulso( sId ) );
             return;
+        }
         if( GetIsObjectValid( pc ) && !QST_huirDeHostiles( nino ) ) {
             if( GetArea( pc ) != area ) {
                 int nLejos = GetLocalInt( nino, "NINlejos" ) + 1;
@@ -668,7 +749,8 @@ void NIN_pulso( string sId ) {
         }
     }
     else if( nFase == NIN_FASE_SOLO ) {
-        QST_huirDeHostiles( nino );
+        if( !QST_huirDeHostiles( nino ) && nN % 3 == 0 )
+            AssignCommand( nino, SpeakString( NIN_llanto() ) );
         int nNoVisto = NIN_visto( nino ) ? 0 : GetLocalInt( nino, "NINnoVisto" ) + 1;
         SetLocalInt( nino, "NINnoVisto", nNoVisto );
         if( nNoVisto >= 2 || nN > 300 ) {
@@ -687,8 +769,8 @@ void NIN_onMuerteNino( object nino ) {
     if( GetLocalString( nino, "NINid" ) == "" )
         return;
     if( GetLocalInt( nino, "NINfase" ) == NIN_FASE_LLEVA )
-        NIN_avisarMiembros( nino, GetName( nino ) + " ha muerto. La misión ha fracasado.", "Misión fallida" );
-    NIN_avisarArea( GetArea( nino ), "Un grito de niño se apaga de golpe." );
+        NIN_avisarMiembros( nino, "Con un grito, " + NIN_ref( nino ) + " ha muerto. La misión ha fracasado.", "Misión fallida" );
+    NIN_avisarArea( GetArea( nino ), "Un grito de " + ( NIN_esNina( nino ) ? "niña" : "niño" ) + " se apaga de golpe." );
     NIN_terminar( nino, FALSE );
 }
 
@@ -698,18 +780,15 @@ object NIN_crear( object area, object pc, int nDist, int bDbg );
 object NIN_crear( object area, object pc, int nDist, int bDbg ) {
     int bNoble = Random( 100 ) < 40;
     int nHist = bNoble ? 7 + Random( 4 ) : 1 + Random( 6 );
-    string sRes = bNoble ? "dr_noble" + IntToString( 1 + Random( 4 ) ) : ( Random( 2 ) == 0 ? "plebeyo" : "plebeyo001" );
+    string sRes = Random( 2 ) == 0 ? "plebeyo" : "plebeyo001"; // el blueprint da el genero (varón / mujer)
     location l = QST_ubicCerca( GetLocation( pc ), 14.0, IntToFloat( Random( 360 ) ) );
     object o = CreateObject( OBJECT_TYPE_CREATURE, sRes, l, FALSE, "QSTnino" );
     if( !GetIsObjectValid( o ) )
         return OBJECT_INVALID;
-    if( !GetIsObjectValid( GetItemInSlot( INVENTORY_SLOT_CHEST, o ) ) ) {
-        object oRopa = CreateItemOnObject( "nw_cloth001", o );
-        if( GetIsObjectValid( oRopa ) ) {
-            SetDroppableFlag( oRopa, FALSE );
-            AssignCommand( o, ActionEquipItem( oRopa, INVENTORY_SLOT_CHEST ) );
-        }
-    }
+    // (12/2026) modelos de niño y niña del juego: la ropa es parte del modelo, nunca queda desnudo
+    int bNina = GetGender( o ) == GENDER_FEMALE;
+    SetCreatureAppearanceType( o, bNina ? APPEARANCE_TYPE_KID_FEMALE : APPEARANCE_TYPE_KID_MALE );
+    SetPortraitResRef( o, bNina ? "po_girl_" : "po_kid_" );
     object it = GetFirstItemInInventory( o ); // el nino no tira nada
     while( GetIsObjectValid( it ) ) {
         SetDroppableFlag( it, FALSE );
@@ -718,9 +797,10 @@ object NIN_crear( object area, object pc, int nDist, int bDbg ) {
     string sNombre = GetGender( o ) == GENDER_FEMALE ? RandomName( NAME_FIRST_HUMAN_FEMALE ) : RandomName( NAME_FIRST_GENERIC_MALE );
     if( bNoble )
         sNombre += " de " + RandomName( NAME_LAST_HUMAN );
-    SetName( o, sNombre );
-    SetLocalInt( o, "TieneNombrePropio", TRUE );
-    SetObjectVisualTransform( o, OBJECT_VISUAL_TRANSFORM_SCALE, 0.65 );
+    SetLocalString( o, "NINnombre", sNombre ); // lo dice cuando se lo preguntan
+    SetLocalInt( o, "TieneNombrePropio", TRUE ); // para que sc_onspawnmercr no lo renombre
+    SetName( o, bNina ? "Niña" : "Niño" );
+    AssignCommand( o, DelayCommand( 0.5, SetName( o, bNina ? "Niña" : "Niño" ) ) ); // por si el spawn del blueprint corre despues
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_HEARTBEAT, "" );
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_NOTICE, "" );
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_SPELLCASTAT, "" );
