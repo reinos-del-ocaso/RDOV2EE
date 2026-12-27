@@ -536,6 +536,7 @@ void NIN_abrir( object pc, object nino ) {
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
     NuiCreate( pc, jVentana, "qst_nin" );
     SetLocalObject( pc, "QSTnpcVentana", nino );
+    RDO_gestoHablar( nino, pc, "qst_nin" );
 }
 
 void NIN_pulso( string sId );
@@ -693,7 +694,7 @@ void NIN_pulso( string sId ) {
     if( nFase == NIN_FASE_LLAMA ) {
         NIN_senales( nino );
         if( GetLocalString( nino, "NINid" ) != sId ) return;
-        if( !QST_huirDeHostiles( nino ) ) {
+        if( !QST_huirDeHostiles( nino ) && !RDO_hablando( nino ) ) {
             object grupo = GetLocalObject( nino, "NINpj" );
             object pc = GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, nino );
             if( GetIsObjectValid( pc ) && GetDistanceBetween( pc, nino ) < 6.0 && GetFactionEqual( pc, grupo ) && !GetLocalInt( nino, "NINhablo" ) ) {
@@ -704,7 +705,7 @@ void NIN_pulso( string sId ) {
             else if( nN % 3 == 0 && !NIN_ocupado( nino, OBJECT_INVALID ) )
                 AssignCommand( nino, SpeakString( NIN_llanto() ) );
         }
-        if( nN > 150 || ( nN > 15 && !NIN_visto( nino ) && !GetIsObjectValid( GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, nino ) ) ) ) {
+        if( !RDO_hablando( nino ) && ( nN > 150 || ( nN > 15 && !NIN_visto( nino ) && !GetIsObjectValid( GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, nino ) ) ) ) ) {
             // nadie lo ayudo en 5 minutos o se fueron todos: abandonado
             SetLocalInt( nino, "NINfase", NIN_FASE_SOLO );
             NIN_restaurarArea( area, TRUE );

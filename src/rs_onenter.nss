@@ -279,7 +279,7 @@ void RS_onPcEntersArea( object pc ) {
     // (12/2026) patrulla de guardias en los caminos (rs_patrulla): solo ambientacion, 10% al entrar
     if( GetIsPC( pc ) && !GetIsDM( pc ) && Random( 100 ) < 10 ) {
         SetLocalObject( OBJECT_SELF, "PATpj", pc );
-        DelayCommand( 6.0, ExecuteScript( "rs_patrulla", OBJECT_SELF ) );
+        DelayCommand( 15.0, ExecuteScript( "rs_patrulla", OBJECT_SELF ) );
     }
 
 //    SendMessageToPC( GetFirstPC(), "onEnter: end for "+GetTag(OBJECT_SELF) );

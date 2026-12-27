@@ -1,9 +1,11 @@
 // (12/2026) Patrulla de guardias en los caminos: un grupo de 3 o 4 guardias de la ciudad mas cercana (segun el grafo de
 // areas) aparece y camina hacia la transicion que lleva a ella; al llegar desaparece. Es ambientacion, por eso la chance
 // es baja (la decide RS_onPcEntersArea) y el premio se calcula con el CR efectivo del area, no con el de los guardias.
+// Aparecen junto a una criatura del spawn y pelean con ella; despues siguen camino. Sin criatura no hay patrulla.
 // Se ejecuta sobre el area.
 #include "RS_sgeTools"
 #include "RS_ADE"
+#include "rdo_junto_inc"
 
 const int PATRULLA_FTA_MAXIMO = -45;     // solo areas exteriores con fta de -45 o menos
 const int PATRULLA_MAX_AREAS = 5;        // distancia maxima a la ciudad, en areas
@@ -132,11 +134,12 @@ void main() {
     int nCrPremio = datos.dificultadEncuentro; // CR efectivo del area
     datos.dificultadEncuentro = nCr;
     datos.poderRelativoEncuentro = 1.0;
-    datos.numeroEncuentroSucesivo = 0; // se ubican como el spawn inicial: lejos del PJ y sin atacarlo
+    datos.numeroEncuentroSucesivo = 0;
     datos.enteringPj = oPC;
-    datos = RS_generarUbicacionSGE( datos );
-    if( !GetIsObjectValid( GetAreaFromLocation( datos.ubicacionEncuentro ) ) )
+    object oObjetivo = RDO_criaturaSpawn( oArea, oPC );
+    if( !GetIsObjectValid( oObjetivo ) )
         return;
+    datos.ubicacionEncuentro = GetLocation( oObjetivo );
 
     string sCiudad = GetLocalString( oArea, "PATciudad" );
     string sLista = RS_ArregloDMDs_sumar( ADE_Guardia_Base_get(), sCiudad == "mror" ? ADE_Guardia_Mror_get() : ADE_Guardia_Benzor_get() );
@@ -173,7 +176,7 @@ void main() {
         int nElegido = nDesde + Random( nHasta - nDesde );
         int nCrGuardia = StringToInt( GetSubString( sLista, nElegido*RS_DMD_TOTAL_SIZE + RS_DMD_CR_OFFSET, RS_DMD_CR_SIZE ) );
         string sPlantilla = RS_DMD_plantilla( sLista, nElegido );
-        object g = RS_crearCriatura( sPlantilla, datos.ubicacionEncuentro );
+        object g = RS_crearCriatura( sPlantilla, RDO_juntoA( oObjetivo, i ) );
         if( !GetIsObjectValid( g ) ) {
             WriteTimestampedLogEntry( "PATRULLA: no existe la plantilla " + sPlantilla );
             continue;
@@ -181,9 +184,10 @@ void main() {
         RS_marcarCriatura( datos, g, SisPremioCombate_poderRelativoSujeto( nCrGuardia, nCr ) );
         SetLocalInt( g, RS_nivelPremio_LN, nCrPremio );
         SetLocalObject( oArea, "PATg" + IntToString( nCreados++ ), g );
+        RDO_pelear( g, oObjetivo );
     }
     DeleteLocalString( oArea, "RDOciudadGuardia" );
     SetLocalInt( oArea, "PATn", nCreados );
     if( nCreados > 0 )
-        DelayCommand( 2.0, PAT_caminar( oSalida ) );
+        DelayCommand( 12.0, PAT_caminar( oSalida ) ); // primero la pelea
 }
