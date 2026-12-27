@@ -81,6 +81,12 @@ void RDO_ckAfectar(object oTarget)
 
     SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_CLOUDKILL));
 
+    // El gas no afecta a inmunes a veneno, no muertos ni constructos
+    int nRaza = MyPRCGetRacialType(oTarget);
+    if(GetIsImmune(oTarget, IMMUNITY_TYPE_POISON)
+    || nRaza == RACIAL_TYPE_UNDEAD || nRaza == RACIAL_TYPE_CONSTRUCT)
+        return;
+
     int nHD = GetHitDice(oTarget);
     if(nHD <= 3)
     {
@@ -105,18 +111,15 @@ void RDO_ckAfectar(object oTarget)
         // 4-6 DG: si salvan, dano completo; 7+ DG: la mitad
         if(nHD > 6) nDam = nDam > 1 ? nDam / 2 : 1;
     }
-    else if(nHD <= 6)
+    else if(nHD <= 6 && !GetIsImmune(oTarget, IMMUNITY_TYPE_DEATH))
     {
         ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_DEATH), oTarget);
         ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDeath(), oTarget);
         return;
     }
 
-    if(!GetIsImmune(oTarget, IMMUNITY_TYPE_POISON))
-    {
-        RDO_ckDano(oTarget, nDam, oCaster);
-        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_NEGATIVE_ENERGY), oTarget);
-    }
+    RDO_ckDano(oTarget, nDam, oCaster);
+    ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_NEGATIVE_ENERGY), oTarget);
 }
 
 // La AoE recien creada en lLoc: la mas cercana que todavia no tiene ID
