@@ -226,6 +226,7 @@ int AMB_crearMercenarios( object area, string sId, location lPc, int nCr ) {
         }
         SetEventScript( c, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "amb_guardia" ); // no conversan ni se contratan
         SetLocalInt( c, RS_isCleanExempt_VN, TRUE );
+        SetLocalInt( c, "INFcivil", TRUE ); // matarlo da infamia (grd_agresion)
         SetLootable( c, FALSE );
         SetLocalObject( area, "QSTc" + IntToString( n ), c );
         n++;

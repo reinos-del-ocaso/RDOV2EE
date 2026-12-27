@@ -166,3 +166,5 @@ Encuentro aparte de las misiones de NPC (sin ranura ni diario; avisos por chat y
 
 ## Cuadro abierto (`rdo_habla_inc`)
 Despues de `NuiCreate` llamar `RDO_gestoHablar(npc, pc, idVentana)`: gesto de hablar mientras siga abierta. Todo ciclo que llame la atencion (frase o acercarse) debe saltearse si `RDO_hablando(npc)`. Usado en oferta, entrega, rescate, mensajero, nino y mercenarios.
+
+Infamia: los mercenarios de la carreta y de los grupos llevan `INFcivil`; `grd_agresion` los cuenta como civiles (infamia al matarlos, en la ciudad segun el area) aunque ya sean hostiles.

@@ -7,6 +7,9 @@
 // (12/2026) Gente pacifica (mercaderes, civiles, clerigos): matarla tambien da infamia. Fuera hostiles, animales,
 // no muertos, asociados y lo generado por los SGE.
 int GRD_esCivil( object o ) {
+    // (12/2026) mercenarios de la carreta y grupos errantes: civiles aunque ya se hayan vuelto hostiles al atacarlos
+    if( GetLocalInt( o, "INFcivil" ) )
+        return !GetIsPC( o ) && !GetIsObjectValid( GetMaster( o ) );
     if( GetIsPC( o ) || GetIsObjectValid( GetMaster( o ) ) || GetLocalInt( o, "merc" ) || GetLocalFloat( o, "RSfae" ) > 0.0 )
         return FALSE;
     int nRaza = GetRacialType( o );

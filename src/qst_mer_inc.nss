@@ -134,6 +134,7 @@ void MER_crear( object pc, int nNivel ) {
         SetLocalInt( c, "MERnpc", TRUE );
         SetLocalObject( c, "MERlider", lider );
         SetLocalInt( c, "SPCsinPremio", TRUE );
+        SetLocalInt( c, "INFcivil", TRUE ); // matarlo da infamia (grd_agresion)
         SetLootable( c, FALSE );
         TakeGoldFromCreature( GetGold( c ), c, TRUE );
         object it = GetFirstItemInInventory( c );
