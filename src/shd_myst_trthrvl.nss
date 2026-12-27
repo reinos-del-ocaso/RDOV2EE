@@ -39,12 +39,6 @@ void main()
         if(GetPRCSwitch(PRC_PNP_TRUESEEING))
         {
             eTrueSee  = EffectSeeInvisible();
-            int nSpot = GetPRCSwitch(PRC_PNP_TRUESEEING_SPOT_BONUS);
-            // Default to 15
-            if(nSpot == 0)
-                nSpot = 15;
-            effect eSpot = EffectSkillIncrease(SKILL_SPOT, nSpot);
-            eTrueSee     = EffectLinkEffects(eTrueSee , eSpot);
             eTrueSee = RDO_visionVerdadera(eTrueSee); // RDO (12/2026)
         }
 

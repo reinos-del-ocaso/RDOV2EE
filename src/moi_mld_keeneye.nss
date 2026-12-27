@@ -50,12 +50,7 @@ void main()
     	if(GetPRCSwitch(PRC_PNP_TRUESEEING))
     	{
         	eSight = EffectSeeInvisible();
-        	int nSpot = GetPRCSwitch(PRC_PNP_TRUESEEING_SPOT_BONUS);
-        	if(nSpot == 0)
-        	    nSpot = 15;
-        	effect eSpot = EffectSkillIncrease(SKILL_SPOT, nSpot);
         	effect eUltra = EffectUltravision();
-        	eSight = EffectLinkEffects(eSight, eSpot);
         	eSight = EffectLinkEffects(eSight, eUltra);
         	eLink = EffectLinkEffects(RDO_visionVerdadera(eSight), eLink); // RDO (12/2026): antes no se aplicaba
     	}    

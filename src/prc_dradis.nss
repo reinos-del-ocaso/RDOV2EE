@@ -75,12 +75,7 @@ void SeeTrue(object oPC ,object oSkin ,int nLevel)
     if(GetPRCSwitch(PRC_PNP_TRUESEEING))
     {
         effect eSight = EffectSeeInvisible();
-        int nSpot = GetPRCSwitch(PRC_PNP_TRUESEEING_SPOT_BONUS);
-        if(nSpot == 0)
-            nSpot = 15;
-        effect eSpot = EffectSkillIncrease(SKILL_SPOT, nSpot);
         effect eUltra = EffectUltravision();
-        eSight = EffectLinkEffects(eSight, eSpot);
         eSight = EffectLinkEffects(eSight, eUltra);
         eSight = SupernaturalEffect(RDO_visionVerdadera(eSight)); // RDO (12/2026)
         ApplyEffectToObject(DURATION_TYPE_PERMANENT, eSight, oPC);
