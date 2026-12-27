@@ -1,8 +1,18 @@
 // Hook de hechizos del modulo (12/2026), variable de modulo X2_S_UD_SPELLSCRIPT (la pone mod_onmoduleload).
-// Corre antes de cada hechizo lanzado por un PJ (ver X2PreSpellCastCode). No bloquea ningun hechizo.
+// Corre antes de cada hechizo lanzado por un PJ (ver X2PreSpellCastCode). Solo bloquea el teleport de quien lleva al demonio disfrazado de nino (qst_nino_inc).
 #include "troll_inc"
 #include "x2_inc_switches"
 void main() {
     Troll_onSpellHook();
+    // (12/2026) nino perdido: si el que lleva al nino (que en realidad es un demonio) intenta teleportarse, se contrarresta (qst_nino_inc)
+    if( GetIsObjectValid( GetLocalObject( OBJECT_SELF, "NINnino" ) ) && Get2DAString( "spells", "ImpactScript", GetSpellId() ) == "sp_teleport" ) {
+        ExecuteScript( "qst_nino_tp", OBJECT_SELF );
+        if( GetLocalInt( GetModule(), "NINbloqueo" ) ) {
+            DeleteLocalInt( GetModule(), "NINbloqueo" );
+            SetModuleOverrideSpellScriptFinished();
+            SetExecutedScriptReturnValue( X2_EXECUTE_SCRIPT_END );
+            return;
+        }
+    }
     SetExecutedScriptReturnValue( X2_EXECUTE_SCRIPT_CONTINUE );
 }

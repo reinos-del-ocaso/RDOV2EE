@@ -19,7 +19,7 @@
 #include "PHS_INC_SPELLS"
 
 // Returns the armor type of oItem (IE clothing, Full plate, ETC).
-int GetArmorType(object oItem);
+int PHS_ShockArmorType(object oItem);
 
 void main()
 {
@@ -30,7 +30,7 @@ void main()
     object oCaster = OBJECT_SELF;
     object oTarget = GetSpellTargetObject();
     int nCasterLevel = PHS_GetCasterLevel();
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
     // Touch attack
     int nTouch = PHS_SpellTouchAttack(PHS_TOUCH_MELEE, oTarget, TRUE);
@@ -46,7 +46,7 @@ void main()
     // Here, we make a check for armor - we add 3 to attack for a second if it is metal.
     object oArmor = GetItemInSlot(INVENTORY_SLOT_CHEST, oTarget);
     // 4 is chain, anything bigger is of course more.
-    if(GetArmorType(oArmor) >= 4)
+    if(PHS_ShockArmorType(oArmor) >= 4)
     {
         // 2 seconds of it - max time needed really :-)
         eAttack = EffectAttackIncrease(3);
@@ -88,7 +88,7 @@ void main()
 //:: Created On: Dec 22, 2002
 //:://////////////////////////////////////////////
 
-int GetArmorType(object oItem)
+int PHS_ShockArmorType(object oItem)
 {
     // Make sure the item is valid and is an armor.
     if (!GetIsObjectValid(oItem))

@@ -31,16 +31,42 @@ effect RDO_imgEfecto(int i)
     }
     // girada y, a partir de la quinta, un poco más alta, para que no se encimen
     effect e = EffectVisualEffect(nVisual, FALSE, 1.0, Vector(0.0, 0.0, (i / 4) * 0.4), Vector(i * 45.0, 0.0, 0.0));
-    return TagEffect(e, "RDOimagen");
+    return e;
+}
+
+// (12/2026) cada lanzamiento etiqueta sus imágenes con un número ("RDOimagen3"): al refrescar el conjuro, un resto del
+// anterior nunca se cuenta como imagen nueva
+int RDO_imgEsImagen(effect e)
+{
+    return GetStringLeft(GetEffectTag(e), 9) == "RDOimagen";
+}
+
+// número del último lanzamiento que sigue puesto (-1 si no hay imágenes)
+int RDO_imgTanda(object oLanzador)
+{
+    int nMax = -1;
+    effect e = GetFirstEffect(oLanzador);
+    while (GetIsEffectValid(e))
+    {
+        if (RDO_imgEsImagen(e))
+        {
+            int n = StringToInt(GetStringRight(GetEffectTag(e), GetStringLength(GetEffectTag(e)) - 9));
+            if (n > nMax)
+                nMax = n;
+        }
+        e = GetNextEffect(oLanzador);
+    }
+    return nMax;
 }
 
 int RDO_imgContar(object oLanzador)
 {
+    string sTag = "RDOimagen" + IntToString(RDO_imgTanda(oLanzador));
     int n = 0;
     effect e = GetFirstEffect(oLanzador);
     while (GetIsEffectValid(e))
     {
-        if (GetEffectTag(e) == "RDOimagen")
+        if (GetEffectTag(e) == sTag)
             n++;
         e = GetNextEffect(oLanzador);
     }
@@ -49,21 +75,26 @@ int RDO_imgContar(object oLanzador)
 
 void RDO_imgBorrar(object oLanzador)
 {
-    effect e = GetFirstEffect(oLanzador);
-    while (GetIsEffectValid(e))
+    int i;
+    for (i = 0; i < 4; i++) // varias pasadas: quitar mientras se recorre puede saltear efectos
     {
-        if (GetEffectTag(e) == "RDOimagen")
-            RemoveEffect(oLanzador, e);
-        e = GetNextEffect(oLanzador);
+        effect e = GetFirstEffect(oLanzador);
+        while (GetIsEffectValid(e))
+        {
+            if (RDO_imgEsImagen(e))
+                RemoveEffect(oLanzador, e);
+            e = GetNextEffect(oLanzador);
+        }
     }
 }
 
 void RDO_imgCrear(object oLanzador, int nImagenes, float fDuracion)
 {
+    int nTanda = RDO_imgTanda(oLanzador) + 1;
     RDO_imgBorrar(oLanzador);
     int i;
     for (i = 0; i < nImagenes; i++)
-        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, RDO_imgEfecto(i), oLanzador, fDuracion);
+        ApplyEffectToObject(DURATION_TYPE_TEMPORARY, TagEffect(RDO_imgEfecto(i), "RDOimagen" + IntToString(nTanda)), oLanzador, fDuracion);
     SendMessageToPC(oLanzador, "Imagen múltiple: tienes " + RDO_imgTexto(nImagenes));
 }
 
@@ -85,8 +116,9 @@ int RDO_imgAbsorbe(object oObjetivo, object oAtacante)
     if (!n || RDO_imgVeVerdad(oAtacante) || Random(n + 1) == 0) // el lanzador es un blanco más
         return FALSE;
 
+    string sTag = "RDOimagen" + IntToString(RDO_imgTanda(oObjetivo));
     effect e = GetFirstEffect(oObjetivo);
-    while (GetIsEffectValid(e) && GetEffectTag(e) != "RDOimagen")
+    while (GetIsEffectValid(e) && GetEffectTag(e) != sTag)
         e = GetNextEffect(oObjetivo);
     RemoveEffect(oObjetivo, e);
     ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_DISPEL), oObjetivo);

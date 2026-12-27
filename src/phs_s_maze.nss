@@ -22,6 +22,7 @@
 //:: Created By: Jasperre
 //::////////////////////////////////////////////*/
 
+#include "prc_inc_spells" // (12/2026) PRCGetMetaMagicFeat
 #include "PHS_INC_SPELLS"
 
 void main()
@@ -39,7 +40,7 @@ void main()
     object oTargetArea = GetArea(oTarget);
 
     // Maximum duration is 10 Minutes (turns)
-    float fDuration = PHS_GetDuration(PHS_TURNS, 10, GetMetaMagicFeat());
+    float fDuration = PHS_GetDuration(PHS_TURNS, 10, PRCGetMetaMagicFeat());
 
     // Delcare impact effect
     effect eVis = EffectVisualEffect(VFX_FNF_SCREEN_SHAKE);

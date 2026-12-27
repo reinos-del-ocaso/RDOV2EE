@@ -17,6 +17,7 @@
 //:: Created By: Jasperre
 //::////////////////////////////////////////////*/
 
+#include "prc_inc_spells" // (12/2026) PRCGetMetaMagicFeat
 #include "PHS_INC_SPELLS"
 
 void main()
@@ -30,7 +31,7 @@ void main()
     location lTarget = GetSpellTargetLocation();
     int nCasterLevel = PHS_GetCasterLevel();
     int nSpellSaveDC = PHS_GetSpellSaveDC();
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     int nDamage;
     int nAppearance;
     float fDelay;

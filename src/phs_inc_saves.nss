@@ -14,6 +14,7 @@
 //:: Created On: October
 //::////////////////////////////////////////////*/
 
+#include "prc_inc_castlvl" // (12/2026) PRCGetCasterLevel
 #include "PHS_INC_CONSTANT"
 
 // Required for spell saves. If they haven't got the diamond, the spell is lost
@@ -112,7 +113,7 @@ int PHS_GetSpellSaveDC()
 // - Wrappered so it can be changed at any time
 int PHS_GetCasterLevel(object oCaster = OBJECT_SELF)
 {
-    int iReturn = GetCasterLevel(oCaster);
+    int iReturn = PRCGetCasterLevel(oCaster); // (12/2026) nivel de lanzador de PRC (clases de prestigio, etc.)
     // Error checking
     if(iReturn < 0)
     {

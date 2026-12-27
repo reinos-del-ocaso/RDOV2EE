@@ -22,6 +22,7 @@
 //:: Created By: Jasperre
 //::////////////////////////////////////////////*/
 
+#include "prc_inc_spells" // (12/2026) PRCGetMetaMagicFeat
 #include "PHS_INC_SPELLS"
 
 void main()
@@ -32,7 +33,7 @@ void main()
     //Declare target variables
     object oCaster = OBJECT_SELF;
     object oTarget = GetSpellTargetObject();
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
     float fDuration;
 
     // Declare Effects

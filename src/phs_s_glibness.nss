@@ -14,6 +14,7 @@
 //:: Created By: Jasperre
 //::////////////////////////////////////////////*/
 
+#include "prc_inc_spells" // (12/2026) PRCGetMetaMagicFeat
 #include "PHS_INC_SPELLS"
 
 void main()
@@ -24,7 +25,7 @@ void main()
     // Declare major variables
     object oTarget = GetSpellTargetObject(); // Should be object self.
     int nCasterLevel = PHS_GetCasterLevel();
-    int nMetaMagic = GetMetaMagicFeat();
+    int nMetaMagic = PRCGetMetaMagicFeat();
 
     // Duration in turns (10 turns/level)
     float fDuration = PHS_GetDuration(PHS_TURNS, nCasterLevel * 10, nMetaMagic);

@@ -38,6 +38,8 @@ void RestMeUp( int initialDamage ) {
     // Instantly gives this creature the benefits of a rest (restored hitpoints, spells, feats, etc..)
     ForceRest(subject);
 
+    NIN_onDescanso( subject ); // (12/2026) mision del nino perdido: con un descanso de cualquiera, el grupo vuelve a poder cruzarse con uno
+
     // ajustar la vida de 'subject'
     if( damage > 0 )
         ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectDamage(damage), subject);
