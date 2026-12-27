@@ -170,11 +170,13 @@ float PerceptionSys_detectionSuccessesPerFailsEsperance( object detector, float 
 
 // Toda criatura o PJ cuyo onHeartBeat handler llame a esta rutina, sera
 // percibido con el sistema especial de percepcion por todos los PJs.
-void PerceptionSys_playerHandler();
-void PerceptionSys_playerHandler() {
+// (12/2026) bSoloDetect: pasada intermedia (a los 3 s) en la que solo tiran los PJs con el modo Detectar activo.
+void PerceptionSys_revisar( int bSoloDetect );
+void PerceptionSys_revisar( int bSoloDetect ) {
 
     object detectable = OBJECT_SELF;
-    RDO_nomPercibir( detectable ); // (12/2026) nombres de jugadores: contratirada de disfraz y aviso de /nombre
+    if( !bSoloDetect )
+        RDO_nomPercibir( detectable ); // (12/2026) nombres de jugadores: contratirada de disfraz y aviso de /nombre
 //    SendMessageToPC( GetFirstPC(), "detectable="+GetName(detectable) );
 
     // si detectable es invalido, o no esta oculto ni invisible, los notificado de deteccion no son necesarios, asi que saltearlo.
@@ -216,6 +218,7 @@ void PerceptionSys_playerHandler() {
                 GetIsObjectValid(detector) &&
                 detector != detectable &&
                 !GetIsDM( detector ) &&
+                ( !bSoloDetect || GetDetectMode( detector ) == DETECT_MODE_ACTIVE ) &&
                 GetArea( detector ) == GetArea( detectable ) &&
                 GetFactionLeader( detector ) != detectableParty
                 && GetDistanceBetween( detector, detectable ) <= PerceptionSys_DISTANCIA_MAXIMA
@@ -316,7 +319,15 @@ void PerceptionSys_playerHandler() {
         }// end inner while
 
     }// end if 'detectable' esta oculto
-    SetLocalLocation( detectable, PerceptionSys_location_VN, GetLocation( detectable ) );
+    if( !bSoloDetect ) // la pasada intermedia no pisa la posicion: la siguiente compara contra la del latido
+        SetLocalLocation( detectable, PerceptionSys_location_VN, GetLocation( detectable ) );
 
 }
 
+// Toda criatura o PJ cuyo onHeartBeat handler llame a esta rutina, sera percibido con el sistema especial de percepcion
+// por todos los PJs: cada 6 s, y cada 3 s por quienes esten en modo Detectar.
+void PerceptionSys_playerHandler();
+void PerceptionSys_playerHandler() {
+    PerceptionSys_revisar( FALSE );
+    DelayCommand( 3.0, PerceptionSys_revisar( TRUE ) );
+}
