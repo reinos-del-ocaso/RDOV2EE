@@ -23,6 +23,7 @@
 
 #include "prc_inc_spells"  
 #include "prc_add_spell_dc"
+#include "rdo_ck_inc"
 
 void main()
 {
@@ -65,8 +66,13 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     //Apply the AOE object to the specified location
     ApplyEffectAtLocation(DURATION_TYPE_TEMPORARY, eAOE, lTarget, MinutesToSeconds(nDuration));
 
-    object oAoE = GetAreaOfEffectObject(lTarget, "VFX_PER_FOGKILL");
+    object oAoE = RDO_ckBuscarNueva(lTarget);
     SetAllAoEInts(SPELL_CLOUDKILL, oAoE, PRCGetSpellSaveDC(SPELL_CLOUDKILL, SPELL_SCHOOL_CONJURATION), 0, CasterLvl);
+    int nAhora = RDO_ckAhora();
+    SetLocalString(oAoE, "RDOck_id", ObjectToString(oAoE));
+    SetLocalInt(oAoE, "RDOck_meta", nMetaMagic);
+    SetLocalInt(oAoE, "RDOck_fin", nAhora + FloatToInt(MinutesToSeconds(nDuration)));
+    SetLocalInt(oAoE, "RDOck_nacio", nAhora);
 
 DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
 // Getting rid of the local integer storing the spellschool name

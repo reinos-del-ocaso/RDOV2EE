@@ -129,3 +129,9 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 - (12/2026) Vision Verdadera: `rdo_vision_inc` (`RDO_veVerdad` para saber quien la tiene; `RDO_visionVerdadera(effect)` para toda fuente en modo de mesa: suma ultravision y Blind Fight y la marca). Usar esas dos en cualquier fuente o consumidor nuevo. Touchsight, Flash of Insight, Fiendish Clarity, Sensory Focus, Scout 20 y NPC siguen con `EffectTrueSeeing` del motor. Ninguna fuente en modo de mesa da bono a Spot. Con ella la percepcion (`pct_obj_inc`) nota a PJ etereos o con santuario (sin tirada, destello azul solo para quien ve).
 - (12/2026) Discipulo del Dragon (`prc_dradis`, `DragonSense`): sin Vision Verdadera; Blindsight 10 pies (486) en nivel 5 y 60 pies (488) en 10, como efecto `RDOdradisBS`.
 - (12/2026) Fear (spells 54 y sus 11 filas de clases): marca de apuntado en cono (`cone`, 10, flags 19), como el script; cambiado en el hak rdo_2da_prc8 (spells.2da).
+
+## Nube aniquiladora (Cloudkill)
+- `rdo_ck_inc.nss` + `nw_s0_cloudkill{,a,b,c}.nss`.
+- Daño de CON: un efecto de 1 punto por cada punto, sin ID de conjuro (`SetEffectSpellId(e, -1)`), tag `RDOck_con`, para que se acumule; tope 30; se recupera 1 por día de juego. El motor no baja la CON de 3 y no hay muerte por CON 0.
+- Cada 6 s el heartbeat borra la AoE y la recrea 10 pies más lejos del lanzador (misma `RDOck_id`). El daño lo hace solo el OnEnter de la nube nueva; una vez por asalto y por nube (dos nubes distintas suman).
+- El viejo `cloudk.nss` ya no se usa.
