@@ -67,6 +67,7 @@ void main()
         {
             // RDO (12/2026): como en mesa, sin bono a Spot
             eTrueSee = EffectLinkEffects(EffectSeeInvisible(), EffectUltravision());
+            eTrueSee = EffectLinkEffects(eTrueSee, EffectBonusFeat(FEAT_BLIND_FIGHT)); // repite la tirada de ocultacion
         }
 
         // Finish the effect link

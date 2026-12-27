@@ -26,6 +26,7 @@ int DoSpell(object oCaster, object oTarget, int nCasterLevel, int nEvent)
     {
         // RDO (12/2026): como en mesa, sin bono a Spot
         eSight = EffectLinkEffects(EffectSeeInvisible(), EffectUltravision());
+        eSight = EffectLinkEffects(eSight, EffectBonusFeat(FEAT_BLIND_FIGHT)); // repite la tirada de ocultacion
     }
     effect eLink = EffectLinkEffects(eVis, eSight);
     eLink = EffectLinkEffects(eLink, eDur);
