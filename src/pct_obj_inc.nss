@@ -194,6 +194,9 @@ void PerceptionSys_playerHandler() {
         // averiguar si detectable permanecio inmovil. En caso afirmativo saltear los checkeos de listen contra el.
         vector previousPosition = GetPositionFromLocation( GetLocalLocation( detectable, PerceptionSys_location_VN ) );
         int detectableIsMoving = actualPosition != previousPosition;
+        // (12/2026) quien pelea, ataca o lanza conjuros hace ruido aunque no se mueva (contrajuego contra invisibles)
+        int nAccion = GetCurrentAction( detectable );
+        int detectableHaceRuido = detectableIsMoving || GetIsInCombat( detectable ) || nAccion == ACTION_ATTACKOBJECT || nAccion == ACTION_CASTSPELL;
 
         // resolver el hide measure del detectable. Si el detectable se esta moviendo, el hide efectivo es el minimo de hide y move silently
         float detectableHideMeasure = SkillSys_measure(
@@ -267,7 +270,7 @@ void PerceptionSys_playerHandler() {
                 }
 
                 // si detectable se esta moviendo, resolver listen vs move silently
-                if( detectableIsMoving ) {
+                if( detectableHaceRuido ) {
 
                     // calcular la esperanza de la relacion entre exitos y fallas del "listen" de detector contra el "move silently" de detectable.
                     float listenSuccessesPerFailsEsperance = PerceptionSys_detectionSuccessesPerFailsEsperance(
@@ -297,9 +300,15 @@ void PerceptionSys_playerHandler() {
                         // invisibilidad/oscuridad (si el plugin no lo respeta no pasa nada y queda solo el mensaje).
                         RDO_revelar( detectable, detector, FALSE );
                         SendMessageToPC( detector, "Escuchas algo " + fuzzyDistanceDescription + " de " + directionDescription );
+                        // (12/2026) destello donde se lo oyo; solo lo ve quien oyo (NWNX Player)
+                        if( NWNX_Core_PluginExists( "NWNX_Player" ) ) {
+                            vector vDestello = GetPosition( detectable );
+                            vDestello.z += 1.0;
+                            NWNX_Player_ShowVisualEffect( detector, VFX_COM_HIT_DIVINE, vDestello );
+                        }
 
                     }
-                }// end if( detectableIsMoving )
+                }// end if( detectableHaceRuido )
 
             }// end if
             detector = GetNextPC();
