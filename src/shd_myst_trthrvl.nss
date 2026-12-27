@@ -14,6 +14,7 @@ By focusing on the spiritual shadow of the world, you can see hidden truths.
 This mystery functions like the spell true seeing.
 */
 
+#include "rdo_vision_inc"
 #include "shd_inc_shdfunc"
 #include "shd_mysthook"
 
@@ -38,12 +39,7 @@ void main()
         if(GetPRCSwitch(PRC_PNP_TRUESEEING))
         {
             eTrueSee  = EffectSeeInvisible();
-            int nSpot = GetPRCSwitch(PRC_PNP_TRUESEEING_SPOT_BONUS);
-            // Default to 15
-            if(nSpot == 0)
-                nSpot = 15;
-            effect eSpot = EffectSkillIncrease(SKILL_SPOT, nSpot);
-            eTrueSee     = EffectLinkEffects(eTrueSee , eSpot);
+            eTrueSee = RDO_visionVerdadera(eTrueSee); // RDO (12/2026)
         }
 
         // Finish the effect link

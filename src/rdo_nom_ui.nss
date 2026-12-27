@@ -29,7 +29,7 @@ void RDO_nomVentana( object oPJ, object oObj ) {
     if( nViejo != 0 )
         NuiDestroy( oPJ, nViejo );
     SetLocalObject( oPJ, "RDOnomObj", oObj );
-    string sActual = GetLocalString( oPJ, "RDOn_" + RDO_nomId( oObj ) );
+    string sActual = RDO_nomNombreBase( oObj, oPJ );
     json jTitulo = NuiLabel( JsonString( "Como quieres llamar a este jugador?" ), JsonInt( NUI_HALIGN_CENTER ), JsonInt( NUI_VALIGN_MIDDLE ) );
     jTitulo = NuiHeight( jTitulo, 30.0 );
     json jTxt = NuiTextEdit( JsonString( "Nombre" ), NuiBind( "nom_txt" ), 30, FALSE );
@@ -59,6 +59,10 @@ void RDO_nomTarget() {
         return; // cancelo
     if( oObj == oPJ || !GetIsPC( oObj ) || GetIsDM( oObj ) ) {
         SendMessageToPC( oPJ, "Solo puedes ponerle nombre a otros jugadores." );
+        return;
+    }
+    if( RDO_nomForma( oObj ) != "" && !RDO_nomSabeForma( oObj, oPJ, RDO_nomForma( oObj ) ) ) {
+        SendMessageToPC( oPJ, "No puedes ponerle nombre a alguien transformado." );
         return;
     }
     if( !GetObjectSeen( oObj, oPJ ) ) {
@@ -91,6 +95,11 @@ void RDO_nomOnNui() {
     string sTexto = sElem == "nom_olvidar" ? "" : JsonGetString( NuiGetBind( oPJ, nTok, "nom_txt" ) );
     if( sElem == "nom_guardar" && RDO_nomLimpiar( sTexto ) == "" ) {
         SendMessageToPC( oPJ, "El nombre debe tener entre 2 y 30 caracteres (sin < ni >)." );
+        return;
+    }
+    if( RDO_nomForma( oObj ) != "" && !RDO_nomSabeForma( oObj, oPJ, RDO_nomForma( oObj ) ) ) { // se transformo con la ventana abierta
+        NuiDestroy( oPJ, nTok );
+        SendMessageToPC( oPJ, "No puedes ponerle nombre a alguien transformado." );
         return;
     }
     RDO_nomGuardar( oPJ, oObj, sTexto );

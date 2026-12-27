@@ -1,6 +1,8 @@
+#include "rdo_vision_inc"
 // (12/2026) Imagen múltiple: cada imagen es un efecto visual sobre el lanzador (no hay criaturas).
 // Un ataque con arma o de toque que iba a acertar puede pegarle a una ilusión, que desaparece.
-// Quien tiene visión verdadera no se confunde y le pega al lanzador.
+// Quien tiene visión verdadera no se confunde y le pega al lanzador; tampoco quien ataca cuerpo a cuerpo con una
+// dote de blindsense o blindsight.
 // El estado son los propios efectos (etiqueta RDOimagen): disipar, descansar o expirar los quita.
 
 // Crea nImagenes sobre el lanzador (reemplaza las que tuviera). Llamar desde el script del conjuro.
@@ -10,7 +12,7 @@ int RDO_imgContar(object oLanzador);
 // Quita todas las imágenes
 void RDO_imgBorrar(object oLanzador);
 // TRUE si el ataque de oAtacante contra oObjetivo lo recibe una ilusión (y la deshace)
-int RDO_imgAbsorbe(object oObjetivo, object oAtacante);
+int RDO_imgAbsorbe(object oObjetivo, object oAtacante, int bDistancia = FALSE);
 int RDO_toqueCuerpo(object oObjetivo, int bAviso = TRUE);
 int RDO_toqueDistancia(object oObjetivo, int bAviso = TRUE);
 
@@ -100,20 +102,25 @@ void RDO_imgCrear(object oLanzador, int nImagenes, float fDuracion)
 
 int RDO_imgVeVerdad(object oCriatura)
 {
-    effect e = GetFirstEffect(oCriatura);
-    while (GetIsEffectValid(e))
-    {
-        if (GetEffectType(e) == EFFECT_TYPE_TRUESEEING)
-            return TRUE;
-        e = GetNextEffect(oCriatura);
-    }
-    return FALSE;
+    return RDO_veVerdad(oCriatura);
 }
 
-int RDO_imgAbsorbe(object oObjetivo, object oAtacante)
+// (12/2026) dotes de blindsense/blindsight: 5, 10 y 60 pies (485, 486, 488), Eye of Gruumsh 5 y 10 (4605, 4606),
+// Scout (3741 blindsense, 3742 blindsight) y Místico henshin (4023). Un ataque cuerpo a cuerpo siempre está al alcance.
+int RDO_imgSentidoCiego(object o)
+{
+    return GetHasFeat(485, o) || GetHasFeat(486, o) || GetHasFeat(488, o) || GetHasFeat(4605, o) || GetHasFeat(4606, o)
+        || GetHasFeat(3741, o) || GetHasFeat(3742, o) || GetHasFeat(4023, o);
+}
+
+int RDO_imgAbsorbe(object oObjetivo, object oAtacante, int bDistancia = FALSE)
 {
     int n = RDO_imgContar(oObjetivo);
-    if (!n || RDO_imgVeVerdad(oAtacante) || Random(n + 1) == 0) // el lanzador es un blanco más
+    if (!n || RDO_imgVeVerdad(oAtacante))
+        return FALSE;
+    if (!bDistancia && !GetWeaponRanged(GetItemInSlot(INVENTORY_SLOT_RIGHTHAND, oAtacante)) && RDO_imgSentidoCiego(oAtacante))
+        return FALSE;
+    if (Random(n + 1) == 0) // el lanzador es un blanco más
         return FALSE;
 
     string sTag = "RDOimagen" + IntToString(RDO_imgTanda(oObjetivo));
@@ -145,7 +152,7 @@ int RDO_toqueCuerpo(object oObjetivo, int bAviso = TRUE)
 int RDO_toqueDistancia(object oObjetivo, int bAviso = TRUE)
 {
     int n = TouchAttackRanged(oObjetivo, bAviso);
-    if (n && RDO_imgAbsorbe(oObjetivo, OBJECT_SELF))
+    if (n && RDO_imgAbsorbe(oObjetivo, OBJECT_SELF, TRUE))
         return 0;
     return n;
 }

@@ -1,4 +1,4 @@
-// (12/2026) Mercader ambulante: carga la tienda (OBJECT_SELF) con 5 a 10 objetos del botin del CR del area (AMBcr), conocidos y sin
+// (12/2026) Mercader ambulante: carga la tienda (OBJECT_SELF) con 5 a 10 objetos del botin del CR del area + 2 (AMBcr), conocidos y sin
 // maldiciones, como los de las tiendas de ciudad. Ver qst_amb_inc.
 #include "Store_inc"
 #include "RTG_inc"
@@ -9,7 +9,7 @@ void main() {
         DestroyObject( it );
         it = GetNextItemInInventory( oTienda );
     }
-    int nCr = GetLocalInt( oTienda, "AMBcr" );
+    int nCr = GetLocalInt( oTienda, "AMBcr" ) + 2; // (12/2026) objetos de CR+2; los mercenarios siguen con el CR del mapa
     object npc = GetLocalObject( oTienda, "AMBnpc" );
     struct RTG_RacialDistribution dist = RTG_getRacialDistribution( npc );
     int nAhora = Store_ahoraReal();

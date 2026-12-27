@@ -2,8 +2,8 @@
 //
 // Al entrar a un area vacia cuyo nombre tenga "Ruta" o "Camino" (RS_onPcEntersArea -> qst_nino_enter), 2 %: el area queda sin spawn y
 // aparece un mercader parado en el camino con su carreta (zep_wagon001) y dos caballos (caballo90), como el sistema de carretas, y al
-// menos 4 mercenarios (bandidos del SGE sgehumanbandit, CR real del mapa, vida completa) en la faccion de los mercaderes. Los mercenarios
-// no dan XP, oro ni botin. El mercader vende entre 5 y 10 objetos del botin del CR del area al 400 % (tienda creada desde "armaduras",
+// menos 4 mercenarios (los blueprints party* de las posadas, del nivel mas cercano al CR del mapa) en la faccion de los mercaderes. Los mercenarios
+// no dan XP, oro ni botin. El mercader vende entre 5 y 10 objetos del botin del CR del area + 2 al 400 % (tienda creada desde "armaduras",
 // con los scripts amb_tienda_open/close: mismas reglas que las tiendas de ciudad) y no compra nada. Si alguien ataca al mercader o a un
 // mercenario, el mercader tira algo al piso, sale humo y se va con la carreta y los caballos; los mercenarios se vuelven hostiles.
 // Debug (qst_debug + qst_debug_forzar tipo 6): sale siempre en mapas de ruta.
@@ -15,7 +15,7 @@ const string AMB_MERCADER        = "vendedor";
 const string AMB_CARRETA         = "zep_wagon001";
 const string AMB_CABALLO         = "caballo90";
 const string AMB_TIENDA_BASE     = "armaduras"; // MarkUp 400
-const string AMB_SGE_MERC        = "sgehumanbandit";
+const int    AMB_MERCENARIOS     = 4;
 const float  AMB_PULSO           = 2.0;
 const int    AMB_VIDA            = 1800;        // segundos que se queda si nadie lo molesta
 
@@ -173,6 +173,49 @@ void AMB_hablar( object pc, object npc ) {
 }
 
 // Arma el evento en 'area' para 'pc' que acaba de entrar. Devuelve TRUE si salio.
+// Blueprint de un mercenario de posada (party<letra>00<n>, ver Mercenario_generar) del nivel mas cercano al CR.
+// Grupos: 0 = nivel 4, 1 = nivel 6, 2 = nivel 8, 3 = nivel 11, 4 = nivel 14 o mas.
+string AMB_resrefMercenario( int nCr );
+string AMB_resrefMercenario( int nCr ) {
+    int nGrupo = nCr <= 4 ? 0 : nCr <= 6 ? 1 : nCr <= 9 ? 2 : nCr <= 12 ? 3 : 4;
+    int nLetra = Random( 5 );
+    int nPorGrupo = nLetra == 0 || nLetra == 3 ? 20 : nLetra == 1 ? 16 : nLetra == 2 ? 18 : 12;
+    return "party" + GetSubString( "abcde", nLetra, 1 ) + "00" + IntToString( 1 + Random( nPorGrupo ) + nGrupo * nPorGrupo );
+}
+
+// Marca el area como ocupada (sin spawn ni refuerzos) y crea los mercenarios; QST_deshacerZona la deja como estaba.
+// Devuelve cuantos se crearon.
+int AMB_crearMercenarios( object area, string sId, location lPc, int nCr );
+int AMB_crearMercenarios( object area, string sId, location lPc, int nCr ) {
+    SetLocalString( area, "QSTid", sId );
+    SetLocalInt( area, "QSTcrOrig", GetLocalInt( area, RS_crArea_PN ) );
+    SetLocalInt( area, "QSTftaOrig", GetLocalInt( area, RS_factorTransitoArea_PN ) );
+    SetLocalInt( area, RS_factorTransitoArea_PN, 0 );
+    SetLocalInt( area, "QSTpmcrOrig", GetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN ) );
+    SetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN, -100 );
+    SetLocalString( area, "QSTsgeOrig", GetLocalString( area, RS_sge_PN ) );
+    SetLocalInt( area, RS_estado_VN, RS_Estado_ACTIVO );
+    int n = 0;
+    int i;
+    for( i = 0; i < AMB_MERCENARIOS; i++ ) {
+        float fDist = 15.0 + 3.0 * IntToFloat( i );
+        float fLado = i % 2 == 0 ? -3.0 : 4.0;
+        string sRes = AMB_resrefMercenario( nCr );
+        object c = CreateObject( OBJECT_TYPE_CREATURE, sRes, Location_createRelative( lPc, fDist, fLado, 180.0 ), FALSE, RS_CRIATURA_TAG );
+        if( !GetIsObjectValid( c ) ) {
+            WriteTimestampedLogEntry( "QST: mercader ambulante: no existe el blueprint " + sRes );
+            continue;
+        }
+        SetEventScript( c, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "" ); // no se pueden contratar
+        SetLocalInt( c, RS_isCleanExempt_VN, TRUE );
+        SetLootable( c, FALSE );
+        SetLocalObject( area, "QSTc" + IntToString( n ), c );
+        n++;
+    }
+    SetLocalInt( area, "QSTcN", n );
+    return n;
+}
+
 int AMB_crear( object area, object pc );
 int AMB_crear( object area, object pc ) {
     int nCr = GetLocalInt( area, RS_crArea_PN ); // CR real del mapa (sin el factor de transito)
@@ -180,23 +223,10 @@ int AMB_crear( object area, object pc ) {
     location lCarreta = Location_createRelative( lPc, 20.0, 0.0, 180.0 ); // en el camino, delante de quien entra; la carreta esta girada 180
     location lNpc = Location_createRelative( lPc, 17.0, 2.5, 180.0 );
     string sId = "AMB" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
-    // mercenarios: como la emboscada de la escolta, en la faccion de los mercaderes
-    SetLocalInt( area, "QSTcrForzado", nCr > 0 ? nCr : 1 );
-    SetLocalInt( area, "QSTforzarGrupo", TRUE );
-    SetLocalInt( area, "QSTsinExtras", TRUE );
-    SetLocalLocation( area, "QSTjefeLoc", lNpc );
-    object oJefe = QST_prepararZona( area, sId, AMB_SGE_MERC );
-    DeleteLocalInt( area, "QSTcrForzado" );
-    DeleteLocalInt( area, "QSTforzarGrupo" );
-    DeleteLocalInt( area, "QSTsinExtras" );
-    DeleteLocalLocation( area, "QSTjefeLoc" );
-    if( !GetIsObjectValid( oJefe ) ) {
-        AMB_log( area, "NO sale, no se pudieron crear los mercenarios: " + GetLocalString( area, "QSTdiag" ) );
-        return FALSE;
-    }
-    int n = GetLocalInt( area, "QSTcN" );
+    // mercenarios de posada, en la faccion de los mercaderes
+    int n = AMB_crearMercenarios( area, sId, lPc, nCr );
     if( n < 3 ) {
-        AMB_log( area, "NO sale, solo se crearon " + IntToString( n ) + " mercenarios (minimo 3): " + GetLocalString( area, "QSTdiag" ) );
+        AMB_log( area, "NO sale, solo se crearon " + IntToString( n ) + " mercenarios (minimo 3)" );
         QST_deshacerZona( area, TRUE );
         return FALSE;
     }
@@ -208,10 +238,7 @@ int AMB_crear( object area, object pc ) {
         ChangeToStandardFaction( c, STANDARD_FACTION_MERCHANT );
         AssignCommand( c, ClearAllActions( TRUE ) );
         SetName( c, GetGender( c ) == GENDER_FEMALE ? "Mercenaria" : "Mercenario" );
-        DeleteLocalString( c, "QSTid" );
-        // sin XP, oro ni botin
-        DeleteLocalInt( c, RS_nivelPremio_LN );
-        DelayCommand( 1.0, DeleteLocalInt( c, RS_nivelPremio_LN ) );
+        // sin oro ni botin
         TakeGoldFromCreature( GetGold( c ), c, TRUE );
         object it = GetFirstItemInInventory( c );
         while( GetIsObjectValid( it ) ) {
@@ -225,7 +252,6 @@ int AMB_crear( object area, object pc ) {
                 SetDroppableFlag( e, FALSE );
         }
     }
-    DeleteLocalObject( area, "QSTjefe" );
     // mercader, carreta, caballos y tienda
     object npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, lNpc, FALSE, "AMBmercader" );
     object oCarreta = CreateObject( OBJECT_TYPE_PLACEABLE, AMB_CARRETA, lCarreta );

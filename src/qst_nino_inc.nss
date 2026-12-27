@@ -8,6 +8,7 @@
 // jefe) que se revela por Detectar el mal + 3 preguntas, Vision verdadera, intento de teleport, un PJ bajo el 60 % de HP o a 2 mapas
 // de la zona segura. Cumplir (llevarlo o matar al demonio) deja al PJ 2 dias reales sin otro nino.
 // Debug (qst_debug): sin requisito de XP, CR, descanso ni enfriamiento, 100 %; qst_debug_forzar tipo 5: sub 1 nino, 2 demonio.
+#include "rdo_vision_inc"
 
 const int    NIN_XP_MIN_TRANS   = 2000;
 const int    NIN_PROB           = 10;
@@ -17,6 +18,7 @@ const int    NIN_DIST_MIN       = 3;
 const int    NIN_DIST_REVELA    = 2;
 const int    NIN_SEG_MAPA       = 5;     // segundos tras cambiar de mapa antes de llegar o revelarse por distancia
 const float  NIN_SEG_TRANSFORMA = 3.5;   // entre la frase del demonio y la transformacion
+const float NIN_SEG_DEMONIO     = 1.5;  // del portal (el niño ya no se ve) al demonio
 const int    NIN_DIST_MAX       = 30;
 const int    NIN_ENFRIA_EXITO   = 172800; // 2 dias reales
 const float  NIN_DIST_HUIDA     = 20.0;   // distancia de una bola de fuego
@@ -164,7 +166,7 @@ int NIN_tieneEfecto( object m, int nTipo ) {
 
 int NIN_veVerdad( object m );
 int NIN_veVerdad( object m ) {
-    return GetHasSpellEffect( SPELL_TRUE_SEEING, m ) || NIN_tieneEfecto( m, EFFECT_TYPE_TRUESEEING );
+    return RDO_veVerdad( m );
 }
 
 // El area sirve si tiene spawn, no es ciudad ni segura, nadie la toco (otra mision, tablon, escolta) y esta vacia: pasiva y sin otros PJ.
@@ -388,7 +390,8 @@ int NIN_revelar( object nino, string sFrase ) {
     return TRUE;
 }
 
-void NIN_transformar( object nino, string sFrase ) {
+void NIN_aparecerDemonio( object nino );
+void NIN_aparecerDemonio( object nino ) {
     if( !GetIsObjectValid( nino ) || GetLocalString( nino, "NINid" ) == "" )
         return;
     object area = GetArea( nino );
@@ -426,10 +429,17 @@ void NIN_transformar( object nino, string sFrase ) {
         DeleteLocalInt( nino, "NINdemonio" );
         SetPlotFlag( nino, FALSE );
         DeleteLocalObject( nino, "NINareaUlt" );
+        effect e = GetFirstEffect( nino ); // vuelve a verse
+        while( GetIsEffectValid( e ) ) {
+            if( GetEffectTag( e ) == "NINoculto" )
+                RemoveEffect( nino, e );
+            e = GetNextEffect( nino );
+        }
         return;
     }
     SetLocalInt( nino, "NINrevelado", TRUE );
-    ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SUMMON_GATE ), l );
+    if( area != GetArea( nino ) ) // se fueron: el portal se abre tambien donde estan
+        ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SUMMON_GATE ), l );
     ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), l );
     SetLocalString( oDem, "NINid", sId );
     SetLocalString( oDem, "NINmiembros", GetLocalString( nino, "NINmiembros" ) );
@@ -438,6 +448,16 @@ void NIN_transformar( object nino, string sFrase ) {
     AssignCommand( area, DelayCommand( 1800.0, NIN_limpiarDemonio( area, sId ) ) ); // si nadie lo mata, la zona vuelve a la normalidad
     SetPlotFlag( nino, FALSE );
     NIN_terminar( nino, TRUE );
+}
+
+// Orden pedido: portal y el niño desaparece; NIN_SEG_DEMONIO segundos despues aparece el demonio.
+void NIN_transformar( object nino, string sFrase ) {
+    if( !GetIsObjectValid( nino ) || GetLocalString( nino, "NINid" ) == "" )
+        return;
+    ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SUMMON_GATE ), GetLocation( nino ) );
+    AssignCommand( nino, ClearAllActions( TRUE ) );
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, TagEffect( EffectVisualEffect( VFX_DUR_CUTSCENE_INVISIBILITY ), "NINoculto" ), nino );
+    AssignCommand( GetModule(), DelayCommand( NIN_SEG_DEMONIO, NIN_aparecerDemonio( nino ) ) );
 }
 
 // Muerte de una criatura (qst_muerte, una vez por PJ en el area): el demonio paga la XP del viaje a cada miembro, una vez.

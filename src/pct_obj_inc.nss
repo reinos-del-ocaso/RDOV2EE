@@ -8,6 +8,7 @@ la ubicacion se da en cordenadas cartecianas, y si se lo percibio auditivamente
 (listen vs move silently) la ubicacion se da en cordenadas polares con magnitudes
 difusas.
 *******************************************************************************/
+#include "rdo_vision_inc"
 #include "SkillSys"
 #include "rdo_reveal_inc"
 #include "rdo_nom_inc"
@@ -170,11 +171,25 @@ float PerceptionSys_detectionSuccessesPerFailsEsperance( object detector, float 
 
 // Toda criatura o PJ cuyo onHeartBeat handler llame a esta rutina, sera
 // percibido con el sistema especial de percepcion por todos los PJs.
-void PerceptionSys_playerHandler();
-void PerceptionSys_playerHandler() {
+// (12/2026) TRUE si la criatura esta etera o bajo santuario (conjuros 154 y 443 u otra fuente).
+int PerceptionSys_esEtereo( object o );
+int PerceptionSys_esEtereo( object o ) {
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == EFFECT_TYPE_SANCTUARY || GetEffectType( e ) == EFFECT_TYPE_ETHEREAL )
+            return TRUE;
+        e = GetNextEffect( o );
+    }
+    return FALSE;
+}
+
+// (12/2026) bSoloDetect: pasada intermedia (a los 3 s) en la que solo tiran los PJs con el modo Detectar activo.
+void PerceptionSys_revisar( int bSoloDetect );
+void PerceptionSys_revisar( int bSoloDetect ) {
 
     object detectable = OBJECT_SELF;
-    RDO_nomPercibir( detectable ); // (12/2026) nombres de jugadores: contratirada de disfraz y aviso de /nombre
+    if( !bSoloDetect )
+        RDO_nomPercibir( detectable ); // (12/2026) nombres de jugadores: contratirada de disfraz y aviso de /nombre
 //    SendMessageToPC( GetFirstPC(), "detectable="+GetName(detectable) );
 
     // si detectable es invalido, o no esta oculto ni invisible, los notificado de deteccion no son necesarios, asi que saltearlo.
@@ -183,17 +198,22 @@ void PerceptionSys_playerHandler() {
     int detectableHasDarknessEffect = GetHasSpellEffect( SPELL_DARKNESS, detectable );
     int detectableIsInStealthMode = GetStealthMode(detectable) == STEALTH_MODE_ACTIVATED;
 
+    int detectableEsEtereo = PerceptionSys_esEtereo( detectable );
     vector actualPosition = GetPosition( detectable );
     // si 'detectable' esta oculto
     if(
         detectableHasInvisibilityEffect ||
         detectableHasImprovedInvisibilityEffect ||
         detectableHasDarknessEffect ||
-        detectableIsInStealthMode
+        detectableIsInStealthMode ||
+        detectableEsEtereo
     ) {
         // averiguar si detectable permanecio inmovil. En caso afirmativo saltear los checkeos de listen contra el.
         vector previousPosition = GetPositionFromLocation( GetLocalLocation( detectable, PerceptionSys_location_VN ) );
         int detectableIsMoving = actualPosition != previousPosition;
+        // (12/2026) quien pelea, ataca o lanza conjuros hace ruido aunque no se mueva (contrajuego contra invisibles)
+        int nAccion = GetCurrentAction( detectable );
+        int detectableHaceRuido = detectableIsMoving || GetIsInCombat( detectable ) || nAccion == ACTION_ATTACKOBJECT || nAccion == ACTION_CASTSPELL;
 
         // resolver el hide measure del detectable. Si el detectable se esta moviendo, el hide efectivo es el minimo de hide y move silently
         float detectableHideMeasure = SkillSys_measure(
@@ -213,11 +233,26 @@ void PerceptionSys_playerHandler() {
                 GetIsObjectValid(detector) &&
                 detector != detectable &&
                 !GetIsDM( detector ) &&
+                ( !bSoloDetect || GetDetectMode( detector ) == DETECT_MODE_ACTIVE || GetHasFeat( FEAT_KEEN_SENSE, detector ) ) && // sentidos agudos: siempre
                 GetArea( detector ) == GetArea( detectable ) &&
                 GetFactionLeader( detector ) != detectableParty
                 && GetDistanceBetween( detector, detectable ) <= PerceptionSys_DISTANCIA_MAXIMA
                 && !GetObjectSeen( detectable, detector ) //<----------  comentado para testeo, luego descomentar
             ) {
+
+                // (12/2026) etereo o santuario: no hay tirada; solo lo percibe quien tiene Vision Verdadera, con un destello azul
+                if( detectableEsEtereo ) {
+                    if( RDO_veVerdad( detector ) && LineOfSightObject( detector, detectable ) ) {
+                        SendMessageToPC( detector, "Ves algo moviéndose en el plano etéreo " + PerceptionSys_relativePositionToText( PerceptionSys_getRelativePosition( GetLocation( detector ), GetPosition( detectable ) ) ) );
+                        if( NWNX_Core_PluginExists( "NWNX_Player" ) ) {
+                            vector vAzul = GetPosition( detectable );
+                            vAzul.z += 1.0;
+                            NWNX_Player_ShowVisualEffect( detector, VFX_COM_HIT_FROST, vAzul );
+                        }
+                    }
+                    detector = GetNextPC();
+                    continue;
+                }
 
                 // calcular la esperanza de la relacion entre exitos y fallas del "spot" de detector contra el "hide" de detectable.
                 float spotSuccessesPerFailsEsperance = PerceptionSys_detectionSuccessesPerFailsEsperance(
@@ -230,7 +265,7 @@ void PerceptionSys_playerHandler() {
                 // si detectable esta magicamente invisible (normal o mejorada) y detector no puede ver lo invisible, reducir la relacion
                 // entre exitos y fallas del spot contra hide. (12/2026) Bono de 40 puntos para ambas (antes 20.4 y 17.7): solo el spot mas alto lo ve.
                 if( detectableHasImprovedInvisibilityEffect || detectableHasInvisibilityEffect ) {
-                    if( !GetHasSpellEffect( SPELL_SEE_INVISIBILITY, detector ) && !GetHasSpellEffect( SPELL_TRUE_SEEING, detector ) )
+                    if( !GetHasSpellEffect( SPELL_SEE_INVISIBILITY, detector ) && !RDO_veVerdad( detector ) )
                         spotSuccessesPerFailsEsperance /= pow( 1.21, PerceptionSys_BONO_INVISIBILIDAD );
                 }
 
@@ -238,7 +273,7 @@ void PerceptionSys_playerHandler() {
                 // solo oirlo (se saltea la tirada de spot y se resuelve el listen).
                 int detectorSinVista = FALSE;
                 if( detectableHasDarknessEffect ) {
-                    if( !GetHasSpellEffect( SPELL_DARKVISION, detector ) && !GetHasSpellEffect( SPELL_TRUE_SEEING, detector ) )
+                    if( !GetHasSpellEffect( SPELL_DARKVISION, detector ) && !RDO_veVerdad( detector ) )
                         detectorSinVista = TRUE;
                 }
 
@@ -267,7 +302,7 @@ void PerceptionSys_playerHandler() {
                 }
 
                 // si detectable se esta moviendo, resolver listen vs move silently
-                if( detectableIsMoving ) {
+                if( detectableHaceRuido ) {
 
                     // calcular la esperanza de la relacion entre exitos y fallas del "listen" de detector contra el "move silently" de detectable.
                     float listenSuccessesPerFailsEsperance = PerceptionSys_detectionSuccessesPerFailsEsperance(
@@ -297,9 +332,15 @@ void PerceptionSys_playerHandler() {
                         // invisibilidad/oscuridad (si el plugin no lo respeta no pasa nada y queda solo el mensaje).
                         RDO_revelar( detectable, detector, FALSE );
                         SendMessageToPC( detector, "Escuchas algo " + fuzzyDistanceDescription + " de " + directionDescription );
+                        // (12/2026) destello donde se lo oyo; solo lo ve quien oyo (NWNX Player)
+                        if( NWNX_Core_PluginExists( "NWNX_Player" ) ) {
+                            vector vDestello = GetPosition( detectable );
+                            vDestello.z += 1.0;
+                            NWNX_Player_ShowVisualEffect( detector, VFX_COM_HIT_DIVINE, vDestello );
+                        }
 
                     }
-                }// end if( detectableIsMoving )
+                }// end if( detectableHaceRuido )
 
             }// end if
             detector = GetNextPC();
@@ -307,7 +348,15 @@ void PerceptionSys_playerHandler() {
         }// end inner while
 
     }// end if 'detectable' esta oculto
-    SetLocalLocation( detectable, PerceptionSys_location_VN, GetLocation( detectable ) );
+    if( !bSoloDetect ) // la pasada intermedia no pisa la posicion: la siguiente compara contra la del latido
+        SetLocalLocation( detectable, PerceptionSys_location_VN, GetLocation( detectable ) );
 
 }
 
+// Toda criatura o PJ cuyo onHeartBeat handler llame a esta rutina, sera percibido con el sistema especial de percepcion
+// por todos los PJs: cada 6 s, y cada 3 s por quienes esten en modo Detectar o tengan Sentidos agudos (elfos).
+void PerceptionSys_playerHandler();
+void PerceptionSys_playerHandler() {
+    PerceptionSys_revisar( FALSE );
+    DelayCommand( 3.0, PerceptionSys_revisar( TRUE ) );
+}

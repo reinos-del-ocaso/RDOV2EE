@@ -4129,7 +4129,7 @@ int GetAttackRoll(object oDefender, object oAttacker, object oWeapon, int iOffha
         //if (bDebug) SendMessageToPC(oAttacker, sDebugFeedback);
     }
    // if (DEBUG) DoDebug("GetAttackRoll: End Section #6");
-    if(iReturn && RDO_imgAbsorbe(oDefender, oAttacker)) // (12/2026) Imagen multiple
+    if(iReturn && RDO_imgAbsorbe(oDefender, oAttacker, iTouchAttackType == TOUCH_ATTACK_RANGED || iTouchAttackType == TOUCH_ATTACK_RANGED_SPELL)) // (12/2026) Imagen multiple
         iReturn = 0;
     return iReturn;
 }

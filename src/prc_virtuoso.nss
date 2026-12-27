@@ -13,6 +13,7 @@
     Modified: Jul 9, 2006
 */
 
+#include "rdo_vision_inc"
 #include "prc_inc_clsfunc"
 
 void main()
@@ -174,13 +175,9 @@ void main()
             if(GetPRCSwitch(PRC_PNP_TRUESEEING))
             {
                 eSight = EffectSeeInvisible();
-                int nSpot = GetPRCSwitch(PRC_PNP_TRUESEEING_SPOT_BONUS);
-                if(nSpot == 0)
-                    nSpot = 15;
-                effect eSpot = EffectSkillIncrease(SKILL_SPOT, nSpot);
                 effect eUltra = EffectUltravision();
-                eSight = EffectLinkEffects(eSight, eSpot);
                 eSight = EffectLinkEffects(eSight, eUltra);
+            eSight = RDO_visionVerdadera(eSight); // RDO (12/2026)
             }
             eLink = EffectLinkEffects(eVis, eSight);
             eLink = EffectLinkEffects(eLink, eDur);

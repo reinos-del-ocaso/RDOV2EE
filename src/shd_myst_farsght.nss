@@ -16,6 +16,7 @@ You alter your perceptions to see through any shadow, anywhere.
 Far sight is similar to the spell greater scrying, with the modifications described here. This mystery allows you to see the subject’s true essence, as with the truth revealed mystery. 
 */
 
+#include "rdo_vision_inc"
 #include "shd_inc_shdfunc"
 #include "shd_mysthook"
 #include "inc_dynconv"
@@ -71,12 +72,7 @@ void ApplyScryEffects(object oPC)
                 if(GetPRCSwitch(PRC_PNP_TRUESEEING))
                 {
                     eTrueSee  = EffectSeeInvisible();
-                    int nSpot = GetPRCSwitch(PRC_PNP_TRUESEEING_SPOT_BONUS);
-                    // Default to 15
-                    if(nSpot == 0)
-                        nSpot = 15;
-                    effect eSpot = EffectSkillIncrease(SKILL_SPOT, nSpot);
-                    eTrueSee     = EffectLinkEffects(eTrueSee , eSpot);
+            eTrueSee = RDO_visionVerdadera(eTrueSee); // RDO (12/2026)
                 }        
                eLink      = EffectLinkEffects(eLink, eTrueSee);                
                // Permanent until Scry ends
