@@ -65,13 +65,8 @@ void main()
         // Adjust to PnP-like True Seeing
         if(GetPRCSwitch(PRC_PNP_TRUESEEING))
         {
-            eTrueSee  = EffectSeeInvisible();
-            int nSpot = GetPRCSwitch(PRC_PNP_TRUESEEING_SPOT_BONUS);
-            // Default to 15
-            if(nSpot == 0)
-                nSpot = 15;
-            effect eSpot = EffectSkillIncrease(SKILL_SPOT, nSpot);
-            eTrueSee     = EffectLinkEffects(eTrueSee , eSpot);
+            // RDO (12/2026): como en mesa, sin bono a Spot
+            eTrueSee = EffectLinkEffects(EffectSeeInvisible(), EffectUltravision());
         }
 
         // Finish the effect link
