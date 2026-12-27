@@ -218,7 +218,7 @@ void PerceptionSys_revisar( int bSoloDetect ) {
                 GetIsObjectValid(detector) &&
                 detector != detectable &&
                 !GetIsDM( detector ) &&
-                ( !bSoloDetect || GetDetectMode( detector ) == DETECT_MODE_ACTIVE ) &&
+                ( !bSoloDetect || GetDetectMode( detector ) == DETECT_MODE_ACTIVE || GetHasFeat( FEAT_KEEN_SENSE, detector ) ) && // sentidos agudos: siempre
                 GetArea( detector ) == GetArea( detectable ) &&
                 GetFactionLeader( detector ) != detectableParty
                 && GetDistanceBetween( detector, detectable ) <= PerceptionSys_DISTANCIA_MAXIMA
@@ -325,7 +325,7 @@ void PerceptionSys_revisar( int bSoloDetect ) {
 }
 
 // Toda criatura o PJ cuyo onHeartBeat handler llame a esta rutina, sera percibido con el sistema especial de percepcion
-// por todos los PJs: cada 6 s, y cada 3 s por quienes esten en modo Detectar.
+// por todos los PJs: cada 6 s, y cada 3 s por quienes esten en modo Detectar o tengan Sentidos agudos (elfos).
 void PerceptionSys_playerHandler();
 void PerceptionSys_playerHandler() {
     PerceptionSys_revisar( FALSE );
