@@ -26,16 +26,11 @@ Created:   5/14/06
 //:://////////////////////////////////////////////
 
 #include "prc_inc_sp_tch"
+#include "prc_sp_func"
 
-void main()
+int DoSpell(object oTarget)
 {
-    PRCSetSchool(SPELL_SCHOOL_NECROMANCY);
-
-    // Run the spellhook.
-    if (!X2PreSpellCastCode()) return;
-
     object oPC = OBJECT_SELF;
-    object oTarget = PRCGetSpellTargetObject();
     int nCasterLvl = PRCGetCasterLevel(oPC);
     float fDuration = RoundsToSeconds(nCasterLvl);
     int nDam = d6(3);
@@ -70,6 +65,33 @@ void main()
             SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget);
             SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eDrain, oTarget, fDuration);
         }
+    }
+    return nTouch;
+}
+
+void main()
+{
+    PRCSetSchool(SPELL_SCHOOL_NECROMANCY);
+    // If the PreSpellCastHook returns FALSE, do not run this spell
+    if(!X2PreSpellCastCode()) return;
+
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT);
+    if(!nEvent) // lanzamiento normal
+    {
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   // mantener la carga: lanzado sobre uno mismo
+            SetLocalSpellVariables(oCaster, 1);
+            PRCSetSchool();
+            return;
+        }
+        DoSpell(oTarget);
+    }
+    else if(nEvent & PRC_SPELL_EVENT_ATTACK)
+    {   // entrega de la carga: solo se gasta si el toque acierta
+        if(DoSpell(oTarget))
+            DecrementSpellCharges(oCaster);
     }
     PRCSetSchool();
 }

@@ -69,37 +69,53 @@ void EFConcentrationHB(object oPC, object oTarget, int nSpellID)
 
 #include "prc_inc_sp_tch"
 #include "prc_add_spell_dc"
-void main()
+int DoSpell(object oTarget)
 {
-    if(!X2PreSpellCastCode()) return;
-
-    PRCSetSchool(SPELL_SCHOOL_TRANSMUTATION);
-
     object oPC = OBJECT_SELF;
-    object oTarget = PRCGetSpellTargetObject();
     int nCasterLvl = PRCGetCasterLevel(oPC);
     int nSpellID = PRCGetSpellId();
 
-    //Fire cast spell at event for the specified target
-    SignalEvent(oTarget, EventSpellCastAt(oPC, PRCGetSpellId()));
+    SignalEvent(oTarget, EventSpellCastAt(oPC, nSpellID));
 
-    if(!PRCDoResistSpell(oPC, oTarget, nCasterLvl + SPGetPenetr()))
+    int nTouch = PRCDoMeleeTouchAttack(oTarget);
+    if(nTouch && !PRCDoResistSpell(oPC, oTarget, nCasterLvl + SPGetPenetr()))
     {
-        if(PRCDoMeleeTouchAttack(oTarget))
+        if((GetAlignmentGoodEvil(oTarget) == ALIGNMENT_EVIL) && (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_OUTSIDER))
         {
-            if((GetAlignmentGoodEvil(oTarget) == ALIGNMENT_EVIL) && (MyPRCGetRacialType(oTarget) == RACIAL_TYPE_OUTSIDER))
-            {
-                SetLocalInt(oPC, "CONC_SPELL_LEVEL", PRCGetSpellLevel(oPC, nSpellID));
-                DelayCommand(6.0f, EFConcentrationHB(oPC, oTarget, nSpellID));
-                TombLoop(oPC, oTarget);
-            }
+            SetLocalInt(oPC, "CONC_SPELL_LEVEL", PRCGetSpellLevel(oPC, nSpellID));
+            DelayCommand(6.0f, EFConcentrationHB(oPC, oTarget, nSpellID));
+            TombLoop(oPC, oTarget);
         }
     }
-
-    //SPGoodShift(oPC);
-    PRCSetSchool();
+    return nTouch;
 }
 
+void main()
+{
+    PRCSetSchool(SPELL_SCHOOL_TRANSMUTATION);
+    // If the PreSpellCastHook returns FALSE, do not run this spell
+    if(!X2PreSpellCastCode()) return;
+
+    object oCaster = OBJECT_SELF;
+    object oTarget = PRCGetSpellTargetObject();
+    int nEvent = GetLocalInt(oCaster, PRC_SPELL_EVENT);
+    if(!nEvent) // lanzamiento normal
+    {
+        if(GetLocalInt(oCaster, PRC_SPELL_HOLD) && oCaster == oTarget)
+        {   // mantener la carga: lanzado sobre uno mismo
+            SetLocalSpellVariables(oCaster, 1);
+            PRCSetSchool();
+            return;
+        }
+        DoSpell(oTarget);
+    }
+    else if(nEvent & PRC_SPELL_EVENT_ATTACK)
+    {   // entrega de la carga: solo se gasta si el toque acierta
+        if(DoSpell(oTarget))
+            DecrementSpellCharges(oCaster);
+    }
+    PRCSetSchool();
+}
 
 void TombLoop(object oPC, object oTarget)
 {
