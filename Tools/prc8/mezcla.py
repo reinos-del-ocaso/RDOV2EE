@@ -686,7 +686,7 @@ for p in glob.glob(OUT+'/cls_feat_*.2da'):
         _q.append((os.path.basename(p)[9:-4],len(t.rows)-len(q))); t.rows=dict(enumerate(q)); t.write(p)
 print('ataque poderoso gratis, quitado de',sorted(_q))
 
-# (12/2026) Volar (27133) ya no se da por nivel: la otorga el script al tener alas o recibir el conjuro Volar.
+# (12/2026) Volar (27133) no se da por nivel: la otorga el script al tener alas o el conjuro Volar. Figura en las clases base solo para el radial.
 # Montar (27134) se da a nivel 1 en todas las clases base.
 _BASES=('barb','bard','cler','druid','fight','monk','pal','rang','rog','sorc','swash','wiz')
 for p in glob.glob(OUT+'/cls_feat_*.2da'):
@@ -696,7 +696,10 @@ for p in glob.glob(OUT+'/cls_feat_*.2da'):
     if len(q)==len(t.rows) and not nuevo: continue
     if nuevo:
         f=dict.fromkeys(t.low,'****')
-        f.update(featlabel='FEAT_RIDE',featindex='27134',list='3',grantedonlevel='1',onmenu='1'); q.append(f)
+        f.update(featlabel='FEAT_RIDE',featindex='27134',list='3',grantedonlevel='1',onmenu='1'); q.insert(0,f)
+        # El radial del cliente solo lista dotes que figuran en la tabla de la clase con OnMenu 1. Nivel 99 = no se otorga sola.
+        # Van primeras: el juego descarta filas del final por cada dote sin nombre que haya en la tabla.
+        f=dict(f); f.update(featlabel='FEAT_FLY',featindex='27133',grantedonlevel='99'); q.insert(0,f)
     t.rows=dict(enumerate(q)); t.write(p)
 
 # (12/2026) Estilos de combate variados (2892, ACP): los estilos se cambian desde el menu de oficios; ninguna clase la da.
