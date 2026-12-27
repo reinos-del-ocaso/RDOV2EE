@@ -1,6 +1,6 @@
-# Indice de `qst` (generado de f7c36a98; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 9bad39d4; regenerar: `python3 -I scripts/rdo.py indice`)
 
-## qst_amb_inc.nss (413 lineas)
+## qst_amb_inc.nss (414 lineas)
 incluye: location_tools
 - L25 `int AMB_esRuta(object area)`
 - L34 `void AMB_log(object area, string sMsg)`
@@ -14,7 +14,7 @@ incluye: location_tools
 - L243 `location AMB_enSuelo(location lPc, float fAdel, float fLado, float fGiro)`
 - L252 `int AMB_lugarBueno(location lPc, float fAdel, float fLado)`
 - L274 `int AMB_crear(object area, object pc)`
-- L375 `int AMB_onEnter(object area, object pc)`
+- L376 `int AMB_onEnter(object area, object pc)`
 consts: AMB_PROB, AMB_DESNIVEL, AMB_MERCADER, AMB_CARRETA, AMB_CABALLO, AMB_TIENDA_BASE, AMB_MERCENARIOS, AMB_PULSO, AMB_VIDA
 
 ## qst_escblock.nss (6 lineas)

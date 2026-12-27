@@ -3,7 +3,7 @@
 // Al entrar a un area vacia con RDOcamino, o con "Ruta" o "Camino" en el nombre (RS_onPcEntersArea -> qst_nino_enter), 2 %: el area queda sin spawn y
 // aparece un mercader parado en el camino con su carreta (zep_wagon001) y dos caballos (caballo90), como el sistema de carretas, y al
 // menos 4 mercenarios (los blueprints party* de las posadas, del nivel mas cercano al CR del mapa) en la faccion de los mercaderes. Los mercenarios
-// no dan XP, oro ni botin. El mercader vende entre 5 y 10 objetos del botin del CR del area + 2 al 400 % (tienda creada desde "armaduras",
+// no dan XP, oro ni botin. El mercader vende entre 5 y 10 objetos de CR = nivel del PJ que lo encontro + 2 al 400 % (tienda creada desde "armaduras",
 // con los scripts amb_tienda_open/close: mismas reglas que las tiendas de ciudad) y no compra nada. Si alguien ataca al mercader o a un
 // mercenario, el mercader tira algo al piso, sale humo y se va con la carreta y los caballos; los mercenarios se vuelven hostiles.
 // Debug (qst_debug + qst_debug_forzar tipo 6): sale siempre en mapas de ruta.
@@ -352,11 +352,12 @@ int AMB_crear( object area, object pc ) {
     AMB_sinIA( oCab2, "" );
     SetPlotFlag( oCab1, TRUE );
     SetPlotFlag( oCab2, TRUE );
-    // tienda: mismas reglas que las de ciudad (amb_tienda_open/close), 5 a 10 objetos del botin del CR del area, no compra nada
+    // tienda: mismas reglas que las de ciudad (amb_tienda_open/close), 5 a 10 objetos segun el nivel del PJ que lo encontro, no compra nada
     SetName( oTienda, "Mercader ambulante" );
     SetEventScript( oTienda, EVENT_SCRIPT_STORE_ON_OPEN, "amb_tienda_open" );
     SetEventScript( oTienda, EVENT_SCRIPT_STORE_ON_CLOSE, "amb_tienda_close" );
-    SetLocalInt( oTienda, "AMBcr", nCr > 0 ? nCr : 1 );
+    int nNivel = QST_nivelPj( pc ); // nivel del PJ que lo encontro, con el ajuste de subraza
+    SetLocalInt( oTienda, "AMBnivel", nNivel > 0 ? nNivel : 1 );
     SetLocalObject( oTienda, "AMBnpc", npc );
     ExecuteScript( "amb_tienda_stock", oTienda );
     SetStoreGold( oTienda, 0 );
