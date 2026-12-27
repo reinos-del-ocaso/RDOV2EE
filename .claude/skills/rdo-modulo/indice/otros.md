@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de 42aa38ea; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 86e8c0b6; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -42,12 +42,12 @@ _Mercenario interface | Package: Generador de mercenarios - interface | Autores:
 - L37 `int Mercenario_getCantidad(object pc)`
 consts: Mercenario_ES_DE_TABERNA_TAG, MercSpawn_PC_PERSISTENT_VARIABLES_HOLDER_ITEM_TAG, Mercenario_itemCuerpo_TAG, Mercenario_resRef_VN, Mercenario_criaturaCuerpo_VN, Mercenario_masterName_VN, Mercenario_itemCuerpo_VN, MercSpawn_isActive_VN, MercSpawn_estaGeneracionActiva_VN, Mercenario_estaCaminando_VN, MercSpawn_exclusionList_VN, MercSpawn_colaAcomodados_VN, MercSpawn_mercsPreferidos_VN
 
-## mod_inc.nss (67 lineas)
+## mod_inc.nss (80 lineas)
 incluye: experience_inc, item_inc
-- L25 `int Mod_isPcInitialized(object pc)`
-- L35 `void Mod_onPcEntersArea(object pc)`
-- L46 `int Mod_esItemHabilitadoEquipar(object item)`
-consts: Mod_IS_PC_INITIALIZED_REF_PREFIX, Mod_GATE_WAYPOINT_TAG, Mod_WAS_FIRST_PC_INITIALIZATION_AFTER_MODULE_RESET_DONE, Mod_ON_PC_ENTERS_WORLD_LATCH, Mod_isResting_VN
+- L33 `int Mod_isPcInitialized(object pc)`
+- L43 `void Mod_onPcEntersArea(object pc)`
+- L54 `int Mod_esItemHabilitadoEquipar(object item)`
+consts: Mod_IS_PC_INITIALIZED_REF_PREFIX, Mod_GATE_WAYPOINT_TAG, Mod_BASE_VARA_CREADA, Mod_BASE_BASTON_CREADO, Mod_BASE_CETRO_CREADO, Mod_BASE_VIAL_CREADO, Mod_BASE_HIERBA_CREADA, Mod_WAS_FIRST_PC_INITIALIZATION_AFTER_MODULE_RESET_DONE, Mod_ON_PC_ENTERS_WORLD_LATCH, Mod_isResting_VN
 
 ## mod_onacquire.nss (105 lineas)
 _onItemAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScrptName: x2_mod_def_aqu_
