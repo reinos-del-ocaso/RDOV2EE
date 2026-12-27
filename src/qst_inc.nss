@@ -1015,8 +1015,11 @@ object QST_prepararZona( object area, string sId, string sSge ) {
         oSonda = CreateObject( OBJECT_TYPE_CREATURE, QST_SONDA, GetLocalLocation( area, "QSTmsjSalida" ), FALSE, "QST_sonda" );
     if( !GetIsObjectValid( oSonda ) )
         oSonda = QST_sondaAzar( area );
-    if( !GetIsObjectValid( oSonda ) )
+    DeleteLocalString( area, "QSTdiag" ); // detalle para los mensajes de depuracion del que llama
+    if( !GetIsObjectValid( oSonda ) ) {
+        SetLocalString( area, "QSTdiag", "no se pudo crear la sonda QST_sonda en el area" );
         return OBJECT_INVALID;
+    }
     int bSinExtras = GetLocalInt( area, "QSTsinExtras" ); // (12/2026) opcion: sin limpiar el spawn previo ni grupos extra (demonio del nino perdido)
     if( !bSinExtras )
         QST_limpiarSpawnPrevio( area ); // (12/2026) nada del spawn anterior queda sumado al encuentro
@@ -1076,6 +1079,8 @@ object QST_prepararZona( object area, string sId, string sSge ) {
         DeleteLocalInt( area, "QSTcapt" );
         nCapt = GetLocalInt( area, "QSTcaptN" );
         float fFae = GetLocalFloat( area, "QSTcaptFae" );
+        SetLocalString( area, "QSTdiag", "intento " + IntToString( nIntento + 1 ) + " con " + sSge + " CR " + IntToString( GetLocalInt( area, RS_crArea_PN ) ) +
+            ": " + IntToString( nCapt ) + " criaturas, poder " + FloatToString( fFae, 0, 2 ) + " (sirve " + FloatToString( QST_FAE_MIN, 0, 2 ) + " a " + FloatToString( QST_FAE_MAX, 0, 2 ) + ")" );
         if( bGrupo && !bHuboLider )
             bHuboLider = QST_marcarLiderGrupo( area, nCapt );
         if( nCapt > 0 && fFae >= QST_FAE_MIN && fFae <= QST_FAE_MAX && ( !bGrupo || bHuboLider || bForzG ) && ( bForzG || !QST_jefeEsBestia( area, nCapt ) )

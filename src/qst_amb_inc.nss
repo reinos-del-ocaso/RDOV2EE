@@ -25,6 +25,18 @@ int AMB_esRuta( object area ) {
     return FindSubString( s, "ruta" ) != -1 || FindSubString( s, "camino" ) != -1;
 }
 
+// Depuracion: al log del servidor y a todos los PJs con CD key en qst_debug.
+void AMB_log( object area, string sMsg );
+void AMB_log( object area, string sMsg ) {
+    sMsg = "mercader ambulante [" + GetName( area ) + "]: " + sMsg;
+    WriteTimestampedLogEntry( "QST: " + sMsg );
+    object p = GetFirstPC();
+    while( GetIsObjectValid( p ) ) {
+        QST_dbg( p, sMsg );
+        p = GetNextPC();
+    }
+}
+
 void AMB_sinIA( object o, string sConv );
 void AMB_sinIA( object o, string sConv ) {
     SetEventScript( o, EVENT_SCRIPT_CREATURE_ON_HEARTBEAT, "" );
@@ -130,6 +142,7 @@ void AMB_pulso( string sId ) {
             bAtaque = TRUE;
     }
     if( bAtaque ) {
+        AMB_log( area, "se va: atacaron al mercader o a un mercenario" );
         AMB_irse( npc, TRUE );
         return;
     }
@@ -137,6 +150,7 @@ void AMB_pulso( string sId ) {
     int nVacio = Area_isAPjInside( area ) ? 0 : GetLocalInt( npc, "AMBvacio" ) + 1;
     SetLocalInt( npc, "AMBvacio", nVacio );
     if( QST_ahora() > GetLocalInt( npc, "AMBhasta" ) || nVacio > 90 ) { // 3 minutos sin nadie
+        AMB_log( area, nVacio > 90 ? "se va: 3 minutos sin PJs en el area" : "se va: cumplio su tiempo" );
         AMB_irse( npc, FALSE );
         return;
     }
@@ -176,10 +190,13 @@ int AMB_crear( object area, object pc ) {
     DeleteLocalInt( area, "QSTforzarGrupo" );
     DeleteLocalInt( area, "QSTsinExtras" );
     DeleteLocalLocation( area, "QSTjefeLoc" );
-    if( !GetIsObjectValid( oJefe ) )
+    if( !GetIsObjectValid( oJefe ) ) {
+        AMB_log( area, "NO sale, no se pudieron crear los mercenarios: " + GetLocalString( area, "QSTdiag" ) );
         return FALSE;
+    }
     int n = GetLocalInt( area, "QSTcN" );
     if( n < 3 ) {
+        AMB_log( area, "NO sale, solo se crearon " + IntToString( n ) + " mercenarios (minimo 3): " + GetLocalString( area, "QSTdiag" ) );
         QST_deshacerZona( area, TRUE );
         return FALSE;
     }
@@ -216,6 +233,7 @@ int AMB_crear( object area, object pc ) {
     object oCab2 = CreateObject( OBJECT_TYPE_CREATURE, AMB_CABALLO, Location_createRelative( lPc, 26.0, -1.0, 0.0 ) );
     object oTienda = CreateObject( OBJECT_TYPE_STORE, AMB_TIENDA_BASE, lNpc, FALSE, "AMBtienda" );
     if( !GetIsObjectValid( npc ) || !GetIsObjectValid( oTienda ) ) {
+        AMB_log( area, "NO sale, fallo la creacion de: " + ( GetIsObjectValid( npc ) ? "" : "mercader (" + AMB_MERCADER + ") " ) + ( GetIsObjectValid( oTienda ) ? "" : "tienda (" + AMB_TIENDA_BASE + ")" ) );
         DestroyObject( npc );
         DestroyObject( oCarreta );
         DestroyObject( oCab1 );
@@ -251,28 +269,48 @@ int AMB_crear( object area, object pc ) {
     SetLocalObject( area, "AMBnpc", npc );
     AssignCommand( npc, SpeakString( "¡Eh, viajero! ¡Mercancía fina en mitad del camino!" ) );
     AssignCommand( npc, DelayCommand( AMB_PULSO, AMB_pulso( sId ) ) );
-    QST_dbg( pc, "mercader ambulante con " + IntToString( n ) + " mercenarios de CR " + IntToString( nCr ) );
+    vector v = GetPosition( npc );
+    AMB_log( area, "SALE con " + IntToString( n ) + " mercenarios de CR " + IntToString( nCr ) + " en x " + IntToString( FloatToInt( v.x ) ) + " y " + IntToString( FloatToInt( v.y ) ) +
+        ( GetIsObjectValid( oCarreta ) ? "" : "; OJO: no se creo la carreta" ) + ( GetIsObjectValid( oCab1 ) && GetIsObjectValid( oCab2 ) ? "" : "; OJO: faltan caballos" ) );
     return TRUE;
 }
 
 // Entrada de un PJ a un area con spawn (qst_nino_enter), antes del spawn. Devuelve TRUE si salio el mercader.
 int AMB_onEnter( object area, object pc );
 int AMB_onEnter( object area, object pc ) {
-    if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) || !AMB_esRuta( area ) )
+    if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) )
         return FALSE;
     int bDbg = QST_esDebug( pc );
+    int nTipo = 0;
     if( bDbg ) {
         QST_dbgLeer( pc );
-        if( GetLocalInt( pc, "QSTdbgTipo" ) != 6 )
-            bDbg = FALSE;
+        nTipo = GetLocalInt( pc, "QSTdbgTipo" );
     }
-    if( !bDbg && Random( 100 ) >= AMB_PROB )
+    string sPre = "mercader ambulante [" + GetName( area ) + "]: ";
+    if( !AMB_esRuta( area ) ) {
+        if( nTipo == 6 )
+            QST_dbg( pc, sPre + "no sale, el nombre del area no tiene 'ruta' ni 'camino'" );
         return FALSE;
-    if( GetLocalString( area, RS_sge_PN ) == "" || GetLocalInt( area, "QSTciudad" ) || GetLocalInt( area, "seguro" )
-        || GetLocalString( area, "QSTid" ) != "" || GetLocalInt( area, "QSTcazaAlt" ) || GetLocalInt( area, "QSTescApag" ) || GetLocalString( area, "TABid" ) != ""
-        || GetIsObjectValid( GetLocalObject( area, "NINnino" ) ) || GetIsObjectValid( GetLocalObject( area, "AMBnpc" ) )
-        || GetLocalInt( area, RS_estado_VN ) != RS_Estado_PASIVO ) {
-        QST_dbg( pc, "mercader ambulante: el area no sirve" );
+    }
+    if( nTipo != 6 ) {
+        QST_dbg( pc, sPre + "sin forzar (tu tipo en qst_debug_forzar es " + IntToString( nTipo ) + ", para forzarlo es 6); se tira " + IntToString( AMB_PROB ) + "%" );
+        if( Random( 100 ) >= AMB_PROB ) {
+            QST_dbg( pc, sPre + "no salio el sorteo" );
+            return FALSE;
+        }
+    }
+    string sNo = "";
+    if( GetLocalString( area, RS_sge_PN ) == "" ) sNo = "el area no tiene SGE";
+    else if( GetLocalInt( area, "QSTciudad" ) || GetLocalInt( area, "seguro" ) ) sNo = "es ciudad o lugar seguro";
+    else if( GetLocalString( area, "QSTid" ) != "" ) sNo = "el area tiene otra mision o un mercader anterior (" + GetLocalString( area, "QSTid" ) + ")";
+    else if( GetLocalInt( area, "QSTcazaAlt" ) ) sNo = "hay una caceria en el area";
+    else if( GetLocalInt( area, "QSTescApag" ) ) sNo = "hay una escolta en el area";
+    else if( GetLocalString( area, "TABid" ) != "" ) sNo = "hay un evento de tablon en el area";
+    else if( GetIsObjectValid( GetLocalObject( area, "NINnino" ) ) ) sNo = "esta el nino perdido";
+    else if( GetIsObjectValid( GetLocalObject( area, "AMBnpc" ) ) ) sNo = "ya hay un mercader en el area";
+    else if( GetLocalInt( area, RS_estado_VN ) != RS_Estado_PASIVO ) sNo = "el area no esta vacia (estado " + IntToString( GetLocalInt( area, RS_estado_VN ) ) + "); hay que esperar a que se limpie";
+    if( sNo != "" ) {
+        QST_dbg( pc, sPre + "no sale, " + sNo );
         return FALSE;
     }
     return AMB_crear( area, pc );
