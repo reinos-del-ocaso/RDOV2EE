@@ -37,6 +37,7 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
 #include "Random_inc"
 #include "rdo_nwnx_inc"
 #include "infamia_inc"
+#include "rdo_habla_inc" // (12/2026) gesto de hablar y silencio con la ventana abierta
 #include "cib_registro" // (12/2026) el oro de misiones cuenta para el tope de la balanza de intercambio
 
 /////////////////////////////// configuracion ////////////////////////////////////
@@ -179,6 +180,7 @@ void QST_ocultarJefe( object area, object oJefe ); // (12/2026) definida junto a
 // (12/2026) mision del nino perdido (qst_nino_inc, incluido al final)
 void NIN_hablar( object pc, object nino );
 void AMB_hablar( object pc, object npc ); // (12/2026) mercader ambulante (qst_amb_inc)
+void MER_hablar( object pc, object npc ); // qst_mer_inc
 void NIN_onNui( object pc, object nino, string sElem );
 
 // (12/2026) Huida: si hay un hostil a menos de 20 m (una bola de fuego), corre en sentido contrario. Nino perdido y escolta.
@@ -2340,6 +2342,7 @@ void QST_abrirOferta( object pc, object npc ) {
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
     NuiCreate( pc, jVentana, "qst_oferta" );
     SetLocalObject( pc, "QSTnpcVentana", npc );
+    RDO_gestoHablar( npc, pc, "qst_oferta" );
     SetLocalInt( npc, "QSTestado", 2 );
 }
 
@@ -2363,6 +2366,7 @@ void QST_abrirEntrega( object pc, object npc ) {
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
     NuiCreate( pc, jVentana, "qst_entrega" );
     SetLocalObject( pc, "QSTnpcVentana", npc );
+    RDO_gestoHablar( npc, pc, "qst_entrega" );
 }
 
 /////////////////////////////// aceptar, fallar, entregar //////////////////////////
@@ -2377,7 +2381,7 @@ void QST_cicloReclamo( string sId ) {
     object npc = OBJECT_SELF;
     if( GetLocalString( npc, "QSTid" ) != sId || GetLocalInt( npc, "QSTestado" ) != 3 )
         return;
-    if( !IsInConversation( npc ) && !GetIsInCombat( npc ) ) {
+    if( !IsInConversation( npc ) && !GetIsInCombat( npc ) && !RDO_hablando( npc ) ) {
         object oMejor = OBJECT_INVALID;
         float fMejor = 9999.0;
         object c = GetFirstPC();
@@ -3296,6 +3300,7 @@ void QST_abrirRescate( object pc, object lider ) {
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
     NuiCreate( pc, jVentana, "qst_rescate" );
     SetLocalObject( pc, "QSTnpcVentana", lider );
+    RDO_gestoHablar( lider, pc, "qst_rescate" );
 }
 
 // El PJ habla con un bandido de la emboscada (script qst_onconv, OBJECT_SELF = el bandido).
@@ -3503,7 +3508,7 @@ void QST_escPulso( string sId ) {
                 if( GetCurrentAction( lider ) == ACTION_INVALID )
                     AssignCommand( lider, ActionMoveToObject( pc, FALSE, 3.0 ) );
             }
-            else if( nN % 6 == 0 && !IsInConversation( lider ) ) {
+            else if( nN % 6 == 0 && !IsInConversation( lider ) && !RDO_hablando( lider ) ) {
                 AssignCommand( lider, SetFacingPoint( GetPosition( pc ) ) );
                 AssignCommand( lider, SpeakString( "¡Eh, tú! Ven aquí a hablar con nosotros." ) );
             }
@@ -3539,6 +3544,13 @@ void QST_onConversacion() {
     if( GetLocalInt( npc, "AMBnpc" ) ) { // (12/2026) mercader ambulante (qst_amb_inc)
         if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
             AMB_hablar( oHablante, npc );
+        return;
+    }
+    if( GetLocalInt( npc, "MERnpc" ) ) { // (12/2026) grupo de mercenarios (qst_mer_inc)
+        if( GetListenPatternNumber() != -1 )
+            ExecuteScript( "x2_def_onconv", npc ); // gritos de combate del grupo
+        else if( GetIsPC( oHablante ) )
+            MER_hablar( oHablante, npc );
         return;
     }
     if( GetLocalInt( npc, "NINnpc" ) ) { // (12/2026) nino perdido (qst_nino_inc)
@@ -3620,7 +3632,7 @@ void QST_onNui() {
             QST_cancelarOferta( npc, TRUE, FALSE );
         }
     }
-    else if( sElem == "qst_msj_ok" )
+    else if( sElem == "qst_msj_ok" || sElem == "qst_mer_ok" )
         NuiDestroy( pc, nTok );
     else if( GetStringLeft( sElem, 8 ) == "qst_nin_" ) { // (12/2026) nino perdido
         NuiDestroy( pc, nTok );
@@ -3650,3 +3662,4 @@ void QST_onModuleLoad() {
 #include "qst_msj_inc"
 #include "qst_nino_inc" // (12/2026) mision del nino perdido
 #include "qst_amb_inc" // (12/2026) mercader ambulante
+#include "qst_mer_inc" // (12/2026) grupos de mercenarios

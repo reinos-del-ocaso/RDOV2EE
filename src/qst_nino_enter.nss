@@ -14,4 +14,5 @@ void main() {
     }
     NIN_onEnter( OBJECT_SELF, pc );
     AMB_onEnter( OBJECT_SELF, pc ); // (12/2026) mercader ambulante (qst_amb_inc); no sale si ya aparecio el nino
+    MER_onEnter( OBJECT_SELF, pc ); // (12/2026) grupo de mercenarios (qst_mer_inc), en mapas que no son ruta
 }

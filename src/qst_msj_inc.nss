@@ -596,6 +596,7 @@ void QST_msjVentana( object pc, object npc, string sTexto ) {
     json jRaiz = NuiCol( JsonArrayInsert( JsonArrayInsert( JsonArray(), jFila1 ), NuiRow( jBotones ) ) );
     NuiCreate( pc, NuiWindow( jRaiz, JsonString( "Mensajero" ), NuiRect( -1.0, -1.0, 620.0, 340.0 ),
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "qst_msj_res" );
+    RDO_gestoHablar( npc, pc, "qst_msj_res" );
 }
 
 void QST_msjResultadoDar( object pc, object npc );

@@ -8,6 +8,7 @@ las areas que se pretenda generen random spawn.
 
 #include "RS_inc"
 #include "Area_generic"
+#include "rdo_puerta_inc"
 
 
 // da la cantidad de henchmans asociados al pj dado
@@ -177,6 +178,8 @@ void RS_distribuirSpawnInicial( string sge, int cantiEncuentrosFaltantes, float 
 void RS_onPcEntersArea( object pc );
 void RS_onPcEntersArea( object pc ) {
 //    SendMessageToPC( GetFirstPC(), "onEnter: begin for "+GetTag(OBJECT_SELF)+", enterigObject="+GetName(pc));
+    if( GetIsPC( pc ) )
+        RDO_puertaVuelta( pc, OBJECT_SELF ); // (12/2026) destraba la puerta por la que llego
     // (12/2026) mensajero: antes del spawn puede cambiar el SGE del area por el de bandidos (emboscada)
     if( !GetIsDM(pc) && GetIsPC(pc) && GetLocalInt( pc, "QSTtipo" ) == 4 ) {
         SetLocalObject( OBJECT_SELF, "QSTmsjPj", pc );
@@ -279,7 +282,7 @@ void RS_onPcEntersArea( object pc ) {
     // (12/2026) patrulla de guardias en los caminos (rs_patrulla): solo ambientacion, 10% al entrar
     if( GetIsPC( pc ) && !GetIsDM( pc ) && Random( 100 ) < 10 ) {
         SetLocalObject( OBJECT_SELF, "PATpj", pc );
-        DelayCommand( 6.0, ExecuteScript( "rs_patrulla", OBJECT_SELF ) );
+        DelayCommand( 15.0, ExecuteScript( "rs_patrulla", OBJECT_SELF ) );
     }
 
 //    SendMessageToPC( GetFirstPC(), "onEnter: end for "+GetTag(OBJECT_SELF) );
