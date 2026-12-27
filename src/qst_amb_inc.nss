@@ -88,8 +88,25 @@ void AMB_irse( object npc, int bTraicion ) {
                 AssignCommand( c, ActionAttack( pc ) );
         }
     }
-    else
+    else {
         AssignCommand( npc, SpeakString( "Bueno, el camino me espera. ¡Buen viaje!" ) );
+        // sin traición, los mercenarios se van con la carreta
+        if( GetLocalString( area, "QSTid" ) == sId ) {
+            int m = GetLocalInt( area, "QSTcN" );
+            int k;
+            for( k = 0; k < m; k++ ) {
+                object merc = GetLocalObject( area, "QSTc" + IntToString( k ) );
+                if( !GetIsObjectValid( merc ) || GetIsDead( merc ) )
+                    continue;
+                SetPlotFlag( merc, FALSE );
+                SetImmortal( merc, FALSE );
+                AssignCommand( merc, ClearAllActions( TRUE ) );
+                AssignCommand( merc, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+                DelayCommand( 1.4, ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), GetLocation( merc ) ) );
+                DestroyObject( merc, 1.8 );
+            }
+        }
+    }
     AssignCommand( npc, ClearAllActions( TRUE ) );
     AssignCommand( npc, ActionPlayAnimation( ANIMATION_LOOPING_GET_LOW, 1.0, 1.0 ) );
     object oCarreta = GetLocalObject( npc, "AMBcarreta" );
@@ -124,7 +141,7 @@ void AMB_irse( object npc, int bTraicion ) {
     DestroyObject( oTienda, 1.8 );
     DeleteLocalObject( area, "AMBnpc" );
     if( GetLocalString( area, "QSTid" ) == sId )
-        QST_deshacerZona( area, FALSE ); // los mercenarios quedan (sin exencion de limpieza) y el area vuelve a su spawn
+        QST_deshacerZona( area, FALSE ); // el area vuelve a su spawn (si hubo traicion, los mercenarios quedan peleando)
 }
 
 void AMB_pulso( string sId );
