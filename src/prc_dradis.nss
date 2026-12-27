@@ -10,7 +10,6 @@
 //:: Created On: Apr 27, 2005
 //:://////////////////////////////////////////////
 
-#include "rdo_vision_inc"
 #include "prc_inc_natweap"
 #include "prc_ip_srcost"
 #include "pnp_shft_poly"
@@ -69,19 +68,32 @@ void SpellResis(object oPC ,object oSkin ,int nLevel)
     DelayCommand(0.1, AddItemProperty(DURATION_TYPE_PERMANENT,ItemPropertyBonusSpellResistance(nSR),oSkin));
 }
 
-//Adds True Seeing to all Dragon Disciples at level 20.
-void SeeTrue(object oPC ,object oSkin ,int nLevel)
+// RDO (12/2026): como en mesa, sentido ciego en vez de Vision Verdadera: 10 pies desde el nivel 5 y 60 pies desde el 10
+// (no hay dote de 30 pies). A quien ya tenia la Vision Verdadera de nivel 20 se le quita de la piel.
+void DragonSense(object oPC, object oSkin, int nLevel)
 {
-    if(GetPRCSwitch(PRC_PNP_TRUESEEING))
+    effect e = GetFirstEffect(oPC);
+    while(GetIsEffectValid(e))
     {
-        effect eSight = EffectSeeInvisible();
-        effect eUltra = EffectUltravision();
-        eSight = EffectLinkEffects(eSight, eUltra);
-        eSight = SupernaturalEffect(RDO_visionVerdadera(eSight)); // RDO (12/2026)
-        ApplyEffectToObject(DURATION_TYPE_PERMANENT, eSight, oPC);
+        if(GetEffectTag(e) == "RDOdradisBS")
+            RemoveEffect(oPC, e);
+        e = GetNextEffect(oPC);
     }
-    else
-        DelayCommand(0.1, AddItemProperty(DURATION_TYPE_PERMANENT,ItemPropertyTrueSeeing(),oSkin));
+    if(nLevel >= 5)
+    {
+        int nFeat = nLevel >= 10 ? 488 : 486; // Blindsight 60 / 10 pies
+        ApplyEffectToObject(DURATION_TYPE_PERMANENT, TagEffect(SupernaturalEffect(EffectBonusFeat(nFeat)), "RDOdradisBS"), oPC);
+    }
+    if(nLevel >= 20)
+    {
+        itemproperty ip = GetFirstItemProperty(oSkin);
+        while(GetIsItemPropertyValid(ip))
+        {
+            if(GetItemPropertyType(ip) == ITEM_PROPERTY_TRUE_SEEING)
+                RemoveItemProperty(oSkin, ip);
+            ip = GetNextItemProperty(oSkin);
+        }
+    }
 }
 
 void main()
@@ -284,7 +296,7 @@ void main()
         if(GetCreatureWingType(oPC) == CREATURE_WING_TYPE_DRAGON)
             SetCreatureWingType(nWingType, oPC);
     }
-    if (nLevel>19) SeeTrue(oPC,oSkin,nLevel);
+    DragonSense(oPC, oSkin, nLevel); // RDO (12/2026)
     //dragon disciple lichs get (almost) draco-lich wings and bony tail at lich 4 ;)
     if(nLevel>8 && GetLevelByClass(CLASS_TYPE_LICH, oPC) >= 4) SetCreatureWingType(PRC_WING_TYPE_DRAGON_BRONZE2, oPC);
     if(nLevel>16 && GetLevelByClass(CLASS_TYPE_LICH, oPC) >= 4) SetCreatureTailType(CREATURE_TAIL_TYPE_BONE, oPC);
