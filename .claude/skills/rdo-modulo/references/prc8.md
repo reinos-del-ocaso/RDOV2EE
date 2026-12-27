@@ -132,6 +132,6 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 
 ## Nube aniquiladora (Cloudkill)
 - `rdo_ck_inc.nss` + `nw_s0_cloudkill{,a,b,c}.nss`.
-- Daño de CON: un efecto de 1 punto por cada punto, sin ID de conjuro (`SetEffectSpellId(e, -1)`), tag `RDOck_con`, para que se acumule; tope 30; se recupera 1 por día de juego. El motor no baja la CON de 3 y no hay muerte por CON 0.
+- Daño de CON: un efecto de 1 punto por cada punto, sin ID de conjuro (`SetEffectSpellId(e, -1)`), tag `RDOck_con`, para que se acumule; tope 30; se recupera 1 por día de juego. El motor no baja la CON de 3: si la nube la deja en 3 o menos, mata.
 - Cada 6 s el heartbeat borra la AoE y la recrea 10 pies más lejos del lanzador (misma `RDOck_id`). El daño lo hace solo el OnEnter de la nube nueva; una vez por asalto y por nube (dos nubes distintas suman).
 - El viejo `cloudk.nss` ya no se usa.

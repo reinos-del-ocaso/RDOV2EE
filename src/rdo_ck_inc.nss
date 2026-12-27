@@ -40,6 +40,13 @@ void RDO_ckDano(object oTarget, int nDam, object oCaster)
         eCon = TagEffect(eCon, RDO_CK_CON);
         ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eCon, oTarget, HoursToSeconds(24) * (nYa + i));
     }
+
+    // Con la Constitucion en 3 (el minimo del motor) la nube mata
+    if(i > 1 && GetAbilityScore(oTarget, ABILITY_CONSTITUTION) <= 3)
+    {
+        ApplyEffectToObject(DURATION_TYPE_INSTANT, EffectVisualEffect(VFX_IMP_DEATH), oTarget);
+        ApplyEffectToObject(DURATION_TYPE_INSTANT, SupernaturalEffect(EffectDeath()), oTarget);
+    }
 }
 
 void RDO_ckQuitarNiebla(object oTarget)
