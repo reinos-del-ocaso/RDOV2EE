@@ -189,6 +189,16 @@ int QST_huirDeHostiles( object o ) {
         return FALSE;
     AssignCommand( o, ClearAllActions( TRUE ) );
     AssignCommand( o, ActionMoveAwayFromObject( h, TRUE, 30.0 ) );
+    if( QST_ahora() - GetLocalInt( o, "QSTgrito" ) >= 6 ) { // (12/2026) grita mientras escapa (nino y escolta)
+        SetLocalInt( o, "QSTgrito", QST_ahora() );
+        string s = "¡No me hagas daño! ¡Socorro!";
+        switch( Random( 4 ) ) {
+            case 0: s = "¡AAAH! ¡Aléjate, aléjate!"; break;
+            case 1: s = "¡Auxilio! ¡Que alguien me ayude!"; break;
+            case 2: s = "¡Nos va a matar! ¡Corre!"; break;
+        }
+        AssignCommand( o, SpeakString( s ) );
+    }
     return TRUE;
 }
 // (12/2026) Jefe oculto: mientras esta oculto, el OnEnter del area pasa a qst_jefe_enter (corre el original y lo revela
@@ -1005,8 +1015,11 @@ object QST_prepararZona( object area, string sId, string sSge ) {
         oSonda = CreateObject( OBJECT_TYPE_CREATURE, QST_SONDA, GetLocalLocation( area, "QSTmsjSalida" ), FALSE, "QST_sonda" );
     if( !GetIsObjectValid( oSonda ) )
         oSonda = QST_sondaAzar( area );
-    if( !GetIsObjectValid( oSonda ) )
+    DeleteLocalString( area, "QSTdiag" ); // detalle para los mensajes de depuracion del que llama
+    if( !GetIsObjectValid( oSonda ) ) {
+        SetLocalString( area, "QSTdiag", "no se pudo crear la sonda QST_sonda en el area" );
         return OBJECT_INVALID;
+    }
     int bSinExtras = GetLocalInt( area, "QSTsinExtras" ); // (12/2026) opcion: sin limpiar el spawn previo ni grupos extra (demonio del nino perdido)
     if( !bSinExtras )
         QST_limpiarSpawnPrevio( area ); // (12/2026) nada del spawn anterior queda sumado al encuentro
@@ -1066,6 +1079,8 @@ object QST_prepararZona( object area, string sId, string sSge ) {
         DeleteLocalInt( area, "QSTcapt" );
         nCapt = GetLocalInt( area, "QSTcaptN" );
         float fFae = GetLocalFloat( area, "QSTcaptFae" );
+        SetLocalString( area, "QSTdiag", "intento " + IntToString( nIntento + 1 ) + " con " + sSge + " CR " + IntToString( GetLocalInt( area, RS_crArea_PN ) ) +
+            ": " + IntToString( nCapt ) + " criaturas, poder " + FloatToString( fFae, 0, 2 ) + " (sirve " + FloatToString( QST_FAE_MIN, 0, 2 ) + " a " + FloatToString( QST_FAE_MAX, 0, 2 ) + ")" );
         if( bGrupo && !bHuboLider )
             bHuboLider = QST_marcarLiderGrupo( area, nCapt );
         if( nCapt > 0 && fFae >= QST_FAE_MIN && fFae <= QST_FAE_MAX && ( !bGrupo || bHuboLider || bForzG ) && ( bForzG || !QST_jefeEsBestia( area, nCapt ) )
@@ -1340,6 +1355,20 @@ int QST_esNpcDador( object o, object pc ) {
 int QST_esNpcCandidato( object o, object pc );
 int QST_esNpcCandidato( object o, object pc ) {
     return QST_esNpcDador( o, pc ) && GetLocalString( o, "QSTid" ) == "";
+}
+
+// TRUE si el PJ va en sigilo o invisible (normal o mejorada): no aparecen NPCs que den misiones.
+int QST_oculto( object pc );
+int QST_oculto( object pc ) {
+    if( GetStealthMode( pc ) == STEALTH_MODE_ACTIVATED )
+        return TRUE;
+    effect e = GetFirstEffect( pc );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == EFFECT_TYPE_INVISIBILITY || GetEffectType( e ) == EFFECT_TYPE_IMPROVEDINVISIBILITY )
+            return TRUE;
+        e = GetNextEffect( pc );
+    }
+    return FALSE;
 }
 
 object QST_buscarNpc( object pc );
@@ -2151,6 +2180,10 @@ void QST_heartbeatPJ( object pc ) {
     }
     if( QST_slotLibre() == 0 ) {
         QST_dbg( pc, "elegible, pero ya hay " + IntToString( QST_MAX_ACTIVAS ) + " misiones activas en el modulo" );
+        return;
+    }
+    if( QST_oculto( pc ) ) {
+        QST_dbg( pc, "en sigilo o invisible: no se ofrecen misiones" );
         return;
     }
     // una vez ganado, el sorteo queda ganado (QSTsorteoOk) hasta que se acepte una mision; si se rechaza o se
