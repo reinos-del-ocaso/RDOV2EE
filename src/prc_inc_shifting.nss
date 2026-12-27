@@ -1488,6 +1488,10 @@ void _prc_inc_shifting_ShiftIntoTemplateAux(object oShifter, int nShifterType, o
 
         // Set the shiftedness marker
         SetPersistantLocalInt(oShifter, SHIFTER_ISSHIFTED_MARKER, TRUE);
+
+        // (RDO 12/2026) los demas jugadores ven el nombre de la forma (rdo_nom_inc)
+        SetLocalString(oShifter, "RDOformaPrc", GetName(oTemplate));
+        ExecuteScript("rdo_ev_forma", oShifter);
         
         if(nShifterType == SHIFTER_TYPE_ALTER_SELF || 
           (nShifterType == SHIFTER_TYPE_DISGUISE_SELF 
@@ -1672,6 +1676,8 @@ void _prc_inc_shifting_UnShiftAux(object oShifter, int nShifterType, object oTem
 
     // Unset the shiftedness marker
     SetPersistantLocalInt(oShifter, SHIFTER_ISSHIFTED_MARKER, FALSE);
+    DeleteLocalString(oShifter, "RDOformaPrc"); // (RDO 12/2026)
+    ExecuteScript("rdo_ev_forma", oShifter);
 
     _prc_inc_shifting_EvalPRCFeats(oShifter, oShifterHide);
 

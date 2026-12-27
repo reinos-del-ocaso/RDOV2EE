@@ -54,6 +54,7 @@ void RDO_nomTablas() {
     SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_disfraz(pj TEXT PRIMARY KEY, desde INTEGER NOT NULL, token TEXT NOT NULL);" ) );
     SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_vencido(pj TEXT NOT NULL, obs TEXT NOT NULL, gano INTEGER NOT NULL, PRIMARY KEY(pj, obs));" ) );
     SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_retrato(pj TEXT PRIMARY KEY, retrato TEXT NOT NULL);" ) );
+    SqlStep( SqlPrepareQueryCampaign( RDO_NOM_DB, "CREATE TABLE IF NOT EXISTS nom_forma(pj TEXT PRIMARY KEY, forma TEXT NOT NULL);" ) );
 }
 
 // Identificador persistente de un PJ (UUID del personaje).
@@ -98,9 +99,142 @@ string RDO_nomDisfrazVisto( object oObj, object oObs ) {
     return sTok;
 }
 
-// Nombre con el que oObs ve a oObj ("" = Desconocido).
-string RDO_nomNombreVisible( object oObj, object oObs );
-string RDO_nomNombreVisible( object oObj, object oObs ) {
+// (12/2026) Nombre de la forma adoptada mientras dura un polimorfismo ("" si no lo hay o la apariencia no esta en la lista).
+// La apariencia 298 (humano vacio que usa el PRC al volver a la forma propia) queda fuera a proposito.
+string RDO_nomForma( object oPJ );
+string RDO_nomForma( object oPJ ) {
+    // cambio de forma del PRC (Cambiaformas, Alterar el propio aspecto...): nombre de la plantilla, lo anota prc_inc_shifting
+    string sPrc = GetLocalString( oPJ, "RDOformaPrc" );
+    if( sPrc != "" )
+        return sPrc;
+    effect e = GetFirstEffect( oPJ );
+    while( GetIsEffectValid( e ) && GetEffectType( e ) != EFFECT_TYPE_POLYMORPH )
+        e = GetNextEffect( oPJ );
+    if( !GetIsEffectValid( e ) )
+        return "";
+    switch( GetAppearanceType( oPJ ) ) {
+        case 171: return "Hombre lobo";
+        case 170: return "Hombre rata";
+        case 99: return "Hombre gato";
+        case 159: return "Araña gigante";
+        case 167: return "Troll";
+        case 168: return "Mole sombría";
+        case 55: return "Pixie";
+        case 198: return "Zombi";
+        case 49: return "Dragón rojo";
+        case 80: return "Gigante de fuego";
+        case 38: return "Balor";
+        case 152: return "Slaad de la muerte";
+        case 89: return "Gólem de hierro";
+        case 60:
+        case 61: return "Elemental de fuego";
+        case 69:
+        case 68: return "Elemental de agua";
+        case 56:
+        case 57: return "Elemental de tierra";
+        case 52:
+        case 53: return "Elemental de aire";
+        case 13: return "Oso pardo";
+        case 202: return "Pantera";
+        case 181: return "Lobo";
+        case 21: return "Jabalí";
+        case 8: return "Tejón";
+        case 206:
+        case 537:
+        case 538:
+        case 539:
+        case 540:
+        case 541: return "Pingüino";
+        case 34: return "Vaca";
+        case 40: return "Caballero de la muerte";
+        case 285: return "Yuan-ti";
+        case 105: return "Diablillo";
+        case 106: return "Quasit";
+        case 163: return "Súcubo";
+        case 15: return "Oso terrible";
+        case 175: return "Lobo terrible";
+        case 22: return "Jabalí terrible";
+        case 9: return "Tejón terrible";
+        case 294: return "Vengador celestial";
+        case 101: return "Vrock";
+        case 31: return "Gallina";
+        case 81: return "Gigante";
+        case 350: return "Giganta";
+        case 370: return "Heurodis";
+        case 10: return "Murciélago";
+        case 375: return "Dracónido";
+        case 376: return "Cría de dragón rojo";
+        case 377: return "Cría de dragón azul";
+        case 378: return "Cría de dragón negro";
+        case 379: return "Cría de dragón verde";
+        case 380: return "Cría de dragón blanco";
+        case 420: return "Autómata";
+        case 366: return "Mantícora";
+        case 216:
+        case 215:
+        case 476:
+        case 479: return "Drow";
+        case 419: return "Arpía";
+        case 369: return "Basilisco";
+        case 406:
+        case 407: return "Drider";
+        case 401: return "Contemplador";
+        case 352: return "Medusa";
+        case 73: return "Gárgola";
+        case 120:
+        case 121: return "Minotauro";
+        case 413: return "Azotamentes";
+        case 95: return "Tigre terrible";
+        case 47: return "Dragón azul";
+        case 48: return "Dragón verde";
+        case 46: return "Dragón dorado";
+        case 425: return "Dragón prismático";
+        case 289:
+        case 288: return "Vampiro";
+        case 39: return "Señor resucitado";
+        case 156: return "Espectro";
+        case 469: return "Mímico";
+        case 241: return "Niño";
+        case 242: return "Niña";
+        case 134:
+        case 131: return "Hombre lagarto";
+        case 302: return "Kóbold";
+        case 116: return "Fuego fatuo";
+        case 428:
+        case 429: return "Azer";
+        case 293:
+        case 290: return "Rakshasa";
+        case 92: return "Gólem de piedra";
+        case 468: return "Gólem de carne demoníaca";
+        case 184: return "Lobo invernal";
+        case 473: return "Barca";
+        case 88: return "Ent";
+        case 15046: return "Añublo de ramas";
+        case 353: return "Algoide";
+    }
+    return "";
+}
+
+// TRUE si oObs sabe quien esta bajo la forma: lo vio transformarse o tiene Vision Verdadera (conjuro 186, poder 14186,
+// arco simple 16404 o el efecto del juego).
+int RDO_nomSabeForma( object oObj, object oObs, string sForma );
+int RDO_nomSabeForma( object oObj, object oObs, string sForma ) {
+    if( GetLocalString( oObs, "RDOvio_" + RDO_nomId( oObj ) ) == sForma )
+        return TRUE;
+    if( GetHasSpellEffect( 186, oObs ) || GetHasSpellEffect( 14186, oObs ) || GetHasSpellEffect( 16404, oObs ) )
+        return TRUE;
+    effect e = GetFirstEffect( oObs );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == EFFECT_TYPE_TRUESEEING )
+            return TRUE;
+        e = GetNextEffect( oObs );
+    }
+    return FALSE;
+}
+
+// Nombre que oObs le puso a oObj, sin contar la forma ("" = Desconocido).
+string RDO_nomNombreBase( object oObj, object oObs );
+string RDO_nomNombreBase( object oObj, object oObs ) {
     sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, "SELECT nombre FROM nom_nombre WHERE obs = @o AND obj = @t AND disfraz = @d;" );
     SqlBindString( q, "@o", RDO_nomId( oObs ) );
     SqlBindString( q, "@t", RDO_nomId( oObj ) );
@@ -108,6 +242,20 @@ string RDO_nomNombreVisible( object oObj, object oObs ) {
     if( SqlStep( q ) )
         return SqlGetString( q, 0 );
     return "";
+}
+
+// Nombre con el que oObs ve a oObj ("" = Desconocido). Transformado: la forma, salvo que sepa quien es.
+string RDO_nomNombreVisible( object oObj, object oObs );
+string RDO_nomNombreVisible( object oObj, object oObs ) {
+    string sForma = RDO_nomForma( oObj );
+    if( sForma == "" )
+        return RDO_nomNombreBase( oObj, oObs );
+    if( !RDO_nomSabeForma( oObj, oObs, sForma ) )
+        return sForma;
+    string sNombre = RDO_nomNombreBase( oObj, oObs );
+    if( sNombre == "" )
+        sNombre = RDO_NOM_DESCONOCIDO;
+    return sNombre + " (polimorfizado: " + sForma + ")";
 }
 
 // (12/2026) COPIAS Y CUERPOS. La copia que queda al desloguear y el cadaver no son PJ: NWNX Rename no los cubre, su nombre por
@@ -248,6 +396,31 @@ void RDO_nomRetratoDevolver( object oPJ ) {
     SqlStep( q );
 }
 
+// oPJ se transformo o volvio a su forma: quien lo ve en ese momento recuerda quien es; al volver se olvida.
+void RDO_nomFormaCambio( object oPJ );
+void RDO_nomFormaCambio( object oPJ ) {
+    if( !RDO_nomActivo() || GetIsDM( oPJ ) || !GetIsObjectValid( oPJ ) )
+        return;
+    RDO_nomTablas();
+    string sId = RDO_nomId( oPJ );
+    string sForma = RDO_nomForma( oPJ );
+    string sPrc = GetLocalString( oPJ, "RDOformaPrc" ); // el cambio del PRC persiste entre sesiones
+    sqlquery q = SqlPrepareQueryCampaign( RDO_NOM_DB, sPrc == "" ? "DELETE FROM nom_forma WHERE pj = @p;" : "INSERT OR REPLACE INTO nom_forma(pj, forma) VALUES(@p, @f);" );
+    SqlBindString( q, "@p", sId );
+    if( sPrc != "" )
+        SqlBindString( q, "@f", sPrc );
+    SqlStep( q );
+    object o = GetFirstPC();
+    while( GetIsObjectValid( o ) ) {
+        if( sForma == "" )
+            DeleteLocalString( o, "RDOvio_" + sId );
+        else if( o != oPJ && GetArea( o ) == GetArea( oPJ ) && GetObjectSeen( oPJ, o ) )
+            SetLocalString( o, "RDOvio_" + sId, sForma );
+        o = GetNextPC();
+    }
+    RDO_nomReaplicarA( oPJ );
+}
+
 // Al conectarse un jugador: se registra, se limpian los nombres de jugadores que ya no estan activos y se aplica todo.
 void RDO_nomEntrar( object oPJ );
 void RDO_nomEntrar( object oPJ ) {
@@ -273,6 +446,10 @@ void RDO_nomEntrar( object oPJ ) {
         DeleteLocalString( oPJ, "RDOdisfTok" );
         RDO_nomRetratoDevolver( oPJ );
     }
+    q = SqlPrepareQueryCampaign( RDO_NOM_DB, "SELECT forma FROM nom_forma WHERE pj = @p;" );
+    SqlBindString( q, "@p", sId );
+    if( SqlStep( q ) )
+        SetLocalString( oPJ, "RDOformaPrc", SqlGetString( q, 0 ) );
     // todos lo ven "Desconocido" salvo el mismo
     NWNX_Rename_SetPCNameOverride( oPJ, RDO_NOM_DESCONOCIDO, RDO_NOM_GRIS, "</c>", NWNX_RENAME_PLAYERNAME_DEFAULT );
     NWNX_Rename_SetPCNameOverride( oPJ, GetName( oPJ, TRUE ), "", "", NWNX_RENAME_PLAYERNAME_DEFAULT, oPJ );
@@ -482,6 +659,16 @@ void RDO_nomPercibir( object oPJ );
 void RDO_nomPercibir( object oPJ ) {
     if( !RDO_nomActivo() || GetIsDM( oPJ ) )
         return;
+    if( RDO_nomForma( oPJ ) != "" ) { // transformado: solo se refresca a quien gana o pierde Vision Verdadera
+        object o = GetFirstPC();
+        while( GetIsObjectValid( o ) ) {
+            if( o != oPJ && !GetIsDM( o ) && GetArea( o ) == GetArea( oPJ )
+                && GetLocalString( o, "RDOn_" + RDO_nomId( oPJ ) ) != RDO_nomNombreVisible( oPJ, o ) )
+                RDO_nomAplicar( oPJ, o );
+            o = GetNextPC();
+        }
+        return;
+    }
     string sTok = GetLocalString( oPJ, "RDOdisfTok" );
     string sId = RDO_nomId( oPJ );
     object oArea = GetArea( oPJ );

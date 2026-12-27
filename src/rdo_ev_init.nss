@@ -15,6 +15,8 @@ void main() {
     NWNX_Events_SubscribeEvent( "NWNX_ON_CLIENT_DISCONNECT_BEFORE", "rdo_ev_salir" ); // desconexion con un objeto en la forja -> vuelve a su mochila
     NWNX_Events_SubscribeEvent( "NWNX_ON_EFFECT_APPLIED_AFTER", "rdo_tam_ev" ); // tamaño
     NWNX_Events_SubscribeEvent( "NWNX_ON_EFFECT_REMOVED_AFTER", "rdo_tam_ev" );
+    NWNX_Events_SubscribeEvent( "NWNX_ON_POLYMORPH_AFTER", "rdo_ev_forma" ); // nombre segun la forma adoptada
+    NWNX_Events_SubscribeEvent( "NWNX_ON_UNPOLYMORPH_AFTER", "rdo_ev_forma" );
     NWNX_Damage_SetAttackEventScript( "rdo_img_atk" ); // Imagen multiple: ataques contra ilusiones
     NWNX_Events_SubscribeEvent( "NWNX_ON_USE_FEAT_BEFORE", "rdo_ev_volar" ); // Volar sin accion
     NWNX_Events_SubscribeEvent( "NWNX_ON_USE_FEAT_BEFORE", "rdo_ev_carga" ); // cargas sin accion
