@@ -237,7 +237,7 @@ Ya no se entrega (`mod_onenter`) ni se activa (`mod_onactivate`); se borraron `C
 
 ## Volar y Montar (12/2026, sin probar en juego)
 
-- Volar (27133) no esta en ninguna tabla de clase: la da `Fly_otorgarDote` (`fly_inc`) al tener alas (`Fly_revisarAlas`, script `rdo_alas`, al entrar, subir de nivel, descansar y desplegar alas; ignora polimorfismo y Shifter; sin heartbeat) o al lanzar/recibir `sp_fly`, o conocer/memorizar el conjuro (`Fly_tieneConjuro`; tambien al perder un pergamino, por si lo copio al libro). Sin NWNX la dote se presta con `EffectBonusFeat` (efecto `RDOvolar`).
+- Volar (27133) esta en `cls_feat_*` de las 12 clases base con lista 3, nivel 99 y OnMenu 1: no se otorga por nivel, pero sin esa fila el radial no la muestra (27/12/2026: faltaba y por eso no aparecia). La da `Fly_otorgarDote` (`fly_inc`) al tener alas (`Fly_revisarAlas`, script `rdo_alas`, al entrar, subir de nivel, descansar y desplegar alas; ignora polimorfismo y Shifter; sin heartbeat) o al lanzar/recibir `sp_fly`, o conocer/memorizar el conjuro (`Fly_tieneConjuro`; tambien al perder un pergamino, por si lo copio al libro). Sin NWNX la dote se presta con `EffectBonusFeat` (efecto `RDOvolar`).
 - Usar Volar no gasta accion: `rdo_ev_volar` (`NWNX_ON_USE_FEAT_BEFORE`) cancela el uso y corre `feat_fly` con locales `RDOvolar*`; la animacion es el unico costo.
 - Montar (27134): nivel 1 en todas las clases base (final de `mezcla.py`). `rdo_migrar` la agrega a los PJ viejos y les quita Volar una vez si no tienen alas ni el conjuro Volar (conocido o memorizado).
 
