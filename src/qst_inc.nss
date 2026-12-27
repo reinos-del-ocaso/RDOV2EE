@@ -1352,6 +1352,20 @@ int QST_esNpcCandidato( object o, object pc ) {
     return QST_esNpcDador( o, pc ) && GetLocalString( o, "QSTid" ) == "";
 }
 
+// TRUE si el PJ va en sigilo o invisible (normal o mejorada): no aparecen NPCs que den misiones.
+int QST_oculto( object pc );
+int QST_oculto( object pc ) {
+    if( GetStealthMode( pc ) == STEALTH_MODE_ACTIVATED )
+        return TRUE;
+    effect e = GetFirstEffect( pc );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == EFFECT_TYPE_INVISIBILITY || GetEffectType( e ) == EFFECT_TYPE_IMPROVEDINVISIBILITY )
+            return TRUE;
+        e = GetNextEffect( pc );
+    }
+    return FALSE;
+}
+
 object QST_buscarNpc( object pc );
 object QST_buscarNpc( object pc ) {
     int n;
@@ -2161,6 +2175,10 @@ void QST_heartbeatPJ( object pc ) {
     }
     if( QST_slotLibre() == 0 ) {
         QST_dbg( pc, "elegible, pero ya hay " + IntToString( QST_MAX_ACTIVAS ) + " misiones activas en el modulo" );
+        return;
+    }
+    if( QST_oculto( pc ) ) {
+        QST_dbg( pc, "en sigilo o invisible: no se ofrecen misiones" );
         return;
     }
     // una vez ganado, el sorteo queda ganado (QSTsorteoOk) hasta que se acepte una mision; si se rechaza o se

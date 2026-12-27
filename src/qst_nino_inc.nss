@@ -875,6 +875,10 @@ void NIN_onEnter( object area, object pc ) {
     }
     if( !bDbg && NIN_enfriado( pc ) )
         return;
+    if( QST_oculto( pc ) ) {
+        QST_dbg( pc, "nino perdido: en sigilo o invisible, no aparece" ); // antes de la tirada: no se gasta el descanso
+        return;
+    }
     object ciudad = NIN_ciudadCercana( area );
     int nDist = GetLocalInt( GetModule(), "NINdist" );
     if( !GetIsObjectValid( ciudad ) || nDist < NIN_DIST_MIN ) {
