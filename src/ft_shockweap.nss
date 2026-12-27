@@ -3,11 +3,12 @@
 
 void main()
 {
-   if (GetIsImmune(PRCGetSpellTargetObject(),IMMUNITY_TYPE_CRITICAL_HIT)) return;
-
    object oWeap=GetSpellCastItem();
 
    if (GetBaseItemType(oWeap)!=BASE_ITEM_SHORTSPEAR ) return;
+
+   // (12/2026) La inmunidad a criticos solo evita el critico del trueno; antes salia y tampoco aplicaba Darkfire.
+   int bInmune = GetIsImmune(PRCGetSpellTargetObject(),IMMUNITY_TYPE_CRITICAL_HIT);
 
 
    int nThreat  = 20;
@@ -26,9 +27,9 @@ void main()
 
    int iDiceCritical = 2 + (GetHasFeat(FEAT_WEAPON_OF_CHOICE_SHORTSPEAR) && GetHasFeat(FEAT_INCREASE_MULTIPLIER));
 
-     if (dice>=nThreat)
+     if (!bInmune && dice>=nThreat)
     {
-      FloatingTextStringOnCreature("Critical Hit", OBJECT_SELF);
+      FloatingTextStringOnCreature("¡Crítico del trueno!", OBJECT_SELF, FALSE);
 
       if (GetHasFeat( FEAT_SHOCKING_WEAPON,OBJECT_SELF))
         ApplyEffectToObject(DURATION_TYPE_INSTANT,EffectDamage(d10(iDiceCritical),DAMAGE_TYPE_ELECTRICAL,DAMAGE_POWER_NORMAL),PRCGetSpellTargetObject());

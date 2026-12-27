@@ -164,8 +164,8 @@ void main()
         ExecuteScript("prc_coc_heal", oSpellOrigin);
 
     //// Stormlord Shocking & Thundering Spear
-    if(GetHasFeat(FEAT_THUNDER_WEAPON, oSpellOrigin))
-        ExecuteScript("ft_shockweap", oSpellOrigin);
+    // (12/2026) ft_shockweap ya lo ejecuta x2_s3_onhitcast (llamado arriba); ejecutarlo aca tambien tiraba el
+    // critico del trueno y el dano de Darkfire dos veces por golpe.
 
     if(GetHasSpellEffect(TEMPUS_ENCHANT_WEAPON, oItem))
     {
