@@ -39,6 +39,16 @@ void main()
         return;
     }
 
+    // (12/2026) municion que crea el motor para un arma con municion ilimitada: sin control de ilegales, limites ni balanza
+    if( GetIsPC( oUser ) && !GetIsObjectValid( giver ) && Item_esMunicionInfinita( oItem, oUser ) ) {
+        Item_marcarMunicionInfinita( oItem );
+        return;
+    }
+    if( GetLocalInt( oItem, "MUNinf" ) ) { // resto de esa municion sin el arma empunada: el arma la vuelve a crear
+        DestroyObject( oItem );
+        return;
+    }
+
     // marcar los ítems tomados del módulo (para diferenciarlos de los ítems traidos del vault del cliente DM)
     if ( GetIsDM(oUser) ) {
         if( Mod_isPcInitialized( oUser ) )

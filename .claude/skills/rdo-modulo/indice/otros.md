@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de 86e8c0b6; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 1de3bf29; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (118 lineas)
 _Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
@@ -49,7 +49,7 @@ incluye: experience_inc, item_inc
 - L54 `int Mod_esItemHabilitadoEquipar(object item)`
 consts: Mod_IS_PC_INITIALIZED_REF_PREFIX, Mod_GATE_WAYPOINT_TAG, Mod_BASE_VARA_CREADA, Mod_BASE_BASTON_CREADO, Mod_BASE_CETRO_CREADO, Mod_BASE_VIAL_CREADO, Mod_BASE_HIERBA_CREADA, Mod_WAS_FIRST_PC_INITIALIZATION_AFTER_MODULE_RESET_DONE, Mod_ON_PC_ENTERS_WORLD_LATCH, Mod_isResting_VN
 
-## mod_onacquire.nss (105 lineas)
+## mod_onacquire.nss (115 lineas)
 _onItemAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScrptName: x2_mod_def_aqu_
 incluye: x2_inc_switches, cib_frente, invred_inc, muerte_inc, ips_pj_inc, store_inc, inventario_inc, mercenario_inc
 
@@ -74,7 +74,7 @@ incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_i
 - L277 `void prepararPersonajeNivel1(object oPC)`
 - L467 `void darVaritas(object oPC)`
 
-## mod_onequip.nss (85 lineas)
+## mod_onequip.nss (89 lineas)
 incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc, inc_ca_arma
 - L20 `int tieneEfectoPolymorph(object creature)`
 - L30 `void main()`
@@ -128,7 +128,7 @@ _onItemUnAquire handler | Author: original por Zero. Emprolijado y agregados por
 incluye: x2_inc_switches, cib_frente, ips_pj_inc, invred_inc, inventario_inc, muerte_inc, mercenario_inc
 - L16 `void devolverArmaPerdida(object oArma, object oPJ)`
 
-## mod_onunequip.nss (79 lineas)
+## mod_onunequip.nss (81 lineas)
 _Put into: OnUnEquip Event_
 incluye: x2_inc_switches, inventario_inc, ips_inc, speed_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, inc_ca_arma
 - L24 `void main()`

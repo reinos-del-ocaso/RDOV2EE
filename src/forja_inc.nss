@@ -609,7 +609,10 @@ string FORJA_nombreDescriptor( string sD ) {
         case IPS_ItemProperty_Index_DAMAGE_IMMUNITY_FISICAL: return "Inmunidad a daño físico (nivel " + sN + ")";
         case IPS_ItemProperty_Index_DAMAGE_IMMUNITY_ELEMENTAL: return "Inmunidad a daño elemental (nivel " + sN + ")";
         case IPS_ItemProperty_Index_FORTIFICATION:      return "Fortificación " + IntToString( nN * 10 ) + "%";
-        case IPS_ItemProperty_Index_BONUS_FEAT:         return "Clava superior";
+        case IPS_ItemProperty_Index_BONUS_FEAT: { // (12/2026) antes decia "Clava superior" con cualquier dote
+            string sDote = GetStringByStrRef( StringToInt( Get2DAString( "iprp_feats", "Name", B62_toInt( GetSubString( sD, 2, 2 ) ) ) ) );
+            return "Dote adicional: " + ( sDote == "" ? "desconocida" : sDote );
+        }
         case IPS_ItemProperty_Index_WEIGHT_REDUCTION:   return "Reducción de peso " + IntToString( nN == 1 ? 10 : ( nN - 1 ) * 20 ) + "%";
         case IPS_ItemProperty_Index_CONFUSION:          return "Maldición: confusión";
         case IPS_ItemProperty_Index_HOSTILITY:          return "Maldición: hostilidad";

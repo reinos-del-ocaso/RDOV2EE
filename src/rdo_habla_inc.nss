@@ -10,13 +10,21 @@ int RDO_hablando( object npc ) {
         && NuiFindWindow( pc, GetLocalString( npc, "HABven" ) ) == nTok;
 }
 
-// El gesto dura lo mismo que el ciclo, asi al cerrar la ventana se corta solo (sin borrar acciones del NPC).
-void RDO_gestoCiclo( object npc, int nTok );
-void RDO_gestoCiclo( object npc, int nTok ) {
-    if( !GetIsObjectValid( npc ) || GetLocalInt( npc, "HABtok" ) != nTok || !RDO_hablando( npc ) || GetIsInCombat( npc ) || GetIsDead( npc ) )
+// Mira cada 0,25 s si el cuadro sigue abierto: al cerrarlo (o alejarse) el gesto se corta en el momento, sin borrar las
+// acciones del NPC. El gesto se repite cada 2 s (8 pasos).
+void RDO_gestoCiclo( object npc, int nTok, int nPaso = 0 );
+void RDO_gestoCiclo( object npc, int nTok, int nPaso = 0 ) {
+    if( !GetIsObjectValid( npc ) || GetLocalInt( npc, "HABtok" ) != nTok || GetIsInCombat( npc ) || GetIsDead( npc ) )
         return;
-    AssignCommand( npc, PlayAnimation( ANIMATION_LOOPING_TALK_NORMAL, 1.0, 2.0 ) );
-    DelayCommand( 2.0, RDO_gestoCiclo( npc, nTok ) );
+    if( !RDO_hablando( npc ) ) {
+        DeleteLocalInt( npc, "HABtok" );
+        if( GetCurrentAction( npc ) == ACTION_INVALID ) // si ya se esta yendo, no frenarlo
+            AssignCommand( npc, PlayAnimation( ANIMATION_LOOPING_PAUSE, 1.0, 0.1 ) );
+        return;
+    }
+    if( nPaso % 8 == 0 )
+        AssignCommand( npc, PlayAnimation( ANIMATION_LOOPING_TALK_NORMAL, 1.0, 2.0 ) );
+    DelayCommand( 0.25, RDO_gestoCiclo( npc, nTok, nPaso + 1 ) );
 }
 
 void RDO_gestoHablar( object npc, object pc, string sVentana );

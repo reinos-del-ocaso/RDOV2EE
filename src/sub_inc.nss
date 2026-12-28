@@ -426,7 +426,9 @@ string SUB_publicar(object oPJ, object oItem, int nTipo, int nPrecio, int nDias,
     itemproperty ip = GetFirstItemProperty(oItem);
     while (GetIsItemPropertyValid(ip))
     {
-        if (GetItemPropertyDurationType(ip) == DURATION_TYPE_PERMANENT && GetItemPropertyType(ip) != ITEM_PROPERTY_BONUS_FEAT)
+        // (12/2026) de las dotes solo se ocultan las dos que el IPS usa como marca interna (sin estrenar / sin identificar)
+        int nDote = GetItemPropertyType(ip) == ITEM_PROPERTY_BONUS_FEAT ? GetItemPropertySubType(ip) : -1;
+        if (GetItemPropertyDurationType(ip) == DURATION_TYPE_PERMANENT && nDote != IPS_FEAT_IS_VIRGIN && nDote != IPS_FEAT_IS_KNOWN)
         {
             sProps += "\n- " + SUB_textoPropiedad(ip);
             sTipos += IntToString(GetItemPropertyType(ip)) + "|";

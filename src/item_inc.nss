@@ -260,6 +260,62 @@ void Item_tirar( object item, object possessor, string cheatHandler="" ) {
 //////////////////////// Desglosadores /////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////
 
+// (12/2026) Municion que crea el motor para las armas con "municion ilimitada" (columnas de iprp_ammocost.2da, +1..+5 y 1d6 elemental).
+int Item_esMunicionDelMotor( object item );
+int Item_esMunicionDelMotor( object item ) {
+    int nBase = GetBaseItemType( item );
+    if( nBase != BASE_ITEM_ARROW && nBase != BASE_ITEM_BOLT && nBase != BASE_ITEM_BULLET )
+        return FALSE;
+    string sRef = "|" + GetStringLowerCase( GetResRef( item ) ) + "|";
+    return FindSubString( "|nw_wammar002|nw_wammar005|nw_wammar006|nw_wammar009|nw_wammar010|nw_wammar011|x2_wammar012|x2_wammar013|", sRef ) >= 0
+        || FindSubString( "|nw_wammbo001|nw_wammbo002|nw_wammbo005|nw_wammbo008|nw_wammbo009|nw_wammbo010|x2_wammbo011|x2_wammbo012|", sRef ) >= 0
+        || FindSubString( "|nw_wammbu005|nw_wammbu006|nw_wammbu007|nw_wammbu008|nw_wammbu009|nw_wammbu010|x2_wammbu009|x2_wammbu010|", sRef ) >= 0;
+}
+
+// (12/2026) TRUE si 'item' es municion del motor y 'pj' empuna un arma de ese tipo con municion ilimitada: no es ilegal,
+// no cuenta para el limite del inventario ni para la balanza.
+int Item_esMunicionInfinita( object item, object pj );
+int Item_esMunicionInfinita( object item, object pj ) {
+    if( !Item_esMunicionDelMotor( item ) )
+        return FALSE;
+    object oArma = GetItemInSlot( INVENTORY_SLOT_RIGHTHAND, pj );
+    if( !GetIsObjectValid( oArma ) || !GetItemHasItemProperty( oArma, ITEM_PROPERTY_UNLIMITED_AMMUNITION ) )
+        return FALSE;
+    switch( GetBaseItemType( oArma ) ) {
+        case BASE_ITEM_LONGBOW:
+        case BASE_ITEM_SHORTBOW:        return GetBaseItemType( item ) == BASE_ITEM_ARROW;
+        case BASE_ITEM_LIGHTCROSSBOW:
+        case BASE_ITEM_HEAVYCROSSBOW:   return GetBaseItemType( item ) == BASE_ITEM_BOLT;
+        case BASE_ITEM_SLING:           return GetBaseItemType( item ) == BASE_ITEM_BULLET;
+    }
+    return FALSE;
+}
+
+// (12/2026) No se vende, no se tira ni se comercia: si no, un arco infinito seria una fabrica de flechas +5 (12.000 de oro cada 99).
+void Item_marcarMunicionInfinita( object item );
+void Item_marcarMunicionInfinita( object item ) {
+    SetLocalInt( item, "MUNinf", TRUE );
+    SetStolenFlag( item, TRUE );
+    SetItemCursedFlag( item, TRUE );
+}
+
+// (12/2026) Al guardar el arma, la municion infinita que haya quedado desaparece (OBJECT_SELF = PJ).
+void Item_borrarMunicionInfinita();
+void Item_borrarMunicionInfinita() {
+    int i;
+    for( i = INVENTORY_SLOT_ARROWS; i <= INVENTORY_SLOT_BOLTS; i++ ) {
+        object o = GetItemInSlot( i, OBJECT_SELF );
+        if( GetLocalInt( o, "MUNinf" ) && !Item_esMunicionInfinita( o, OBJECT_SELF ) )
+            DestroyObject( o );
+    }
+    object item = GetFirstItemInInventory( OBJECT_SELF );
+    while( GetIsObjectValid( item ) ) {
+        if( GetLocalInt( item, "MUNinf" ) && !Item_esMunicionInfinita( item, OBJECT_SELF ) )
+            DestroyObject( item );
+        item = GetNextItemInInventory( OBJECT_SELF );
+    }
+}
+
 // Da TRUE si 'item' es munición. Sea arrojada con la mano o mediante un dispositivo.
 int Item_getIsAmmo( object item );
 int Item_getIsAmmo( object item ) {
@@ -426,6 +482,10 @@ int Item_GetWeaponImprovedCriticalBonusFeat( object item )
         case BASE_ITEM_SHORTSPEAR:              featId = IP_CONST_FEAT_IMPROVED_CRITICAL_SPEAR; break;
         case BASE_ITEM_THROWINGAXE:             featId = IP_CONST_FEAT_IMPROVED_CRITICAL_THROWING_AXE; break;
         case BASE_ITEM_TWOBLADEDSWORD:          featId = IP_CONST_FEAT_IMPROVED_CRITICAL_TWO_BLADED_SWORD; break;
+        // (12/2026) cortantes que faltaban: salian afiladas del IPS y el afilado no hacia nada
+        case BASE_ITEM_KAMA:                    featId = IP_CONST_FEAT_IMPROVED_CRITICAL_KAMA; break;
+        case BASE_ITEM_WHIP:                    featId = IP_CONST_FEAT_IMPROVED_CRITICAL_WHIP; break;
+        case 119/*BASE_ITEM_FALCHION*/:         featId = IP_CONST_FEAT_IMPROVED_CRITICAL_FALCHION; break;
         default:                                featId = -1;
     }
     return featId;

@@ -31,6 +31,8 @@ void main()
     if( GetIsPC(oPC) && !GetIsDM(oPC) ) {
          CaArma_alDesequipar( oPC, oItem ); // (12/2026) antes del IPS
          IPS_Subject_onUnequip( oPC, oItem );
+         if( Item_GetIsRangedWeapon( oItem ) )
+             DelayCommand( 1.0, AssignCommand( oPC, Item_borrarMunicionInfinita() ) ); // (12/2026)
     }
 
     Competencias_onUnequip( oPC, oItem );
