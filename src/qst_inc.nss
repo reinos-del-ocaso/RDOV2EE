@@ -39,6 +39,7 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
 #include "rdo_nwnx_inc"
 #include "infamia_inc"
 #include "rdo_habla_inc" // (12/2026) gesto de hablar y silencio con la ventana abierta
+#include "spc_poderrel_inc" // (12/2026) nivel de party (con fantasmas) para la carreta rota
 #include "cib_registro" // (12/2026) el oro de misiones cuenta para el tope de la balanza de intercambio
 
 /////////////////////////////// configuracion ////////////////////////////////////

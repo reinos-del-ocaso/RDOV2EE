@@ -754,8 +754,13 @@ void CAR_pulso( string sId ) {
         if( GetArea( m ) == area && !GetIsDM( m ) ) {
             if( nFase != 3 )
                 SetLocalString( m, "CARvio", sId ); // estuvo en esta carreta
-            if( nFase == 0 && QST_nivelPj( m ) > GetLocalInt( area, "CARgrupo" ) )
-                SetLocalInt( area, "CARgrupo", QST_nivelPj( m ) > CAR_NIVEL_MAX ? CAR_NIVEL_MAX : QST_nivelPj( m ) ); // CR = nivel mas alto presente, con tope
+            if( nFase == 0 ) { // CR = nivel de la party presente (con fantasmas), con tope; si llegan mas, sube
+                int nParty = CAR_nivelParty( m, area );
+                if( nParty > CAR_NIVEL_MAX )
+                    nParty = CAR_NIVEL_MAX;
+                if( nParty > GetLocalInt( area, "CARgrupo" ) )
+                    SetLocalInt( area, "CARgrupo", nParty );
+            }
         }
         m = GetNextPC();
     }
@@ -941,7 +946,7 @@ int CAR_crear( object area, object pc ) {
         return FALSE;
     }
     string sId = "CAR" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
-    int nNivel = QST_nivelPj( pc );
+    int nNivel = CAR_nivelParty( pc, area );
     if( nNivel > CAR_NIVEL_MAX )
         nNivel = CAR_NIVEL_MAX;
     // los guardias son flojos a proposito: CR de los ladrones (grupo -3)

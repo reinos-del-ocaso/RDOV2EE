@@ -374,6 +374,21 @@ int AMB_crear( object area, object pc ) {
     return TRUE;
 }
 
+// (12/2026) Nivel de la party presente en el area segun el reparto de XP (SPC_calcularParty): los lugares hasta
+// cuatro se llenan con fantasmas, asi que un PJ solo cuenta por debajo de su nivel. Referencia: el miembro mayor.
+int CAR_nivelParty( object pc, object area );
+int CAR_nivelParty( object pc, object area ) {
+    int nMayor = QST_nivelPj( pc );
+    object oMiembro = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( oMiembro ) ) {
+        if( GetArea( oMiembro ) == area && QST_nivelPj( oMiembro ) > nMayor )
+            nMayor = QST_nivelPj( oMiembro );
+        oMiembro = GetNextFactionMember( pc, TRUE );
+    }
+    struct SPC_ResultadoParty party = SPC_calcularParty( pc, nMayor, area );
+    return party.nivelParty < 1.0 ? nMayor : FloatToInt( party.nivelParty + 0.5 );
+}
+
 // Entrada de un PJ a un area con spawn (qst_nino_enter), antes del spawn. Devuelve TRUE si salio el mercader.
 int AMB_onEnter( object area, object pc );
 int AMB_onEnter( object area, object pc ) {
@@ -413,15 +428,8 @@ int AMB_onEnter( object area, object pc ) {
         return FALSE;
     }
     // (12/2026) subtipo: 1 de cada CAR_UNO_DE sale con la carreta rota (qst_car_inc); si no encuentra lugar, mercader normal.
-    // Solo si nadie del grupo que esta en el area pasa de nivel CAR_NIVEL_MAX.
-    int bNivelOk = TRUE;
-    object oMiembro = GetFirstFactionMember( pc, TRUE );
-    while( GetIsObjectValid( oMiembro ) ) {
-        if( GetArea( oMiembro ) == area && QST_nivelPj( oMiembro ) > CAR_NIVEL_MAX )
-            bNivelOk = FALSE;
-        oMiembro = GetNextFactionMember( pc, TRUE );
-    }
-    if( nTipo != 6 && bNivelOk && Random( CAR_UNO_DE ) == 0 && CAR_crear( area, pc ) )
+    // Solo si el nivel de party (con fantasmas) no pasa de CAR_NIVEL_MAX.
+    if( nTipo != 6 && CAR_nivelParty( pc, area ) <= CAR_NIVEL_MAX && Random( CAR_UNO_DE ) == 0 && CAR_crear( area, pc ) )
         return TRUE;
     return AMB_crear( area, pc );
 }
