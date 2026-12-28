@@ -14,6 +14,7 @@
 #include "inc_ca_arma"
 #include "aviso_reinicio"
 #include "rdo_lugar_inc"
+#include "rdo_huella_inc"
 #include "qst_inc"
 
 // Esta funcion debe llamarse desde el evento OnClientEnter
@@ -30,6 +31,7 @@ void heartbeat_controlVida( object oPC, string sID )
 void heartbeat_controlLugar( object oPC, string sID )
 {
     RDO_lugarPulso(oPC); // (12/2026) ver rdo_lugar_inc
+    HUE_pulso(oPC); // (12/2026) rastro que deja al caminar (rdo_huella_inc)
 }
 
 

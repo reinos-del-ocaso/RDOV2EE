@@ -78,6 +78,8 @@ void main()
         bViejo = RDO_rehacerEntrar( oPC );
         // (12/2026) Montar (27134) es de nivel 1: se la devuelve a quien no la tenga (necesita NWNX Creature)
         DelayCommand( 3.0, RDO_doteAgregar( oPC, 27134 ) );
+        if( Get2DAString( "feat", "LABEL", 27152 ) == "RDO_BUSCAR_HUELLAS" ) // (12/2026) Buscar huellas (rdo_huella_inc); solo con el hak que la trae
+            DelayCommand( 3.2, RDO_doteAgregar( oPC, 27152 ) );
         if( !RDO_rehacerActivo() )
             DelayCommand( 2.0, ExecuteScript( "rdo_migrar", oPC ) ); // (12/2026) numeros de dotes y conjuros de PRC8
         if( bViejo )

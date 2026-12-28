@@ -750,3 +750,11 @@ for _i,_r in _F.rows.items():
     _r['orreqfeat%d'%_o.index('****')]=_p; _n+=1
 _F.write(OUT+'/feat.2da')
 print('dotes de armas exoticas propias sin requisito extra',_n)
+
+# (12/2026) Buscar huellas (ver huellas.py)
+import importlib.util as _iu
+_sp=_iu.spec_from_file_location('huellas',os.path.join(os.path.dirname(os.path.abspath(__file__)),'huellas.py'))
+_hue=_iu.module_from_spec(_sp); _sp.loader.exec_module(_hue)
+_t,(_r1,_r2)=_hue.tlk(open('rdo_v1_prc8.tlk','rb').read(),[_hue.NOMBRE,_hue.TEXTO]); open('rdo_v1_prc8.tlk','wb').write(_t)
+for _n,_f in _hue.cambios(_r1,_r2).items():
+    _b=open(OUT+'/'+_n+'.2da','rb').read(); open(OUT+'/'+_n+'.2da','wb').write(_f(_b))

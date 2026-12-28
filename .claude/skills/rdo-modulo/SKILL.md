@@ -309,3 +309,9 @@ Balanza (12/2026): la ventana de un objeto ajeno muestra "X% -> Y%" y apaga Comp
 
 - `rdo_lugar_inc.nss`: tabla `lugar` de la base de campana `rdo_lugar` (clave CD key + nombre; area por resref y tag). `RDO_lugarPulso` (heartbeat del PJ) guarda cada 30 s si se movio y cada 6 s en el ultimo minuto antes de un reinicio; `mod_onleave` guarda al salir; `Entradas_volver` (gatein) lo devuelve. Un lugar no valido nunca pisa al anterior. La base vieja `Lugares` se sigue escribiendo al salir y se usa de respaldo.
 - No buscar areas con `GetObjectByTag`: hay criaturas y puertas con el tag de un area; usar `RDO_lugarArea`. Las variables del PJ viajan en el `.bic`: una `location` u `object` guardada ahi no sirve despues de un reinicio.
+
+## Terreno y rastreo (12/2026, sin probar en juego)
+
+- `rdo_terreno_inc.nss`: terreno de las 869 areas (`RDO_terreno(area)`) y su dificultad (`RDO_terrenoCd`). Area nueva: agregarla a una lista o ponerle la variable de texto `RDOterreno`.
+- `rdo_huella_inc.nss`: cada PJ deja un punto por pulso (240, tabla `huella` en la base en memoria del modulo). Buscar huellas (dote 27152, script `rdo_huellas`, o `/huellas`) muestra el rastro de otros jugadores solo a quien lo busca (NWNX Visibility) y una ventana con los grupos de criaturas del area.
+- La dote esta en el hak y el tlk (`Tools/prc8/huellas.py`); sin ese hak funciona solo `/huellas`.

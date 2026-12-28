@@ -51,6 +51,14 @@ void main()
         return;
     }
 
+    // (12/2026) /huellas y /huellas otro: buscar huellas (rdo_huella_inc)
+    if( ( GetStringLowerCase( message.content ) == "/huellas" || GetStringLowerCase( message.content ) == "/huellas otro" ) && !GetIsDM( message.speaker ) ) {
+        SetLocalInt( message.speaker, "HUEotro", GetStringLowerCase( message.content ) == "/huellas otro" );
+        ExecuteScript( "rdo_huellas", message.speaker );
+        SetPCChatMessage( "" );
+        return;
+    }
+
     // (12/2026) /guild: administracion del gremio (grm_inc)
     if( GetStringLowerCase( message.content ) == "/guild" && !GetIsDM( message.speaker ) ) {
         ExecuteScript( "grm_cmd", message.speaker );
