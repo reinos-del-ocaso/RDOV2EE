@@ -51,9 +51,8 @@ void main()
         return;
     }
 
-    // (12/2026) /huellas y /huellas otro: buscar huellas (rdo_huella_inc)
-    if( ( GetStringLowerCase( message.content ) == "/huellas" || GetStringLowerCase( message.content ) == "/huellas otro" ) && !GetIsDM( message.speaker ) ) {
-        SetLocalInt( message.speaker, "HUEotro", GetStringLowerCase( message.content ) == "/huellas otro" );
+    // (12/2026) /huellas: buscar huellas (rdo_huella_inc)
+    if( GetStringLowerCase( message.content ) == "/huellas" && !GetIsDM( message.speaker ) ) {
         ExecuteScript( "rdo_huellas", message.speaker );
         SetPCChatMessage( "" );
         return;

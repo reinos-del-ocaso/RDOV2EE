@@ -313,5 +313,5 @@ Balanza (12/2026): la ventana de un objeto ajeno muestra "X% -> Y%" y apaga Comp
 ## Terreno y rastreo (12/2026, sin probar en juego)
 
 - `rdo_terreno_inc.nss`: terreno de las 869 areas (`RDO_terreno(area)`) y su dificultad (`RDO_terrenoCd`). Area nueva: agregarla a una lista o ponerle la variable de texto `RDOterreno`.
-- `rdo_huella_inc.nss`: cada PJ deja un punto por pulso (240, tabla `huella` en la base en memoria del modulo). Buscar huellas (dote 27152, script `rdo_huellas`, o `/huellas`) muestra el rastro de otros jugadores solo a quien lo busca (NWNX Visibility) y una ventana con los grupos de criaturas del area.
+- `rdo_huella_inc.nss`: cada PJ deja un punto por pulso (240, tabla `huella` en la base en memoria del modulo). Buscar huellas (dote 27152, script `rdo_huellas`, o `/huellas`) muestra el rastro de otros jugadores solo a quien lo busca (NWNX Visibility) y una ventana (`HUE_ventana`) con los grupos de criaturas del area y los rastros de jugadores, con boton Seguir (`HUE_onNui` en `qst_nui`; `HUE_caminar`).
 - La dote esta en el hak y el tlk (`Tools/prc8/huellas.py`); sin ese hak funciona solo `/huellas`.

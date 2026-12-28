@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de ccafb347; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 73ef064f; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (414 lineas)
 incluye: location_tools
@@ -384,9 +384,9 @@ incluye: rs_onenter
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_nui.nss (32 lineas)
-incluye: tablon_inc, arn_inc, rdo_nom_ui, ips_examen_inc, guardia_inc, grm_inc, kpb_nui_inc, forja_inc, rdo_nomileg_inc, rdo_dios_inc, rdo_rehacer_inc, sub_inc
-- L14 `void main()`
+## qst_nui.nss (34 lineas)
+incluye: tablon_inc, arn_inc, rdo_nom_ui, ips_examen_inc, guardia_inc, grm_inc, kpb_nui_inc, forja_inc, rdo_nomileg_inc, rdo_dios_inc, rdo_rehacer_inc, sub_inc, rdo_huella_inc
+- L15 `void main()`
 
 ## qst_onconv.nss (6 lineas)
 incluye: qst_inc

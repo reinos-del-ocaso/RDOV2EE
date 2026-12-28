@@ -6,10 +6,10 @@ import re, struct, sys
 DOTE, CONJURO, B0 = 27152, 19623, 16777216
 NOMBRE = 'Buscar huellas'
 TEXTO = ('Tipo de dote: especial\n\nBeneficio: te agachas 3 segundos y buscas huellas. Tiras Supervivencia contra la dificultad del terreno: es más fácil '
-         'en la nieve o la arena que en la roca o la ciudad.\n\nSi aciertas, una ventana te dice hacia dónde están los grupos de criaturas de la zona. A los '
-         'humanoides no los distingues; a las demás criaturas puedes reconocerlas con el Saber que corresponda: naturaleza, arcano, religión, planos o mazmorras. Si pasó otro jugador cerca, ves sus huellas en el '
-         'suelo y hacia dónde van; con un buen resultado sabes también su tamaño, si iba en grupo y su raza.\n\nSin la dote Rastrear solo puedes seguir los '
-         'rastros más fáciles (dificultad 10 o menos).\n\nTambién puedes escribir /huellas, o /huellas otro para seguir un rastro distinto.')
+         'en la nieve o la arena que en la roca o la ciudad.\n\nSi aciertas, una ventana te dice hacia dónde están los grupos de criaturas de la zona y su tamaño. A los '
+         'humanoides no los distingues; a las demás criaturas puedes reconocerlas con el Saber que corresponda: naturaleza, arcano, religión, planos o '
+         'mazmorras.\n\nSi pasó otro jugador cerca, ves su raza y su tipo de armadura, y puedes seguir su rastro. Es mucho más difícil si iba en sigilo.\n\n'
+         'Sin la dote Rastrear solo puedes seguir los rastros más fáciles (dificultad 10 o menos).\n\nTambién puedes escribir /huellas.')
 BASES = ('barb', 'bard', 'cler', 'druid', 'fight', 'monk', 'pal', 'rang', 'rog', 'sorc', 'swash', 'wiz')
 CELDA = re.compile(r'"[^"]*"|\S+')
 

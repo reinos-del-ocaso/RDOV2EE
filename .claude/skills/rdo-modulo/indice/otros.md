@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de ccafb347; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 73ef064f; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (115 lineas)
 incluye: pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, qst_inc
@@ -94,13 +94,13 @@ _Put into: OnModuleLoad Event | This example script demonstrates how to tweak th
 incluye: x2_inc_switches, deity_onload, reglasdelacasa, item_inc, inventario_inc, ips_inc, ra_inc, nwnx_inc, muerte_inc, qst_inc
 - L49 `void main()`
 
-## mod_onplayerchat.nss (143 lineas)
+## mod_onplayerchat.nss (142 lineas)
 _Notas sobre este evento - by dragoncin | La idea de este evento es poder modificar el volumen y el texto de los mensajes | que escriban los jugadores. | Por ende, toda funcion que se ejecute y haga cambios sobre el mensaje debe_
 incluye: colors_inc, dmfi_voice_inc, volumectrl_inc, dmspy_inc, listener_inc, rdo_nom_ui, rdo_chat_inc
 - L40 `void main()`
-- L108 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
-- L133 `int GetIsOutOfCharacter(struct ChatMessage message)`
-- L138 `struct ChatMessage ColorOOC(struct ChatMessage message)`
+- L107 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
+- L132 `int GetIsOutOfCharacter(struct ChatMessage message)`
+- L137 `struct ChatMessage ColorOOC(struct ChatMessage message)`
 consts: SILENCED_MESSAGE, ASLEEP_MESSAGE, OUT_OF_CHARACTER_TAG
 
 ## mod_onrespawn.nss (97 lineas)
