@@ -8,7 +8,7 @@ Necesita el plugin NWNX Administration; sin el, el sistema queda apagado.
 
 SEGUNDO CORTE (habilidades de clase): el hak con las habilidades corregidas segun 3.5 deja mal a los personajes que ya tenian una de las clases
 cambiadas (ver RDO_habilAfectado). No es un interruptor: el dia que se decide, se pone en RDO_HABIL_CORTE la fecha y hora de ese cambio y queda para
-siempre. Hoy es 0: todavia no se decidio. Desde el corte hay que rehacer a quien cumple TODO esto:
+siempre. Decidido el 28/12/2026. Desde el corte hay que rehacer a quien cumple TODO esto:
 - existia antes del corte (RDO_rehacerAlta: fecha de alta en la base SQLite del propio personaje; 0 = anterior al registro),
 - tiene una de las clases cambiadas, y
 - no paso por este corte (marca RDO_HABIL_MARCA, tambien en su base).
@@ -30,7 +30,7 @@ const string RDO_REHACER_VIEJO   = "RDOrehViejo"; // [local PJ] hay que rehacerl
 const string RDO_REHACER_DANDO   = "RDOrehDando"; // [local PJ] se le estan devolviendo los objetos (ver mod_onacquire)
 
 // Segundo corte: habilidades de clase
-const int    RDO_HABIL_CORTE     = 0; // segundos desde 1970 (date +%s) del dia del cambio; 0 = todavia no
+const int    RDO_HABIL_CORTE     = 1798454194; // 28/12/2026 (segundos desde 1970). No volver a tocarla
 const string RDO_HABIL_MARCA     = "rdo_habil_20261228";
 const string RDO_REHACER_MOTIVO  = "RDOrehMotivo"; // [local PJ] 0 PRC8, 1 habilidades de clase
 
