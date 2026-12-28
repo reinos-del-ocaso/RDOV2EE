@@ -2,7 +2,7 @@
 // - Un DM escribe /prueba: su clave de CD queda habilitada (base de campana rdo_prueba). Otra vez /prueba como DM: la deshabilita.
 //   Sin DM, desde el servidor: la clave en la tabla "habilitados" de la misma base (ver el skill, rdo_prueba).
 // - Despues, con cualquiera de sus personajes, /prueba prende o apaga el modo. Se apaga al desconectarse.
-// Lo usan: rdo_huella_inc (siempre encuentra, reconoce todo, sin esperas, ve su propio rastro y las dificultades) y rdo_clima_inc (/clima).
+// Lo usan: rdo_huella_inc (siempre encuentra, reconoce todo, sin esperas, muestra las dificultades) y rdo_clima_inc (/clima).
 const string PRB_BASE = "rdo_prueba";
 
 int PRB_habilitado( object pc );

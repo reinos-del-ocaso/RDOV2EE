@@ -6,14 +6,15 @@
 //   dificultad 10 o menos (explorador: siempre la tiene). Una ventana lista lo encontrado con esa unica tirada:
 //   * Grupos de criaturas del area (HUE_criaturas): rumbo, si es un grupo y tamano. Los humanoides siempre salen como humanoides; a las demas
 //     se las reconoce con 1d20 + el Saber que corresponde a su tipo (HUE_saber) contra 10 + CR, si tiene al menos un rango.
-//   * Debajo, rastros de jugadores que pasaron cerca (HUE_jugadores): raza y tipo de armadura. Si iba en sigilo, se suma a la dificultad su tirada
+//   * Debajo, el rastro de jugador mas fresco que pase cerca (HUE_jugadores); nunca el propio, y solo de quien no esta en el area, esta a 90 m o mas,
+//     o va escondido. Dice raza y tipo de armadura. Si iba en sigilo, se suma a la dificultad su tirada
 //     de Esconderse y no se sabe quien era. -2 si sangraba.
 // - Boton Seguir: muestra las huellas en el piso solo a el (NWNX Visibility; sin ese plugin no se ven) y lo hace caminar de punto en punto. Un clic
 //   para moverse lo corta. Si el rastro pasa a otra area, la tiene que cruzar antes de un minuto.
 // - Una sola tirada por cada paso de alguien por un area (columna vis; tabla huella_tirada): si falla, no la puede repetir aunque salga y vuelva a
 //   entrar o se desconecte. Tira de nuevo recien cuando encuentra su rastro en otra area, o si el otro volvio a pasar por esta.
 // - Boton Mirar (criaturas): cierra la ventana, el PJ gira hacia el grupo y recibe lo que averiguo.
-// - Modo de prueba (rdo_prueba_inc): siempre acierta, reconoce todo, no espera, no gasta la tirada, muestra dificultades y su propio rastro.
+// - Modo de prueba (rdo_prueba_inc): siempre acierta, reconoce todo, no espera, no gasta la tirada y muestra dificultades.
 #include "rdo_terreno_inc"
 #include "rdo_prueba_inc"
 #include "rdo_const_skill"
@@ -33,7 +34,8 @@ const float HUE_PASO     = 3.0;   // metros entre huellas
 const int   HUE_PIES     = 26;    // huellas que se muestran
 const float HUE_DURA     = 60.0;
 const int   HUE_SIGILO_TIRADA = TRUE; // TRUE: suma 1d20 + Esconderse del que huye; FALSE: suma 5, como en mesa
-const int   HUE_RASTROS  = 5;     // rastros de jugadores en la ventana
+const int   HUE_RASTROS  = 1;     // rastros de jugadores en la ventana: el mas fresco que encuentre
+const float HUE_LEJOS    = 90.0;  // si esta en la misma area y sin esconderse, a menos de esto no se lo rastrea
 const float HUE_SALTO    = 60.0;  // dos puntos seguidos mas lejos que esto: se teletransporto
 
 void HUE_tabla();
@@ -440,12 +442,10 @@ json HUE_jugadores( object pc, int nTirada, int nCdBase, int bRastrear ) {
     int nFila = 0;
     HUE_tabla();
     // de cada personaje, su paso mas reciente por aca
-    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT pj, MAX(CASE WHEN pj = @mio THEN -n ELSE n END), sig, her, tam, grupo, raza, hid, arm, CAST(strftime('%s','now') AS INTEGER) - t, vis FROM huella " +
+    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT pj, MAX(n), sig, her, tam, grupo, raza, hid, arm, CAST(strftime('%s','now') AS INTEGER) - t, vis FROM huella " +
         "WHERE area = @a AND pj <> @yo AND (x-@x)*(x-@x) + (y-@y)*(y-@y) < @d GROUP BY pj ORDER BY 2 DESC;" );
     SqlBindString( q, "@a", ObjectToString( GetArea( pc ) ) );
-    // en modo de prueba se ve tambien el propio rastro, desde el punto mas viejo (por eso -n)
-    SqlBindString( q, "@yo", PRB_activo( pc ) ? "" : HUE_clave( pc ) );
-    SqlBindString( q, "@mio", HUE_clave( pc ) );
+    SqlBindString( q, "@yo", HUE_clave( pc ) );
     SqlBindFloat( q, "@x", v.x );
     SqlBindFloat( q, "@y", v.y );
     SqlBindFloat( q, "@d", HUE_RADIO * HUE_RADIO );
@@ -454,7 +454,11 @@ json HUE_jugadores( object pc, int nTirada, int nCdBase, int bRastrear ) {
         object oEl = GetLocalObject( GetModule(), "HUE_" + sPj );
         if( GetIsObjectValid( oEl ) && GetFactionEqual( oEl, pc ) && !PRB_activo( pc ) )
             continue; // las de mi propio grupo no
-        int n = abs( SqlGetInt( q, 1 ) );
+        // a quien esta a la vista y cerca no hace falta rastrearlo
+        if( GetIsObjectValid( oEl ) && GetArea( oEl ) == GetArea( pc ) && GetStealthMode( oEl ) != STEALTH_MODE_ACTIVATED &&
+            GetDistanceBetween( oEl, pc ) < HUE_LEJOS )
+            continue;
+        int n = SqlGetInt( q, 1 );
         int bSigilo = SqlGetInt( q, 2 );
         int bHerido = SqlGetInt( q, 3 );
         int nTam = SqlGetInt( q, 4 );
