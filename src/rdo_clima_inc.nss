@@ -2,6 +2,9 @@
 // - Cada hora del juego (3 minutos) con cielo despejado hay CLIMA_PROB % de que empiece a llover: en promedio una vez cada 33 horas (100 minutos).
 //   Dura 2d4 horas del juego (6 a 24 minutos). CLIMA_PROB_TORMENTA % de las veces es tormenta (cielo oscuro ademas de lluvia).
 // - En las areas nevadas (terreno "nieve") siempre nieva como antes. En el desierto no llueve, salvo por un conjuro.
+// - Tormenta: ademas de lo que hace la lluvia (apaga fogatas, +3 a rastrear), todos los que estan al aire libre tienen -4 a Avistar, Escuchar y
+//   Buscar, y -4 al ataque mientras llevan un arma a distancia en la mano (como en mesa). Caen rayos en puntos al azar del mapa, uno cada 24 segundos en
+//   promedio, solo en terreno abierto (CLI_caenRayos): en la ciudad no. No apuntan a nadie; solo lastiman a quien este a menos de 2 metros.
 // - Los conjuros de Controlar el clima (sp_ctrlweather y sp_controlwea) cambian el clima de todo el modulo mientras duran (hasta 24 horas).
 // - DM o modo de prueba (rdo_prueba_inc): /clima lluvia, /clima tormenta, /clima nieve, /clima despejado.
 // Variables del modulo: CLItipo, CLIhoras (horas que quedan; 0 = sin limite), CLIconj (puesto por un conjuro o un DM), CLIturno.
@@ -16,6 +19,9 @@ const int CLIMA_NIEVE     = 3;
 const int CLIMA_PROB          = 3;  // % por hora del juego
 const int CLIMA_PROB_TORMENTA = 30; // de cada 100 lluvias
 const int CLIMA_MAX_CONJURO   = 24; // horas del juego
+
+const int CLIMA_RAYO          = 25; // % cada 6 segundos de que caiga un rayo en un area con jugadores
+const int CLIMA_RAYO_CD       = 15; // Reflejos para la mitad
 
 int CLI_tipo();
 int CLI_tipo() {
@@ -56,15 +62,130 @@ void CLI_aplicarArea( object area ) {
         SetSkyBox( nTipo == CLIMA_TORMENTA && nClima == WEATHER_RAIN ? SKYBOX_GRASS_STORM : nCielo, area );
 }
 
+///////////////////////////////// tormenta ////////////////////////////////////
+
+int CLI_hayTormenta( object area );
+int CLI_hayTormenta( object area ) {
+    object oMod = GetModule();
+    return GetLocalInt( oMod, "CLItipo" ) == CLIMA_TORMENTA && CLI_esExterior( area )
+        && CLI_deArea( area, CLIMA_TORMENTA, GetLocalInt( oMod, "CLIconj" ) ) == WEATHER_RAIN;
+}
+
+void CLI_quitarEfecto( object o );
+void CLI_quitarEfecto( object o ) {
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        if( GetStringLeft( GetEffectTag( e ), 7 ) == "CLItorm" )
+            RemoveEffect( o, e );
+        e = GetNextEffect( o );
+    }
+}
+
+// Penalizadores de la tormenta. Duran 30 segundos y se renuevan: quien sale del area los pierde solo.
+void CLI_efecto( object o );
+void CLI_efecto( object o ) {
+    if( GetIsDM( o ) || GetIsDMPossessed( o ) || GetIsDead( o ) )
+        return;
+    int bDistancia = GetWeaponRanged( GetItemInSlot( INVENTORY_SLOT_RIGHTHAND, o ) );
+    string sTag = bDistancia ? "CLItorm2" : "CLItorm1";
+    int bTenia = FALSE;
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        string s = GetEffectTag( e );
+        if( s == sTag && GetEffectDurationRemaining( e ) > 12 )
+            return; // ya esta y le queda tiempo
+        if( GetStringLeft( s, 7 ) == "CLItorm" )
+            bTenia = TRUE;
+        e = GetNextEffect( o );
+    }
+    if( bTenia )
+        CLI_quitarEfecto( o );
+    else if( GetIsPC( o ) )
+        SendMessageToPC( o, "La tormenta te da -4 a Avistar, Escuchar y Buscar, y -4 al ataque con armas a distancia." );
+    e = EffectLinkEffects( EffectSkillDecrease( SKILL_SPOT, 4 ), EffectLinkEffects( EffectSkillDecrease( SKILL_LISTEN, 4 ), EffectSkillDecrease( SKILL_SEARCH, 4 ) ) );
+    if( bDistancia )
+        e = EffectLinkEffects( e, EffectAttackDecrease( 4 ) );
+    e = TagEffect( ExtraordinaryEffect( e ), sTag );
+    ApplyEffectToObject( DURATION_TYPE_TEMPORARY, e, o, 30.0 );
+}
+
+int CLI_caenRayos( object area );
+int CLI_caenRayos( object area ) {
+    string s = RDO_terreno( area );
+    return s == "bosque" || s == "pantano" || s == "pradera" || s == "colinas" || s == "montana" || s == "costa" || s == "ruinas" || s == "desierto";
+}
+
+// Un rayo en un punto al azar del area. pc: el jugador desde donde se oye el trueno.
+void CLI_rayo( object area, object pc );
+void CLI_rayo( object area, object pc ) {
+    vector v = Vector( IntToFloat( Random( GetAreaSize( AREA_WIDTH, area ) * 10 ) ), IntToFloat( Random( GetAreaSize( AREA_HEIGHT, area ) * 10 ) ), 0.0 );
+    v.z = GetGroundHeight( Location( area, v, 0.0 ) );
+    if( v.z < -100.0 )
+        v.z = 0.0; // punto sin suelo
+    location l = Location( area, v, 0.0 );
+    ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_LIGHTNING_M ), l );
+    object o = GetFirstObjectInShape( SHAPE_SPHERE, 2.0, l );
+    while( GetIsObjectValid( o ) ) {
+        if( !GetIsDM( o ) && !GetPlotFlag( o ) && !GetIsDead( o ) ) {
+            int nNivel = GetHitDice( o );
+            int nDano = GetReflexAdjustedDamage( d8( nNivel < 3 ? 1 : ( nNivel < 6 ? 2 : ( nNivel < 10 ? 3 : 4 ) ) ), o, CLIMA_RAYO_CD, SAVING_THROW_TYPE_ELECTRICITY );
+            if( nDano > 0 )
+                ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDamage( nDano, DAMAGE_TYPE_ELECTRICAL ), o );
+        }
+        o = GetNextObjectInShape( SHAPE_SPHERE, 2.0, l );
+    }
+    int bCerca = GetDistanceBetweenLocations( GetLocation( pc ), l ) < 40.0;
+    AssignCommand( pc, DelayCommand( bCerca ? 0.3 : 2.0, PlaySound( ( bCerca ? "as_wt_thundercl" : "as_wt_thunderds" ) + IntToString( d4() ) ) ) );
+}
+
+// Corre en el area cada 6 segundos mientras haya tormenta y jugadores.
+void CLI_tormenta();
+void CLI_tormenta() {
+    object area = OBJECT_SELF;
+    int nPj = 0;
+    object pc = GetFirstPC();
+    while( GetIsObjectValid( pc ) ) {
+        if( GetArea( pc ) == area && !GetIsDM( pc ) && !GetIsDead( pc ) ) {
+            nPj++;
+            if( Random( nPj ) == 0 )
+                SetLocalObject( area, "CLIblanco", pc ); // uno al azar entre los que hay
+        }
+        pc = GetNextPC();
+    }
+    int bSigue = nPj > 0 && CLI_hayTormenta( area );
+    object o = GetFirstObjectInArea( area, OBJECT_TYPE_CREATURE );
+    while( GetIsObjectValid( o ) ) {
+        if( bSigue )
+            CLI_efecto( o );
+        else
+            CLI_quitarEfecto( o );
+        o = GetNextObjectInArea( area, OBJECT_TYPE_CREATURE );
+    }
+    if( !bSigue ) {
+        DeleteLocalInt( area, "CLIcorre" );
+        return;
+    }
+    // en el area donde alguien lanzo la tormenta ya caen los rayos del conjuro (sp_ctrlweather)
+    if( Random( 100 ) < CLIMA_RAYO && CLI_caenRayos( area ) && !GetLocalInt( area, "ControlWeather_IS_STORM" ) )
+        CLI_rayo( area, GetLocalObject( area, "CLIblanco" ) );
+    DelayCommand( 6.0, CLI_tormenta() );
+}
+
 // Pone el clima del modulo en el area si todavia no lo tiene. No se recorren todas las areas: solo se actualizan las que tienen jugadores
 // (al cambiar el clima, al entrar un PJ por def_area_onenter, y en su pulso de 6 segundos para las areas con otro script de entrada).
 void CLI_alDia( object area );
 void CLI_alDia( object area ) {
     int nTurno = GetLocalInt( GetModule(), "CLIturno" );
-    if( !GetIsObjectValid( area ) || GetLocalInt( area, "CLIturno" ) == nTurno )
+    if( !GetIsObjectValid( area ) )
         return;
-    SetLocalInt( area, "CLIturno", nTurno );
-    CLI_aplicarArea( area );
+    if( GetLocalInt( area, "CLIturno" ) != nTurno ) {
+        SetLocalInt( area, "CLIturno", nTurno );
+        CLI_aplicarArea( area );
+    }
+    if( !GetLocalInt( area, "CLIcorre" ) && CLI_hayTormenta( area ) ) {
+        SetLocalInt( area, "CLIcorre", TRUE );
+        AssignCommand( area, DelayCommand( 2.0, CLI_tormenta() ) );
+    }
 }
 
 string CLI_aviso( int nAntes, int nTipo );
