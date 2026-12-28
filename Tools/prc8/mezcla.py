@@ -710,6 +710,12 @@ for p in glob.glob(OUT+'/cls_feat_*.2da'):
         f=dict(f); f.update(featlabel='FEAT_FLY',featindex='27133',grantedonlevel='99'); q.insert(0,f)
     t.rows=dict(enumerate(q)); t.write(p)
 
+# (12/2026) Orc Warlord: pide Cabalgar 5, como dice su texto (la tabla de PRC pide Provocar).
+t=Tab(OUT+'/cls_pres_orcwar.2da')
+for r in t.rows.values():
+    if r.get('reqtype')=='SKILL' and r.get('reqparam1')=='18': r['label']='Ride'; r['reqparam1']='36'
+t.write(OUT+'/cls_pres_orcwar.2da')
+
 # (12/2026) Estilos de combate variados (2892, ACP): los estilos se cambian desde el menu de oficios; ninguna clase la da.
 _q=[]
 for p in glob.glob(OUT+'/cls_feat_*.2da'):
