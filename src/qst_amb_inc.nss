@@ -11,6 +11,7 @@
 #include "location_tools"
 
 const int    CAR_UNO_DE        = 4;     // de cada 4 mercaderes ambulantes, uno sale con la carreta rota
+const int    CAR_NIVEL_MAX     = 10;    // la carreta rota solo sale a PJs de este nivel o menos
 const int    AMB_PROB            = 2;
 const float  AMB_DESNIVEL        = 0.75; // diferencia de altura maxima entre carreta, mercader y caballos
 const string AMB_MERCADER        = "vendedor";
@@ -411,8 +412,16 @@ int AMB_onEnter( object area, object pc ) {
         QST_dbg( pc, sPre + "no sale, " + sNo );
         return FALSE;
     }
-    // (12/2026) subtipo: 1 de cada CAR_UNO_DE sale con la carreta rota (qst_car_inc); si no encuentra lugar, mercader normal
-    if( nTipo != 6 && Random( CAR_UNO_DE ) == 0 && CAR_crear( area, pc ) )
+    // (12/2026) subtipo: 1 de cada CAR_UNO_DE sale con la carreta rota (qst_car_inc); si no encuentra lugar, mercader normal.
+    // Solo si nadie del grupo que esta en el area pasa de nivel CAR_NIVEL_MAX.
+    int bNivelOk = TRUE;
+    object oMiembro = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( oMiembro ) ) {
+        if( GetArea( oMiembro ) == area && QST_nivelPj( oMiembro ) > CAR_NIVEL_MAX )
+            bNivelOk = FALSE;
+        oMiembro = GetNextFactionMember( pc, TRUE );
+    }
+    if( nTipo != 6 && bNivelOk && Random( CAR_UNO_DE ) == 0 && CAR_crear( area, pc ) )
         return TRUE;
     return AMB_crear( area, pc );
 }

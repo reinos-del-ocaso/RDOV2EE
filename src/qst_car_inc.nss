@@ -18,7 +18,6 @@ const int    CAR_LIMITE        = 360;   // al minuto 6, si quedan bichos, huyen 
 const float  CAR_LEJOS         = 35.0;  // rechazo: a esta distancia (o sin verlo) todos caen
 const float  CAR_AMENAZA       = 10.0;  // un enemigo a esta distancia interrumpe al que arregla o carga
 const float  CAR_VE_LADRON     = 20.0;  // los guardias van a frenar a un ladron a esta distancia
-const int    CAR_NIVEL_MAX     = 10;    // tope del evento: con mas nivel, los enemigos son los de un grupo de nivel 10
 const int    CAR_XP_BASE       = 600;
 const int    CAR_XP_COSA       = 150;
 
