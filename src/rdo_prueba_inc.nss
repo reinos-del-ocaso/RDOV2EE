@@ -134,7 +134,5 @@ int PRB_chat( object pc, string sMensaje ) {
     if( !bPrender && PRB_questApagar( pc ) )
         SendMessageToPC( pc, "Quest de prueba apagada." );
     SendMessageToPC( pc, bPrender ? "Modo de prueba encendido: /huellas siempre acierta y puedes usar /clima, /quest y /rehacer." : "Modo de prueba apagado." );
-    if( bPrender )
-        ExecuteScript( "rdo_reh_lista", pc ); // (12/2026) lista para pedirle a alguien que rehaga su personaje
     return TRUE;
 }
