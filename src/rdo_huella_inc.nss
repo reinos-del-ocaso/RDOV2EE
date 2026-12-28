@@ -13,7 +13,9 @@
 // - Una sola tirada por cada paso de alguien por un area (columna vis; tabla huella_tirada): si falla, no la puede repetir aunque salga y vuelva a
 //   entrar o se desconecte. Tira de nuevo recien cuando encuentra su rastro en otra area, o si el otro volvio a pasar por esta.
 // - Boton Mirar (criaturas): cierra la ventana, el PJ gira hacia el grupo y recibe lo que averiguo.
+// - Modo de prueba (rdo_prueba_inc): siempre acierta, reconoce todo, no espera, no gasta la tirada, muestra dificultades y su propio rastro.
 #include "rdo_terreno_inc"
+#include "rdo_prueba_inc"
 #include "rdo_const_skill"
 #include "prc_feat_const"
 #include "prc_class_const"
@@ -308,7 +310,7 @@ string HUE_queEs( object pc, object o, int nVeces ) {
     if( HUE_esHumanoide( nTipo ) )
         return ( bGrupo ? "Un grupo de humanoides" : "Un humanoide" ) + HUE_tamano( o );
     int nSaber = HUE_saber( pc, nTipo );
-    if( nSaber >= 0 && d20() + nSaber >= 10 + FloatToInt( GetChallengeRating( o ) + 0.5 ) )
+    if( PRB_activo( pc ) || nSaber >= 0 && d20() + nSaber >= 10 + FloatToInt( GetChallengeRating( o ) + 0.5 ) )
         return ( bGrupo ? "Un grupo: " : "" ) + GetName( o );
     if( nTipo == RACIAL_TYPE_ANIMAL )
         return ( bGrupo ? "Un grupo de animales" : "Un animal" ) + HUE_tamano( o );
@@ -362,7 +364,9 @@ json HUE_criaturas( object pc, int nTirada, int nCdBase, int bRastrear ) {
         DeleteLocalObject( pc, "HUEgJ" + s );
         DeleteLocalInt( pc, "HUEgN" + s );
         int nCd = nCdBase - ( n > 1 ? 3 : 0 ) + HUE_ajusteTamano( PRCGetCreatureSize( oJefe ) );
-        if( nTirada < nCd || ( !bRastrear && nCd > 10 ) )
+        if( PRB_activo( pc ) )
+            SendMessageToPC( pc, "[Prueba] " + GetName( oJefe ) + " x" + IntToString( n ) + ": dificultad " + IntToString( nCd ) );
+        else if( nTirada < nCd || ( !bRastrear && nCd > 10 ) )
             continue;
         string sRumbo = HUE_rumbo( GetPosition( oLugar ) - vYo );
         string sQue = HUE_queEs( pc, oJefe, n );
@@ -436,25 +440,31 @@ json HUE_jugadores( object pc, int nTirada, int nCdBase, int bRastrear ) {
     int nFila = 0;
     HUE_tabla();
     // de cada personaje, su paso mas reciente por aca
-    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT pj, MAX(n), sig, her, tam, grupo, raza, hid, arm, CAST(strftime('%s','now') AS INTEGER) - t, vis FROM huella " +
+    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT pj, MAX(CASE WHEN pj = @mio THEN -n ELSE n END), sig, her, tam, grupo, raza, hid, arm, CAST(strftime('%s','now') AS INTEGER) - t, vis FROM huella " +
         "WHERE area = @a AND pj <> @yo AND (x-@x)*(x-@x) + (y-@y)*(y-@y) < @d GROUP BY pj ORDER BY 2 DESC;" );
     SqlBindString( q, "@a", ObjectToString( GetArea( pc ) ) );
-    SqlBindString( q, "@yo", HUE_clave( pc ) );
+    // en modo de prueba se ve tambien el propio rastro, desde el punto mas viejo (por eso -n)
+    SqlBindString( q, "@yo", PRB_activo( pc ) ? "" : HUE_clave( pc ) );
+    SqlBindString( q, "@mio", HUE_clave( pc ) );
     SqlBindFloat( q, "@x", v.x );
     SqlBindFloat( q, "@y", v.y );
     SqlBindFloat( q, "@d", HUE_RADIO * HUE_RADIO );
     while( nFila < HUE_RASTROS && SqlStep( q ) ) {
         string sPj = SqlGetString( q, 0 );
         object oEl = GetLocalObject( GetModule(), "HUE_" + sPj );
-        if( GetIsObjectValid( oEl ) && GetFactionEqual( oEl, pc ) )
+        if( GetIsObjectValid( oEl ) && GetFactionEqual( oEl, pc ) && !PRB_activo( pc ) )
             continue; // las de mi propio grupo no
-        int n = SqlGetInt( q, 1 );
+        int n = abs( SqlGetInt( q, 1 ) );
         int bSigilo = SqlGetInt( q, 2 );
         int bHerido = SqlGetInt( q, 3 );
         int nTam = SqlGetInt( q, 4 );
         int nGrupo = SqlGetInt( q, 5 );
         int nVis = SqlGetInt( q, 10 );
         int nRes = HUE_resultado( pc, sPj, nVis );
+        if( PRB_activo( pc ) ) {
+            nRes = 1;
+            SendMessageToPC( pc, "[Prueba] " + sPj + ": dificultad " + IntToString( HUE_cdJugador( nCdBase, bSigilo ? HUE_sigilo( SqlGetInt( q, 7 ) ) : 0, bHerido, nTam, nGrupo ) ) );
+        }
         if( nRes == 0 ) {
             int nCd = HUE_cdJugador( nCdBase, bSigilo ? HUE_sigilo( SqlGetInt( q, 7 ) ) : 0, bHerido, nTam, nGrupo );
             nRes = nTirada < nCd || ( !bRastrear && nCd > 10 ) ? 2 : 1;
@@ -553,6 +563,8 @@ void HUE_resolver( object pc, location lInicio ) {
         return;
     int bRastrear = HUE_sabeRastrear( pc );
     int nTirada = HUE_tirar( pc );
+    if( PRB_activo( pc ) )
+        SendMessageToPC( pc, "[Prueba] Terreno " + RDO_terreno( area ) + ": dificultad " + IntToString( nCdBase ) + " con noche y clima" );
     json jCriaturas = HUE_criaturas( pc, nTirada, nCdBase, bRastrear );
     json jJugadores = HUE_jugadores( pc, nTirada, nCdBase, bRastrear );
     if( JsonGetLength( jCriaturas ) == 0 && JsonGetLength( jJugadores ) == 0 ) {
@@ -573,7 +585,7 @@ void HUE_buscar( object pc ) {
         return;
     }
     int nFalta = GetLocalInt( pc, "HUEespera" ) - HUE_ahora();
-    if( nFalta > 0 && nFalta <= 60 ) {
+    if( nFalta > 0 && nFalta <= 60 && !PRB_activo( pc ) ) {
         FloatingTextStringOnCreature( "Espera " + IntToString( nFalta ) + " segundos para volver a buscar huellas.", pc, FALSE );
         return;
     }
@@ -613,9 +625,10 @@ void HUE_caminar( object pc ) {
     object area = GetArea( pc );
     if( sPj == "" || !GetIsObjectValid( area ) || GetIsDead( pc ) || GetIsInCombat( pc ) )
         return;
-    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT n, area, x, y, z, sig, her, tam, grupo, hid, vis FROM huella WHERE pj = @p AND n > @n ORDER BY n LIMIT 1;" );
+    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT n, area, x, y, z, sig, her, tam, grupo, hid, vis FROM huella WHERE pj = @p AND n > @n AND (@t = 0 OR n <= @t) ORDER BY n LIMIT 1;" );
     SqlBindString( q, "@p", sPj );
     SqlBindInt( q, "@n", GetLocalInt( pc, "HUEfN" ) );
+    SqlBindInt( q, "@t", GetLocalInt( pc, "HUEfTope" ) );
     if( !SqlStep( q ) ) {
         FloatingTextStringOnCreature( "El rastro termina aquí.", pc, FALSE );
         HUE_dejar( pc );
@@ -637,7 +650,7 @@ void HUE_caminar( object pc ) {
     int nVis = SqlGetInt( q, 10 );
     if( nVis != GetLocalInt( pc, "HUEfVis" ) ) {
         int nTam = SqlGetInt( q, 7 );
-        int nRes = HUE_resultado( pc, sPj, nVis );
+        int nRes = PRB_activo( pc ) ? 1 : HUE_resultado( pc, sPj, nVis );
         if( nRes == 0 ) {
             int nCdBase = HUE_cdArea( area );
             int nCd = HUE_cdJugador( nCdBase, SqlGetInt( q, 5 ) ? HUE_sigilo( SqlGetInt( q, 9 ) ) : 0, SqlGetInt( q, 6 ), nTam, SqlGetInt( q, 8 ) );
@@ -665,6 +678,13 @@ void HUE_seguir( object pc, string sPj, int n ) {
     SetLocalString( pc, "HUEfPj", sPj );
     SetLocalInt( pc, "HUEfN", n - 1 );
     DeleteLocalInt( pc, "HUEfVis" );
+    DeleteLocalInt( pc, "HUEfTope" );
+    if( sPj == HUE_clave( pc ) ) { // modo de prueba: su propio rastro, sin contar los puntos que deje mientras lo sigue
+        sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT MAX(n) FROM huella WHERE pj = @p;" );
+        SqlBindString( q, "@p", sPj );
+        if( SqlStep( q ) )
+            SetLocalInt( pc, "HUEfTope", SqlGetInt( q, 0 ) );
+    }
     HUE_caminar( pc );
 }
 

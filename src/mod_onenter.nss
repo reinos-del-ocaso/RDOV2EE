@@ -50,6 +50,7 @@ void main()
         SetItemCursedFlag( oRacionador, FALSE );
         DestroyObject( oRacionador );
     }
+    DeleteLocalInt( oPC, "PRBactivo" ); // modo de prueba (rdo_prueba_inc): se apaga al desconectarse
     DeleteLocalInt( oPC, "RDOidioma" ); // idioma activo (rdo_chat_inc): al entrar se habla en comun
     DeleteLocalString( oPC, "QSTcargado" ); // misiones de NPC (qst_inc): al entrar se vuelven a leer fama y reloj de la base
     string sCDK = GetPCPublicCDKey(oPC);

@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de c9e1b991; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 984e2e9a; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (115 lineas)
 incluye: pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, qst_inc
@@ -67,11 +67,11 @@ _This script handles the default behavior | that occurs when a player is dying. 
 incluye: prc_feat_const, prc_spell_const, prc_class_const, nw_i0_generic, domains_inc
 - L22 `void main()`
 
-## mod_onenter.nss (544 lineas)
+## mod_onenter.nss (545 lineas)
 incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, rdo_dios_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma, rdo_nomileg_inc, rdo_rehacer_inc, rdo_nwnx_inc
 - L42 `void main()`
-- L280 `void prepararPersonajeNivel1(object oPC)`
-- L470 `void darVaritas(object oPC)`
+- L281 `void prepararPersonajeNivel1(object oPC)`
+- L471 `void darVaritas(object oPC)`
 
 ## mod_onequip.nss (89 lineas)
 incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc, inc_ca_arma
@@ -89,18 +89,18 @@ incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc, 
 incluye: deity_eventonlvl, reglasdelacasa, dmfi_voice_inc, rdo_clases_inc
 - L12 `void main()`
 
-## mod_onmoduleload.nss (184 lineas)
+## mod_onmoduleload.nss (185 lineas)
 _Put into: OnModuleLoad Event | This example script demonstrates how to tweak the | behavior of several subsystems in your module. | For more information, please check x2_inc_switches_
 incluye: x2_inc_switches, deity_onload, reglasdelacasa, item_inc, inventario_inc, ips_inc, ra_inc, nwnx_inc, muerte_inc, qst_inc
 - L49 `void main()`
 
-## mod_onplayerchat.nss (142 lineas)
+## mod_onplayerchat.nss (155 lineas)
 _Notas sobre este evento - by dragoncin | La idea de este evento es poder modificar el volumen y el texto de los mensajes | que escriban los jugadores. | Por ende, toda funcion que se ejecute y haga cambios sobre el mensaje debe_
-incluye: colors_inc, dmfi_voice_inc, volumectrl_inc, dmspy_inc, listener_inc, rdo_nom_ui, rdo_chat_inc
-- L40 `void main()`
-- L107 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
-- L132 `int GetIsOutOfCharacter(struct ChatMessage message)`
-- L137 `struct ChatMessage ColorOOC(struct ChatMessage message)`
+incluye: rdo_clima_inc, colors_inc, dmfi_voice_inc, volumectrl_inc, dmspy_inc, listener_inc, rdo_nom_ui, rdo_chat_inc
+- L41 `void main()`
+- L120 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
+- L145 `int GetIsOutOfCharacter(struct ChatMessage message)`
+- L150 `struct ChatMessage ColorOOC(struct ChatMessage message)`
 consts: SILENCED_MESSAGE, ASLEEP_MESSAGE, OUT_OF_CHARACTER_TAG
 
 ## mod_onrespawn.nss (97 lineas)
