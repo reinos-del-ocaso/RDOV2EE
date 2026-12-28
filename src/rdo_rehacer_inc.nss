@@ -7,10 +7,14 @@ el servervault) y al crear otro personaje CON EL MISMO NOMBRE desde la misma cue
 Necesita el plugin NWNX Administration; sin el, el sistema queda apagado.
 
 SEGUNDO CORTE (habilidades de clase): el hak con las habilidades corregidas segun 3.5 deja mal a los personajes que ya tenian una de las clases
-cambiadas (ver RDO_habilAfectado). RDO_HABIL_MODO decide que hacer con ellos; hoy esta APAGADO.
-- 0 apagado, 1 solo avisa al entrar que habra que rehacerlo, 2 hay que rehacerlo (igual que con PRC8).
-- El modo 2 no hace nada mientras el servidor tenga el hak viejo (RDO_habilHakNuevo), para que nadie se rehaga con las tablas malas.
-- Desde que esta el hak nuevo, en cualquier modo, los personajes nuevos y los que no tienen esas clases reciben la marca y no se tocan.
+cambiadas (ver RDO_habilAfectado). No es un interruptor: el dia que se decide, se pone en RDO_HABIL_CORTE la fecha y hora de ese cambio y queda para
+siempre. Hoy es 0: todavia no se decidio. Desde el corte hay que rehacer a quien cumple TODO esto:
+- existia antes del corte (RDO_rehacerAlta: fecha de alta en la base SQLite del propio personaje; 0 = anterior al registro),
+- tiene una de las clases cambiadas, y
+- no paso por este corte (marca RDO_HABIL_MARCA, tambien en su base).
+Quien no entre durante meses lo hara cuando vuelva. No pide nada mientras el servidor tenga el hak viejo (RDO_habilHakNuevo). Un personaje sin esas
+clases recibe la marca al entrar: si despues toma una, ya es con las tablas nuevas.
+Para otro corte futuro: otra marca y otra fecha.
 *********************************************************************************/
 
 #include "rdo_lugar_inc"
@@ -26,7 +30,7 @@ const string RDO_REHACER_VIEJO   = "RDOrehViejo"; // [local PJ] hay que rehacerl
 const string RDO_REHACER_DANDO   = "RDOrehDando"; // [local PJ] se le estan devolviendo los objetos (ver mod_onacquire)
 
 // Segundo corte: habilidades de clase
-const int    RDO_HABIL_MODO      = 0; // 0 apagado, 1 avisar, 2 rehacer
+const int    RDO_HABIL_CORTE     = 0; // segundos desde 1970 (date +%s) del dia del cambio; 0 = todavia no
 const string RDO_HABIL_MARCA     = "rdo_habil_20261228";
 const string RDO_REHACER_MOTIVO  = "RDOrehMotivo"; // [local PJ] 0 PRC8, 1 habilidades de clase
 
@@ -53,6 +57,21 @@ void RDO_rehacerMarcar( object oPC, string sTabla );
 void RDO_rehacerMarcar( object oPC, string sTabla ) {
     if( !RDO_rehacerHayFila( oPC, sTabla ) )
         SqlStep( SqlPrepareQueryObject( oPC, "INSERT INTO " + sTabla + " VALUES(1)" ) );
+}
+
+// Fecha en que se creo el personaje (segundos desde 1970), guardada en su propia base. 0 = es anterior al registro.
+int RDO_rehacerAlta( object oPC );
+int RDO_rehacerAlta( object oPC ) {
+    SqlStep( SqlPrepareQueryObject( oPC, "CREATE TABLE IF NOT EXISTS rdo_alta(v INTEGER)" ) );
+    sqlquery q = SqlPrepareQueryObject( oPC, "SELECT v FROM rdo_alta" );
+    return SqlStep( q ) ? SqlGetInt( q, 0 ) : 0;
+}
+
+// Anota la fecha de alta, una sola vez. Solo para personajes recien creados.
+void RDO_rehacerAnotarAlta( object oPC );
+void RDO_rehacerAnotarAlta( object oPC ) {
+    if( RDO_rehacerAlta( oPC ) == 0 )
+        SqlStep( SqlPrepareQueryObject( oPC, "INSERT INTO rdo_alta VALUES(CAST(strftime('%s','now') AS INTEGER))" ) );
 }
 
 // TRUE si el servidor ya tiene el hak con las habilidades corregidas (el explorador recibe 6 puntos por nivel; antes 4).
@@ -88,40 +107,20 @@ int RDO_habilAfectado( object oPC ) {
     return FALSE;
 }
 
-void RDO_habilAviso( object oPC );
-void RDO_habilAviso( object oPC ) {
-    if( !GetIsObjectValid( oPC ) || NuiFindWindow( oPC, "rdo_habil_aviso" ) != 0 )
-        return;
-    json jCol = JsonArray();
-    jCol = JsonArrayInsert( jCol, NuiWidth( NuiHeight( NuiText( JsonString(
-        "Vamos a corregir las habilidades de clase según D&D 3.5, y tu clase es una de las que cambian.\n\n" +
-        "Cuando se active, tendrás que rehacer este personaje. Se guardarán tus objetos, tu oro y tu XP, y se te devolverán al crear " +
-        "otro con el mismo nombre desde la misma cuenta.\n\n" +
-        "Por ahora no tienes que hacer nada: puedes seguir jugando." ), FALSE, NUI_SCROLLBARS_AUTO ), 230.0 ), 500.0 ) );
-    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Próximo cambio en tu personaje" ), NuiRect( -1.0, -1.0, 530.0, 290.0 ),
-        JsonBool( FALSE ), JsonBool( FALSE ), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) );
-    NuiCreate( oPC, jVentana, "rdo_habil_aviso" );
-}
-
 // Segundo corte, para un personaje ya hecho con PRC8. TRUE si hay que rehacerlo.
 int RDO_habilEntrar( object oPC );
 int RDO_habilEntrar( object oPC ) {
-    int bHakNuevo = RDO_habilHakNuevo();
-    if( bHakNuevo && RDO_rehacerHayFila( oPC, RDO_HABIL_MARCA ) )
+    if( !RDO_habilHakNuevo() || RDO_rehacerHayFila( oPC, RDO_HABIL_MARCA ) )
         return FALSE;
     if( !RDO_habilAfectado( oPC ) ) {
-        if( bHakNuevo )
-            RDO_rehacerMarcar( oPC, RDO_HABIL_MARCA ); // si mas adelante sube en una de esas clases, ya es con las tablas nuevas
+        RDO_rehacerMarcar( oPC, RDO_HABIL_MARCA );
         return FALSE;
     }
-    if( RDO_HABIL_MODO == 2 && bHakNuevo ) {
-        SetLocalInt( oPC, RDO_REHACER_MOTIVO, 1 );
-        SetLocalInt( oPC, RDO_REHACER_VIEJO, TRUE );
-        return TRUE;
-    }
-    if( RDO_HABIL_MODO >= 1 )
-        DelayCommand( 15.0, RDO_habilAviso( oPC ) );
-    return FALSE;
+    if( RDO_HABIL_CORTE == 0 || RDO_rehacerAlta( oPC ) >= RDO_HABIL_CORTE )
+        return FALSE;
+    SetLocalInt( oPC, RDO_REHACER_MOTIVO, 1 );
+    SetLocalInt( oPC, RDO_REHACER_VIEJO, TRUE );
+    return TRUE;
 }
 
 // Al entrar. TRUE si es un personaje viejo. A un personaje recien creado le pone la marca.
@@ -139,6 +138,7 @@ int RDO_rehacerEntrar( object oPC ) {
         return TRUE;
     }
     RDO_rehacerMarcar( oPC, RDO_REHACER_MARCA );
+    RDO_rehacerAnotarAlta( oPC );
     if( RDO_habilHakNuevo() )
         RDO_rehacerMarcar( oPC, RDO_HABIL_MARCA );
     return FALSE;
