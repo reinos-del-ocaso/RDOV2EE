@@ -1,5 +1,6 @@
 // Casa de subastas: al cargar el modulo crea las tablas y un tablon junto a cada vendedor de trampas.
 #include "sub_inc"
+#include "rdo_traba_inc"
 
 // fDist: distancia al este del vendedor; fGiro: se suma a la orientacion del vendedor.
 // fX/fY: punto fijo del area (si se dan, mandan sobre fDist y el vendedor solo indica el area; fGiro es la orientacion).
@@ -45,6 +46,7 @@ void SUB_crearTablon(string sTagVendedor, string sCiudad, float fDist, float fGi
     SetPlotFlag(oTablon, TRUE);
     SetUseableFlag(oTablon, TRUE);
     SetEventScript(oTablon, EVENT_SCRIPT_PLACEABLE_ON_USED, "sub_usar");
+    RDO_noTrabar(oTablon);
 }
 
 void main()

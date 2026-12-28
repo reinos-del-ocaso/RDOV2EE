@@ -47,6 +47,7 @@ Variante **caceria** (`QST_ofrecerCaza`, `QST_buscarGrupoCaza`): 70/30 con jefe,
 
 ## Escolta y eventos de tablon (12/2026)
 
+- **Nadie traba tablones ni puertas de paso** (`rdo_traba_inc`, 12/2026): `RDO_noTrabar(o)` quita Lockable y pone el evento OnLock `rdo_notrabar` (destraba solo; el DM si puede). La llama `QST_grafoArea` por cada objeto al cargar el modulo y `sub_load` con los tablones de subasta. Quedan afuera: lo que empieza trabado o usa llave, las puertas sin transicion, las `rw_*` y los contenedores con `ctn_onclose`. Todo placeable usable creado por script debe pasar por ella.
 - Plazo del jefe (12/2026): `QST_plazoJefe(dist)` = `QST_PLAZO` (30 min) + `QST_JEFE_PLAZO_EXTRA` (4 min) por cada area por encima de `QST_JEFE_DIST_MIN` (5); la distancia se mide antes de `QST_prepararZona`, que lee `QSTplazoZona` del area para el temporizador de inactividad de los spawns.
 - Tipos de oferta: 60 % jefe, 20 % caceria (`QST_PROB_CAZA`), 20 % escolta (`QST_PROB_ESCOLTA`). `QSTtipo` del NPC: 0 jefe, 2 caceria, 3 escolta. Diario: entradas 5/6 de `rdo_misionN`.
 - **Escolta** (seccion "escolta" de `qst_inc`): un plebeyo (`plebeyo`/`plebeyo001`, el script de aparicion le pone nombre) se crea junto al PJ, sin scripts salvo
