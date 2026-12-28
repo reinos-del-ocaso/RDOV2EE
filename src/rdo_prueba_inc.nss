@@ -28,6 +28,7 @@ int PRB_chat( object pc, string sMensaje ) {
     }
     if( !PRB_habilitado( pc ) )
         return FALSE;
+    ExecuteScript( "rdo_prueba_info", pc );
     int bPrender = !GetLocalInt( pc, "PRBactivo" );
     SetLocalInt( pc, "PRBactivo", bPrender );
     SendMessageToPC( pc, bPrender ? "Modo de prueba encendido: /huellas siempre acierta y puedes usar /clima." : "Modo de prueba apagado." );
