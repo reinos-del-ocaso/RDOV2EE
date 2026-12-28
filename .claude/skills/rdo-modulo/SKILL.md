@@ -76,6 +76,7 @@ Cuenta personal del banco: ventana `kpb_cuenta` (`kpb_nui_inc`, la abre el dialo
 
 - **Todo script va en `src/`, ninguno en un hak** (un hak pisa al modulo). No agregar haks de scripts al `module.ifo` (`prc8_scripts`, `prc8_spells`, `prc8_include`, etc.).
 - Los de los haks viejos ya estan copiados a `src/`; los que no compilan contra los includes del modulo estan en `Tools/compile_ignore.txt` y usan el `.ncs` original.
+- (12/2026) `rdo_robes_fix.hak` (generado, no esta en el repo): copias de las tunicas para los fenotipos de caballo (3, 5), vuelo (13, 14) y estilos (15-21, 30-33) con su supermodelo. Regenerar con `Tools/prc8/crear_robes.py` si se agregan tunicas. Tiene que estar en el server antes de desplegar el modulo.
 - Pendiente: `rdo_top_v1e`, `acpv40` y `cep2_add_sb_v1` todavia traen scripts. Seis difieren del modulo y hoy manda el hak: `acp_chkdm`, `acp_s3_diffstyle`, `colors_inc`, `zep_cr_nocheat`, `zep_cr_stop_abrt`, `zep_inc_craft`. Sin revisar: `cep2_core0`, `rdo_visup_1`, `wsf10`.
 
 ## Que NO hace este skill
