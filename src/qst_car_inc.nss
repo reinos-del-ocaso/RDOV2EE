@@ -5,7 +5,9 @@
 // las cosas y se van; el pago (600 + 150 por cosa salvada) se cobra en la ciudad que dicen. Debug: /quest 6 2.
 // El estado vive en el area (OBJECT_SELF de CAR_pulso): asi sigue aunque muera el mercader.
 
-const float  CAR_DIST_SALIDA   = 30.0;  // la carreta queda al menos a esto de cualquier transicion
+const float  CAR_DIST_SALIDA   = 45.0;  // tres bolas de fuego (13,3 m de diametro) mas el radio de las cosas
+const float  CAR_RADIO_COSAS   = 4.5;   // las cosas van en circulo alrededor de la carreta
+const float  CAR_DESNIVEL      = 0.3;   // diferencia de altura maxima entre la carreta y cada cosa
 const float  CAR_DIST_EMPIEZA  = 15.0;  // un PJ a esta distancia del mercader arranca el ataque
 const int    CAR_COSAS         = 6;
 const int    CAR_OLEADAS_MIN   = 3;
@@ -998,6 +1000,32 @@ object CAR_transicion( object area, location l ) {
     return oMejor;
 }
 
+// Donde va la cosa k
+location CAR_sitioCosa( location lCarreta, int k );
+location CAR_sitioCosa( location lCarreta, int k ) {
+    float fAng = 60.0 * IntToFloat( k );
+    return AMB_enSuelo( lCarreta, CAR_RADIO_COSAS * cos( fAng ), CAR_RADIO_COSAS * sin( fAng ), 0.0 );
+}
+
+// TRUE si las 6 cosas quedan dentro del area, en suelo caminable y a la altura de la carreta
+int CAR_parejo( location lCarreta );
+int CAR_parejo( location lCarreta ) {
+    object area = GetAreaFromLocation( lCarreta );
+    float fAncho = GetAreaSize( AREA_WIDTH, area ) * 10.0;
+    float fAlto = GetAreaSize( AREA_HEIGHT, area ) * 10.0;
+    float fBase = GetGroundHeight( lCarreta );
+    int k;
+    for( k = 0; k < CAR_COSAS; k++ ) {
+        location l = CAR_sitioCosa( lCarreta, k );
+        vector v = GetPositionFromLocation( l );
+        if( v.x < 0.0 || v.y < 0.0 || v.x > fAncho || v.y > fAlto
+            || Get2DAString( "surfacemat", "Walk", GetSurfaceMaterial( l ) ) != "1"
+            || fabs( GetGroundHeight( l ) - fBase ) > CAR_DESNIVEL )
+            return FALSE;
+    }
+    return TRUE;
+}
+
 int CAR_crear( object area, object pc );
 int CAR_crear( object area, object pc ) {
     location lPc = GetLocation( pc );
@@ -1006,22 +1034,26 @@ int CAR_crear( object area, object pc ) {
     float fAdel, fLado;
     int bOk = FALSE;
     int k;
-    for( k = 0; k < 24 && !bOk; k++ ) {
-        fAdel = 12.0 + 3.0 * IntToFloat( k / 3 ); // AMB_lugarBueno suma 20 m
-        fLado = k % 3 == 0 ? 0.0 : ( k % 3 == 1 ? 3.0 : -3.0 );
+    for( k = 0; k < 60 && !bOk; k++ ) {
+        fAdel = 12.0 + 3.0 * IntToFloat( k / 5 ); // AMB_lugarBueno suma 20 m
+        fLado = 3.0 * IntToFloat( ( k % 5 + 1 ) / 2 ) * ( k % 5 % 2 == 1 ? 1.0 : -1.0 ); // 0, 3, -3, 6, -6
         if( !AMB_lugarBueno( lPc, fAdel, fLado ) )
             continue;
         lCarreta = AMB_enSuelo( lPc, 20.0 + fAdel, fLado, 180.0 );
+        if( !CAR_parejo( lCarreta ) )
+            continue;
         oSalida = CAR_transicion( area, lCarreta );
-        if( !GetIsObjectValid( oSalida ) )
+        if( !GetIsObjectValid( oSalida ) ) {
+            bOk = TRUE;
             break;
+        }
         vector a = GetPosition( oSalida );
         vector b = GetPositionFromLocation( lCarreta );
         a.z = b.z;
         bOk = VectorMagnitude( a - b ) >= CAR_DIST_SALIDA;
     }
     if( !bOk ) {
-        AMB_log( area, "carreta rota: NO sale, sin lugar parejo a " + IntToString( FloatToInt( CAR_DIST_SALIDA ) ) + " m de las transiciones" );
+        AMB_log( area, "carreta rota: NO sale, sin lugar parejo (carreta y cosas) a " + IntToString( FloatToInt( CAR_DIST_SALIDA ) ) + " m de las transiciones" );
         return FALSE;
     }
     string sId = "CAR" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
@@ -1095,8 +1127,7 @@ int CAR_crear( object area, object pc ) {
     SetLocalInt( area, "CARtipo", Random( 4 ) );
     DeleteLocalFloat( area, "CARavance" );
     for( k = 0; k < CAR_COSAS; k++ ) {
-        float fAng = 60.0 * IntToFloat( k );
-        CAR_cosaAlSuelo( area, k, AMB_enSuelo( lCarreta, 4.5 * cos( fAng ), 4.5 * sin( fAng ), 0.0 ) );
+        CAR_cosaAlSuelo( area, k, CAR_sitioCosa( lCarreta, k ) );
     }
     // los bichos entran por la transicion mas cercana (o por donde entro el PJ), un par de metros hacia adentro
     vector s = GetIsObjectValid( oSalida ) ? GetPosition( oSalida ) : GetPosition( pc );
