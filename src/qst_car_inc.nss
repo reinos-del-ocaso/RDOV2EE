@@ -845,8 +845,7 @@ void CAR_pulso( string sId ) {
         object pc = CAR_pjCercano( area, npc );
         if( !GetLocalInt( area, "CARllamo" ) && GetIsObjectValid( pc ) && GetDistanceBetween( npc, pc ) <= CAR_DIST_EMPIEZA ) {
             SetLocalInt( area, "CARllamo", TRUE );
-            AssignCommand( npc, SpeakString( "¡Por favor, ayúdanos!" ) );
-            CAR_ofrecer( pc, npc );
+            AssignCommand( npc, SpeakString( "¡Por favor, ayúdanos! ¡Ven, habla conmigo!" ) ); // la ventana solo con clic
         }
         else if( nSeg > 600 || nVacio > 90 )
             CAR_limpiar( area, FALSE );

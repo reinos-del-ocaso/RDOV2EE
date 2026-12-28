@@ -650,7 +650,37 @@ void QST_msjResultadoIrse( object npc, int nIntento = 0 ) {
     QST_escDespedir( npc );
 }
 
-// El mensajero del resultado corre hacia el PJ y, al llegar (o si no puede), se lo dice.
+// Espera el clic unos 2 minutos; si el PJ no le habla o se va, se marcha (queda pendiente: vendra otro)
+void QST_msjResultadoEsperar( object npc, object pc, int nPulso );
+void QST_msjResultadoEsperar( object npc, object pc, int nPulso ) {
+    if( !GetIsObjectValid( npc ) || GetLocalInt( npc, "QSTmsjDado" ) )
+        return;
+    if( !GetIsObjectValid( pc ) || GetArea( pc ) != GetArea( npc ) || GetIsDead( pc ) || nPulso >= 40 ) {
+        DeleteLocalObject( pc, "QSTmsjPortador" );
+        QST_escDespedir( npc );
+        return;
+    }
+    DelayCommand( 3.0, QST_msjResultadoEsperar( npc, pc, nPulso + 1 ) );
+}
+
+// Clic en el mensajero del resultado (qst_msj_hab)
+void QST_msjResultadoHablar( object pc, object npc );
+void QST_msjResultadoHablar( object pc, object npc ) {
+    object oPara = GetLocalObject( npc, "QSTmsjPara" );
+    if( !GetIsPC( pc ) || GetLocalInt( npc, "QSTmsjDado" ) )
+        return;
+    if( pc != oPara ) {
+        AssignCommand( npc, SpeakString( "Busco a " + GetName( oPara ) + "." ) );
+        return;
+    }
+    SetLocalInt( npc, "QSTmsjDado", TRUE );
+    AssignCommand( npc, SetFacingPoint( GetPosition( pc ) ) );
+    QST_msjResultadoDar( pc, npc );
+    DeleteLocalObject( pc, "QSTmsjPortador" );
+    DelayCommand( 4.0, QST_msjResultadoIrse( npc ) );
+}
+
+// El mensajero del resultado corre hacia el PJ y, al llegar (o si no puede), le pide que le hable.
 void QST_msjResultadoPulso( object npc, object pc, int nPulso );
 void QST_msjResultadoPulso( object npc, object pc, int nPulso ) {
     if( !GetIsObjectValid( npc ) )
@@ -662,9 +692,11 @@ void QST_msjResultadoPulso( object npc, object pc, int nPulso ) {
     }
     if( GetDistanceBetween( npc, pc ) <= 4.0 || nPulso >= 10 ) {
         AssignCommand( npc, SetFacingPoint( GetPosition( pc ) ) );
-        QST_msjResultadoDar( pc, npc );
-        DeleteLocalObject( pc, "QSTmsjPortador" );
-        DelayCommand( 4.0, QST_msjResultadoIrse( npc ) );
+        // la ventana solo con clic (qst_msj_hab)
+        SetLocalObject( npc, "QSTmsjPara", pc );
+        SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_msj_hab" );
+        AssignCommand( npc, SpeakString( GetName( pc ) + ", traigo la respuesta a tu correspondencia. Habla conmigo." ) );
+        DelayCommand( 3.0, QST_msjResultadoEsperar( npc, pc, 0 ) );
         return;
     }
     AssignCommand( npc, ClearAllActions( TRUE ) );
