@@ -31,6 +31,7 @@
 #include "inc_ca_arma"
 #include "rdo_nomileg_inc"
 #include "rdo_rehacer_inc"
+#include "rdo_prueba_inc"
 #include "rdo_nwnx_inc"
 
 // Prepara un personaje recien creado
@@ -51,6 +52,7 @@ void main()
         DestroyObject( oRacionador );
     }
     DeleteLocalInt( oPC, "PRBactivo" ); // modo de prueba (rdo_prueba_inc): se apaga al desconectarse
+    PRB_questApagar( oPC ); // y la quest forzada con /quest
     DeleteLocalInt( oPC, "RDOidioma" ); // idioma activo (rdo_chat_inc): al entrar se habla en comun
     DeleteLocalString( oPC, "QSTcargado" ); // misiones de NPC (qst_inc): al entrar se vuelven a leer fama y reloj de la base
     string sCDK = GetPCPublicCDKey(oPC);
