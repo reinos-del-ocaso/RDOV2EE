@@ -8,7 +8,7 @@
 const string PRB_BASE = "rdo_prueba";
 const string PRB_BASE_QST = "rdo_misiones"; // QST_DB de qst_inc
 const string PRB_QUEST_AYUDA = "/quest <tipo> [sub]: 1 jefe (sub 1 solo, 2 grupo), 2 cacería, 3 escolta (sub 1, 2 o 3), 4 carta, 5 niño (sub 1 niño, 2 demonio), " +
-    "6 mercader ambulante (sub 1 normal, 2 carreta rota), 7 mercenarios, 8 mercenario herido. /quest a secas lo apaga.";
+    "6 mercader ambulante (sub 1 normal, 2 carreta rota), 7 mercenarios, 8 mercenario herido, 9 abre los encargos del tablón. /quest a secas lo apaga.";
 
 int PRB_habilitado( object pc );
 int PRB_habilitado( object pc ) {
@@ -85,8 +85,12 @@ void PRB_quest( object pc, string sArg ) {
     int nEsp = FindSubString( sArg, " " );
     int nTipo = StringToInt( sArg );
     int nSub = nEsp < 0 ? 0 : StringToInt( GetStringRight( sArg, GetStringLength( sArg ) - nEsp - 1 ) );
-    if( nTipo < 1 || nTipo > 8 || nSub < 0 || nSub > 3 ) {
+    if( nTipo < 1 || nTipo > 9 || nSub < 0 || nSub > 3 ) {
         SendMessageToPC( pc, PRB_QUEST_AYUDA );
+        return;
+    }
+    if( nTipo == 9 ) { // (12/2026) encargos del tablon (qst_enc_inc)
+        ExecuteScript( "qst_enc_abrir", pc );
         return;
     }
     PRB_questTablas();
@@ -97,7 +101,7 @@ void PRB_quest( object pc, string sArg ) {
     SendMessageToPC( pc, "Quest de prueba: tipo " + IntToString( nTipo ) + ", sub " + IntToString( nSub ) + "." );
 }
 
-// Comandos /prueba, /quest y /rehacer. TRUE si el mensaje era para esto.
+// Comandos /prueba, /quest, /mercaderes y /rehacer. TRUE si el mensaje era para esto.
 int PRB_chat( object pc, string sMensaje );
 int PRB_chat( object pc, string sMensaje ) {
     string s = GetStringLowerCase( sMensaje );
@@ -107,6 +111,15 @@ int PRB_chat( object pc, string sMensaje ) {
         if( GetIsDM( pc ) || !PRB_habilitado( pc ) )
             return FALSE;
         PRB_quest( pc, s == "/quest" ? "" : GetStringRight( s, GetStringLength( s ) - 7 ) );
+        return TRUE;
+    }
+    if( s == "/mercaderes" ) { // (12/2026) interruptor de los encargos del tablon
+        if( GetIsDM( pc ) || !PRB_habilitado( pc ) )
+            return FALSE;
+        if( !PRB_activo( pc ) )
+            SendMessageToPC( pc, "Enciende primero el modo de prueba (/prueba)." );
+        else
+            ExecuteScript( "qst_enc_switch", pc );
         return TRUE;
     }
     if( s == "/rehacer" ) {

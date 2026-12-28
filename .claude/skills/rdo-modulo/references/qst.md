@@ -198,3 +198,18 @@ Scripts: `qst_car_inc` (todo), `qst_car_spawn` (crea un enemigo con las tablas A
 - **Final**: arreglada, sin enemigos vivos y todo cargado o perdido. Si al minuto 6 quedan enemigos, huyen en panico. Fallar despues de aceptar: -600 de fama.
 - **Pago**: 600 + 150 por cosa cargada (XP, oro x2 y fama) en la ciudad mas cercana por caminos; pendiente en `rdo_misiones`, tabla `qst_car_pago`.
 
+
+## Encargos del tablon: cargar mercancias (12/2026)
+
+Scripts: `qst_enc_inc` (todo), `qst_enc_npc` (hablar/usar), `qst_enc_abrir` (`/quest 9`), `qst_enc_switch` (`/mercaderes`), `qst_enc_tp` (desde `rdo_spellhook`). Constantes `ENC_*` al inicio del include. Base `rdo_misiones`: `enc_estado`, `enc_bulto`, `enc_acepta`, `enc_switch`.
+
+- **Interruptor**: apagado por defecto. `/mercaderes` (modo de prueba) lo prende o apaga para todos. Apagado, solo los ven los PJs en modo de prueba y no se sortean; `/quest 9` los abre todos.
+- **Tablon**: `TAB_abrirLista` (tablon_inc) muestra un boton por evento y por encargo de la ciudad (`TABLON_<CIUDAD>`); el detalle del encargo es la ventana `enc_detalle`.
+- **Encargos** (`ENC_ciudad/origen/destino/item/titulo`): 1-4 Benzor (hierro x2, lana, hierbas), 5-6 Brosna (puerto <-> Sholo), 7 Trommel -> Tobaro, 8 Tobaro (traer de Trommel). M'ror sin encargos.
+- **Pedido compartido**: 9 bultos (`enc_hierro`, `enc_lana`, `enc_cajon` + 100 lb) o 30 `enc_hierba`. Paga 1500 de oro repartido por unidad, fama 20/6 por unidad solo con nivel de fama < 3, sin XP.
+- **Activacion**: tras completarse, 24 h de enfriamiento; despues 10 % por hora, y a las 24 h mas se abre igual.
+- **Vencimiento**: cada unidad retirada esta en `enc_bulto`; si pasa 15 min sin verse en el inventario de un PJ conectado, vuelve a quedar disponible y el item se destruye al reaparecer.
+- **Puntos** (`ENC_areaDe/ancla/nombreNpc`): NPC `vendedor` creado junto a un ancla (en la mina un cajon `plc_box1`). Los placeables se apoyan con sonda. Las hierbas (`plc_shrub`) salen en areas naturales a 2 mapas o menos de Benzor, hasta 4 por area cada 10 min.
+- **Sin enemigos**: al entrar con el encargo aceptado al area de retiro, `ENC_onEnter` pone `Cr` en 0 (se restaura cuando no queda nadie).
+- **Teletransporte** (`sp_teleport`): se cancela si lleva carga y supera la carga "Normal" de `encumbrance.2da`.
+- Sin probar en juego. Pendiente: encargos de partes de criaturas (magos y peletero).

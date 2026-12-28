@@ -12,6 +12,7 @@ void main() {
             DeleteLocalInt( OBJECT_SELF, RS_hostilArmado_VN );
         }
     }
+    ENC_onEnter( OBJECT_SELF, pc ); // (12/2026) encargos: sin enemigos donde se retira la carga
     if( ASE_alEntrar( OBJECT_SELF, pc ) ) // (12/2026) llevando al mercenario herido: posible emboscada y ningun otro encuentro
         return;
     NIN_onEnter( OBJECT_SELF, pc );
