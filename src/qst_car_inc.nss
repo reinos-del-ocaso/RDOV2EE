@@ -17,7 +17,9 @@ const int    CAR_ARREGLO_FALTA = 30;    // segundos de mas por cada uno que no t
 const int    CAR_LIMITE        = 360;   // al minuto 6, si quedan bichos, huyen en panico
 const float  CAR_LEJOS         = 35.0;  // rechazo: a esta distancia (o sin verlo) todos caen
 const float  CAR_AMENAZA       = 10.0;  // un enemigo a esta distancia interrumpe al que arregla o carga
-const float  CAR_VE_LADRON     = 20.0;  // los guardias van a frenar a un ladron a esta distancia
+const float  CAR_VE_LADRON     = 20.0;  // un guardia (uno solo por ladron) va a frenar al que roba a esta distancia
+const float  CAR_EN_LA_CARA    = 4.0;   // los guardias solo reaccionan a quien tienen asi de cerca (o a quien los ataca)
+const string CAR_ITEM          = "CARitem"; // objeto que representa la cosa que carga un PJ; al usarlo la suelta
 const int    CAR_XP_BASE       = 600;
 const int    CAR_XP_COSA       = 150;
 
@@ -53,6 +55,15 @@ void CAR_cosaAlSuelo( object area, int k, location l ) {
     SetName( o, k % 2 == 0 ? "Barril de provisiones (muy pesado)" : "Cajón de mercancías (muy pesado)" );
     SetPlotFlag( o, TRUE );
     SetUseableFlag( o, TRUE );
+    // sin los scripts del blueprint (llenaban el barril de botin) ni nada dentro
+    int nEv;
+    for( nEv = EVENT_SCRIPT_PLACEABLE_ON_CLOSED; nEv <= EVENT_SCRIPT_PLACEABLE_ON_LEFT_CLICK; nEv++ )
+        SetEventScript( o, nEv, "" );
+    object oDentro = GetFirstItemInInventory( o );
+    while( GetIsObjectValid( oDentro ) ) {
+        DestroyObject( oDentro );
+        oDentro = GetNextItemInInventory( o );
+    }
     SetEventScript( o, EVENT_SCRIPT_PLACEABLE_ON_USED, "qst_car_obj" );
     RDO_noTrabar( o );
     SetLocalInt( o, "CARcosa", k + 1 );
@@ -71,8 +82,38 @@ void CAR_quitar( object o ) {
     DestroyObject( o );
 }
 
+void CAR_quitarItem( object pc );
+void CAR_quitarItem( object pc ) {
+    object it = GetFirstItemInInventory( pc );
+    while( GetIsObjectValid( it ) ) {
+        if( GetTag( it ) == CAR_ITEM ) {
+            SetPlotFlag( it, FALSE );
+            DestroyObject( it );
+        }
+        it = GetNextItemInInventory( pc );
+    }
+}
+
+void CAR_darItem( object pc, int k );
+void CAR_darItem( object pc, int k ) {
+    object it = CreateItemOnObject( k % 2 == 0 ? "car_barril" : "car_cajon", pc, 1, CAR_ITEM );
+    if( !GetIsObjectValid( it ) || GetItemPossessor( it ) != pc ) { // sin sitio en la mochila
+        if( GetIsObjectValid( it ) )
+            DestroyObject( it );
+        SendMessageToPC( pc, "No tienes sitio en la mochila: usa la carreta para dejar la carga." );
+        return;
+    }
+    SetIdentified( it, TRUE );
+    SetPlotFlag( it, TRUE );
+    SetItemCursedFlag( it, TRUE ); // no se tira ni se pasa: se suelta usandolo
+    AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyCastSpell( IP_CONST_CASTSPELL_UNIQUE_POWER_SELF_ONLY,
+        IP_CONST_CASTSPELL_NUMUSES_UNLIMITED_USE ), it );
+}
+
 void CAR_frenado( object o, int bPoner, int nPorciento );
 void CAR_frenado( object o, int bPoner, int nPorciento ) {
+    if( !bPoner && GetIsPC( o ) )
+        CAR_quitarItem( o ); // dejo la carga: se va el objeto que la representa
     effect e = GetFirstEffect( o );
     while( GetIsEffectValid( e ) ) {
         if( GetEffectTag( e ) == "CARpeso" )
@@ -95,6 +136,8 @@ void CAR_levantar( object area, object o, int k ) {
     SetLocalLocation( area, CAR_k( k ) + "l", GetLocation( o ) );
     SetLocalInt( o, "CARlleva", k + 1 );
     CAR_frenado( o, TRUE, GetIsPC( o ) ? 50 : 30 );
+    if( GetIsPC( o ) )
+        CAR_darItem( o, k );
 }
 
 // La suelta donde esta (o en su ultimo lugar conocido)
@@ -327,17 +370,47 @@ void CAR_atacante( object area, object e ) {
 
 /////////////////////////////////////// defensores //////////////////////////////////////////
 
+// El ladron (con algo encima, o que ataca al mercader) del que se ocupa este guardia: uno solo por ladron
+object CAR_ladronDe( object area, object w );
+object CAR_ladronDe( object area, object w ) {
+    object npc = GetLocalObject( area, "CARnpc" ), oLibre = OBJECT_INVALID;
+    int n = GetLocalInt( area, "CARen" );
+    int i;
+    for( i = 0; i < n; i++ ) {
+        object e = GetLocalObject( area, "CARe" + IntToString( i ) );
+        if( !GetIsObjectValid( e ) || GetIsDead( e ) || ( !GetLocalInt( e, "CARlleva" ) && GetAttackTarget( e ) != npc ) )
+            continue;
+        object g = GetLocalObject( e, "CARguardia" );
+        if( g == w )
+            return e;
+        if( ( !GetIsObjectValid( g ) || GetIsDead( g ) ) && !GetIsObjectValid( oLibre ) && GetDistanceBetween( w, e ) <= CAR_VE_LADRON )
+            oLibre = e;
+    }
+    if( GetIsObjectValid( oLibre ) )
+        SetLocalObject( oLibre, "CARguardia", w );
+    return oLibre;
+}
+
 // Devuelve TRUE si este trabajador estuvo arreglando
 int CAR_defensor( object area, object w, int i, int bArreglada );
 int CAR_defensor( object area, object w, int i, int bArreglada ) {
     int k = GetLocalInt( w, "CARlleva" ) - 1;
-    // los guardias frenan a los ladrones; todos se defienden de lo que tienen encima
-    object e = i > 0 ? CAR_enemigo( area, w, TRUE ) : OBJECT_INVALID;
-    if( !GetIsObjectValid( e ) || GetDistanceBetween( w, e ) > CAR_VE_LADRON ) {
-        e = CAR_enemigo( area, w, FALSE );
-        if( GetIsObjectValid( e ) && GetDistanceBetween( w, e ) > CAR_AMENAZA )
+    // Los guardias pelean con quien los ataca o tienen en la cara, y de a uno salen tras el que roba.
+    // El mercader no pelea: deja lo que lleva si hay un enemigo cerca.
+    object e = OBJECT_INVALID;
+    if( i > 0 ) {
+        e = GetLastHostileActor( w );
+        if( !GetIsObjectValid( e ) || GetIsDead( e ) || GetArea( e ) != area || GetDistanceBetween( w, e ) > CAR_VE_LADRON
+            || ( GetIsPC( e ) && GetAttackTarget( e ) != w ) ) // un conjuro de area de quien ayuda no cuenta
             e = OBJECT_INVALID;
     }
+    if( !GetIsObjectValid( e ) ) {
+        e = CAR_enemigo( area, w, FALSE );
+        if( GetIsObjectValid( e ) && GetDistanceBetween( w, e ) > ( i > 0 ? CAR_EN_LA_CARA : CAR_AMENAZA ) )
+            e = OBJECT_INVALID;
+    }
+    if( !GetIsObjectValid( e ) && i > 0 )
+        e = CAR_ladronDe( area, w );
     if( GetIsObjectValid( e ) ) {
         if( k >= 0 )
             CAR_soltar( area, k );
@@ -531,6 +604,9 @@ void CAR_exito( object area ) {
 void CAR_pulsoPj( object pc );
 void CAR_pulsoPj( object pc ) {
     object area = GetArea( pc );
+    // el objeto de la carga sin nada a cuestas (se desconecto cargando): sobra
+    if( !GetLocalInt( pc, "CARlleva" ) && GetIsObjectValid( GetItemPossessedBy( pc, CAR_ITEM ) ) )
+        CAR_quitarItem( pc );
     int nAqui = QST_msjCiudadDe( area );
     if( !nAqui || GetIsDM( pc ) || GetIsDead( pc ) || GetIsInCombat( pc ) )
         return;
@@ -860,6 +936,20 @@ void CAR_pulso( string sId ) {
     }
 }
 
+// El PJ usa el objeto de la carga (qst_car_item): la deja en el suelo, donde esta
+void CAR_usarItem( object pc );
+void CAR_usarItem( object pc ) {
+    object area = GetArea( pc );
+    int k = GetLocalInt( pc, "CARlleva" ) - 1;
+    if( k >= 0 && GetLocalString( area, "CARid" ) != "" && GetLocalObject( area, CAR_k( k ) + "p" ) == pc ) {
+        CAR_soltar( area, k );
+        SendMessageToPC( pc, "Dejas la carga en el suelo." );
+        return;
+    }
+    DeleteLocalInt( pc, "CARlleva" );
+    CAR_frenado( pc, FALSE, 0 ); // resto de una carreta que ya no esta
+}
+
 // Clic en una cosa o en la carreta (qst_car_obj)
 void CAR_usar( object o, object pc );
 void CAR_usar( object o, object pc ) {
@@ -875,7 +965,7 @@ void CAR_usar( object o, object pc ) {
             SendMessageToPC( pc, "Ya cargas con algo: déjalo en la carreta." );
         else {
             CAR_levantar( area, pc, nCosa );
-            SendMessageToPC( pc, "Pesa muchísimo. Usa la carreta para dejarlo." );
+            SendMessageToPC( pc, "Pesa muchísimo. Usa la carreta para dejarlo, o el objeto de tu mochila para soltarlo." );
         }
         return;
     }
@@ -979,6 +1069,12 @@ int CAR_crear( object area, object pc ) {
             SetDroppableFlag( it, FALSE );
             it = GetNextItemInInventory( c );
         }
+        // sin IA propia (atacaban todo lo que veian): los mueve el pulso
+        int nEv;
+        for( nEv = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; nEv <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; nEv++ )
+            if( nEv != EVENT_SCRIPT_CREATURE_ON_DEATH && nEv != EVENT_SCRIPT_CREATURE_ON_DIALOGUE )
+                SetEventScript( c, nEv, "" );
+        AssignCommand( c, ClearAllActions( TRUE ) );
         AssignCommand( c, ActionMoveToLocation( AMB_enSuelo( lCarreta, i < 2 ? 3.0 : -3.0, i % 2 == 0 ? 2.0 : -2.0, 0.0 ) ) );
     }
     SetName( npc, "Mercader" );
