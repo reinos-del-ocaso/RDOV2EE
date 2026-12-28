@@ -7,6 +7,7 @@
 //   promedio, solo en terreno abierto (CLI_caenRayos): en la ciudad no. No apuntan a nadie; solo lastiman a quien este a menos de 2 metros.
 // - Los conjuros de Controlar el clima (sp_ctrlweather y sp_controlwea) cambian el clima de todo el modulo mientras duran (hasta 24 horas).
 // - DM o modo de prueba (rdo_prueba_inc): /clima lluvia, /clima tormenta, /clima nieve, /clima despejado.
+// Para el rastreo (rdo_huella_inc) se anota la ultima lluvia: CLIllDesde y CLIllHasta (segundos desde 1970; Hasta 0 = sigue) y CLIllConj.
 // Variables del modulo: CLItipo, CLIhoras (horas que quedan; 0 = sin limite), CLIconj (puesto por un conjuro o un DM), CLIturno.
 #include "rdo_terreno_inc"
 #include "rdo_prueba_inc"
@@ -198,12 +199,31 @@ string CLI_aviso( int nAntes, int nTipo ) {
     return nAntes == CLIMA_NIEVE ? "Deja de nevar." : "Deja de llover.";
 }
 
+// Anota cuando empezo y cuando paro la ultima lluvia (la tormenta cuenta como lluvia).
+void CLI_anotarLluvia( int nAntes, int nTipo, int bConjuro );
+void CLI_anotarLluvia( int nAntes, int nTipo, int bConjuro ) {
+    int bAntes = nAntes == CLIMA_LLUVIA || nAntes == CLIMA_TORMENTA;
+    int bAhora = nTipo == CLIMA_LLUVIA || nTipo == CLIMA_TORMENTA;
+    if( bAntes == bAhora )
+        return;
+    object oMod = GetModule();
+    sqlquery q = SqlPrepareQueryObject( oMod, "SELECT CAST(strftime('%s','now') AS INTEGER);" );
+    int nAhora = SqlStep( q ) ? SqlGetInt( q, 0 ) : 0;
+    if( bAhora ) {
+        SetLocalInt( oMod, "CLIllDesde", nAhora );
+        DeleteLocalInt( oMod, "CLIllHasta" );
+        SetLocalInt( oMod, "CLIllConj", bConjuro );
+    } else
+        SetLocalInt( oMod, "CLIllHasta", nAhora );
+}
+
 // Cambia el clima de todo el modulo. nHoras: horas del juego que dura.
 void CLI_poner( int nTipo, int nHoras, int bConjuro = FALSE );
 void CLI_poner( int nTipo, int nHoras, int bConjuro = FALSE ) {
     object oMod = GetModule();
     int nAntes = GetLocalInt( oMod, "CLItipo" );
     SetLocalInt( oMod, "CLItipo", nTipo );
+    CLI_anotarLluvia( nAntes, nTipo, bConjuro );
     SetLocalInt( oMod, "CLIhoras", nHoras );
     SetLocalInt( oMod, "CLIconj", bConjuro );
     SetLocalInt( oMod, "CLIturno", GetLocalInt( oMod, "CLIturno" ) + 1 );
