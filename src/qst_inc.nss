@@ -182,6 +182,7 @@ void QST_ocultarJefe( object area, object oJefe ); // (12/2026) definida junto a
 void NIN_hablar( object pc, object nino );
 void AMB_hablar( object pc, object npc ); // (12/2026) mercader ambulante (qst_amb_inc)
 void CAR_pulsoPj( object pc ); // (12/2026) carreta rota (qst_car_inc)
+int CAR_crear( object area, object pc );
 void MER_hablar( object pc, object npc ); // qst_mer_inc
 void ASE_hablar( object pc, object npc ); // (12/2026) mercenario herido (qst_ase_inc)
 void ASE_onNui( object pc, object npc, string sElem );

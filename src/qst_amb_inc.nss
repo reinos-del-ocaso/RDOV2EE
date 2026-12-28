@@ -10,6 +10,7 @@
 
 #include "location_tools"
 
+const int    CAR_UNO_DE        = 4;     // de cada 4 mercaderes ambulantes, uno sale con la carreta rota
 const int    AMB_PROB            = 2;
 const float  AMB_DESNIVEL        = 0.75; // diferencia de altura maxima entre carreta, mercader y caballos
 const string AMB_MERCADER        = "vendedor";
@@ -410,5 +411,8 @@ int AMB_onEnter( object area, object pc ) {
         QST_dbg( pc, sPre + "no sale, " + sNo );
         return FALSE;
     }
+    // (12/2026) subtipo: 1 de cada CAR_UNO_DE sale con la carreta rota (qst_car_inc); si no encuentra lugar, mercader normal
+    if( nTipo != 6 && Random( CAR_UNO_DE ) == 0 && CAR_crear( area, pc ) )
+        return TRUE;
     return AMB_crear( area, pc );
 }

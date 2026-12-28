@@ -1,11 +1,10 @@
 // qst_car_inc - Carreta rota: defensa (12/2026). Incluido al final de qst_inc, despues de qst_amb_inc (usa sus funciones).
-// Ver el skill, references/qst.md. En un mapa de ruta vacio, CAR_PROB %: carreta rota a CAR_DIST_SALIDA m o mas de las transiciones,
+// Ver el skill, references/qst.md. Es un subtipo del mercader ambulante (1 de cada CAR_UNO_DE): carreta rota a CAR_DIST_SALIDA m o mas de las transiciones,
 // con el mercader, 4 guardias y 6 cosas pesadas alrededor. Empieza cuando un PJ se acerca. Oleadas (3 atacantes CR grupo -1/-2 y
 // 3 ladrones CR -3/-4) desde la transicion mas cercana; jefe solo (CR +2) desde la 3a (50 %), seguro en la 5a. Al arreglarla cargan
 // las cosas y se van; el pago (600 + 150 por cosa salvada) se cobra en la ciudad que dicen. Debug: /quest 9.
 // El estado vive en el area (OBJECT_SELF de CAR_pulso): asi sigue aunque muera el mercader.
 
-const int    CAR_PROB          = 1;     // % al entrar a un mapa de ruta vacio
 const float  CAR_DIST_SALIDA   = 30.0;  // la carreta queda al menos a esto de cualquier transicion
 const float  CAR_DIST_EMPIEZA  = 15.0;  // un PJ a esta distancia del mercader arranca el ataque
 const int    CAR_COSAS         = 6;
@@ -1023,7 +1022,7 @@ int CAR_crear( object area, object pc ) {
     return TRUE;
 }
 
-// Desde qst_nino_enter, antes del mercader ambulante
+// Desde qst_nino_enter, antes del mercader ambulante: solo para forzarla (/quest 9). El sorteo esta en AMB_onEnter.
 int CAR_onEnter( object area, object pc );
 int CAR_onEnter( object area, object pc ) {
     if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) || !AMB_esRuta( area ) )
@@ -1033,7 +1032,7 @@ int CAR_onEnter( object area, object pc ) {
         QST_dbgLeer( pc );
         nTipo = GetLocalInt( pc, "QSTdbgTipo" );
     }
-    if( nTipo != 9 && ( nTipo != 0 || Random( 100 ) >= CAR_PROB ) )
+    if( nTipo != 9 )
         return FALSE;
     string sNo = "";
     if( GetLocalString( area, RS_sge_PN ) == "" ) sNo = "el area no tiene SGE";
