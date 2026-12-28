@@ -32,7 +32,7 @@ const string RDO_REHACER_DANDO   = "RDOrehDando"; // [local PJ] se le estan devo
 // Segundo corte: habilidades de clase
 const int    RDO_HABIL_CORTE     = 1798454194; // 28/12/2026 (segundos desde 1970). No volver a tocarla
 const string RDO_HABIL_MARCA     = "rdo_habil_20261228";
-const string RDO_REHACER_MOTIVO  = "RDOrehMotivo"; // [local PJ] 0 PRC8, 1 habilidades de clase
+const string RDO_REHACER_MOTIVO  = "RDOrehMotivo"; // [local PJ] 0 PRC8, 1 habilidades de clase, 2 pedido (rdo_rehpide_inc)
 
 int RDO_rehacerActivo();
 int RDO_rehacerActivo() {
@@ -180,10 +180,16 @@ void RDO_rehacerVigilar( object oPC ) {
     DelayCommand( 60.0, RDO_rehacerVigilar( oPC ) );
 }
 
+string RDO_rehacerPrefijo( object oPC );
+string RDO_rehacerPrefijo( object oPC ) {
+    int nMotivo = GetLocalInt( oPC, RDO_REHACER_MOTIVO );
+    return nMotivo == 2 ? "ped" : ( nMotivo == 1 ? "hab" : "item" );
+}
+
 int RDO_rehacerGuardarUno( object oPC, object oItem, int n );
 int RDO_rehacerGuardarUno( object oPC, object oItem, int n ) {
     // cada corte guarda con su prefijo: no pisa el respaldo del anterior
-    string sPref = GetLocalInt( oPC, RDO_REHACER_MOTIVO ) == 1 ? "hab" : "item";
+    string sPref = RDO_rehacerPrefijo( oPC );
     DeleteCampaignVariable( RDO_REHACER_DB, sPref + IntToString( n ), oPC ); // resto de un intento que fallo
     return StoreCampaignObject( RDO_REHACER_DB, sPref + IntToString( n ), oItem, oPC, TRUE );
 }
@@ -236,7 +242,7 @@ void RDO_rehacerGuardar( object oPC ) {
         return;
     }
     SetCampaignInt( RDO_REHACER_DB, "n", n, oPC );
-    SetCampaignString( RDO_REHACER_DB, "pref", GetLocalInt( oPC, RDO_REHACER_MOTIVO ) == 1 ? "hab" : "item", oPC );
+    SetCampaignString( RDO_REHACER_DB, "pref", RDO_rehacerPrefijo( oPC ), oPC );
     SetCampaignInt( RDO_REHACER_DB, "oro", GetGold( oPC ), oPC );
     SetCampaignInt( RDO_REHACER_DB, "estado", 1, oPC );
     // el nuevo tendra otro UUID: se guarda el viejo para reenganchar gremio y apodos (ver GRM_vincularRehecho)
