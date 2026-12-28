@@ -1,5 +1,5 @@
 // (12/2026) Pedir a un jugador que rehaga su personaje (modo de prueba, ver rdo_prueba_inc).
-// Con el modo de prueba encendido se abre una lista de los personajes conectados (/rehacer la vuelve a abrir). Al elegido le sale una ventana
+// Con el modo de prueba encendido, /rehacer abre la lista de personajes conectados. Al elegido le sale una ventana
 // para aceptar o rechazar; solo si acepta se guardan sus objetos, oro y XP, se borra y se los recupera al crear otro con el mismo nombre
 // (el mismo mecanismo de rdo_rehacer_inc).
 #include "nw_inc_nui"

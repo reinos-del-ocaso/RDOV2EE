@@ -10,6 +10,8 @@
 
 #include "location_tools"
 
+const int    CAR_UNO_DE        = 4;     // de cada 4 mercaderes ambulantes, uno sale con la carreta rota
+const int    CAR_NIVEL_MAX     = 10;    // la carreta rota solo sale a PJs de este nivel o menos
 const int    AMB_PROB            = 2;
 const float  AMB_DESNIVEL        = 0.75; // diferencia de altura maxima entre carreta, mercader y caballos
 const string AMB_MERCADER        = "vendedor";
@@ -92,7 +94,8 @@ void AMB_irse( object npc, int bTraicion ) {
         }
     }
     else {
-        AssignCommand( npc, SpeakString( "Bueno, el camino me espera. ¡Buen viaje!" ) );
+        if( !GetLocalInt( npc, "AMBsinDespedida" ) ) // (12/2026) la carreta rota usa sus propias frases
+            AssignCommand( npc, SpeakString( "Bueno, el camino me espera. ¡Buen viaje!" ) );
         // sin traición, los mercenarios se van con la carreta
         if( GetLocalString( area, "QSTid" ) == sId ) {
             int m = GetLocalInt( area, "QSTcN" );
@@ -371,6 +374,21 @@ int AMB_crear( object area, object pc ) {
     return TRUE;
 }
 
+// (12/2026) Nivel de la party presente en el area segun el reparto de XP (SPC_calcularParty): los lugares hasta
+// cuatro se llenan con fantasmas, asi que un PJ solo cuenta por debajo de su nivel. Referencia: el miembro mayor.
+int CAR_nivelParty( object pc, object area );
+int CAR_nivelParty( object pc, object area ) {
+    int nMayor = QST_nivelPj( pc );
+    object oMiembro = GetFirstFactionMember( pc, TRUE );
+    while( GetIsObjectValid( oMiembro ) ) {
+        if( GetArea( oMiembro ) == area && QST_nivelPj( oMiembro ) > nMayor )
+            nMayor = QST_nivelPj( oMiembro );
+        oMiembro = GetNextFactionMember( pc, TRUE );
+    }
+    struct SPC_ResultadoParty party = SPC_calcularParty( pc, nMayor, area );
+    return party.nivelParty < 1.0 ? nMayor : FloatToInt( party.nivelParty + 0.5 );
+}
+
 // Entrada de un PJ a un area con spawn (qst_nino_enter), antes del spawn. Devuelve TRUE si salio el mercader.
 int AMB_onEnter( object area, object pc );
 int AMB_onEnter( object area, object pc ) {
@@ -409,5 +427,11 @@ int AMB_onEnter( object area, object pc ) {
         QST_dbg( pc, sPre + "no sale, " + sNo );
         return FALSE;
     }
+    // (12/2026) subtipo: 1 de cada CAR_UNO_DE sale con la carreta rota (qst_car_inc); si no encuentra lugar, mercader normal.
+    // Solo si el nivel de party (con fantasmas) no pasa de CAR_NIVEL_MAX.
+    // /quest 6 [sub]: 1 mercader normal, 2 carreta rota (CAR_onEnter); sin sub, el sorteo de siempre
+    int nSub = nTipo == 6 ? GetLocalInt( pc, "QSTdbgSub" ) : 0;
+    if( nSub == 0 && CAR_nivelParty( pc, area ) <= CAR_NIVEL_MAX && Random( CAR_UNO_DE ) == 0 && CAR_crear( area, pc ) )
+        return TRUE;
     return AMB_crear( area, pc );
 }

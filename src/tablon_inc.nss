@@ -556,6 +556,43 @@ void TAB_abrirAnuncio( object pc, int k ) {
     SetLocalInt( pc, "TABventanaK", k );
 }
 
+// (12/2026) Lista de anuncios: un boton por evento y por encargo de la ciudad del tablon.
+json TAB_boton( json jCol, string sTexto, string sId );
+json TAB_boton( json jCol, string sTexto, string sId ) {
+    json jB = NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( sTexto ) ), sId ), 440.0 ), 34.0 );
+    return JsonArrayInsert( jCol, NuiRow( JsonArrayInsert( JsonArray(), jB ) ) );
+}
+
+void TAB_abrirLista( object pc, object tablon );
+void TAB_abrirLista( object pc, object tablon ) {
+    object oMod = GetModule();
+    string sCiudad = GetSubString( GetTag( tablon ), 7, 20 ); // TABLON_<CIUDAD>
+    json jCol = JsonArray();
+    int n = 0, k;
+    for( k = 1; k <= TAB_MAX_EVENTOS; k++ )
+        if( TAB_alcanza( k, tablon ) ) {
+            string sK = IntToString( k );
+            jCol = TAB_boton( jCol, "Se buscan armas: " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) ), "lst_ev" + sK );
+            n++;
+        }
+    if( ENC_ve( pc ) )
+        for( k = 1; k <= ENC_TOTAL; k++ )
+            if( ENC_ciudad( k ) == sCiudad && ENC_abierto( k ) ) {
+                jCol = TAB_boton( jCol, ENC_titulo( k ), "lst_enc" + IntToString( k ) );
+                n++;
+            }
+    int nTok = NuiFindWindow( pc, "tab_lista" );
+    if( nTok != 0 )
+        NuiDestroy( pc, nTok );
+    if( !n ) {
+        SendMessageToPC( pc, "No hay anuncios nuevos en este tablón." );
+        return;
+    }
+    SetLocalObject( pc, "TABverTablon", tablon );
+    NuiCreate( pc, NuiWindow( NuiCol( jCol ), JsonString( "Tablón de anuncios" ), NuiRect( -1.0, -1.0, 480.0, 60.0 + 42.0 * IntToFloat( n ) ),
+        JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "tab_lista" );
+}
+
 // Uso del tablon (script tab_usar).
 void TAB_usar( object pc, object tablon );
 void TAB_usar( object pc, object tablon ) {
@@ -563,16 +600,7 @@ void TAB_usar( object pc, object tablon ) {
         return;
     if( TAB_cobrar( pc, tablon ) )
         return;
-    object oMod = GetModule();
-    int k;
-    for( k = 1; k <= TAB_MAX_EVENTOS; k++ ) {
-        if( TAB_alcanza( k, tablon ) ) {
-            SetLocalObject( pc, "TABverTablon", tablon );
-            TAB_abrirAnuncio( pc, k );
-            return;
-        }
-    }
-    SendMessageToPC( pc, "No hay anuncios nuevos en este tablón." );
+    TAB_abrirLista( pc, tablon );
 }
 
 void TAB_aceptar( object pc, int k );
@@ -747,4 +775,14 @@ void TAB_onNui() {
     }
     else if( sElem == "tab_cerrar" )
         NuiDestroy( pc, nTok );
+    else if( GetStringLeft( sElem, 6 ) == "lst_ev" ) {
+        NuiDestroy( pc, nTok );
+        int k = StringToInt( GetSubString( sElem, 6, 2 ) );
+        if( GetLocalString( GetModule(), "TABid" + IntToString( k ) ) != "" )
+            TAB_abrirAnuncio( pc, k );
+    }
+    else if( GetStringLeft( sElem, 7 ) == "lst_enc" ) {
+        NuiDestroy( pc, nTok );
+        ENC_abrirDetalle( pc, StringToInt( GetSubString( sElem, 7, 2 ) ) );
+    }
 }

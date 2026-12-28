@@ -187,3 +187,36 @@ Recorrido (`MER_pulso`, sobre el area): los que vuelven salen hacia la ciudad ma
 
 Grafo de areas (`qst_vec`): sale de `GetTransitionTarget`, asi que una puerta decorativa enlazada a un tag repetido crea un paso falso. Paso en `brotemple` (puerta `FancyDoor` -> `FancyDoor`, unia Brosna con Tobaro; corregido 12/2026).
 - (27/12/2026) **Gesto de hablar y despedidas**: `RDO_gestoCiclo` repite la animacion cada 2 s mientras el cuadro siga abierto y eso frena cualquier movimiento. Mira cada 0,25 s si el cuadro se cerro y ahi corta el gesto en el momento (vale para todos los que usan `RDO_gestoHablar`). `QST_escDespedir` borra `HABtok` para cortarlo; el mensajero que trae el resultado espera a que se cierre el cuadro (`QST_msjResultadoIrse`, maximo 1 minuto). Si otro sistema mueve a un NPC con el cuadro abierto, borrar antes `HABtok`. Sin probar en el juego.
+
+## Carreta rota: defensa (`qst_car_inc`, 12/2026, sin probar en juego)
+Scripts: `qst_car_inc` (todo), `qst_car_spawn` (crea un enemigo con las tablas ADE; aparte para no cargar `rs_ade` en `qst_inc`), `qst_car_obj` (OnUsed de carreta y cosas, OnConversation del mercader). Enganches: `qst_nino_enter` (`CAR_onEnter`), `qst_nui` (`CAR_onNui`), `QST_heartbeatPJ` (`CAR_pulsoPj`). Constantes `CAR_*` al inicio del include.
+- **Sale**: 1 de cada 4 mercaderes ambulantes (`CAR_UNO_DE`, o sea 0,5 % al entrar a un mapa de ruta vacio; o `/quest 6 2`; `/quest 6 1` mercader normal, `/quest 6` sortea), carreta a 30 m o mas de toda transicion, mercader, 4 guardias (blueprints de mercenario, CR grupo -3) y 6 cosas. CR del grupo = nivel de party de `SPC_calcularParty` con fantasmas (`CAR_nivelParty`, en `qst_amb_inc`), tope 10 (`CAR_NIVEL_MAX`); un PJ solo entra hasta nivel 13. Con nivel de party mayor que 10 sale el mercader normal (salvo `/quest 6 2`; `/quest 6 1` mercader normal, `/quest 6` sortea).
+- **Ofrecimiento**: a 15 m el mercader pide ayuda (NUI `qst_car`; clic en el la reabre). Si se rechaza, cuando ya nadie lo ve (35 m o sin linea de vision) entran atacantes, grito y mueren todos; sin perdida de fama.
+- **Oleadas**: a los 10 s y cada 60 s por reloj: 3 atacantes (grupo -1/-2) y 3 ladrones (-3/-4) de un tipo (bandidos, trasgos, orcos, gnolls) por la transicion mas cercana. Minimo 3, hasta 5 mientras no este arreglada. Jefe solo (+2, grito) desde la 3a con 50 %, seguro en la 5a. El jefe sale con vida maxima (`Boss`), los demas con el promedio.
+- **Ladrones**: sin IA; levantan una cosa y caminan a la transicion (si llegan se pierde); al morir la sueltan. Los guardias los frenan, devuelven las cosas y, arreglada la carreta, cargan junto con el mercader.
+- **Arreglo**: 135 s con los 5 trabajando, +30 s por cada uno que falte o este peleando (enemigo a 10 m).
+- **Final**: arreglada, sin enemigos vivos y todo cargado o perdido. Si al minuto 6 quedan enemigos, huyen en panico. Fallar despues de aceptar: -600 de fama.
+- **Pago**: 600 + 150 por cosa cargada (XP, oro x2 y fama) en la ciudad mas cercana por caminos; pendiente en `rdo_misiones`, tabla `qst_car_pago`.
+
+
+## Encargos del tablon: cargar mercancias (12/2026)
+
+Scripts: `qst_enc_inc` (todo), `qst_enc_npc` (hablar/usar), `qst_enc_abrir` (`/quest 9`), `qst_enc_switch` (`/mercaderes`), `qst_enc_tp` (desde `rdo_spellhook`). Constantes `ENC_*` al inicio del include. Base `rdo_misiones`: `enc_estado`, `enc_bulto`, `enc_acepta`, `enc_switch`.
+
+- **Interruptor**: apagado por defecto. `/mercaderes` (modo de prueba) lo prende o apaga para todos. Apagado, solo los ven los PJs en modo de prueba y no se sortean; `/quest 9` los abre todos.
+- **Tablon**: `TAB_abrirLista` (tablon_inc) muestra un boton por evento y por encargo de la ciudad (`TABLON_<CIUDAD>`); el detalle del encargo es la ventana `enc_detalle`.
+- **Encargos** (`ENC_ciudad/origen/destino/item/titulo`): 1-4 Benzor (hierro x2, lana, hierbas), 5-6 Brosna (puerto <-> Sholo), 7 Trommel -> Tobaro, 8 Tobaro (traer de Trommel). M'ror sin encargos.
+- **Pedido compartido**: 9 bultos (`enc_hierro`, `enc_lana`, `enc_cajon` + 100 lb) o 30 `enc_hierba`. Paga 1500 de oro repartido por unidad, fama 20/6 por unidad solo con nivel de fama < 3, sin XP.
+- **Activacion**: tras completarse, 24 h de enfriamiento; despues 10 % por hora, y a las 24 h mas se abre igual.
+- **Vencimiento**: cada unidad retirada esta en `enc_bulto`; si pasa 15 min sin verse en el inventario de un PJ conectado, vuelve a quedar disponible y el item se destruye al reaparecer.
+- **Puntos** (`ENC_areaDe/ancla/nombreNpc`): NPC `vendedor` creado junto a un ancla (en la mina un cajon `plc_box1`). Los placeables se apoyan con sonda. Las hierbas (`plc_shrub`) salen en areas naturales a 2 mapas o menos de Benzor, hasta 4 por area cada 10 min.
+- **Sin enemigos**: al entrar con el encargo aceptado al area de retiro, `ENC_onEnter` pone `Cr` en 0 (se restaura cuando no queda nadie).
+- **Teletransporte** (`sp_teleport`): se cancela si lleva carga y supera la carga "Normal" de `encumbrance.2da`.
+- Sin probar en juego.
+
+### Partes de criaturas (ids 9-14)
+
+- 9-11 magos y 12-14 peleteros de Benzor, Brosna y Tobaro. Se aceptan en el tablon; entrega a un "Aprendiz" junto al vendedor.
+- Cada pedido sortea 5 criaturas de `qst_enc_lista` (generado: SGE a 10 mapas o menos del vendedor, CR declarado 1-10; magos: alimanas, bestias magicas, aberraciones, dragones, elementales, fatas, cienos, ajenos; peleteros: animales y bestias). Coincide por nombre original del blueprint. Si cambian los SGE hay que regenerar la lista.
+- Puntos de CR (`GetChallengeRating` de la criatura muerta): peletero 40 por 1500 de oro, mago 80 por 3000, proporcional. Items `enc_parte` / `enc_piel` (tag `ENCparte`, sin peso), uno por muerte (`spc_cre_ondeath` -> `qst_enc_muerte`), solo a quien acepto; dejan de caer al juntar lo que falta.
+- El pedido vence a los 2 dias (tabla `enc_parte`): lo juntado se pudre. El baul personal y el cofre del gremio rechazan las partes.

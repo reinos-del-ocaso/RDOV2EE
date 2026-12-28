@@ -75,6 +75,12 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
             miembroQst = GetNextPC();
         }
 
+        // (12/2026) encargos de magos y peleteros: la parte cae al que acepto el pedido
+        if( GetIsPC( liderEquipoAgresor ) ) {
+            SetLocalObject( GetModule(), "ENCmatador", liderEquipoAgresor );
+            ExecuteScript( "qst_enc_muerte", criaturaAgredida );
+        }
+
         // Si el equipo no es de PCs, saltear premios.
         if( GetIsPC( liderEquipoAgresor ) ) {
 

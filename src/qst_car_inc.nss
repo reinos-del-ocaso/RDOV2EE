@@ -1,0 +1,1053 @@
+// qst_car_inc - Carreta rota: defensa (12/2026). Incluido al final de qst_inc, despues de qst_amb_inc (usa sus funciones).
+// Ver el skill, references/qst.md. Es un subtipo del mercader ambulante (1 de cada CAR_UNO_DE): carreta rota a CAR_DIST_SALIDA m o mas de las transiciones,
+// con el mercader, 4 guardias y 6 cosas pesadas alrededor. Empieza cuando un PJ se acerca. Oleadas (3 atacantes CR grupo -1/-2 y
+// 3 ladrones CR -3/-4) desde la transicion mas cercana; jefe solo (CR +2) desde la 3a (50 %), seguro en la 5a. Al arreglarla cargan
+// las cosas y se van; el pago (600 + 150 por cosa salvada) se cobra en la ciudad que dicen. Debug: /quest 6 2.
+// El estado vive en el area (OBJECT_SELF de CAR_pulso): asi sigue aunque muera el mercader.
+
+const float  CAR_DIST_SALIDA   = 30.0;  // la carreta queda al menos a esto de cualquier transicion
+const float  CAR_DIST_EMPIEZA  = 15.0;  // un PJ a esta distancia del mercader arranca el ataque
+const int    CAR_COSAS         = 6;
+const int    CAR_OLEADAS_MIN   = 3;
+const int    CAR_OLEADAS_MAX   = 5;
+const int    CAR_PRIMERA       = 10;    // segundos hasta la primera oleada
+const int    CAR_CADA          = 60;    // segundos entre oleadas
+const int    CAR_ARREGLO       = 135;   // segundos de arreglo con los 5 trabajando (termina al llegar la 3a oleada)
+const int    CAR_ARREGLO_FALTA = 30;    // segundos de mas por cada uno que no trabaja
+const int    CAR_LIMITE        = 360;   // al minuto 6, si quedan bichos, huyen en panico
+const float  CAR_LEJOS         = 35.0;  // rechazo: a esta distancia (o sin verlo) todos caen
+const float  CAR_AMENAZA       = 10.0;  // un enemigo a esta distancia interrumpe al que arregla o carga
+const float  CAR_VE_LADRON     = 20.0;  // los guardias van a frenar a un ladron a esta distancia
+const int    CAR_XP_BASE       = 600;
+const int    CAR_XP_COSA       = 150;
+
+// Estado de cada cosa (CARi<k>e)
+const int    CAR_SUELO   = 0;
+const int    CAR_LLEVADA = 1;
+const int    CAR_CARGADA = 2;
+const int    CAR_PERDIDA = 3;
+
+void CAR_pulso( string sId );
+void CAR_penalizar( object area, string sMsg );
+void CAR_quitarCuerpo( object o );
+void CAR_quitarCuerpo( object o ) {
+    if( !GetIsObjectValid( o ) )
+        return;
+    AssignCommand( o, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+    DestroyObject( o, 0.5 );
+}
+
+/////////////////////////////////////// cosas //////////////////////////////////////////
+
+string CAR_k( int k );
+string CAR_k( int k ) { return "CARi" + IntToString( k ); }
+
+void CAR_cosaAlSuelo( object area, int k, location l );
+void CAR_cosaAlSuelo( object area, int k, location l ) {
+    vector v = GetPositionFromLocation( l );
+    v.z = GetGroundHeight( l );
+    l = Location( area, v, GetFacingFromLocation( l ) );
+    object o = CreateObject( OBJECT_TYPE_PLACEABLE, k % 2 == 0 ? "plc_barrel" : "plc_crate", l );
+    if( !GetIsObjectValid( o ) )
+        o = CreateObject( OBJECT_TYPE_PLACEABLE, "plc_barrel", l );
+    SetName( o, k % 2 == 0 ? "Barril de provisiones (muy pesado)" : "Cajón de mercancías (muy pesado)" );
+    SetPlotFlag( o, TRUE );
+    SetUseableFlag( o, TRUE );
+    SetEventScript( o, EVENT_SCRIPT_PLACEABLE_ON_USED, "qst_car_obj" );
+    RDO_noTrabar( o );
+    SetLocalInt( o, "CARcosa", k + 1 );
+    SetLocalObject( area, CAR_k( k ) + "o", o );
+    SetLocalInt( area, CAR_k( k ) + "e", CAR_SUELO );
+    SetLocalLocation( area, CAR_k( k ) + "l", l );
+    DeleteLocalObject( area, CAR_k( k ) + "p" );
+    DeleteLocalObject( area, CAR_k( k ) + "r" );
+}
+
+void CAR_quitar( object o );
+void CAR_quitar( object o ) {
+    if( !GetIsObjectValid( o ) )
+        return;
+    SetPlotFlag( o, FALSE );
+    DestroyObject( o );
+}
+
+void CAR_frenado( object o, int bPoner, int nPorciento );
+void CAR_frenado( object o, int bPoner, int nPorciento ) {
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectTag( e ) == "CARpeso" )
+            RemoveEffect( o, e );
+        e = GetNextEffect( o );
+    }
+    if( bPoner )
+        // temporal: si el PJ se desconecta cargando, no le queda para siempre
+        ApplyEffectToObject( DURATION_TYPE_TEMPORARY, TagEffect( SupernaturalEffect( EffectMovementSpeedDecrease( nPorciento ) ), "CARpeso" ), o, 300.0 );
+}
+
+// 'o' (PJ, guardia, mercader o ladron) levanta la cosa k
+void CAR_levantar( object area, object o, int k );
+void CAR_levantar( object area, object o, int k ) {
+    CAR_quitar( GetLocalObject( area, CAR_k( k ) + "o" ) );
+    DeleteLocalObject( area, CAR_k( k ) + "o" );
+    DeleteLocalObject( area, CAR_k( k ) + "r" );
+    SetLocalInt( area, CAR_k( k ) + "e", CAR_LLEVADA );
+    SetLocalObject( area, CAR_k( k ) + "p", o );
+    SetLocalLocation( area, CAR_k( k ) + "l", GetLocation( o ) );
+    SetLocalInt( o, "CARlleva", k + 1 );
+    CAR_frenado( o, TRUE, GetIsPC( o ) ? 50 : 30 );
+}
+
+// La suelta donde esta (o en su ultimo lugar conocido)
+void CAR_soltar( object area, int k );
+void CAR_soltar( object area, int k ) {
+    object o = GetLocalObject( area, CAR_k( k ) + "p" );
+    location l = GetLocalLocation( area, CAR_k( k ) + "l" );
+    if( GetIsObjectValid( o ) ) {
+        if( GetArea( o ) == area )
+            l = GetLocation( o );
+        DeleteLocalInt( o, "CARlleva" );
+        CAR_frenado( o, FALSE, 0 );
+    }
+    CAR_cosaAlSuelo( area, k, l );
+}
+
+void CAR_cargar( object area, int k );
+void CAR_cargar( object area, int k ) {
+    object o = GetLocalObject( area, CAR_k( k ) + "p" );
+    if( GetIsObjectValid( o ) ) {
+        DeleteLocalInt( o, "CARlleva" );
+        CAR_frenado( o, FALSE, 0 );
+    }
+    DeleteLocalObject( area, CAR_k( k ) + "p" );
+    SetLocalInt( area, CAR_k( k ) + "e", CAR_CARGADA );
+}
+
+int CAR_cuantas( object area, int nEstado );
+int CAR_cuantas( object area, int nEstado ) {
+    int k, n = 0;
+    for( k = 0; k < CAR_COSAS; k++ )
+        if( GetLocalInt( area, CAR_k( k ) + "e" ) == nEstado )
+            n++;
+    return n;
+}
+
+/////////////////////////////////////// ayudas //////////////////////////////////////////
+
+void CAR_aviso( object area, string sMsg );
+void CAR_aviso( object area, string sMsg ) {
+    object pc = GetFirstPC();
+    while( GetIsObjectValid( pc ) ) {
+        if( GetArea( pc ) == area )
+            SendMessageToPC( pc, sMsg );
+        pc = GetNextPC();
+    }
+}
+
+// trabajador i: 0 el mercader, 1 a 4 los guardias
+object CAR_trabajador( object area, int i );
+object CAR_trabajador( object area, int i ) {
+    object o = i == 0 ? GetLocalObject( area, "CARnpc" ) : GetLocalObject( area, "QSTc" + IntToString( i - 1 ) );
+    if( !GetIsObjectValid( o ) || GetIsDead( o ) )
+        return OBJECT_INVALID;
+    return o;
+}
+
+// enemigo vivo de la carreta mas cercano a 'o' (bLadron: solo ladrones)
+object CAR_enemigo( object area, object o, int bLadron );
+object CAR_enemigo( object area, object o, int bLadron ) {
+    object oMejor = OBJECT_INVALID;
+    float fMejor = 1000.0;
+    int n = GetLocalInt( area, "CARen" );
+    int i;
+    for( i = 0; i < n; i++ ) {
+        object e = GetLocalObject( area, "CARe" + IntToString( i ) );
+        if( !GetIsObjectValid( e ) || GetIsDead( e ) || ( bLadron && !GetLocalInt( e, "CARladron" ) ) )
+            continue;
+        float d = GetDistanceBetween( o, e );
+        if( d < fMejor ) {
+            fMejor = d;
+            oMejor = e;
+        }
+    }
+    return oMejor;
+}
+
+object CAR_pjCercano( object area, object o );
+object CAR_pjCercano( object area, object o ) {
+    object oMejor = OBJECT_INVALID;
+    float fMejor = 1000.0;
+    object pc = GetFirstPC();
+    while( GetIsObjectValid( pc ) ) {
+        if( GetArea( pc ) == area && !GetIsDM( pc ) && !GetIsDead( pc ) && GetDistanceBetween( o, pc ) < fMejor ) {
+            fMejor = GetDistanceBetween( o, pc );
+            oMejor = pc;
+        }
+        pc = GetNextPC();
+    }
+    return oMejor;
+}
+
+void CAR_atacar( object o, object oBlanco );
+void CAR_atacar( object o, object oBlanco ) {
+    SetIsTemporaryEnemy( oBlanco, o, FALSE, 60.0 );
+    SetIsTemporaryEnemy( o, oBlanco, FALSE, 60.0 );
+    if( GetCurrentAction( o ) != ACTION_ATTACKOBJECT && GetCurrentAction( o ) != ACTION_CASTSPELL ) {
+        AssignCommand( o, ClearAllActions() );
+        AssignCommand( o, ActionAttack( oBlanco ) );
+    }
+}
+
+void CAR_ir( object o, location l, int bCorre );
+void CAR_ir( object o, location l, int bCorre ) {
+    if( GetCurrentAction( o ) != ACTION_MOVETOPOINT ) {
+        AssignCommand( o, ClearAllActions( TRUE ) );
+        AssignCommand( o, ActionMoveToLocation( l, bCorre ) );
+    }
+}
+
+/////////////////////////////////////// oleadas //////////////////////////////////////////
+
+// Crea un enemigo (qst_car_spawn, que carga las tablas ADE) y lo anota
+object CAR_crearEnemigo( object area, int nCr, int nMin, int nMax, int bCaster );
+object CAR_crearEnemigo( object area, int nCr, int nMin, int nMax, int bCaster ) {
+    SetLocalInt( area, "CARcr", nCr );
+    SetLocalInt( area, "CARmin", nMin );
+    SetLocalInt( area, "CARmax", nMax );
+    SetLocalInt( area, "CARcaster", bCaster );
+    DeleteLocalObject( area, "CARnuevo" );
+    ExecuteScript( "qst_car_spawn", area );
+    object e = GetLocalObject( area, "CARnuevo" );
+    if( !GetIsObjectValid( e ) ) {
+        WriteTimestampedLogEntry( "QST: carreta: no salio un enemigo de CR " + IntToString( nMin ) + "-" + IntToString( nMax ) );
+        return e;
+    }
+    int n = GetLocalInt( area, "CARen" );
+    SetLocalObject( area, "CARe" + IntToString( n ), e );
+    SetLocalInt( area, "CARen", n + 1 );
+    return e;
+}
+
+void CAR_oleada( object area, int nOleada );
+void CAR_oleada( object area, int nOleada ) {
+    int nCr = GetLocalInt( area, "CARgrupo" );
+    int i;
+    for( i = 0; i < 3; i++ )
+        CAR_crearEnemigo( area, nCr, nCr - 2, nCr - 1, FALSE );
+    for( i = 0; i < 3; i++ ) {
+        object e = CAR_crearEnemigo( area, nCr, nCr - 4, nCr - 3, FALSE );
+        if( !GetIsObjectValid( e ) )
+            continue;
+        SetLocalInt( e, "CARladron", TRUE );
+        // sin IA propia (solo queda la muerte, que paga XP): lo mueve el pulso
+        int nEv;
+        for( nEv = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; nEv <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; nEv++ )
+            if( nEv != EVENT_SCRIPT_CREATURE_ON_DEATH )
+                SetEventScript( e, nEv, "" );
+    }
+    CAR_aviso( area, "¡Llegan atacantes! (oleada " + IntToString( nOleada ) + ")" );
+    if( !GetLocalInt( area, "CARjefeHecho" ) && nOleada >= CAR_OLEADAS_MIN && ( nOleada >= CAR_OLEADAS_MAX || Random( 100 ) < 50 ) ) {
+        SetLocalInt( area, "CARjefeHecho", TRUE );
+        object j = CAR_crearEnemigo( area, nCr + 2, nCr + 2, nCr + 2, Random( 2 ) );
+        if( GetIsObjectValid( j ) ) {
+            SetLocalInt( j, "CARjefe", TRUE );
+            SetLocalInt( j, "Boss", 1 ); // vida maxima (RS_vida_inc no la promedia)
+            AssignCommand( j, SpeakString( "¡¡AAAHHH!! ¡Vamos, traigan las cosas!" ) );
+            AssignCommand( j, ActionPlayAnimation( ANIMATION_FIREFORGET_VICTORY1 ) );
+            ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_HOWL_WAR_CRY ), j );
+        }
+    }
+}
+
+void CAR_ladron( object area, object e );
+void CAR_ladron( object area, object e ) {
+    location lSalida = GetLocalLocation( area, "CARsalida" );
+    int k = GetLocalInt( e, "CARlleva" ) - 1;
+    if( k >= 0 ) {
+        SetLocalLocation( area, CAR_k( k ) + "l", GetLocation( e ) );
+        if( GetDistanceBetweenLocations( GetLocation( e ), lSalida ) <= 4.0 ) {
+            SetLocalInt( area, CAR_k( k ) + "e", CAR_PERDIDA );
+            DeleteLocalObject( area, CAR_k( k ) + "p" );
+            CAR_aviso( area, "Un ladrón se escapó con parte de la carga." );
+            SetPlotFlag( e, FALSE );
+            AssignCommand( e, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+            DestroyObject( e, 0.2 );
+        }
+        else
+            CAR_ir( e, lSalida, FALSE );
+        return;
+    }
+    // la cosa en el suelo mas cercana que no tenga otro ladron
+    int i, nMejor = -1;
+    float fMejor = 1000.0;
+    for( i = 0; i < CAR_COSAS; i++ ) {
+        object o = GetLocalObject( area, CAR_k( i ) + "o" );
+        if( GetLocalInt( area, CAR_k( i ) + "e" ) != CAR_SUELO || !GetIsObjectValid( o ) )
+            continue;
+        object r = GetLocalObject( area, CAR_k( i ) + "r" );
+        if( GetIsObjectValid( r ) && r != e && !GetIsDead( r ) && GetLocalInt( r, "CARladron" ) )
+            continue;
+        if( GetDistanceBetween( e, o ) < fMejor ) {
+            fMejor = GetDistanceBetween( e, o );
+            nMejor = i;
+        }
+    }
+    if( nMejor < 0 ) { // nada que robar: pelea
+        object b = CAR_pjCercano( area, e );
+        if( !GetIsObjectValid( b ) )
+            b = CAR_trabajador( area, 0 );
+        if( GetIsObjectValid( b ) )
+            CAR_atacar( e, b );
+        return;
+    }
+    SetLocalObject( area, CAR_k( nMejor ) + "r", e );
+    if( fMejor <= 2.0 )
+        CAR_levantar( area, e, nMejor );
+    else
+        CAR_ir( e, GetLocation( GetLocalObject( area, CAR_k( nMejor ) + "o" ) ), TRUE );
+}
+
+void CAR_atacante( object area, object e );
+void CAR_atacante( object area, object e ) {
+    if( GetIsInCombat( e ) && GetCurrentAction( e ) != ACTION_INVALID )
+        return;
+    object b = CAR_pjCercano( area, e );
+    if( !GetLocalInt( e, "CARjefe" ) ) { // el primero que encuentren
+        int i;
+        for( i = 0; i < 5; i++ ) {
+            object w = CAR_trabajador( area, i );
+            if( GetIsObjectValid( w ) && ( !GetIsObjectValid( b ) || GetDistanceBetween( e, w ) < GetDistanceBetween( e, b ) ) )
+                b = w;
+        }
+    }
+    if( !GetIsObjectValid( b ) )
+        b = CAR_trabajador( area, 0 );
+    if( GetIsObjectValid( b ) )
+        CAR_atacar( e, b );
+}
+
+/////////////////////////////////////// defensores //////////////////////////////////////////
+
+// Devuelve TRUE si este trabajador estuvo arreglando
+int CAR_defensor( object area, object w, int i, int bArreglada );
+int CAR_defensor( object area, object w, int i, int bArreglada ) {
+    int k = GetLocalInt( w, "CARlleva" ) - 1;
+    // los guardias frenan a los ladrones; todos se defienden de lo que tienen encima
+    object e = i > 0 ? CAR_enemigo( area, w, TRUE ) : OBJECT_INVALID;
+    if( !GetIsObjectValid( e ) || GetDistanceBetween( w, e ) > CAR_VE_LADRON ) {
+        e = CAR_enemigo( area, w, FALSE );
+        if( GetIsObjectValid( e ) && GetDistanceBetween( w, e ) > CAR_AMENAZA )
+            e = OBJECT_INVALID;
+    }
+    if( GetIsObjectValid( e ) ) {
+        if( k >= 0 )
+            CAR_soltar( area, k );
+        if( i > 0 ) // el mercader no pelea
+            CAR_atacar( w, e );
+        return FALSE;
+    }
+    location lCarreta = GetLocation( GetLocalObject( area, "CARcarreta" ) );
+    if( k >= 0 ) { // lleva algo: a la carreta
+        SetLocalLocation( area, CAR_k( k ) + "l", GetLocation( w ) );
+        if( GetDistanceBetweenLocations( GetLocation( w ), lCarreta ) <= 4.0 ) {
+            if( bArreglada )
+                CAR_cargar( area, k );
+            else
+                CAR_soltar( area, k );
+        }
+        else
+            CAR_ir( w, lCarreta, FALSE );
+        return FALSE;
+    }
+    // con la carreta arreglada cargan todo; antes, solo los guardias traen de vuelta lo que quedo lejos
+    if( bArreglada || i > 0 ) {
+        int n, nMejor = -1;
+        float fMejor = 1000.0;
+        for( n = 0; n < CAR_COSAS; n++ ) {
+            object o = GetLocalObject( area, CAR_k( n ) + "o" );
+            if( GetLocalInt( area, CAR_k( n ) + "e" ) != CAR_SUELO || !GetIsObjectValid( o ) )
+                continue;
+            if( !bArreglada && GetDistanceBetweenLocations( GetLocation( o ), lCarreta ) <= 8.0 )
+                continue;
+            object r = GetLocalObject( area, CAR_k( n ) + "r" );
+            if( GetIsObjectValid( r ) && r != w && !GetIsDead( r ) )
+                continue;
+            if( GetDistanceBetween( w, o ) < fMejor ) {
+                fMejor = GetDistanceBetween( w, o );
+                nMejor = n;
+            }
+        }
+        if( nMejor >= 0 ) {
+            SetLocalObject( area, CAR_k( nMejor ) + "r", w );
+            if( fMejor <= 2.0 )
+                CAR_levantar( area, w, nMejor );
+            else
+                CAR_ir( w, GetLocation( GetLocalObject( area, CAR_k( nMejor ) + "o" ) ), TRUE );
+            return FALSE;
+        }
+    }
+    if( bArreglada )
+        return FALSE;
+    if( GetDistanceBetweenLocations( GetLocation( w ), lCarreta ) > 4.0 ) {
+        CAR_ir( w, lCarreta, TRUE );
+        return FALSE;
+    }
+    if( GetCurrentAction( w ) != ACTION_WAIT ) {
+        AssignCommand( w, SetFacingPoint( GetPositionFromLocation( lCarreta ) ) );
+        AssignCommand( w, ActionPlayAnimation( ANIMATION_LOOPING_GET_MID, 1.0, 3.0 ) );
+    }
+    return TRUE;
+}
+
+/////////////////////////////////////// final //////////////////////////////////////////
+
+void CAR_limpiar( object area, int bExito );
+void CAR_limpiar( object area, int bExito ) {
+    object npc = GetLocalObject( area, "CARnpc" );
+    object oCarreta = GetLocalObject( area, "CARcarreta" );
+    int k;
+    for( k = 0; k < CAR_COSAS; k++ ) {
+        object p = GetLocalObject( area, CAR_k( k ) + "p" );
+        if( GetIsObjectValid( p ) ) {
+            DeleteLocalInt( p, "CARlleva" );
+            CAR_frenado( p, FALSE, 0 );
+        }
+        CAR_quitar( GetLocalObject( area, CAR_k( k ) + "o" ) );
+        DeleteLocalObject( area, CAR_k( k ) + "o" );
+        DeleteLocalObject( area, CAR_k( k ) + "p" );
+        DeleteLocalObject( area, CAR_k( k ) + "r" );
+        DeleteLocalInt( area, CAR_k( k ) + "e" );
+    }
+    int n = GetLocalInt( area, "CARen" );
+    for( k = 0; k < n; k++ ) {
+        object e = GetLocalObject( area, "CARe" + IntToString( k ) );
+        if( GetIsObjectValid( e ) && !GetIsDead( e ) ) { // los que quedan se van
+            ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), GetLocation( e ) );
+            SetPlotFlag( e, FALSE );
+            AssignCommand( e, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+            DestroyObject( e, 0.5 );
+        }
+        DeleteLocalObject( area, "CARe" + IntToString( k ) );
+    }
+    DeleteLocalInt( area, "CARen" );
+    DeleteLocalString( area, "CARid" );
+    DeleteLocalObject( area, "CARnpc" );
+    DeleteLocalObject( area, "CARcarreta" );
+    if( GetIsObjectValid( npc ) && !GetIsDead( npc ) ) {
+        CAR_frenado( npc, FALSE, 0 );
+        SetLocalInt( npc, "AMBsinDespedida", TRUE );
+        AMB_irse( npc, FALSE ); // humo, se lleva carreta y guardias, y el area vuelve a su spawn
+    }
+    else {
+        CAR_quitar( oCarreta );
+        QST_deshacerZona( area, FALSE );
+    }
+}
+
+// Pierden fama los que aceptaron y siguen en el area
+void CAR_penalizar( object area, string sMsg ) {
+    object pc = GetFirstPC();
+    while( GetIsObjectValid( pc ) ) {
+        if( GetLocalString( pc, "CARvio" ) == GetLocalString( area, "CARid" ) && !GetIsDM( pc ) ) {
+            SendMessageToPC( pc, sMsg );
+            QST_sumarFama( pc, -CAR_XP_BASE );
+        }
+        pc = GetNextPC();
+    }
+}
+
+void CAR_fallar( object area, string sMsg );
+void CAR_fallar( object area, string sMsg ) {
+    object npc = GetLocalObject( area, "CARnpc" );
+    if( GetIsObjectValid( npc ) && !GetIsDead( npc ) )
+        AssignCommand( npc, SpeakString( "¡Está todo perdido, yo me largo!" ) );
+    CAR_penalizar( area, sMsg );
+    AMB_log( area, "carreta rota: fallo (" + sMsg + ")" );
+    CAR_limpiar( area, FALSE );
+}
+
+string CAR_nombreCiudad( int n );
+string CAR_nombreCiudad( int n ) {
+    switch( n ) {
+        case 1: return "Benzor";
+        case 2: return "Brosna";
+        case 3: return "Tobaro";
+        case 4: case 5: return "Trommel";
+        case 6: return "Bria";
+        case 7: return "Ornal";
+        case 8: return "Sholo";
+    }
+    return "Benzor";
+}
+
+int CAR_ciudadCercana( object area );
+int CAR_ciudadCercana( object area ) {
+    int n, nMejor = 1, nDist = 1000;
+    for( n = 1; n <= 8; n++ ) {
+        object a = QST_msjAreaDe( n );
+        if( !GetIsObjectValid( a ) )
+            continue;
+        int d = QST_camino( area, a, 30 );
+        if( d > 0 && d < nDist ) {
+            nDist = d;
+            nMejor = n;
+        }
+    }
+    return nMejor;
+}
+
+void CAR_tabla();
+void CAR_tabla() {
+    SqlStep( SqlPrepareQueryCampaign( QST_DB, "CREATE TABLE IF NOT EXISTS qst_car_pago(clave TEXT PRIMARY KEY, ciudad INTEGER NOT NULL, xp INTEGER NOT NULL);" ) );
+}
+
+void CAR_exito( object area );
+void CAR_exito( object area ) {
+    int nSalvadas = CAR_cuantas( area, CAR_CARGADA );
+    int nXp = CAR_XP_BASE + CAR_XP_COSA * nSalvadas;
+    int nCiudad = CAR_ciudadCercana( area );
+    string sCiudad = CAR_nombreCiudad( nCiudad );
+    object npc = GetLocalObject( area, "CARnpc" );
+    object pc = GetFirstPC();
+    CAR_tabla();
+    while( GetIsObjectValid( pc ) ) {
+        if( GetArea( pc ) == area && !GetIsDM( pc ) ) {
+            // si ya tenia un pago sin cobrar, se suma
+            sqlquery q = SqlPrepareQueryCampaign( QST_DB, "INSERT INTO qst_car_pago(clave, ciudad, xp) VALUES(@k, @c, @x) ON CONFLICT(clave) DO UPDATE SET ciudad = @c, xp = xp + @x;" );
+            SqlBindString( q, "@k", QST_clave( pc ) );
+            SqlBindInt( q, "@c", nCiudad );
+            SqlBindInt( q, "@x", nXp );
+            SqlStep( q );
+            SendMessageToPC( pc, "Carreta salvada con " + IntToString( nSalvadas ) + " de " + IntToString( CAR_COSAS ) + " cosas. Cobra tu recompensa en " + sCiudad + "." );
+        }
+        pc = GetNextPC();
+    }
+    AssignCommand( npc, ClearAllActions( TRUE ) );
+    AssignCommand( npc, SpeakString( "¡Lista! Los espero en " + sCiudad + " para darles la recompensa." ) );
+    AMB_log( area, "carreta rota: salvada, " + IntToString( nSalvadas ) + " cosas, se cobra en " + sCiudad );
+    AssignCommand( area, DelayCommand( 6.0, CAR_limpiar( area, TRUE ) ) );
+}
+
+// Cobro en la ciudad (desde QST_heartbeatPJ, cada 6 s)
+void CAR_pulsoPj( object pc );
+void CAR_pulsoPj( object pc ) {
+    object area = GetArea( pc );
+    int nAqui = QST_msjCiudadDe( area );
+    if( !nAqui || GetIsDM( pc ) || GetIsDead( pc ) || GetIsInCombat( pc ) )
+        return;
+    CAR_tabla();
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT ciudad, xp FROM qst_car_pago WHERE clave = @k;" );
+    SqlBindString( q, "@k", QST_clave( pc ) );
+    if( !SqlStep( q ) || CAR_nombreCiudad( SqlGetInt( q, 0 ) ) != CAR_nombreCiudad( nAqui ) )
+        return;
+    int nXp = SqlGetInt( q, 1 );
+    sqlquery d = SqlPrepareQueryCampaign( QST_DB, "DELETE FROM qst_car_pago WHERE clave = @k;" );
+    SqlBindString( d, "@k", QST_clave( pc ) );
+    SqlStep( d );
+    object npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, Location_createRelative( GetLocation( pc ), 2.0, 0.0, 180.0 ) );
+    if( GetIsObjectValid( npc ) ) {
+        SetName( npc, "Mercader de la carreta" );
+        AMB_sinIA( npc, "" );
+        SetPlotFlag( npc, TRUE );
+        AssignCommand( npc, SpeakString( "¡Ahí están! Gracias por lo de la carreta. Aquí tienen lo prometido." ) );
+        DestroyObject( npc, 8.0 );
+    }
+    Experience_dar( pc, nXp );
+    QST_sumarFama( pc, nXp );
+    int nOro = QST_oroDeXp( nXp );
+    GiveGoldToCreature( pc, nOro );
+    CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nOro );
+    SendMessageToPC( pc, "Recompensa de la carreta: " + IntToString( nXp ) + " de experiencia y " + IntToString( nOro ) + " de oro." );
+}
+
+/////////////////////////////////////// pulso //////////////////////////////////////////
+
+/////////////////////////////////////// rechazo y huida //////////////////////////////////////////
+
+// Sin IA: que no vuelvan a pelear mientras huyen o esperan
+void CAR_apagar( object o );
+void CAR_apagar( object o ) {
+    int nEv;
+    for( nEv = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; nEv <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; nEv++ )
+        SetEventScript( o, nEv, "" );
+    AssignCommand( o, ClearAllActions( TRUE ) );
+}
+
+// Saca la escena sin humo ni despedida (huida o matanza): las cosas desaparecen, la carreta queda nDura segundos
+void CAR_cerrarEscena( object area, int nDura );
+void CAR_cerrarEscena( object area, int nDura ) {
+    int k;
+    for( k = 0; k < CAR_COSAS; k++ ) {
+        object p = GetLocalObject( area, CAR_k( k ) + "p" );
+        if( GetIsObjectValid( p ) ) {
+            DeleteLocalInt( p, "CARlleva" );
+            CAR_frenado( p, FALSE, 0 );
+        }
+        CAR_quitar( GetLocalObject( area, CAR_k( k ) + "o" ) );
+        DeleteLocalObject( area, CAR_k( k ) + "o" );
+        DeleteLocalObject( area, CAR_k( k ) + "p" );
+        DeleteLocalObject( area, CAR_k( k ) + "r" );
+        DeleteLocalInt( area, CAR_k( k ) + "e" );
+    }
+    int n = GetLocalInt( area, "CARen" );
+    for( k = 0; k < n; k++ ) // los atacantes se quedan: los limpia el RandomSpawn como a cualquier spawn
+        DeleteLocalObject( area, "CARe" + IntToString( k ) );
+    DeleteLocalInt( area, "CARen" );
+    object oCarreta = GetLocalObject( area, "CARcarreta" );
+    SetPlotFlag( oCarreta, FALSE );
+    SetUseableFlag( oCarreta, FALSE );
+    DestroyObject( oCarreta, IntToFloat( nDura ) );
+    DeleteLocalString( area, "CARid" );
+    DeleteLocalObject( area, "CARnpc" );
+    DeleteLocalObject( area, "CARcarreta" );
+    QST_deshacerZona( area, FALSE );
+}
+
+string CAR_frasePanico( int n );
+string CAR_frasePanico( int n ) {
+    switch( n ) {
+        case 0: return "¡Ya basta! ¡Es demasiado!";
+        case 1: return "¡Son demasiados! ¡Corran!";
+        case 2: return "¡No pienso morir por unos barriles!";
+        case 3: return "¡Sálvese quien pueda!";
+        case 4: return "¡Que se queden con todo!";
+        case 5: return "¡No me pagan para esto!";
+        case 6: return "¡Vienen de todas partes!";
+        case 7: return "¡Dioses, ayúdennos! ¡Huyan!";
+        case 8: return "¡Se acabó, yo me largo!";
+    }
+    return "¡Quiero volver con mi familia!";
+}
+
+// Mercader y guardias huyen gritando, cada uno para un lado, y se pierde fama
+void CAR_huir( object area );
+void CAR_huir( object area ) {
+    object npc = GetLocalObject( area, "CARnpc" );
+    location lCentro = GetLocation( GetLocalObject( area, "CARcarreta" ) );
+    int i, nFrase = Random( 10 );
+    for( i = 0; i < 5; i++ ) {
+        object w = CAR_trabajador( area, i );
+        if( !GetIsObjectValid( w ) )
+            continue;
+        CAR_apagar( w );
+        CAR_frenado( w, FALSE, 0 );
+        float fAng = 72.0 * IntToFloat( i );
+        vector v = GetPositionFromLocation( lCentro ) + Vector( 40.0 * cos( fAng ), 40.0 * sin( fAng ), 0.0 );
+        AssignCommand( w, SpeakString( CAR_frasePanico( ( nFrase + 3 * i ) % 10 ) ) );
+        AssignCommand( w, ActionMoveToLocation( Location( area, v, fAng ), TRUE ) );
+        SetPlotFlag( w, FALSE );
+        SetImmortal( w, TRUE );
+        AssignCommand( w, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+        DestroyObject( w, 7.0 );
+    }
+    CAR_penalizar( area, "Los de la carreta huyeron: no pudiste protegerlos." );
+    AMB_log( area, "carreta rota: huyeron en panico" );
+    SetLocalInt( area, "CARfase", 2 );
+    CAR_cerrarEscena( area, 120 );
+}
+
+// Rechazaron la ayuda y ya no miran: atacan, se oye el grito y mueren todos
+void CAR_matanza( object area );
+void CAR_matanza( object area ) {
+    SetLocalInt( area, "CARfase", 2 );
+    int nCr = GetLocalInt( area, "CARgrupo" );
+    int i;
+    for( i = 0; i < 6; i++ )
+        CAR_crearEnemigo( area, nCr, nCr - 3, nCr - 1, FALSE );
+    object pc = GetFirstPC();
+    while( GetIsObjectValid( pc ) ) {
+        if( GetLocalString( pc, "CARvio" ) == GetLocalString( area, "CARid" ) ) {
+            SendMessageToPC( pc, "A lo lejos se oye un grito: ¡¡AAAHHH!! Abandonaste a los de la carreta, y han muerto." );
+            AssignCommand( pc, PlaySound( "as_pl_screamm1" ) );
+        }
+        pc = GetNextPC();
+    }
+    for( i = 0; i < 5; i++ ) {
+        object w = CAR_trabajador( area, i );
+        if( !GetIsObjectValid( w ) )
+            continue;
+        if( i == 0 )
+            AssignCommand( w, SpeakString( "¡¡AAAHHH!!", TALKVOLUME_SHOUT ) );
+        CAR_apagar( w );
+        SetPlotFlag( w, FALSE );
+        SetImmortal( w, FALSE );
+        AssignCommand( w, SetIsDestroyable( FALSE, FALSE, FALSE ) ); // quedan los cuerpos
+        ApplyEffectToObject( DURATION_TYPE_INSTANT, SupernaturalEffect( EffectDeath( FALSE, FALSE ) ), w );
+        DelayCommand( 300.0, CAR_quitarCuerpo( w ) );
+    }
+    AMB_log( area, "carreta rota: rechazada, murieron todos" );
+    CAR_cerrarEscena( area, 300 );
+}
+
+/////////////////////////////////////// ofrecimiento //////////////////////////////////////////
+
+void CAR_ofrecer( object pc, object npc );
+void CAR_ofrecer( object pc, object npc ) {
+    object area = GetArea( npc );
+    if( GetLocalInt( area, "CARfase" ) != 0 || GetLocalObject( area, "CARnpc" ) != npc || GetIsDM( pc ) )
+        return;
+    int nVieja = NuiFindWindow( pc, "qst_car" );
+    if( nVieja != 0 )
+        NuiDestroy( pc, nVieja );
+    json col = JsonArray();
+    json txt = NuiText( JsonString( "¡Por favor, ayúdanos! Se nos rompió la rueda y sé que nos vienen siguiendo para robarnos. " +
+        "Si nos cubren mientras la arreglamos y cargamos todo, les pagaré bien." ), FALSE, NUI_SCROLLBARS_AUTO );
+    col = JsonArrayInsert( col, NuiHeight( txt, 110.0 ) );
+    json fila = JsonArray();
+    fila = JsonArrayInsert( fila, NuiSpacer() );
+    fila = JsonArrayInsert( fila, NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "Ayudarlos" ) ), "car_si" ), 130.0 ), 35.0 ) );
+    fila = JsonArrayInsert( fila, NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "Seguir mi camino" ) ), "car_no" ), 160.0 ), 35.0 ) );
+    fila = JsonArrayInsert( fila, NuiSpacer() );
+    col = JsonArrayInsert( col, NuiRow( fila ) );
+    json win = NuiWindow( NuiCol( col ), JsonString( "Carreta rota" ), NuiRect( -1.0, -1.0, 380.0, 210.0 ),
+        JsonBool( FALSE ), JsonNull(), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) );
+    SetLocalObject( pc, "CARofrece", npc );
+    NuiCreate( pc, win, "qst_car" );
+}
+
+// Desde qst_nui
+void CAR_onNui();
+void CAR_onNui() {
+    object pc = NuiGetEventPlayer();
+    int nTok = NuiGetEventWindow();
+    if( NuiGetWindowId( pc, nTok ) != "qst_car" || NuiGetEventType() != "click" )
+        return;
+    string sBoton = NuiGetEventElement();
+    if( sBoton != "car_si" && sBoton != "car_no" )
+        return;
+    NuiDestroy( pc, nTok );
+    object npc = GetLocalObject( pc, "CARofrece" );
+    object area = GetArea( npc );
+    if( !GetIsObjectValid( npc ) || GetArea( pc ) != area || GetLocalInt( area, "CARfase" ) != 0 )
+        return;
+    SetLocalInt( area, "CARseg", 0 );
+    if( sBoton == "car_si" ) {
+        SetLocalInt( area, "CARfase", 1 );
+        AssignCommand( npc, SpeakString( "¡Gracias! ¡Atentos, que ahí vienen!" ) );
+    }
+    else {
+        SetLocalInt( area, "CARfase", 3 );
+        AssignCommand( npc, SpeakString( "¡No nos dejen así, por favor...!" ) );
+    }
+}
+
+// Cada segundo. OBJECT_SELF = area.
+void CAR_pulso( string sId ) {
+    object area = OBJECT_SELF;
+    if( GetLocalString( area, "CARid" ) != sId )
+        return;
+    object npc = GetLocalObject( area, "CARnpc" );
+    int nFase = GetLocalInt( area, "CARfase" ); // 0 ofrece, 1 ataque, 2 terminado, 3 rechazado
+    if( nFase == 2 )
+        return;
+    if( !GetIsObjectValid( npc ) || GetIsDead( npc ) ) {
+        CAR_fallar( area, "El mercader murió: la carreta se ha perdido." );
+        return;
+    }
+    int nVacio = GetIsObjectValid( CAR_pjCercano( area, npc ) ) ? 0 : GetLocalInt( area, "CARvacio" ) + 1;
+    SetLocalInt( area, "CARvacio", nVacio );
+    AssignCommand( area, DelayCommand( 1.0, CAR_pulso( sId ) ) );
+    int nSeg = GetLocalInt( area, "CARseg" ) + 1;
+    SetLocalInt( area, "CARseg", nSeg );
+
+    object m = GetFirstPC();
+    while( GetIsObjectValid( m ) ) {
+        if( GetArea( m ) == area && !GetIsDM( m ) ) {
+            if( nFase != 3 )
+                SetLocalString( m, "CARvio", sId ); // estuvo en esta carreta
+            if( nFase == 0 ) { // CR = nivel de la party presente (con fantasmas), con tope; si llegan mas, sube
+                int nParty = CAR_nivelParty( m, area );
+                if( nParty > CAR_NIVEL_MAX )
+                    nParty = CAR_NIVEL_MAX;
+                if( nParty > GetLocalInt( area, "CARgrupo" ) )
+                    SetLocalInt( area, "CARgrupo", nParty );
+            }
+        }
+        m = GetNextPC();
+    }
+
+    if( nFase == 0 ) {
+        object pc = CAR_pjCercano( area, npc );
+        if( !GetLocalInt( area, "CARllamo" ) && GetIsObjectValid( pc ) && GetDistanceBetween( npc, pc ) <= CAR_DIST_EMPIEZA ) {
+            SetLocalInt( area, "CARllamo", TRUE );
+            AssignCommand( npc, SpeakString( "¡Por favor, ayúdanos!" ) );
+            CAR_ofrecer( pc, npc );
+        }
+        else if( nSeg > 600 || nVacio > 90 )
+            CAR_limpiar( area, FALSE );
+        return;
+    }
+    if( nFase == 3 ) { // cuando ya nadie los ve
+        int bVisto = FALSE;
+        object pc = GetFirstPC();
+        while( GetIsObjectValid( pc ) ) {
+            if( GetArea( pc ) == area && !GetIsDM( pc ) && GetDistanceBetween( npc, pc ) < CAR_LEJOS && LineOfSightObject( pc, npc ) )
+                bVisto = TRUE;
+            pc = GetNextPC();
+        }
+        if( !bVisto )
+            CAR_matanza( area );
+        return;
+    }
+
+    if( nVacio > 30 ) {
+        CAR_fallar( area, "Abandonaron la carreta." );
+        return;
+    }
+    // cosas que llevaba alguien que murio o se fue
+    int k;
+    for( k = 0; k < CAR_COSAS; k++ ) {
+        if( GetLocalInt( area, CAR_k( k ) + "e" ) != CAR_LLEVADA )
+            continue;
+        object p = GetLocalObject( area, CAR_k( k ) + "p" );
+        if( !GetIsObjectValid( p ) || GetIsDead( p ) || GetArea( p ) != area )
+            CAR_soltar( area, k );
+        else
+            SetLocalLocation( area, CAR_k( k ) + "l", GetLocation( p ) );
+    }
+
+    int bArreglada = GetLocalInt( area, "CARarreglada" );
+    int nOleadas = GetLocalInt( area, "CARoleadas" );
+    if( nOleadas < CAR_OLEADAS_MAX && nSeg >= CAR_PRIMERA + CAR_CADA * nOleadas && ( nOleadas < CAR_OLEADAS_MIN || !bArreglada ) ) {
+        nOleadas++;
+        SetLocalInt( area, "CARoleadas", nOleadas );
+        CAR_oleada( area, nOleadas );
+    }
+
+    int i, nTrabajan = 0;
+    for( i = 0; i < 5; i++ ) {
+        object w = CAR_trabajador( area, i );
+        if( GetIsObjectValid( w ) )
+            nTrabajan += CAR_defensor( area, w, i, bArreglada );
+    }
+    if( !bArreglada && nTrabajan > 0 ) {
+        float fAntes = GetLocalFloat( area, "CARavance" );
+        float fAhora = fAntes + 1.0 / IntToFloat( CAR_ARREGLO + CAR_ARREGLO_FALTA * ( 5 - nTrabajan ) );
+        SetLocalFloat( area, "CARavance", fAhora );
+        if( fAhora >= 1.0 ) {
+            SetLocalInt( area, "CARarreglada", TRUE );
+            SetObjectVisualTransform( GetLocalObject( area, "CARcarreta" ), OBJECT_VISUAL_TRANSFORM_ROTATE_X, 0.0 );
+            AssignCommand( npc, SpeakString( "¡La rueda ya está! ¡Carguen todo, rápido!" ) );
+            CAR_aviso( area, "La carreta está arreglada: hay que cargar las cosas." );
+        }
+        else if( FloatToInt( fAntes * 4.0 ) != FloatToInt( fAhora * 4.0 ) )
+            CAR_aviso( area, "Arreglo de la carreta: " + IntToString( 25 * FloatToInt( fAhora * 4.0 ) ) + " %." );
+    }
+
+    int n = GetLocalInt( area, "CARen" );
+    int nVivos = 0;
+    for( i = 0; i < n; i++ ) {
+        object e = GetLocalObject( area, "CARe" + IntToString( i ) );
+        if( !GetIsObjectValid( e ) || GetIsDead( e ) )
+            continue;
+        nVivos++;
+        if( GetLocalInt( e, "CARladron" ) )
+            CAR_ladron( area, e );
+        else
+            CAR_atacante( area, e );
+    }
+
+    int bNadaSuelto = CAR_cuantas( area, CAR_SUELO ) + CAR_cuantas( area, CAR_LLEVADA ) == 0;
+    bArreglada = GetLocalInt( area, "CARarreglada" );
+    if( bArreglada && nVivos == 0 && nOleadas >= CAR_OLEADAS_MIN && ( bNadaSuelto || nSeg >= CAR_LIMITE ) ) {
+        SetLocalInt( area, "CARfase", 2 );
+        CAR_exito( area );
+    }
+    else {
+        if( nVivos > 0 && nSeg >= CAR_LIMITE )
+            CAR_huir( area );
+        else if( nSeg >= CAR_LIMITE )
+            CAR_fallar( area, "Se acabó el tiempo y la carreta queda abandonada." );
+    }
+}
+
+// Clic en una cosa o en la carreta (qst_car_obj)
+void CAR_usar( object o, object pc );
+void CAR_usar( object o, object pc ) {
+    object area = GetArea( o );
+    if( GetLocalString( area, "CARid" ) == "" || !GetIsPC( pc ) || GetIsDead( pc ) )
+        return;
+    int k = GetLocalInt( pc, "CARlleva" ) - 1;
+    if( k >= 0 && ( GetLocalObject( area, CAR_k( k ) + "p" ) != pc || GetLocalInt( area, CAR_k( k ) + "e" ) != CAR_LLEVADA ) )
+        k = -1; // resto de una carreta anterior
+    int nCosa = GetLocalInt( o, "CARcosa" ) - 1;
+    if( nCosa >= 0 ) {
+        if( k >= 0 )
+            SendMessageToPC( pc, "Ya cargas con algo: déjalo en la carreta." );
+        else {
+            CAR_levantar( area, pc, nCosa );
+            SendMessageToPC( pc, "Pesa muchísimo. Usa la carreta para dejarlo." );
+        }
+        return;
+    }
+    if( k >= 0 ) {
+        if( GetLocalInt( area, "CARarreglada" ) ) {
+            CAR_cargar( area, k );
+            SendMessageToPC( pc, "Cargado. Van " + IntToString( CAR_cuantas( area, CAR_CARGADA ) ) + " de " + IntToString( CAR_COSAS ) + "." );
+        }
+        else {
+            CAR_soltar( area, k );
+            SendMessageToPC( pc, "Lo dejas junto a la carreta; todavía no se puede cargar." );
+        }
+        return;
+    }
+    SendMessageToPC( pc, GetLocalInt( area, "CARarreglada" ) ? "La carreta está lista para cargar." :
+        "La rueda está rota. Arreglo: " + IntToString( FloatToInt( GetLocalFloat( area, "CARavance" ) * 100.0 ) ) + " %." );
+}
+
+/////////////////////////////////////// armado //////////////////////////////////////////
+
+// Transicion (puerta o disparador con destino) mas cercana a 'l'; OBJECT_INVALID si no hay
+object CAR_transicion( object area, location l );
+object CAR_transicion( object area, location l ) {
+    object oMejor = OBJECT_INVALID;
+    float fMejor = 100000.0;
+    object o = GetFirstObjectInArea( area );
+    while( GetIsObjectValid( o ) ) {
+        int t = GetObjectType( o );
+        if( ( t == OBJECT_TYPE_DOOR || t == OBJECT_TYPE_TRIGGER ) && GetIsObjectValid( GetTransitionTarget( o ) ) ) {
+            vector a = GetPosition( o );
+            vector b = GetPositionFromLocation( l );
+            a.z = b.z;
+            float d = VectorMagnitude( a - b );
+            if( d < fMejor ) {
+                fMejor = d;
+                oMejor = o;
+            }
+        }
+        o = GetNextObjectInArea( area );
+    }
+    return oMejor;
+}
+
+int CAR_crear( object area, object pc );
+int CAR_crear( object area, object pc ) {
+    location lPc = GetLocation( pc );
+    location lCarreta;
+    object oSalida = OBJECT_INVALID;
+    float fAdel, fLado;
+    int bOk = FALSE;
+    int k;
+    for( k = 0; k < 24 && !bOk; k++ ) {
+        fAdel = 12.0 + 3.0 * IntToFloat( k / 3 ); // AMB_lugarBueno suma 20 m
+        fLado = k % 3 == 0 ? 0.0 : ( k % 3 == 1 ? 3.0 : -3.0 );
+        if( !AMB_lugarBueno( lPc, fAdel, fLado ) )
+            continue;
+        lCarreta = AMB_enSuelo( lPc, 20.0 + fAdel, fLado, 180.0 );
+        oSalida = CAR_transicion( area, lCarreta );
+        if( !GetIsObjectValid( oSalida ) )
+            break;
+        vector a = GetPosition( oSalida );
+        vector b = GetPositionFromLocation( lCarreta );
+        a.z = b.z;
+        bOk = VectorMagnitude( a - b ) >= CAR_DIST_SALIDA;
+    }
+    if( !bOk ) {
+        AMB_log( area, "carreta rota: NO sale, sin lugar parejo a " + IntToString( FloatToInt( CAR_DIST_SALIDA ) ) + " m de las transiciones" );
+        return FALSE;
+    }
+    string sId = "CAR" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
+    int nNivel = CAR_nivelParty( pc, area );
+    if( nNivel > CAR_NIVEL_MAX )
+        nNivel = CAR_NIVEL_MAX;
+    // los guardias son flojos a proposito: CR de los ladrones (grupo -3)
+    int n = AMB_crearMercenarios( area, sId, lPc, nNivel > 4 ? nNivel - 3 : 1 );
+    if( n < 3 ) {
+        AMB_log( area, "carreta rota: NO sale, solo se crearon " + IntToString( n ) + " guardias" );
+        QST_deshacerZona( area, TRUE );
+        return FALSE;
+    }
+    object npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, AMB_enSuelo( lPc, 18.0 + fAdel, 2.0 + fLado, 180.0 ), FALSE, "CARmercader" );
+    object oCarreta = CreateObject( OBJECT_TYPE_PLACEABLE, AMB_CARRETA, lCarreta );
+    if( !GetIsObjectValid( npc ) || !GetIsObjectValid( oCarreta ) ) {
+        AMB_log( area, "carreta rota: NO sale, fallo la creacion del mercader o la carreta" );
+        DestroyObject( npc );
+        DestroyObject( oCarreta );
+        QST_deshacerZona( area, TRUE );
+        return FALSE;
+    }
+    int i;
+    for( i = 0; i < n; i++ ) {
+        object c = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        ChangeToStandardFaction( c, STANDARD_FACTION_MERCHANT );
+        SetName( c, "Guardia de la carreta" );
+        TakeGoldFromCreature( GetGold( c ), c, TRUE );
+        int nSlot;
+        for( nSlot = 0; nSlot < NUM_INVENTORY_SLOTS; nSlot++ )
+            SetDroppableFlag( GetItemInSlot( nSlot, c ), FALSE );
+        object it = GetFirstItemInInventory( c );
+        while( GetIsObjectValid( it ) ) {
+            SetDroppableFlag( it, FALSE );
+            it = GetNextItemInInventory( c );
+        }
+        AssignCommand( c, ActionMoveToLocation( AMB_enSuelo( lCarreta, i < 2 ? 3.0 : -3.0, i % 2 == 0 ? 2.0 : -2.0, 0.0 ) ) );
+    }
+    SetName( npc, "Mercader" );
+    AMB_sinIA( npc, "" );
+    SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_car_obj" );
+    ChangeToStandardFaction( npc, STANDARD_FACTION_MERCHANT );
+    SetLocalString( npc, "AMBid", sId );
+    SetLocalInt( npc, "INFcivil", TRUE ); // matarlo da infamia
+    SetLocalObject( npc, "AMBcarreta", oCarreta );
+    // aguante: unos 10 puntos de golpe por nivel del grupo (temporales: se ven en la barra igual)
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, SupernaturalEffect( EffectTemporaryHitpoints( 30 + 10 * nNivel ) ), npc );
+    SetPlotFlag( oCarreta, TRUE );
+    SetUseableFlag( oCarreta, TRUE );
+    SetEventScript( oCarreta, EVENT_SCRIPT_PLACEABLE_ON_USED, "qst_car_obj" );
+    RDO_noTrabar( oCarreta );
+    SetName( oCarreta, "Carreta rota" );
+    SetObjectVisualTransform( oCarreta, OBJECT_VISUAL_TRANSFORM_ROTATE_X, 15.0 );
+    SetLocalString( area, "CARid", sId );
+    SetLocalObject( area, "CARnpc", npc );
+    SetLocalObject( area, "CARcarreta", oCarreta );
+    DeleteLocalInt( area, "CARfase" );
+    DeleteLocalInt( area, "CARseg" );
+    DeleteLocalInt( area, "CARvacio" );
+    DeleteLocalInt( area, "CARoleadas" );
+    DeleteLocalInt( area, "CARarreglada" );
+    DeleteLocalInt( area, "CARjefeHecho" );
+    DeleteLocalInt( area, "CARllamo" );
+    SetLocalInt( area, "CARgrupo", nNivel );
+    SetLocalInt( area, "CARtipo", Random( 4 ) );
+    DeleteLocalFloat( area, "CARavance" );
+    for( k = 0; k < CAR_COSAS; k++ ) {
+        float fAng = 60.0 * IntToFloat( k );
+        CAR_cosaAlSuelo( area, k, AMB_enSuelo( lCarreta, 4.5 * cos( fAng ), 4.5 * sin( fAng ), 0.0 ) );
+    }
+    // los bichos entran por la transicion mas cercana (o por donde entro el PJ), un par de metros hacia adentro
+    vector s = GetIsObjectValid( oSalida ) ? GetPosition( oSalida ) : GetPosition( pc );
+    vector c = GetPositionFromLocation( lCarreta );
+    s = s + VectorNormalize( c - s ) * 3.0;
+    location lSalida = Location( area, s, 0.0 );
+    s.z = GetGroundHeight( lSalida );
+    SetLocalLocation( area, "CARsalida", Location( area, s, 0.0 ) );
+    AssignCommand( npc, SpeakString( "¡Eh! ¡Aquí, por favor! ¡Necesito ayuda!" ) );
+    AssignCommand( area, DelayCommand( 1.0, CAR_pulso( sId ) ) );
+    AMB_log( area, "carreta rota: SALE con " + IntToString( n ) + " guardias" );
+    return TRUE;
+}
+
+// Desde qst_nino_enter, antes del mercader ambulante: solo para forzarla (/quest 6 2, subtipo del mercader). El sorteo esta en AMB_onEnter.
+int CAR_onEnter( object area, object pc );
+int CAR_onEnter( object area, object pc ) {
+    if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) || !AMB_esRuta( area ) )
+        return FALSE;
+    int nTipo = 0;
+    if( QST_esDebug( pc ) ) {
+        QST_dbgLeer( pc );
+        nTipo = GetLocalInt( pc, "QSTdbgTipo" );
+    }
+    if( nTipo != 6 || GetLocalInt( pc, "QSTdbgSub" ) != 2 )
+        return FALSE;
+    string sNo = "";
+    if( GetLocalString( area, RS_sge_PN ) == "" ) sNo = "el area no tiene SGE";
+    else if( GetLocalInt( area, "QSTciudad" ) || GetLocalInt( area, "seguro" ) ) sNo = "es ciudad o lugar seguro";
+    else if( GetLocalString( area, "QSTid" ) != "" || GetLocalString( area, "CARid" ) != "" ) sNo = "el area tiene otra mision";
+    else if( GetLocalInt( area, "QSTcazaAlt" ) || GetLocalInt( area, "QSTescApag" ) || GetLocalString( area, "TABid" ) != "" ) sNo = "el area tiene caceria, escolta o evento";
+    else if( GetIsObjectValid( GetLocalObject( area, "NINnino" ) ) ) sNo = "esta el nino perdido";
+    else if( GetLocalInt( area, RS_estado_VN ) != RS_Estado_PASIVO ) sNo = "el area no esta vacia";
+    if( sNo != "" ) {
+        QST_dbg( pc, "carreta rota: no sale, " + sNo );
+        return FALSE;
+    }
+    return CAR_crear( area, pc );
+}

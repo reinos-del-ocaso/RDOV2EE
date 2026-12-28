@@ -678,6 +678,28 @@ _i=int(_out('classes').rows[100]['description'])-B0
 _f,_sn,_ln,_t=newtlk[_i]; _t=_t.decode('cp1252')
 _t=_t.replace('Lore 15 ranks','Knowledge (Arcana) 15 ranks').replace('* Mastery of Elements:','* Mastery of Counterspelling: When the Archmage counterspells a spell, it is turned back: hostile spells hit the original caster, helpful ones the Archmage. Requires 7th-level arcane spells and permanently costs one 7th-level slot.\n* Mastery of Elements:')
 newtlk[_i]=(_f,_sn,_ln,_t.encode('cp1252'))
+# (12/2026) Requisitos de las descripciones de clase: lo que de verdad piden las tablas.
+_REQ=[
+ (90506,'Feats: Cleave, Endurance, Power Attack','Feats: Cleave, Toughness (Dureza), Power Attack'),
+ (90506,'Skills: Intimidate (8 ranks), Lore (2 ranks), Perform (2 ranks)','Skills: Intimidar (8 ranks)'),
+ (90534,'Concentration (4 ranks), Spellcraft (8 ranks), Lore (8 ranks), Persuade (2 ranks).','Concentración (4 ranks), Conocimiento de Conjuros (8 ranks), Saber (Arcano) (8 ranks), Diplomacia (2 ranks).'),
+ (90535,'Skills: Lore (6 ranks).','Skills: Saber (Arcano) (6 ranks).'),
+ (90536,'Skills: Lore (8 ranks).','Skills: Saber (Los Planos) (6 ranks).'),
+ (90572,'Base Attack Bonus: +8\nSkills: Lore 10 or more ranks','Skills: Saber (Los Planos) (5 ranks)'),
+ (90614,'Skills: Lore 7 ranks.','Skills: Saber (Naturaleza) (4 ranks).'),
+ (90688,'Feats: Dirty Fighting, Power Attack, Cleave.\nIntimidate: 3 Ranks.\nLore: 7 Ranks.','Feats: Power Attack, Cleave.\nSkills: Intimidar (3 ranks), Saber (Religión) (3 ranks), Supervivencia (4 ranks).'),
+ (90689,'Skills: Craft Weapon 5 ranks, Intimidate 5 ranks, Sense Motive 2 ranks.\nFeats: Iron Will\nSpecial: Must have one Rashemi Berserker Lodge feat (Ettercap, Great Stag, Ice Troll, Owlbear, Snow Tiger, or Wolf Berserker)','Skills: Fabricar Arma (5 ranks), Intimidar (3 ranks), Saber (Historia) (2 ranks), Concentración (2 ranks).\nFeats: Iron Will, Toughness (Dureza), Knockdown (Derribo).\nClass: Barbarian.'),
+ (90727,'Skills: Lore 4 ranks, Disable Trap 7, Open Lock 7.','Skills: Saber (Arcano) (4 ranks), Inutilizar Mecanismo (7 ranks), Escapismo (7 ranks), Descifrar Escrituras (7 ranks).'),
+ (90762,'Skills: Ride 5 ranks, Heal 5 ranks.\nFeats: Mounted Combat, Mounted Archery','Skills: Cabalgar (5 ranks), Trato con Animales (5 ranks).'),
+ (90763,'Skills: Concentration 10 ranks, Spellcraft 10 ranks.','Skills: Concentración (5 ranks), Conocimiento de Conjuros (5 ranks), Saber (Religión) (5 ranks).\nFeats: Spell Focus (Conjuration).\nWill save: +5 or higher.'),
+ (90507,'Skills: Lore (6 ranks), Concentration (6 ranks), Spellcraft (6 ranks).','Skills: Saber (Arcano) (6 ranks), Saber (Religión) (6 ranks).'),
+ (90772,'5 Ride','5 Cabalgar'),
+]
+for _k,_a,_z in _REQ:
+    _f,_sn,_ln,_t=newtlk[_k]; _s=_t.decode('cp1252').replace('\r\n','\n')
+    if _a in _s: newtlk[_k]=(_f,_sn,_ln,_s.replace(_a,_z).encode('cp1252'))
+    else: print('requisitos: no encontrado',_k,_a[:40])
+
 # (12/2026) Volar dura 1 minuto por nivel (sp_fly).
 for _k,(_f,_sn,_ln,_t) in enumerate(newtlk):
     if b'La criatura tocada gana 33% de velocidad' in _t: newtlk[_k]=(_f,_sn,_ln,_t.replace('1 asalto por nivel de lanzador'.encode('cp1252'),b'1 minuto por nivel de lanzador'))
@@ -709,6 +731,12 @@ for p in glob.glob(OUT+'/cls_feat_*.2da'):
         # Van primeras: el juego descarta filas del final por cada dote sin nombre que haya en la tabla.
         f=dict(f); f.update(featlabel='FEAT_FLY',featindex='27133',grantedonlevel='99'); q.insert(0,f)
     t.rows=dict(enumerate(q)); t.write(p)
+
+# (12/2026) Orc Warlord: pide Cabalgar 5, como dice su texto (la tabla de PRC pide Provocar).
+t=Tab(OUT+'/cls_pres_orcwar.2da')
+for r in t.rows.values():
+    if r.get('reqtype')=='SKILL' and r.get('reqparam1')=='18': r['label']='Ride'; r['reqparam1']='36'
+t.write(OUT+'/cls_pres_orcwar.2da')
 
 # (12/2026) Estilos de combate variados (2892, ACP): los estilos se cambian desde el menu de oficios; ninguna clase la da.
 _q=[]

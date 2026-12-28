@@ -4,6 +4,16 @@
 #include "x2_inc_switches"
 void main() {
     Troll_onSpellHook();
+    // (12/2026) encargos del tablon: con la carga encima y sobrecargado no hay teletransporte
+    if( Get2DAString( "spells", "ImpactScript", GetSpellId() ) == "sp_teleport" ) {
+        ExecuteScript( "qst_enc_tp", OBJECT_SELF );
+        if( GetLocalInt( GetModule(), "ENCbloqueo" ) ) {
+            DeleteLocalInt( GetModule(), "ENCbloqueo" );
+            SetModuleOverrideSpellScriptFinished();
+            SetExecutedScriptReturnValue( X2_EXECUTE_SCRIPT_END );
+            return;
+        }
+    }
     // (12/2026) nino perdido: si el que lleva al nino (que en realidad es un demonio) intenta teleportarse, se contrarresta (qst_nino_inc)
     if( GetIsObjectValid( GetLocalObject( OBJECT_SELF, "NINnino" ) ) && Get2DAString( "spells", "ImpactScript", GetSpellId() ) == "sp_teleport" ) {
         ExecuteScript( "qst_nino_tp", OBJECT_SELF );
