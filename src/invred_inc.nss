@@ -164,6 +164,7 @@ int InvRed_cantidad( object oItem )
     if (Item_getIsAmmo(oItem))
     {
         if (!Item_tieneItemAlgunaPropiedadPermanente(oItem)) return 0;
+        if (GetLocalInt(oItem, "MUNinf")) return 0; // (12/2026) municion infinita del motor
         if (FindSubString(GetName(oItem), IPS_PACKET_NAME_PREFIX) >= 0) return IPS_Item_getAmmoPacketStackSize(oItem);
         return GetItemStackSize(oItem);
     }

@@ -103,3 +103,9 @@ Puntos de una propiedad de factor 1 "+N" = `IPS_CURVA_FACTOR` 5,65 x N^`IPS_CURV
 - **Generacion** (`ips_rpg_inc.nss`, `ips_rtg_inc.nss`): cara de peso 20 en los dados de amuleto, anillo y cinturon (tambien en tiendas) y **solo si es la primera propiedad** (`numberOfPropertiesApplied == 0`), como fortificacion y las maldiciones: casi nunca sale.
 - **Forja** (`forja_inc.nss`): extraible y encantable como las demas; gema defensiva, nombre "Regeneracion +N", tipo de gema = el del objeto (amuleto, anillo o cinturon); el tope +3 vale tambien ahi.
 - Referencia del juego (tablas estandar, no las del servidor): regeneracion tiene multiplicador 2 en `itempropdef.2da` y usa `iprp_meleecost`, asi que en el juego +10 valdria ~400.000 de oro; el IPS no sigue eso.
+
+### Municion ilimitada y control de ilegales (28/12/2026, sin probar en el juego)
+El motor crea la municion de las armas con "municion ilimitada" desde los blueprints de `iprp_ammocost.2da` (columnas Arrow, Bolt, Bullet). No son del IPS: las +4 y +5 (99 unidades valen 6.732 y 12.078) se tiraban como ilegales y el resto se desequipaba con "debe ser convertido".
+- `Item_esMunicionInfinita( item, pj )` (`item_inc`): blueprint de esa tabla + arma del tipo empunada con la propiedad. `mod_onacquire` y `mod_onequip` la dejan pasar y la marcan (`Item_marcarMunicionInfinita`, local `MUNinf`, no se vende ni se suelta); `InvRed_cantidad` no la cuenta.
+- `mod_onunequip`: al guardar el arma se borra la que haya quedado (`Item_borrarMunicionInfinita`).
+- Si se agregan filas a `iprp_ammocost.2da`, sumar los blueprints en `Item_esMunicionDelMotor`.

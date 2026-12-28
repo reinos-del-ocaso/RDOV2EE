@@ -37,6 +37,10 @@ void main() {
     if( GetIsPC(oPC) && (!GetIsDM(oPC)) ) {
         if( IPS_Item_getIsAdept(oItem) )
             IPS_Subject_onEquip( oPC, oItem );
+        else if( Item_esMunicionInfinita( oItem, oPC ) )
+            Item_marcarMunicionInfinita( oItem ); // (12/2026) la crea el motor: ni ilegal ni "debe ser convertido"
+        else if( GetLocalInt( oItem, "MUNinf" ) )
+            DestroyObject( oItem ); // resto de esa municion sin el arma empunada
         else if( !Mod_esItemHabilitadoEquipar( oItem ) && !tieneEfectoPolymorph(oPC) ) {
             //Extension del control de items ilegales
             if( GetTag(oItem) != Tesoro_ITEM_TAG  &&  GetGoldPieceValue(oItem) > 3000 ) {
