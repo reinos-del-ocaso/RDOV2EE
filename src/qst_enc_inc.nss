@@ -6,7 +6,9 @@
 
 const int    ENC_TOTAL        = 14;     // cantidad de encargos definidos
 const int    ENC_PARTES       = 9;      // del 9 al 14: partes de criaturas (9-11 magos, 12-14 peleteros)
-const int    ENC_UNIDADES     = 40;     // puntos de CR por pedido: cada parte vale el CR propio de la criatura
+const int    ENC_UNIDADES     = 40;     // puntos de CR del peletero: cada pieza vale el CR propio de la criatura
+const int    ENC_UNIDADES_MAGO = 80;    // el mago pide el doble
+const int    ENC_PAGO_MAGO    = 3000;   // y paga el doble
 const int    ENC_CRIATURAS    = 5;      // criaturas distintas que pide cada pedido
 const int    ENC_FAMA_PARTE   = 4;      // por punto de CR
 const int    ENC_DURA_PARTES  = 172800; // un pedido de partes vence a los 2 dias y lo juntado se pudre
@@ -75,6 +77,12 @@ string ENC_item( int i ) {
     return "enc_cajon";
 }
 
+// oro por el pedido entero
+int ENC_pago( int i );
+int ENC_pago( int i ) {
+    return i >= ENC_PARTES && i < ENC_PARTES + 3 ? ENC_PAGO_MAGO : ENC_PAGO;
+}
+
 string ENC_titulo( int i );
 string ENC_titulo( int i ) {
     if( i >= ENC_PARTES ) {
@@ -117,7 +125,7 @@ string ENC_donde( string sPunto ) {
 
 int ENC_cantidad( int i );
 int ENC_cantidad( int i ) {
-    if( i >= ENC_PARTES ) return ENC_UNIDADES;
+    if( i >= ENC_PARTES ) return i < ENC_PARTES + 3 ? ENC_UNIDADES_MAGO : ENC_UNIDADES;
     return i == ENC_HIERBAS ? ENC_PLANTAS : ENC_BULTOS;
 }
 
@@ -291,8 +299,8 @@ string ENC_detalle( int i ) {
             sLista = GetStringRight( sLista, GetStringLength( sLista ) - p - 1 );
         }
         return ENC_titulo( i ) + ".\n\nSirve " + ( i < ENC_PARTES + 3 ? "un componente" : "la piel" ) + " de cualquiera de estas criaturas:" + sOut +
-            "\n\nFaltan " + IntToString( ENC_UNIDADES - ENC_campo( i, "entregado" ) ) + " de " + IntToString( ENC_UNIDADES ) +
-            " puntos de CR (cada pieza vale el CR de la criatura). Paga: " + IntToString( ENC_PAGO ) + " de oro por el pedido entero, según lo que entregues.\nEntregar en: " + ENC_donde( ENC_destino( i ) ) +
+            "\n\nFaltan " + IntToString( ENC_cantidad( i ) - ENC_campo( i, "entregado" ) ) + " de " + IntToString( ENC_cantidad( i ) ) +
+            " puntos de CR (cada pieza vale el CR de la criatura). Paga: " + IntToString( ENC_pago( i ) ) + " de oro por el pedido entero, según lo que entregues.\nEntregar en: " + ENC_donde( ENC_destino( i ) ) +
             ".\nCaen en tu mochila al matarlas con el encargo aceptado. Cuando el pedido vence, se pudren.";
     }
     int nFalta = ENC_cantidad( i ) - ENC_campo( i, "entregado" );
@@ -659,7 +667,7 @@ void ENC_soltarParte( object pc, object cri ) {
                 n += GetLocalInt( it, "ENCcr" );
             it = GetNextItemInInventory( pc );
         }
-        if( n >= ENC_UNIDADES )
+        if( n >= ENC_cantidad( i ) )
             continue; // ya junto todo lo que faltaba: deja de caer
         object nuevo = CreateItemOnObject( ENC_item( i ), pc, 1, ENC_TAGP );
         if( !GetIsObjectValid( nuevo ) || GetItemPossessor( nuevo ) != pc ) {
@@ -675,7 +683,7 @@ void ENC_soltarParte( object pc, object cri ) {
         SetPlotFlag( nuevo, TRUE );
         SetLocalInt( nuevo, "ENCid", i );
         SetLocalInt( nuevo, "ENCciclo", ENC_campo( i, "ciclo" ) );
-        SendMessageToPC( pc, "Recoges: " + sParte + ENC_limpio( sNombre ) + " (" + IntToString( n + nCr ) + "/" + IntToString( ENC_UNIDADES ) + " de CR)." );
+        SendMessageToPC( pc, "Recoges: " + sParte + ENC_limpio( sNombre ) + " (" + IntToString( n + nCr ) + "/" + IntToString( ENC_cantidad( i ) ) + " de CR)." );
         return;
     }
 }
@@ -701,7 +709,7 @@ int ENC_entregar( object pc, object npc, string sPunto ) {
             int nHecho = nAntes + nVale;
             ENC_poner( i, "entregado", nHecho );
             nEnt++;
-            nOro += ENC_PAGO * nHecho / ENC_cantidad( i ) - ENC_PAGO * nAntes / ENC_cantidad( i ); // el total siempre da ENC_PAGO
+            nOro += ENC_pago( i ) * nHecho / ENC_cantidad( i ) - ENC_pago( i ) * nAntes / ENC_cantidad( i ); // el total siempre da ENC_pago
             nFama += nVale * ( i >= ENC_PARTES ? ENC_FAMA_PARTE : i == ENC_HIERBAS ? ENC_FAMA_PLANTA : ENC_FAMA_BULTO );
             if( nHecho >= ENC_cantidad( i ) ) {
                 ENC_cerrar( i );

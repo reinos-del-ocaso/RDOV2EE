@@ -218,5 +218,5 @@ Scripts: `qst_enc_inc` (todo), `qst_enc_npc` (hablar/usar), `qst_enc_abrir` (`/q
 
 - 9-11 magos y 12-14 peleteros de Benzor, Brosna y Tobaro. Se aceptan en el tablon; entrega a un "Aprendiz" junto al vendedor.
 - Cada pedido sortea 5 criaturas de `qst_enc_lista` (generado: SGE a 10 mapas o menos del vendedor, CR declarado 1-10; magos: alimanas, bestias magicas, aberraciones, dragones, elementales, fatas, cienos, ajenos; peleteros: animales y bestias). Coincide por nombre original del blueprint. Si cambian los SGE hay que regenerar la lista.
-- Se piden 40 puntos de CR (`GetChallengeRating` de la criatura muerta); 1500 de oro en total, proporcional. Items `enc_parte` / `enc_piel` (tag `ENCparte`, sin peso), uno por muerte (`spc_cre_ondeath` -> `qst_enc_muerte`), solo a quien acepto; dejan de caer al juntar lo que falta.
+- Puntos de CR (`GetChallengeRating` de la criatura muerta): peletero 40 por 1500 de oro, mago 80 por 3000, proporcional. Items `enc_parte` / `enc_piel` (tag `ENCparte`, sin peso), uno por muerte (`spc_cre_ondeath` -> `qst_enc_muerte`), solo a quien acepto; dejan de caer al juntar lo que falta.
 - El pedido vence a los 2 dias (tabla `enc_parte`): lo juntado se pudre. El baul personal y el cofre del gremio rechazan las partes.
