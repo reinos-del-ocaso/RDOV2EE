@@ -178,7 +178,8 @@ void main()
         // Comienza el heartbeat.
         DelayCommand( 8.0, CaArma_sincronizar( oPC ) ); // (12/2026) CA de armas dobles
         DelayCommand( 25.0, BatDotesRegistrar( oPC ) ); // (12/2026) dotes con usos diarios
-        DelayCommand( 26.0, BatDotesTopar( oPC ) ); // (12/2026) quita lo acumulado de mas
+        DelayCommand( 26.0, BatDotesTomarBlancos( oPC ) ); // (12/2026) sin maximo anotado: el que tenga
+        DelayCommand( 27.0, BatDotesTopar( oPC ) ); // (12/2026) quita lo acumulado de mas
         DelayCommand(30.0, ExecuteScript("heartbeat_pj", oPC));
 
       //  if( GetCampaignInt("PVP", "Assasin", oPC)==1)

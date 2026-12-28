@@ -22,7 +22,7 @@ const float BAT_DT_SEGUNDOS_HEARTBEAT   = 6.0;
 const float BAT_DT_CD_BASE              = 10.0;
 const int   BAT_DT_MAXIMO_USOS          = 200;  // mas que esto se considera infinito
 const int   BAT_DT_FILAS_SIN_NWNX       = 1200; // dotes que se revisan si NWNX no responde
-const string BAT_DT_DB            = "RDO_USOS"; // maximo real de cada dote de un PJ, fijado al descansar
+const string BAT_DT_DB            = "RDO_USOS"; // maximo de cada dote de un PJ + 1 (0 = en blanco)
 
 const string BAT_DT_CANTIDAD_VN   = "BAT_DT_N";
 const string BAT_DT_ID_VN         = "BAT_DT_ID_";   // + posicion en la lista
@@ -69,11 +69,11 @@ void BatDtAnotar( object oCriatura, int nDote, int nMaximo ) {
     if( nMaximo <= 0 || nMaximo > BAT_DT_MAXIMO_USOS )
         return;
     // En muchas dotes de PRC feat.2da trae un tope alto (10, 33, 50) y el script pone los usos reales:
-    // manda el maximo anotado en el ultimo descanso (BatDotesFijarMaximos).
+    // manda el maximo anotado (al entrar si estaba en blanco, y de nuevo en cada descanso).
     if( GetIsPC( oCriatura ) ) {
         int nReal = GetCampaignInt( BAT_DT_DB, "m" + IntToString( nDote ), oCriatura );
-        if( nReal > 0 && nReal < nMaximo )
-            nMaximo = nReal;
+        if( nReal > 0 && nReal - 1 < nMaximo )
+            nMaximo = nReal - 1;
     }
     int n = GetLocalInt( oCriatura, BAT_DT_CANTIDAD_VN );
     SetLocalInt( oCriatura, BAT_DT_ID_VN + IntToString( n ), nDote );
@@ -115,6 +115,26 @@ void BatDotesTopar( object oCriatura ) {
     }
 }
 
+// Al entrar: la dote sin maximo anotado toma como maximo lo que tenga (se corrige al descansar).
+void BatDotesTomarBlancos( object oPJ );
+void BatDotesTomarBlancos( object oPJ ) {
+    if( !GetIsObjectValid( oPJ ) || GetIsDM( oPJ ) )
+        return;
+    int n = GetLocalInt( oPJ, BAT_DT_CANTIDAD_VN );
+    int i;
+    for( i = 0; i < n; i++ ) {
+        int nDote = GetLocalInt( oPJ, BAT_DT_ID_VN + IntToString( i ) );
+        string sDote = IntToString( nDote );
+        if( GetCampaignInt( BAT_DT_DB, "m" + sDote, oPJ ) > 0 )
+            continue;
+        int nUsos = GetFeatRemainingUses( nDote, oPJ );
+        if( nUsos < 0 || nUsos > GetLocalInt( oPJ, BAT_DT_MAXIMO_VN + sDote ) )
+            continue;
+        SetLocalInt( oPJ, BAT_DT_MAXIMO_VN + sDote, nUsos );
+        SetCampaignInt( BAT_DT_DB, "m" + sDote, nUsos + 1, oPJ );
+    }
+}
+
 // Solo justo despues de descansar (rdo_usos): los usos que quedan SON el maximo de cada dote. Se anotan.
 void BatDotesFijarMaximos( object oPJ );
 void BatDotesFijarMaximos( object oPJ ) {
@@ -127,7 +147,7 @@ void BatDotesFijarMaximos( object oPJ ) {
         if( nUsos <= 0 || nUsos > BAT_DT_MAXIMO_USOS )
             continue;
         SetLocalInt( oPJ, BAT_DT_MAXIMO_VN + IntToString( nDote ), nUsos );
-        SetCampaignInt( BAT_DT_DB, "m" + IntToString( nDote ), nUsos, oPJ );
+        SetCampaignInt( BAT_DT_DB, "m" + IntToString( nDote ), nUsos + 1, oPJ );
     }
 }
 
