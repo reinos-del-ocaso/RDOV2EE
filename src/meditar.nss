@@ -24,6 +24,7 @@ void RestMeUp( int vidaAnterior, int temporizador )
         ForceRest( OBJECT_SELF ); DelayCommand( 2.0, ExecuteScript( "rdo_arcana", OBJECT_SELF ) );
         ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDamage( GetCurrentHitPoints(OBJECT_SELF) - vidaActual ), OBJECT_SELF );
         ExecuteScript("prc_rest", OBJECT_SELF);
+        DelayCommand( 4.0, ExecuteScript( "rdo_usos", OBJECT_SELF ) ); // (12/2026) maximos reales de las dotes
 
         // si se medita o duerme en un area segura que no esta en un poblado amigable, se pierde el 9% de la experiencia acumulada
         if( GetLocalInt( GetArea(OBJECT_SELF), SPC_seAplicaPenaDescanso_PN) ) {

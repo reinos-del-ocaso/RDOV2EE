@@ -148,6 +148,8 @@ void main()
     else if (activatedItemTag=="leno2")
         ExecuteScript("leno", activatedItem);
 
+    else if(activatedItemTag == "CARitem") // (12/2026) carreta rota: soltar la carga
+        ExecuteScript("qst_car_item", itemActivator);
     else if(activatedItemTag == "summon")
         AssignCommand(itemActivator, ActionStartConversation(OBJECT_SELF, "summon", TRUE, FALSE));
 

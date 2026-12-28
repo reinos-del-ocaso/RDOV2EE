@@ -79,6 +79,7 @@ void RestMeUp( int initialDamage ) {
             SetCampaignInt("PVP", "Assasin", 0, subject);
 
         ExecuteScript("prc_rest", subject);
+        DelayCommand( 4.0, ExecuteScript( "rdo_usos", subject ) ); // (12/2026) maximos reales de las dotes
         DelayCommand( 2.0, Competencias_onEnter( subject ) ); // (12/2026) PRC limpia la piel
         DelayCommand( 1.0, ExecuteScript( "rdo_durable", subject ) ); // (12/2026) Durable Form
         DelayCommand( 2.0, ExecuteScript( "rdo_arcana", subject ) ); // (12/2026) High Arcana  // ¿se debe aplicar solo a los PJs? Rta por dragoncin: no se

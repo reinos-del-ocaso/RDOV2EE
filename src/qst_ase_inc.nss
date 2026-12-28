@@ -438,10 +438,8 @@ void ASE_salvado( object area ) {
         return;
     AssignCommand( h, DelayCommand( 2.0, SetFacingPoint( GetPosition( pc ) ) ) );
     AssignCommand( h, DelayCommand( 2.5, SpeakString( "Gracias... ya me daba por " + ( GetGender( h ) == GENDER_FEMALE ? "muerta" : "muerto" ) + "..." ) ) );
-    if( GetDistanceBetween( pc, h ) <= 25.0 && !GetIsInCombat( pc ) )
-        AssignCommand( area, DelayCommand( 4.0, ASE_abrirPedido( pc, h ) ) );
-    else
-        AssignCommand( h, DelayCommand( 5.0, SpeakString( "Acércate, por favor... necesito pedirte algo." ) ) );
+    // la ventana solo con clic (ASE_hablar)
+    AssignCommand( h, DelayCommand( 5.0, SpeakString( "Acércate y háblame, por favor... necesito pedirte algo." ) ) );
 }
 
 /////////////////////////////// ventanas ///////////////////////////////////////
@@ -942,8 +940,7 @@ void ASE_pulso( string sId ) {
             object pc = GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC, lider, 1, CREATURE_TYPE_IS_ALIVE, TRUE );
             if( GetIsObjectValid( pc ) && !GetIsDM( pc ) && GetDistanceBetween( pc, lider ) <= ASE_DIST_ALTO && !QST_oculto( pc ) ) {
                 SetLocalInt( area, "ASEalto", TRUE );
-                AssignCommand( lider, SpeakString( "¡Alto ahí!" ) );
-                ASE_abrirAlto( pc, lider );
+                AssignCommand( lider, SpeakString( "¡Alto ahí! ¡Ven aquí y habla!" ) ); // la ventana solo con clic
                 return;
             }
         }
