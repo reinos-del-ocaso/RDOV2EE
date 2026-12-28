@@ -429,7 +429,9 @@ int AMB_onEnter( object area, object pc ) {
     }
     // (12/2026) subtipo: 1 de cada CAR_UNO_DE sale con la carreta rota (qst_car_inc); si no encuentra lugar, mercader normal.
     // Solo si el nivel de party (con fantasmas) no pasa de CAR_NIVEL_MAX.
-    if( nTipo != 6 && CAR_nivelParty( pc, area ) <= CAR_NIVEL_MAX && Random( CAR_UNO_DE ) == 0 && CAR_crear( area, pc ) )
+    // /quest 6 [sub]: 1 mercader normal, 2 carreta rota (CAR_onEnter); sin sub, el sorteo de siempre
+    int nSub = nTipo == 6 ? GetLocalInt( pc, "QSTdbgSub" ) : 0;
+    if( nSub == 0 && CAR_nivelParty( pc, area ) <= CAR_NIVEL_MAX && Random( CAR_UNO_DE ) == 0 && CAR_crear( area, pc ) )
         return TRUE;
     return AMB_crear( area, pc );
 }
