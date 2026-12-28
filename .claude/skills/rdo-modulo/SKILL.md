@@ -304,3 +304,16 @@ Publicar: la ventana `sub_inv` muestra solo lo del IPS y las gemas; un objeto si
 No hay contadores guardados: `InvRed_contar` recorre mochila (con contenedores) y ranuras 0..13 cada vez que se adquiere o equipa algo, y cuenta cada objeto una vez. Los contadores anteriores (sumar/restar en cada evento, con reglas distintas) contaban doble. Grupo de cada tipo base en `InvRed_grupo`, maximos `InvRed_MAXIMO_*`, cuanto suma cada objeto en `InvRed_cantidad` (municion y arrojadizas: solo magicas, por unidades; pociones: por unidades; resto: 1). Lo que se manda tirar lleva `InvRed_tirado` unos segundos para no contarlo.
 
 Balanza (12/2026): la ventana de un objeto ajeno muestra "X% -> Y%" y apaga Comprar/Pujar si pasaria del 100% (`SUB_previaCompra`, se recalcula al escribir la puja); `SUB_balanza` avisa el porcentaje al PJ conectado.
+
+## Ubicacion persistente del PJ (12/2026, sin probar en juego)
+
+- `rdo_lugar_inc.nss`: tabla `lugar` de la base de campana `rdo_lugar` (clave CD key + nombre; area por resref y tag). `RDO_lugarPulso` (heartbeat del PJ) guarda cada 30 s si se movio y cada 6 s en el ultimo minuto antes de un reinicio; `mod_onleave` guarda al salir; `Entradas_volver` (gatein) lo devuelve. Un lugar no valido nunca pisa al anterior. La base vieja `Lugares` se sigue escribiendo al salir y se usa de respaldo.
+- No buscar areas con `GetObjectByTag`: hay criaturas y puertas con el tag de un area; usar `RDO_lugarArea`. Las variables del PJ viajan en el `.bic`: una `location` u `object` guardada ahi no sirve despues de un reinicio.
+
+## Terreno y rastreo (12/2026, sin probar en juego)
+
+- `rdo_terreno_inc.nss`: terreno de las 869 areas (`RDO_terreno(area)`) y su dificultad (`RDO_terrenoCd`). Area nueva: agregarla a una lista o ponerle la variable de texto `RDOterreno`.
+- `rdo_huella_inc.nss`: cada PJ deja un punto por pulso (240, tabla `huella` en la base en memoria del modulo). Buscar huellas (dote 27152, script `rdo_huellas`, o `/huellas`) muestra el rastro de otros jugadores solo a quien lo busca (NWNX Visibility) y una ventana (`HUE_ventana`) con los grupos de criaturas del area y los rastros de jugadores, con boton Seguir (`HUE_onNui` en `qst_nui`; `HUE_caminar`).
+- La dote esta en el hak y el tlk (`Tools/prc8/huellas.py`); sin ese hak funciona solo `/huellas`.
+- `rdo_clima_inc.nss`: clima unico para todo el modulo (lluvia 3 % por hora del juego, 2d4 horas; 30 % tormenta). Tormenta: -4 a Avistar/Escuchar/Buscar y a ataques a distancia, y rayos en puntos al azar del mapa menos en ciudad (`CLI_tormenta`, `CLI_caenRayos`; los del conjuro van aparte en `sp_ctrlweather`). Lo cambian los conjuros de controlar el clima y el DM con `/clima`. Solo se actualizan las areas con jugadores: `CLI_alDia(area)` al entrar (`def_area_onenter`) y en el pulso del PJ. No usar `SetWeather` por area: se pisa en el proximo cambio.
+- `rdo_prueba_inc.nss`: modo de prueba. Un DM habilita su clave de CD con `/prueba`; despues, con su personaje, `/prueba` lo prende o apaga (`PRB_activo(pc)`). Lo usan huellas y clima; usarlo en sistemas nuevos.

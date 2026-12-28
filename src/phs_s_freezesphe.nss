@@ -52,7 +52,7 @@ void main()
     while(GetIsObjectValid(oTarget))
     {
         // PvP Check
-        if(!GetIsReactionTypeFriendly(oTarget, oCaster))
+        if(!CheckMasteryOfShapes(oCaster, oTarget) && !GetIsReactionTypeFriendly(oTarget, oCaster))
         {
             // Fire cast spell at event for the specified target
             PHS_SignalSpellCastAt(oTarget, PHS_SPELL_FREEZING_SPHERE);

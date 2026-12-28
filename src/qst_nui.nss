@@ -11,6 +11,7 @@
 #include "rdo_dios_inc"
 #include "rdo_rehacer_inc"
 #include "sub_inc"
+#include "rdo_huella_inc"
 void main() {
     QST_onNui();
     // (12/2026) boton de Canalizar conjuro (Spellsword)
@@ -27,5 +28,6 @@ void main() {
     FORJA_onNui();
     RDO_nombreOnNui();
     RDO_diosOnNui();
+    HUE_onNui(); // (12/2026) seguir un rastro
     RDO_rehacerOnNui(); // (12/2026) rehacer personajes anteriores a PRC8
 }

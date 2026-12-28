@@ -21,6 +21,7 @@ function to bypass characters without spells.
 //:://////////////////////////////////////////////
 
 #include "location_tools"
+#include "rdo_lugar_inc"
 #include "muerte_inc"
 //#include "ips_inc"
 #include "inventario_inc"
@@ -145,21 +146,11 @@ void Entradas_ajustarVida( object oPC )
 
 void Entradas_volver(object oPC)
 {
-    string sID = GetName(oPC);
-    if(GetStringLength(sID) > 25)
-        sID = GetStringLeft(sID, 25);
-
-    string locationAreaTag = GetCampaignString("Lugares", "area" + sID);;
-    if(locationAreaTag!="") {
-        object locationArea = GetObjectByTag(locationAreaTag);
-        if (locationArea != OBJECT_INVALID) {
-            vector locationPosition = GetCampaignVector("Lugares", "vector" + sID);
-            float locationFacing = GetCampaignFloat("Lugares", "mirando" + sID);
-            location pjLocation = Location(locationArea, locationPosition, locationFacing);
-
-            AssignCommand( oPC, Location_forcedJump( pjLocation ) );
-        }
-    }
+    location pjLocation = RDO_lugarLeer( oPC ); // (12/2026) ver rdo_lugar_inc
+    if( !GetIsObjectValid( GetAreaFromLocation( pjLocation ) ) )
+        return;
+    SetLocalLocation( oPC, RDO_LUGAR_VN, pjLocation ); // por si sale antes del primer pulso
+    AssignCommand( oPC, Location_forcedJump( pjLocation ) );
 }
 
 void CambiosIPS_ajustarOro( object oPC );

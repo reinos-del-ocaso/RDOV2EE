@@ -51,6 +51,7 @@ void main()
         {
                 if(GetAlignmentGoodEvil(oTarget) != ALIGNMENT_EVIL)
                 {
+                        if(!CheckMasteryOfShapes(oPC, oTarget)) // (12/2026) Dominio de las formas (archimago)
                         SPApplyEffectToObject(DURATION_TYPE_PERMANENT, eDark, oTarget);
                 }
                 

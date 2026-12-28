@@ -4,6 +4,7 @@ Spell Control Weather
 
 #include "x2_inc_spellhook"
 #include "rdo_spell_const"
+#include "rdo_clima_inc"
 
 const string ControlWeather_IS_STORM = "ControlWeather_IS_STORM";
 const int NATURE_CASTER_LEVEL = 10;
@@ -43,14 +44,6 @@ void DoStorm()
     }
 }
 
-void ResetWeather( float fDelay, int normalSkyBox );
-void ResetWeather( float fDelay, int normalSkyBox )
-{
-    DelayCommand((fDelay+2.0), SetWeather(OBJECT_SELF, WEATHER_USE_AREA_SETTINGS));
-    DelayCommand(fDelay, SetSkyBox(normalSkyBox, OBJECT_SELF));
-    DelayCommand(fDelay, DeleteLocalInt(OBJECT_SELF, ControlWeather_IS_STORM));
-}
-
 void main()
 {
     if (!X2PreSpellCastCode())
@@ -65,37 +58,24 @@ void main()
     {
         int nDuration = d12(2);
         nDuration *= (GetMetaMagicFeat()==METAMAGIC_EXTEND) ? 2 : 1;
-        float fDuration = HoursToSeconds(nDuration);
+        if (nDuration > CLIMA_MAX_CONJURO) nDuration = CLIMA_MAX_CONJURO;
 
-        int weatherType = WEATHER_USE_AREA_SETTINGS;
-        int skyBox = GetSkyBox(oArea);
+        // (12/2026) el clima es uno solo para todo el modulo (ver rdo_clima_inc)
+        int nTipo = CLIMA_DESPEJADO;
         int spellId = GetSpellId();
         switch (spellId) {
-            case SPELL_CONTROL_WEATHER_CLEAR:   weatherType = WEATHER_CLEAR;
-                                                skyBox = SKYBOX_GRASS_CLEAR;
-                                                break;
-            case SPELL_CONTROL_WEATHER_RAIN:    weatherType = WEATHER_RAIN;
-                                                skyBox = SKYBOX_GRASS_CLEAR;
-                                                break;
-            case SPELL_CONTROL_WEATHER_STORM:   weatherType = WEATHER_RAIN;
-                                                skyBox = SKYBOX_GRASS_STORM;
-                                                break;
-            case SPELL_CONTROL_WEATHER_SNOW:    weatherType = WEATHER_SNOW;
-                                                skyBox = SKYBOX_ICY;
-                                                break;
+            case SPELL_CONTROL_WEATHER_RAIN:    nTipo = CLIMA_LLUVIA;   break;
+            case SPELL_CONTROL_WEATHER_STORM:   nTipo = CLIMA_TORMENTA; break;
+            case SPELL_CONTROL_WEATHER_SNOW:    nTipo = CLIMA_NIEVE;    break;
         }
+        AssignCommand(GetModule(), DelayCommand(TurnsToSeconds(1), CLI_conjuro(nTipo, nDuration)));
 
-        int normalSkyBox = GetSkyBox(oArea);
-        DelayCommand(TurnsToSeconds(1), SetWeather(oArea, weatherType));
-        DelayCommand(TurnsToSeconds(1), SetSkyBox(skyBox, oArea));
-
-        AssignCommand(oArea, ResetWeather(fDuration, normalSkyBox));
-
-        // Si el conjurador pidio una tormenta, tirar rayos por todos lados
+        // Si el conjurador pidio una tormenta, tirar rayos en su area
         if (spellId==SPELL_CONTROL_WEATHER_STORM)
         {
             SetLocalInt(oArea, ControlWeather_IS_STORM, TRUE);
-            DelayCommand(TurnsToSeconds(1), AssignCommand(oArea, DoStorm()));
+            AssignCommand(oArea, DelayCommand(TurnsToSeconds(1), DoStorm()));
+            AssignCommand(oArea, DelayCommand(HoursToSeconds(nDuration), DeleteLocalInt(oArea, ControlWeather_IS_STORM)));
         }
         else
             DeleteLocalInt(oArea, ControlWeather_IS_STORM);

@@ -449,14 +449,38 @@ void IPS_ItemProperty_BonusSavingThrow_applySpecific( object item, object subjec
         }
     }
 }
+// (12/2026) La universal se ve en el objeto como "Universal", no como tres especificas.
+// Equipada solo suma lo que excede a los demas objetos: lo comun a las tres va como universal y el resto como especifica.
+void IPS_ItemProperty_BonusSavingThrow_applyUniversal( object item, object subject, int bonus ) {
+    int comun = bonus;
+    int tipo;
+    if( subject != OBJECT_INVALID ) {
+        for( tipo = IP_CONST_SAVEBASETYPE_FORTITUDE; tipo <= IP_CONST_SAVEBASETYPE_REFLEX; tipo++ ) {
+            int aumento = bonus - GetLocalInt( subject, "BonusSavingThrow" + IntToString(tipo) );
+            if( aumento < comun )
+                comun = aumento;
+        }
+    }
+    if( comun > 0 )
+        AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyBonusSavingThrowVsX( IP_CONST_SAVEVS_UNIVERSAL, comun ), item );
+    else
+        comun = 0;
+    if( subject != OBJECT_INVALID ) {
+        for( tipo = IP_CONST_SAVEBASETYPE_FORTITUDE; tipo <= IP_CONST_SAVEBASETYPE_REFLEX; tipo++ ) {
+            string maxBonusRef = "BonusSavingThrow" + IntToString(tipo);
+            int resto = bonus - GetLocalInt( subject, maxBonusRef ) - comun;
+            if( resto > 0 )
+                AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyBonusSavingThrow( tipo, resto ), item );
+            if( resto + comun > 0 )
+                SetLocalInt( subject, maxBonusRef, bonus );
+        }
+    }
+}
 void IPS_ItemProperty_BonusSavingThrow_apply( object item, object subject, string parameters ) {
     int saveBaseType = 9 - StringToInt( GetSubString( parameters, 0, 1 ) );
     int bonus = 99 - StringToInt( GetSubString( parameters, 1, 2 ) );
-    if( saveBaseType == IP_CONST_SAVEVS_UNIVERSAL ) {
-        IPS_ItemProperty_BonusSavingThrow_applySpecific( item, subject, IP_CONST_SAVEBASETYPE_FORTITUDE, bonus );
-        IPS_ItemProperty_BonusSavingThrow_applySpecific( item, subject, IP_CONST_SAVEBASETYPE_REFLEX, bonus );
-        IPS_ItemProperty_BonusSavingThrow_applySpecific( item, subject, IP_CONST_SAVEBASETYPE_WILL, bonus );
-    }
+    if( saveBaseType == IP_CONST_SAVEVS_UNIVERSAL )
+        IPS_ItemProperty_BonusSavingThrow_applyUniversal( item, subject, bonus );
     else
         IPS_ItemProperty_BonusSavingThrow_applySpecific( item, subject, saveBaseType, bonus );
 }
@@ -469,6 +493,8 @@ void IPS_ItemProperty_BonusSavingThrow_removeSpecific( object item, object subje
 void IPS_ItemProperty_BonusSavingThrow_remove( object item, object subject, string parameters ) {
     int saveBaseType = 9 - StringToInt( GetSubString( parameters, 0, 1 ) );
     if( saveBaseType == IP_CONST_SAVEVS_UNIVERSAL ) {
+        Item_removeProperty( item, ITEM_PROPERTY_SAVING_THROW_BONUS, IP_CONST_SAVEVS_UNIVERSAL );
+        // las especificas tambien: el resto de applyUniversal y los objetos de antes del cambio, que tenian las tres
         IPS_ItemProperty_BonusSavingThrow_removeSpecific( item, subject, IP_CONST_SAVEBASETYPE_FORTITUDE );
         IPS_ItemProperty_BonusSavingThrow_removeSpecific( item, subject, IP_CONST_SAVEBASETYPE_REFLEX );
         IPS_ItemProperty_BonusSavingThrow_removeSpecific( item, subject, IP_CONST_SAVEBASETYPE_WILL );

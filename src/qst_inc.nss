@@ -28,6 +28,7 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
   "visto" se suma al reloj (1/4). Se puede editar a mano con sqlite3.
 *********************************************************************************/
 
+#include "rdo_traba_inc"
 #include "XPW_inc"
 #include "RS_inc"
 #include "Area_generic"
@@ -530,6 +531,7 @@ void QST_grafoArea( object a ) {
     while( GetIsObjectValid( o ) ) {
         int nTipo = GetObjectType( o );
         string sTagO = GetStringLowerCase( GetTag( o ) );
+        RDO_noTrabar( o ); // puertas de paso, tablones y demas objetos de uso comun
         if( GetStringLeft( sTagO, 12 ) == "puertaciudad" || GetStringLeft( sTagO, 9 ) == "puertasur" )
             SetLocalInt( a, "QSTciudad", TRUE ); // area con ciudad: no sirve de destino de escolta
         if( nTipo == OBJECT_TYPE_PLACEABLE && GetStringLeft( sTagO, 7 ) == "tablon_" ) {
@@ -1260,6 +1262,7 @@ void QST_msjResultado( object pc );
 void QST_msjLimpiar( object holder );
 void QST_msjConversar( object pc, object npc );
 void QST_msjAvanzarEmboscada( object area, object pc );
+void QST_msjCruzarEmboscada( object area, object pc );
 void QST_escDespedir( object o );
 
 /////////////////////////////// NPC que ofrece //////////////////////////////////

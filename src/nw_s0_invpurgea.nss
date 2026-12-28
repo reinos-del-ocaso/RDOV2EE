@@ -50,6 +50,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables
     object oTarget = GetEnteringObject();
+    if(CheckMasteryOfShapes(GetAreaOfEffectCreator(), oTarget)) // (12/2026) Dominio de las formas (archimago)
+        { DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR"); return; }
 
     PRCRemoveAnySpellEffects(SPELL_IMPROVED_INVISIBILITY, oTarget);
     PRCRemoveAnySpellEffects(SPELL_INVISIBILITY, oTarget);

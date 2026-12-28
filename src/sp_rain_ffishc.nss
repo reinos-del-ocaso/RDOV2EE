@@ -15,6 +15,7 @@ void main()
         
         while(GetIsObjectValid(oTarget))
         {
+                if(!CheckMasteryOfShapes(GetAreaOfEffectCreator(), oTarget)) // (12/2026) Dominio de las formas (archimago)
                 SPApplyEffectToObject(DURATION_TYPE_INSTANT, PRCEffectDamage(oTarget, d3(1), DAMAGE_TYPE_BLUDGEONING), oTarget);
                 
                 oTarget = MyNextObjectInShape(SHAPE_SPHERE, 500.0f, lLoc, FALSE, OBJECT_TYPE_CREATURE);

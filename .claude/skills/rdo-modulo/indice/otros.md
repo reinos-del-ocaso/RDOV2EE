@@ -1,15 +1,14 @@
-# Indice de `otros` (generado de 1de3bf29; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 33d4f8b7; regenerar: `python3 -I scripts/rdo.py indice`)
 
-## heartbeat_inc.nss (118 lineas)
-_Dado que el acceso a la base de datos es lento, es mejor guardar | esto como variables locales y escribir la base de datos unicamente | en el evento OnClientLeave_
-incluye: pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, inc_ca_arma, aviso_reinicio, qst_inc
-- L22 `void heartbeat_controlVida(object oPC, string sID)`
-- L29 `void heartbeat_controlLugar(object oPC, string sID)`
-- L41 `void heartbeat_aplicarEfectos(object oPC)`
-- L59 `void heartbeat_sangrado(object oPC)`
-- L71 `void heartbeat_controlAlineamientos(object oPC, string sID)`
-- L84 `void heartbeat_adminPcExportation()`
-- L91 `void heartbeat_ejecutar()`
+## heartbeat_inc.nss (117 lineas)
+incluye: pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, rdo_clima_inc, qst_inc
+- L25 `void heartbeat_controlVida(object oPC, string sID)`
+- L32 `void heartbeat_controlLugar(object oPC, string sID)`
+- L40 `void heartbeat_aplicarEfectos(object oPC)`
+- L58 `void heartbeat_sangrado(object oPC)`
+- L70 `void heartbeat_controlAlineamientos(object oPC, string sID)`
+- L83 `void heartbeat_adminPcExportation()`
+- L90 `void heartbeat_ejecutar()`
 
 ## mercenario_inc.nss (437 lineas)
 _Mercenario include | Package: Generador de mercenarios - include | Autor: Inquisidor | Descripcion: Generacion de mercenarios contratables por PJs._
@@ -68,11 +67,11 @@ _This script handles the default behavior | that occurs when a player is dying. 
 incluye: prc_feat_const, prc_spell_const, prc_class_const, nw_i0_generic, domains_inc
 - L22 `void main()`
 
-## mod_onenter.nss (541 lineas)
+## mod_onenter.nss (545 lineas)
 incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, rdo_dios_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma, rdo_nomileg_inc, rdo_rehacer_inc, rdo_nwnx_inc
 - L42 `void main()`
-- L277 `void prepararPersonajeNivel1(object oPC)`
-- L467 `void darVaritas(object oPC)`
+- L281 `void prepararPersonajeNivel1(object oPC)`
+- L471 `void darVaritas(object oPC)`
 
 ## mod_onequip.nss (89 lineas)
 incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc, inc_ca_arma
@@ -82,26 +81,26 @@ incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias
 ## mod_onheartbeat.nss (9 lineas)
 - L5 `void main()`
 
-## mod_onleave.nss (63 lineas)
-incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc, rdo_nomileg_inc, rdo_rehacer_inc
-- L9 `void main()`
+## mod_onleave.nss (67 lineas)
+incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc, rdo_nomileg_inc, rdo_rehacer_inc, rdo_lugar_inc
+- L10 `void main()`
 
 ## mod_onlevelup.nss (36 lineas)
 incluye: deity_eventonlvl, reglasdelacasa, dmfi_voice_inc, rdo_clases_inc
 - L12 `void main()`
 
-## mod_onmoduleload.nss (184 lineas)
+## mod_onmoduleload.nss (185 lineas)
 _Put into: OnModuleLoad Event | This example script demonstrates how to tweak the | behavior of several subsystems in your module. | For more information, please check x2_inc_switches_
 incluye: x2_inc_switches, deity_onload, reglasdelacasa, item_inc, inventario_inc, ips_inc, ra_inc, nwnx_inc, muerte_inc, qst_inc
 - L49 `void main()`
 
-## mod_onplayerchat.nss (135 lineas)
+## mod_onplayerchat.nss (155 lineas)
 _Notas sobre este evento - by dragoncin | La idea de este evento es poder modificar el volumen y el texto de los mensajes | que escriban los jugadores. | Por ende, toda funcion que se ejecute y haga cambios sobre el mensaje debe_
-incluye: colors_inc, dmfi_voice_inc, volumectrl_inc, dmspy_inc, listener_inc, rdo_nom_ui, rdo_chat_inc
-- L40 `void main()`
-- L100 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
-- L125 `int GetIsOutOfCharacter(struct ChatMessage message)`
-- L130 `struct ChatMessage ColorOOC(struct ChatMessage message)`
+incluye: rdo_clima_inc, colors_inc, dmfi_voice_inc, volumectrl_inc, dmspy_inc, listener_inc, rdo_nom_ui, rdo_chat_inc
+- L41 `void main()`
+- L120 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
+- L145 `int GetIsOutOfCharacter(struct ChatMessage message)`
+- L150 `struct ChatMessage ColorOOC(struct ChatMessage message)`
 consts: SILENCED_MESSAGE, ASLEEP_MESSAGE, OUT_OF_CHARACTER_TAG
 
 ## mod_onrespawn.nss (97 lineas)

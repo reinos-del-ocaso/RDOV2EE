@@ -1,4 +1,4 @@
-# Indice de `ips` (generado de 1de3bf29; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `ips` (generado de 33d4f8b7; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## ips_basic_inc.nss (236 lineas)
 _Item Properties System | package: Item Properties System - low level include | Autor: Inquisidor | Descripcion: sistema manejador de propiedades de items._
@@ -152,7 +152,7 @@ incluye: ips_inc, ips_features_inc, cib_frente
 - L242 `void IPS_Pj_onModuleEnter(object subject)`
 - L264 `void IPS_Pj_onFugueEnter()`
 
-## ips_property_inc.nss (1663 lineas)
+## ips_property_inc.nss (1689 lineas)
 _Item Properties System | package: Item Properties System - item properties include | Autor: Inquisidor | Descripcion: sistema manejador de propiedades de items._
 incluye: ips_basic_inc, confuse_itf, mod_inc, spc_itf
 - L184 `string IPS_ItemProperty_build(int propertyIndex, int attributes, string parameters)`
@@ -186,71 +186,72 @@ incluye: ips_basic_inc, confuse_itf, mod_inc, spc_itf
 - L426 `void IPS_ItemProperty_AbilityBonus_remove(object item, object subject, string parameters)`
 - L436 `string IPS_ItemProperty_BonusSavingThrow_buildDescriptor(int saveBaseType, int bonus)`
 - L439 `void IPS_ItemProperty_BonusSavingThrow_applySpecific(object item, object subject, int saveBaseType, int bonus)`
-- L452 `void IPS_ItemProperty_BonusSavingThrow_apply(object item, object subject, string parameters)`
-- L463 `void IPS_ItemProperty_BonusSavingThrow_removeSpecific(object item, object subject, int saveBaseType)`
-- L469 `void IPS_ItemProperty_BonusSavingThrow_remove(object item, object subject, string parameters)`
-- L482 `string IPS_ItemProperty_ACBonus_buildDescriptor(int bonus)`
-- L485 `void IPS_ItemProperty_ACBonus_apply(object item, object subject, string parameters)`
-- L489 `void IPS_ItemProperty_ACBonus_remove(object item, object subject, string parameters)`
-- L495 `string IPS_ItemProperty_EnhancementBonus_buildDescriptor(int bonus)`
-- L498 `void IPS_ItemProperty_EnhancementBonus_apply(object item, object subject, string parameters)`
-- L502 `void IPS_ItemProperty_EnhancementBonus_remove(object item, object subject, string parameters)`
-- L509 `string IPS_ItemProperty_VampiricRegeneration_buildDescriptor(int amount)`
-- L512 `void IPS_ItemProperty_VampiricRegeneration_apply(object item, object subject, string parameters)`
-- L516 `void IPS_ItemProperty_VampiricRegeneration_remove(object item, object subject, string parameters)`
-- L523 `string IPS_ItemProperty_Regeneration_buildDescriptor(int amount)`
-- L526 `void IPS_ItemProperty_Regeneration_apply(object item, object subject, string parameters)`
-- L539 `void IPS_ItemProperty_Regeneration_remove(object item, object subject, string parameters)`
-- L549 `string IPS_ItemProperty_ExtraSlots_buildDescriptor(int paso, int nClase)`
-- L554 `int IPS_ExtraSlots_maximoDeClase(int nClase)`
-- L563 `int IPS_ExtraSlots_claseDe(object oPJ, int paso)`
-- L588 `string IPS_ExtraSlots_nombre(string parameters)`
-- L605 `void IPS_ItemProperty_ExtraSlots_apply(object item, object subject, string parameters)`
-- L624 `void IPS_ItemProperty_ExtraSlots_remove(object item, object subject, string parameters)`
-- L641 `string IPS_ItemProperty_MassiveCritical_buildDescriptor(int nivel)`
-- L645 `int IPS_ItemProperty_MassiveCritical_dados(int baseItemType, int nivel)`
-- L674 `void IPS_ItemProperty_MassiveCritical_apply(object item, object subject, string parameters)`
-- L678 `void IPS_ItemProperty_MassiveCritical_remove(object item, object subject, string parameters)`
-- L685 `string IPS_ItemProperty_SpellResistance_buildDescriptor(int nivel)`
-- L688 `void IPS_ItemProperty_SpellResistance_apply(object item, object subject, string parameters)`
-- L692 `void IPS_ItemProperty_SpellResistance_remove(object item, object subject, string parameters)`
-- L699 `string IPS_ItemProperty_UnlimitedAmmo_buildDescriptor(int ammoDamageId)`
-- L708 `void IPS_ItemProperty_UnlimitedAmmo_apply(object item, object subject, string parameters)`
-- L712 `void IPS_ItemProperty_UnlimitedAmmo_remove(object item, object subject, string parameters)`
-- L718 `string IPS_ItemProperty_SkillBonus_buildDescriptor(int skillId, int bonus)`
-- L721 `void IPS_ItemProperty_SkillBonus_apply(object item, object subject, string parameters)`
-- L737 `void IPS_ItemProperty_SkillBonus_remove(object item, object subject, string parameters)`
-- L748 `string IPS_ItemProperty_WeightReduction_buildDescriptor(int reductionIdx)`
-- L753 `string IPS_ItemProperty_WeightReduction_buildPorNivel(int nivel)`
-- L756 `void IPS_ItemProperty_WeightReduction_apply(object item, object subject, string parameters)`
-- L760 `void IPS_ItemProperty_WeightReduction_remove(object item, object subject, string parameters)`
-- L768 `string IPS_ItemProperty_DamageImmunityFisical_buildDescriptor(int damageType, int percentageIdx)`
-- L771 `void IPS_ItemProperty_DamageImmunityFisical_apply(object item, object subject, string parameters)`
-- L789 `void IPS_ItemProperty_DamageImmunityFisical_remove(object item, object subject, string parameters)`
-- L802 `string IPS_ItemProperty_DamageImmunityElemental_buildDescriptor(int damageType, int percentageIdx)`
-- L805 `void IPS_ItemProperty_DamageImmunityElemental_apply(object item, object subject, string parameters)`
-- L822 `void IPS_ItemProperty_DamageImmunityElemental_remove(object item, object subject, string parameters)`
-- L836 `string IPS_ItemProperty_Fortification_buildDescriptor(int percentageIdx)`
-- L839 `void IPS_ItemProperty_Fortification_routine(int percentage, int isOn)`
-- L854 `void IPS_ItemProperty_Fortification_apply(object item, object subject, string parameters)`
-- L869 `void IPS_ItemProperty_Fortification_remove(object item, object subject, string parameters)`
-- L873 `string IPS_ItemProperty_Fortification_inspect(object item, string parameters, int baseIdentifyDC, int subjectInspectSkill)`
-- L890 `string IPS_ItemProperty_ConfusionCurse_buildDescriptor()`
-- L893 `void IPS_ItemProperty_ConfusionCurse_routine(object item, int previousDamage, int wasUnderEffect)`
-- L942 `void IPS_ItemProperty_ConfusionCurse_startRuotine(object item, object subject)`
-- L1036 `string IPS_ItemProperty_HostilityCurse_buildDescriptor()`
-- L1040 `void IPS_ItemProperty_HostilityCurse_perform(object item, int willDc)`
-- L1065 `void IPS_ItemProperty_HostilityCurse_routine(object item, int willDc)`
-- L1121 `void IPS_ItemProperty_HostilityCurse_startRuotine(object item, object subject)`
-- L1220 `string IPS_ItemProperty_BloodlustCurse_buildDescriptor()`
-- L1226 `int IPS_ItemProperty_BloodlustCurse_limiteMinutos(object item, object subject)`
-- L1234 `void IPS_ItemProperty_BloodlustCurse_routine(object item)`
-- L1278 `void IPS_ItemProperty_BloodlustCurse_startRuotine(object item, object subject)`
-- L1362 `int IPS_ItemProperty_getAttributes(string propertyDescriptor)`
-- L1366 `void IPS_ItemProperty_apply(string itemProperty, object item, object subject)`
-- L1460 `void IPS_ItemProperty_remove(string itemProperty, object item, object subject)`
-- L1551 `string IPS_ItemProperty_inspect(string itemProperty, object item, int levelModifier, int inspectSkill)`
-- L1646 `void IPS_ItemProperty_removeCurse(string itemProperty, object item, object subject)`
+- L454 `void IPS_ItemProperty_BonusSavingThrow_applyUniversal(object item, object subject, int bonus)`
+- L479 `void IPS_ItemProperty_BonusSavingThrow_apply(object item, object subject, string parameters)`
+- L487 `void IPS_ItemProperty_BonusSavingThrow_removeSpecific(object item, object subject, int saveBaseType)`
+- L493 `void IPS_ItemProperty_BonusSavingThrow_remove(object item, object subject, string parameters)`
+- L508 `string IPS_ItemProperty_ACBonus_buildDescriptor(int bonus)`
+- L511 `void IPS_ItemProperty_ACBonus_apply(object item, object subject, string parameters)`
+- L515 `void IPS_ItemProperty_ACBonus_remove(object item, object subject, string parameters)`
+- L521 `string IPS_ItemProperty_EnhancementBonus_buildDescriptor(int bonus)`
+- L524 `void IPS_ItemProperty_EnhancementBonus_apply(object item, object subject, string parameters)`
+- L528 `void IPS_ItemProperty_EnhancementBonus_remove(object item, object subject, string parameters)`
+- L535 `string IPS_ItemProperty_VampiricRegeneration_buildDescriptor(int amount)`
+- L538 `void IPS_ItemProperty_VampiricRegeneration_apply(object item, object subject, string parameters)`
+- L542 `void IPS_ItemProperty_VampiricRegeneration_remove(object item, object subject, string parameters)`
+- L549 `string IPS_ItemProperty_Regeneration_buildDescriptor(int amount)`
+- L552 `void IPS_ItemProperty_Regeneration_apply(object item, object subject, string parameters)`
+- L565 `void IPS_ItemProperty_Regeneration_remove(object item, object subject, string parameters)`
+- L575 `string IPS_ItemProperty_ExtraSlots_buildDescriptor(int paso, int nClase)`
+- L580 `int IPS_ExtraSlots_maximoDeClase(int nClase)`
+- L589 `int IPS_ExtraSlots_claseDe(object oPJ, int paso)`
+- L614 `string IPS_ExtraSlots_nombre(string parameters)`
+- L631 `void IPS_ItemProperty_ExtraSlots_apply(object item, object subject, string parameters)`
+- L650 `void IPS_ItemProperty_ExtraSlots_remove(object item, object subject, string parameters)`
+- L667 `string IPS_ItemProperty_MassiveCritical_buildDescriptor(int nivel)`
+- L671 `int IPS_ItemProperty_MassiveCritical_dados(int baseItemType, int nivel)`
+- L700 `void IPS_ItemProperty_MassiveCritical_apply(object item, object subject, string parameters)`
+- L704 `void IPS_ItemProperty_MassiveCritical_remove(object item, object subject, string parameters)`
+- L711 `string IPS_ItemProperty_SpellResistance_buildDescriptor(int nivel)`
+- L714 `void IPS_ItemProperty_SpellResistance_apply(object item, object subject, string parameters)`
+- L718 `void IPS_ItemProperty_SpellResistance_remove(object item, object subject, string parameters)`
+- L725 `string IPS_ItemProperty_UnlimitedAmmo_buildDescriptor(int ammoDamageId)`
+- L734 `void IPS_ItemProperty_UnlimitedAmmo_apply(object item, object subject, string parameters)`
+- L738 `void IPS_ItemProperty_UnlimitedAmmo_remove(object item, object subject, string parameters)`
+- L744 `string IPS_ItemProperty_SkillBonus_buildDescriptor(int skillId, int bonus)`
+- L747 `void IPS_ItemProperty_SkillBonus_apply(object item, object subject, string parameters)`
+- L763 `void IPS_ItemProperty_SkillBonus_remove(object item, object subject, string parameters)`
+- L774 `string IPS_ItemProperty_WeightReduction_buildDescriptor(int reductionIdx)`
+- L779 `string IPS_ItemProperty_WeightReduction_buildPorNivel(int nivel)`
+- L782 `void IPS_ItemProperty_WeightReduction_apply(object item, object subject, string parameters)`
+- L786 `void IPS_ItemProperty_WeightReduction_remove(object item, object subject, string parameters)`
+- L794 `string IPS_ItemProperty_DamageImmunityFisical_buildDescriptor(int damageType, int percentageIdx)`
+- L797 `void IPS_ItemProperty_DamageImmunityFisical_apply(object item, object subject, string parameters)`
+- L815 `void IPS_ItemProperty_DamageImmunityFisical_remove(object item, object subject, string parameters)`
+- L828 `string IPS_ItemProperty_DamageImmunityElemental_buildDescriptor(int damageType, int percentageIdx)`
+- L831 `void IPS_ItemProperty_DamageImmunityElemental_apply(object item, object subject, string parameters)`
+- L848 `void IPS_ItemProperty_DamageImmunityElemental_remove(object item, object subject, string parameters)`
+- L862 `string IPS_ItemProperty_Fortification_buildDescriptor(int percentageIdx)`
+- L865 `void IPS_ItemProperty_Fortification_routine(int percentage, int isOn)`
+- L880 `void IPS_ItemProperty_Fortification_apply(object item, object subject, string parameters)`
+- L895 `void IPS_ItemProperty_Fortification_remove(object item, object subject, string parameters)`
+- L899 `string IPS_ItemProperty_Fortification_inspect(object item, string parameters, int baseIdentifyDC, int subjectInspectSkill)`
+- L916 `string IPS_ItemProperty_ConfusionCurse_buildDescriptor()`
+- L919 `void IPS_ItemProperty_ConfusionCurse_routine(object item, int previousDamage, int wasUnderEffect)`
+- L968 `void IPS_ItemProperty_ConfusionCurse_startRuotine(object item, object subject)`
+- L1062 `string IPS_ItemProperty_HostilityCurse_buildDescriptor()`
+- L1066 `void IPS_ItemProperty_HostilityCurse_perform(object item, int willDc)`
+- L1091 `void IPS_ItemProperty_HostilityCurse_routine(object item, int willDc)`
+- L1147 `void IPS_ItemProperty_HostilityCurse_startRuotine(object item, object subject)`
+- L1246 `string IPS_ItemProperty_BloodlustCurse_buildDescriptor()`
+- L1252 `int IPS_ItemProperty_BloodlustCurse_limiteMinutos(object item, object subject)`
+- L1260 `void IPS_ItemProperty_BloodlustCurse_routine(object item)`
+- L1304 `void IPS_ItemProperty_BloodlustCurse_startRuotine(object item, object subject)`
+- L1388 `int IPS_ItemProperty_getAttributes(string propertyDescriptor)`
+- L1392 `void IPS_ItemProperty_apply(string itemProperty, object item, object subject)`
+- L1486 `void IPS_ItemProperty_remove(string itemProperty, object item, object subject)`
+- L1577 `string IPS_ItemProperty_inspect(string itemProperty, object item, int levelModifier, int inspectSkill)`
+- L1672 `void IPS_ItemProperty_removeCurse(string itemProperty, object item, object subject)`
 consts: IPS_Item_hasBeenTriedToRemove_VN, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_AWARE, IPS_ItemProperty_Attribute_IS_INTERACT, IPS_ItemProperty_Attribute_IS_IRREMOVABLE, IPS_ItemProperty_Attribute_BE_STATIC, IPS_ItemProperty_Attribute_BE_DYNAMIC, IPS_ItemProperty_Attribute_BE_AWARE, IPS_ItemProperty_Attribute_BE_INTERACT, IPS_ItemProperty_Attribute_BE_IRREMOVABLE, IPS_ItemProperty_INDEX_OFFSET, IPS_ItemProperty_INDEX_WIDTH, IPS_ItemProperty_ATTRIBUTES_OFFSET, IPS_ItemProperty_ATTRIBUTES_WIDTH, IPS_ItemProperty_PARAMETERS_OFFSET, IPS_ItemProperty_PARAMETERS_WIDTH, IPS_ItemProperty_TOTAL_WIDTH, IPS_ItemProperty_MAX_NUMBER_OF_PROPERTIES, IPS_ItemProperty_Index_ATTACK_BONUS, IPS_ItemProperty_Index_DAMAGE_BONUS, IPS_ItemProperty_Index_BONUS_FEAT, IPS_ItemProperty_Index_MAX_RANGE_STRENGHT_MOD, IPS_ItemProperty_Index_KEEN, IPS_ItemProperty_Index_CAST_SPELL, IPS_ItemProperty_Index_ABILITY_BONUS, IPS_ItemProperty_Index_BONUS_SAVING_THROW, IPS_ItemProperty_Index_AC_BONUS, IPS_ItemProperty_Index_ENHANCEMENT_BONUS, IPS_ItemProperty_Index_SKILL_BONUS, IPS_ItemProperty_Index_WEIGHT_REDUCTION, IPS_ItemProperty_Index_DAMAGE_IMMUNITY_FISICAL, IPS_ItemProperty_Index_DAMAGE_IMMUNITY_ELEMENTAL, IPS_ItemProperty_Index_FORTIFICATION, IPS_ItemProperty_Index_CONFUSION, IPS_ItemProperty_Index_HOSTILITY, IPS_ItemProperty_Index_UNLIMITED_AMMO, IPS_ItemProperty_Index_VAMPIRIC_REGENERATION, IPS_ItemProperty_Index_ON_HIT_CAST_SPELL, IPS_ItemProperty_Index_ON_HIT_PROPS, IPS_ItemProperty_Index_BLOODLUST ...
 
 ## ips_rpg_inc.nss (418 lineas)

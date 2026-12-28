@@ -52,7 +52,7 @@ void Skills_Sinergy_applyGeneralSinergies_step2( object oPC )
         skillPersuade += 2;
 
     if (GetSkillRank(SKILL_SPELLCRAFT, oPC, TRUE) >= 5)
-       skillSpellcraft += 2;
+       skillUseMagicDevice += 2; // (12/2026) sinergia cruzada: antes se sumaba a si misma
 
     if (GetSkillRank(SKILL_SURVIVAL, oPC, TRUE) >= 5)
        skillLoreNature += 2;
@@ -63,7 +63,7 @@ void Skills_Sinergy_applyGeneralSinergies_step2( object oPC )
     }
 
     if (GetSkillRank(SKILL_USE_MAGIC_DEVICE, oPC, TRUE) >= 5)
-       skillUseMagicDevice += 2;
+       skillSpellcraft += 2; // (12/2026) sinergia cruzada: antes se sumaba a si misma
 
     effect skillIncrease;
     if (skillBalance > 0)

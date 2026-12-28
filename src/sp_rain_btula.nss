@@ -39,6 +39,8 @@ void main()
 {
 	object oTarget = GetEnteringObject();
 	object aoeCreator = GetAreaOfEffectCreator();
+    if(CheckMasteryOfShapes(GetAreaOfEffectCreator(), oTarget)) // (12/2026) Dominio de las formas (archimago)
+        return;
 	int nDC = PRCGetSaveDC(oTarget, aoeCreator);
 	
 	if(GetAlignmentGoodEvil(oTarget) == ALIGNMENT_EVIL)

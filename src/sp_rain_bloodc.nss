@@ -40,7 +40,7 @@ void main()
                 else
                 //Apply penalty if alive
                 {
-                        if(nType != RACIAL_TYPE_CONSTRUCT && nType != RACIAL_TYPE_ELEMENTAL)
+                        if(nType != RACIAL_TYPE_CONSTRUCT && nType != RACIAL_TYPE_ELEMENTAL && !CheckMasteryOfShapes(GetAreaOfEffectCreator(), oTarget)) // (12/2026) Dominio de las formas (archimago)
                         {
                                 SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eDebuff, oTarget, fDur);                                       
                         }

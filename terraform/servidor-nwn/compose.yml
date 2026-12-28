@@ -35,6 +35,7 @@ services:
       NWNX_OBJECT_SKIP: "n"                 # plugin Object: vida maxima real (SetMaxHitPoints, src/rdo_nwnx_inc.nss)
       NWNX_DAMAGE_SKIP: "n"                 # plugin Damage: Imagen multiple (src/rdo_img_atk.nss)
       NWNX_EVENTS_SKIP: "n"                 # plugin Events: reemplazo del oro tirado por la bolsa (src/rdo_ev_oro.nss)
+      NWNX_VISIBILITY_SKIP: "n"             # plugin Visibility: huellas que ve solo quien rastrea (src/rdo_huella_inc.nss)
       NWNX_REVEAL_SKIP: "n"                 # plugin Reveal: muestra criaturas en sigilo a quien las detecta (src/rdo_reveal_inc.nss)
       # Plugin Rename: cada jugador ve a los demas como "Desconocido" hasta ponerles nombre con /nombre (src/rdo_nom_inc.nss)
       NWNX_CHAT_SKIP: "n"                   # plugin Chat: radio de voz e idiomas (src/rdo_chat_inc.nss; el script de chat se registra desde el modulo)

@@ -9,6 +9,7 @@ Descripcon: nombres de variables locales usadas por el RandomSpawn
 #include "Mercenario_Itf"
 #include "IPS_basic_inc"
 #include "RS_itf"
+#include "rs_vagar_inc"
 
 
 // Debe ser llamada desde el handler del evento onSuccessfullyRest
@@ -69,6 +70,8 @@ void RS_onHeartbeat() {
                 SetLootable( OBJECT_SELF, FALSE );
                 DestroyObject( OBJECT_SELF );
             }
+            else
+                RSV_pulso(); // (12/2026) que no se queden quietas (rs_vagar_inc)
         }
     }
 }

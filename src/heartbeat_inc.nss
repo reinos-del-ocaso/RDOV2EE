@@ -13,6 +13,9 @@
 #include "inc_bat_dotes"
 #include "inc_ca_arma"
 #include "aviso_reinicio"
+#include "rdo_lugar_inc"
+#include "rdo_huella_inc"
+#include "rdo_clima_inc"
 #include "qst_inc"
 
 // Esta funcion debe llamarse desde el evento OnClientEnter
@@ -28,13 +31,9 @@ void heartbeat_controlVida( object oPC, string sID )
 
 void heartbeat_controlLugar( object oPC, string sID )
 {
-    string tagAreaPJ = GetTag(GetArea(oPC));
-    if ((tagAreaPJ != "inicio") && !(GetStringLeft(tagAreaPJ, 9) == "AreaCarpa")) {
-        /* Dado que el acceso a la base de datos es lento, es mejor guardar
-        esto como variables locales y escribir la base de datos unicamente
-        en el evento OnClientLeave */
-        SetLocalLocation(oPC, "locacionPC", GetLocation(oPC));
-    }
+    RDO_lugarPulso(oPC); // (12/2026) ver rdo_lugar_inc
+    CLI_alDia(GetArea(oPC)); // (12/2026) clima unico del modulo (rdo_clima_inc)
+    HUE_pulso(oPC); // (12/2026) rastro que deja al caminar (rdo_huella_inc)
 }
 
 

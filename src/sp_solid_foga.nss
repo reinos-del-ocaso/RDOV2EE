@@ -42,6 +42,8 @@ void main()
     //Declare major variables
     object oCaster = GetAreaOfEffectCreator();
     object oTarget = GetEnteringObject();
+    if(CheckMasteryOfShapes(GetAreaOfEffectCreator(), oTarget)) // (12/2026) Dominio de las formas (archimago)
+        { PRCSetSchool(); return; }
     effect eLink = EffectMovementSpeedDecrease(80);
            eLink = EffectLinkEffects(eLink, EffectConcealment(20, MISS_CHANCE_TYPE_VS_MELEE));
            eLink = EffectLinkEffects(eLink, EffectConcealment(100, MISS_CHANCE_TYPE_VS_RANGED));

@@ -486,7 +486,7 @@ void QST_msjPulso( string sId ) {
     if( GetIsObjectValid( pc ) && !GetIsDead( pc ) ) {
         object area = GetArea( pc );
         if( GetLocalObject( holder, "QSTmsjJefeArea" ) == area )
-            QST_msjAvanzarEmboscada( area, pc );
+            QST_msjCruzarEmboscada( area, pc );
         if( area == dest && QST_msjTieneCarta( pc ) ) {
             object primero = GetLocalObject( holder, "QSTmsjPrimero" );
             object real = GetLocalObject( holder, "QSTmsjReal" );
@@ -886,10 +886,13 @@ void QST_msjRestaurar( object area, string sId ) {
         QST_deshacerZona( area, FALSE );
     DeleteLocalInt( area, "QSTmsjSalidaOk" );
     DeleteLocalInt( area, "QSTmsjPuntos" );
+    DeleteLocalInt( area, "QSTmsjAvanza" );
+    DeleteLocalInt( area, "QSTmsjCarta" );
+    DeleteLocalLocation( area, "QSTmsjEntrada" );
     QST_cazaRestaurarArea( area );
 }
 
-// El grupo del jefe se va acercando al PJ (sin atacar por orden: al verlo pelean solos).
+// Viaje del mercenario herido (qst_ase_inc): el grupo del jefe se va acercando al PJ (sin atacar por orden: al verlo pelean solos).
 void QST_msjAvanzarEmboscada( object area, object pc ) {
     int n = GetLocalInt( area, "QSTcN" );
     int i;
@@ -903,12 +906,44 @@ void QST_msjAvanzarEmboscada( object area, object pc ) {
     }
 }
 
+// Solo la mision de la carta: el grupo del jefe sale a cruzar al PJ. Camina hasta el lugar por donde entro al mapa (QSTmsjEntrada), no lo
+// persigue. Al verlo pelean solos.
+void QST_msjCruzarEmboscada( object area, object pc ) {
+    int n = GetLocalInt( area, "QSTcN" );
+    int i;
+    location lEntrada = GetLocalLocation( area, "QSTmsjEntrada" );
+    if( GetAreaFromLocation( lEntrada ) != area )
+        return;
+    if( !GetLocalInt( area, "QSTmsjAvanza" ) ) {
+        // (12/2026) si esperan junto a la salida, arranca todo el grupo cuando el PJ esta a 30 m de alguno
+        int bArranca = !GetLocalInt( area, "QSTmsjSalidaOk" );
+        for( i = 0; i < n && !bArranca; i++ ) {
+            object c = GetLocalObject( area, "QSTc" + IntToString( i ) );
+            bArranca = GetIsObjectValid( c ) && !GetIsDead( c ) && GetArea( c ) == area && GetDistanceBetween( c, pc ) <= 30.0;
+        }
+        if( !bArranca )
+            return;
+        SetLocalInt( area, "QSTmsjAvanza", TRUE );
+    }
+    for( i = 0; i < n; i++ ) {
+        object c = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        if( !GetIsObjectValid( c ) || GetIsDead( c ) || GetIsInCombat( c ) || GetArea( c ) != area || GetLocalInt( c, "QSTllego" ) )
+            continue;
+        if( GetDistanceBetweenLocations( GetLocation( c ), lEntrada ) <= 6.0 )
+            SetLocalInt( c, "QSTllego", TRUE ); // se queda ahi
+        else if( GetCurrentAction( c ) != ACTION_MOVETOPOINT )
+            AssignCommand( c, ActionMoveToLocation( lEntrada, FALSE ) );
+    }
+}
+
 // (12/2026) Los bandidos esperan en el camino: marca el area con el punto junto a la transicion hacia el mapa siguiente
 // de la ruta (8 m hacia el PJ). Lo usan QST_prepararZona, QST_gruposExtra y el spawn inicial del RandomSpawn.
 void QST_msjMarcarSalida( object pc, object area, object destino );
 void QST_msjMarcarSalida( object pc, object area, object destino ) {
     DeleteLocalInt( area, "QSTmsjSalidaOk" );
     DeleteLocalInt( area, "QSTmsjPuntos" );
+    DeleteLocalInt( area, "QSTmsjAvanza" );
+    SetLocalLocation( area, "QSTmsjEntrada", GetLocation( pc ) ); // por donde entro: hacia ahi camina el grupo del jefe
     sqlquery q = SqlPrepareQueryObject( GetModule(),
         "WITH RECURSIVE r(ref, d) AS (SELECT @dest, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
         "SELECT v.b, MIN(r.d) AS dd FROM qst_vec v JOIN r ON r.ref = v.b WHERE v.a = @cur GROUP BY v.b ORDER BY dd LIMIT 1;" );
@@ -965,6 +1000,7 @@ void QST_msjAlEntrar( object pc, object area ) {
     int nCr = GetLocalInt( holder, "QSTcr" );
     string sId = GetLocalString( holder, "QSTid" );
     QST_msjMarcarSalida( pc, area, GetLocalObject( holder, "QSTarea" ) );
+    SetLocalInt( area, "QSTmsjCarta", TRUE ); // los grupos comunes caminan (rs_vagar_inc)
     QST_cazaAlterarArea( area, 0, QST_ESC_SGE ); // SGE de bandidos, con el CR de la mision
     SetLocalInt( area, RS_crArea_PN, nCr );
     if( bJefe ) {

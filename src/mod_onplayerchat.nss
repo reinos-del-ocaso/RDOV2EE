@@ -11,6 +11,7 @@ En consecuencia, hay que tener mucho cuidado con el orden en que se llama a
 cada cosa.
 ******************************************************************************/
 
+#include "rdo_clima_inc"
 #include "Colors_inc"
 #include "DMFI_Voice_inc"
 //#include "Tester_inc"
@@ -47,6 +48,25 @@ void main()
 
     // (12/2026) /nombre: ponerle nombre a otro jugador (NWNX Rename). El comando no se muestra en el chat.
     if( RDO_nomChat( message.speaker, message.content ) ) {
+        SetPCChatMessage( "" );
+        return;
+    }
+
+    // (12/2026) /prueba: modo de prueba (rdo_prueba_inc)
+    if( PRB_chat( message.speaker, message.content ) ) {
+        SetPCChatMessage( "" );
+        return;
+    }
+
+    // (12/2026) /clima: solo DM o modo de prueba (rdo_clima_inc)
+    if( CLI_chat( message.speaker, message.content ) ) {
+        SetPCChatMessage( "" );
+        return;
+    }
+
+    // (12/2026) /huellas: buscar huellas (rdo_huella_inc)
+    if( GetStringLowerCase( message.content ) == "/huellas" && !GetIsDM( message.speaker ) ) {
+        ExecuteScript( "rdo_huellas", message.speaker );
         SetPCChatMessage( "" );
         return;
     }

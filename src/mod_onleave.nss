@@ -5,6 +5,7 @@
 #include "rdo_nom_inc"
 #include "rdo_nomileg_inc"
 #include "rdo_rehacer_inc"
+#include "rdo_lugar_inc"
 
 void main()
 {
@@ -29,14 +30,17 @@ void main()
             // Persistencia de la locacion
             location locacionPJ = GetLocalLocation(oPC, "locacionPC");
             object areaPJ = GetAreaFromLocation(locacionPJ);
-            SetCampaignVector("Lugares", "vector" + sID, GetPositionFromLocation(locacionPJ));
-            SetCampaignString("Lugares", "area" + sID, GetTag(areaPJ));
-            SetCampaignFloat("Lugares", "mirando" + sID, GetFacingFromLocation(locacionPJ));
+            if( RDO_lugarValido( locacionPJ ) ) { // (12/2026) un lugar no valido no pisa al anterior (ver rdo_lugar_inc)
+                RDO_lugarGuardar( oPC, locacionPJ );
+                SetCampaignVector("Lugares", "vector" + sID, GetPositionFromLocation(locacionPJ));
+                SetCampaignString("Lugares", "area" + sID, GetTag(areaPJ));
+                SetCampaignFloat("Lugares", "mirando" + sID, GetFacingFromLocation(locacionPJ));
 
-            // Si el Area no es segura...
-            if(GetLocalInt(areaPJ, "seguro") != 1)
-                // ...crea una copia del pj en su lugar
-                salida_crearCopiaPJ(oPC, locacionPJ);
+                // Si el Area no es segura...
+                if(GetLocalInt(areaPJ, "seguro") != 1)
+                    // ...crea una copia del pj en su lugar
+                    salida_crearCopiaPJ(oPC, locacionPJ);
+            }
             // Desactivado. Ver mod_oncliententr.nss(256)
             //else
                 //SetLocalInt(GetModule(), "traer"+sID, 1);

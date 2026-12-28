@@ -176,6 +176,7 @@ void main()
     RA_onModuleLoad();
 
     QST_onModuleLoad(); // misiones de NPC: evento NUI del modulo y grafo de areas
+    ExecuteScript( "rdo_clima_load", GetModule() ); // (12/2026) clima unico del modulo
 
     // (12/2026) hook de hechizos: los efectos de muerte instantanea matan a los trolls (ver troll_inc)
     if( GetLocalString( GetModule(), "X2_S_UD_SPELLSCRIPT" ) == "" )
