@@ -1,4 +1,4 @@
-# Indice de `rs` (generado de dc1e28a7; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de 23286d16; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rs_ade.nss (3241 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
@@ -461,93 +461,94 @@ _on Creature generated handler que renombra a la criatura | pakage: RandomSpawn 
 incluye: vnnpc_inc
 - L11 `void main()`
 
-## rs_fge_inc.nss (1355 lineas)
+## rs_fge_inc.nss (1359 lineas)
 _Funciones Generadoras de Encuentro | Package: Random Spawn - Funciones Generadoras de Encuentro - include | Autor: Inquisidor_
 incluye: rs_sgetools, rs_ade, handlerslist
 - L115 `void FGE_Planar_Formicida(struct RS_DatosSGE datosSGE)`
 - L128 `void FGE_Aberrations_Beholder(struct RS_DatosSGE datosSGE)`
 - L168 `void FGE_Humanoid_Kobold(struct RS_DatosSGE datosSGE)`
 - L184 `void FGE_Humanoid_Gnoll(struct RS_DatosSGE datosSGE)`
-- L197 `void FGE_Humanoid_HuOutLaw(struct RS_DatosSGE datosSGE)`
-- L210 `void FGE_Humanoid_HuBarbarian(struct RS_DatosSGE datosSGE)`
-- L225 `void FGE_Humanoid_Lizardmen(struct RS_DatosSGE datosSGE)`
-- L238 `void FGE_Humanoid_Orco(struct RS_DatosSGE datosSGE)`
-- L245 `void FGE_Humanoid_Minotauro(struct RS_DatosSGE datosSGE)`
-- L260 `void FGE_Humanoid_Stinger(struct RS_DatosSGE datosSGE)`
-- L283 `void FGE_Humanoid_HOrcOutLaw(struct RS_DatosSGE datosSGE)`
-- L299 `void FGE_Humanoid_WElfTribe(struct RS_DatosSGE datosSGE)`
-- L315 `void FGE_Humanoid_Trasgo(struct RS_DatosSGE datosSGE)`
-- L324 `void FGE_Humanoid_TrasgoCaverna(struct RS_DatosSGE datosSGE)`
-- L400 `float FGE_Undead_Esqueleto(struct RS_DatosSGE datosSGE)`
-- L418 `string FGE_BosqueCalidoDia_getVariado()`
-- L430 `string FGE_BosqueCalidoDiaWild_getVariado()`
-- L439 `string FGE_BosqueCalidoNoche_getVariado()`
-- L453 `string FGE_BosqueCalidoNocheWild_getVariado()`
-- L462 `string FGE_BosqueCalidoUnder_getVariado()`
-- L473 `string FGE_BosqueCalidoUnderWild_getVariado()`
-- L482 `string FGE_BosqueCalido_getVariado()`
-- L513 `string FGE_BosqueTempladoDia_getVariado()`
-- L527 `string FGE_BosqueTempladoDiaWild_getVariado()`
-- L536 `string FGE_BosqueTempladoNoche_getVariado()`
-- L551 `string FGE_BosqueTempladoNocheWild_getVariado()`
-- L560 `string FGE_BosqueTempladoUnder_getVariado()`
-- L572 `string FGE_BosqueTempladoUnderWild_getVariado()`
-- L581 `string FGE_BosqueTemplado_getVariado()`
-- L612 `string FGE_BosqueFrioBase_getVariado()`
-- L623 `string FGE_BosqueFrioWild_getVariado()`
-- L632 `string FGE_BosqueFrioUnder_getVariado()`
-- L642 `string FGE_BosqueFrioUnderWild_getVariado()`
-- L651 `string FGE_BosqueFrio_getVariado()`
-- L674 `string FGE_PantanoDia_getVariado()`
-- L686 `string FGE_PantanoDiaWild_getVariado()`
-- L695 `string FGE_PantanoNoche_getVariado()`
-- L709 `string FGE_PantanoNocheWild_getVariado()`
-- L718 `string FGE_PantanoUnder_getVariado()`
-- L729 `string FGE_PantanoUnderWild_getVariado()`
-- L738 `string FGE_Pantano_getVariado()`
-- L772 `string FGE_PraderaDia_getVariado()`
-- L783 `string FGE_PraderaNoche_getVariado()`
-- L796 `string FGE_PraderaUnder_getVariado()`
-- L807 `string FGE_Pradera_getVariado()`
-- L826 `string FGE_ColinasDia_getVariado()`
-- L839 `string FGE_ColinasDiaWild_getVariado()`
-- L848 `string FGE_ColinasNoche_getVariado()`
-- L862 `string FGE_ColinasNocheWild_getVariado()`
-- L871 `string FGE_ColinasUnder_getVariado()`
-- L883 `string FGE_ColinasUnderWild_getVariado()`
-- L892 `string FGE_Colinas_getVariado()`
-- L925 `string FGE_MontanasDia_getVariado()`
-- L935 `string FGE_MontanasDiaWild_getVariado()`
-- L944 `string FGE_MontanasNoche_getVariado()`
-- L955 `string FGE_MontanasNocheWild_getVariado()`
-- L964 `string FGE_MontanasUnder_getVariado()`
-- L974 `string FGE_MontanasUnderWild_getVariado()`
-- L983 `string FGE_Montanas_getVariado()`
-- L1016 `string FGE_QuebradasDia_getVariado()`
-- L1028 `string FGE_QuebradasDiaWild_getVariado()`
-- L1037 `string FGE_QuebradasNoche_getVariado()`
-- L1048 `string FGE_QuebradasNocheWild_getVariado()`
-- L1057 `string FGE_QuebradasUnder_getVariado()`
-- L1067 `string FGE_QuebradasUnderWild_getVariado()`
-- L1076 `string FGE_Quebradas_getVariado()`
-- L1110 `string FGE_DesiertoDia_getVariado()`
-- L1119 `string FGE_DesiertoDiaWild_getVariado()`
-- L1128 `string FGE_DesiertoNoche_getVariado()`
-- L1141 `string FGE_DesiertoNocheWild_getVariado()`
-- L1150 `string FGE_DesiertoUnder_getVariado()`
-- L1161 `string FGE_DesiertoUnderWild_getVariado()`
-- L1170 `string FGE_Desierto_getVariado()`
-- L1205 `string FGE_TundraDia_getVariado()`
-- L1216 `string FGE_TundraNoche_getVariado()`
-- L1226 `string FGE_TundraUnder_getVariado()`
-- L1236 `string FGE_Tundra_getVariado()`
-- L1256 `string FGE_DungeonCity_getVariado()`
-- L1271 `string FGE_DungeonWild_getVariado()`
-- L1287 `string FGE_Infraoscuridad_getVariado()`
-- L1310 `void FGE_Guardia_Ciudad(struct RS_DatosSGE datosSGE, string sCiudad)`
-- L1328 `void FGE_Guardia_Benzor(struct RS_DatosSGE datosSGE)`
-- L1334 `void FGE_Guardia_Mror(struct RS_DatosSGE datosSGE)`
-- L1348 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
+- L199 `void FGE_Humanoid_HuOutLaw(struct RS_DatosSGE datosSGE)`
+- L214 `void FGE_Humanoid_HuBarbarian(struct RS_DatosSGE datosSGE)`
+- L229 `void FGE_Humanoid_Lizardmen(struct RS_DatosSGE datosSGE)`
+- L242 `void FGE_Humanoid_Orco(struct RS_DatosSGE datosSGE)`
+- L249 `void FGE_Humanoid_Minotauro(struct RS_DatosSGE datosSGE)`
+- L264 `void FGE_Humanoid_Stinger(struct RS_DatosSGE datosSGE)`
+- L287 `void FGE_Humanoid_HOrcOutLaw(struct RS_DatosSGE datosSGE)`
+- L303 `void FGE_Humanoid_WElfTribe(struct RS_DatosSGE datosSGE)`
+- L319 `void FGE_Humanoid_Trasgo(struct RS_DatosSGE datosSGE)`
+- L328 `void FGE_Humanoid_TrasgoCaverna(struct RS_DatosSGE datosSGE)`
+- L404 `float FGE_Undead_Esqueleto(struct RS_DatosSGE datosSGE)`
+- L422 `string FGE_BosqueCalidoDia_getVariado()`
+- L434 `string FGE_BosqueCalidoDiaWild_getVariado()`
+- L443 `string FGE_BosqueCalidoNoche_getVariado()`
+- L457 `string FGE_BosqueCalidoNocheWild_getVariado()`
+- L466 `string FGE_BosqueCalidoUnder_getVariado()`
+- L477 `string FGE_BosqueCalidoUnderWild_getVariado()`
+- L486 `string FGE_BosqueCalido_getVariado()`
+- L517 `string FGE_BosqueTempladoDia_getVariado()`
+- L531 `string FGE_BosqueTempladoDiaWild_getVariado()`
+- L540 `string FGE_BosqueTempladoNoche_getVariado()`
+- L555 `string FGE_BosqueTempladoNocheWild_getVariado()`
+- L564 `string FGE_BosqueTempladoUnder_getVariado()`
+- L576 `string FGE_BosqueTempladoUnderWild_getVariado()`
+- L585 `string FGE_BosqueTemplado_getVariado()`
+- L616 `string FGE_BosqueFrioBase_getVariado()`
+- L627 `string FGE_BosqueFrioWild_getVariado()`
+- L636 `string FGE_BosqueFrioUnder_getVariado()`
+- L646 `string FGE_BosqueFrioUnderWild_getVariado()`
+- L655 `string FGE_BosqueFrio_getVariado()`
+- L678 `string FGE_PantanoDia_getVariado()`
+- L690 `string FGE_PantanoDiaWild_getVariado()`
+- L699 `string FGE_PantanoNoche_getVariado()`
+- L713 `string FGE_PantanoNocheWild_getVariado()`
+- L722 `string FGE_PantanoUnder_getVariado()`
+- L733 `string FGE_PantanoUnderWild_getVariado()`
+- L742 `string FGE_Pantano_getVariado()`
+- L776 `string FGE_PraderaDia_getVariado()`
+- L787 `string FGE_PraderaNoche_getVariado()`
+- L800 `string FGE_PraderaUnder_getVariado()`
+- L811 `string FGE_Pradera_getVariado()`
+- L830 `string FGE_ColinasDia_getVariado()`
+- L843 `string FGE_ColinasDiaWild_getVariado()`
+- L852 `string FGE_ColinasNoche_getVariado()`
+- L866 `string FGE_ColinasNocheWild_getVariado()`
+- L875 `string FGE_ColinasUnder_getVariado()`
+- L887 `string FGE_ColinasUnderWild_getVariado()`
+- L896 `string FGE_Colinas_getVariado()`
+- L929 `string FGE_MontanasDia_getVariado()`
+- L939 `string FGE_MontanasDiaWild_getVariado()`
+- L948 `string FGE_MontanasNoche_getVariado()`
+- L959 `string FGE_MontanasNocheWild_getVariado()`
+- L968 `string FGE_MontanasUnder_getVariado()`
+- L978 `string FGE_MontanasUnderWild_getVariado()`
+- L987 `string FGE_Montanas_getVariado()`
+- L1020 `string FGE_QuebradasDia_getVariado()`
+- L1032 `string FGE_QuebradasDiaWild_getVariado()`
+- L1041 `string FGE_QuebradasNoche_getVariado()`
+- L1052 `string FGE_QuebradasNocheWild_getVariado()`
+- L1061 `string FGE_QuebradasUnder_getVariado()`
+- L1071 `string FGE_QuebradasUnderWild_getVariado()`
+- L1080 `string FGE_Quebradas_getVariado()`
+- L1114 `string FGE_DesiertoDia_getVariado()`
+- L1123 `string FGE_DesiertoDiaWild_getVariado()`
+- L1132 `string FGE_DesiertoNoche_getVariado()`
+- L1145 `string FGE_DesiertoNocheWild_getVariado()`
+- L1154 `string FGE_DesiertoUnder_getVariado()`
+- L1165 `string FGE_DesiertoUnderWild_getVariado()`
+- L1174 `string FGE_Desierto_getVariado()`
+- L1209 `string FGE_TundraDia_getVariado()`
+- L1220 `string FGE_TundraNoche_getVariado()`
+- L1230 `string FGE_TundraUnder_getVariado()`
+- L1240 `string FGE_Tundra_getVariado()`
+- L1260 `string FGE_DungeonCity_getVariado()`
+- L1275 `string FGE_DungeonWild_getVariado()`
+- L1291 `string FGE_Infraoscuridad_getVariado()`
+- L1314 `void FGE_Guardia_Ciudad(struct RS_DatosSGE datosSGE, string sCiudad)`
+- L1332 `void FGE_Guardia_Benzor(struct RS_DatosSGE datosSGE)`
+- L1338 `void FGE_Guardia_Mror(struct RS_DatosSGE datosSGE)`
+- L1352 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
+consts: FGE_BANDIDOS_PROB_CASTER
 
 ## rs_inc.nss (135 lineas)
 _Package: RandomSpawn - include (very coupled) | Author: Inquisidor | Version: 0.1 | Descripcon: nombres de variables locales usadas por el RandomSpawn_

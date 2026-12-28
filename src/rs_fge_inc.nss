@@ -193,11 +193,15 @@ void FGE_Humanoid_Gnoll( struct RS_DatosSGE datosSGE ) {
 /******* Human Outlaws *********/
 
 // CRs: 3-16      Factions: Hostile
+// (12/2026) El grupo del jefe de una mision (QST_prepararZona, marca QSTcapt en el area) siempre trae hechicero; los demas, a veces.
+const int FGE_BANDIDOS_PROB_CASTER = 35; // %
 void FGE_Humanoid_HuOutLaw( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_HuOutLaw( struct RS_DatosSGE datosSGE ){
     datosSGE.onCreatureGeneratedHL = HL_addBack( datosSGE.onCreatureGeneratedHL, "rs_fge_henchname" );
     datosSGE.faccionId = STANDARD_FACTION_HOSTILE;
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_Merc_HuSorc_get(), 0.3, 0.15, 0 );
+    float faeCasters = 0.0;
+    if( GetLocalInt( OBJECT_SELF, "QSTcapt" ) || Random( 100 ) < FGE_BANDIDOS_PROB_CASTER )
+        faeCasters = RS_generarGrupo( datosSGE, ADE_Merc_HuSorc_get(), 0.3, 0.15, 0 );
     string sumaHuBandit = RS_ArregloDMDs_sumar( ADE_Merc_HuRogue_get(), ADE_Merc_HuFight_get() );
     RS_generarGrupo( datosSGE, sumaHuBandit, 1.0 - faeCasters, 0.08 );
     datosSGE.onCreatureGeneratedHL = HL_removeBack( datosSGE.onCreatureGeneratedHL );

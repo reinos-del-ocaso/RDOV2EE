@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de dc1e28a7; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 23286d16; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (414 lineas)
 incluye: location_tools
@@ -264,7 +264,7 @@ incluye: qst_inc
 ## qst_msj_c1.nss (7 lineas)
 - L2 `int StartingConditional()`
 
-## qst_msj_inc.nss (990 lineas)
+## qst_msj_inc.nss (1009 lineas)
 - L26 `string QST_msjAreas(int nCiudad)`
 - L42 `string QST_msjVecinas(int nCiudad)`
 - L57 `int QST_msjCiudadDe(object area)`
@@ -307,9 +307,9 @@ incluye: qst_inc
 - L844 `void QST_msjDisparar(object npc, string sId)`
 - L868 `void QST_msjEsperar(object npc)`
 - L880 `void QST_msjRestaurar(object area, string sId)`
-- L893 `void QST_msjAvanzarEmboscada(object area, object pc)`
-- L909 `void QST_msjMarcarSalida(object pc, object area, object destino)`
-- L942 `void QST_msjAlEntrar(object pc, object area)`
+- L895 `void QST_msjAvanzarEmboscada(object area, object pc)`
+- L926 `void QST_msjMarcarSalida(object pc, object area, object destino)`
+- L961 `void QST_msjAlEntrar(object pc, object area)`
 consts: QST_MSJ_PLAZO, QST_MSJ_PLAZO_EXTRA, QST_MSJ_DIST, QST_MSJ_DIST_MAX, QST_MSJ_XP_MIN, QST_MSJ_XP_MAX, QST_MSJ_XP_EXTRA, QST_MSJ_PROB_IMPOSTOR, QST_MSJ_AVISTAR, QST_MSJ_PROB_EMBOSCADA, QST_MSJ_ESPERA, QST_MSJ_DEMORA, QST_MSJ_ITEM, QST_MSJ_RESREF, QST_MSJ_PLACA, QST_MSJ_FRASES
 
 ## qst_msj_sc.nss (11 lineas)
