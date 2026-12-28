@@ -158,3 +158,8 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 - Los personajes que ya tenian esas clases se rehacen con `rdo_rehacer_inc` (segundo corte): sin interruptor. Activado el 28/12/2026: la fecha quedo fija en `RDO_HABIL_CORTE` y no se vuelve a tocar. Lo pide a quien existia antes de esa fecha (`rdo_alta`, en la base del .bic), tiene una de las clases y no tiene la marca `RDO_HABIL_MARCA`. Con el hak viejo no pide nada: subir el hak nuevo en el mismo reinicio. Si cambia la lista de clases, actualizar `RDO_habilAfectado`.
 - Despues de cambiar el hak o el tlk, regenerar el manual (`Tools/manual/generar.py`, ver su cabecera: `--2da` hak, PRC8 y juego base, en ese orden) y commitear `docs/`.
 - (28/12/2026) Orc Warlord pide Cabalgar 5 (no Provocar), como dice su texto: `cls_pres_orcwar` en `rdo_2da_prc8` y en `Tools/prc8/mezcla.py`.
+
+## Convocar criatura I-IX (12/2026)
+
+- Textos en `Tools/prc8/convocar.py` (dicen lo que hace `nw_s0_summon`): se agregan al final de `rdo_prc8.tlk` y `spells.2da` (filas 174-182 y 3189-3200) apunta a ellos. Si se vuelve a armar el hak con `mezcla.py`, volver a correr `convocar.py`.
+- Pendiente: las variantes de elemento de VII-IX (filas 3189-3200) usan `nw_s0_summon`, que no reconoce esos IDs.
