@@ -110,3 +110,4 @@ El motor crea la municion de las armas con "municion ilimitada" desde los bluepr
 - `mod_onunequip`: al guardar el arma se borra la que haya quedado (`Item_borrarMunicionInfinita`).
 - Si se agregan filas a `iprp_ammocost.2da`, sumar los blueprints en `Item_esMunicionDelMotor`.
 - (28/12/2026) **Dotes en objetos**: el IPS usa dos dotes falsas como marca (`IPS_FEAT_IS_VIRGIN` 595, `IPS_FEAT_IS_KNOWN` 596). Al listar propiedades hay que ocultar solo esas dos, no todas las `ITEM_PROPERTY_BONUS_FEAT` (la subasta las ocultaba todas). La forja nombra la dote con `iprp_feats.2da`.
+- (28/12/2026) **Afilado** no pone la propiedad Keen: pone la dote Critico mejorado del arma (`Item_GetWeaponImprovedCriticalBonusFeat`). Un arma cortante sin caso ahi sale afilada sin efecto: faltaban kama, latigo y falchion. No suma con la dote propia del PJ.

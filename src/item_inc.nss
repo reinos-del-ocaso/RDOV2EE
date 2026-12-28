@@ -482,6 +482,10 @@ int Item_GetWeaponImprovedCriticalBonusFeat( object item )
         case BASE_ITEM_SHORTSPEAR:              featId = IP_CONST_FEAT_IMPROVED_CRITICAL_SPEAR; break;
         case BASE_ITEM_THROWINGAXE:             featId = IP_CONST_FEAT_IMPROVED_CRITICAL_THROWING_AXE; break;
         case BASE_ITEM_TWOBLADEDSWORD:          featId = IP_CONST_FEAT_IMPROVED_CRITICAL_TWO_BLADED_SWORD; break;
+        // (12/2026) cortantes que faltaban: salian afiladas del IPS y el afilado no hacia nada
+        case BASE_ITEM_KAMA:                    featId = IP_CONST_FEAT_IMPROVED_CRITICAL_KAMA; break;
+        case BASE_ITEM_WHIP:                    featId = IP_CONST_FEAT_IMPROVED_CRITICAL_WHIP; break;
+        case 119/*BASE_ITEM_FALCHION*/:         featId = IP_CONST_FEAT_IMPROVED_CRITICAL_FALCHION; break;
         default:                                featId = -1;
     }
     return featId;
