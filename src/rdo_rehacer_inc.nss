@@ -7,6 +7,7 @@ el servervault) y al crear otro personaje CON EL MISMO NOMBRE desde la misma cue
 Necesita el plugin NWNX Administration; sin el, el sistema queda apagado.
 *********************************************************************************/
 
+#include "rdo_lugar_inc"
 #include "nwnx_core"
 #include "nwnx_admin"
 
@@ -144,6 +145,7 @@ void RDO_rehacerGuardar( object oPC ) {
     string sID = GetStringLeft( GetName( oPC ), 25 );
     DeleteCampaignVariable( "Vidade", "vida" + sID );
     DeleteCampaignVariable( "delogs", "muerto" + sID );
+    RDO_lugarBorrar( oPC );
     DeleteCampaignVariable( "Lugares", "area" + sID ); // baja por la escalera, como cualquier personaje nuevo
     WriteTimestampedLogEntry( "rdo_rehacer: guardado y borrado " + GetPCPlayerName( oPC ) + " / " + GetName( oPC ) + " - objetos " +
         IntToString( n ) + ", oro " + IntToString( GetGold( oPC ) ) + ", XP " + IntToString( GetCampaignInt( "XP", "Xp", oPC ) ) );

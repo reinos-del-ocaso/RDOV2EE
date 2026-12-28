@@ -68,6 +68,7 @@ void main()
     int bViejo = FALSE; // (12/2026) personaje a rehacer
 
     // Control de intercambio de bienes
+    RDO_lugarEntrar( oPC ); // (12/2026) descarta la ubicacion de antes de un reinicio
     CIB_onClientEnter( oPC );
 
     if( GetIsPC(oPC) && !GetIsDM(oPC) ) {
