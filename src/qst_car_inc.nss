@@ -19,6 +19,7 @@ const int    CAR_LIMITE        = 360;   // al minuto 6, si quedan bichos, huyen 
 const float  CAR_LEJOS         = 35.0;  // rechazo: a esta distancia (o sin verlo) todos caen
 const float  CAR_AMENAZA       = 10.0;  // un enemigo a esta distancia interrumpe al que arregla o carga
 const float  CAR_VE_LADRON     = 20.0;  // los guardias van a frenar a un ladron a esta distancia
+const int    CAR_NIVEL_MAX     = 10;    // tope del evento: con mas nivel, los enemigos son los de un grupo de nivel 10
 const int    CAR_XP_BASE       = 600;
 const int    CAR_XP_COSA       = 150;
 
@@ -756,7 +757,7 @@ void CAR_pulso( string sId ) {
             if( nFase != 3 )
                 SetLocalString( m, "CARvio", sId ); // estuvo en esta carreta
             if( nFase == 0 && QST_nivelPj( m ) > GetLocalInt( area, "CARgrupo" ) )
-                SetLocalInt( area, "CARgrupo", QST_nivelPj( m ) ); // CR del grupo = el nivel mas alto presente
+                SetLocalInt( area, "CARgrupo", QST_nivelPj( m ) > CAR_NIVEL_MAX ? CAR_NIVEL_MAX : QST_nivelPj( m ) ); // CR = nivel mas alto presente, con tope
         }
         m = GetNextPC();
     }
@@ -943,6 +944,8 @@ int CAR_crear( object area, object pc ) {
     }
     string sId = "CAR" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
     int nNivel = QST_nivelPj( pc );
+    if( nNivel > CAR_NIVEL_MAX )
+        nNivel = CAR_NIVEL_MAX;
     // los guardias son flojos a proposito: CR de los ladrones (grupo -3)
     int n = AMB_crearMercenarios( area, sId, lPc, nNivel > 4 ? nNivel - 3 : 1 );
     if( n < 3 ) {
