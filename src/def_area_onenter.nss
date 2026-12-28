@@ -13,6 +13,7 @@ Autores: Inquisidor y Dragoncin
 #include "Nigromancia_inc"
 #include "RegGan_inc"
 #include "Seguridad_inc"
+#include "rdo_clima_inc"
 
 void main() {
     object enteringObject = GetEnteringObject();
@@ -20,6 +21,8 @@ void main() {
     if( GetIsPC( enteringObject ) ) {
 
         Mod_onPcEntersArea( enteringObject ); // debe ser lo primero que se ejecuta cuando un Pc entra a un área.
+
+        CLI_alDia( OBJECT_SELF ); // (12/2026) clima unico del modulo
 
         RS_onPcEntersArea( enteringObject );
 

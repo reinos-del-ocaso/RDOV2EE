@@ -56,18 +56,15 @@ void CLI_aplicarArea( object area ) {
         SetSkyBox( nTipo == CLIMA_TORMENTA && nClima == WEATHER_RAIN ? SKYBOX_GRASS_STORM : nCielo, area );
 }
 
-// Por tandas. La lista de areas (QSTAL<i>) la arma qst_inc al cargar el modulo.
-void CLI_lote( int nTurno, int nDesde );
-void CLI_lote( int nTurno, int nDesde ) {
-    object oMod = GetModule();
-    if( nTurno != GetLocalInt( oMod, "CLIturno" ) )
-        return; // el clima volvio a cambiar
-    int nTotal = GetLocalInt( oMod, "QSTALn" );
-    int i;
-    for( i = nDesde; i < nDesde + 60 && i < nTotal; i++ )
-        CLI_aplicarArea( GetLocalObject( oMod, "QSTAL" + IntToString( i ) ) );
-    if( i < nTotal )
-        DelayCommand( 0.2, CLI_lote( nTurno, i ) );
+// Pone el clima del modulo en el area si todavia no lo tiene. No se recorren todas las areas: solo se actualizan las que tienen jugadores
+// (al cambiar el clima, al entrar un PJ por def_area_onenter, y en su pulso de 6 segundos para las areas con otro script de entrada).
+void CLI_alDia( object area );
+void CLI_alDia( object area ) {
+    int nTurno = GetLocalInt( GetModule(), "CLIturno" );
+    if( !GetIsObjectValid( area ) || GetLocalInt( area, "CLIturno" ) == nTurno )
+        return;
+    SetLocalInt( area, "CLIturno", nTurno );
+    CLI_aplicarArea( area );
 }
 
 string CLI_aviso( int nAntes, int nTipo );
@@ -89,17 +86,16 @@ void CLI_poner( int nTipo, int nHoras, int bConjuro = FALSE ) {
     SetLocalInt( oMod, "CLIhoras", nHoras );
     SetLocalInt( oMod, "CLIconj", bConjuro );
     SetLocalInt( oMod, "CLIturno", GetLocalInt( oMod, "CLIturno" ) + 1 );
-    if( nAntes != nTipo ) {
-        object pc = GetFirstPC();
-        while( GetIsObjectValid( pc ) ) {
-            object area = GetArea( pc );
-            if( CLI_esExterior( area ) && RDO_terreno( area ) != "nieve" && ( RDO_terreno( area ) != "desierto" || bConjuro ) )
-                FloatingTextStringOnCreature( CLI_aviso( nAntes, nTipo ), pc, FALSE );
-            pc = GetNextPC();
-        }
-        WriteTimestampedLogEntry( "CLIMA: tipo " + IntToString( nTipo ) + ", " + IntToString( nHoras ) + " horas" + ( bConjuro ? " (conjuro o DM)" : "" ) );
+    object pc = GetFirstPC();
+    while( GetIsObjectValid( pc ) ) {
+        object area = GetArea( pc );
+        CLI_alDia( area );
+        if( nAntes != nTipo && CLI_esExterior( area ) && RDO_terreno( area ) != "nieve" && ( RDO_terreno( area ) != "desierto" || bConjuro ) )
+            FloatingTextStringOnCreature( CLI_aviso( nAntes, nTipo ), pc, FALSE );
+        pc = GetNextPC();
     }
-    AssignCommand( oMod, CLI_lote( GetLocalInt( oMod, "CLIturno" ), 0 ) );
+    if( nAntes != nTipo )
+        WriteTimestampedLogEntry( "CLIMA: tipo " + IntToString( nTipo ) + ", " + IntToString( nHoras ) + " horas" + ( bConjuro ? " (conjuro o DM)" : "" ) );
 }
 
 // Para los conjuros
