@@ -97,7 +97,7 @@ void PRB_quest( object pc, string sArg ) {
     SendMessageToPC( pc, "Quest de prueba: tipo " + IntToString( nTipo ) + ", sub " + IntToString( nSub ) + "." );
 }
 
-// Comandos /prueba y /quest. TRUE si el mensaje era para esto.
+// Comandos /prueba, /quest y /rehacer. TRUE si el mensaje era para esto.
 int PRB_chat( object pc, string sMensaje );
 int PRB_chat( object pc, string sMensaje ) {
     string s = GetStringLowerCase( sMensaje );
@@ -107,6 +107,15 @@ int PRB_chat( object pc, string sMensaje ) {
         if( GetIsDM( pc ) || !PRB_habilitado( pc ) )
             return FALSE;
         PRB_quest( pc, s == "/quest" ? "" : GetStringRight( s, GetStringLength( s ) - 7 ) );
+        return TRUE;
+    }
+    if( s == "/rehacer" ) {
+        if( GetIsDM( pc ) || !PRB_habilitado( pc ) )
+            return FALSE;
+        if( PRB_activo( pc ) )
+            ExecuteScript( "rdo_reh_lista", pc ); // rdo_rehpide_inc
+        else
+            SendMessageToPC( pc, "Primero enciende el modo de prueba con /prueba." );
         return TRUE;
     }
     if( s != "/prueba" )
@@ -124,6 +133,8 @@ int PRB_chat( object pc, string sMensaje ) {
     SetLocalInt( pc, "PRBactivo", bPrender );
     if( !bPrender && PRB_questApagar( pc ) )
         SendMessageToPC( pc, "Quest de prueba apagada." );
-    SendMessageToPC( pc, bPrender ? "Modo de prueba encendido: /huellas siempre acierta y puedes usar /clima y /quest." : "Modo de prueba apagado." );
+    SendMessageToPC( pc, bPrender ? "Modo de prueba encendido: /huellas siempre acierta y puedes usar /clima, /quest y /rehacer." : "Modo de prueba apagado." );
+    if( bPrender )
+        ExecuteScript( "rdo_reh_lista", pc ); // (12/2026) lista para pedirle a alguien que rehaga su personaje
     return TRUE;
 }
