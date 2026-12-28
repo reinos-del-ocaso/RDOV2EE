@@ -15,6 +15,7 @@
 #include "rdo_huella_inc"
 void main() {
     QST_onNui();
+    CAR_onNui(); // (12/2026) carreta rota: ayudar o seguir de largo
     // (12/2026) boton de Canalizar conjuro (Spellsword)
     if( NuiGetWindowId( NuiGetEventPlayer(), NuiGetEventWindow() ) == "rdo_canal" && NuiGetEventType() == "click" && NuiGetEventElement() == "rdo_canal_btn" )
         ExecuteScript( "rdo_canal_tog", NuiGetEventPlayer() );

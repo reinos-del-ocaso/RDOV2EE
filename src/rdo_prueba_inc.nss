@@ -8,7 +8,7 @@
 const string PRB_BASE = "rdo_prueba";
 const string PRB_BASE_QST = "rdo_misiones"; // QST_DB de qst_inc
 const string PRB_QUEST_AYUDA = "/quest <tipo> [sub]: 1 jefe (sub 1 solo, 2 grupo), 2 cacería, 3 escolta (sub 1, 2 o 3), 4 carta, 5 niño (sub 1 niño, 2 demonio), " +
-    "6 mercader ambulante, 7 mercenarios, 8 mercenario herido. /quest a secas lo apaga.";
+    "6 mercader ambulante, 7 mercenarios, 8 mercenario herido, 9 carreta rota. /quest a secas lo apaga.";
 
 int PRB_habilitado( object pc );
 int PRB_habilitado( object pc ) {
@@ -85,7 +85,7 @@ void PRB_quest( object pc, string sArg ) {
     int nEsp = FindSubString( sArg, " " );
     int nTipo = StringToInt( sArg );
     int nSub = nEsp < 0 ? 0 : StringToInt( GetStringRight( sArg, GetStringLength( sArg ) - nEsp - 1 ) );
-    if( nTipo < 1 || nTipo > 8 || nSub < 0 || nSub > 3 ) {
+    if( nTipo < 1 || nTipo > 9 || nSub < 0 || nSub > 3 ) {
         SendMessageToPC( pc, PRB_QUEST_AYUDA );
         return;
     }

@@ -187,3 +187,14 @@ Recorrido (`MER_pulso`, sobre el area): los que vuelven salen hacia la ciudad ma
 
 Grafo de areas (`qst_vec`): sale de `GetTransitionTarget`, asi que una puerta decorativa enlazada a un tag repetido crea un paso falso. Paso en `brotemple` (puerta `FancyDoor` -> `FancyDoor`, unia Brosna con Tobaro; corregido 12/2026).
 - (27/12/2026) **Gesto de hablar y despedidas**: `RDO_gestoCiclo` repite la animacion cada 2 s mientras el cuadro siga abierto y eso frena cualquier movimiento. Mira cada 0,25 s si el cuadro se cerro y ahi corta el gesto en el momento (vale para todos los que usan `RDO_gestoHablar`). `QST_escDespedir` borra `HABtok` para cortarlo; el mensajero que trae el resultado espera a que se cierre el cuadro (`QST_msjResultadoIrse`, maximo 1 minuto). Si otro sistema mueve a un NPC con el cuadro abierto, borrar antes `HABtok`. Sin probar en el juego.
+
+## Carreta rota: defensa (`qst_car_inc`, 12/2026, sin probar en juego)
+Scripts: `qst_car_inc` (todo), `qst_car_spawn` (crea un enemigo con las tablas ADE; aparte para no cargar `rs_ade` en `qst_inc`), `qst_car_obj` (OnUsed de carreta y cosas, OnConversation del mercader). Enganches: `qst_nino_enter` (`CAR_onEnter`), `qst_nui` (`CAR_onNui`), `QST_heartbeatPJ` (`CAR_pulsoPj`). Constantes `CAR_*` al inicio del include.
+- **Sale**: 1 % al entrar a un mapa de ruta vacio (o `/quest 9`), carreta a 30 m o mas de toda transicion, mercader, 4 guardias (blueprints de mercenario, CR grupo -3) y 6 cosas. CR del grupo = nivel mas alto presente.
+- **Ofrecimiento**: a 15 m el mercader pide ayuda (NUI `qst_car`; clic en el la reabre). Si se rechaza, cuando ya nadie lo ve (35 m o sin linea de vision) entran atacantes, grito y mueren todos; sin perdida de fama.
+- **Oleadas**: a los 10 s y cada 60 s por reloj: 3 atacantes (grupo -1/-2) y 3 ladrones (-3/-4) de un tipo (bandidos, trasgos, orcos, gnolls) por la transicion mas cercana. Minimo 3, hasta 5 mientras no este arreglada. Jefe solo (+2, grito) desde la 3a con 50 %, seguro en la 5a. El jefe sale con vida maxima (`Boss`), los demas con el promedio.
+- **Ladrones**: sin IA; levantan una cosa y caminan a la transicion (si llegan se pierde); al morir la sueltan. Los guardias los frenan, devuelven las cosas y, arreglada la carreta, cargan junto con el mercader.
+- **Arreglo**: 135 s con los 5 trabajando, +30 s por cada uno que falte o este peleando (enemigo a 10 m).
+- **Final**: arreglada, sin enemigos vivos y todo cargado o perdido. Si al minuto 6 quedan enemigos, huyen en panico. Fallar despues de aceptar: -600 de fama.
+- **Pago**: 600 + 150 por cosa cargada (XP, oro x2 y fama) en la ciudad mas cercana por caminos; pendiente en `rdo_misiones`, tabla `qst_car_pago`.
+

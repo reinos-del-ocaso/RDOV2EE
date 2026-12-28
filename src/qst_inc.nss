@@ -181,6 +181,7 @@ void QST_ocultarJefe( object area, object oJefe ); // (12/2026) definida junto a
 // (12/2026) mision del nino perdido (qst_nino_inc, incluido al final)
 void NIN_hablar( object pc, object nino );
 void AMB_hablar( object pc, object npc ); // (12/2026) mercader ambulante (qst_amb_inc)
+void CAR_pulsoPj( object pc ); // (12/2026) carreta rota (qst_car_inc)
 void MER_hablar( object pc, object npc ); // qst_mer_inc
 void ASE_hablar( object pc, object npc ); // (12/2026) mercenario herido (qst_ase_inc)
 void ASE_onNui( object pc, object npc, string sElem );
@@ -2106,6 +2107,7 @@ void QST_revelarJefe( object pc ) {
 
 
 void QST_heartbeatPJ( object pc ) {
+    CAR_pulsoPj( pc ); // (12/2026) cobro pendiente de la carreta rota
     QST_msjPulsoPj( pc ); // mensajero: correspondencia perdida o ajena (cada 6 s)
     QST_revelarJefe( pc ); // (12/2026) respaldo de qst_jefe_enter (jefe oculto de la mision)
     // cada 5 pulsos (30 s)
@@ -3682,5 +3684,6 @@ void QST_onModuleLoad() {
 #include "qst_msj_inc"
 #include "qst_nino_inc" // (12/2026) mision del nino perdido
 #include "qst_amb_inc" // (12/2026) mercader ambulante
+#include "qst_car_inc" // (12/2026) defensa de la carreta rota
 #include "qst_mer_inc" // (12/2026) grupos de mercenarios
 #include "qst_ase_inc" // (12/2026) mercenario herido entre bandidos

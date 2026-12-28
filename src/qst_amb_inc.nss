@@ -92,7 +92,8 @@ void AMB_irse( object npc, int bTraicion ) {
         }
     }
     else {
-        AssignCommand( npc, SpeakString( "Bueno, el camino me espera. ¡Buen viaje!" ) );
+        if( !GetLocalInt( npc, "AMBsinDespedida" ) ) // (12/2026) la carreta rota usa sus propias frases
+            AssignCommand( npc, SpeakString( "Bueno, el camino me espera. ¡Buen viaje!" ) );
         // sin traición, los mercenarios se van con la carreta
         if( GetLocalString( area, "QSTid" ) == sId ) {
             int m = GetLocalInt( area, "QSTcN" );
