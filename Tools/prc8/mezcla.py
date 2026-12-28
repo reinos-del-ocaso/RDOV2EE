@@ -673,6 +673,11 @@ _C.rows[_n]=_c; _C.write(OUT+'/cls_feat_arch.2da')
 _S=_out('spells')
 _S.rows[19598]['spelldesc']=_nuevo('Escuela: transmutación.\nComponentes: verbal y somático.\nAlcance: toque.\nDuración: 1 asalto por nivel de lanzador.\n\nLa criatura tocada gana 33% de velocidad de movimiento y queda flotando. Mientras dure, con la dote Volar puede elevarse o posarse (usándola sobre sí misma) y volar hasta un punto (usándola sobre el terreno).')
 _S.rows[2086]['spelldesc']=_S.rows[1568]['spelldesc']; _S.write(OUT+'/spells.2da')
+# (12/2026) la descripcion del Archimago no nombraba el contraconjuro y pedia "Lore", que aca es Saber (Arcano)
+_i=int(_out('classes').rows[100]['description'])-B0
+_f,_sn,_ln,_t=newtlk[_i]; _t=_t.decode('cp1252')
+_t=_t.replace('Lore 15 ranks','Knowledge (Arcana) 15 ranks').replace('* Mastery of Elements:','* Mastery of Counterspelling: When the Archmage counterspells a spell, it is turned back: hostile spells hit the original caster, helpful ones the Archmage. Requires 7th-level arcane spells and permanently costs one 7th-level slot.\n* Mastery of Elements:')
+newtlk[_i]=(_f,_sn,_ln,_t.encode('cp1252'))
 wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ajustes.py'),encoding='utf-8').read())
 
