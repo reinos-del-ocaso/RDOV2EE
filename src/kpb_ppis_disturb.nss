@@ -15,7 +15,11 @@ void main() {
             return;
         }
         string sNo = "";
-        if( GetResRef( oItem ) == CIB_Oro_item_RR || GetItemStackSize( oItem ) > 1 )
+        if( GetTag( oItem ) == "ENCparte" ) // (12/2026) partes de criaturas de los encargos
+            sNo = "¡Ay, por Dios! Esa asquerosidad aquí no.";
+        else if( GetTag( oItem ) == "ENCcarga" )
+            sNo = "La carga de un encargo no se puede guardar aquí.";
+        else if( GetResRef( oItem ) == CIB_Oro_item_RR || GetItemStackSize( oItem ) > 1 )
             sNo = "No se puede guardar Oro ni objetos apilados aquí.";
         else if( GetHasInventory( oItem ) )
             sNo = "No puedes poner bolsas aquí.";

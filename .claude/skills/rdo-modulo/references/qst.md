@@ -212,4 +212,11 @@ Scripts: `qst_enc_inc` (todo), `qst_enc_npc` (hablar/usar), `qst_enc_abrir` (`/q
 - **Puntos** (`ENC_areaDe/ancla/nombreNpc`): NPC `vendedor` creado junto a un ancla (en la mina un cajon `plc_box1`). Los placeables se apoyan con sonda. Las hierbas (`plc_shrub`) salen en areas naturales a 2 mapas o menos de Benzor, hasta 4 por area cada 10 min.
 - **Sin enemigos**: al entrar con el encargo aceptado al area de retiro, `ENC_onEnter` pone `Cr` en 0 (se restaura cuando no queda nadie).
 - **Teletransporte** (`sp_teleport`): se cancela si lleva carga y supera la carga "Normal" de `encumbrance.2da`.
-- Sin probar en juego. Pendiente: encargos de partes de criaturas (magos y peletero).
+- Sin probar en juego.
+
+### Partes de criaturas (ids 9-14)
+
+- 9-11 magos y 12-14 peleteros de Benzor, Brosna y Tobaro. Se aceptan en el tablon; entrega a un "Aprendiz" junto al vendedor.
+- Cada pedido sortea 5 criaturas de `qst_enc_lista` (generado: SGE a 10 mapas o menos del vendedor, CR declarado 1-10; magos: alimanas, bestias magicas, aberraciones, dragones, elementales, fatas, cienos, ajenos; peleteros: animales y bestias). Coincide por nombre original del blueprint. Si cambian los SGE hay que regenerar la lista.
+- Se piden 40 puntos de CR (`GetChallengeRating` de la criatura muerta); 1500 de oro en total, proporcional. Items `enc_parte` / `enc_piel` (tag `ENCparte`, sin peso), uno por muerte (`spc_cre_ondeath` -> `qst_enc_muerte`), solo a quien acepto; dejan de caer al juntar lo que falta.
+- El pedido vence a los 2 dias (tabla `enc_parte`): lo juntado se pudre. El baul personal y el cofre del gremio rechazan las partes.

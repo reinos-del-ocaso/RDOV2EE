@@ -137,6 +137,8 @@ void GRM_cofreCambio() {
             string sNo = "";
             if( !bMiembro )
                 sNo = "No perteneces a este gremio.";
+            else if( GetTag( oItem ) == "ENCparte" ) // (12/2026) partes de criaturas de los encargos
+                sNo = "¡Ay, por Dios! Esa asquerosidad aquí no.";
             else if( GetResRef( oItem ) == CIB_Oro_item_RR )
                 sNo = "El oro va al banco del gremio: habla con el Registrador.";
             else if( GetHasInventory( oItem ) )

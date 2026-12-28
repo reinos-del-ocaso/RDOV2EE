@@ -2,7 +2,15 @@
 // El pedido es compartido entre jugadores. Se retira de a un bulto y se cobra por bulto entregado. Sin XP.
 // Interruptor: apagado hasta que un PJ en modo de prueba use /mercaderes (queda en la base). Ver el skill, qst.md.
 
-const int    ENC_TOTAL        = 9;      // cantidad de encargos definidos
+#include "qst_enc_lista"
+
+const int    ENC_TOTAL        = 14;     // cantidad de encargos definidos
+const int    ENC_PARTES       = 9;      // del 9 al 14: partes de criaturas (9-11 magos, 12-14 peleteros)
+const int    ENC_UNIDADES     = 40;     // puntos de CR por pedido: cada parte vale el CR propio de la criatura
+const int    ENC_CRIATURAS    = 5;      // criaturas distintas que pide cada pedido
+const int    ENC_FAMA_PARTE   = 4;      // por punto de CR
+const int    ENC_DURA_PARTES  = 172800; // un pedido de partes vence a los 2 dias y lo juntado se pudre
+const string ENC_TAGP         = "ENCparte";
 const int    ENC_HIERBAS      = 4;      // el encargo del herbolario
 const int    ENC_BULTOS       = 9;      // bultos de 100 lb (unos 45 kg): unos 400 kg
 const int    ENC_PLANTAS      = 30;
@@ -21,6 +29,10 @@ const string ENC_SW           = "ENC_interruptor";
 
 string ENC_ciudad( int i );
 string ENC_ciudad( int i ) {
+    if( i >= ENC_PARTES ) {
+        int n = ( i - ENC_PARTES ) % 3;
+        return n == 0 ? "BENZOR" : n == 1 ? "BROSNA" : "TOBARO";
+    }
     if( i <= 4 ) return "BENZOR";
     if( i <= 6 ) return "BROSNA";
     return i == 7 ? "TROMMEL" : "TOBARO";
@@ -28,6 +40,7 @@ string ENC_ciudad( int i ) {
 
 string ENC_origen( int i );
 string ENC_origen( int i ) {
+    if( i >= ENC_PARTES ) return "caza";
     switch( i ) {
         case 1: case 2: return "mina";
         case 3: return "granja";
@@ -40,6 +53,8 @@ string ENC_origen( int i ) {
 
 string ENC_destino( int i );
 string ENC_destino( int i ) {
+    if( i >= ENC_PARTES )
+        return ( i < ENC_PARTES + 3 ? "mago_" : "cuero_" ) + GetStringLowerCase( ENC_ciudad( i ) );
     switch( i ) {
         case 1: return "forjador";
         case 2: return "armero";
@@ -53,6 +68,7 @@ string ENC_destino( int i ) {
 
 string ENC_item( int i );
 string ENC_item( int i ) {
+    if( i >= ENC_PARTES ) return i < ENC_PARTES + 3 ? "enc_parte" : "enc_piel";
     if( i <= 2 ) return "enc_hierro";
     if( i == 3 ) return "enc_lana";
     if( i == ENC_HIERBAS ) return "enc_hierba";
@@ -61,6 +77,11 @@ string ENC_item( int i ) {
 
 string ENC_titulo( int i );
 string ENC_titulo( int i ) {
+    if( i >= ENC_PARTES ) {
+        string sC = ENC_ciudad( i );
+        sC = GetStringLeft( sC, 1 ) + GetStringLowerCase( GetStringRight( sC, GetStringLength( sC ) - 1 ) );
+        return i < ENC_PARTES + 3 ? "El mago de " + sC + " busca componentes" : "El peletero de " + sC + " busca pieles";
+    }
     switch( i ) {
         case 1: return "El forjador de Benzor necesita hierro";
         case 2: return "El armero de Benzor necesita hierro";
@@ -75,6 +96,12 @@ string ENC_titulo( int i ) {
 
 string ENC_donde( string sPunto );
 string ENC_donde( string sPunto ) {
+    if( sPunto == "mago_benzor" ) return "la tienda para magos de Benzor";
+    if( sPunto == "mago_brosna" ) return "la tienda para magos de Brosna";
+    if( sPunto == "mago_tobaro" ) return "la tienda para magos de Tobaro";
+    if( sPunto == "cuero_benzor" ) return "el vendedor de armaduras de cuero de Benzor";
+    if( sPunto == "cuero_brosna" ) return "el vendedor de armaduras de cuero de Brosna";
+    if( sPunto == "cuero_tobaro" ) return "el vendedor de armaduras de cuero de Tobaro";
     if( sPunto == "mina" ) return "la entrada de la mina de Benzor";
     if( sPunto == "granja" ) return "la granja de Boilín o las granjas del sur";
     if( sPunto == "plantas" ) return "los campos a las afueras de Benzor";
@@ -90,6 +117,7 @@ string ENC_donde( string sPunto ) {
 
 int ENC_cantidad( int i );
 int ENC_cantidad( int i ) {
+    if( i >= ENC_PARTES ) return ENC_UNIDADES;
     return i == ENC_HIERBAS ? ENC_PLANTAS : ENC_BULTOS;
 }
 
@@ -105,6 +133,7 @@ void ENC_tablas() {
     SqlStep( ENC_sql( "CREATE TABLE IF NOT EXISTS enc_estado(id INTEGER PRIMARY KEY, abierto INTEGER, ciclo INTEGER, entregado INTEGER, libre INTEGER, tirada INTEGER);" ) );
     SqlStep( ENC_sql( "CREATE TABLE IF NOT EXISTS enc_bulto(serial TEXT PRIMARY KEY, id INTEGER, ciclo INTEGER, clave TEXT, visto INTEGER);" ) );
     SqlStep( ENC_sql( "CREATE TABLE IF NOT EXISTS enc_acepta(clave TEXT, id INTEGER, ciclo INTEGER, PRIMARY KEY(clave, id));" ) );
+    SqlStep( ENC_sql( "CREATE TABLE IF NOT EXISTS enc_parte(id INTEGER PRIMARY KEY, bichos TEXT, vence INTEGER);" ) );
     SqlStep( ENC_sql( "CREATE TABLE IF NOT EXISTS enc_switch(id INTEGER PRIMARY KEY, activo INTEGER);" ) );
 }
 
@@ -163,6 +192,11 @@ void ENC_aceptar( object pc, int i, int bAceptar ) {
     if( bAceptar )
         SqlBindInt( q, "@n", ENC_campo( i, "ciclo" ) );
     SqlStep( q );
+    if( i >= ENC_PARTES ) {
+        SendMessageToPC( pc, bAceptar ? "Encargo aceptado. Lo que caiga de esas criaturas irá a tu mochila; llévalo a " + ENC_donde( ENC_destino( i ) ) + "."
+                                      : "Has dejado el encargo." );
+        return;
+    }
     SendMessageToPC( pc, bAceptar ? "Encargo aceptado. Retira la carga en " + ENC_donde( ENC_origen( i ) ) + " y llévala a " + ENC_donde( ENC_destino( i ) ) + "."
                                   : "Has dejado el encargo." );
 }
@@ -178,8 +212,61 @@ int ENC_disponibles( int i ) {
     return n < 0 ? 0 : n;
 }
 
+// criaturas pedidas por el pedido de partes, como "a;b;c;"
+string ENC_pedidas( int i );
+string ENC_pedidas( int i ) {
+    sqlquery q = ENC_sql( "SELECT bichos FROM enc_parte WHERE id = @i;" );
+    SqlBindInt( q, "@i", i );
+    return SqlStep( q ) ? SqlGetString( q, 0 ) : "";
+}
+
+int ENC_vencido( int i );
+int ENC_vencido( int i ) {
+    sqlquery q = ENC_sql( "SELECT vence FROM enc_parte WHERE id = @i;" );
+    SqlBindInt( q, "@i", i );
+    return !SqlStep( q ) || QST_ahora() >= SqlGetInt( q, 0 );
+}
+
+// nombre para mostrar: sin el "D&D" de los blueprints
+string ENC_limpio( string s );
+string ENC_limpio( string s ) {
+    int p = FindSubString( s, " D&D" );
+    if( p >= 0 )
+        s = GetStringLeft( s, p ) + GetStringRight( s, GetStringLength( s ) - p - 4 );
+    while( GetStringRight( s, 1 ) == "_" || GetStringRight( s, 1 ) == " " )
+        s = GetStringLeft( s, GetStringLength( s ) - 1 );
+    return s;
+}
+
+// sortea ENC_CRIATURAS distintas de la lista del encargo
+void ENC_sortearBichos( int i );
+void ENC_sortearBichos( int i ) {
+    string sTodos = ENC_bichos( i ), sElegidos = ";";
+    int nHay = 0, p;
+    for( p = FindSubString( sTodos, ";" ); p >= 0; p = FindSubString( sTodos, ";", p + 1 ) )
+        nHay++;
+    int nIntento, nElegidos = 0;
+    for( nIntento = 0; nHay && nIntento < 60 && nElegidos < ENC_CRIATURAS; nIntento++ ) {
+        int k = Random( nHay ), nIni = 0;
+        while( k-- > 0 )
+            nIni = FindSubString( sTodos, ";", nIni ) + 1;
+        string sB = GetSubString( sTodos, nIni, FindSubString( sTodos, ";", nIni ) - nIni );
+        if( sB != "" && FindSubString( sElegidos, ";" + sB + ";" ) < 0 ) {
+            sElegidos += sB + ";";
+            nElegidos++;
+        }
+    }
+    sqlquery q = ENC_sql( "INSERT OR REPLACE INTO enc_parte(id, bichos, vence) VALUES(@i, @b, @v);" );
+    SqlBindInt( q, "@i", i );
+    SqlBindString( q, "@b", GetStringRight( sElegidos, GetStringLength( sElegidos ) - 1 ) );
+    SqlBindInt( q, "@v", QST_ahora() + ENC_DURA_PARTES );
+    SqlStep( q );
+}
+
 void ENC_abrir( int i );
 void ENC_abrir( int i ) {
+    if( i >= ENC_PARTES )
+        ENC_sortearBichos( i );
     ENC_poner( i, "ciclo", ENC_campo( i, "ciclo" ) + 1 );
     ENC_poner( i, "entregado", 0 );
     ENC_poner( i, "abierto", TRUE );
@@ -196,8 +283,20 @@ void ENC_cerrar( int i ) {
 
 string ENC_detalle( int i );
 string ENC_detalle( int i ) {
+    if( i >= ENC_PARTES ) {
+        string sLista = ENC_pedidas( i ), sOut = "";
+        int p;
+        while( ( p = FindSubString( sLista, ";" ) ) >= 0 ) {
+            sOut += "\n - " + ENC_limpio( GetStringLeft( sLista, p ) );
+            sLista = GetStringRight( sLista, GetStringLength( sLista ) - p - 1 );
+        }
+        return ENC_titulo( i ) + ".\n\nSirve " + ( i < ENC_PARTES + 3 ? "un componente" : "la piel" ) + " de cualquiera de estas criaturas:" + sOut +
+            "\n\nFaltan " + IntToString( ENC_UNIDADES - ENC_campo( i, "entregado" ) ) + " de " + IntToString( ENC_UNIDADES ) +
+            " puntos de CR (cada pieza vale el CR de la criatura). Paga: " + IntToString( ENC_PAGO ) + " de oro por el pedido entero, según lo que entregues.\nEntregar en: " + ENC_donde( ENC_destino( i ) ) +
+            ".\nCaen en tu mochila al matarlas con el encargo aceptado. Cuando el pedido vence, se pudren.";
+    }
     int nFalta = ENC_cantidad( i ) - ENC_campo( i, "entregado" );
-    int nPaga = ENC_PAGO / ENC_cantidad( i );
+    int nPaga = ENC_PAGO / ENC_cantidad( i ); // cargas y hierbas
     return ENC_titulo( i ) + ".\n\nRetirar en: " + ENC_donde( ENC_origen( i ) ) + ".\nEntregar en: " + ENC_donde( ENC_destino( i ) ) + "." +
         "\n\nFaltan " + IntToString( nFalta ) + ( i == ENC_HIERBAS ? " manojos de hierbas" : " bultos de unos 45 kg" ) +
         " (quedan " + IntToString( ENC_disponibles( i ) ) + " por retirar).\nPaga: " + IntToString( nPaga ) + " de oro por cada uno que entregues." +
@@ -205,21 +304,6 @@ string ENC_detalle( int i ) {
 }
 
 /////////////////////////////// puntos en el mundo ///////////////////////////////
-
-string ENC_areaDe( string sPunto, int nVez );
-string ENC_areaDe( string sPunto, int nVez ) {
-    if( sPunto == "granja" ) return nVez == 0 ? "area008" : "area015";
-    if( nVez ) return "";
-    if( sPunto == "mina" ) return "benzormine001";
-    if( sPunto == "forjador" ) return "area137";
-    if( sPunto == "armero" ) return "area136";
-    if( sPunto == "sastre" ) return "area138";
-    if( sPunto == "herbolario" ) return "benzorherbolario";
-    if( sPunto == "puerto" ) return "bronewdok";
-    if( sPunto == "sholo" ) return "sholociacome001";
-    if( sPunto == "trommel" ) return "tromelciacomeste";
-    return "tobdisttemple";
-}
 
 // el punto de retiro o entrega que hay en esta area ("" si no hay)
 string ENC_puntoArea( object area );
@@ -235,6 +319,12 @@ string ENC_puntoArea( object area ) {
     if( s == "sholociacome001" ) return "sholo";
     if( s == "tromelciacomeste" ) return "trommel";
     if( s == "tobdisttemple" ) return "tobaro";
+    if( s == "area135" ) return "mago_benzor";
+    if( s == "bromage" ) return "mago_brosna";
+    if( s == "tobaromage001" ) return "mago_tobaro";
+    if( s == "benzormercad" ) return "cuero_benzor";
+    if( s == "bromerca" ) return "cuero_brosna";
+    if( s == "tobdistnorthgate" ) return "cuero_tobaro";
     return "";
 }
 
@@ -252,6 +342,12 @@ string ENC_ancla( object area ) {
     if( s == "bronewdok" ) return "CapitandelDuendedelMarBRO";
     if( s == "sholociacome001" ) return "SholoSastre";
     if( s == "tromelciacomeste" ) return "TrommelSastre";
+    if( s == "area135" ) return "Comerciantebenmag";
+    if( s == "bromage" ) return "Comerciantebromag";
+    if( s == "tobaromage001" ) return "ComercianteTobaromag";
+    if( s == "benzormercad" ) return "Comerciantebencue";
+    if( s == "bromerca" ) return "Comerciantebbrocue";
+    if( s == "tobdistnorthgate" ) return "Comerciantetobacue";
     return "TABLON_TOBARO";
 }
 
@@ -266,6 +362,8 @@ string ENC_nombreNpc( object area ) {
     if( s == "benzorherbolario" ) return "Ayudante del herbolario";
     if( s == "bronewdok" ) return "Contramaestre del Duende del Mar";
     if( s == "tobdisttemple" ) return "Factor de Tobaro";
+    if( s == "area135" || s == "bromage" || s == "tobaromage001" ) return "Aprendiz del mago";
+    if( s == "benzormercad" || s == "bromerca" || s == "tobdistnorthgate" ) return "Aprendiz del peletero";
     return "Factor de la Compañía";
 }
 
@@ -369,6 +467,10 @@ void ENC_reloj() {
     sqlquery q = ENC_sql( "DELETE FROM enc_bulto WHERE visto < @v;" );
     SqlBindInt( q, "@v", nAhora - ENC_VENCE );
     SqlStep( q );
+    int j;
+    for( j = ENC_PARTES; j <= ENC_TOTAL; j++ )
+        if( ENC_abierto( j ) && ENC_vencido( j ) )
+            ENC_cerrar( j );
     if( ENC_activado() ) {
         int i;
         for( i = 1; i <= ENC_TOTAL; i++ ) {
@@ -505,10 +607,60 @@ int ENC_dar( object pc, int i ) {
 int ENC_bultoVale( object it );
 int ENC_bultoVale( object it ) {
     int i = GetLocalInt( it, "ENCid" );
+    if( i >= ENC_PARTES )
+        return ENC_abierto( i ) && !ENC_vencido( i ) && GetLocalInt( it, "ENCciclo" ) == ENC_campo( i, "ciclo" );
     sqlquery q = ENC_sql( "SELECT ciclo FROM enc_bulto WHERE serial = @s AND visto >= @v;" );
     SqlBindString( q, "@s", GetLocalString( it, "ENCserial" ) );
     SqlBindInt( q, "@v", QST_ahora() - ENC_VENCE );
     return SqlStep( q ) && SqlGetInt( q, 0 ) == ENC_campo( i, "ciclo" ) && ENC_abierto( i );
+}
+
+int ENC_esCarga( object it );
+int ENC_esCarga( object it ) {
+    return ( GetTag( it ) == ENC_TAG || GetTag( it ) == ENC_TAGP ) && GetLocalInt( it, "ENCid" );
+}
+
+// lo que vale una parte: el CR propio de la criatura de la que salio
+int ENC_crDe( object cri );
+int ENC_crDe( object cri ) {
+    int n = FloatToInt( GetChallengeRating( cri ) + 0.5 );
+    return n < 1 ? 1 : n;
+}
+
+// La parte de una criatura muerta cae en la mochila de un PJ que acepto el pedido (qst_enc_muerte)
+void ENC_soltarParte( object pc, object cri );
+void ENC_soltarParte( object pc, object cri ) {
+    string sNombre = GetName( cri, TRUE );
+    int i;
+    for( i = ENC_PARTES; i <= ENC_TOTAL; i++ ) {
+        if( !ENC_abierto( i ) || !ENC_acepto( pc, i ) || ENC_vencido( i ) || FindSubString( ";" + ENC_pedidas( i ), ";" + sNombre + ";" ) < 0 )
+            continue;
+        int n = ENC_campo( i, "entregado" );
+        object it = GetFirstItemInInventory( pc );
+        while( GetIsObjectValid( it ) ) {
+            if( ENC_esCarga( it ) && GetLocalInt( it, "ENCid" ) == i && ENC_bultoVale( it ) )
+                n += GetLocalInt( it, "ENCcr" );
+            it = GetNextItemInInventory( pc );
+        }
+        if( n >= ENC_UNIDADES )
+            continue; // ya junto todo lo que faltaba: deja de caer
+        object nuevo = CreateItemOnObject( ENC_item( i ), pc, 1, ENC_TAGP );
+        if( !GetIsObjectValid( nuevo ) || GetItemPossessor( nuevo ) != pc ) {
+            if( GetIsObjectValid( nuevo ) )
+                DestroyObject( nuevo );
+            SendMessageToPC( pc, "No tienes sitio en la mochila para la parte." );
+            return;
+        }
+        string sParte = i >= ENC_PARTES + 3 ? "Piel de " : GetRacialType( cri ) == RACIAL_TYPE_VERMIN ? "Vísceras de " : "Corazón de ";
+        int nCr = ENC_crDe( cri );
+        SetName( nuevo, sParte + ENC_limpio( sNombre ) + " (CR " + IntToString( nCr ) + ")" );
+        SetLocalInt( nuevo, "ENCcr", nCr );
+        SetPlotFlag( nuevo, TRUE );
+        SetLocalInt( nuevo, "ENCid", i );
+        SetLocalInt( nuevo, "ENCciclo", ENC_campo( i, "ciclo" ) );
+        SendMessageToPC( pc, "Recoges: " + sParte + ENC_limpio( sNombre ) + " (" + IntToString( n + nCr ) + "/" + IntToString( ENC_UNIDADES ) + " de CR)." );
+        return;
+    }
 }
 
 // Entrega todo lo que el PJ lleve para este punto. Devuelve cuantos entrego.
@@ -518,20 +670,23 @@ int ENC_entregar( object pc, object npc, string sPunto ) {
     object it = GetFirstItemInInventory( pc );
     while( GetIsObjectValid( it ) ) {
         int i = GetLocalInt( it, "ENCid" );
-        if( GetTag( it ) == ENC_TAG && i && ENC_destino( i ) == sPunto && ENC_bultoVale( it ) ) {
+        if( ENC_esCarga( it ) && ENC_destino( i ) == sPunto && ENC_bultoVale( it ) && ENC_campo( i, "entregado" ) < ENC_cantidad( i ) ) {
             sqlquery q = ENC_sql( "DELETE FROM enc_bulto WHERE serial = @s;" );
             SqlBindString( q, "@s", GetLocalString( it, "ENCserial" ) );
             SqlStep( q );
             SetPlotFlag( it, FALSE );
             DeleteLocalInt( it, "ENCid" );
             DestroyObject( it );
-            int nHecho = ENC_campo( i, "entregado" ) + 1;
+            int nAntes = ENC_campo( i, "entregado" );
+            int nVale = i >= ENC_PARTES ? GetLocalInt( it, "ENCcr" ) : 1; // las partes cuentan por su CR
+            if( nVale > ENC_cantidad( i ) - nAntes )
+                nVale = ENC_cantidad( i ) - nAntes;
+            int nHecho = nAntes + nVale;
             ENC_poner( i, "entregado", nHecho );
             nEnt++;
-            nOro += ENC_PAGO / ENC_cantidad( i );
-            nFama += i == ENC_HIERBAS ? ENC_FAMA_PLANTA : ENC_FAMA_BULTO;
+            nOro += ENC_PAGO * nHecho / ENC_cantidad( i ) - ENC_PAGO * nAntes / ENC_cantidad( i ); // el total siempre da ENC_PAGO
+            nFama += nVale * ( i >= ENC_PARTES ? ENC_FAMA_PARTE : i == ENC_HIERBAS ? ENC_FAMA_PLANTA : ENC_FAMA_BULTO );
             if( nHecho >= ENC_cantidad( i ) ) {
-                nOro += ENC_PAGO % ENC_cantidad( i );
                 ENC_cerrar( i );
                 SendMessageToPC( pc, "Has completado el pedido: " + ENC_titulo( i ) + "." );
             }
@@ -593,12 +748,16 @@ void ENC_pulsoPj( object pc ) {
         return;
     string sPunto = ENC_puntoArea( area );
     int bEntrega = FALSE;
+    int bPodrido = FALSE;
     object it = GetFirstItemInInventory( pc );
     while( GetIsObjectValid( it ) ) {
         int i = GetLocalInt( it, "ENCid" );
-        if( GetTag( it ) == ENC_TAG && i ) {
+        if( ENC_esCarga( it ) ) {
             if( !ENC_bultoVale( it ) ) {
-                SendMessageToPC( pc, "La carga de \"" + ENC_titulo( i ) + "\" ya no es tuya: ha vuelto al punto de retiro." );
+                if( i >= ENC_PARTES )
+                    bPodrido = TRUE;
+                else
+                    SendMessageToPC( pc, "La carga de \"" + ENC_titulo( i ) + "\" ya no es tuya: ha vuelto al punto de retiro." );
                 SetPlotFlag( it, FALSE );
                 DeleteLocalInt( it, "ENCid" );
                 DestroyObject( it );
@@ -615,6 +774,8 @@ void ENC_pulsoPj( object pc ) {
         }
         it = GetNextItemInInventory( pc );
     }
+    if( bPodrido )
+        SendMessageToPC( pc, "Las partes que juntaste empiezan a deshacerse y se pudren." );
     if( !ENC_ve( pc ) )
         return;
     if( bEntrega || ( sPunto != "" && ENC_retiraAqui( pc, sPunto ) ) )
