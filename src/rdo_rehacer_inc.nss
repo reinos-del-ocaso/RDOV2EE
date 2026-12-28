@@ -123,6 +123,14 @@ int RDO_habilEntrar( object oPC ) {
     return TRUE;
 }
 
+// Por que se le pide o no rehacerse por las habilidades de clase (comando /prueba y log al entrar)
+string RDO_habilDiagnostico( object oPC );
+string RDO_habilDiagnostico( object oPC ) {
+    return "Rehacer por habilidades: plugin " + ( RDO_rehacerActivo() ? "sí" : "NO" ) + ", hak nuevo " + ( RDO_habilHakNuevo() ? "sí" : "NO" ) +
+        ", clase cambiada " + ( RDO_habilAfectado( oPC ) ? "sí" : "no" ) + ", ya pasó " + ( RDO_rehacerHayFila( oPC, RDO_HABIL_MARCA ) ? "sí" : "no" ) +
+        ", creado " + ( RDO_rehacerAlta( oPC ) >= RDO_HABIL_CORTE ? "después" : "antes" ) + " del corte";
+}
+
 // Al entrar. TRUE si es un personaje viejo. A un personaje recien creado le pone la marca.
 int RDO_rehacerEntrar( object oPC );
 int RDO_rehacerEntrar( object oPC ) {

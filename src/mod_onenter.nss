@@ -77,6 +77,7 @@ void main()
             RDO_nomEntrar( oPC ); // (12/2026) nombres de jugadores (NWNX Rename)
         // (12/2026) los personajes anteriores a PRC8 se rehacen (rdo_rehacer_inc); con eso no hace falta migrarlos
         bViejo = RDO_rehacerEntrar( oPC );
+        WriteTimestampedLogEntry( GetName( oPC ) + " - " + RDO_habilDiagnostico( oPC ) );
         // (12/2026) Montar (27134) es de nivel 1: se la devuelve a quien no la tenga (necesita NWNX Creature)
         DelayCommand( 3.0, RDO_doteAgregar( oPC, 27134 ) );
         if( Get2DAString( "feat", "LABEL", 27152 ) == "RDO_BUSCAR_HUELLAS" ) // (12/2026) Buscar huellas (rdo_huella_inc); solo con el hak que la trae
