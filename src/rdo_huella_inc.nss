@@ -2,18 +2,19 @@
 // - Cada PJ deja un punto por pulso (6 s) si se movio 2 metros o mas; se guardan los ultimos HUE_MAX en una tabla en memoria del modulo
 //   (se vacia al reiniciar). No dejan rastro: quien vuela, el druida con Pisada sin rastro en areas naturales ni las areas sin terreno.
 // - Buscar huellas (dote 27152 o /huellas): 1d20 + Supervivencia contra la dificultad del terreno (rdo_terreno_inc) con estos ajustes: +3 de noche,
-//   +3 si llueve o nieva (al aire libre), -3 si es un grupo y el tamano (HUE_ajusteTamano). Sin la dote Rastrear solo se siguen rastros de
+//   +3 si nieva (al aire libre), lo que corresponda por la lluvia (HUE_lluvia: segun el terreno y si el rastro es de antes, durante o despues), -3 si es un grupo y el tamano (HUE_ajusteTamano). Sin la dote Rastrear solo se siguen rastros de
 //   dificultad 10 o menos (explorador: siempre la tiene). Una ventana lista lo encontrado con esa unica tirada:
 //   * Grupos de criaturas del area (HUE_criaturas): rumbo, si es un grupo y tamano. Los humanoides siempre salen como humanoides; a las demas
 //     se las reconoce con 1d20 + el Saber que corresponde a su tipo (HUE_saber) contra 10 + CR, si tiene al menos un rango.
-//   * Debajo, rastros de jugadores que pasaron cerca (HUE_jugadores): raza y tipo de armadura. Si iba en sigilo, se suma a la dificultad su tirada
+//   * Debajo, el rastro de jugador mas fresco que pase cerca (HUE_jugadores); nunca el propio, y solo de quien no esta en el area, esta a 90 m o mas,
+//     o va escondido. Dice raza y tipo de armadura. Si iba en sigilo, se suma a la dificultad su tirada
 //     de Esconderse y no se sabe quien era. -2 si sangraba.
 // - Boton Seguir: muestra las huellas en el piso solo a el (NWNX Visibility; sin ese plugin no se ven) y lo hace caminar de punto en punto. Un clic
 //   para moverse lo corta. Si el rastro pasa a otra area, la tiene que cruzar antes de un minuto.
 // - Una sola tirada por cada paso de alguien por un area (columna vis; tabla huella_tirada): si falla, no la puede repetir aunque salga y vuelva a
 //   entrar o se desconecte. Tira de nuevo recien cuando encuentra su rastro en otra area, o si el otro volvio a pasar por esta.
 // - Boton Mirar (criaturas): cierra la ventana, el PJ gira hacia el grupo y recibe lo que averiguo.
-// - Modo de prueba (rdo_prueba_inc): siempre acierta, reconoce todo, no espera, no gasta la tirada, muestra dificultades y su propio rastro.
+// - Modo de prueba (rdo_prueba_inc): siempre acierta, reconoce todo, no espera, no gasta la tirada y muestra dificultades.
 #include "rdo_terreno_inc"
 #include "rdo_prueba_inc"
 #include "rdo_const_skill"
@@ -33,7 +34,8 @@ const float HUE_PASO     = 3.0;   // metros entre huellas
 const int   HUE_PIES     = 26;    // huellas que se muestran
 const float HUE_DURA     = 60.0;
 const int   HUE_SIGILO_TIRADA = TRUE; // TRUE: suma 1d20 + Esconderse del que huye; FALSE: suma 5, como en mesa
-const int   HUE_RASTROS  = 5;     // rastros de jugadores en la ventana
+const int   HUE_RASTROS  = 1;     // rastros de jugadores en la ventana: el mas fresco que encuentre
+const float HUE_LEJOS    = 90.0;  // si esta en la misma area y sin esconderse, a menos de esto no se lo rastrea
 const float HUE_SALTO    = 60.0;  // dos puntos seguidos mas lejos que esto: se teletransporto
 
 void HUE_tabla();
@@ -84,6 +86,7 @@ int HUE_armadura( object pc ) {
 }
 
 void HUE_cruzo( object pc );
+int HUE_lluvia( object area, int nT ); // ajuste por la lluvia, ver abajo
 
 // Pulso del PJ (heartbeat_inc)
 void HUE_pulso( object pc );
@@ -363,7 +366,8 @@ json HUE_criaturas( object pc, int nTirada, int nCdBase, int bRastrear ) {
         DeleteLocalObject( pc, "HUEgA" + s );
         DeleteLocalObject( pc, "HUEgJ" + s );
         DeleteLocalInt( pc, "HUEgN" + s );
-        int nCd = nCdBase - ( n > 1 ? 3 : 0 ) + HUE_ajusteTamano( PRCGetCreatureSize( oJefe ) );
+        // las criaturas estan ahi ahora: cuenta como rastro recien dejado
+        int nCd = nCdBase + HUE_lluvia( area, HUE_ahora() ) - ( n > 1 ? 3 : 0 ) + HUE_ajusteTamano( PRCGetCreatureSize( oJefe ) );
         if( PRB_activo( pc ) )
             SendMessageToPC( pc, "[Prueba] " + GetName( oJefe ) + " x" + IntToString( n ) + ": dificultad " + IntToString( nCd ) );
         else if( nTirada < nCd || ( !bRastrear && nCd > 10 ) )
@@ -382,15 +386,46 @@ json HUE_criaturas( object pc, int nTirada, int nCdBase, int bRastrear ) {
     return jFilas;
 }
 
-// Dificultad base de rastrear en el area donde esta pc (terreno, noche y clima). 0 = no quedan huellas.
+const int HUE_BARRO_HORAS = 4; // horas del juego que el suelo sigue mojado despues de llover
+
+// Ajuste a la dificultad por la lluvia para un rastro dejado en el momento nT (segundos desde 1970). Solo al aire libre; el pantano ya esta mojado.
+//                     antes de llover  lloviendo  hasta 4 horas despues
+// bosque/pradera/colinas      +4           -4              -4
+// costa/desierto              +5           +3              -2
+// montana/ruinas/ciudad       +2           +3              -4   (pisadas mojadas sobre piedra)
+int HUE_lluvia( object area, int nT );
+int HUE_lluvia( object area, int nT ) {
+    object oMod = GetModule();
+    int nDesde = GetLocalInt( oMod, "CLIllDesde" );
+    if( nDesde == 0 || GetIsAreaInterior( area ) || !GetIsAreaAboveGround( area ) )
+        return 0;
+    string s = RDO_terreno( area );
+    int bBlando = s == "bosque" || s == "pradera" || s == "colinas";
+    int bArena = s == "costa" || s == "desierto";
+    int bPiedra = s == "montana" || s == "ruinas" || s == "ciudad";
+    if( !bBlando && !bArena && !bPiedra )
+        return 0;
+    if( s == "desierto" && !GetLocalInt( oMod, "CLIllConj" ) )
+        return 0; // en el desierto solo llueve por un conjuro
+    if( nT < nDesde )
+        return bBlando ? 4 : ( bArena ? 5 : 2 );
+    int nHasta = GetLocalInt( oMod, "CLIllHasta" );
+    if( nHasta == 0 || nT <= nHasta )
+        return bBlando ? -4 : 3;
+    if( nT - nHasta > HUE_BARRO_HORAS * FloatToInt( HoursToSeconds( 1 ) ) )
+        return 0;
+    return bArena ? -2 : -4;
+}
+
+// Dificultad base de rastrear en el area donde esta pc (terreno, noche y nieve). 0 = no quedan huellas.
 int HUE_cdArea( object area );
 int HUE_cdArea( object area ) {
     int nCd = RDO_terrenoCd( RDO_terreno( area ) );
     if( nCd > 0 && !GetIsAreaInterior( area ) && GetIsAreaAboveGround( area ) ) {
         if( GetIsNight() )
             nCd += 3;
-        if( GetWeather( area ) != WEATHER_CLEAR )
-            nCd += 3;
+        if( GetWeather( area ) == WEATHER_SNOW )
+            nCd += 3; // la lluvia va aparte, segun cuando se dejo el rastro (HUE_lluvia)
     }
     return nCd;
 }
@@ -440,12 +475,10 @@ json HUE_jugadores( object pc, int nTirada, int nCdBase, int bRastrear ) {
     int nFila = 0;
     HUE_tabla();
     // de cada personaje, su paso mas reciente por aca
-    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT pj, MAX(CASE WHEN pj = @mio THEN -n ELSE n END), sig, her, tam, grupo, raza, hid, arm, CAST(strftime('%s','now') AS INTEGER) - t, vis FROM huella " +
+    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT pj, MAX(n), sig, her, tam, grupo, raza, hid, arm, CAST(strftime('%s','now') AS INTEGER) - t, vis FROM huella " +
         "WHERE area = @a AND pj <> @yo AND (x-@x)*(x-@x) + (y-@y)*(y-@y) < @d GROUP BY pj ORDER BY 2 DESC;" );
     SqlBindString( q, "@a", ObjectToString( GetArea( pc ) ) );
-    // en modo de prueba se ve tambien el propio rastro, desde el punto mas viejo (por eso -n)
-    SqlBindString( q, "@yo", PRB_activo( pc ) ? "" : HUE_clave( pc ) );
-    SqlBindString( q, "@mio", HUE_clave( pc ) );
+    SqlBindString( q, "@yo", HUE_clave( pc ) );
     SqlBindFloat( q, "@x", v.x );
     SqlBindFloat( q, "@y", v.y );
     SqlBindFloat( q, "@d", HUE_RADIO * HUE_RADIO );
@@ -454,19 +487,24 @@ json HUE_jugadores( object pc, int nTirada, int nCdBase, int bRastrear ) {
         object oEl = GetLocalObject( GetModule(), "HUE_" + sPj );
         if( GetIsObjectValid( oEl ) && GetFactionEqual( oEl, pc ) && !PRB_activo( pc ) )
             continue; // las de mi propio grupo no
-        int n = abs( SqlGetInt( q, 1 ) );
+        // a quien esta a la vista y cerca no hace falta rastrearlo
+        if( GetIsObjectValid( oEl ) && GetArea( oEl ) == GetArea( pc ) && GetStealthMode( oEl ) != STEALTH_MODE_ACTIVATED &&
+            GetDistanceBetween( oEl, pc ) < HUE_LEJOS )
+            continue;
+        int n = SqlGetInt( q, 1 );
         int bSigilo = SqlGetInt( q, 2 );
         int bHerido = SqlGetInt( q, 3 );
         int nTam = SqlGetInt( q, 4 );
         int nGrupo = SqlGetInt( q, 5 );
         int nVis = SqlGetInt( q, 10 );
         int nRes = HUE_resultado( pc, sPj, nVis );
+        int nCdRastro = nCdBase + HUE_lluvia( GetArea( pc ), HUE_ahora() - SqlGetInt( q, 9 ) ); // segun cuando paso
         if( PRB_activo( pc ) ) {
             nRes = 1;
-            SendMessageToPC( pc, "[Prueba] " + sPj + ": dificultad " + IntToString( HUE_cdJugador( nCdBase, bSigilo ? HUE_sigilo( SqlGetInt( q, 7 ) ) : 0, bHerido, nTam, nGrupo ) ) );
+            SendMessageToPC( pc, "[Prueba] " + sPj + ": dificultad " + IntToString( HUE_cdJugador( nCdRastro, bSigilo ? HUE_sigilo( SqlGetInt( q, 7 ) ) : 0, bHerido, nTam, nGrupo ) ) );
         }
         if( nRes == 0 ) {
-            int nCd = HUE_cdJugador( nCdBase, bSigilo ? HUE_sigilo( SqlGetInt( q, 7 ) ) : 0, bHerido, nTam, nGrupo );
+            int nCd = HUE_cdJugador( nCdRastro, bSigilo ? HUE_sigilo( SqlGetInt( q, 7 ) ) : 0, bHerido, nTam, nGrupo );
             nRes = nTirada < nCd || ( !bRastrear && nCd > 10 ) ? 2 : 1;
             HUE_anotar( pc, sPj, nVis, nRes == 1 );
         }
@@ -564,7 +602,7 @@ void HUE_resolver( object pc, location lInicio ) {
     int bRastrear = HUE_sabeRastrear( pc );
     int nTirada = HUE_tirar( pc );
     if( PRB_activo( pc ) )
-        SendMessageToPC( pc, "[Prueba] Terreno " + RDO_terreno( area ) + ": dificultad " + IntToString( nCdBase ) + " con noche y clima" );
+        SendMessageToPC( pc, "[Prueba] Terreno " + RDO_terreno( area ) + ": dificultad " + IntToString( nCdBase ) + " con noche y nieve; lluvia para lo recién pisado " + IntToString( HUE_lluvia( area, HUE_ahora() ) ) );
     json jCriaturas = HUE_criaturas( pc, nTirada, nCdBase, bRastrear );
     json jJugadores = HUE_jugadores( pc, nTirada, nCdBase, bRastrear );
     if( JsonGetLength( jCriaturas ) == 0 && JsonGetLength( jJugadores ) == 0 ) {
@@ -625,7 +663,7 @@ void HUE_caminar( object pc ) {
     object area = GetArea( pc );
     if( sPj == "" || !GetIsObjectValid( area ) || GetIsDead( pc ) || GetIsInCombat( pc ) )
         return;
-    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT n, area, x, y, z, sig, her, tam, grupo, hid, vis FROM huella WHERE pj = @p AND n > @n AND (@t = 0 OR n <= @t) ORDER BY n LIMIT 1;" );
+    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT n, area, x, y, z, sig, her, tam, grupo, hid, vis, t FROM huella WHERE pj = @p AND n > @n AND (@t = 0 OR n <= @t) ORDER BY n LIMIT 1;" );
     SqlBindString( q, "@p", sPj );
     SqlBindInt( q, "@n", GetLocalInt( pc, "HUEfN" ) );
     SqlBindInt( q, "@t", GetLocalInt( pc, "HUEfTope" ) );
@@ -653,7 +691,7 @@ void HUE_caminar( object pc ) {
         int nRes = PRB_activo( pc ) ? 1 : HUE_resultado( pc, sPj, nVis );
         if( nRes == 0 ) {
             int nCdBase = HUE_cdArea( area );
-            int nCd = HUE_cdJugador( nCdBase, SqlGetInt( q, 5 ) ? HUE_sigilo( SqlGetInt( q, 9 ) ) : 0, SqlGetInt( q, 6 ), nTam, SqlGetInt( q, 8 ) );
+            int nCd = HUE_cdJugador( nCdBase + HUE_lluvia( area, SqlGetInt( q, 11 ) ), SqlGetInt( q, 5 ) ? HUE_sigilo( SqlGetInt( q, 9 ) ) : 0, SqlGetInt( q, 6 ), nTam, SqlGetInt( q, 8 ) );
             nRes = nCdBase == 0 || HUE_tirar( pc ) < nCd || ( nCd > 10 && !HUE_sabeRastrear( pc ) ) ? 2 : 1;
             HUE_anotar( pc, sPj, nVis, nRes == 1 );
         }

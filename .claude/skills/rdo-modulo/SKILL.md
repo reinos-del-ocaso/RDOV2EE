@@ -76,6 +76,7 @@ Cuenta personal del banco: ventana `kpb_cuenta` (`kpb_nui_inc`, la abre el dialo
 
 - **Todo script va en `src/`, ninguno en un hak** (un hak pisa al modulo). No agregar haks de scripts al `module.ifo` (`prc8_scripts`, `prc8_spells`, `prc8_include`, etc.).
 - Los de los haks viejos ya estan copiados a `src/`; los que no compilan contra los includes del modulo estan en `Tools/compile_ignore.txt` y usan el `.ncs` original.
+- (12/2026) `rdo_robes_fix.hak` (generado, no esta en el repo): copias de las tunicas para los fenotipos de caballo (3, 5), vuelo (13, 14) y estilos (15-21, 30-33) con su supermodelo. Regenerar con `Tools/prc8/crear_robes.py` si se agregan tunicas. Tiene que estar en el server antes de desplegar el modulo.
 - Pendiente: `rdo_top_v1e`, `acpv40` y `cep2_add_sb_v1` todavia traen scripts. Seis difieren del modulo y hoy manda el hak: `acp_chkdm`, `acp_s3_diffstyle`, `colors_inc`, `zep_cr_nocheat`, `zep_cr_stop_abrt`, `zep_inc_craft`. Sin revisar: `cep2_core0`, `rdo_visup_1`, `wsf10`.
 
 ## Que NO hace este skill
@@ -314,8 +315,12 @@ Balanza (12/2026): la ventana de un objeto ajeno muestra "X% -> Y%" y apaga Comp
 
 - `rdo_terreno_inc.nss`: terreno de las 869 areas (`RDO_terreno(area)`) y su dificultad (`RDO_terrenoCd`). Area nueva: agregarla a una lista o ponerle la variable de texto `RDOterreno`.
 - `rdo_huella_inc.nss`: cada PJ deja un punto por pulso (240, tabla `huella` en la base en memoria del modulo). Buscar huellas (dote 27152, script `rdo_huellas`, o `/huellas`) muestra el rastro de otros jugadores solo a quien lo busca (NWNX Visibility) y una ventana (`HUE_ventana`) con los grupos de criaturas del area y los rastros de jugadores, con boton Seguir (`HUE_onNui` en `qst_nui`; `HUE_caminar`).
+- Rastros de jugadores: nunca el propio; solo de quien no esta en el area, esta a `HUE_LEJOS` (90 m) o mas o va en sigilo; se muestra uno (`HUE_RASTROS`), el mas fresco que la tirada encuentre dentro de `HUE_RADIO`.
+- Lluvia (`HUE_lluvia`, con `CLIllDesde`/`CLIllHasta` de `rdo_clima_inc`): bosque/pradera/colinas +4 antes, -4 lloviendo y 4 horas despues; costa/desierto +5, +3, -2; montana/ruinas/ciudad +2, +3, -4; pantano y bajo techo sin cambio; nieve suma +3 aparte.
 - La dote esta en el hak y el tlk (`Tools/prc8/huellas.py`); sin ese hak funciona solo `/huellas`.
 - `rdo_clima_inc.nss`: clima unico para todo el modulo (lluvia 3 % por hora del juego, 2d4 horas; 30 % tormenta). Tormenta: -4 a Avistar/Escuchar/Buscar y a ataques a distancia, y rayos en puntos al azar del mapa menos en ciudad (`CLI_tormenta`, `CLI_caenRayos`; los del conjuro van aparte en `sp_ctrlweather`). Lo cambian los conjuros de controlar el clima y el DM con `/clima`. Solo se actualizan las areas con jugadores: `CLI_alDia(area)` al entrar (`def_area_onenter`) y en el pulso del PJ. No usar `SetWeather` por area: se pisa en el proximo cambio.
 - `rdo_prueba_inc.nss`: modo de prueba. Un DM habilita su clave de CD con `/prueba`; despues, con su personaje, `/prueba` lo prende o apaga (`PRB_activo(pc)`). Lo usan huellas y clima; usarlo en sistemas nuevos.
+- `/quest <tipo> [sub]` (con el modo encendido) escribe `qst_debug` y `qst_debug_forzar`; `/quest` a secas, apagar `/prueba` o volver a entrar lo borran (`PRB_questApagar`).
+- Habilitar una clave sin DM, en el servidor: `docker exec nwn-actualizador sh -c "sqlite3 /nwn/home/database/rdo_prueba.sqlite3 \"CREATE TABLE IF NOT EXISTS habilitados(cdkey TEXT PRIMARY KEY); INSERT OR IGNORE INTO habilitados VALUES('CLAVE');\" && chmod 666 /nwn/home/database/rdo_prueba.sqlite3"`. Quitar: `DELETE FROM habilitados WHERE cdkey='CLAVE'`.
 - Tormenta de venganza (`nw_s0_stormveng` + heartbeat del area `nw_s0_stormvenc`): version propia por fases con concentracion, recuperada de `Land.mod` y pasada a funciones de PRC. **Al actualizar PRC no pisarla.**
 - `/prueba` muestra tambien por que se le pide o no rehacerse al personaje (`RDO_habilDiagnostico`, que ademas va al log al entrar).

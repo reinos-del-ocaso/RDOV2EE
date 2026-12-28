@@ -109,6 +109,7 @@ services:
     # Cada INTERVALO segundos revisa la última Release del repo. Si hay una nueva: la descarga al lado,
     # avisa a los jugadores (vía la base de datos de campaña), espera AVISO_SEGUNDOS, detiene el
     # servidor, reemplaza el .mod y lo vuelve a levantar.
+    # Si la Release dice [SIN-ESPERA] (comentario "SIN ESPERA" en el PR mergeado), no avisa ni espera.
     image: alpine:3.20
     container_name: nwn-actualizador
     restart: unless-stopped
@@ -143,7 +144,9 @@ services:
             echo "Versión nueva: $$TAG"
             NUEVO="$$MODS/$$MODULE_NAME.mod.nuevo"
             if api -fsSL -H "Accept: application/octet-stream" "$$URL" -o "$$NUEVO" && [ "$$(head -c 4 "$$NUEVO")" = "MOD " ]; then
-              if [ -f "$$MODS/$$MODULE_NAME.mod" ]; then
+              if echo "$$JSON" | jq -r '.body // ""' | grep -q 'SIN-ESPERA'; then
+                echo "Reinicio sin espera (pedido en el PR)"
+              elif [ -f "$$MODS/$$MODULE_NAME.mod" ]; then
                 sqlite3 "$$DB" "INSERT OR REPLACE INTO reinicio VALUES(1, CAST(strftime('%s','now') AS INTEGER) + $$AVISO_SEGUNDOS, '$$TAG');"
                 echo "Aviso enviado; reinicio en $$AVISO_SEGUNDOS segundos"
                 sleep "$$AVISO_SEGUNDOS"

@@ -174,6 +174,8 @@ jobs:
     permissions:
       contents: write
       actions: read
+      pull-requests: read
+      issues: read
     steps:
       - uses: actions/checkout@v4
 
@@ -200,6 +202,23 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "Versión a publicar: $tag"
 
+      # Un comentario "SIN ESPERA" en el PR mergeado hace que el servidor reinicie sin los 300 s de aviso (ver el actualizador en
+      # terraform/servidor-nwn/compose.yml). El repo es público: solo cuentan los comentarios de quien puede escribir en él.
+      - name: Ver si se pidió reiniciar sin espera
+        id: espera
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          marca=""
+          for pr in $(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[] | select(.merged_at != null) | .number'); do
+            for autor in $(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$pr/comments" \
+                --jq '.[] | select(.user.type == "User" and (.body | test("sin\\s+espera"; "i"))) | .user.login' | sort -u); do
+              permiso=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$autor/permission" --jq .permission || true)
+              case "$permiso" in admin|write) marca=" [SIN-ESPERA]"; echo "PR #$pr: $autor pidió reiniciar sin espera" ;; esac
+            done
+          done
+          echo "marca=$marca" >> "$GITHUB_OUTPUT"
+
       - name: Publicar la Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -208,4 +227,4 @@ jobs:
             "dist/${MODULE_NAME}.mod" \
             --target "$GITHUB_SHA" \
             --title "${MODULE_NAME} ${{ steps.version.outputs.tag }}" \
-            --notes "Compilado desde ${GITHUB_SHA::7}."
+            --notes "Compilado desde ${GITHUB_SHA::7}.${{ steps.espera.outputs.marca }}"
