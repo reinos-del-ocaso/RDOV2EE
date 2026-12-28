@@ -486,7 +486,7 @@ void QST_msjPulso( string sId ) {
     if( GetIsObjectValid( pc ) && !GetIsDead( pc ) ) {
         object area = GetArea( pc );
         if( GetLocalObject( holder, "QSTmsjJefeArea" ) == area )
-            QST_msjAvanzarEmboscada( area, pc );
+            QST_msjCruzarEmboscada( area, pc );
         if( area == dest && QST_msjTieneCarta( pc ) ) {
             object primero = GetLocalObject( holder, "QSTmsjPrimero" );
             object real = GetLocalObject( holder, "QSTmsjReal" );
@@ -891,8 +891,23 @@ void QST_msjRestaurar( object area, string sId ) {
     QST_cazaRestaurarArea( area );
 }
 
-// El grupo del jefe sale a cruzar al PJ: camina hasta el lugar por donde entro al mapa (QSTmsjEntrada), no lo persigue. Al verlo pelean solos.
+// Viaje del mercenario herido (qst_ase_inc): el grupo del jefe se va acercando al PJ (sin atacar por orden: al verlo pelean solos).
 void QST_msjAvanzarEmboscada( object area, object pc ) {
+    int n = GetLocalInt( area, "QSTcN" );
+    int i;
+    for( i = 0; i < n; i++ ) {
+        object c = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        // (12/2026) esperan en su puesto y recien avanzan cuando el PJ esta a 30 m
+        if( GetIsObjectValid( c ) && !GetIsDead( c ) && !GetIsInCombat( c ) && GetArea( c ) == area
+            && ( !GetLocalInt( area, "QSTmsjSalidaOk" ) || GetDistanceBetween( c, pc ) <= 30.0 )
+            && GetDistanceBetween( c, pc ) > 8.0 && GetCurrentAction( c ) != ACTION_MOVETOPOINT )
+            AssignCommand( c, ActionMoveToObject( pc, FALSE, 6.0 ) );
+    }
+}
+
+// Solo la mision de la carta: el grupo del jefe sale a cruzar al PJ. Camina hasta el lugar por donde entro al mapa (QSTmsjEntrada), no lo
+// persigue. Al verlo pelean solos.
+void QST_msjCruzarEmboscada( object area, object pc ) {
     int n = GetLocalInt( area, "QSTcN" );
     int i;
     location lEntrada = GetLocalLocation( area, "QSTmsjEntrada" );

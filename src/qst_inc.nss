@@ -1262,6 +1262,7 @@ void QST_msjResultado( object pc );
 void QST_msjLimpiar( object holder );
 void QST_msjConversar( object pc, object npc );
 void QST_msjAvanzarEmboscada( object area, object pc );
+void QST_msjCruzarEmboscada( object area, object pc );
 void QST_escDespedir( object o );
 
 /////////////////////////////// NPC que ofrece //////////////////////////////////
