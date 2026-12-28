@@ -15,7 +15,7 @@ const int    CAR_CADA          = 60;    // segundos entre oleadas
 const int    CAR_ARREGLO       = 135;   // segundos de arreglo con los 5 trabajando (termina al llegar la 3a oleada)
 const int    CAR_ARREGLO_FALTA = 30;    // segundos de mas por cada uno que no trabaja
 const int    CAR_LIMITE        = 360;   // al minuto 6, si quedan bichos, huyen en panico
-const float  CAR_LEJOS         = 35.0;  // rechazo: a esta distancia (o sin verlo) todos caen
+const float  CAR_LEJOS         = 70.0;  // rechazo: recien con todos los PJ a esta distancia (o fuera del mapa) caen
 const float  CAR_AMENAZA       = 10.0;  // un enemigo a esta distancia interrumpe al que arregla o carga
 const float  CAR_VE_LADRON     = 20.0;  // un guardia (uno solo por ladron) va a frenar al que roba a esta distancia
 const float  CAR_EN_LA_CARA    = 4.0;   // los guardias solo reaccionan a quien tienen asi de cerca (o a quien los ataca)
@@ -31,14 +31,6 @@ const int    CAR_PERDIDA = 3;
 
 void CAR_pulso( string sId );
 void CAR_penalizar( object area, string sMsg );
-void CAR_quitarCuerpo( object o );
-void CAR_quitarCuerpo( object o ) {
-    if( !GetIsObjectValid( o ) )
-        return;
-    AssignCommand( o, SetIsDestroyable( TRUE, FALSE, FALSE ) );
-    DestroyObject( o, 0.5 );
-}
-
 /////////////////////////////////////// cosas //////////////////////////////////////////
 
 string CAR_k( int k );
@@ -721,7 +713,7 @@ void CAR_huir( object area ) {
     CAR_cerrarEscena( area, 120 );
 }
 
-// Rechazaron la ayuda y ya no miran: atacan, se oye el grito y mueren todos
+// Rechazaron la ayuda y ya no miran: se oye el grito y desaparece toda la caravana
 void CAR_matanza( object area );
 void CAR_matanza( object area ) {
     SetLocalInt( area, "CARfase", 2 );
@@ -745,13 +737,11 @@ void CAR_matanza( object area ) {
             AssignCommand( w, SpeakString( "¡¡AAAHHH!!", TALKVOLUME_SHOUT ) );
         CAR_apagar( w );
         SetPlotFlag( w, FALSE );
-        SetImmortal( w, FALSE );
-        AssignCommand( w, SetIsDestroyable( FALSE, FALSE, FALSE ) ); // quedan los cuerpos
-        ApplyEffectToObject( DURATION_TYPE_INSTANT, SupernaturalEffect( EffectDeath( FALSE, FALSE ) ), w );
-        DelayCommand( 300.0, CAR_quitarCuerpo( w ) );
+        AssignCommand( w, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+        DestroyObject( w, 3.0 ); // unos segundos para que salga el grito
     }
     AMB_log( area, "carreta rota: rechazada, murieron todos" );
-    CAR_cerrarEscena( area, 300 );
+    CAR_cerrarEscena( area, 3 ); // tambien la carreta y la carga
 }
 
 /////////////////////////////////////// ofrecimiento //////////////////////////////////////////
@@ -855,7 +845,7 @@ void CAR_pulso( string sId ) {
         int bVisto = FALSE;
         object pc = GetFirstPC();
         while( GetIsObjectValid( pc ) ) {
-            if( GetArea( pc ) == area && !GetIsDM( pc ) && GetDistanceBetween( npc, pc ) < CAR_LEJOS && LineOfSightObject( pc, npc ) )
+            if( GetArea( pc ) == area && !GetIsDM( pc ) && GetDistanceBetween( npc, pc ) < CAR_LEJOS )
                 bVisto = TRUE;
             pc = GetNextPC();
         }
