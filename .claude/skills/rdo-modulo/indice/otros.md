@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de 73ef064f; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de c9e1b991; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (115 lineas)
 incluye: pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, qst_inc
