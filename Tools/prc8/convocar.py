@@ -79,8 +79,16 @@ def hak_cambiar(d, refs):
         hechas += 1
     assert hechas == len(FILAS), hechas
     nuevo = b'\n'.join(lineas)
-    struct.pack_into('<II', d, ro + 8 * rid, len(d), len(nuevo))
-    return bytes(d + nuevo)
+    # reescribir los datos sin dejar la copia vieja dentro del hak
+    res = [struct.unpack_from('<II', d, ro + 8 * i) for i in range(n)]
+    inicio = min(o for o, t in res)
+    salida = bytearray(d[:inicio])
+    for i in sorted(range(n), key=lambda i: res[i][0]):
+        o, t = res[i]
+        datos = nuevo if i == rid else d[o:o + t]
+        struct.pack_into('<II', salida, ro + 8 * i, len(salida), len(datos))
+        salida += datos
+    return bytes(salida)
 
 
 if __name__ == '__main__':
