@@ -1,6 +1,6 @@
 // (12/2026) Clima unico para todo el modulo. Reemplaza la probabilidad de lluvia de cada area, que iba cada una por su lado.
-// - Cada hora del juego (3 minutos) con cielo despejado hay CLIMA_PROB % de que empiece a llover: en promedio una vez cada 33 horas (100 minutos).
-//   Dura 2d4 horas del juego (6 a 24 minutos). CLIMA_PROB_TORMENTA % de las veces es tormenta (cielo oscuro ademas de lluvia).
+// - Con cielo despejado se espera entre 16 y 28 horas del juego (48 a 84 minutos) y empieza a llover; dura 5 horas del juego (15 minutos).
+//   Una de cada tres veces es tormenta (cielo oscuro ademas de lluvia): en promedio lluvia cada 2 horas reales y tormenta cada 4.
 // - En las areas nevadas (terreno "nieve") siempre nieva como antes. En el desierto no llueve, salvo por un conjuro.
 // - Tormenta: ademas de lo que hace la lluvia (apaga fogatas, +3 a rastrear), todos los que estan al aire libre tienen -4 a Avistar, Escuchar y
 //   Buscar, y -4 al ataque mientras llevan un arma a distancia en la mano (como en mesa). Caen rayos en puntos al azar del mapa, uno cada 24 segundos en
@@ -17,8 +17,10 @@ const int CLIMA_LLUVIA    = 1;
 const int CLIMA_TORMENTA  = 2;
 const int CLIMA_NIEVE     = 3;
 
-const int CLIMA_PROB          = 3;  // % por hora del juego
-const int CLIMA_PROB_TORMENTA = 30; // de cada 100 lluvias
+const int CLIMA_ESPERA_MIN    = 16; // horas del juego despejadas antes de la proxima lluvia...
+const int CLIMA_ESPERA_AZAR   = 13; // ...mas 0 a 12
+const int CLIMA_DURA          = 5;  // horas del juego (15 minutos)
+const int CLIMA_CADA_TORMENTA = 3;  // una de cada tantas lluvias es tormenta
 const int CLIMA_MAX_CONJURO   = 24; // horas del juego
 
 const int CLIMA_RAYO          = 25; // % cada 6 segundos de que caiga un rayo en un area con jugadores
@@ -257,8 +259,19 @@ void CLI_ciclo() {
             CLI_poner( CLIMA_DESPEJADO, 0 );
         return;
     }
-    if( Random( 100 ) < CLIMA_PROB )
-        CLI_poner( Random( 100 ) < CLIMA_PROB_TORMENTA ? CLIMA_TORMENTA : CLIMA_LLUVIA, d4( 2 ) );
+    // (12/2026) con espera minima: no pueden caer dos seguidas. El tiempo puesto por un conjuro no descuenta.
+    int nFalta = GetLocalInt( oMod, "CLIespera" );
+    if( nFalta <= 0 ) {
+        if( !GetLocalInt( oMod, "CLIcuenta" ) )
+            SetLocalInt( oMod, "CLIcuenta", 1 + Random( CLIMA_CADA_TORMENTA ) ); // que un reinicio no posponga siempre la tormenta
+        nFalta = CLIMA_ESPERA_MIN + Random( CLIMA_ESPERA_AZAR );
+    }
+    SetLocalInt( oMod, "CLIespera", --nFalta );
+    if( nFalta == 0 ) {
+        int nCuenta = GetLocalInt( oMod, "CLIcuenta" ) + 1;
+        SetLocalInt( oMod, "CLIcuenta", nCuenta );
+        CLI_poner( nCuenta % CLIMA_CADA_TORMENTA == 0 ? CLIMA_TORMENTA : CLIMA_LLUVIA, CLIMA_DURA );
+    }
 }
 
 // Comando de DM. TRUE si el mensaje era para esto.
