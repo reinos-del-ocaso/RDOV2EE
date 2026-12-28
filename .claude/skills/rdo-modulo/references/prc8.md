@@ -151,3 +151,8 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 - El interruptor es la variable `archmage_mastery_shaping` del lanzador; protege a toda criatura que no le sea hostil.
 - Se comprueba en `PRCDoResistSpell` y, desde 12/2026, tambien en `spellsIsTarget` (`prcsp_reputation`) para los tipos STANDARDHOSTILE y SELECTIVEHOSTILE: asi cubre los conjuros de area sin resistencia a conjuros (grasa, enredar, tentaculos, terremoto...).
 - Un conjuro de area nuevo que no use ninguna de las dos debe llamar a `CheckMasteryOfShapes(lanzador, objetivo)`; ya lo hacen los disipar de area, disyuncion, niebla solida, oscuridad total, purga de invisibilidad y las lluvias.
+
+## Habilidades de clase segun 3.5 (12/2026, hak preparado, sin subir)
+
+- `Tools/prc8/habilidades.py` tiene la lista de cambios (14 tablas `cls_skill_*` y 6 puntos por nivel al explorador). Lo usa `ajustes.py` al armar el hak y tambien corrige un hak ya hecho: `python3 -I habilidades.py entrada.hak salida.hak`. Sanar de clase es regla de la casa.
+- Los personajes que ya tenian esas clases se rehacen con `rdo_rehacer_inc` (segundo corte): `RDO_HABIL_MODO` 0 apagado (hoy), 1 avisa, 2 obliga. Con el hak viejo el modo 2 no hace nada. Si cambia la lista de clases, actualizar `RDO_habilAfectado`.

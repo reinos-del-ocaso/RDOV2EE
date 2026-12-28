@@ -65,3 +65,13 @@ _guardar('out/loadhints.2da', _L)
 
 # 3) La lanza (fila 58) se usa con una mano y escudo: sin empunadura de asta, como en PRC8
 _editar('out/baseitems.2da', lambda i, f: {'weaponwield': '****'} if i == 58 else {})
+
+# 4) Habilidades de clase segun 3.5 (ver habilidades.py)
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location('habilidades', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'habilidades.py'))
+_hab = _iu.module_from_spec(_sp); _sp.loader.exec_module(_hab)
+for _n in _hab.CAMBIOS:
+    _b = open('out/%s.2da' % _n, 'rb').read()
+    open('out/%s.2da' % _n, 'wb').write(_hab.tabla(_n, _b))
+_b = open('out/classes.2da', 'rb').read()
+open('out/classes.2da', 'wb').write(_hab.clases(_b))
