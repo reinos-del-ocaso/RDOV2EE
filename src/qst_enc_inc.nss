@@ -627,6 +627,23 @@ int ENC_crDe( object cri ) {
     return n < 1 ? 1 : n;
 }
 
+// nombre de la pieza segun el tipo de criatura
+string ENC_nombrePieza( object cri, int bPiel );
+string ENC_nombrePieza( object cri, int bPiel ) {
+    if( bPiel )
+        return "Piel de ";
+    switch( GetRacialType( cri ) ) {
+        case RACIAL_TYPE_VERMIN: return "Vísceras de ";
+        case RACIAL_TYPE_DRAGON: return "Sangre de ";
+        case RACIAL_TYPE_ELEMENTAL: return "Núcleo de ";
+        case RACIAL_TYPE_OUTSIDER: return "Esencia de ";
+        case RACIAL_TYPE_ABERRATION: return "Ojo de ";
+        case RACIAL_TYPE_FEY: return "Polvo de ";
+        case RACIAL_TYPE_OOZE: return "Mucosidad de ";
+    }
+    return "Corazón de ";
+}
+
 // La parte de una criatura muerta cae en la mochila de un PJ que acepto el pedido (qst_enc_muerte)
 void ENC_soltarParte( object pc, object cri );
 void ENC_soltarParte( object pc, object cri ) {
@@ -651,7 +668,7 @@ void ENC_soltarParte( object pc, object cri ) {
             SendMessageToPC( pc, "No tienes sitio en la mochila para la parte." );
             return;
         }
-        string sParte = i >= ENC_PARTES + 3 ? "Piel de " : GetRacialType( cri ) == RACIAL_TYPE_VERMIN ? "Vísceras de " : "Corazón de ";
+        string sParte = ENC_nombrePieza( cri, i >= ENC_PARTES + 3 );
         int nCr = ENC_crDe( cri );
         SetName( nuevo, sParte + ENC_limpio( sNombre ) + " (CR " + IntToString( nCr ) + ")" );
         SetLocalInt( nuevo, "ENCcr", nCr );
