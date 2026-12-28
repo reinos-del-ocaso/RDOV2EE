@@ -122,6 +122,11 @@ void main()
         //Cycle through the targets within the spell shape until an invalid object is captured.
         while (GetIsObjectValid(oTarget))
         {
+            if(CheckMasteryOfShapes(oPC, oTarget)) // (12/2026) Dominio de las formas (archimago)
+            {
+                oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_HUGE, lTarget, TRUE, OBJECT_TYPE_CREATURE);
+                continue;
+            }
             int nDam = d6(nLevel);
             nDam += SpellDamagePerDice(oPC, nLevel);
             int nVile = nDam/2;

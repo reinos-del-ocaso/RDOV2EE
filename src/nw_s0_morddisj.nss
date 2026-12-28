@@ -98,7 +98,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
             {
                 SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, GetSpellId()));
             }
-            else
+            else if (!CheckMasteryOfShapes(OBJECT_SELF, oTarget)) // (12/2026) Dominio de las formas (archimago)
             {
                    if (iTypeDispel)
                      spellsDispelMagic(oTarget, nCasterLevel, eVis, eImpact, FALSE,TRUE);

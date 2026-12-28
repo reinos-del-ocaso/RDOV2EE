@@ -145,3 +145,9 @@ Vale para clases, dotes y conjuros: decision vacia = fuera. El bloque final de `
 - Decision del responsable (27/12/2026): activar canalizar es sin accion (en mesa es accion de movimiento). Las dotes 4688-4696 ya tienen `ReqAction` 0 y `USESPERDAY` 3..11 en feat.2da; el TLK 16849420 describe el funcionamiento nuevo.
 - (12/2026) **Objetos creados y el control de ilegales**: `Mod_esItemHabilitadoEquipar` (`mod_inc`, lo usan `mod_onacquire` y `mod_onequip`) tira al suelo lo que tiene propiedades, no es del IPS, vale mas de 3.000 y no es de un tipo permitido. Los tipos que solo crea PRC8 (vara 199, baston 201, cetro 249, vial 250, hierba 253) estan permitidos: antes el baston de Craft Staff salia ilegal al cambiarle la apariencia, porque `CopyItemAndModify` crea una copia que vuelve a pasar por onAcquire. Si PRC suma otro tipo base de creacion, agregarlo ahi. Sin probar en el juego.
 - (12/2026) **Radial y tablas de clase**: el cliente solo lista en el radial las dotes activas que figuran en el `cls_feat_*` de una clase del PJ con OnMenu 1, aunque la dote la de un script o la piel. Para una dote que otorga un script: fila con lista 3 y nivel 99. Ponerla arriba: el cargador descarta una fila del final por cada dote de la tabla sin nombre en feat.2da.
+
+## Dominio de las formas del archimago (12/2026, sin probar en juego)
+
+- El interruptor es la variable `archmage_mastery_shaping` del lanzador; protege a toda criatura que no le sea hostil.
+- Se comprueba en `PRCDoResistSpell` y, desde 12/2026, tambien en `spellsIsTarget` (`prcsp_reputation`) para los tipos STANDARDHOSTILE y SELECTIVEHOSTILE: asi cubre los conjuros de area sin resistencia a conjuros (grasa, enredar, tentaculos, terremoto...).
+- Un conjuro de area nuevo que no use ninguna de las dos debe llamar a `CheckMasteryOfShapes(lanzador, objetivo)`; ya lo hacen los disipar de area, disyuncion, niebla solida, oscuridad total, purga de invisibilidad y las lluvias.

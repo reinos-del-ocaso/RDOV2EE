@@ -73,7 +73,7 @@ void main()
 			{
 				SignalEvent(oTarget, EventSpellCastAt(oPC, GetSpellId()));
 			}
-			else
+			else if (!CheckMasteryOfShapes(oPC, oTarget)) // (12/2026) Dominio de las formas (archimago)
 			{				
 				spellsDispelMagicMod(oTarget, nCasterLevel, eVis, eImpact, FALSE);
 			}

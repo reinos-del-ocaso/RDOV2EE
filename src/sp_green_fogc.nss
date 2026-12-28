@@ -15,7 +15,7 @@ void main()
         
         while(GetIsObjectValid(oTarget))
         {
-                if(!GetLocalInt(oTarget, "PRC_GREEN_FOG_POLY"))
+                if(!GetLocalInt(oTarget, "PRC_GREEN_FOG_POLY") && !CheckMasteryOfShapes(GetAreaOfEffectCreator(), oTarget)) // (12/2026) Dominio de las formas (archimago)
                 {
                         //Save DC 17
                         if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, 17, SAVING_THROW_TYPE_SPELL))
@@ -32,7 +32,7 @@ void main()
                                 SetLocalInt(oTarget, "PRC_GREEN_FOG_POLY", 1);
                                 DelayCommand(fDur, DeleteLocalInt(oTarget, "PRC_GREEN_FOG_POLY"));
                         }
-                        oTarget = MyNextObjectInShape(SHAPE_SPHERE, 500.0f, lLoc, FALSE, OBJECT_TYPE_CREATURE);       
                 }
+                oTarget = MyNextObjectInShape(SHAPE_SPHERE, 500.0f, lLoc, FALSE, OBJECT_TYPE_CREATURE); // (12/2026) fuera del if: con alguien ya transformado el bucle no avanzaba
         }
 }        

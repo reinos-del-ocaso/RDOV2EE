@@ -38,6 +38,8 @@ Created:   6/13/06
 void main()
 {
     object oTarget = GetEnteringObject();
+    if(CheckMasteryOfShapes(GetAreaOfEffectCreator(), oTarget)) // (12/2026) Dominio de las formas (archimago)
+        return;
     
     // Ignore DMs if not possessing a creature
     if (GetIsDM(oTarget) && !GetIsDMPossessed(oTarget))

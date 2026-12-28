@@ -122,6 +122,14 @@ int spellsIsTarget(object oTarget, int nTargetType, object oSource)
     if (GetIsDead(oTarget))
         return FALSE;
 
+    // (12/2026) Dominio de las formas (archimago): los conjuros de area no tocan a quien no es hostil. Antes solo se miraba en la tirada de
+    // resistencia (PRCDoResistSpell) y los conjuros sin esa tirada lo ignoraban. "archmage_mastery_shaping" = MASTERY_OF_SHAPE_TAG (prcsp_archmaginc).
+    if (nTargetType != SPELL_TARGET_ALLALLIES
+        && GetObjectType(oTarget) == OBJECT_TYPE_CREATURE
+        && GetLocalInt(oSource, "archmage_mastery_shaping")
+        && !GetIsReactionTypeHostile(oTarget, oSource))
+        return FALSE;
+
     // GZ: Creatures with the same master will never damage each other
     object oTargetMaster = GetMaster(oTarget);
     object oSourceMaster = GetMaster(oSource);
