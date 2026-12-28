@@ -258,19 +258,30 @@ int HUE_saber( object pc, int nTipo ) {
     return HUE_saberDe( pc, SKILL_LORE_NATURE ); // animales, bestias, alimanas, gigantes, feericos, cambiaformas
 }
 
-// Que dejo las huellas, para la ventana. nVeces: cuantos son.
+string HUE_tamano( object o );
+string HUE_tamano( object o ) {
+    int n = PRCGetCreatureSize( o );
+    if( n <= CREATURE_SIZE_SMALL )  return ", de tamaño pequeño";
+    if( n == CREATURE_SIZE_MEDIUM ) return ", de tamaño mediano";
+    if( n == CREATURE_SIZE_LARGE )  return ", de tamaño grande";
+    if( n == CREATURE_SIZE_HUGE )   return ", de tamaño enorme";
+    return ", de tamaño colosal";
+}
+
+// Que dejo las huellas, para la ventana: siempre dice si es un grupo y el tamano; el nombre de la criatura, solo si la tirada de Saber acierta.
+// nVeces: cuantos son.
 string HUE_queEs( object pc, object o, int nVeces );
 string HUE_queEs( object pc, object o, int nVeces ) {
     int nTipo = HUE_tipo( o );
     int bGrupo = nVeces > 1;
     if( HUE_esHumanoide( nTipo ) )
-        return bGrupo ? "Un grupo de humanoides" : "Un humanoide";
+        return ( bGrupo ? "Un grupo de humanoides" : "Un humanoide" ) + HUE_tamano( o );
     int nSaber = HUE_saber( pc, nTipo );
     if( nSaber >= 0 && d20() + nSaber >= 10 + FloatToInt( GetChallengeRating( o ) + 0.5 ) )
         return ( bGrupo ? "Un grupo: " : "" ) + GetName( o );
     if( nTipo == RACIAL_TYPE_ANIMAL )
-        return bGrupo ? "Un grupo de animales" : "Un animal";
-    return bGrupo ? "Un grupo de criaturas que no reconoces" : "Una criatura que no reconoces";
+        return ( bGrupo ? "Un grupo de animales" : "Un animal" ) + HUE_tamano( o );
+    return ( bGrupo ? "Un grupo de criaturas que no reconoces" : "Una criatura que no reconoces" ) + HUE_tamano( o );
 }
 
 int HUE_esDelSpawn( object o, object pc );
@@ -349,7 +360,7 @@ void HUE_ventana( object pc, string sTexto, json jFilas ) {
         jCol = JsonArrayInsert( jCol, NuiHeight( NuiGroup( NuiCol( jFilas ), FALSE, NUI_SCROLLBARS_AUTO ), fLista ) );
         fAlto += fLista + 10.0;
     }
-    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Huellas" ), NuiRect( -1.0, -1.0, 480.0, fAlto ),
+    json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Huellas" ), NuiRect( -1.0, -1.0, 600.0, fAlto ),
         JsonBool( FALSE ), JsonBool( FALSE ), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) );
     NuiCreate( pc, jVentana, "rdo_huellas" );
 }
