@@ -109,3 +109,4 @@ El motor crea la municion de las armas con "municion ilimitada" desde los bluepr
 - `Item_esMunicionInfinita( item, pj )` (`item_inc`): blueprint de esa tabla + arma del tipo empunada con la propiedad. `mod_onacquire` y `mod_onequip` la dejan pasar y la marcan (`Item_marcarMunicionInfinita`, local `MUNinf`, no se vende ni se suelta); `InvRed_cantidad` no la cuenta.
 - `mod_onunequip`: al guardar el arma se borra la que haya quedado (`Item_borrarMunicionInfinita`).
 - Si se agregan filas a `iprp_ammocost.2da`, sumar los blueprints en `Item_esMunicionDelMotor`.
+- (28/12/2026) **Dotes en objetos**: el IPS usa dos dotes falsas como marca (`IPS_FEAT_IS_VIRGIN` 595, `IPS_FEAT_IS_KNOWN` 596). Al listar propiedades hay que ocultar solo esas dos, no todas las `ITEM_PROPERTY_BONUS_FEAT` (la subasta las ocultaba todas). La forja nombra la dote con `iprp_feats.2da`.
