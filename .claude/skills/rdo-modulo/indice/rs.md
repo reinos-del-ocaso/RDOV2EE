@@ -1,4 +1,4 @@
-# Indice de `rs` (generado de b9a3853b; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de 33d4f8b7; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rs_ade.nss (3241 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
@@ -550,13 +550,13 @@ incluye: rs_sgetools, rs_ade, handlerslist
 - L1352 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
 consts: FGE_BANDIDOS_PROB_CASTER
 
-## rs_inc.nss (135 lineas)
+## rs_inc.nss (138 lineas)
 _Package: RandomSpawn - include (very coupled) | Author: Inquisidor | Version: 0.1 | Descripcon: nombres de variables locales usadas por el RandomSpawn_
-incluye: handlerslist, npc_inc, mercenario_itf, ips_basic_inc, rs_itf
-- L17 `void RS_onPcSuccessfullyRest(object sujeto)`
-- L28 `void RS_creatureOnDeath(object partyDescriptor)`
-- L55 `void RS_onHeartbeat()`
-- L79 `void RS_Area_clean(object area)`
+incluye: handlerslist, npc_inc, mercenario_itf, ips_basic_inc, rs_itf, rs_vagar_inc
+- L18 `void RS_onPcSuccessfullyRest(object sujeto)`
+- L29 `void RS_creatureOnDeath(object partyDescriptor)`
+- L56 `void RS_onHeartbeat()`
+- L82 `void RS_Area_clean(object area)`
 
 ## rs_itf.nss (163 lineas)
 _Package: RandomSpawn - include (not coupled) | Author: Inquisidor | Version: 0.1 | Descripcon: nombres de variables locales usadas por el RandomSpawn_
@@ -584,7 +584,7 @@ _Package: RandomSpawn - Area_onExit handler | Author: Inquisidor | Version: 0.1 
 incluye: rs_inc, location_tools
 - L13 `void RS_onExit(object exitingObject)`
 
-## rs_patrulla.nss (130 lineas)
+## rs_patrulla.nss (131 lineas)
 incluye: rs_sgetools, rs_ade, rdo_junto_inc, rdo_ciudad_inc
 - L18 `void PAT_caminar(object oSalida)`
 - L48 `void main()`
@@ -596,22 +596,22 @@ incluye: prc_inc_spells
 - L47 `void ControlledRegeneration(object oTarget, int nRegenRate)`
 - L67 `void main()`
 
-## rs_sgeinterface.nss (400 lineas)
+## rs_sgeinterface.nss (406 lineas)
 _Package: RandomSpawn - SGE interface | Author: Inquisidor | Descripcon: Toda area que pretenda generar RandomSpawn tiene un scrip asociado que | se encarga de generar encuentros con criaturas correspondientes al area. Este script,_
-incluye: rs_itf, location_tools, area_generic, dice_roll_check, resourceslist, rs_vida_inc
-- L39 `float RS_getPoderRelativoBase(int crArea)`
-- L58 `struct RS_DatosSGE RS_getDatosSGE_sinUbicacion(float factorPoderEncuentro=1.0, float factorPremio=1.0)`
-- L117 `float RS_distanciaPjMasCercano(location ubicacion)`
-- L135 `location RS_ubicacionEmboscada(location lPj, float fMinima, float fMarco, location lDefecto)`
-- L162 `struct RS_DatosSGE RS_generarUbicacionSGE(struct RS_DatosSGE datosSGE)`
-- L232 `struct RS_DatosSGE RS_getDatosSGE(float factorPoderEncuentro=1.0, float factorPremio=1.0)`
-- L241 `object RS_crearCriatura(string plantilla, location ubicacion)`
-- L250 `struct RS_DatosSGE RS_setFaccion(struct RS_DatosSGE datosSGE, int faccionId)`
-- L257 `void RS_setInitalBehavior(object target, int initiativeDc, int spotDc, int listenDc)`
-- L275 `void RS_setLootCorpseMethod()`
-- L290 `void RS_marcarCriatura(struct RS_DatosSGE datosSGE, object criatura, float fraccionAporteEncuentro)`
-- L375 `void RS_copiarMarcasCriatura(object criaturaOrigen, object criaturaDestino)`
-- L20 struct `RS_DatosSGE`
+incluye: rs_itf, location_tools, area_generic, dice_roll_check, resourceslist, rs_vida_inc, rs_vagar_inc
+- L40 `float RS_getPoderRelativoBase(int crArea)`
+- L59 `struct RS_DatosSGE RS_getDatosSGE_sinUbicacion(float factorPoderEncuentro=1.0, float factorPremio=1.0)`
+- L118 `float RS_distanciaPjMasCercano(location ubicacion)`
+- L136 `location RS_ubicacionEmboscada(location lPj, float fMinima, float fMarco, location lDefecto)`
+- L163 `struct RS_DatosSGE RS_generarUbicacionSGE(struct RS_DatosSGE datosSGE)`
+- L233 `struct RS_DatosSGE RS_getDatosSGE(float factorPoderEncuentro=1.0, float factorPremio=1.0)`
+- L242 `object RS_crearCriatura(string plantilla, location ubicacion)`
+- L251 `struct RS_DatosSGE RS_setFaccion(struct RS_DatosSGE datosSGE, int faccionId)`
+- L258 `void RS_setInitalBehavior(object target, int initiativeDc, int spotDc, int listenDc)`
+- L276 `void RS_setLootCorpseMethod()`
+- L291 `void RS_marcarCriatura(struct RS_DatosSGE datosSGE, object criatura, float fraccionAporteEncuentro)`
+- L379 `void RS_copiarMarcasCriatura(object criaturaOrigen, object criaturaDestino)`
+- L21 struct `RS_DatosSGE`
 consts: RS_PLANTILLA_SONDA, RS_INTENTOS_UBICACION_SONDA, RS_FRACCION_DISTANCIA_MINIMA_SONDA
 
 ## rs_sgetools.nss (853 lineas)
@@ -639,6 +639,16 @@ incluye: rs_sgeinterface, spc_poderrel_inc
 - L794 `float RS_generarMezclado(struct RS_DatosSGE datosSGE, string arregloDVDs, float faeMaximo=1.1, float faeBuscado=1.0, float faeTolerancia=0.1)`
 - L332 struct `RS_CotasDmdMasCercano`
 consts: RS_PODER_RELATIVO_ENCUENTRO_DEFECTO, RS_DMD_CR_OFFSET, RS_DMD_CR_SIZE, RS_DMD_TYPE_OFFSET, RS_DMD_TYPE_SIZE, RS_DMD_DATA_OFFSET, RS_DMD_DATA_SIZE, RS_DMD_TEMPLATE_OFFSET, RS_DMD_TEMPLATE_SIZE, RS_DMD_TOTAL_SIZE, RS_LIDER_EXCESO, float_MAX, float_MIN, RS_DVD_CR_OFFSET, RS_DVD_CR_SIZE, RS_DVD_TIPO_OFFSET, RS_DVD_TIPO_SIZE, RS_DVD_FILTRO_PAG_MIN_OFFSET, RS_DVD_FILTRO_PAG_MIN_SIZE, RS_DVD_FILTRO_PAG_MAX_OFFSET, RS_DVD_FILTRO_PAG_MAX_SIZE, RS_DVD_PLANTILLA_OFFSET, RS_DVD_PLANTILLA_SIZE, RS_DVD_TOTAL_SIZE
+
+## rs_vagar_inc.nss (150 lineas)
+- L18 `void RSV_agrupar(object area, object criatura, location lugar)`
+- L35 `int RSV_permitida(object area)`
+- L48 `int RSV_ahora()`
+- L53 `int RSV_esHumanoide()`
+- L65 `int RSV_sortear(object area, string g)`
+- L95 `void RSV_gesto()`
+- L116 `void RSV_pulso()`
+consts: RSV_RADIO, RSV_CAMINAR, RSV_DESCANSO, RSV_DESCANSO_MAS, RSV_GESTO
 
 ## rs_vida_inc.nss (201 lineas)
 _RandomSpawn - Vida promedio de las criaturas | Package: RandomSpawn | Descripcion: | Las plantillas del modulo tienen la vida casi siempre en el maximo de sus dados_

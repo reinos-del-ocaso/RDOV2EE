@@ -119,6 +119,7 @@ void main() {
         }
         RS_marcarCriatura( datos, g, SisPremioCombate_poderRelativoSujeto( nCrGuardia, nCr ) );
         SetLocalInt( g, RS_nivelPremio_LN, nCrPremio );
+        DeleteLocalInt( g, "RSVg" ); // tiene su propio camino (rs_vagar_inc)
         SetLocalObject( oArea, "PATg" + IntToString( nCreados++ ), g );
         RDO_pelear( g, oObjetivo );
     }

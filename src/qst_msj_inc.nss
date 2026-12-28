@@ -887,6 +887,7 @@ void QST_msjRestaurar( object area, string sId ) {
     DeleteLocalInt( area, "QSTmsjSalidaOk" );
     DeleteLocalInt( area, "QSTmsjPuntos" );
     DeleteLocalInt( area, "QSTmsjAvanza" );
+    DeleteLocalInt( area, "QSTmsjCarta" );
     DeleteLocalLocation( area, "QSTmsjEntrada" );
     QST_cazaRestaurarArea( area );
 }
@@ -999,6 +1000,7 @@ void QST_msjAlEntrar( object pc, object area ) {
     int nCr = GetLocalInt( holder, "QSTcr" );
     string sId = GetLocalString( holder, "QSTid" );
     QST_msjMarcarSalida( pc, area, GetLocalObject( holder, "QSTarea" ) );
+    SetLocalInt( area, "QSTmsjCarta", TRUE ); // los grupos comunes caminan (rs_vagar_inc)
     QST_cazaAlterarArea( area, 0, QST_ESC_SGE ); // SGE de bandidos, con el CR de la mision
     SetLocalInt( area, RS_crArea_PN, nCr );
     if( bJefe ) {

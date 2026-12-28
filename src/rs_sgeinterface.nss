@@ -15,6 +15,7 @@ IMPORTATE: todas las funciones aqui definidas deben ser llamadas con OBJECT_SELF
 #include "Dice_Roll_Check"
 #include "ResourcesList"
 #include "rs_vida_inc"
+#include "rs_vagar_inc"
 
 
 struct RS_DatosSGE {
@@ -296,6 +297,9 @@ void RS_marcarCriatura( struct RS_DatosSGE datosSGE, object criatura, float frac
         ExecuteScript( "rdo_guardia_ves", criatura );
     }
 
+    if( !GetLocalInt( OBJECT_SELF, "QSTcapt" ) )
+        RSV_agrupar( OBJECT_SELF, criatura, datosSGE.ubicacionEncuentro ); // (12/2026) caminan juntas (rs_vagar_inc)
+
     // Llevar la vida de la criatura al promedio de sus dados (excluir con la variable int "Boss" = 1)
     RS_vida_ajustarAPromedio( criatura );
 
@@ -393,6 +397,8 @@ void RS_copiarMarcasCriatura( object criaturaOrigen, object criaturaDestino ) {
 
     // Guardar en la criatura la lista de handlers que se subscribieron para ejecutarse al morir la criatura. Tales handlers se ejecutarán al morir la criatura, después de actualizar las variables que informan el premio dado por la criatura a los PJs.
     SetLocalString( criaturaDestino, RS_onDeathHL_LN, GetLocalString( criaturaOrigen, RS_onDeathHL_LN ) );
+
+    SetLocalInt( criaturaDestino, "RSVg", GetLocalInt( criaturaOrigen, "RSVg" ) ); // sigue con su grupo (rs_vagar_inc)
 
     ChangeFaction( criaturaDestino, criaturaOrigen );
 }

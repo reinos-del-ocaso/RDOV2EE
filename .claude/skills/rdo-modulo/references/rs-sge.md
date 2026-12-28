@@ -100,3 +100,6 @@ Antes de tocar una tabla, correr el validador y comparar contra esta lista.
 
 ### Puertas trabadas al volver (`rdo_puerta_inc`)
 `RS_onPcEntersArea` destraba la puerta por la que se llego (la que apunta al area anterior), para no quedar encerrado. Solo en areas cuyo OnEnter pasa por `RS_onPcEntersArea` (`def_area_onenter`, `entrada`).
+
+## Criaturas que caminan (`rs_vagar_inc`, 12/2026)
+Cada encuentro del RandomSpawn camina junto hacia puntos al azar (tramos de 14 s y descansos de 12 a 30 s, hasta 20 m de donde aparecio) y los humanoides hacen gestos al descansar. `RS_marcarCriatura` numera el encuentro (`RSV_agrupar`, local `RSVg`) y `RS_onHeartbeat` lo mueve (`RSV_pulso`). **Regla del responsable: no se usa en ningun evento de mision** (`RSV_permitida` mira las marcas del area), salvo los bandidos comunes de la carta (`QSTmsjCarta`). Un evento de mision nuevo tiene que quedar cubierto ahi; una criatura con camino propio borra su `RSVg` (como `rs_patrulla`).
