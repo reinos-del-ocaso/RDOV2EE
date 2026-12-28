@@ -5,6 +5,18 @@ Conjuro Volar
 #include "x2_inc_spellhook"
 #include "Fly_inc"
 
+// (12/2026) Baja al volador cuando se le va el conjuro (vence, lo disipan o descansa). Relanzarlo no corta el nuevo.
+void Fly_vigilar( object oPC );
+void Fly_vigilar( object oPC )
+{
+    if (!GetIsObjectValid(oPC))
+        return;
+    if (GetHasSpellEffect(SPELL_FLY, oPC))
+        DelayCommand(6.0, Fly_vigilar(oPC));
+    else if (Fly_GetIsHovering(oPC))
+        Fly_StopHovering(oPC);
+}
+
 void main()
 {
     if (!X2PreSpellCastCode())
@@ -30,12 +42,12 @@ void main()
             effect eVis = EffectVisualEffect( VFX_DUR_CESSATE_POSITIVE );
             effect eSpeed = EffectMovementSpeedIncrease( 33 );
             effect eLink = EffectLinkEffects( eVis, eSpeed );
-            ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, RoundsToSeconds(nDuration));
+            ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eLink, oTarget, TurnsToSeconds(nDuration)); // (12/2026) 1 min por nivel
 
             Fly_otorgarDote( OBJECT_SELF ); // (12/2026)
             Fly_otorgarDote( oTarget );
             Fly_StartHovering( oTarget );
-            DelayCommand(RoundsToSeconds(nDuration), Fly_StopHovering( oTarget ));
+            AssignCommand( oTarget, DelayCommand(6.0, Fly_vigilar( oTarget )) );
         }
 /*    }*/
 }

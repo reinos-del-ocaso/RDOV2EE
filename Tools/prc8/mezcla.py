@@ -678,6 +678,9 @@ _i=int(_out('classes').rows[100]['description'])-B0
 _f,_sn,_ln,_t=newtlk[_i]; _t=_t.decode('cp1252')
 _t=_t.replace('Lore 15 ranks','Knowledge (Arcana) 15 ranks').replace('* Mastery of Elements:','* Mastery of Counterspelling: When the Archmage counterspells a spell, it is turned back: hostile spells hit the original caster, helpful ones the Archmage. Requires 7th-level arcane spells and permanently costs one 7th-level slot.\n* Mastery of Elements:')
 newtlk[_i]=(_f,_sn,_ln,_t.encode('cp1252'))
+# (12/2026) Volar dura 1 minuto por nivel (sp_fly).
+for _k,(_f,_sn,_ln,_t) in enumerate(newtlk):
+    if b'La criatura tocada gana 33% de velocidad' in _t: newtlk[_k]=(_f,_sn,_ln,_t.replace('1 asalto por nivel de lanzador'.encode('cp1252'),b'1 minuto por nivel de lanzador'))
 wtlk('rdo_v1_prc8.tlk',rdo_head,newtlk)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'ajustes.py'),encoding='utf-8').read())
 
