@@ -2,56 +2,20 @@
 // amenaza y si rinde mas que atacar; elige el ataque por su valor (area solo sin aliados dentro); sin conjuros, pelea.
 #include "rdo_ia_inc"
 
-// valor de cada conjuro de ataque: dano promedio x10 por nivel (hasta tope) o fijo x10, cuanto neutraliza (0-100),
-// que salvacion lo frena (1 fort, 2 reflejos, 3 voluntad), si es de area y si es mental.
-int gDano10, gTope, gNeutral, gSalva, gArea, gMental, gFijo10;
-
-void IA_d( int d, int t, int n, int s, int a, int m, int f ) {
-    gDano10 = d; gTope = t; gNeutral = n; gSalva = s; gArea = a; gMental = m; gFijo10 = f;
-}
+// datos del conjuro, precalculados al cargar el modulo (rdo_ia_carga)
+int gDano10, gTope, gNeutral, gSalva, gArea, gMental, gFijo10, gNivel;
 
 void IA_datos( int nSpell ) {
-    IA_d( 0, 0, 0, 0, 0, 0, 0 );
-    switch( nSpell ) {
-        case SPELL_METEOR_SWARM: IA_d( 0, 0, 0, 2, 1, 0, 700 ); break;
-        case SPELL_HORRID_WILTING: IA_d( 45, 25, 0, 1, 1, 0, 0 ); break;
-        case SPELL_FIRE_STORM: IA_d( 35, 20, 0, 2, 1, 0, 0 ); break;
-        case SPELL_CHAIN_LIGHTNING: IA_d( 35, 20, 0, 2, 1, 0, 0 ); break;
-        case SPELL_FLAME_STRIKE: IA_d( 35, 15, 0, 2, 1, 0, 0 ); break;
-        case SPELL_CONE_OF_COLD: IA_d( 35, 15, 0, 2, 1, 0, 0 ); break;
-        case SPELL_ICE_STORM: IA_d( 0, 0, 0, 0, 1, 0, 200 ); break;
-        case SPELL_FIREBALL: IA_d( 35, 10, 0, 2, 1, 0, 0 ); break;
-        case SPELL_LIGHTNING_BOLT: IA_d( 35, 10, 0, 2, 1, 0, 0 ); break;
-        case SPELL_BURNING_HANDS: IA_d( 25, 5, 0, 2, 1, 0, 0 ); break;
-        case SPELL_SOUND_BURST: IA_d( 0, 0, 50, 3, 1, 0, 45 ); break;
-        case SPELL_CONFUSION: IA_d( 0, 0, 70, 3, 1, 1, 0 ); break;
-        case SPELL_FEAR: IA_d( 0, 0, 65, 3, 1, 1, 0 ); break;
-        case SPELL_SLEEP: IA_d( 0, 0, 75, 3, 1, 1, 0 ); break;
-        case SPELL_COLOR_SPRAY: IA_d( 0, 0, 60, 3, 1, 1, 0 ); break;
-        case SPELL_SLOW: IA_d( 0, 0, 40, 3, 1, 0, 0 ); break;
-        case SPELL_EVARDS_BLACK_TENTACLES: IA_d( 0, 0, 60, 1, 1, 0, 100 ); break;
-        case SPELL_STINKING_CLOUD: IA_d( 0, 0, 55, 1, 1, 0, 0 ); break;
-        case SPELL_ENTANGLE: IA_d( 0, 0, 35, 2, 1, 0, 0 ); break;
-        case SPELL_WEB: IA_d( 0, 0, 45, 2, 1, 0, 0 ); break;
-        case SPELL_GREASE: IA_d( 0, 0, 25, 2, 1, 0, 0 ); break;
-        case SPELL_FINGER_OF_DEATH: IA_d( 0, 0, 100, 1, 0, 0, 0 ); break;
-        case SPELL_SLAY_LIVING: IA_d( 0, 0, 100, 1, 0, 0, 0 ); break;
-        case SPELL_HOLD_MONSTER: IA_d( 0, 0, 90, 3, 0, 1, 0 ); break;
-        case SPELL_HOLD_PERSON: IA_d( 0, 0, 90, 3, 0, 1, 0 ); break;
-        case SPELL_SEARING_LIGHT: IA_d( 23, 10, 0, 0, 0, 0, 0 ); break;
-        case SPELL_FLAME_ARROW: IA_d( 35, 20, 0, 2, 0, 0, 0 ); break;
-        case SPELL_MELFS_ACID_ARROW: IA_d( 0, 0, 0, 0, 0, 0, 150 ); break;
-        case SPELL_BESTOW_CURSE: IA_d( 0, 0, 30, 3, 0, 0, 0 ); break;
-        case SPELL_BLINDNESS_AND_DEAFNESS: IA_d( 0, 0, 50, 1, 0, 0, 0 ); break;
-        case SPELL_MAGIC_MISSILE: IA_d( 0, 0, 0, 0, 0, 0, 140 ); break;
-        case SPELL_NEGATIVE_ENERGY_RAY: IA_d( 0, 0, 0, 3, 0, 0, 100 ); break;
-        case SPELL_DOOM: IA_d( 0, 0, 15, 3, 0, 1, 0 ); break;
-        case SPELL_DAZE: IA_d( 0, 0, 30, 3, 0, 1, 0 ); break;
-        case SPELL_FLARE: IA_d( 0, 0, 8, 1, 0, 0, 0 ); break;
-        case SPELL_RAY_OF_FROST: IA_d( 0, 0, 0, 0, 0, 0, 30 ); break;
-        case SPELL_ACID_SPLASH: IA_d( 0, 0, 0, 0, 0, 0, 30 ); break;
-        case SPELL_ELECTRIC_JOLT: IA_d( 0, 0, 0, 0, 0, 0, 30 ); break;
-    }
+    object oMod = GetModule();
+    string k = IntToString( nSpell );
+    gDano10 = GetLocalInt( oMod, "IAd" + k );
+    gTope = GetLocalInt( oMod, "IAt" + k );
+    gNeutral = GetLocalInt( oMod, "IAn" + k );
+    gSalva = GetLocalInt( oMod, "IAs" + k );
+    gArea = GetLocalInt( oMod, "IAa" + k );
+    gMental = GetLocalInt( oMod, "IAm" + k );
+    gFijo10 = GetLocalInt( oMod, "IAf" + k );
+    gNivel = GetLocalInt( oMod, "IAl" + k );
 }
 
 int IA_ataque( int i ) {
@@ -218,10 +182,7 @@ int IA_atacar( object o, int nPiso ) {
     if( p <= 0 )
         return FALSE;
     int nHD = GetHitDice( OBJECT_SELF ), nVida = GetCurrentHitPoints( o ), nGrupo = IA_grupo( o );
-    int nInt = GetAbilityModifier( ABILITY_INTELLIGENCE ), nSab = GetAbilityModifier( ABILITY_WISDOM ), nCar = GetAbilityModifier( ABILITY_CHARISMA );
-    int nMod = nInt > nSab ? nInt : nSab;
-    if( nCar > nMod )
-        nMod = nCar;
+    int nMod = GetLocalInt( OBJECT_SELF, "RDOiaMod" );
     int nMejor = -1, nValorMejor = nPiso;
     while( p > 0 ) {
         int nSpell = StringToInt( GetStringLeft( s, p ) );
@@ -233,18 +194,17 @@ int IA_atacar( object o, int nPiso ) {
             continue;
         if( gMental && GetIsImmune( o, IMMUNITY_TYPE_MIND_SPELLS ) )
             continue;
-        int nNivel = StringToInt( Get2DAString( "spells", "Innate", nSpell ) );
         int nFalla = 100; // % de que no salve
         if( gSalva ) {
             int nSalva = gSalva == 1 ? GetFortitudeSavingThrow( o ) : gSalva == 2 ? GetReflexSavingThrow( o ) : GetWillSavingThrow( o );
-            nFalla = ( 9 + nNivel + nMod - nSalva ) * 5;
+            nFalla = ( 9 + gNivel + nMod - nSalva ) * 5;
             nFalla = nFalla < 5 ? 5 : nFalla > 95 ? 95 : nFalla;
         }
         int nDano = ( gDano10 * ( nHD < gTope ? nHD : gTope ) + gFijo10 ) / 10;
         nDano = nDano * ( 100 + nFalla ) / 200; // salvando hace la mitad
         if( nDano > nVida )
             nDano = nVida;
-        int nValor = ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos - nNivel * 3;
+        int nValor = ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos - gNivel * 3;
         nValor = nValor * ( 85 + Random( 31 ) ) / 100;
         if( nValor > nValorMejor ) {
             nValorMejor = nValor;

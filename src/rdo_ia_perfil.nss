@@ -19,6 +19,9 @@ void main() {
     string s = "";
     if( nLanza * 2 > nHD ) {
         s = "rdo_ia_caster";
+        int nMod = GetAbilityModifier( ABILITY_INTELLIGENCE ), nSab = GetAbilityModifier( ABILITY_WISDOM ), nCar = GetAbilityModifier( ABILITY_CHARISMA );
+        nMod = nSab > nMod ? nSab : nMod;
+        SetLocalInt( OBJECT_SELF, "RDOiaMod", nCar > nMod ? nCar : nMod ); // para la CD de sus conjuros
         DelayCommand( 2.0, ExecuteScript( "rdo_ia_buff", OBJECT_SELF ) ); // ya estan sus aliados
     } else if( !nLanza && nPelea == nHD ) {
         s = GetLocalInt( OBJECT_SELF, "RDOarma" ) == 2 ? "rdo_ia_rango" : "rdo_ia_melee";
