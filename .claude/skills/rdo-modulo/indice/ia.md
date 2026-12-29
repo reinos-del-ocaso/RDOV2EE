@@ -69,6 +69,10 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Marcas sobre el blanco: siempre con `RDO_marcar` (`rdo_marcas_inc`): las borra el blanco y `mod_onenter` limpia las guardadas.
 - Pendiente (revision 29/12, sin corregir): conos/pulsos/miradas se descuentan como si lo agarraran; las zonas lanzadas por criaturas no se anotan.
 
+## Moral: huir es raro (29/12, sin probar en juego)
+- Ver huir pesa segun quien: lider 5 (tope 3), igual o mas fuerte 2, dos mas debiles 1. Al fallar la tirada solo se va si esta bajo 30% de vida (o 1 de cada 10).
+- Sin nada util que hacer mientras la lastiman (esperando ante una zona, o buscando a quien no ve) gasta 1 de moral por turno (`IA_sinSalida`); cada 3 tira, sin exigir estar herida de muerte.
+
 ## Programado en borrador (29/12, sin probar en juego ni publicar)
 - `rdo_ia_perfil` (fin de nw_c2_default9) asigna `rdo_ia_melee` / `rdo_ia_rango` / `rdo_ia_caster` (+ `rdo_ia_buff`) via `AI_CUSTOM_AI_SCRIPT`; comun en `rdo_ia_inc`. Dragones, aptitudes especiales y clases raras siguen con la IA vieja.
 - Instrucciones compiladas (estaticas): j_ai_detercombat 52349 (2684 llamadas al motor); melee 580/65, rango 593/67, caster 1299/90.

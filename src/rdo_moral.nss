@@ -9,6 +9,7 @@
 
 const float RDO_MORAL_RADIO = 30.0;
 const int   RDO_MORAL_BASE  = 3;
+const int   RDO_HUIDA_VIDA  = 30;   // (12/2026) por bajas casi solo huye el que esta por debajo de este % de vida
 const float RDO_HUIDA_SEG   = 5.0;  // lo que corre antes de perderse; se lo puede matar mientras tanto
 
 int RDO_poder( object o ) {
@@ -61,11 +62,14 @@ void RDO_irse( object oEnemigo ) {
 }
 
 // una sola tirada por todas las bajas acumuladas. OBJECT_SELF = quien duda
-void RDO_tirarMoral( object oEnemigo ) {
+void RDO_tirarMoral( object oEnemigo, int bSinSalida = FALSE ) {
     DeleteLocalInt( OBJECT_SELF, "RDOmoralPend" );
     if( GetIsDead( OBJECT_SELF ) || GetLocalInt( OBJECT_SELF, "RDOhuyo" ) )
         return;
     if( WillSave( OBJECT_SELF, 10 + GetHitDice( oEnemigo ) / 2, SAVING_THROW_TYPE_FEAR, oEnemigo ) )
+        return;
+    // huir es raro: entero solo 1 de cada 10 se va. El que no tiene nada que hacer (quedarse es morir) no espera a estar mal
+    if( !bSinSalida && GetCurrentHitPoints() * 100 > GetMaxHitPoints() * RDO_HUIDA_VIDA && d10() > 1 )
         return;
     SetLocalInt( OBJECT_SELF, "RDOhuyo", TRUE );
     SetLocalInt( OBJECT_SELF, "AI_TOGGLE", TRUE ); // apaga la IA de Jasperre
@@ -80,6 +84,8 @@ void RDO_tirarMoral( object oEnemigo ) {
 void RDO_sinConjuros() {
     object oEnemigo = GetLocalObject( OBJECT_SELF, "RDOmoralEnemigo" );
     DeleteLocalObject( OBJECT_SELF, "RDOmoralEnemigo" );
+    int bSinSalida = GetLocalInt( OBJECT_SELF, "RDOsinSalida" );
+    DeleteLocalInt( OBJECT_SELF, "RDOsinSalida" );
     while( GetIsObjectValid( GetMaster( oEnemigo ) ) )
         oEnemigo = GetMaster( oEnemigo );
     if( !GetIsPC( oEnemigo ) || RDO_sinMiedo( OBJECT_SELF ) || GetPlotFlag( OBJECT_SELF ) || GetImmortal( OBJECT_SELF ) ||
@@ -88,7 +94,7 @@ void RDO_sinConjuros() {
     int nGastada = GetLocalInt( OBJECT_SELF, "RDOmoralGastada" ) + 1;
     SetLocalInt( OBJECT_SELF, "RDOmoralGastada", nGastada );
     if( nGastada % RDO_MORAL_BASE == 0 ) // una tirada cada 3, no en cada turno
-        RDO_tirarMoral( oEnemigo );
+        RDO_tirarMoral( oEnemigo, bSinSalida );
 }
 
 void main() {
@@ -128,7 +134,17 @@ void main() {
         if( !RDO_delGrupo( c, oMuerto, oEnemigo ) || RDO_sinMiedo( c ) || GetPlotFlag( c ) || GetImmortal( c ) || GetLocalInt( c, "RDOhuyo" ) ||
             GetLocalInt( c, "merc" ) || GetLocalInt( c, "INFcivil" ) || INF_esGuardia( c ) )
             continue;
-        int nGastada = GetLocalInt( c, "RDOmoralGastada" ) + ( bLider ? 4 : GetHitDice( oMuerto ) >= GetHitDice( c ) ? 2 : 1 );
+        int nPesa = bLider ? 4 : GetHitDice( oMuerto ) >= GetHitDice( c ) ? 2 : 1;
+        if( GetLocalInt( oMuerto, "RDOescapo" ) ) { // ver huir: el jefe hunde, uno igual o mayor pesa, dos menores pesan 1
+            if( bLider )
+                nPesa = 5;
+            else if( nPesa == 1 ) {
+                int nChicos = GetLocalInt( c, "RDOvioHuir" ) + 1;
+                SetLocalInt( c, "RDOvioHuir", nChicos );
+                nPesa = nChicos % 2 ? 0 : 1;
+            }
+        }
+        int nGastada = GetLocalInt( c, "RDOmoralGastada" ) + nPesa;
         SetLocalInt( c, "RDOmoralGastada", nGastada );
         if( nGastada < RDO_MORAL_BASE || ( c == oFuerte && !bLider ) )
             continue;

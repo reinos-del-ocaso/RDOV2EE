@@ -57,6 +57,7 @@ int IA_golpe( object o );
 int IA_ataques( object o );
 int IA_entra( int nAtaque, int nCA );
 int IA_pesa( int v );
+int IA_sinSalida( object oEnemigo );
 
 // por pesos: distancia (mucho), cuanto de su vida le puedo sacar en una ronda, que tan facil le pego (CA), si me ataca y
 // azar. Los 5 mas cercanos y el caido mas cercano: rematar sale de la cuenta (le falta poco y es facil pegarle) pero ya
@@ -352,8 +353,11 @@ int IA_anteZona( object o, int i, location lPunto, float fDesvio ) {
         ActionAttack( o );
         return 1;
     }
-    if( d >= 5 )
+    if( d >= 5 ) {
         IA_decidir( i, d > 5 ? 2 : 6 ); // espera dos turnos; si sigue adentro, cruza
+        if( GetCurrentHitPoints() < GetMaxHitPoints() && IA_sinSalida( o ) )
+            return 1;
+    }
     ClearAllActions();
     ActionMoveToLocation( lPunto, TRUE );
     return 1;
@@ -740,6 +744,14 @@ void IA_pedirAyuda() {
 }
 
 // sin nadie a la vista: ir a donde lo oye o donde estaba la ultima vez, mirando lo invisible si puede
+// sin nada util que hacer (no lo alcanza y quedarse es que lo maten): gasta moral; TRUE si decidio irse
+int IA_sinSalida( object oEnemigo ) {
+    SetLocalObject( OBJECT_SELF, "RDOmoralEnemigo", oEnemigo );
+    SetLocalInt( OBJECT_SELF, "RDOsinSalida", TRUE );
+    ExecuteScript( "rdo_moral", OBJECT_SELF );
+    return GetLocalInt( OBJECT_SELF, "RDOhuyo" );
+}
+
 // Buscando a quien no ve tambien se pesan las areas hostiles (IA_zona necesita un blanco a la vista). Sale de la que
 // lo agarra; si el lugar esta adentro, entra solo si lo que puede pegar a ciegas compensa, o le tira un area desde
 // afuera, o se queda en el borde; si el area esta en el camino, la rodea. TRUE si ya resolvio el turno.
@@ -792,6 +804,11 @@ int IA_zonaBuscando( location lDest ) {
                     return TRUE;
                 }
             }
+            object oQuien = GetLocalObject( OBJECT_SELF, "RDOinv" );
+            if( !GetIsObjectValid( oQuien ) )
+                oQuien = GetLastDamager();
+            if( GetCurrentHitPoints() < GetMaxHitPoints() && IA_sinSalida( oQuien ) )
+                return TRUE;
             ActionMoveToLocation( lBorde, TRUE ); // no le conviene: se queda afuera
             return TRUE;
         }
@@ -842,6 +859,8 @@ void IA_buscar() {
         l = GetLocalLocation( OBJECT_SELF, "RDOvistoLoc" );
     else {
         IA_zonaBuscando( GetLocation( OBJECT_SELF ) ); // sin nada que buscar: igual sale del area que lo agarra
+        if( GetCurrentHitPoints() < GetMaxHitPoints() ) // le estan dando y no sabe de donde
+            IA_sinSalida( GetLastDamager() );
         return;
     }
     DeleteLocalInt( OBJECT_SELF, "RDOvisto" ); // se va una vez; si no hay nada, deja de buscar
