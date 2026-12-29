@@ -136,7 +136,7 @@ int IA_atacar( object o, int nPiso ) {
         if( nDano > nVida )
             nDano = nVida;
         int nValor = ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos - gNivel * 3;
-        nValor = nValor * ( 85 + Random( 31 ) ) / 100;
+        nValor = IA_rebaja( nValor, nSpell, o ) * ( 85 + Random( 31 ) ) / 100;
         if( nValor > nValorMejor ) {
             nValorMejor = nValor;
             nMejor = nSpell;
@@ -145,6 +145,8 @@ int IA_atacar( object o, int nPiso ) {
     if( nMejor < 0 )
         return FALSE;
     ClearAllActions();
+    IA_datos( nMejor );
+    IA_probado( nMejor, o );
     ActionCastSpellAtObject( nMejor, o );
     return TRUE;
 }

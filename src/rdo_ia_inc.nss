@@ -121,6 +121,34 @@ void IA_datos( int nSpell ) {
     gNivel = GetLocalInt( oMod, "IAl" + k );
 }
 
+// Aprender mirando: no se consultan las inmunidades del blanco. Si el conjuro de control que le tire no le quedo puesto,
+// para ese blanco vale la mitad la proxima vez (y otra mitad por cada fallo). Los de dano no se pueden observar asi.
+string IA_claveFallo( int nSpell, object o ) { return "RDOf" + IntToString( nSpell ) + "_" + ObjectToString( o ); }
+
+void IA_probado( int nSpell, object o ) { // recien despues de IA_datos( nSpell )
+    if( !gNeutral || gDano10 || gFijo10 )
+        return;
+    SetLocalInt( OBJECT_SELF, "RDOult", nSpell + 1 );
+    SetLocalObject( OBJECT_SELF, "RDOultO", o );
+}
+
+void IA_aprender() {
+    int n = GetLocalInt( OBJECT_SELF, "RDOult" );
+    if( !n )
+        return;
+    DeleteLocalInt( OBJECT_SELF, "RDOult" );
+    object o = GetLocalObject( OBJECT_SELF, "RDOultO" );
+    if( !GetIsObjectValid( o ) || GetIsDead( o ) || GetHasSpellEffect( n - 1, o ) )
+        return;
+    string k = IA_claveFallo( n - 1, o );
+    SetLocalInt( OBJECT_SELF, k, GetLocalInt( OBJECT_SELF, k ) + 1 );
+}
+
+int IA_rebaja( int nValor, int nSpell, object o ) {
+    int f = GetLocalInt( OBJECT_SELF, IA_claveFallo( nSpell, o ) );
+    return f > 4 ? 0 : nValor / ( 1 << f );
+}
+
 int IA_golpe( object o ) { return 5 + GetAbilityModifier( ABILITY_STRENGTH, o ); }
 int IA_ataques( object o ) { int n = 1 + ( GetBaseAttackBonus( o ) - 1 ) / 5; return n > 4 ? 4 : n; }
 
@@ -286,6 +314,7 @@ int IA_dote( object o ) {
 // Aptitudes sortilegas (aliento, escupitajo, aullido...). Se comparan con un turno de golpes; nunca con alguien encima,
 // no mas de una vez cada 3 rondas y con azar: aunque rindan no siempre, y aunque no rindan alguna vez.
 int IA_aptitud( object o ) {
+    IA_aprender();
     string s = GetLocalString( OBJECT_SELF, "RDOiaApt" );
     if( s == "" || GetLocalInt( OBJECT_SELF, "RDOapt" ) || GetDistanceToObject( o ) <= 3.0 )
         return FALSE;
@@ -308,7 +337,7 @@ int IA_aptitud( object o ) {
         int nDano = ( gDano10 * ( nHD < gTope ? nHD : gTope ) + gFijo10 ) / 10 * ( 100 + nFalla ) / 200;
         if( nDano > nVida )
             nDano = nVida;
-        int nValor = ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos;
+        int nValor = IA_rebaja( ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos, nSpell, o );
         if( nValor > nValorMejor ) {
             nValorMejor = nValor;
             nMejor = nSpell;
@@ -320,11 +349,14 @@ int IA_aptitud( object o ) {
     int nGolpes = IA_ataques( OBJECT_SELF ) * IA_golpe( OBJECT_SELF ) / 2;
     if( GetDistanceToObject( o ) > 8.0 )
         nGolpes /= 4;
-    if( Random( 100 ) >= ( nValorMejor > nGolpes ? 60 : 12 ) )
+    int nGanas = ( nValorMejor > nGolpes ? 60 : 12 ) >> GetLocalInt( OBJECT_SELF, IA_claveFallo( nMejor, o ) ); // si ya le fallo, menos ganas
+    if( Random( 100 ) >= nGanas )
         return FALSE;
     SetLocalInt( OBJECT_SELF, "RDOapt", TRUE );
     DelayCommand( 18.0, DeleteLocalInt( OBJECT_SELF, "RDOapt" ) );
     ClearAllActions();
+    IA_datos( nMejor );
+    IA_probado( nMejor, o );
     ActionCastSpellAtObject( nMejor, o );
     return TRUE;
 }

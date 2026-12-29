@@ -68,3 +68,4 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Paredes (TargetShape rectangle) como rectangulo atravesado a lanzador-punto; inmunidad por conjuro (itemprop 53 / iprp_spellcost, o efecto); incorporeos y plantas de Int<=5 ignoran.
 - Inmunidades precalculadas al aparecer (rdo_ia_perfil: RDOinm, RDOinmC); en combate solo se leen. La aptitud Web ya entra en el perfil.
 - Ficha al aparecer: RDOdotes, RDOiaConj (conjuros de ataque), RDOiaApt (aptitudes), RDOinm/RDOinmC (a los 3 s, con buffs), RDOres<tipo>. Resistencia >=15 a fuego/acido = ignora esa zona.
+- Aprende mirando (IA_probado/IA_aprender): conjuro de control que no quedo puesto vale la mitad contra ese blanco.
