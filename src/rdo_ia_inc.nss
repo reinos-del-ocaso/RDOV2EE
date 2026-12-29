@@ -56,6 +56,7 @@ object IA_blanco() {
     int bTonto = GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 2;
     int nAt = GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_STRENGTH );
     int nRonda = IA_ataques( OBJECT_SELF ) * IA_golpe( OBJECT_SELF );
+    int bFurtivo = ( GetLocalInt( OBJECT_SELF, "RDOdotes" ) & 131072 ) != 0;
     int n, nMejor = -100000;
     for( n = 0; n <= 5; n++ ) {
         object o = n ? IA_enemigo( n ) :
@@ -77,7 +78,8 @@ object IA_blanco() {
         int nPuntos = 100 - FloatToInt( d * 6.0 )
                       + ( nSaco > 100 ? 100 : nSaco ) * 2 / 5
                       + p * 3 / 2
-                      + ( bCaido ? -25 : GetAttackTarget( o ) == OBJECT_SELF ? 15 : 0 )
+                      // al que tiene furtivo le conviene el que esta mirando a otro
+                      + ( bCaido ? -25 : ( GetAttackTarget( o ) == OBJECT_SELF ) != bFurtivo ? 15 : 0 )
                       + ( GetLocalInt( o, "RDOprov" ) ? 15 : 0 ) // provocado: a ese
                       + Random( 15 );
         if( nPuntos > nMejor ) {
@@ -326,7 +328,7 @@ int IA_zona( object o ) {
 // ---- dotes: se anotan al aparecer (rdo_ia_perfil) y se usan si convienen; GetHasFeat ya dice si quedan usos ----
 // 1 ataque poderoso, 2 derribo, 4 furia, 8 castigar, 16 disparo rapido, 32 rafaga, 64 expulsar, 128 cancion,
 // 256 pericia, 512 pericia mayor, 1024 poderoso mayor, 2048 derribo mayor, 4096 desarmar, 8192 desarmar mayor,
-// 16384 punetazo aturdidor, 32768 disparo certero, 65536 provocar
+// 16384 punetazo aturdidor, 32768 disparo certero, 65536 provocar, 131072 ataque furtivo
 void IA_modo( int nModo, int bOn ) {
     if( GetActionMode( OBJECT_SELF, nModo ) != bOn )
         SetActionMode( OBJECT_SELF, nModo, bOn );
@@ -449,6 +451,44 @@ int IA_tactica( int f, object o, float d ) {
     SetLocalInt( OBJECT_SELF, "RDOesp", TRUE );
     DelayCommand( 6.0 * d4(), DeleteLocalInt( OBJECT_SELF, "RDOesp" ) ); // 1d4 rondas
     return nFeat;
+}
+
+// Furtivo: si el que me marca esta trabado con otro de los mios (no me va a poder seguir), a veces vale la pena salirse,
+// aun comiendo un ataque de oportunidad (acrobacias CD 15), para volver cuando mire al otro. Solo, nunca se escapa.
+int IA_desenganche() {
+    if( !( GetLocalInt( OBJECT_SELF, "RDOdotes" ) & 131072 ) || GetLocalInt( OBJECT_SELF, "RDOesc" ) )
+        return FALSE;
+    object oEl = IA_amenaza();
+    if( !GetIsObjectValid( oEl ) )
+        return FALSE;
+    object oAguanta = OBJECT_INVALID;
+    int n;
+    for( n = 1; n <= 3; n++ ) { // los enemigos de el son de mi bando
+        object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, oEl, n, CREATURE_TYPE_IS_ALIVE, TRUE );
+        if( !GetIsObjectValid( c ) || GetDistanceBetween( oEl, c ) > 3.0 )
+            break;
+        if( c != OBJECT_SELF && GetCurrentHitPoints( c ) * 4 > GetMaxHitPoints( c ) )
+            oAguanta = c;
+    }
+    if( !GetIsObjectValid( oAguanta ) )
+        return FALSE;
+    // gana: los dados de furtivo en lo que pegue; pierde: la chance del ataque de oportunidad
+    int nFalla = 14 - GetSkillRank( SKILL_TUMBLE, OBJECT_SELF ); // de 20
+    nFalla = nFalla < 0 ? 0 : nFalla > 20 ? 20 : nFalla;
+    int nPega = IA_entra( GetBaseAttackBonus( oEl ) + GetAbilityModifier( ABILITY_STRENGTH, oEl ), GetAC( OBJECT_SELF ) );
+    int nCuesta = nFalla * nPega * IA_golpe( oEl ) / 400;
+    int nGana = ( GetHitDice( OBJECT_SELF ) + 1 ) / 2 * 7 / 2 *
+                IA_entra( GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_DEXTERITY ), GetAC( oEl ) ) / 20;
+    if( GetCurrentHitPoints() * 2 < GetMaxHitPoints() ) // herido: sacarselo de encima vale mas
+        nGana *= 2;
+    if( nGana <= nCuesta || GetCurrentHitPoints() <= IA_golpe( oEl ) || !Random( 3 ) )
+        return FALSE;
+    SetLocalInt( OBJECT_SELF, "RDOesc", TRUE );
+    DelayCommand( 6.0 * d4(), DeleteLocalInt( OBJECT_SELF, "RDOesc" ) );
+    ClearAllActions();
+    ActionMoveAwayFromObject( oEl, TRUE, 6.0 );
+    ActionAttack( oEl ); // vuelve; para entonces el otro lo tiene ocupado
+    return TRUE;
 }
 
 // TRUE si la dote se llevo el turno (los modos solo se ponen o se sacan)

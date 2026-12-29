@@ -12,7 +12,7 @@ void main() {
     if( IA_zona( o ) )
         return;
     IA_grito();
-    if( IA_aptitud( o ) || IA_dote( o ) )
+    if( IA_aptitud( o ) || IA_desenganche() || IA_dote( o ) )
         return;
     if( GetDistanceToObject( o ) <= 3.0 ) {
         DeleteLocalInt( OBJECT_SELF, "RDOsinLlegar" );

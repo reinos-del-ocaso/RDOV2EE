@@ -169,7 +169,8 @@ void main() {
             ( GetHasFeat( FEAT_IMPROVED_POWER_ATTACK ) ? 1024 : 0 ) | ( GetHasFeat( FEAT_IMPROVED_KNOCKDOWN ) ? 2048 : 0 ) |
             ( GetHasFeat( FEAT_DISARM ) ? 4096 : 0 ) | ( GetHasFeat( FEAT_IMPROVED_DISARM ) ? 8192 : 0 ) |
             ( GetHasFeat( FEAT_STUNNING_FIST ) ? 16384 : 0 ) | ( GetHasFeat( FEAT_CALLED_SHOT ) ? 32768 : 0 ) |
-            ( GetSkillRank( SKILL_TAUNT ) * 2 > GetHitDice( OBJECT_SELF ) ? 65536 : 0 );
+            ( GetSkillRank( SKILL_TAUNT ) * 2 > GetHitDice( OBJECT_SELF ) ? 65536 : 0 ) |
+            ( GetHasFeat( FEAT_SNEAK_ATTACK ) || GetLevelByClass( CLASS_TYPE_ROGUE ) ? 131072 : 0 );
     SetLocalInt( OBJECT_SELF, "RDOdotes", f );
     string s = "";
     if( nLanza * 2 > nHD ) {
