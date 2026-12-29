@@ -59,7 +59,7 @@ No compilar todo (unos 9 min): compilar solo lo tocado; si es un include de impa
 - Face-Changer: `rdo_caras` (spells.2da 19391) usa el kit de disfraz y suma Disfrazarse como efecto `RDOCaras`; `RDO_nomQuitarBono` lo quita.
 - Nigromancia temible: `rdo_temible`, desde `PRCDoResistSpell` y `SPApplyEffectToObject`. Golpes Ki: `RDO_GolpeKi` en `ft_sanctmartial`.
 - Traducciones de dotes: `Tools/prc8/es_dotes.py` (lo ejecuta `mezcla.py`).
-- Dotes que la mezcla ocultaba porque PRC8 les cambio el nombre (Lanzador experto, etc.): `Tools/prc8/disp.py`. Al actualizar PRC8, comparar `allclassescanuse` contra la tabla anterior.
+- Dotes que la mezcla ocultaba porque PRC8 les cambio el nombre (Lanzador experto, etc.): `Tools/prc8/disp.py`. Al actualizar PRC8, comparar `allclassescanuse` contra la tabla anterior. (30/12) La limpieza final de `mezcla.py` las volvia a apagar: ahora exceptua `_ACTIVAS` de `disp.py`. Su descripcion (16825335) es compartida por las 15: no nombrar una clase.
 - Dominio Animal: lo resuelve el configurador `summon.dlg` (ramas con condicion `rdo_sumdom` que ofrecen las criaturas del nivel siguiente; en nivel 9 `rdo_sumdom9` pone cantidad multiple). `nw_s0_summon.nss` no lo mira.
 - Traducciones de lo activo TERMINADAS (31 tandas en `es_dotes.py`, se aplican por texto original a todas las filas iguales): dotes de clases habilitadas y conjuros de sus listas. Quedan sin traducir a proposito los conjuros corruptos (desactivados), lo deshabilitado y el resto del TLK. Si se activa algo nuevo, traducirlo en el mismo PR. No probado en juego.
 - Baston sin encantar: `craft_staff.uti`, en `tiendadearticulo` y sus copias en areas. Appraise Magic Value: `prc_ft_apmagval`.

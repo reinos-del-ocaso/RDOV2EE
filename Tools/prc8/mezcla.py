@@ -504,6 +504,7 @@ for f,r in FT.rows.items():
 _fuera|={5184,5196,5269,5271,5272,5371,24040,24041,24243,25998}   # propias de una o dos clases, sin "Activar"
 # (12/2026) de fabricacion solo quedan Brew Potion, Scribe Scroll, Craft Wand y Craft Staff (decision del responsable)
 _fuera|={2920,2925,2926,2927,2929,3004,3488,3489,3490,3491,3528}
+_fuera-=set(_ACTIVAS)   # disp.py: activadas a proposito, la limpieza no las apaga
 _exigidas=sorted(_fuera&_exige); _fuera-=_exige
 _quitadas=0
 for p in glob.glob(OUT+'/cls_feat_*.2da'):
