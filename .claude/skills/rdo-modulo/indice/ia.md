@@ -47,3 +47,7 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Un script de combate por perfil (segun armas, HP, habilidades, inteligencia), asignado al aparecer: cada criatura solo chequea lo suyo.
 - Gancho ya existente en la IA de Jasperre: SetCustomAIFileName("x") (max 16 letras) hace que DetermineCombatRound ejecute ese script EN LUGAR de j_ai_detercombat. Sirve para reemplazar la decision vieja perfil por perfil.
 - Perfiles propuestos (sin aprobar): sin mente, animal, cuerpo a cuerpo, arquero, caster, mixto.
+
+## Gritos y zonas (dictado 29/12)
+- A veces, al atacar: grito de guerra las que hablan, rugido los animales (con azar y sin repetir seguido; colgado del fin de ronda ya existente).
+- Pared de fuego: evitarla, no quedarse encima y casi nunca cruzarla; siempre alguno lo intenta, pero los menos. Regla general: que tenga sentido en la realidad.
