@@ -1,7 +1,6 @@
 /////////////////////////////////////////////////////////////////////
 //
-// Legion's Curse of Petty Failing - Target takes a -2 penalty to 
-// attacks and saves.
+// Legion's Shield of Faith - +2 deflection AC to allies, +1 every 6 caster levels (max +5).
 //
 /////////////////////////////////////////////////////////////////////
 
@@ -10,6 +9,7 @@
 void main()
 {
 	PRCSetSchool(SPELL_SCHOOL_ABJURATION);
+	if (!X2PreSpellCastCode()) return;
 	
 	// Get the spell target location as opposed to the spell target.
 	location lTarget = PRCGetSpellTargetLocation();
@@ -31,10 +31,11 @@ void main()
 		{
 			//Fire cast spell at event for the specified target
 			PRCSignalSpellEvent(oTarget, FALSE);
+			PRCRemoveSpellEffects(GetSpellId(), OBJECT_SELF, oTarget);
 
 			float fDelay = PRCGetSpellEffectDelay(lTarget, oTarget);
 
-			// Apply the curse and vfx.
+			// Apply the bonus and vfx.
 			effect eBuff = EffectACIncrease(nBonus, AC_DEFLECTION_BONUS);
 			eBuff = EffectLinkEffects(eBuff, EffectVisualEffect(VFX_DUR_PROTECTION_GOOD_MINOR));
 			DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eBuff, oTarget, fDuration,TRUE,-1,nCasterLvl
