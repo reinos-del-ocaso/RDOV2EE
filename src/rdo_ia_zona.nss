@@ -23,6 +23,19 @@ float IA_radio( int nSpell ) {
     return 0.0;
 }
 
+// que clase de peligro es: 1 fuego, 2 acido, 3 veneno, 4 mente, 5 estorba el paso, 0 otro
+int IA_tipo( int nSpell ) {
+    switch( nSpell ) {
+        case SPELL_WALL_OF_FIRE: case SPELL_INCENDIARY_CLOUD: return 1;
+        case SPELL_ACID_FOG: return 2;
+        case SPELL_CLOUDKILL: case SPELL_STINKING_CLOUD: return 3;
+        case SPELL_MIND_FOG: return 4;
+        case SPELL_GREASE: case SPELL_WEB: case SPELL_ENTANGLE: case SPELL_EVARDS_BLACK_TENTACLES:
+        case SPELL_STONEHOLD: case SPELL_SPIKE_GROWTH: return 5;
+    }
+    return 0;
+}
+
 // ya esta creado el efecto: se lo guarda para saber cuando deja de existir
 void IA_objeto( object oArea, int i, location l ) {
     object o = GetFirstObjectInShape( SHAPE_SPHERE, 3.0, l, FALSE, OBJECT_TYPE_AREA_OF_EFFECT );
@@ -49,6 +62,7 @@ void main() {
     SetLocalLocation( oArea, "RDOzL" + IntToString( i ), l );
     SetLocalFloat( oArea, "RDOzR" + IntToString( i ), r );
     DeleteLocalObject( oArea, "RDOzO" + IntToString( i ) );
+    SetLocalInt( oArea, "RDOzT" + IntToString( i ), IA_tipo( GetSpellId() ) );
     if( i >= GetLocalInt( oArea, "RDOzN" ) )
         SetLocalInt( oArea, "RDOzN", i + 1 );
     DelayCommand( 1.0, IA_objeto( oArea, i, l ) );

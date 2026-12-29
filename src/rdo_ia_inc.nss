@@ -148,6 +148,38 @@ int IA_sinMente() {
            ( ( r == RACIAL_TYPE_UNDEAD || r == RACIAL_TYPE_CONSTRUCT ) && GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 5 );
 }
 
+// TRUE si ese tipo de peligro no le hace nada (ver IA_tipo en rdo_ia_zona)
+int IA_leDaIgual( int nTipo ) {
+    if( nTipo == 3 )
+        return GetIsImmune( OBJECT_SELF, IMMUNITY_TYPE_POISON );
+    if( nTipo == 4 )
+        return GetIsImmune( OBJECT_SELF, IMMUNITY_TYPE_MIND_SPELLS );
+    if( nTipo == 5 )
+        return GetHasSpellEffect( SPELL_FREEDOM_OF_MOVEMENT ) || GetIsImmune( OBJECT_SELF, IMMUNITY_TYPE_ENTANGLE ) ||
+               GetHasFeat( FEAT_WOODLAND_STRIDE );
+    if( nTipo != 1 && nTipo != 2 )
+        return FALSE;
+    // inmunidad de 75% o mas al fuego / acido, por la piel de criatura o por un efecto
+    int nIP = nTipo == 1 ? IP_CONST_DAMAGETYPE_FIRE : IP_CONST_DAMAGETYPE_ACID;
+    int nDano = nTipo == 1 ? DAMAGE_TYPE_FIRE : DAMAGE_TYPE_ACID;
+    object oPiel = GetItemInSlot( INVENTORY_SLOT_CARMOUR );
+    itemproperty ip = GetFirstItemProperty( oPiel );
+    while( GetIsItemPropertyValid( ip ) ) {
+        if( GetItemPropertyType( ip ) == ITEM_PROPERTY_IMMUNITY_DAMAGE_TYPE && GetItemPropertySubType( ip ) == nIP &&
+            GetItemPropertyCostTableValue( ip ) >= 5 )
+            return TRUE;
+        ip = GetNextItemProperty( oPiel );
+    }
+    effect e = GetFirstEffect( OBJECT_SELF );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == EFFECT_TYPE_DAMAGE_IMMUNITY_INCREASE && GetEffectInteger( e, 0 ) == nDano &&
+            GetEffectInteger( e, 1 ) >= 75 )
+            return TRUE;
+        e = GetNextEffect( OBJECT_SELF );
+    }
+    return FALSE;
+}
+
 // TRUE si la zona ya se ocupo del turno: salir (siempre primero) o rodear para llegar a o
 int IA_zona( object o ) {
     object oArea = GetArea( OBJECT_SELF );
@@ -159,7 +191,7 @@ int IA_zona( object o ) {
     for( i = 0; i < n; i++ ) {
         string k = IntToString( i );
         float r = GetLocalFloat( oArea, "RDOzR" + k );
-        if( r == 0.0 || !GetIsObjectValid( GetLocalObject( oArea, "RDOzO" + k ) ) )
+        if( r == 0.0 || !GetIsObjectValid( GetLocalObject( oArea, "RDOzO" + k ) ) || IA_leDaIgual( GetLocalInt( oArea, "RDOzT" + k ) ) )
             continue;
         vector c = GetPositionFromLocation( GetLocalLocation( oArea, "RDOzL" + k ) );
         c.z = a.z;
