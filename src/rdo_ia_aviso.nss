@@ -1,22 +1,13 @@
-// rdo_ia_aviso - (12/2026) OBJECT_SELF ve a un invisible (local RDOavisoA): si sabe hablar lo grita en su idioma y los
+// rdo_ia_aviso - (12/2026) OBJECT_SELF ve a un invisible (local RDOavisoA): lo grita a su manera (rdo_ia_voz) y los
 // suyos quedan sabiendo donde esta.
-#include "dmfi_voice_inc"
-
 void main() {
     object o = GetLocalObject( OBJECT_SELF, "RDOavisoA" );
-    if( !GetIsObjectValid( o ) || GetLocalInt( OBJECT_SELF, "RDOaviso" ) || GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) < 6 )
+    if( !GetIsObjectValid( o ) || GetLocalInt( OBJECT_SELF, "RDOaviso" ) || GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 2 )
         return;
     SetLocalInt( OBJECT_SELF, "RDOaviso", TRUE );
     DelayCommand( 18.0, DeleteLocalInt( OBJECT_SELF, "RDOaviso" ) );
-    string s = "¡Está ahí!";
-    int nRaza = GetRacialType( OBJECT_SELF ), nApa = GetAppearanceType( OBJECT_SELF );
-    if( nApa == APPEARANCE_TYPE_GNOLL_WARRIOR || nApa == APPEARANCE_TYPE_GNOLL_WIZ )
-        s = TranslateCommonToLanguage( IDIOMA_GNOLL, s );
-    else if( nRaza == RACIAL_TYPE_HUMANOID_ORC || nRaza == RACIAL_TYPE_HALFORC )
-        s = ProcessOrc( s );
-    else if( nRaza == RACIAL_TYPE_HUMANOID_GOBLINOID )
-        s = ProcessGoblin( s );
-    SpeakString( s );
+    SetLocalInt( OBJECT_SELF, "RDOvozTipo", 2 );
+    ExecuteScript( "rdo_ia_voz", OBJECT_SELF );
     int n;
     for( n = 1; n <= 6; n++ ) {
         object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, OBJECT_SELF, n );

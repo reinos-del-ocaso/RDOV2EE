@@ -61,10 +61,8 @@ void RDO_tirarMoral( object oEnemigo ) {
         return;
     SetLocalInt( OBJECT_SELF, "RDOhuyo", TRUE );
     SetLocalInt( OBJECT_SELF, "AI_TOGGLE", TRUE ); // apaga la IA de Jasperre
-    if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) >= 6 )
-        SpeakString( Random( 2 ) ? "¡Huyamos!" : "¡Sálvese quien pueda!" );
-    else
-        PlayVoiceChat( VOICE_CHAT_FLEE );
+    SetLocalInt( OBJECT_SELF, "RDOvozTipo", 3 );
+    ExecuteScript( "rdo_ia_voz", OBJECT_SELF );
     ClearAllActions( TRUE );
     ActionMoveAwayFromObject( oEnemigo, TRUE, 40.0 );
     DelayCommand( RDO_HUIDA_SEG, RDO_irse( oEnemigo ) );

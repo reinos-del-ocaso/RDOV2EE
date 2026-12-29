@@ -7,10 +7,8 @@ void IA_grito() {
         return;
     SetLocalInt( OBJECT_SELF, "RDOgrito", TRUE );
     DelayCommand( 24.0, DeleteLocalInt( OBJECT_SELF, "RDOgrito" ) );
-    if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) >= 8 )
-        SpeakString( Random( 2 ) ? "¡A por ellos!" : "¡No dejen a ninguno!" );
-    else
-        PlayVoiceChat( Random( 2 ) ? VOICE_CHAT_BATTLECRY1 : VOICE_CHAT_BATTLECRY2 );
+    SetLocalInt( OBJECT_SELF, "RDOvozTipo", 1 );
+    ExecuteScript( "rdo_ia_voz", OBJECT_SELF );
 }
 
 // TRUE si hay que dejarlo seguir con lo que hace (los eventos llaman muchas veces por ronda)
