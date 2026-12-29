@@ -233,3 +233,5 @@ Scripts: `qst_enc_inc` (todo), `qst_enc_npc` (hablar/usar), `qst_enc_abrir` (`/q
 **Guardias y enemigos de la carreta**: guardias cuerpo a cuerpo (mercenarios `partya`/`partyd`; arco se cambia por espada) y recuperan lo robado (uno por ladron); los enemigos humanos se llaman "Bandido"/"Bandida"; si OnBlocked dispara, `qst_car_bloq` los corre y reintenta la orden (`CARorden`).
 
 **Frases de la carreta**: variantes al azar con `CAR_una`; `CAR_perseguidores` nombra al tipo (`CARtipo`); el mercader (`CAR_dice`) anuncia pedido, oleadas, jefe, perdidas y avance; un guardia (`CAR_diceGuardia`) comenta el arreglo.
+
+**Persuadir / enganar / intimidar** (12/2026): los textos de los botones y las respuestas salen de `QST_alAzar("a|b|c")` (qst_inc); una mision nueva con estas opciones debe traer variantes. Frases cortas (boton de 550 px).
