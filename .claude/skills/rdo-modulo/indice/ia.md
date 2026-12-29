@@ -41,4 +41,4 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Arquero sin disparo a bocajarro con un enemigo encima o acercandose: a veces cambia a melee, a veces corre; no siempre, el melee tiene que poder alcanzarlo en algun momento (propuesto: tope de huidas seguidas).
 - Melee con arco que lleva rondas sin alcanzar a nadie, o enmarañado: puede pasar a distancia.
 - Se evalua cada tanto, no todo el tiempo (propuesto: contar rondas sin pegar y decidir a la tercera).
-- Cambiar a melee es opcion solo si tiene arma melee; si no, sigue atacando (no se aclaro si tambien puede correr).
+- Cambiar a melee es opcion solo si tiene arma melee; sin ella sigue disparando. Correr SIEMPRE es opcion (con o sin melee): al cerrarle la distancia elige alejarse o disparar, sin elegir escapar cada vez.
