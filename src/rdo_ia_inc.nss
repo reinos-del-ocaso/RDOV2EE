@@ -1,6 +1,8 @@
 // rdo_ia_inc - (12/2026) Comun a los perfiles de IA (rdo_ia_melee / rdo_ia_rango / rdo_ia_caster).
 // Reemplazan a j_ai_detercombat en la criatura que los tiene puestos (ver rdo_ia_perfil).
 
+#include "x2_inc_switches"
+
 // a veces, al atacar: grito si habla, rugido si no
 void IA_grito() {
     if( Random( 8 ) || GetLocalInt( OBJECT_SELF, "RDOgrito" ) )
