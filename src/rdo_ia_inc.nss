@@ -139,6 +139,107 @@ int IA_grupo( object o ) {
     return n;
 }
 
+// ---- zonas peligrosas (las anota rdo_ia_zona) ----
+// sin mente: no le importan
+int IA_sinMente() {
+    int r = GetRacialType( OBJECT_SELF );
+    return r == RACIAL_TYPE_VERMIN || r == RACIAL_TYPE_OOZE || r == RACIAL_TYPE_CONSTRUCT ||
+           ( r == RACIAL_TYPE_UNDEAD && GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 3 );
+}
+
+// TRUE si la zona ya se ocupo del turno: salir (siempre primero) o rodear para llegar a o
+int IA_zona( object o ) {
+    object oArea = GetArea( OBJECT_SELF );
+    int n = GetLocalInt( oArea, "RDOzN" );
+    if( !n || IA_sinMente() )
+        return FALSE;
+    vector a = GetPosition( OBJECT_SELF ), b = GetPosition( o );
+    int i;
+    for( i = 0; i < n; i++ ) {
+        string k = IntToString( i );
+        float r = GetLocalFloat( oArea, "RDOzR" + k );
+        if( r == 0.0 || !GetIsObjectValid( GetLocalObject( oArea, "RDOzO" + k ) ) )
+            continue;
+        vector c = GetPositionFromLocation( GetLocalLocation( oArea, "RDOzL" + k ) );
+        c.z = a.z;
+        b.z = a.z;
+        if( VectorMagnitude( a - c ) <= r ) { // adentro: salir por el lado mas corto
+            ClearAllActions();
+            ActionMoveToLocation( Location( oArea, c + VectorNormalize( a - c ) * ( r + 2.0 ), 0.0 ), TRUE );
+            return TRUE;
+        }
+        vector d = b - a;
+        float fLargo = VectorMagnitude( d );
+        if( fLargo < 0.1 )
+            continue;
+        vector u = VectorNormalize( d );
+        float t = ( c.x - a.x ) * u.x + ( c.y - a.y ) * u.y; // punto del camino mas cercano al centro
+        if( t <= 0.0 || t >= fLargo || VectorMagnitude( a + u * t - c ) > r )
+            continue;
+        if( !Random( 10 ) ) // siempre alguno lo intenta
+            continue;
+        vector lado = Vector( -u.y, u.x, 0.0 );
+        if( ( a.x + u.x * t - c.x ) * lado.x + ( a.y + u.y * t - c.y ) * lado.y < 0.0 )
+            lado = lado * -1.0;
+        // poco listo, sano y con un desvio largo: cruza
+        int nInt = GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE );
+        if( nInt >= 3 && nInt <= 8 && r > 5.0 && GetCurrentHitPoints() * 10 > GetMaxHitPoints() * 6 && !Random( 3 ) )
+            continue;
+        ClearAllActions();
+        if( GetLocalInt( OBJECT_SELF, "RDOarma" ) && Random( 2 ) ) {
+            ActionEquipMostDamagingRanged( o );
+            ActionAttack( o );
+        } else
+            ActionMoveToLocation( Location( oArea, c + lado * ( r + 2.0 ), 0.0 ), TRUE );
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// ---- dotes: se anotan al aparecer (rdo_ia_perfil) y se usan si convienen; GetHasFeat ya dice si quedan usos ----
+// 1 ataque poderoso, 2 derribo, 4 furia, 8 castigar, 16 disparo rapido, 32 rafaga, 64 expulsar, 128 cancion
+void IA_modo( int nModo, int bOn ) {
+    if( GetActionMode( OBJECT_SELF, nModo ) != bOn )
+        SetActionMode( OBJECT_SELF, nModo, bOn );
+}
+
+// TRUE si la dote se llevo el turno (los modos solo se ponen o se sacan)
+int IA_dote( object o ) {
+    int f = GetLocalInt( OBJECT_SELF, "RDOdotes" );
+    if( !f )
+        return FALSE;
+    float d = GetDistanceToObject( o );
+    int nAcierta = GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_STRENGTH ) + 21 - GetAC( o ); // de 20
+    if( f & 1 ) // rinde si pega facil: cambia 5 de acertar por 5 de dano
+        IA_modo( ACTION_MODE_POWER_ATTACK, ( nAcierta - 5 ) * ( IA_golpe( OBJECT_SELF ) + 5 ) > nAcierta * IA_golpe( OBJECT_SELF ) );
+    if( f & 16 )
+        IA_modo( ACTION_MODE_RAPID_SHOT, nAcierta >= 9 );
+    if( f & 32 )
+        IA_modo( ACTION_MODE_FLURRY_OF_BLOWS, nAcierta >= 9 );
+    int nFeat = -1;
+    object oSobre = OBJECT_SELF;
+    if( ( f & 4 ) && d <= 10.0 && !GetHasFeatEffect( FEAT_BARBARIAN_RAGE ) && GetHasFeat( FEAT_BARBARIAN_RAGE ) )
+        nFeat = FEAT_BARBARIAN_RAGE; // antes de llegar, asi rinde toda la pelea
+    else if( ( f & 128 ) && !GetHasFeatEffect( FEAT_BARD_SONGS ) && GetHasFeat( FEAT_BARD_SONGS ) )
+        nFeat = FEAT_BARD_SONGS;
+    else if( ( f & 64 ) && d <= 10.0 && GetRacialType( o ) == RACIAL_TYPE_UNDEAD && GetHasFeat( FEAT_TURN_UNDEAD ) )
+        nFeat = FEAT_TURN_UNDEAD;
+    else if( d <= 3.0 && ( f & 8 ) && !Random( 2 ) && GetAlignmentGoodEvil( o ) == ALIGNMENT_GOOD && GetHasFeat( FEAT_SMITE_GOOD ) ) {
+        nFeat = FEAT_SMITE_GOOD;
+        oSobre = o;
+    } else if( d <= 3.0 && ( f & 2 ) && !Random( 4 ) && nAcierta >= 12 && GetCreatureSize( o ) <= GetCreatureSize( OBJECT_SELF ) ) {
+        nFeat = FEAT_KNOCKDOWN;
+        oSobre = o;
+    }
+    if( nFeat < 0 )
+        return FALSE;
+    ClearAllActions();
+    ActionUseFeat( nFeat, oSobre );
+    if( oSobre == OBJECT_SELF )
+        ActionAttack( o );
+    return TRUE;
+}
+
 // Aptitudes sortilegas (aliento, escupitajo, aullido...). Se comparan con un turno de golpes; nunca con alguien encima,
 // no mas de una vez cada 3 rondas y con azar: aunque rindan no siempre, y aunque no rindan alguna vez.
 int IA_aptitud( object o ) {

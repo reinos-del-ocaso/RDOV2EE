@@ -10,8 +10,10 @@ void main() {
         return;
     }
     IA_anotar( o );
+    if( IA_zona( o ) )
+        return;
     IA_grito();
-    if( IA_aptitud( o ) )
+    if( IA_aptitud( o ) || IA_dote( o ) )
         return;
     object oCerca = IA_enemigo( 1 );
     if( GetIsObjectValid( oCerca ) && GetDistanceToObject( oCerca ) <= 4.0 ) {

@@ -6,6 +6,7 @@
 void main() {
     Troll_onSpellHook();
     INF_anotarConjuro(); // (12/2026) muertes por accidente con conjuros de area
+    ExecuteScript("rdo_ia_zona", OBJECT_SELF); // (12/2026) la IA aprende donde no meterse
     // (12/2026) encargos del tablon: con la carga encima y sobrecargado no hay teletransporte
     if( Get2DAString( "spells", "ImpactScript", GetSpellId() ) == "sp_teleport" ) {
         ExecuteScript( "qst_enc_tp", OBJECT_SELF );

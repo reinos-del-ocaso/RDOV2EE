@@ -186,8 +186,6 @@ int IA_atacar( object o, int nPiso ) {
         int nCuantos = gArea ? nGrupo : 1;
         if( !nCuantos || GetHasSpell( nSpell ) <= 0 || GetHasSpellEffect( nSpell, o ) )
             continue;
-        if( gMental && GetIsImmune( o, IMMUNITY_TYPE_MIND_SPELLS ) )
-            continue;
         int nFalla = 100; // % de que no salve
         if( gSalva ) {
             int nSalva = gSalva == 1 ? GetFortitudeSavingThrow( o ) : gSalva == 2 ? GetReflexSavingThrow( o ) : GetWillSavingThrow( o );
@@ -223,6 +221,8 @@ void main() {
         return;
     }
     IA_anotar( o );
+    if( IA_zona( o ) )
+        return;
     IA_grito();
     if( IA_aptitud( o ) )
         return;
@@ -238,6 +238,8 @@ void main() {
         ActionCastSpellAtObject( gApoyo, oApoyo );
         return;
     }
+    if( IA_dote( o ) )
+        return;
     if( GetLocalInt( OBJECT_SELF, "RDOarma" ) && GetDistanceToObject( o ) > 3.0 )
         IA_disparar( o );
     else

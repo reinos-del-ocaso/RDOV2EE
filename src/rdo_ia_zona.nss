@@ -1,0 +1,55 @@
+// rdo_ia_zona - (12/2026) Lo llama rdo_spellhook: anota en el area donde queda un conjuro persistente peligroso. Nadie
+// escanea: las criaturas leen la lista solo cuando van a moverse (rdo_ia_inc). El lugar se libera cuando el efecto ya no
+// existe (vencio o lo disiparon).
+
+float IA_radio( int nSpell ) {
+    switch( nSpell ) {
+        case SPELL_GREASE: return 6.0;
+        case SPELL_WEB: return 7.0;
+        case SPELL_ENTANGLE: return 5.0;
+        case SPELL_WALL_OF_FIRE: return 6.0;
+        case SPELL_CLOUDKILL: return 7.0;
+        case SPELL_INCENDIARY_CLOUD: return 7.0;
+        case SPELL_STINKING_CLOUD: return 7.0;
+        case SPELL_ACID_FOG: return 5.0;
+        case SPELL_MIND_FOG: return 5.0;
+        case SPELL_EVARDS_BLACK_TENTACLES: return 5.0;
+        case SPELL_BLADE_BARRIER: return 6.0;
+        case SPELL_STORM_OF_VENGEANCE: return 10.0;
+        case SPELL_STONEHOLD: return 7.0;
+        case SPELL_CLOUD_OF_BEWILDERMENT: return 5.0;
+        case SPELL_SPIKE_GROWTH: return 5.0;
+    }
+    return 0.0;
+}
+
+// ya esta creado el efecto: se lo guarda para saber cuando deja de existir
+void IA_objeto( object oArea, int i, location l ) {
+    object o = GetFirstObjectInShape( SHAPE_SPHERE, 3.0, l, FALSE, OBJECT_TYPE_AREA_OF_EFFECT );
+    if( GetIsObjectValid( o ) )
+        SetLocalObject( oArea, "RDOzO" + IntToString( i ), o );
+    else
+        SetLocalFloat( oArea, "RDOzR" + IntToString( i ), 0.0 ); // fallo o no dejo nada
+}
+
+void main() {
+    float r = IA_radio( GetSpellId() );
+    if( r == 0.0 )
+        return;
+    location l = GetSpellTargetLocation();
+    object oArea = GetArea( OBJECT_SELF );
+    int i;
+    for( i = 0; i < 8; i++ ) {
+        string k = IntToString( i );
+        if( GetLocalFloat( oArea, "RDOzR" + k ) == 0.0 || !GetIsObjectValid( GetLocalObject( oArea, "RDOzO" + k ) ) )
+            break;
+    }
+    if( i == 8 )
+        i = 0;
+    SetLocalLocation( oArea, "RDOzL" + IntToString( i ), l );
+    SetLocalFloat( oArea, "RDOzR" + IntToString( i ), r );
+    DeleteLocalObject( oArea, "RDOzO" + IntToString( i ) );
+    if( i >= GetLocalInt( oArea, "RDOzN" ) )
+        SetLocalInt( oArea, "RDOzN", i + 1 );
+    DelayCommand( 1.0, IA_objeto( oArea, i, l ) );
+}
