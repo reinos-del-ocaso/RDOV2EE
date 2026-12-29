@@ -38,7 +38,10 @@ int IA_tipo( int nSpell ) {
 
 // ya esta creado el efecto: se lo guarda para saber cuando deja de existir
 void IA_objeto( object oArea, int i, location l ) {
+    // solo la zona que puso este lanzador; las auras (VFX_MOB_*) se mueven con su duenio y no cuentan para posicionarse
     object o = GetFirstObjectInShape( SHAPE_SPHERE, 3.0, l, FALSE, OBJECT_TYPE_AREA_OF_EFFECT );
+    while( GetIsObjectValid( o ) && ( GetAreaOfEffectCreator( o ) != OBJECT_SELF || GetStringLeft( GetTag( o ), 7 ) == "VFX_MOB" ) )
+        o = GetNextObjectInShape( SHAPE_SPHERE, 3.0, l, FALSE, OBJECT_TYPE_AREA_OF_EFFECT );
     if( GetIsObjectValid( o ) )
         SetLocalObject( oArea, "RDOzO" + IntToString( i ), o );
     else
