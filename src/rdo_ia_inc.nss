@@ -1,6 +1,8 @@
 // rdo_ia_inc - (12/2026) Comun a los perfiles de IA (rdo_ia_melee / rdo_ia_rango / rdo_ia_caster).
 // Reemplazan a j_ai_detercombat en la criatura que los tiene puestos (ver rdo_ia_perfil).
 
+#include "rdo_marcas_inc"
+
 // a veces, al atacar: grito si habla, rugido si no
 void IA_grito() {
     if( Random( 8 ) || GetLocalInt( OBJECT_SELF, "RDOgrito" ) )
@@ -185,8 +187,7 @@ void IA_probado( int nSpell, object o ) { // recien despues de IA_datos( nSpell 
     if( !gNeutral )
         return;
     string k = "RDOya" + IntToString( nSpell ); // los mios no le tiran otro por un turno y medio
-    SetLocalInt( o, k, TRUE );
-    DelayCommand( 9.0, DeleteLocalInt( o, k ) );
+    RDO_marcar( o, k, 9.0 );
     if( gDano10 || gFijo10 ) // los mixtos hacen dano igual: no se aprende de ellos
         return;
     SetLocalInt( OBJECT_SELF, "RDOult", nSpell + 1 );
@@ -668,8 +669,7 @@ int IA_dote( object o ) {
         return FALSE;
     ClearAllActions();
     if( nFeat == -2 ) {
-        SetLocalInt( o, "RDOprov", TRUE );
-        DelayCommand( 18.0, DeleteLocalInt( o, "RDOprov" ) );
+        RDO_marcar( o, "RDOprov", 18.0 );
         ActionUseSkill( SKILL_TAUNT, o );
         ActionAttack( o );
         return TRUE;
