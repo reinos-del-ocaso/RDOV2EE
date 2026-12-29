@@ -61,3 +61,4 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Rescatado de la IA vieja: buscar al que no se ve (`IA_buscar`), curar/sacar paralisis, ceguera y miedo por peso (`IA_curas`, sirve aun amenazado), pedir ayuda (grito CALL_TO_ARMS de Jasperre), invocar temprano. Pendiente: expulsar no muertos, disipar, zonas.
 - Invocar: vale segun la criatura (2 DG por nivel de conjuro) contra los DG propios; menos de 1/4 = 0.
 - Invisibles: `nw_c2_default6`/`b` anotan de donde vino el ataque; a menos de 1.6 m se pega sin ver; el que lo ve avisa en su idioma (`rdo_ia_aviso`: ProcessOrc/Goblin, gnoll 19) y los suyos anotan el lugar.
+- Medido en simulador (29/12, melee vs 4 PJ, funciones del motor simuladas): decision vieja ~9000 instrucciones y ~630 llamadas; `rdo_ia_melee` ~700 y ~75.
