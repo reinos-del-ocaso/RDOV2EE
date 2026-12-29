@@ -76,7 +76,26 @@ void RDO_tirarMoral( object oEnemigo ) {
     DelayCommand( RDO_HUIDA_SEG, RDO_irse( oEnemigo ) );
 }
 
+// (12/2026) lanzador sin conjuros (rdo_ia_caster lo llama estando vivo): cada turno asi gasta 1 de moral
+void RDO_sinConjuros() {
+    object oEnemigo = GetLocalObject( OBJECT_SELF, "RDOmoralEnemigo" );
+    DeleteLocalObject( OBJECT_SELF, "RDOmoralEnemigo" );
+    while( GetIsObjectValid( GetMaster( oEnemigo ) ) )
+        oEnemigo = GetMaster( oEnemigo );
+    if( !GetIsPC( oEnemigo ) || RDO_sinMiedo( OBJECT_SELF ) || GetPlotFlag( OBJECT_SELF ) || GetImmortal( OBJECT_SELF ) ||
+        GetLocalInt( OBJECT_SELF, "merc" ) || GetLocalInt( OBJECT_SELF, "INFcivil" ) || INF_esGuardia( OBJECT_SELF ) )
+        return;
+    int nGastada = GetLocalInt( OBJECT_SELF, "RDOmoralGastada" ) + 1;
+    SetLocalInt( OBJECT_SELF, "RDOmoralGastada", nGastada );
+    if( nGastada % RDO_MORAL_BASE == 0 ) // una tirada cada 3, no en cada turno
+        RDO_tirarMoral( oEnemigo );
+}
+
 void main() {
+    if( !GetIsDead( OBJECT_SELF ) ) {
+        RDO_sinConjuros();
+        return;
+    }
     object oMuerto = OBJECT_SELF;
     object oEnemigo = GetLastKiller();
     while( GetIsObjectValid( GetMaster( oEnemigo ) ) )

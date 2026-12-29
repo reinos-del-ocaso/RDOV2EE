@@ -108,6 +108,46 @@ void IA_disipar( object o, int nEscudo ) {
     }
 }
 
+// Curar e infligir cambian de signo segun el blanco: curar sana a los vivos y dana a los no muertos; infligir al reves.
+// A los constructos no les hace nada ninguno de los dos.
+int IA_noMuerto( object o ) { return GetRacialType( o ) == RACIAL_TYPE_UNDEAD; }
+int IA_constructo( object o ) { return GetRacialType( o ) == RACIAL_TYPE_CONSTRUCT; }
+
+// i: 0 a 3 = heridas leves a criticas; 4 = Sanar / Danar
+int IA_conjuroCura( int i ) {
+    return i == 0 ? SPELL_CURE_LIGHT_WOUNDS : i == 1 ? SPELL_CURE_MODERATE_WOUNDS :
+           i == 2 ? SPELL_CURE_SERIOUS_WOUNDS : i == 3 ? SPELL_CURE_CRITICAL_WOUNDS : SPELL_HEAL;
+}
+int IA_conjuroInfligir( int i ) {
+    return i == 0 ? SPELL_INFLICT_LIGHT_WOUNDS : i == 1 ? SPELL_INFLICT_MODERATE_WOUNDS :
+           i == 2 ? SPELL_INFLICT_SERIOUS_WOUNDS : i == 3 ? SPELL_INFLICT_CRITICAL_WOUNDS : SPELL_HARM;
+}
+int IA_puntos( int i, int nCL ) {
+    int nTope = 5 * ( i + 1 );
+    return 9 * ( i + 1 ) / 2 + ( nCL < nTope ? nCL : nTope );
+}
+
+// como ataque sobre el enemigo: infligir a los vivos, curar a los no muertos. Toque (3 de 4) y salvando hace la mitad.
+void IA_toque( object o, int nEscudo ) {
+    if( IA_constructo( o ) )
+        return;
+    int bNoMuerto = IA_noMuerto( o );
+    int nCL = GetHitDice( OBJECT_SELF ), nVida = GetCurrentHitPoints( o ), i;
+    int nMod = GetLocalInt( OBJECT_SELF, "RDOiaMod" );
+    for( i = 0; i < 5; i++ ) {
+        int nNivel = i == 4 ? 6 : i + 1;
+        if( nNivel <= nEscudo )
+            continue;
+        int nFalla = ( 9 + nNivel + nMod - GetWillSavingThrow( o ) ) * 5;
+        nFalla = nFalla < 5 ? 5 : nFalla > 95 ? 95 : nFalla;
+        int nDano = i == 4 ? ( 10 * nCL < 150 ? 10 * nCL : 150 ) : IA_puntos( i, nCL );
+        nDano = nDano * ( 100 + nFalla ) / 200;
+        if( nDano > nVida )
+            nDano = nVida;
+        IA_proponer( bNoMuerto ? IA_conjuroCura( i ) : IA_conjuroInfligir( i ), o, nDano * 3 / 4 - nNivel * 3 );
+    }
+}
+
 // curar y sacar estados pesan como el resto: lo que se recupera (el doble si esta por caer) o los turnos que se
 // devuelven. Vale tambien con alguien encima.
 void IA_curas() {
@@ -117,16 +157,17 @@ void IA_curas() {
         if( !GetIsObjectValid( o ) || ( n && GetDistanceToObject( o ) > 15.0 ) )
             break;
         int nFalta = GetMaxHitPoints( o ) - GetCurrentHitPoints( o );
-        if( nFalta * 3 > GetMaxHitPoints( o ) ) { // recien con un tercio perdido
+        if( nFalta * 3 > GetMaxHitPoints( o ) && !IA_constructo( o ) ) { // recien con un tercio perdido
+            int bNoMuerto = IA_noMuerto( o ); // a un aliado no muerto se lo sana infligiendo
             int nPeso = GetCurrentHitPoints( o ) * 10 < GetMaxHitPoints( o ) * 3 ? 2 : 1;
             int i;
             for( i = 0; i < 5; i++ ) {
-                int nSpell = i == 0 ? SPELL_CURE_LIGHT_WOUNDS : i == 1 ? SPELL_CURE_MODERATE_WOUNDS :
-                             i == 2 ? SPELL_CURE_SERIOUS_WOUNDS : i == 3 ? SPELL_CURE_CRITICAL_WOUNDS : SPELL_HEAL;
-                int nTope = 5 * ( i + 1 );
-                int nCura = i == 4 ? nFalta : 9 * ( i + 1 ) / 2 + ( nCL < nTope ? nCL : nTope );
-                IA_proponer( nSpell, o, ( nCura < nFalta ? nCura : nFalta ) * nPeso - ( i + 1 ) * 2 );
+                int nCura = i == 4 ? nFalta : IA_puntos( i, nCL );
+                IA_proponer( bNoMuerto ? IA_conjuroInfligir( i ) : IA_conjuroCura( i ), o,
+                             ( nCura < nFalta ? nCura : nFalta ) * nPeso - ( i + 1 ) * 2 );
             }
+            if( bNoMuerto )
+                IA_proponer( SPELL_NEGATIVE_ENERGY_RAY, o, ( nFalta < 3 * nCL ? nFalta : 3 * nCL ) * nPeso - 3 );
         }
         // estados: lo que ese deja de pegar en unos 3 turnos, mas un fijo por dejarlo indefenso
         int nVuelve = IA_ataques( o ) * IA_golpe( o ) * 3 / 2 + 10;
@@ -200,6 +241,7 @@ void IA_apoyo() {
 // del blanco que deja fuera de juego, por la probabilidad de que no salve, por cuantos toma. Cuesta 3 por nivel.
 // deja en gHechizo el ataque que mas vale (o -1) y devuelve cuanto vale; nEscudo = nivel de conjuro que o absorbe
 int IA_mejor( object o, int nPiso, int nEscudo ) {
+    gHechizo = -1; // sin conjuros de ataque no queda el 0, que es un conjuro
     string s = GetLocalString( OBJECT_SELF, "RDOiaConj" ); // cargado al aparecer
     int p = FindSubString( s, "," );
     if( p <= 0 )
@@ -215,6 +257,9 @@ int IA_mejor( object o, int nPiso, int nEscudo ) {
         int nCuantos = gArea ? nGrupo : 2; // en medios blancos (ver IA_grupo)
         if( gNivel <= nEscudo ) // a el no le entra; un area todavia sirve por los de al lado
             nCuantos = gArea ? nCuantos - 2 : 0;
+        if( ( nSpell == SPELL_NEGATIVE_ENERGY_RAY || nSpell == SPELL_SLAY_LIVING || nSpell == SPELL_FINGER_OF_DEATH ) &&
+            ( IA_noMuerto( o ) || IA_constructo( o ) ) )
+            continue; // energia negativa y muerte no les hacen dano
         if( nCuantos <= 0 || GetHasSpell( nSpell ) <= 0 || !IA_sirve( nSpell, o ) )
             continue;
         int nFalla = 100; // % de que no salve
@@ -250,6 +295,64 @@ int IA_atacar( object o, int nPiso, int nEscudo ) {
     return TRUE;
 }
 
+// lo que rinde en un turno pegar con lo que tiene en la mano, en puntos de golpe (se compara contra los conjuros)
+int IA_valorArma( object o ) {
+    object w = GetItemInSlot( INVENTORY_SLOT_RIGHTHAND );
+    int bDist = GetIsObjectValid( w ) && GetWeaponRanged( w );
+    int nMod = GetAbilityModifier( bDist ? ABILITY_DEXTERITY : ABILITY_STRENGTH );
+    int nDano = IA_golpe( OBJECT_SELF ); // sin arma en la mano: garras, mordisco
+    if( GetIsObjectValid( w ) ) {
+        int nBase = GetBaseItemType( w );
+        nDano = StringToInt( Get2DAString( "baseitems", "NumDice", nBase ) ) *
+                ( StringToInt( Get2DAString( "baseitems", "DieToRoll", nBase ) ) + 1 ) / 2 +
+                ( bDist ? 0 : GetAbilityModifier( ABILITY_STRENGTH ) );
+        if( nDano < 1 )
+            nDano = 1;
+    }
+    int nValor = IA_ataques( OBJECT_SELF ) * IA_entra( GetBaseAttackBonus( OBJECT_SELF ) + nMod, GetAC( o ) ) * nDano / 20;
+    if( !bDist && GetDistanceToObject( o ) > 3.0 && GetLocalInt( OBJECT_SELF, "RDOarma" ) != 2 )
+        nValor /= 2; // ademas tiene que llegar
+    int nVida = GetCurrentHitPoints( o );
+    return nValor > nVida ? nVida : nValor;
+}
+
+// Sin un solo conjuro de ataque de los que traia, cada turno le gasta moral (rdo_moral, el mismo contador que las
+// bajas); cuando se agota tira contra miedo y si falla se va. TRUE si huyo.
+int IA_sinConjuros( object o ) {
+    string s = GetLocalString( OBJECT_SELF, "RDOiaConj" );
+    int p = FindSubString( s, "," );
+    if( p <= 0 ) // nunca tuvo
+        return FALSE;
+    while( p > 0 ) {
+        if( GetHasSpell( StringToInt( GetStringLeft( s, p ) ) ) > 0 )
+            return FALSE;
+        s = GetStringRight( s, GetStringLength( s ) - p - 1 );
+        p = FindSubString( s, "," );
+    }
+    SetLocalObject( OBJECT_SELF, "RDOmoralEnemigo", o );
+    ExecuteScript( "rdo_moral", OBJECT_SELF );
+    return GetLocalInt( OBJECT_SELF, "RDOhuyo" );
+}
+
+// escapar tambien se evalua: con uno encima que en un turno le saca un tercio de la vida o mas, y sin nada que lo
+// termine ahora, a veces se aparta (a lo sumo 2 veces seguidas; inmovilizado no puede)
+int IA_apartarse( object o, int nMejor ) {
+    object a = IA_amenaza();
+    int nHuidas = GetLocalInt( OBJECT_SELF, "RDOhuidas" );
+    if( GetIsObjectValid( a ) && nHuidas < 2 && !IA_trabado() && nMejor < GetCurrentHitPoints( o ) ) {
+        int nRecibo = IA_ataques( a ) * IA_golpe( a ) *
+            IA_entra( GetBaseAttackBonus( a ) + GetAbilityModifier( ABILITY_STRENGTH, a ), GetAC( OBJECT_SELF ) ) / 20;
+        if( nRecibo * 3 >= GetCurrentHitPoints( OBJECT_SELF ) && Random( 2 ) ) {
+            SetLocalInt( OBJECT_SELF, "RDOhuidas", nHuidas + 1 );
+            ClearAllActions();
+            ActionMoveAwayFromObject( a, TRUE, 10.0 );
+            return TRUE;
+        }
+    }
+    DeleteLocalInt( OBJECT_SELF, "RDOhuidas" );
+    return FALSE;
+}
+
 void main() {
     if( IA_ocupado() )
         return;
@@ -274,9 +377,15 @@ void main() {
         IA_apoyo();
     int nEscudo = IA_escudo( o );
     IA_disipar( o, nEscudo );
-    if( IA_atacar( o, gValor, nEscudo ) )
+    IA_toque( o, nEscudo );
+    // siempre se comparan las tres: pegar con lo que tiene, el mejor conjuro, o apartarse
+    int nArma = IA_valorArma( o );
+    int nPiso = gValor > nArma ? gValor : nArma;
+    if( IA_apartarse( o, IA_mejor( o, nPiso, nEscudo ) ) )
         return;
-    if( gApoyo >= 0 ) {
+    if( IA_atacar( o, nPiso, nEscudo ) )
+        return;
+    if( gApoyo >= 0 && gValor >= nArma ) {
         ClearAllActions();
         if( bZona )
             ActionCastSpellAtLocation( gApoyo, gZona );
@@ -284,9 +393,11 @@ void main() {
             ActionCastSpellAtObject( gApoyo, oApoyo );
         return;
     }
-    if( IA_dote( o ) )
+    if( IA_sinConjuros( o ) || IA_dote( o ) )
         return;
-    if( GetLocalInt( OBJECT_SELF, "RDOarma" ) && GetDistanceToObject( o ) > 3.0 )
+    // sin conjuro que sirva pelea con lo que tenga, como su arma: el de arco dispara de lejos, el de mano va al cuerpo
+    int nTiene = GetLocalInt( OBJECT_SELF, "RDOarma" );
+    if( nTiene && GetDistanceToObject( o ) > 3.0 && ( nTiene == 2 || IA_trabado() ) )
         IA_disparar( o );
     else
         IA_pegar( o );

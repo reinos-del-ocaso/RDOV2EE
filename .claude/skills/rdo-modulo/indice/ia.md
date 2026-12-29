@@ -57,6 +57,11 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Temporizadores en la bolsa (AssignCommand): la criatura desaparece enseguida y sus DelayCommand se pierden.
 - Los componentes de `craft_drop_items` no salen para el que escapa.
 
+## Lanzador: decidir segun el blanco y el arma (29/12, sin probar en juego)
+- Curar/infligir cambian de signo: a no muertos se los dana curando y se los sana infligiendo (y Rayo de energia negativa); a constructos no se les tira. Rayo negativo, Matar y Dedo de la muerte no van contra no muertos ni constructos.
+- Cada turno compara pegar con el arma en la mano (`IA_valorArma`), el mejor conjuro y apartarse (`IA_apartarse`).
+- Sin conjuros de ataque que antes tenia: cada turno gasta 1 de moral (`rdo_moral` llamado en vivo); cada 3, tira y si falla huye. Quien nunca tuvo, pelea con su arma.
+
 ## Programado en borrador (29/12, sin probar en juego ni publicar)
 - `rdo_ia_perfil` (fin de nw_c2_default9) asigna `rdo_ia_melee` / `rdo_ia_rango` / `rdo_ia_caster` (+ `rdo_ia_buff`) via `AI_CUSTOM_AI_SCRIPT`; comun en `rdo_ia_inc`. Dragones, aptitudes especiales y clases raras siguen con la IA vieja.
 - Instrucciones compiladas (estaticas): j_ai_detercombat 52349 (2684 llamadas al motor); melee 580/65, rango 593/67, caster 1299/90.
