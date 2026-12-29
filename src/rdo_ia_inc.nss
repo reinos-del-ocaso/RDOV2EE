@@ -730,6 +730,80 @@ void IA_pedirAyuda() {
 }
 
 // sin nadie a la vista: ir a donde lo oye o donde estaba la ultima vez, mirando lo invisible si puede
+// Buscando a quien no ve tambien se pesan las areas hostiles (IA_zona necesita un blanco a la vista). Sale de la que
+// lo agarra; si el lugar esta adentro, entra solo si lo que puede pegar a ciegas compensa, o le tira un area desde
+// afuera, o se queda en el borde; si el area esta en el camino, la rodea. TRUE si ya resolvio el turno.
+int IA_zonaBuscando( location lDest ) {
+    object oArea = GetArea( OBJECT_SELF );
+    int n = GetLocalInt( oArea, "RDOzN" );
+    if( !n || IA_sinMente() )
+        return FALSE;
+    vector a = GetPosition( OBJECT_SELF ), b = GetPositionFromLocation( lDest );
+    int i;
+    for( i = 0; i < n; i++ ) {
+        string k = IntToString( i );
+        float r = GetLocalFloat( oArea, "RDOzR" + k );
+        if( r == 0.0 || !GetIsObjectValid( GetLocalObject( oArea, "RDOzO" + k ) ) ||
+            IA_leDaIgual( GetLocalInt( oArea, "RDOzT" + k ), GetLocalInt( oArea, "RDOzS" + k ) ) || IA_decidido( i ) == 2 )
+            continue;
+        if( GetLocalFloat( oArea, "RDOzW" + k ) > r ) // pared: se la trata como un circulo de su largo
+            r = GetLocalFloat( oArea, "RDOzW" + k );
+        vector c = GetPositionFromLocation( GetLocalLocation( oArea, "RDOzL" + k ) );
+        c.z = a.z;
+        b.z = a.z;
+        location lBorde = Location( oArea, c + VectorNormalize( a - c ) * ( r + 2.0 ), 0.0 );
+        if( VectorMagnitude( a - c ) <= r ) {
+            ClearAllActions();
+            ActionMoveToLocation( lBorde, TRUE );
+            return TRUE;
+        }
+        if( VectorMagnitude( b - c ) <= r ) { // lo que busca esta adentro
+            int nPega = IA_ataques( OBJECT_SELF ) * IA_golpe( OBJECT_SELF ) *
+                IA_entra( GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_STRENGTH ), 15 ) / 20;
+            int nCosto = IA_costoCruzar( i, nPega, OBJECT_INVALID );
+            if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 8 )
+                nCosto /= 2;
+            if( IA_pesa( nPega ) > nCosto ) { // a ciegas pega la mitad y un turno se va en llegar: se cuenta un golpe
+                IA_decidir( i, 2 );
+                continue;
+            }
+            ClearAllActions();
+            string s = GetLocalString( OBJECT_SELF, "RDOiaConj" );
+            int p = FindSubString( s, "," );
+            while( p > 0 ) {
+                int nSpell = StringToInt( GetStringLeft( s, p ) );
+                s = GetStringRight( s, GetStringLength( s ) - p - 1 );
+                p = FindSubString( s, "," );
+                IA_datos( nSpell );
+                object oAliado = GetNearestObjectToLocation( OBJECT_TYPE_CREATURE, lDest );
+                if( gArea && ( gDano10 || gFijo10 ) && GetHasSpell( nSpell ) > 0 && !( GetIsObjectValid( oAliado ) &&
+                    !GetIsEnemy( oAliado ) && GetDistanceBetweenLocations( GetLocation( oAliado ), lDest ) <= 6.0 ) ) {
+                    ActionCastSpellAtLocation( nSpell, lDest );
+                    return TRUE;
+                }
+            }
+            ActionMoveToLocation( lBorde, TRUE ); // no le conviene: se queda afuera
+            return TRUE;
+        }
+        vector d = b - a;
+        float fLargo = VectorMagnitude( d );
+        if( fLargo < 0.1 )
+            continue;
+        vector u = VectorNormalize( d );
+        float t = ( c.x - a.x ) * u.x + ( c.y - a.y ) * u.y;
+        if( t <= 0.0 || t >= fLargo || VectorMagnitude( a + u * t - c ) > r )
+            continue;
+        vector lado = Vector( -u.y, u.x, 0.0 );
+        if( ( a.x + u.x * t - c.x ) * lado.x + ( a.y + u.y * t - c.y ) * lado.y < 0.0 )
+            lado = lado * -1.0;
+        ClearAllActions();
+        ActionMoveToLocation( Location( oArea, c + lado * ( r + 2.0 ), 0.0 ), TRUE );
+        ActionMoveToLocation( lDest, TRUE );
+        return TRUE;
+    }
+    return FALSE;
+}
+
 void IA_buscar() {
     // cerca (sin caminar casi) se le pega aunque no se lo vea, si sabe que esta: se lo avisaron, lo ataco o lo vio.
     // Vale para arqueros (disparan); el 50% de ocultacion lo pone el juego.
@@ -741,6 +815,8 @@ void IA_buscar() {
                                        CREATURE_TYPE_IS_ALIVE, TRUE );
     }
     if( GetIsObjectValid( oInv ) && GetDistanceToObject( oInv ) <= 5.0 ) {
+        if( IA_zona( oInv ) )
+            return;
         ClearAllActions();
         ActionAttack( oInv );
         SetLocalObject( OBJECT_SELF, "RDOavisoA", oInv );
@@ -754,9 +830,13 @@ void IA_buscar() {
         l = GetLocation( o );
     else if( GetLocalInt( OBJECT_SELF, "RDOvisto" ) )
         l = GetLocalLocation( OBJECT_SELF, "RDOvistoLoc" );
-    else
+    else {
+        IA_zonaBuscando( GetLocation( OBJECT_SELF ) ); // sin nada que buscar: igual sale del area que lo agarra
         return;
+    }
     DeleteLocalInt( OBJECT_SELF, "RDOvisto" ); // se va una vez; si no hay nada, deja de buscar
+    if( IA_zonaBuscando( l ) )
+        return;
     ClearAllActions();
     // casi siempre ya lo tiene puesto (son buffs largos); si no, se lo echa antes de ir
     if( !GetHasSpellEffect( SPELL_TRUE_SEEING ) && !GetHasSpellEffect( SPELL_SEE_INVISIBILITY ) ) {

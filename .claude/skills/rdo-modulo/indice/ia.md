@@ -65,6 +65,9 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 ## Zonas: decidir una vez (29/12, sin probar en juego)
 - Ante un area hostil en el camino (o con el blanco dentro), `IA_anteZona` pesa tres opciones en los proximos 3 turnos y sostiene la elegida mientras la zona exista: atacar de lejos, cruzar (`IA_costoCruzar`: dano segun tipo y vida que queda, turnos perdidos si no salva; con Int<=8 pesa la mitad) o rodear (turnos por el desvio). Si nada conviene y no se puede rodear, espera dos turnos y entra. Evita el entrar/salir en bucle. Las cifras son estimadas, a ajustar probando.
 
+- Al buscar a quien no ve (`IA_buscar`), `IA_zonaBuscando` tambien pesa las areas: sale de la que lo agarra; si el lugar esta adentro entra solo si compensa, tira un area desde afuera o se queda en el borde; si esta en el camino, rodea.
+- Pendiente (revision 29/12, sin corregir): `RDOya`/`RDOprov` quedan pegadas si la criatura muere antes; conos/pulsos/miradas se descuentan como si lo agarraran; el candado de 5 s puede cortar un conjuro; las zonas lanzadas por criaturas no se anotan.
+
 ## Programado en borrador (29/12, sin probar en juego ni publicar)
 - `rdo_ia_perfil` (fin de nw_c2_default9) asigna `rdo_ia_melee` / `rdo_ia_rango` / `rdo_ia_caster` (+ `rdo_ia_buff`) via `AI_CUSTOM_AI_SCRIPT`; comun en `rdo_ia_inc`. Dragones, aptitudes especiales y clases raras siguen con la IA vieja.
 - Instrucciones compiladas (estaticas): j_ai_detercombat 52349 (2684 llamadas al motor); melee 580/65, rango 593/67, caster 1299/90.
