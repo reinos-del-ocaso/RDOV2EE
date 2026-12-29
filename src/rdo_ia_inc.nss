@@ -199,6 +199,14 @@ void IA_pedirAyuda() {
 
 // sin nadie a la vista: ir a donde lo oye o donde estaba la ultima vez, mirando lo invisible si puede
 void IA_buscar() {
+    // a menos de 5 pies se le pega aunque no se lo vea
+    object oPegado = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, 1,
+                                         CREATURE_TYPE_IS_ALIVE, TRUE );
+    if( GetIsObjectValid( oPegado ) && GetDistanceToObject( oPegado ) <= 1.6 ) {
+        ClearAllActions();
+        ActionAttack( oPegado );
+        return;
+    }
     object o = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, 1,
                                    CREATURE_TYPE_PERCEPTION, PERCEPTION_HEARD );
     location l;
@@ -210,9 +218,15 @@ void IA_buscar() {
         return;
     DeleteLocalInt( OBJECT_SELF, "RDOvisto" ); // se va una vez; si no hay nada, deja de buscar
     ClearAllActions();
-    int nVer = GetHasSpell( SPELL_TRUE_SEEING ) ? SPELL_TRUE_SEEING : GetHasSpell( SPELL_SEE_INVISIBILITY ) ? SPELL_SEE_INVISIBILITY : -1;
-    if( nVer >= 0 && !GetHasSpellEffect( nVer ) )
-        ActionCastSpellAtObject( nVer, OBJECT_SELF );
+    // casi siempre ya lo tiene puesto (son buffs largos); si no, se lo echa antes de ir
+    if( !GetHasSpellEffect( SPELL_TRUE_SEEING ) && !GetHasSpellEffect( SPELL_SEE_INVISIBILITY ) ) {
+        if( GetHasSpell( SPELL_TRUE_SEEING ) )
+            ActionCastSpellAtObject( SPELL_TRUE_SEEING, OBJECT_SELF );
+        else if( GetHasSpell( SPELL_SEE_INVISIBILITY ) )
+            ActionCastSpellAtObject( SPELL_SEE_INVISIBILITY, OBJECT_SELF );
+        else if( GetHasSpell( SPELL_INVISIBILITY_PURGE ) )
+            ActionCastSpellAtObject( SPELL_INVISIBILITY_PURGE, OBJECT_SELF );
+    }
     ActionMoveToLocation( l, TRUE );
 }
 
@@ -221,4 +235,15 @@ void IA_anotar( object o ) {
     SetLocalInt( OBJECT_SELF, "RDOvisto", TRUE );
     SetLocalLocation( OBJECT_SELF, "RDOvistoLoc", GetLocation( o ) );
     IA_pedirAyuda();
+    // si lo veo y esta invisible, aviso a los mios donde esta
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        int t = GetEffectType( e );
+        if( t == EFFECT_TYPE_INVISIBILITY || t == EFFECT_TYPE_IMPROVEDINVISIBILITY ) {
+            SetLocalObject( OBJECT_SELF, "RDOavisoA", o );
+            ExecuteScript( "rdo_ia_aviso", OBJECT_SELF );
+            return;
+        }
+        e = GetNextEffect( o );
+    }
 }

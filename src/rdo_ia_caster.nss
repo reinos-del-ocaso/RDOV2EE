@@ -116,6 +116,18 @@ void IA_curas() {
     }
 }
 
+// lo que rinde la criatura llamada (unos 2 DG por nivel del conjuro) medida contra uno mismo: con menos de un cuarto
+// de mis DG no vale nada.
+int IA_valorInvocar( int i, int nTurnos ) {
+    int nSuyo = 2 * i, nMio = GetHitDice( OBJECT_SELF );
+    if( nSuyo * 4 < nMio )
+        return 0;
+    int nParte = 100 * nSuyo / ( nMio > 0 ? nMio : 1 );
+    if( nParte > 100 )
+        nParte = 100;
+    return ( 3 + 2 * i ) * ( nTurnos - 1 ) * nParte / 100 - i * 3;
+}
+
 // solo sin nadie encima. Turnos que quedan: 2 mas los enemigos a la vista (hasta 8).
 void IA_apoyo() {
     int nTurnos = 2;
@@ -148,7 +160,7 @@ void IA_apoyo() {
             IA_proponer( i == 1 ? SPELL_SUMMON_CREATURE_I : i == 2 ? SPELL_SUMMON_CREATURE_II : i == 3 ? SPELL_SUMMON_CREATURE_III :
                          i == 4 ? SPELL_SUMMON_CREATURE_IV : i == 5 ? SPELL_SUMMON_CREATURE_V : i == 6 ? SPELL_SUMMON_CREATURE_VI :
                          i == 7 ? SPELL_SUMMON_CREATURE_VII : i == 8 ? SPELL_SUMMON_CREATURE_VIII : SPELL_SUMMON_CREATURE_IX,
-                         OBJECT_SELF, ( 3 + 2 * i ) * nTurnos / 2 );
+                         OBJECT_SELF, IA_valorInvocar( i, nTurnos ) );
     }
     // favor divino (solo yo): +1 cada 3 niveles al golpe y al dano
     int nBono = GetHitDice( OBJECT_SELF ) / 3;
