@@ -19,6 +19,26 @@ int RDO_bonoArma( object oArma ) {
     return nBono;
 }
 
+// dano medio por disparo: dados del arma, mas la fuerza que deja sumar un arco compuesto (Mighty) o la arrojadiza
+int RDO_danoDisparo( object oArma ) {
+    int nBase = GetBaseItemType( oArma ), nFue = GetAbilityModifier( ABILITY_STRENGTH );
+    int nDano = StringToInt( Get2DAString( "baseitems", "NumDice", nBase ) ) *
+                ( StringToInt( Get2DAString( "baseitems", "DieToRoll", nBase ) ) + 1 ) / 2;
+    if( nBase == BASE_ITEM_DART || nBase == BASE_ITEM_SHURIKEN || nBase == BASE_ITEM_THROWINGAXE || nBase == BASE_ITEM_SLING )
+        nDano += nFue;
+    else {
+        itemproperty ip = GetFirstItemProperty( oArma );
+        while( GetIsItemPropertyValid( ip ) ) {
+            if( GetItemPropertyType( ip ) == ITEM_PROPERTY_MIGHTY ) {
+                int nTope = GetItemPropertyCostTableValue( ip );
+                nDano += nFue < nTope ? nFue : nTope;
+            }
+            ip = GetNextItemProperty( oArma );
+        }
+    }
+    return nDano < 1 ? 1 : nDano;
+}
+
 int RDO_hayMunicion( int nBase ) {
     int nTipo, nSlot;
     if( nBase == BASE_ITEM_LONGBOW || nBase == BASE_ITEM_SHORTBOW ) { nTipo = BASE_ITEM_ARROW; nSlot = INVENTORY_SLOT_ARROWS; }
@@ -47,8 +67,12 @@ void main() {
         int nBase = GetBaseItemType( oItem );
         if( Get2DAString( "baseitems", "WeaponWield", nBase ) != "" || Get2DAString( "baseitems", "WeaponType", nBase ) != "" ) {
             if( GetWeaponRanged( oItem ) ) {
-                if( RDO_hayMunicion( nBase ) && nDes + RDO_bonoArma( oItem ) > nDist )
-                    nDist = nDes + RDO_bonoArma( oItem );
+                if( RDO_hayMunicion( nBase ) ) {
+                    if( RDO_danoDisparo( oItem ) > GetLocalInt( OBJECT_SELF, "RDOdanoArco" ) )
+                        SetLocalInt( OBJECT_SELF, "RDOdanoArco", RDO_danoDisparo( oItem ) );
+                    if( nDes + RDO_bonoArma( oItem ) > nDist )
+                        nDist = nDes + RDO_bonoArma( oItem );
+                }
             } else {
                 SetLocalInt( OBJECT_SELF, "RDOmano", TRUE );
                 if( RDO_bonoArma( oItem ) > nBonoCuerpo )

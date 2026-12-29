@@ -261,9 +261,29 @@ void IA_decidir( int i, int nDecision ) {
     SetLocalInt( OBJECT_SELF, "RDOzD" + k, nDecision );
 }
 
+// lo que o me mete por turno a distancia mientras estoy trabado; sin arma de disparo en la mano, nada
+int IA_meTiran( object o ) {
+    object w = GetItemInSlot( INVENTORY_SLOT_RIGHTHAND, o );
+    if( !GetIsObjectValid( w ) || !GetWeaponRanged( w ) )
+        return 0;
+    int nBase = GetBaseItemType( w );
+    int nDano = StringToInt( Get2DAString( "baseitems", "NumDice", nBase ) ) *
+                ( StringToInt( Get2DAString( "baseitems", "DieToRoll", nBase ) ) + 1 ) / 2;
+    itemproperty ip = GetFirstItemProperty( w );
+    while( GetIsItemPropertyValid( ip ) ) {
+        if( GetItemPropertyType( ip ) == ITEM_PROPERTY_MIGHTY ) {
+            int nTope = GetItemPropertyCostTableValue( ip ), nFue = GetAbilityModifier( ABILITY_STRENGTH, o );
+            nDano += nFue < nTope ? nFue : nTope;
+        }
+        ip = GetNextItemProperty( w );
+    }
+    return IA_ataques( o ) * nDano *
+        IA_entra( GetBaseAttackBonus( o ) + GetAbilityModifier( ABILITY_DEXTERITY, o ), GetAC( OBJECT_SELF ) ) / 20;
+}
+
 // lo que cuesta cruzar la zona i, en puntos de dano: el dano esperado, pesando mas cuanta menos vida queda, y los
 // turnos que se pierden si no salva (lo que deja de pegar, nPega por turno)
-int IA_costoCruzar( int i, int nPega ) {
+int IA_costoCruzar( int i, int nPega, object o ) {
     string k = IntToString( i );
     object oArea = GetArea( OBJECT_SELF );
     int nTipo = GetLocalInt( oArea, "RDOzT" + k ), nSpell = GetLocalInt( oArea, "RDOzS" + k );
@@ -273,6 +293,8 @@ int IA_costoCruzar( int i, int nPega ) {
     nFalla = nFalla < 5 ? 5 : nFalla > 95 ? 95 : nFalla;
     int nDano = nTipo == 1 ? 28 : nTipo == 2 ? 14 : nTipo == 0 ? 20 : 0; // dos turnos adentro
     int nPierde = nTipo >= 3 ? nPega * 2 * nFalla / 100 : 0;              // trabado, mareado o envenenado
+    if( nTipo >= 3 )
+        nDano += IA_meTiran( o ) * 2 * nFalla / 100;                       // y mientras, me siguen tirando
     int nVida = GetCurrentHitPoints();
     return nDano * GetMaxHitPoints() / ( nVida > 0 ? nVida : 1 ) + nPierde;
 }
@@ -287,11 +309,12 @@ int IA_anteZona( object o, int i, location lPunto, float fDesvio ) {
         int nCA = GetAC( o ), nBase = GetBaseAttackBonus( OBJECT_SELF );
         int nCuerpo = IA_ataques( OBJECT_SELF ) * IA_golpe( OBJECT_SELF ) *
             IA_entra( nBase + GetAbilityModifier( ABILITY_STRENGTH ), nCA ) / 20;
-        int nLejos = bArma ? IA_ataques( OBJECT_SELF ) * 5 *
+        int nLejos = bArma ? IA_ataques( OBJECT_SELF ) *
+            ( GetLocalInt( OBJECT_SELF, "RDOdanoArco" ) ? GetLocalInt( OBJECT_SELF, "RDOdanoArco" ) : 5 ) *
             IA_entra( nBase + GetAbilityModifier( ABILITY_DEXTERITY ), nCA ) / 20 : 0;
         if( bConj && nLejos < 2 * GetHitDice( OBJECT_SELF ) )
             nLejos = 2 * GetHitDice( OBJECT_SELF );
-        int nCosto = IA_costoCruzar( i, nCuerpo );
+        int nCosto = IA_costoCruzar( i, nCuerpo, o );
         if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 8 )
             nCosto /= 2; // el poco listo mide mal el riesgo
         int vCruza = IA_pesa( 2 * nCuerpo - nCosto ); // un turno se va en llegar
