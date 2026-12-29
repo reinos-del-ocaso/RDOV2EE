@@ -1,6 +1,6 @@
 // rdo_ia_perfil - (12/2026) Al final de nw_c2_default9: le pone a la criatura su script de decision en combate.
-// Sin perfil (queda la IA de siempre): dragones, aptitudes especiales, plot, seguidores, civiles, los que ya traen uno
-// propio y las clases que no estan aca.
+// Sin perfil (queda la IA de siempre): dragones, aptitudes no contempladas (hoy, beholders), plot, seguidores, civiles y los que ya
+// traen uno propio.
 #include "x2_inc_switches"
 #include "rdo_ia_buffs_inc"
 
@@ -76,7 +76,7 @@ string IA_tiene() {
 // aptitudes de apoyo (curar, bendecir, disipar): las usa el perfil lanzador
 int IA_aptApoyo( string s ) {
     return s == "Aid" || s == "Bless" || GetStringLeft( s, 5 ) == "Cure_" || s == "Neutralize_Poison" || s == "Remove_Disease" ||
-           s == "Dispel_Magic" || s == "PROTECTION_FROM_ALIGNMENT" || s == "Aura_versus_Alignment";
+           s == "Dispel_Magic" || s == "Greater_Dispelling" || s == "PROTECTION_FROM_ALIGNMENT" || s == "Aura_versus_Alignment";
 }
 
 // una sola vez al aparecer: que peligros puede ignorar (formato en rdo_ia_inc, IA_leDaIgual)
@@ -167,7 +167,7 @@ void main() {
             bApoya = TRUE;
         else if( !( GetLocalInt( oMod, "IAd" + k ) + GetLocalInt( oMod, "IAn" + k ) + GetLocalInt( oMod, "IAf" + k ) ) &&
                  !RDO_esBuff( n ) && !RDO_esInvocacion( n ) && GetStringLeft( sApt, 5 ) != "Aura_" &&
-                 FindSubString( ",Darkness,Race_Darkness,Continual_Flame,Light,Identify,Legend_Lore,Race_Clair,Clairaudience_and_Clairvoyance,Etherealness,Polymorph_Self,Animate_Dead,Create_Undead,Remove_Curse,Remove_Fear,Heal,", "," + sApt + "," ) < 0 )
+                 FindSubString( ",Darkness,Race_Darkness,Continual_Flame,Light,Identify,Legend_Lore,Race_Clair,Clairaudience_and_Clairvoyance,Etherealness,Polymorph_Self,Animate_Dead,Create_Undead,Remove_Curse,Remove_Fear,Heal,GWildShape_DriderDarkness,Invisibility_Sphere,EyeballRay0,Wilder_WildSurge_6-10_RadialMaster,", "," + sApt + "," ) < 0 )
             return;
     }
     int nHD = GetHitDice( OBJECT_SELF );
@@ -194,21 +194,23 @@ void main() {
     SetLocalInt( OBJECT_SELF, "RDOdotes", f );
     string s = "";
     int bPelea = !nLanza && nPelea == nHD;
-    // paladines y exploradores con conjuros, y los de pelea con aptitudes de apoyo: deciden como el lanzador (arma, conjuro
-    // o apoyo), pero quedarse sin conjuros no les baja la moral (RDOmarcial)
-    if( bPelea && !bApoya && IA_nivel( CLASS_TYPE_PALADIN, CLASS_TYPE_RANGER ) )
-        bApoya = IA_tiene() != "," || GetHasSpell( SPELL_CURE_LIGHT_WOUNDS ) || GetHasSpell( SPELL_BLESS ) ||
-                 GetHasSpell( SPELL_DIVINE_FAVOR ) || GetHasSpell( SPELL_PRAYER ) || GetHasSpell( SPELL_BULLS_STRENGTH ) ||
-                 GetHasSpell( SPELL_CATS_GRACE );
-    if( nLanza * 2 > nHD || ( bPelea && bApoya ) ) {
+    // paladines y exploradores van siempre al hibrido, tengan o no conjuros
+    if( IA_nivel( CLASS_TYPE_PALADIN, CLASS_TYPE_RANGER ) )
+        bApoya = TRUE;
+    // lanzador: mas de la mitad de sus niveles; hibrido: pelea y ademas conjuros o apoyo (y las mezclas y clases que no
+    // entran en lo demas); el resto, cuerpo a cuerpo o a distancia segun el arma
+    if( nLanza * 2 > nHD )
         s = "rdo_ia_caster";
-        SetLocalInt( OBJECT_SELF, "RDOmarcial", bPelea );
+    else if( !bPelea || bApoya )
+        s = "rdo_ia_hibrido";
+    else
+        s = GetLocalInt( OBJECT_SELF, "RDOarma" ) == 2 ? "rdo_ia_rango" : "rdo_ia_melee";
+    if( s == "rdo_ia_caster" || s == "rdo_ia_hibrido" ) {
+        SetLocalInt( OBJECT_SELF, "RDOmarcial", s == "rdo_ia_hibrido" );
         SetLocalString( OBJECT_SELF, "RDOiaConj", IA_tiene() );
         int nMod = GetAbilityModifier( ABILITY_INTELLIGENCE ), nSab = GetAbilityModifier( ABILITY_WISDOM ), nCar = GetAbilityModifier( ABILITY_CHARISMA );
         nMod = nSab > nMod ? nSab : nMod;
         SetLocalInt( OBJECT_SELF, "RDOiaMod", nCar > nMod ? nCar : nMod ); // para la CD de sus conjuros
-    } else if( bPelea ) {
-        s = GetLocalInt( OBJECT_SELF, "RDOarma" ) == 2 ? "rdo_ia_rango" : "rdo_ia_melee";
     }
     if( s != "" ) {
         SetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT", s );

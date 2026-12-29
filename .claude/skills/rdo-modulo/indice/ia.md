@@ -111,3 +111,7 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Picaros (131072): prefieren al que mira a otro; IA_desenganche se sale y vuelve solo si un aliado aguanta al que lo marca; solo, nunca escapa. Sin aviso hablado para la telarana (decidido).
 - Sigilo al aparecer: a quien no tiene HiPS se le presta 1 s (EffectBonusFeat). Con HiPS propio, IA_esconderse (262144) puede apartarse y volver a ocultarse.
 - Manto/globo (IA_escudo): lo absorbido vale 0; quitarlo (Breach antes que disipar) vale el mejor ataque bloqueado. Disipar buffs sueltos pesa poco (1+2*nivel, -9).
+
+## Perfil hibrido (29/12, pedido del usuario; sin probar en juego)
+- `rdo_ia_hibrido`: todos los paladines/exploradores, pelea con apoyo, mezclas con poca magia y clases no contempladas. Comparte `rdo_ia_magia_inc` con `rdo_ia_caster` y suma furtivo/sigilo/dotes; no se aparta ni pierde moral sin conjuros. Reemplaza lo dicho arriba sobre `rdo_ia_caster` con `RDOmarcial`.
+- Datos nuevos en `rdo_ia_carga`: barrera, muro de fuego, circulo de muerte, ceguera en masa, mirada petrificante, asesino fantasmal, plaga maligna, telarana de bebilith. Sin usar (se ignoran): oscuridad de draña, esfera de invisibilidad, rayo ocular, wild surge. Con IA vieja solo dragones, beholders y plot.

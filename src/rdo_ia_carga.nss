@@ -175,6 +175,14 @@ void main() {
     IA_d( 370, 0, 0, 0, 3, 1, 0, 150 );
     IA_d( 3179, 20, 10, 0, 3, 1, 0, 0 );
     IA_d( 518, 35, 10, 0, 2, 0, 0, 0 );
+    IA_d( 5, 35, 20, 0, 2, 1, 0, 0 );      // barrera de cuchillas
+    IA_d( 191, 0, 0, 0, 2, 1, 0, 150 );    // muro de fuego
+    IA_x( 18, 9, 2, 1, 1 );                // circulo de muerte
+    IA_x( 110, 7, 3, 1, 1 );               // ceguera y sordera en masa
+    IA_x( 497, 1, 3, 1, 1 );               // mirada petrificante
+    IA_x( 127, 9, 2, 0, 3 );               // asesino fantasmal
+    IA_x( 566, 10, 3, 1, 3 );              // plaga maligna
+    IA_x( 731, 4, 2, 1, 2 );               // telarana de bebilith
     SetLocalInt( GetModule(), "IAp805", 2 ); // hedor y niebla salen del cuerpo
     SetLocalInt( GetModule(), "IAp306", 2 );
     IA_e( SPELL_CONFUSION, 8, 2 );

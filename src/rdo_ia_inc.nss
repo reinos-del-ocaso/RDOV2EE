@@ -1,4 +1,4 @@
-// rdo_ia_inc - (12/2026) Comun a los perfiles de IA (rdo_ia_melee / rdo_ia_rango / rdo_ia_caster).
+// rdo_ia_inc - (12/2026) Comun a los perfiles de IA (rdo_ia_melee / rdo_ia_rango / rdo_ia_caster / rdo_ia_hibrido).
 // Reemplazan a j_ai_detercombat en la criatura que los tiene puestos (ver rdo_ia_perfil).
 
 #include "rdo_marcas_inc"
