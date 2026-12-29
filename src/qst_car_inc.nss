@@ -643,33 +643,102 @@ void CAR_exito( object area ) {
     AssignCommand( area, DelayCommand( 6.0, CAR_limpiar( area, TRUE ) ) );
 }
 
-// Cobro en la ciudad (desde QST_heartbeatPJ, cada 6 s)
+// Lo que le deben a este PJ en la ciudad donde esta (XP), 0 si nada
+int CAR_pendiente( object pc );
+int CAR_pendiente( object pc ) {
+    int nAqui = QST_msjCiudadDe( GetArea( pc ) );
+    if( !nAqui || GetIsDM( pc ) )
+        return 0;
+    CAR_tabla();
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT ciudad, xp FROM qst_car_pago WHERE clave = @k;" );
+    SqlBindString( q, "@k", QST_clave( pc ) );
+    if( !SqlStep( q ) || CAR_nombreCiudad( SqlGetInt( q, 0 ) ) != CAR_nombreCiudad( nAqui ) )
+        return 0;
+    return SqlGetInt( q, 1 );
+}
+
+// El unico pagador del area: llama a los que faltan cobrar y se va cuando no queda ninguno
+void CAR_pagadorPulso( object npc, int n );
+void CAR_pagadorPulso( object npc, int n ) {
+    if( !GetIsObjectValid( npc ) )
+        return;
+    object area = GetArea( npc );
+    object pc = GetFirstPC();
+    object oMejor = OBJECT_INVALID;
+    while( GetIsObjectValid( pc ) ) {
+        if( GetArea( pc ) == area && CAR_pendiente( pc ) &&
+            ( !GetIsObjectValid( oMejor ) || GetDistanceBetween( npc, pc ) < GetDistanceBetween( npc, oMejor ) ) )
+            oMejor = pc;
+        pc = GetNextPC();
+    }
+    if( !GetIsObjectValid( oMejor ) ) {
+        AssignCommand( npc, SpeakString( "¡Gracias de nuevo! Que los caminos les sean leves." ) );
+        DeleteLocalObject( area, "CARpagador" );
+        DestroyObject( npc, 6.0 );
+        return;
+    }
+    if( !RDO_hablando( npc ) ) {
+        if( GetDistanceBetween( npc, oMejor ) > 3.0 )
+            AssignCommand( npc, ActionForceMoveToObject( oMejor, TRUE, 2.0, 8.0 ) );
+        if( n % 5 == 0 )
+            AssignCommand( npc, SpeakString( "¡" + GetName( oMejor ) + "! Lo de la carreta: háblame y te doy lo prometido." ) );
+    }
+    DelayCommand( 3.0, CAR_pagadorPulso( npc, n + 1 ) );
+}
+
+// Desde QST_heartbeatPJ, cada 6 s
 void CAR_pulsoPj( object pc );
 void CAR_pulsoPj( object pc ) {
     object area = GetArea( pc );
     // el objeto de la carga sin nada a cuestas (se desconecto cargando): sobra
     if( !GetLocalInt( pc, "CARlleva" ) && GetIsObjectValid( GetItemPossessedBy( pc, CAR_ITEM ) ) )
         CAR_quitarItem( pc );
-    int nAqui = QST_msjCiudadDe( area );
-    if( !nAqui || GetIsDM( pc ) || GetIsDead( pc ) || GetIsInCombat( pc ) )
+    if( GetIsDead( pc ) || GetIsInCombat( pc ) || !CAR_pendiente( pc ) || GetIsObjectValid( GetLocalObject( area, "CARpagador" ) ) )
         return;
-    CAR_tabla();
-    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT ciudad, xp FROM qst_car_pago WHERE clave = @k;" );
-    SqlBindString( q, "@k", QST_clave( pc ) );
-    if( !SqlStep( q ) || CAR_nombreCiudad( SqlGetInt( q, 0 ) ) != CAR_nombreCiudad( nAqui ) )
+    object npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, Location_createRelative( GetLocation( pc ), 3.0, 0.0, 180.0 ) );
+    if( !GetIsObjectValid( npc ) )
         return;
-    int nXp = SqlGetInt( q, 1 );
+    SetName( npc, "Mercader de la carreta" );
+    AMB_sinIA( npc, "qst_car_pago" );
+    SetPlotFlag( npc, TRUE );
+    SetLocalObject( area, "CARpagador", npc );
+    DelayCommand( 2.0, CAR_pagadorPulso( npc, 0 ) ); // recien creado el cliente no muestra lo que dice
+}
+
+// Clic en el pagador (qst_car_pago)
+void CAR_cobroHablar( object pc, object npc );
+void CAR_cobroHablar( object pc, object npc ) {
+    if( !GetIsPC( pc ) )
+        return;
+    if( !CAR_pendiente( pc ) ) {
+        AssignCommand( npc, SpeakString( "A ti no te debo nada, amigo." ) );
+        return;
+    }
+    int nVieja = NuiFindWindow( pc, "qst_carp" );
+    if( nVieja != 0 )
+        NuiDestroy( pc, nVieja );
+    json col = JsonArray();
+    col = JsonArrayInsert( col, NuiHeight( NuiText( JsonString( "¡Ahí están! Sin ustedes no llegaba con la carga. " +
+        "Aquí tienen lo prometido." ), FALSE, NUI_SCROLLBARS_AUTO ), 80.0 ) );
+    json fila = JsonArray();
+    fila = JsonArrayInsert( fila, NuiSpacer() );
+    fila = JsonArrayInsert( fila, NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "Aceptar la recompensa" ) ), "car_cobrar" ), 210.0 ), 35.0 ) );
+    fila = JsonArrayInsert( fila, NuiSpacer() );
+    col = JsonArrayInsert( col, NuiRow( fila ) );
+    SetLocalObject( pc, "CARpaga", npc );
+    NuiCreate( pc, NuiWindow( NuiCol( col ), JsonString( GetName( npc ) ), NuiRect( -1.0, -1.0, 380.0, 180.0 ),
+        JsonBool( FALSE ), JsonNull(), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) ), "qst_carp" );
+    RDO_gestoHablar( npc, pc, "qst_carp" );
+}
+
+void CAR_cobrar( object pc );
+void CAR_cobrar( object pc ) {
+    int nXp = CAR_pendiente( pc );
+    if( !nXp )
+        return;
     sqlquery d = SqlPrepareQueryCampaign( QST_DB, "DELETE FROM qst_car_pago WHERE clave = @k;" );
     SqlBindString( d, "@k", QST_clave( pc ) );
     SqlStep( d );
-    object npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, Location_createRelative( GetLocation( pc ), 2.0, 0.0, 180.0 ) );
-    if( GetIsObjectValid( npc ) ) {
-        SetName( npc, "Mercader de la carreta" );
-        AMB_sinIA( npc, "" );
-        SetPlotFlag( npc, TRUE );
-        AssignCommand( npc, SpeakString( "¡Ahí están! Gracias por lo de la carreta. Aquí tienen lo prometido." ) );
-        DestroyObject( npc, 8.0 );
-    }
     Experience_dar( pc, nXp );
     QST_sumarFama( pc, nXp );
     int nOro = QST_oroDeXp( nXp );
@@ -847,6 +916,11 @@ void CAR_onNui();
 void CAR_onNui() {
     object pc = NuiGetEventPlayer();
     int nTok = NuiGetEventWindow();
+    if( NuiGetWindowId( pc, nTok ) == "qst_carp" && NuiGetEventType() == "click" && NuiGetEventElement() == "car_cobrar" ) {
+        NuiDestroy( pc, nTok );
+        CAR_cobrar( pc );
+        return;
+    }
     if( NuiGetWindowId( pc, nTok ) != "qst_car" || NuiGetEventType() != "click" )
         return;
     string sBoton = NuiGetEventElement();
