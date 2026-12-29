@@ -44,10 +44,13 @@ void main() {
     int bCaster = GetLocalInt( OBJECT_SELF, "CARcaster" );
     string s = CAR_elegir( CAR_tablaTipo( GetLocalInt( OBJECT_SELF, "CARtipo" ), bCaster ), nMin, nMax );
     int nCr = StringToInt( GetSubString( s, 0, 3 ) );
+    int nTipo = GetLocalInt( OBJECT_SELF, "CARtipo" );
+    int bHumano = nTipo < 1 || nTipo > 3;
     // si el tipo sorteado no llega a ese CR (trasgos en grupos altos), bandidos humanos
     if( s == "" || nCr < nMin - 2 || nCr > nMax + 2 ) {
         s = CAR_elegir( CAR_tablaTipo( 0, bCaster ), nMin, nMax );
         nCr = StringToInt( GetSubString( s, 0, 3 ) );
+        bHumano = TRUE;
     }
     string sRes = GetSubString( s, 23, 16 );
     while( GetStringRight( sRes, 1 ) == " " )
@@ -64,8 +67,12 @@ void main() {
     SetLocalInt( OBJECT_SELF, "QSTcapt", TRUE ); // RS_marcarCriatura anota la criatura creada
     SetLocalInt( OBJECT_SELF, "QSTcaptN", 0 );
     RS_generarCriatura( datosSGE, nCr, sRes );
-    if( GetLocalInt( OBJECT_SELF, "QSTcaptN" ) > 0 )
-        SetLocalObject( OBJECT_SELF, "CARnuevo", GetLocalObject( OBJECT_SELF, "QSTcapt0" ) );
+    if( GetLocalInt( OBJECT_SELF, "QSTcaptN" ) > 0 ) {
+        object e = GetLocalObject( OBJECT_SELF, "QSTcapt0" );
+        SetLocalObject( OBJECT_SELF, "CARnuevo", e );
+        if( bHumano ) // los blueprints se llaman "Humano", "Guerrero D&D"...
+            SetName( e, GetGender( e ) == GENDER_FEMALE ? "Bandida" : "Bandido" );
+    }
     DeleteLocalObject( OBJECT_SELF, "QSTcapt0" );
     DeleteLocalInt( OBJECT_SELF, "QSTcapt" );
     DeleteLocalInt( OBJECT_SELF, "QSTcaptN" );

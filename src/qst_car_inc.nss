@@ -227,6 +227,8 @@ object CAR_pjCercano( object area, object o ) {
 
 void CAR_atacar( object o, object oBlanco );
 void CAR_atacar( object o, object oBlanco ) {
+    SetLocalInt( o, "CARorden", 2 ); // para qst_car_bloq
+    SetLocalObject( o, "CARblanco", oBlanco );
     SetIsTemporaryEnemy( oBlanco, o, FALSE, 60.0 );
     SetIsTemporaryEnemy( o, oBlanco, FALSE, 60.0 );
     if( GetCurrentAction( o ) != ACTION_ATTACKOBJECT && GetCurrentAction( o ) != ACTION_CASTSPELL ) {
@@ -237,6 +239,9 @@ void CAR_atacar( object o, object oBlanco ) {
 
 void CAR_ir( object o, location l, int bCorre );
 void CAR_ir( object o, location l, int bCorre ) {
+    SetLocalInt( o, "CARorden", 1 ); // para qst_car_bloq
+    SetLocalLocation( o, "CARdest", l );
+    SetLocalInt( o, "CARcorre", bCorre );
     // se llama una vez por segundo: si no avanza, a los 2 s rodea y a los 4 s salta un tramo
     vector p = GetPosition( o );
     vector d = GetPositionFromLocation( l ) - p;
@@ -303,6 +308,7 @@ void CAR_oleada( object area, int nOleada ) {
         for( nEv = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; nEv <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; nEv++ )
             if( nEv != EVENT_SCRIPT_CREATURE_ON_DEATH )
                 SetEventScript( e, nEv, "" );
+        SetEventScript( e, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
     }
     CAR_aviso( area, "¡Llegan atacantes! (oleada " + IntToString( nOleada ) + ")" );
     if( !GetLocalInt( area, "CARjefeHecho" ) && nOleada >= CAR_OLEADAS_MIN && ( nOleada >= CAR_OLEADAS_MAX || Random( 100 ) < 50 ) ) {
@@ -489,6 +495,7 @@ int CAR_defensor( object area, object w, int i, int bArreglada ) {
         CAR_ir( w, lJunto, TRUE );
         return FALSE;
     }
+    DeleteLocalInt( w, "CARorden" );
     if( GetCurrentAction( w ) != ACTION_WAIT ) {
         AssignCommand( w, SetFacingPoint( GetPositionFromLocation( lCarreta ) ) );
         AssignCommand( w, ActionPlayAnimation( ANIMATION_LOOPING_GET_MID, 1.0, 3.0 ) );
@@ -1467,11 +1474,13 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
         for( nEv = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; nEv <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; nEv++ )
             if( nEv != EVENT_SCRIPT_CREATURE_ON_DEATH && nEv != EVENT_SCRIPT_CREATURE_ON_DIALOGUE )
                 SetEventScript( c, nEv, "" );
+        SetEventScript( c, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
         AssignCommand( c, ClearAllActions( TRUE ) );
     }
     SetName( npc, "Mercader" );
     AMB_sinIA( npc, "" );
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_car_obj" );
+    SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
     ChangeToStandardFaction( npc, STANDARD_FACTION_MERCHANT );
     SetLocalString( npc, "AMBid", sId );
     SetLocalInt( npc, "INFcivil", TRUE ); // matarlo da infamia
