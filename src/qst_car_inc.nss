@@ -181,6 +181,41 @@ void CAR_aviso( object area, string sMsg ) {
     }
 }
 
+/////////////////////////////////////// frases ///////////////////////////////////////////
+
+// una de tres al azar
+string CAR_una( string a, string b, string c );
+string CAR_una( string a, string b, string c ) {
+    int n = Random( 3 );
+    return n == 0 ? a : n == 1 ? b : c;
+}
+
+// quienes venian persiguiendo (CARtipo, como en qst_car_spawn)
+string CAR_perseguidores( object area );
+string CAR_perseguidores( object area ) {
+    int n = GetLocalInt( area, "CARtipo" );
+    return n == 1 ? "trasgos" : n == 2 ? "orcos" : n == 3 ? "gnolls" : "bandidos";
+}
+
+void CAR_dice( object o, string s );
+void CAR_dice( object o, string s ) {
+    if( GetIsObjectValid( o ) && !GetIsDead( o ) )
+        AssignCommand( o, SpeakString( s ) );
+}
+
+// habla un guardia vivo al azar
+void CAR_diceGuardia( object area, string s );
+void CAR_diceGuardia( object area, string s ) {
+    object oElegido = OBJECT_INVALID;
+    int i, n = 0;
+    for( i = 0; i < 4; i++ ) {
+        object c = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        if( GetIsObjectValid( c ) && !GetIsDead( c ) && Random( ++n ) == 0 )
+            oElegido = c;
+    }
+    CAR_dice( oElegido, s );
+}
+
 // trabajador i: 0 el mercader, 1 a 4 los guardias
 object CAR_trabajador( object area, int i );
 object CAR_trabajador( object area, int i ) {
@@ -227,6 +262,8 @@ object CAR_pjCercano( object area, object o ) {
 
 void CAR_atacar( object o, object oBlanco );
 void CAR_atacar( object o, object oBlanco ) {
+    SetLocalInt( o, "CARorden", 2 ); // para qst_car_bloq
+    SetLocalObject( o, "CARblanco", oBlanco );
     SetIsTemporaryEnemy( oBlanco, o, FALSE, 60.0 );
     SetIsTemporaryEnemy( o, oBlanco, FALSE, 60.0 );
     if( GetCurrentAction( o ) != ACTION_ATTACKOBJECT && GetCurrentAction( o ) != ACTION_CASTSPELL ) {
@@ -237,6 +274,9 @@ void CAR_atacar( object o, object oBlanco ) {
 
 void CAR_ir( object o, location l, int bCorre );
 void CAR_ir( object o, location l, int bCorre ) {
+    SetLocalInt( o, "CARorden", 1 ); // para qst_car_bloq
+    SetLocalLocation( o, "CARdest", l );
+    SetLocalInt( o, "CARcorre", bCorre );
     // se llama una vez por segundo: si no avanza, a los 2 s rodea y a los 4 s salta un tramo
     vector p = GetPosition( o );
     vector d = GetPositionFromLocation( l ) - p;
@@ -287,6 +327,21 @@ object CAR_crearEnemigo( object area, int nCr, int nMin, int nMax, int bCaster )
     return e;
 }
 
+// nombre propio del jefe segun lo que salio (humano, trasgo, orco o gnoll)
+string CAR_nombreJefe( object j );
+string CAR_nombreJefe( object j ) {
+    int nRaza = GetRacialType( j );
+    if( nRaza == RACIAL_TYPE_HUMANOID_GOBLINOID )
+        return QST_alAzar( "Snikk Dientenegro|Grubnak el Rata|Vrik Tresdedos|Mugz el Chillón|Zarrig Cuchillo Sucio" );
+    if( nRaza == RACIAL_TYPE_HUMANOID_ORC )
+        return QST_alAzar( "Gruumak Rompecráneos|Thokk el Desollador|Urzog Colmillo Roto|Mag'duk Puño de Hierro|Kragan el Tuerto" );
+    if( nRaza == RACIAL_TYPE_HUMANOID_MONSTROUS )
+        return QST_alAzar( "Yeenak Carroñero|Hrrgaz Risa Rota|Gnarl el Despellejador|Krakk Fauces Rojas" );
+    if( GetGender( j ) == GENDER_FEMALE )
+        return QST_alAzar( "Mara la Cuervo|Ysolda Dagaroja|Brunna la Tuerta|Selka Manos Largas|Vessa la Víbora" );
+    return QST_alAzar( "Rurik el Tuerto|Darro Malasangre|Ulric Mediamano|Vargo el Carnicero|Tobas Lenguafría" );
+}
+
 void CAR_oleada( object area, int nOleada );
 void CAR_oleada( object area, int nOleada ) {
     int nCr = GetLocalInt( area, "CARgrupo" );
@@ -303,15 +358,28 @@ void CAR_oleada( object area, int nOleada ) {
         for( nEv = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; nEv <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; nEv++ )
             if( nEv != EVENT_SCRIPT_CREATURE_ON_DEATH )
                 SetEventScript( e, nEv, "" );
+        SetEventScript( e, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
     }
     CAR_aviso( area, "¡Llegan atacantes! (oleada " + IntToString( nOleada ) + ")" );
+    object npc = GetLocalObject( area, "CARnpc" );
+    string q = CAR_perseguidores( area );
+    if( nOleada == 1 )
+        CAR_dice( npc, CAR_una( "¡Ahí están! ¡Los " + q + " nos alcanzaron!",
+            "¡Ya llegan! ¡No dejen que toquen la carga!", "¡Son ellos! ¡A las armas!" ) );
+    else
+        CAR_dice( npc, CAR_una( "¡Vienen más " + q + "! ¡Aguanten!",
+            "¡Otra oleada! ¡Ojo con los que van por las cosas!", "¡No se terminan nunca! ¡Cuidado, por el camino!" ) );
     if( !GetLocalInt( area, "CARjefeHecho" ) && nOleada >= CAR_OLEADAS_MIN && ( nOleada >= CAR_OLEADAS_MAX || Random( 100 ) < 50 ) ) {
         SetLocalInt( area, "CARjefeHecho", TRUE );
         object j = CAR_crearEnemigo( area, nCr + 2, nCr + 2, nCr + 2, Random( 2 ) );
         if( GetIsObjectValid( j ) ) {
             SetLocalInt( j, "CARjefe", TRUE );
+            string sJefe = CAR_nombreJefe( j );
+            SetName( j, sJefe );
             SetLocalInt( j, "Boss", 1 ); // vida maxima (RS_vida_inc no la promedia)
             AssignCommand( j, SpeakString( "¡¡AAAHHH!! ¡Vamos, traigan las cosas!" ) );
+            DelayCommand( 3.0, CAR_dice( npc, CAR_una( "¡Es " + sJefe + "! ¡El que los manda! ¡A por él!",
+                "¡Cuidado, ese es " + sJefe + "! ¡He oído lo que hace!", "¡" + sJefe + "! Sabía que estaba detrás de esto. ¡No lo dejen acercarse!" ) ) );
             AssignCommand( j, ActionPlayAnimation( ANIMATION_FIREFORGET_VICTORY1 ) );
             ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_HOWL_WAR_CRY ), j );
         }
@@ -328,6 +396,8 @@ void CAR_ladron( object area, object e ) {
             SetLocalInt( area, CAR_k( k ) + "e", CAR_PERDIDA );
             DeleteLocalObject( area, CAR_k( k ) + "p" );
             CAR_aviso( area, "Un ladrón se escapó con parte de la carga." );
+            CAR_dice( GetLocalObject( area, "CARnpc" ), CAR_una( "¡Mi mercancía! ¡Se la lleva!",
+                "¡Se escapó con la carga! ¡No pierdan de vista a los otros!", "¡Eso me costó una fortuna!" ) );
             SetPlotFlag( e, FALSE );
             AssignCommand( e, SetIsDestroyable( TRUE, FALSE, FALSE ) );
             DestroyObject( e, 0.2 );
@@ -489,6 +559,7 @@ int CAR_defensor( object area, object w, int i, int bArreglada ) {
         CAR_ir( w, lJunto, TRUE );
         return FALSE;
     }
+    DeleteLocalInt( w, "CARorden" );
     if( GetCurrentAction( w ) != ACTION_WAIT ) {
         AssignCommand( w, SetFacingPoint( GetPositionFromLocation( lCarreta ) ) );
         AssignCommand( w, ActionPlayAnimation( ANIMATION_LOOPING_GET_MID, 1.0, 3.0 ) );
@@ -503,6 +574,19 @@ int CAR_defensor( object area, object w, int i, int bArreglada ) {
 // grupo (no se enojan por un golpe sin querer) y, como los convocados, no cuentan para la XP.
 
 // Corre como accion del PJ: asi el creador del efecto es el
+// Ignoran las ordenes del jugador: sin acciones nuevas salvo durante el pulso, que los destraba, les ordena y los vuelve a trabar.
+void CAR_trabar( object area, int bTrabar );
+void CAR_trabar( object area, int bTrabar ) {
+    if( bTrabar && GetLocalInt( area, "CARfase" ) != 1 )
+        return;
+    int i;
+    for( i = 0; i < 5; i++ ) {
+        object w = CAR_trabajador( area, i );
+        if( GetIsObjectValid( w ) )
+            SetCommandable( !bTrabar, w );
+    }
+}
+
 void CAR_aplicarDominio( object w );
 void CAR_aplicarDominio( object w ) {
     ApplyEffectToObject( DURATION_TYPE_PERMANENT, TagEffect( SupernaturalEffect( EffectCutsceneDominated() ), "CARdominio" ), w );
@@ -548,6 +632,7 @@ void CAR_dominar( object area ) {
 
 void CAR_limpiar( object area, int bExito );
 void CAR_limpiar( object area, int bExito ) {
+    CAR_trabar( area, FALSE );
     object npc = GetLocalObject( area, "CARnpc" );
     object oCarreta = GetLocalObject( area, "CARcarreta" );
     int k;
@@ -606,6 +691,7 @@ void CAR_penalizar( object area, string sMsg ) {
 
 void CAR_fallar( object area, string sMsg );
 void CAR_fallar( object area, string sMsg ) {
+    CAR_trabar( area, FALSE );
     object npc = GetLocalObject( area, "CARnpc" );
     if( GetIsObjectValid( npc ) && !GetIsDead( npc ) )
         AssignCommand( npc, SpeakString( "¡Está todo perdido, yo me largo!" ) );
@@ -672,6 +758,7 @@ void CAR_tabla() {
 
 void CAR_exito( object area );
 void CAR_exito( object area ) {
+    CAR_trabar( area, FALSE );
     int nSalvadas = CAR_cuantas( area, CAR_CARGADA );
     int nXp = CAR_XP_BASE + CAR_XP_COSA * nSalvadas;
     int nCiudad = CAR_ciudadCercana( area );
@@ -824,6 +911,7 @@ void CAR_cobrar( object pc, int nOpcion ) {
 // Sin IA: que no vuelvan a pelear mientras huyen o esperan
 void CAR_apagar( object o );
 void CAR_apagar( object o ) {
+    SetCommandable( TRUE, o );
     CAR_liberar( o );
     int nEv;
     for( nEv = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; nEv <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; nEv++ )
@@ -901,6 +989,7 @@ string CAR_frasePanico( int n ) {
 // Mercader y guardias huyen gritando, cada uno para un lado, y se pierde fama
 void CAR_huir( object area );
 void CAR_huir( object area ) {
+    CAR_trabar( area, FALSE );
     object npc = GetLocalObject( area, "CARnpc" );
     location lCentro = GetLocation( GetLocalObject( area, "CARcarreta" ) );
     int i, nFrase = Random( 10 );
@@ -928,6 +1017,7 @@ void CAR_huir( object area ) {
 // Rechazaron la ayuda y ya no miran: se oye el grito y mueren todos (quedan los cuerpos y la carreta)
 void CAR_matanza( object area );
 void CAR_matanza( object area ) {
+    CAR_trabar( area, FALSE );
     SetLocalInt( area, "CARfase", 4 );
     int nCr = GetLocalInt( area, "CARgrupo" );
     int i;
@@ -967,16 +1057,28 @@ void CAR_ofrecer( object pc, object npc ) {
     if( nVieja != 0 )
         NuiDestroy( pc, nVieja );
     json col = JsonArray();
-    json txt = NuiText( JsonString( "¡Por favor, ayúdanos! Se nos rompió la rueda y sé que nos vienen siguiendo para robarnos. " +
-        "Si nos cubren mientras la arreglamos y cargamos todo, les pagaré bien." ), FALSE, NUI_SCROLLBARS_AUTO );
-    col = JsonArrayInsert( col, NuiHeight( txt, 110.0 ) );
+    string sPedido = GetLocalString( npc, "CARpedido" ); // el mismo cada vez que le hablan
+    if( sPedido == "" ) {
+        string q = CAR_perseguidores( area );
+        sPedido = CAR_una(
+            "Nos venía persiguiendo un grupo de " + q + " y los caballos salieron corriendo. Puedo activar una contingencia, " +
+                "pero necesito tiempo... ¡y ya los oigo venir! ¡Por favor, ayúdennos!",
+            "¡Menos mal que alguien aparece! Unos " + q + " nos pisan los talones, se partió la rueda y los caballos huyeron " +
+                "espantados. Tengo un plan de emergencia, pero lleva un rato. ¡Cúbrannos, se los ruego!",
+            "Escuchen, no hay tiempo: una banda de " + q + " nos sigue desde hace horas. Perdimos los caballos, pero guardo un " +
+                "truco para estos casos. Solo necesito que me los quiten de encima. ¡Ya vienen!" ) +
+            " Les pagaré bien.";
+        SetLocalString( npc, "CARpedido", sPedido );
+    }
+    json txt = NuiText( JsonString( sPedido ), FALSE, NUI_SCROLLBARS_AUTO );
+    col = JsonArrayInsert( col, NuiHeight( txt, 140.0 ) );
     json fila = JsonArray();
     fila = JsonArrayInsert( fila, NuiSpacer() );
     fila = JsonArrayInsert( fila, NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "Ayudarlos" ) ), "car_si" ), 130.0 ), 35.0 ) );
     fila = JsonArrayInsert( fila, NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "Seguir mi camino" ) ), "car_no" ), 160.0 ), 35.0 ) );
     fila = JsonArrayInsert( fila, NuiSpacer() );
     col = JsonArrayInsert( col, NuiRow( fila ) );
-    json win = NuiWindow( NuiCol( col ), JsonString( "Carreta rota" ), NuiRect( -1.0, -1.0, 380.0, 210.0 ),
+    json win = NuiWindow( NuiCol( col ), JsonString( "Carreta rota" ), NuiRect( -1.0, -1.0, 400.0, 240.0 ),
         JsonBool( FALSE ), JsonNull(), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) );
     SetLocalObject( pc, "CARofrece", npc );
     NuiCreate( pc, win, "qst_car" );
@@ -1011,7 +1113,9 @@ void CAR_onNui() {
         SetLocalInt( area, "CARfase", 1 );
         SetLocalObject( area, "CARamo", pc );
         CAR_dominar( area );
-        AssignCommand( npc, SpeakString( "¡Gracias! ¡Atentos, que ahí vienen!" ) );
+        CAR_dice( npc, CAR_una( "¡Gracias! Yo preparo la contingencia. ¡Atentos, que ahí vienen!",
+            "¡Benditos sean! Manténganlos lejos de mí mientras trabajo.",
+            "¡Eso es! Ustedes a las armas, nosotros a la rueda. ¡Rápido!" ) );
     }
     else {
         SetLocalInt( area, "CARfase", 3 );
@@ -1022,6 +1126,7 @@ void CAR_onNui() {
 // Mataron al mercader: los guardias salen corriendo; la carreta y las cosas quedan hasta que no haya PJ en el area (fase 4)
 void CAR_sinLider( object area );
 void CAR_sinLider( object area ) {
+    CAR_trabar( area, FALSE );
     location lCentro = GetLocation( GetLocalObject( area, "CARcarreta" ) );
     int i, nFrase = Random( 10 );
     CAR_soltarPJ( area );
@@ -1055,6 +1160,7 @@ void CAR_pulso( string sId ) {
         return;
     object npc = GetLocalObject( area, "CARnpc" );
     int nFase = GetLocalInt( area, "CARfase" ); // 0 ofrece, 1 ataque, 2 terminado, 3 rechazado
+    CAR_trabar( area, FALSE );
     if( nFase == 2 )
         return;
     if( nFase == 4 ) { // terminado sin exito: la escena se limpia cuando no queda ningun PJ en el area
@@ -1095,6 +1201,7 @@ void CAR_pulso( string sId ) {
     int nVacio = GetIsObjectValid( CAR_pjCercano( area, npc ) ) ? 0 : GetLocalInt( area, "CARvacio" ) + 1;
     SetLocalInt( area, "CARvacio", nVacio );
     AssignCommand( area, DelayCommand( 1.0, CAR_pulso( sId ) ) );
+    AssignCommand( area, DelayCommand( 0.1, CAR_trabar( area, TRUE ) ) ); // despues de las ordenes de este pulso
     int nSeg = GetLocalInt( area, "CARseg" ) + 1;
     SetLocalInt( area, "CARseg", nSeg );
 
@@ -1175,7 +1282,10 @@ void CAR_pulso( string sId ) {
         if( fAhora >= 1.0 ) {
             SetLocalInt( area, "CARarreglada", TRUE );
             SetObjectVisualTransform( GetLocalObject( area, "CARcarreta" ), OBJECT_VISUAL_TRANSFORM_ROTATE_X, 0.0 );
-            AssignCommand( npc, SpeakString( "¡La rueda ya está! ¡Carguen todo, rápido!" ) );
+            CAR_dice( npc, CAR_una( "¡La contingencia funcionó, la rueda ya está! ¡Carguen todo, rápido!",
+                "¡Listo, aguanta! ¡Todo arriba, antes de que vuelvan!", "¡Rueda firme! ¡A cargar, que nos vamos!" ) );
+            DelayCommand( 2.0, CAR_diceGuardia( area, CAR_una( "¡Vamos, vamos, las cajas arriba!",
+                "¡Ya era hora! ¡Muevan esos barriles!", "¡Yo cargo, ustedes cubran!" ) ) );
             CAR_aviso( area, "La carreta está arreglada: hay que cargar las cosas." );
             for( i = 0; i < 5; i++ ) { // todos dejan lo que hacian y van a cargar
                 object w = CAR_trabajador( area, i );
@@ -1183,8 +1293,31 @@ void CAR_pulso( string sId ) {
                     AssignCommand( w, ClearAllActions( TRUE ) );
             }
         }
-        else if( FloatToInt( fAntes * 4.0 ) != FloatToInt( fAhora * 4.0 ) )
-            CAR_aviso( area, "Arreglo de la carreta: " + IntToString( 25 * FloatToInt( fAhora * 4.0 ) ) + " %." );
+        else if( FloatToInt( fAntes * 4.0 ) != FloatToInt( fAhora * 4.0 ) ) {
+            int nCuarto = FloatToInt( fAhora * 4.0 );
+            CAR_aviso( area, "Arreglo de la carreta: " + IntToString( 25 * nCuarto ) + " %." );
+            string sM, sG;
+            if( nCuarto == 1 ) {
+                sM = CAR_una( "Ya tengo las piezas. ¡Denme más tiempo!", "Primer paso hecho. ¡Sigan así!",
+                    "El eje resiste. Falta bastante todavía..." );
+                sG = CAR_una( "¡Sostengan el eje, que se vence!", "Pásame la cuña. ¡Esa no, la otra!",
+                    "Esta rueda está hecha pedazos..." );
+            }
+            else if( nCuarto == 2 ) {
+                sM = CAR_una( "¡Vamos por la mitad!", "La contingencia está tomando forma. ¡Aguanten!",
+                    "Mitad del trabajo. ¡No aflojen ahora!" );
+                sG = CAR_una( "¡Levanten la carreta a la de tres!", "¡Martillo! ¿Quién tiene el martillo?",
+                    "Encaja, encaja... ¡casi!" );
+            }
+            else {
+                sM = CAR_una( "¡Ya casi está! ¡Un poco más!", "¡Solo falta asegurar la rueda!",
+                    "¡Un momento más y nos vamos de aquí!" );
+                sG = CAR_una( "¡Ajusten la clavija, rápido!", "¡Ya entró! Falta trabarla.",
+                    "¡Sujeten fuerte, que la estoy calzando!" );
+            }
+            CAR_dice( npc, sM );
+            DelayCommand( 2.0, CAR_diceGuardia( area, sG ) );
+        }
     }
 
     int n = GetLocalInt( area, "CARen" );
@@ -1445,11 +1578,15 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
         for( nEv = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; nEv <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; nEv++ )
             if( nEv != EVENT_SCRIPT_CREATURE_ON_DEATH && nEv != EVENT_SCRIPT_CREATURE_ON_DIALOGUE )
                 SetEventScript( c, nEv, "" );
+        SetEventScript( c, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
+        SetListening( c, FALSE ); // no oyen los gritos de ordenes ("sigueme", "ataca")
         AssignCommand( c, ClearAllActions( TRUE ) );
     }
     SetName( npc, "Mercader" );
     AMB_sinIA( npc, "" );
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_car_obj" );
+    SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
+    SetListening( npc, FALSE ); // no oyen los gritos de ordenes ("sigueme", "ataca")
     ChangeToStandardFaction( npc, STANDARD_FACTION_MERCHANT );
     SetLocalString( npc, "AMBid", sId );
     SetLocalInt( npc, "INFcivil", TRUE ); // matarlo da infamia

@@ -2360,6 +2360,20 @@ void QST_abrirOferta( object pc, object npc ) {
     SetLocalInt( npc, "QSTestado", 2 );
 }
 
+// (12/2026) Una de las frases de la lista, separadas por "|": para que persuadir, enganar e intimidar no se vean siempre igual.
+string QST_alAzar( string sLista );
+string QST_alAzar( string sLista ) {
+    int i, n = 1, nLargo = GetStringLength( sLista );
+    for( i = 0; i < nLargo; i++ )
+        if( GetSubString( sLista, i, 1 ) == "|" )
+            n++;
+    int nElegida = Random( n ), nIni = 0;
+    for( i = 0; i < nElegida; i++ )
+        nIni = FindSubString( sLista, "|", nIni ) + 1;
+    int nFin = FindSubString( sLista, "|", nIni );
+    return GetSubString( sLista, nIni, ( nFin < 0 ? nLargo : nFin ) - nIni );
+}
+
 void QST_abrirEntrega( object pc, object npc );
 void QST_abrirEntrega( object pc, object npc ) {
     QST_cerrarVentanas( pc );
@@ -2373,9 +2387,21 @@ void QST_abrirEntrega( object pc, object npc ) {
     json jCol = JsonArray();
     jCol = JsonArrayInsert( jCol, jFila1 );
     jCol = JsonArrayInsert( jCol, QST_boton( "qst_gracias",   "Gracias, ha sido un placer.", 550.0 ) );
-    jCol = JsonArrayInsert( jCol, QST_boton( "qst_persuadir", "[Persuadir, CD " + IntToString( nCd ) + "] Creo que merezco un poco más.", 550.0 ) );
-    jCol = JsonArrayInsert( jCol, QST_boton( "qst_enganar",   "[Engañar, CD " + IntToString( nCd ) + "] Esto era más difícil de lo que dijiste. Merezco una compensación.", 550.0 ) );
-    jCol = JsonArrayInsert( jCol, QST_boton( "qst_intimidar", "[Intimidar, CD " + IntToString( nCd ) + "] Exijo más.", 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_persuadir", "[Persuadir, CD " + IntToString( nCd ) + "] " + QST_alAzar( "Creo que merezco un poco más." +
+        "|Con lo que hubo que pasar, podrías ser más generoso." +
+        "|Entre gente razonable, un extra no estaría de más." +
+        "|Cumplí mejor de lo que pedías. Que se note en la paga." +
+        "|Unas monedas más y me tendrás cuando vuelvas a necesitarlo." ), 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_enganar",   "[Engañar, CD " + IntToString( nCd ) + "] " + QST_alAzar( "Esto era más difícil de lo que dijiste." +
+        "|Tuve que gastar de mi bolsa para cumplir." +
+        "|Otro me ofrecía el doble y lo dejé por ti." +
+        "|Perdí buen equipo por el camino. Me lo debes." +
+        "|Tu socio me prometió un extra al terminar." ), 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_intimidar", "[Intimidar, CD " + IntToString( nCd ) + "] " + QST_alAzar( "Exijo más." +
+        "|Cuenta otra vez. Y esta vez cuenta bien." +
+        "|No querrás que me vaya de aquí descontento." +
+        "|Sería una pena que a tu negocio le pasara algo." +
+        "|Pon más en la mesa antes de que pierda la paciencia." ), 550.0 ) );
     json jVentana = NuiWindow( NuiCol( jCol ), JsonString( GetName( npc ) ), NuiRect( -1.0, -1.0, 580.0, 440.0 ),
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
     NuiCreate( pc, jVentana, "qst_entrega" );
@@ -2630,13 +2656,23 @@ void QST_entregar( object pc, object npc, int nOpcion ) {
         SendMessageToPC( pc, "Tirada: " + IntToString( nDado ) + " + " + IntToString( nTirada - nDado ) + " = " + IntToString( nTirada ) + " contra CD " + IntToString( nCd ) + "." );
         if( nMargen >= 0 ) {
             nBonoOro = nMargen >= 10 ? 50 : 25;
-            sRespuesta = nMargen >= 10 ? "Está bien, está bien... tienes toda la razón. Toma, y algo más." : "Supongo que es justo. Toma un poco más.";
+            sRespuesta = nMargen >= 10 ? QST_alAzar( "Está bien, está bien... tienes toda la razón. Toma, y algo más." +
+        "|No puedo discutirte eso. Te lo ganaste: aquí va un buen extra." +
+        "|Me convenciste del todo. Que no se diga que soy tacaño." )
+        : QST_alAzar( "Supongo que es justo. Toma un poco más." +
+        "|Bueno... algo más puedo darte. Pero no te acostumbres." +
+        "|Está bien, unas monedas más y quedamos en paz." );
             if( nOpcion == 3 )
                 nDeltaFama = -nPremioDueno / 4;
         }
         else {
             nDeltaFama = nMargen <= -10 ? -( nPremioDueno * 3 ) / 2 : -nPremioDueno;
-            sRespuesta = nMargen <= -10 ? "¿Cómo te atreves? Toma lo acordado y vete. Todos sabrán de esto." : "No. Lo acordado es lo acordado.";
+            sRespuesta = nMargen <= -10 ? QST_alAzar( "¿Cómo te atreves? Toma lo acordado y vete. Todos sabrán de esto." +
+        "|¡Fuera de mi vista! Toma lo tuyo. Nadie por aquí volverá a fiarse de ti." +
+        "|¿Así me tratas? Cobra y lárgate. Esto se va a saber." )
+        : QST_alAzar( "No. Lo acordado es lo acordado." +
+        "|Buen intento, pero no hay más." +
+        "|Lo hablado fue eso y eso es lo que hay." );
         }
     }
     // pagar a cada PJ del grupo que completo la mision (esten donde esten)
@@ -3281,11 +3317,20 @@ void QST_resolverRescate( object pc, object lider, int nOpcion ) {
     nMargen = nTirada - nCd;
     SendMessageToPC( pc, "Tirada: " + IntToString( nDado ) + " + " + IntToString( nTirada - nDado ) + " = " + IntToString( nTirada ) + " contra CD " + IntToString( nCd ) + "." );
     if( nMargen >= 0 ) {
-        AssignCommand( lider, SpeakString( nMargen > 10 ? "¡Está bien, está bien! Llévatelos... y toma tu oro, no queremos problemas." : "Bah. No vale la pena. Llévatelos." ) );
+        AssignCommand( lider, SpeakString( nMargen > 10 ? QST_alAzar( "¡Está bien, está bien! Llévatelos... y toma tu oro, no queremos problemas." +
+        "|¡Ya, ya! Son tuyos, y el oro también. Nosotros no estuvimos aquí." +
+        "|No buscamos líos contigo. Toma a tu gente y esta bolsa." )
+        : QST_alAzar( "Bah. No vale la pena. Llévatelos." +
+        "|Daban más trabajo que dinero. Fuera." +
+        "|Está bien. Llévatelos antes de que me arrepienta." ) ) );
         QST_escLiberar( npc, pc, nMargen > 10 );
         return;
     }
-    AssignCommand( lider, SpeakString( nMargen < -10 ? "¡Me tomas por tonto! ¡Primero acabad con los prisioneros!" : "Se acabó la charla. ¡A ellos!" ) );
+    AssignCommand( lider, SpeakString( nMargen < -10 ? QST_alAzar( "¡Me tomas por tonto! ¡Primero acabad con los prisioneros!" +
+        "|¿Te burlas de mí? ¡Matad a los prisioneros!" )
+        : QST_alAzar( "Se acabó la charla. ¡A ellos!" +
+        "|Basta de cuentos. ¡Acabad con ese!" +
+        "|No cuela. ¡Armas en mano!" ) ) );
     QST_escHostiles( npc, nMargen < -10 );
 }
 
@@ -3307,9 +3352,18 @@ void QST_abrirRescate( object pc, object lider ) {
     json jCol = JsonArray();
     jCol = JsonArrayInsert( jCol, jFila1 );
     jCol = JsonArrayInsert( jCol, QST_boton( "qst_resc_pagar", "Pagar " + IntToString( nOro ) + " de oro.", 550.0 ) );
-    jCol = JsonArrayInsert( jCol, QST_boton( "qst_resc_persuadir", "[Persuadir, CD " + IntToString( nCd ) + "] Seguro que podemos llegar a un acuerdo.", 550.0 ) );
-    jCol = JsonArrayInsert( jCol, QST_boton( "qst_resc_enganar", "[Engañar, CD " + IntToString( nCd ) + "] Mis amigos vienen detrás con la guardia.", 550.0 ) );
-    jCol = JsonArrayInsert( jCol, QST_boton( "qst_resc_intimidar", "[Intimidar, CD " + IntToString( nCd ) + "] Suéltalos o lo lamentarás.", 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_resc_persuadir", "[Persuadir, CD " + IntToString( nCd ) + "] " + QST_alAzar( "Seguro que podemos llegar a un acuerdo." +
+        "|Nadie tiene por qué salir herido hoy." +
+        "|Un cautivo da problemas. Suéltalos y todos ganan." +
+        "|Ya tienen suficiente botín. Déjenlos ir." ), 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_resc_enganar", "[Engañar, CD " + IntToString( nCd ) + "] " + QST_alAzar( "Mis amigos vienen detrás con la guardia." +
+        "|Esa gente no vale nada: nadie pagará por ellos." +
+        "|Vengo de parte de su jefe. Dice que los suelten." +
+        "|Uno de ellos tiene la fiebre roja. ¿Quieren contagiarse?" ), 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_resc_intimidar", "[Intimidar, CD " + IntToString( nCd ) + "] " + QST_alAzar( "Suéltalos o lo lamentarás." +
+        "|He matado a gente mejor que tú por mucho menos." +
+        "|Cuento hasta tres. No llegarás a oír el tres." +
+        "|Míranos bien y decide si quieres morir por esto." ), 550.0 ) );
     jCol = JsonArrayInsert( jCol, QST_boton( "qst_resc_matar", "Acabaré con todos vosotros.", 550.0 ) );
     json jVentana = NuiWindow( NuiCol( jCol ), JsonString( GetName( lider ) ), NuiRect( -1.0, -1.0, 580.0, 480.0 ),
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE );
@@ -3697,9 +3751,21 @@ json QST_botonesRegateo( json col, string sPref, int nCd );
 json QST_botonesRegateo( json col, string sPref, int nCd ) {
     string sCd = IntToString( nCd );
     col = JsonArrayInsert( col, QST_boton( sPref + "0", "Gracias, ha sido un placer.", 550.0 ) );
-    col = JsonArrayInsert( col, QST_boton( sPref + "1", "[Persuadir, CD " + sCd + "] Creo que merezco un poco más.", 550.0 ) );
-    col = JsonArrayInsert( col, QST_boton( sPref + "2", "[Engañar, CD " + sCd + "] Esto era más difícil de lo que dijiste. Merezco una compensación.", 550.0 ) );
-    return JsonArrayInsert( col, QST_boton( sPref + "3", "[Intimidar, CD " + sCd + "] Exijo más.", 550.0 ) );
+    col = JsonArrayInsert( col, QST_boton( sPref + "1", "[Persuadir, CD " + sCd + "] " + QST_alAzar( "Creo que merezco un poco más." +
+        "|Con lo que hubo que pasar, podrías ser más generoso." +
+        "|Entre gente razonable, un extra no estaría de más." +
+        "|Cumplí mejor de lo que pedías. Que se note en la paga." +
+        "|Unas monedas más y me tendrás cuando vuelvas a necesitarlo." ), 550.0 ) );
+    col = JsonArrayInsert( col, QST_boton( sPref + "2", "[Engañar, CD " + sCd + "] " + QST_alAzar( "Esto era más difícil de lo que dijiste." +
+        "|Tuve que gastar de mi bolsa para cumplir." +
+        "|Otro me ofrecía el doble y lo dejé por ti." +
+        "|Perdí buen equipo por el camino. Me lo debes." +
+        "|Tu socio me prometió un extra al terminar." ), 550.0 ) );
+    return JsonArrayInsert( col, QST_boton( sPref + "3", "[Intimidar, CD " + sCd + "] " + QST_alAzar( "Exijo más." +
+        "|Cuenta otra vez. Y esta vez cuenta bien." +
+        "|No querrás que me vaya de aquí descontento." +
+        "|Sería una pena que a tu negocio le pasara algo." +
+        "|Pon más en la mesa antes de que pierda la paciencia." ), 550.0 ) );
 }
 
 // Opcion: 0 gracias, 1 persuadir, 2 enganar, 3 intimidar. Devuelve el % de oro extra; deja en el PJ la respuesta
@@ -3716,12 +3782,22 @@ int QST_regatear( object pc, int nOpcion, int nCd, int nPremio ) {
     int nMargen = nTirada - nCd;
     SendMessageToPC( pc, "Tirada: " + IntToString( nDado ) + " + " + IntToString( nTirada - nDado ) + " = " + IntToString( nTirada ) + " contra CD " + IntToString( nCd ) + "." );
     if( nMargen >= 0 ) {
-        SetLocalString( pc, "QSTregDice", nMargen >= 10 ? "Está bien, está bien... tienes toda la razón. Toma, y algo más." : "Supongo que es justo. Toma un poco más." );
+        SetLocalString( pc, "QSTregDice", nMargen >= 10 ? QST_alAzar( "Está bien, está bien... tienes toda la razón. Toma, y algo más." +
+        "|No puedo discutirte eso. Te lo ganaste: aquí va un buen extra." +
+        "|Me convenciste del todo. Que no se diga que soy tacaño." )
+        : QST_alAzar( "Supongo que es justo. Toma un poco más." +
+        "|Bueno... algo más puedo darte. Pero no te acostumbres." +
+        "|Está bien, unas monedas más y quedamos en paz." ) );
         if( nOpcion == 3 )
             SetLocalInt( pc, "QSTregFama", -nPremio / 4 );
         return nMargen >= 10 ? 50 : 25;
     }
-    SetLocalString( pc, "QSTregDice", nMargen <= -10 ? "¿Cómo te atreves? Toma lo acordado y vete. Todos sabrán de esto." : "No. Lo acordado es lo acordado." );
+    SetLocalString( pc, "QSTregDice", nMargen <= -10 ? QST_alAzar( "¿Cómo te atreves? Toma lo acordado y vete. Todos sabrán de esto." +
+        "|¡Fuera de mi vista! Toma lo tuyo. Nadie por aquí volverá a fiarse de ti." +
+        "|¿Así me tratas? Cobra y lárgate. Esto se va a saber." )
+        : QST_alAzar( "No. Lo acordado es lo acordado." +
+        "|Buen intento, pero no hay más." +
+        "|Lo hablado fue eso y eso es lo que hay." ) );
     SetLocalInt( pc, "QSTregFama", nMargen <= -10 ? -( nPremio * 3 ) / 2 : -nPremio );
     return 0;
 }

@@ -21,6 +21,7 @@ const float BAT_DT_MINUTOS_RECUPERACION = 36.0;
 const float BAT_DT_SEGUNDOS_HEARTBEAT   = 6.0;
 const float BAT_DT_CD_BASE              = 10.0;
 const int   BAT_DT_MAXIMO_USOS          = 200;  // mas que esto se considera infinito
+const int   BAT_DT_MAXIMO_DEVUELVE     = 50;   // con un maximo guardado mayor no se devuelven usos (dotes "libres")
 const int   BAT_DT_FILAS_SIN_NWNX       = 1200; // dotes que se revisan si NWNX no responde
 const string BAT_DT_DB            = "RDO_USOS"; // maximo de cada dote de un PJ + 1 (0 = en blanco)
 
@@ -169,7 +170,7 @@ void BatDtTick( object oCriatura ) {
         fMultiplicador = 1.0;
 
     int bEsPJ = GetIsPC( oCriatura );
-    int bExito = FALSE, bCansancio = FALSE, bQuedaFondo = FALSE;
+    int bExito = FALSE, bCansancio = FALSE, bQuedaFondo = FALSE, bHayFondo = FALSE;
     int nCantidad = GetLocalInt( oCriatura, BAT_DT_CANTIDAD_VN );
     int i;
     for( i = 0; i < nCantidad; i++ ) {
@@ -177,6 +178,9 @@ void BatDtTick( object oCriatura ) {
         string sDote = IntToString( nDote );
         int nMaximo = GetLocalInt( oCriatura, BAT_DT_MAXIMO_VN + sDote );
         int nDesgaste = GetLocalInt( oCriatura, BAT_DT_DESGASTE_VN + sDote );
+        if( nMaximo > BAT_DT_MAXIMO_DEVUELVE )
+            continue;
+        bHayFondo = TRUE;
         if( nDesgaste >= nMaximo )
             continue;
         bQuedaFondo = TRUE;
@@ -218,7 +222,7 @@ void BatDtTick( object oCriatura ) {
     if( !bEsPJ )
         return;
     // un solo aviso por chequeo; "exhausto" solo cuando no queda fondo en ninguna dote, una vez
-    if( nCantidad > 0 && !bQuedaFondo ) {
+    if( bHayFondo && !bQuedaFondo ) {
         if( !GetLocalInt( oCriatura, BAT_DT_AGOTADO_VN ) ) {
             SetLocalInt( oCriatura, BAT_DT_AGOTADO_VN, TRUE );
             FloatingTextStringOnCreature( BAT_DT_MSG_AGOTADO, oCriatura, FALSE );

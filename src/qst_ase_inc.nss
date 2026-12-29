@@ -473,9 +473,18 @@ void ASE_abrirAlto( object pc, object lider ) {
         sTexto = "Te lo digo por última vez: esto no es asunto tuyo.\n\nVete ahora, o acabarás igual.";
     else {
         string sCd = IntToString( 10 + GetLocalInt( area, RS_crArea_PN ) );
-        j = JsonArrayInsert( j, QST_boton( "qst_ase_persuadir", "[Persuadir, CD " + sCd + "] Ya habéis ganado. No hace falta matar a nadie más.", 550.0 ) );
-        j = JsonArrayInsert( j, QST_boton( "qst_ase_enganar", "[Engañar, CD " + sCd + "] La guardia viene justo detrás de mí.", 550.0 ) );
-        j = JsonArrayInsert( j, QST_boton( "qst_ase_intimidar", "[Intimidar, CD " + sCd + "] Marchaos, o seréis los próximos en el suelo.", 550.0 ) );
+        j = JsonArrayInsert( j, QST_boton( "qst_ase_persuadir", "[Persuadir, CD " + sCd + "] " + QST_alAzar( "Ya habéis ganado. No hace falta matar a nadie más." +
+        "|Está vencido. Rematarlo no os da nada." +
+        "|Dejadlo vivir y no habrá quien os persiga por esto." +
+        "|Sea lo que sea que os deba, muerto no paga." ), 550.0 ) );
+        j = JsonArrayInsert( j, QST_boton( "qst_ase_enganar", "[Engañar, CD " + sCd + "] " + QST_alAzar( "La guardia viene justo detrás de mí." +
+        "|A ese lo busca el señor local. Vivo. Y sabe quiénes sois." +
+        "|Os equivocáis de hombre: vuestro blanco huyó al sur." +
+        "|Tiene la peste. Yo no me acercaría más." ), 550.0 ) );
+        j = JsonArrayInsert( j, QST_boton( "qst_ase_intimidar", "[Intimidar, CD " + sCd + "] " + QST_alAzar( "Marchaos, o seréis los próximos en el suelo." +
+        "|Dad un paso más hacia él y no daréis otro." +
+        "|Sois pocos para lo que os espera si os quedáis." +
+        "|Guardad el acero mientras aún tengáis manos." ), 550.0 ) );
     }
     j = JsonArrayInsert( j, QST_boton( "qst_ase_atacar", "[Atacar] No voy a permitirlo.", 550.0 ) );
     j = JsonArrayInsert( j, QST_boton( "qst_ase_irse", "No es asunto mío. Me voy.", 550.0 ) );
@@ -506,27 +515,34 @@ void ASE_negociar( object pc, object lider, int nSkill ) {
     if( nMargen >= 0 ) {
         if( nMargen >= 10 ) {
             int nOro = ASE_ORO_MAX / 2 + Random( ASE_ORO_MAX / 2 + 1 );
-            AssignCommand( lider, SpeakString( "¡Está bien, está bien! Toma, y tú no nos has visto. ¡Vámonos!" ) );
+            AssignCommand( lider, SpeakString( QST_alAzar( "¡Está bien, está bien! Toma, y tú no nos has visto. ¡Vámonos!" +
+        "|Esto no vale mi cuello. Ten, por tu silencio. ¡Nos vamos!" +
+        "|Tú ganas. Quédate esta bolsa y olvida nuestras caras." ) ) );
             GiveGoldToCreature( pc, nOro );
             CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nOro );
             SendMessageToPC( pc, "Los bandidos te dejan " + IntToString( nOro ) + " de oro antes de marcharse." );
         }
         else
-            AssignCommand( lider, SpeakString( "Bah. No nos pagan lo suficiente para esto. ¡Vámonos!" ) );
+            AssignCommand( lider, SpeakString( QST_alAzar( "Bah. No nos pagan lo suficiente para esto. ¡Vámonos!" +
+        "|Déjalo, ya recibió su lección. En marcha." +
+        "|Hoy es su día de suerte. Recoged, nos vamos." ) ) );
         ASE_cerrarVentanas( area );
         ASE_seVan( area );
         ASE_salvado( area );
         return;
     }
     if( nMargen <= -10 ) {
-        AssignCommand( lider, SpeakString( "¿Me tomas por idiota? ¡Mira lo que has conseguido! ¡Y tú vas después!" ) );
+        AssignCommand( lider, SpeakString( QST_alAzar( "¿Me tomas por idiota? ¡Mira lo que has conseguido! ¡Y tú vas después!" +
+        "|¿Creíste que me lo tragaría? ¡Acabadlo, y luego a este!" ) ) );
         ASE_pelea( area, TRUE );
         return;
     }
     SetLocalInt( area, "ASEultima", TRUE );
     if( GetLocalInt( area, "ASEseg" ) > ASE_SEG_MATAN - 10 )
         SetLocalInt( area, "ASEseg", ASE_SEG_MATAN - 10 ); // que quede tiempo de decidir
-    AssignCommand( lider, SpeakString( "No me convences. Es la última vez que te lo digo: largo." ) );
+    AssignCommand( lider, SpeakString( QST_alAzar( "No me convences. Es la última vez que te lo digo: largo." +
+        "|Palabras. Última advertencia: sigue tu camino." +
+        "|No. Y no voy a repetirlo más: fuera de aquí." ) ) );
     ASE_abrirAlto( pc, lider );
 }
 

@@ -228,4 +228,10 @@ Scripts: `qst_enc_inc` (todo), `qst_enc_npc` (hablar/usar), `qst_enc_abrir` (`/q
 
 **Regateo al cobrar** (12/2026): `QST_botonesRegateo` + `QST_regatear` (en `qst_inc.nss`) los usan el mensajero (solo si salio bien; NUI `qst_msj_res`, `QST_msjCobrar`, CR en `qst_msj_cr`) y la carreta. El pago queda pendiente hasta que elige.
 
-**Dominio en la carreta** (12/2026): al aceptar, mercader y guardias quedan dominados (`EffectCutsceneDominated`, tag `CARdominio`, `CAR_dominar` cada pulso) por quien acepto; se liberan al terminar, huir o si el motor los arrastra a otro mapa. No cuentan para la XP (solo PJ y mercenarios de taberna).
+**Dominio en la carreta** (12/2026): al aceptar, mercader y guardias quedan dominados (`EffectCutsceneDominated`, tag `CARdominio`, `CAR_dominar` cada pulso) por quien acepto; se liberan al terminar, huir o si el motor los arrastra a otro mapa. No cuentan para la XP (solo PJ y mercenarios de taberna). **Sin ordenes** (`CAR_trabar`): durante el ataque quedan `SetCommandable(FALSE)` salvo los 0,1 s del pulso, que les ordena; toda salida nueva que les de ordenes fuera del pulso tiene que llamar antes `CAR_trabar(area, FALSE)`.
+
+**Guardias y enemigos de la carreta**: guardias cuerpo a cuerpo (mercenarios `partya`/`partyd`; arco se cambia por espada) y recuperan lo robado (uno por ladron); los enemigos humanos se llaman "Bandido"/"Bandida"; si OnBlocked dispara, `qst_car_bloq` los corre y reintenta la orden (`CARorden`).
+
+**Frases de la carreta**: variantes al azar con `CAR_una`; `CAR_perseguidores` nombra al tipo (`CARtipo`); el jefe recibe nombre propio por raza (`CAR_nombreJefe`); el mercader (`CAR_dice`) anuncia pedido, oleadas, jefe, perdidas y avance; un guardia (`CAR_diceGuardia`) comenta el arreglo.
+
+**Persuadir / enganar / intimidar** (12/2026): los textos de los botones y las respuestas salen de `QST_alAzar("a|b|c")` (qst_inc); una mision nueva con estas opciones debe traer variantes. Frases cortas (boton de 550 px).

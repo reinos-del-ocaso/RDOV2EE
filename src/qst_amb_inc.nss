@@ -227,6 +227,8 @@ int AMB_crearMercenarios( object area, string sId, location lPc, int nCr, int bJ
         float fDist = 15.0 + 3.0 * IntToFloat( i );
         float fLado = i % 2 == 0 ? -3.0 : 4.0;
         string sRes = AMB_resrefMercenario( nCr );
+        if( bJunto ) // carreta rota: cuerpo a cuerpo (party a = barbaros y guerreros, d = monjes, paladines y exploradores)
+            sRes = "party" + ( Random( 2 ) ? "a" : "d" ) + GetSubString( sRes, 6, 10 );
         location lAqui = bJunto ? AMB_enSuelo( lPc, i < 2 ? 3.0 : -3.0, i % 2 == 0 ? 2.0 : -2.0, 0.0 )
             : Location_createRelative( lPc, fDist, fLado, 180.0 );
         object c = CreateObject( OBJECT_TYPE_CREATURE, sRes, lAqui, FALSE, RS_CRIATURA_TAG );
@@ -238,6 +240,12 @@ int AMB_crearMercenarios( object area, string sId, location lPc, int nCr, int bJ
         SetLocalInt( c, RS_isCleanExempt_VN, TRUE );
         SetLocalInt( c, "INFcivil", TRUE ); // matarlo da infamia (grd_agresion)
         SetLootable( c, FALSE );
+        object oArma = GetItemInSlot( INVENTORY_SLOT_RIGHTHAND, c );
+        if( bJunto && GetWeaponRanged( oArma ) ) { // los exploradores con arco cambian a espada
+            DestroyObject( oArma );
+            object oEspada = CreateItemOnObject( "nw_wswls001", c );
+            DelayCommand( 1.0, AssignCommand( c, ActionEquipItem( oEspada, INVENTORY_SLOT_RIGHTHAND ) ) );
+        }
         SetLocalObject( area, "QSTc" + IntToString( n ), c );
         n++;
     }
