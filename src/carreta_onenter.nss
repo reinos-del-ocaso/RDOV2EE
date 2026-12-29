@@ -31,6 +31,15 @@ void main() {
 
         Mod_onPcEntersArea( enteringObject ); // debe ser lo primero que se ejecuta cuando un Pc entra a un área.
 
+        if( !GetIsDM( enteringObject ) ) {
+            // al momento y cada 0,2 s: el cliente puede estar cargando todavia y perder los primeros; asi se fija
+            // apenas puede (antes se esperaba hasta 1 o 2,5 s)
+            Carreta_fijarCamara( enteringObject );
+            int i;
+            for( i = 1; i <= 20; i++ )
+                DelayCommand( 0.2 * IntToFloat( i ), Carreta_fijarCamara( enteringObject ) );
+        }
+
         RS_onPcEntersArea( enteringObject );
 
         if( !GetIsDM( enteringObject ) ) {
@@ -46,13 +55,6 @@ void main() {
                 SendMessageToPC(enteringObject, "Este area es segura para desloguear");
 
             Nigromancia_onAreaEnter( enteringObject );
-
-            // de entrada y repetido: el cliente puede estar cargando todavia y perder los primeros
-            Carreta_fijarCamara( enteringObject );
-            DelayCommand( 0.1, Carreta_fijarCamara( enteringObject ) );
-            DelayCommand( 0.4, Carreta_fijarCamara( enteringObject ) );
-            DelayCommand( 1.0, Carreta_fijarCamara( enteringObject ) );
-            DelayCommand( 2.5, Carreta_fijarCamara( enteringObject ) );
         }
 
         Carreta_onPcEntersArea();
