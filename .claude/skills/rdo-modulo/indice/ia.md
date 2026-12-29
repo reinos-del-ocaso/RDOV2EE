@@ -31,3 +31,7 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Blanco por pesos, no por regla fija: distancia (peso grande), mas herido / menos vida, menos armadura, quien me ataca, azar.
 - Trabado con alguien que le pega: no moverse (provoca ataque de oportunidad). Si otro pasa al lado, se aprovecha el golpe.
 - Propuesto: comparar solo los 5 mas cercanos, al caer el blanco o una vez por ronda si no esta trabado.
+
+## Carga previa (dictado 29/12)
+- En el OnModuleLoad: clasificar cada conjuro una sola vez (tipo de uso) y dejarlo en el modulo, repartido con DelayCommand (evita TMI).
+- La lista por criatura no se puede leer al cargar (no hay criatura todavia): se arma al aparecer la primera de cada resref y se guarda en el modulo; las demas la consultan.
