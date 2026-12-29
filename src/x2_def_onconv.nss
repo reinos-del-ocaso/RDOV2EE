@@ -13,6 +13,10 @@
 
 void main() {
 
+    // (12/2026) gente de la carreta rota: ignora las ordenes ("sigueme", "quietos")
+    if( GetListenPatternNumber() != -1 && GetLocalInt( OBJECT_SELF, "RDOsinOrdenes" ) )
+        return;
+
     if( VNNPC_onConversation() )
         return;
 
