@@ -11,15 +11,25 @@ void IA_grito() {
     ExecuteScript( "rdo_ia_voz", OBJECT_SELF );
 }
 
+// cada candado lleva su numero: un borrado viejo no saca uno nuevo
+void IA_soltar( int n ) {
+    if( GetLocalInt( OBJECT_SELF, "RDOiaEsp" ) == n )
+        DeleteLocalInt( OBJECT_SELF, "RDOiaEsp" );
+}
+
 // TRUE si hay que dejarlo seguir con lo que hace (los eventos llaman muchas veces por ronda)
 int IA_ocupado() {
     if( !GetCommandable() || GetIsDead( OBJECT_SELF ) )
         return TRUE;
     int a = GetCurrentAction();
+    if( a == ACTION_CASTSPELL || a == ACTION_ITEMCASTSPELL ) // un conjuro o una pocion a medias no se cortan
+        return TRUE;
     if( GetLocalInt( OBJECT_SELF, "RDOiaEsp" ) && ( a == ACTION_ATTACKOBJECT || a == ACTION_CASTSPELL || a == ACTION_MOVETOPOINT ) )
         return TRUE;
-    SetLocalInt( OBJECT_SELF, "RDOiaEsp", TRUE );
-    DelayCommand( 5.0, DeleteLocalInt( OBJECT_SELF, "RDOiaEsp" ) );
+    int n = GetLocalInt( OBJECT_SELF, "RDOiaSeq" ) + 1;
+    SetLocalInt( OBJECT_SELF, "RDOiaSeq", n );
+    SetLocalInt( OBJECT_SELF, "RDOiaEsp", n );
+    DelayCommand( 5.0, IA_soltar( n ) );
     return FALSE;
 }
 
