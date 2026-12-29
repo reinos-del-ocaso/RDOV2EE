@@ -56,5 +56,6 @@ void main()
 */
 
 
+    ExecuteScript("rdo_moral", OBJECT_SELF); // (12/2026) los aliados chequean la moral
     ExecuteScript("prc_npc_death", OBJECT_SELF);   // (12/2026) enganche del PRC8
 }

@@ -71,7 +71,9 @@
 void main()
 {
 /************************ [Important Spawn Settings] **************************/
-    SetAIInteger(AI_INTELLIGENCE, 10);
+    // (12/2026) la IA piensa segun la Inteligencia de la criatura (antes 10 para todas)
+    int nInt = GetAbilityScore(OBJECT_SELF, ABILITY_INTELLIGENCE);
+    SetAIInteger(AI_INTELLIGENCE, nInt <= 2 ? 1 : nInt <= 5 ? 3 : nInt <= 8 ? 5 : nInt <= 11 ? 6 : nInt <= 13 ? 7 : nInt <= 15 ? 8 : nInt <= 17 ? 9 : 10);
         // Intelligence value of the creauture. Can be 1-10, read readme's for help.
     SetAIInteger(AI_MORALE, 10);
         // Will save (See readme). Remember: -1 or below means they always flee.

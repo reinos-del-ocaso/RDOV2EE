@@ -326,3 +326,8 @@ Balanza (12/2026): la ventana de un objeto ajeno muestra "X% -> Y%" y apaga Comp
 - Habilitar una clave sin DM, en el servidor: `docker exec nwn-actualizador sh -c "sqlite3 /nwn/home/database/rdo_prueba.sqlite3 \"CREATE TABLE IF NOT EXISTS habilitados(cdkey TEXT PRIMARY KEY); INSERT OR IGNORE INTO habilitados VALUES('CLAVE');\" && chmod 666 /nwn/home/database/rdo_prueba.sqlite3"`. Quitar: `DELETE FROM habilitados WHERE cdkey='CLAVE'`.
 - Tormenta de venganza (`nw_s0_stormveng` + heartbeat del area `nw_s0_stormvenc`): version propia por fases con concentracion, recuperada de `Land.mod` y pasada a funciones de PRC. **Al actualizar PRC no pisarla.**
 - `/prueba` muestra tambien por que se le pide o no rehacerse al personaje (`RDO_habilDiagnostico`, que ademas va al log al entrar).
+
+## IA de criaturas (12/2026, en prueba)
+- Enemigos: IA de Jasperre (`j_ai_*`, `nw_c2_default*`; se llega por `x2_def_*`); mercenarios: `nw_ch_ac*`. Primer paso de un rearmado por etapas.
+- `AI_INTELLIGENCE` sale de la Inteligencia de la criatura (`nw_c2_default9`). El miedo propio de Jasperre sigue apagado (`AI_FLAG_FLEEING_FEARLESS`).
+- Moral: `rdo_moral` (lo llama `nw_c2_default7`); reglas en su cabecera. Huir apaga la IA con la local `AI_TOGGLE`.
