@@ -1,5 +1,5 @@
-// rdo_ia_caster - (12/2026) perfil lanzador. Sin buffs propios en pelea. Cura si esta mal; haste al que mejor pega si
-// nadie lo amenaza; elige el ataque por su valor (area solo sin aliados dentro); sin conjuros, pelea.
+// rdo_ia_caster - (12/2026) perfil lanzador. Sin buffs propios en pelea. Cura si esta mal; el apoyo se tira solo sin
+// amenaza y si rinde mas que atacar; elige el ataque por su valor (area solo sin aliados dentro); sin conjuros, pelea.
 #include "rdo_ia_inc"
 
 // valor de cada conjuro de ataque: dano promedio x10 por nivel (hasta tope) o fijo x10, cuanto neutraliza (0-100),
@@ -143,24 +143,56 @@ int IA_lanzar( int nTipo, object o ) {
     return FALSE;
 }
 
-// sin nadie encima: haste al aliado cercano que esta peleando y mejor pega
-int IA_haste() {
-    if( GetHasSpell( SPELL_HASTE ) <= 0 || Random( 2 ) )
-        return FALSE;
+// Apoyo: cuanto dano EXTRA rinde en lo que queda de pelea, en puntos de golpe. Se compara con el mejor ataque, que es
+// lo que se pierde por gastar el turno. +1 al golpe = 5% mas por ataque: sobre uno solo tarda unos 10 turnos en
+// pagarse; sobre un grupo de 5, unos 2.
+int gApoyo;          // conjuro de apoyo elegido
+object oApoyo;       // sobre quien
+
+int IA_golpe( object o ) { return 5 + GetAbilityModifier( ABILITY_STRENGTH, o ); }
+int IA_ataques( object o ) { int n = 1 + ( GetBaseAttackBonus( o ) - 1 ) / 5; return n > 4 ? 4 : n; }
+int gValor;          // su valor
+
+void IA_proponer( int nSpell, object o, int nValor ) {
+    nValor = nValor * ( 85 + Random( 31 ) ) / 100;
+    if( nValor > gValor && GetHasSpell( nSpell ) > 0 && !GetHasSpellEffect( nSpell, o ) ) {
+        gValor = nValor;
+        gApoyo = nSpell;
+        oApoyo = o;
+    }
+}
+
+// solo sin nadie encima. Turnos que quedan: 2 mas los enemigos a la vista (hasta 8).
+void IA_apoyo() {
+    gValor = 0;
+    gApoyo = -1;
+    int nTurnos = 2;
+    while( nTurnos < 8 && GetIsObjectValid( IA_enemigo( nTurnos - 1 ) ) )
+        nTurnos++;
+    int n, nGrupo = 0; // suma de lo que rinde un +1 en cada uno de mi bando que pelea cerca
     object oMejor = OBJECT_INVALID;
-    int n;
-    for( n = 1; n <= 4; n++ ) {
+    for( n = 1; n <= 6; n++ ) {
         object o = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, OBJECT_SELF, n );
-        if( !GetIsObjectValid( o ) || GetDistanceToObject( o ) > 15.0 )
+        if( !GetIsObjectValid( o ) || GetDistanceToObject( o ) > 10.0 )
             break;
-        if( GetIsInCombat( o ) && !GetHasSpellEffect( SPELL_HASTE, o ) && GetBaseAttackBonus( o ) > GetBaseAttackBonus( oMejor ) )
+        if( !GetIsInCombat( o ) )
+            continue;
+        nGrupo += IA_ataques( o ) * IA_golpe( o ) * 5; // en centesimos
+        if( !GetHasSpellEffect( SPELL_HASTE, o ) && GetBaseAttackBonus( o ) > GetBaseAttackBonus( oMejor ) )
             oMejor = o;
     }
-    if( !GetIsObjectValid( oMejor ) )
-        return FALSE;
-    ClearAllActions();
-    ActionCastSpellAtObject( SPELL_HASTE, oMejor );
-    return TRUE;
+    if( GetIsObjectValid( oMejor ) ) {
+        // haste: un ataque mas (mitad de las veces pega) y algo de defensa
+        IA_proponer( SPELL_HASTE, oMejor, IA_golpe( oMejor ) * nTurnos * 3 / 4 );
+        // aid: +1 a uno y unos puntos de vida temporales
+        IA_proponer( SPELL_AID, oMejor, IA_ataques( oMejor ) * IA_golpe( oMejor ) * 5 * nTurnos / 100 + 4 );
+    }
+    IA_proponer( SPELL_BLESS, OBJECT_SELF, nGrupo * nTurnos / 100 );
+    IA_proponer( SPELL_PRAYER, OBJECT_SELF, nGrupo * nTurnos * 2 / 100 ); // suma a los mios y resta a los otros
+    // favor divino (solo yo): +1 cada 3 niveles al golpe y al dano
+    int nBono = GetHitDice( OBJECT_SELF ) / 3;
+    nBono = nBono < 1 ? 1 : nBono > 5 ? 5 : nBono;
+    IA_proponer( SPELL_DIVINE_FAVOR, OBJECT_SELF, IA_ataques( OBJECT_SELF ) * nBono * ( IA_golpe( OBJECT_SELF ) * 5 + 50 ) * nTurnos / 100 );
 }
 
 // cuantos enemigos hay juntos en el blanco (hasta 4); 0 si alguno de mi bando quedaria dentro
@@ -180,7 +212,7 @@ int IA_grupo( object o ) {
 
 // el conjuro que mas vale ahora, medido en puntos de golpe: dano (sin pasarse de la vida del blanco) mas la parte
 // del blanco que deja fuera de juego, por la probabilidad de que no salve, por cuantos toma. Cuesta 3 por nivel.
-int IA_atacar( object o ) {
+int IA_atacar( object o, int nPiso ) {
     string s = IA_tiene( 0 );
     int p = FindSubString( s, "," );
     if( p <= 0 )
@@ -190,7 +222,7 @@ int IA_atacar( object o ) {
     int nMod = nInt > nSab ? nInt : nSab;
     if( nCar > nMod )
         nMod = nCar;
-    int nMejor = -1, nValorMejor = 0;
+    int nMejor = -1, nValorMejor = nPiso;
     while( p > 0 ) {
         int nSpell = StringToInt( GetStringLeft( s, p ) );
         s = GetStringRight( s, GetStringLength( s ) - p - 1 );
@@ -235,10 +267,17 @@ void main() {
     if( !GetIsObjectValid( o ) )
         return;
     IA_grito();
-    if( !GetIsObjectValid( IA_amenaza() ) && IA_haste() )
+    gApoyo = -1;
+    gValor = 0;
+    if( !GetIsObjectValid( IA_amenaza() ) ) // con uno en la cara no se buffea
+        IA_apoyo();
+    if( IA_atacar( o, gValor ) )
         return;
-    if( IA_atacar( o ) )
+    if( gApoyo >= 0 ) {
+        ClearAllActions();
+        ActionCastSpellAtObject( gApoyo, oApoyo );
         return;
+    }
     if( GetLocalInt( OBJECT_SELF, "RDOarma" ) && GetDistanceToObject( o ) > 3.0 )
         IA_disparar( o );
     else
