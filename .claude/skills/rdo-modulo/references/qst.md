@@ -227,3 +227,5 @@ Scripts: `qst_enc_inc` (todo), `qst_enc_npc` (hablar/usar), `qst_enc_abrir` (`/q
 - El pedido vence a los 2 dias (tabla `enc_parte`): lo juntado se pudre. El baul personal y el cofre del gremio rechazan las partes.
 
 **Regateo al cobrar** (12/2026): `QST_botonesRegateo` + `QST_regatear` (en `qst_inc.nss`) los usan el mensajero (solo si salio bien; NUI `qst_msj_res`, `QST_msjCobrar`, CR en `qst_msj_cr`) y la carreta. El pago queda pendiente hasta que elige.
+
+**Dominio en la carreta** (12/2026): al aceptar, mercader y guardias quedan dominados (`EffectCutsceneDominated`, tag `CARdominio`, `CAR_dominar` cada pulso) por quien acepto; se liberan al terminar, huir o si el motor los arrastra a otro mapa. No cuentan para la XP (solo PJ y mercenarios de taberna).
