@@ -2,8 +2,10 @@
 // Corre antes de cada hechizo lanzado por un PJ (ver X2PreSpellCastCode). Solo bloquea el teleport de quien lleva al demonio disfrazado de nino (qst_nino_inc).
 #include "troll_inc"
 #include "x2_inc_switches"
+#include "infamia_inc"
 void main() {
     Troll_onSpellHook();
+    INF_anotarConjuro(); // (12/2026) muertes por accidente con conjuros de area
     // (12/2026) encargos del tablon: con la carga encima y sobrecargado no hay teletransporte
     if( Get2DAString( "spells", "ImpactScript", GetSpellId() ) == "sp_teleport" ) {
         ExecuteScript( "qst_enc_tp", OBJECT_SELF );
