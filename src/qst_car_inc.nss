@@ -1475,12 +1475,14 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
             if( nEv != EVENT_SCRIPT_CREATURE_ON_DEATH && nEv != EVENT_SCRIPT_CREATURE_ON_DIALOGUE )
                 SetEventScript( c, nEv, "" );
         SetEventScript( c, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
+        SetListening( c, FALSE ); // no oyen los gritos de ordenes ("sigueme", "ataca")
         AssignCommand( c, ClearAllActions( TRUE ) );
     }
     SetName( npc, "Mercader" );
     AMB_sinIA( npc, "" );
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_car_obj" );
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
+    SetListening( npc, FALSE ); // no oyen los gritos de ordenes ("sigueme", "ataca")
     ChangeToStandardFaction( npc, STANDARD_FACTION_MERCHANT );
     SetLocalString( npc, "AMBid", sId );
     SetLocalInt( npc, "INFcivil", TRUE ); // matarlo da infamia
