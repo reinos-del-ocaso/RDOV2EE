@@ -2,6 +2,7 @@
 // Reemplazan a j_ai_detercombat en la criatura que los tiene puestos (ver rdo_ia_perfil).
 
 #include "rdo_marcas_inc"
+#include "rdo_atq_inc"
 
 // a veces, al atacar: grito si habla, rugido si no
 void IA_grito() {
@@ -68,7 +69,7 @@ object IA_blanco() {
     int bQuieto = GetIsObjectValid( oAmenaza ) &&
                   Random( 20 ) < GetBaseAttackBonus( oAmenaza ) + 21 - GetAC( OBJECT_SELF );
     int bTonto = GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 2;
-    int nAt = GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_STRENGTH );
+    int nAt = GetBaseAttackBonus( OBJECT_SELF ) + RDO_modAtaque( OBJECT_SELF );
     int nRonda = IA_ataques( OBJECT_SELF ) * IA_golpe( OBJECT_SELF );
     int bFurtivo = ( GetLocalInt( OBJECT_SELF, "RDOdotes" ) & 131072 ) != 0;
     int n, nMejor = -100000;
@@ -293,7 +294,7 @@ int IA_meTiran( object o ) {
         ip = GetNextItemProperty( w );
     }
     return IA_ataques( o ) * nDano *
-        IA_entra( GetBaseAttackBonus( o ) + GetAbilityModifier( ABILITY_DEXTERITY, o ), GetAC( OBJECT_SELF ) ) / 20;
+        IA_entra( GetBaseAttackBonus( o ) + RDO_modTiro( o, w ), GetAC( OBJECT_SELF ) ) / 20;
 }
 
 // lo que cuesta cruzar la zona i, en puntos de dano: el dano esperado, pesando mas cuanta menos vida queda, y los
@@ -323,10 +324,10 @@ int IA_anteZona( object o, int i, location lPunto, float fDesvio ) {
     if( !d || ( d == 1 && !bArma && !bConj ) ) {
         int nCA = GetAC( o ), nBase = GetBaseAttackBonus( OBJECT_SELF );
         int nCuerpo = IA_ataques( OBJECT_SELF ) * IA_golpe( OBJECT_SELF ) *
-            IA_entra( nBase + GetAbilityModifier( ABILITY_STRENGTH ), nCA ) / 20;
+            IA_entra( nBase + RDO_modCuerpo( OBJECT_SELF ), nCA ) / 20;
         int nLejos = bArma ? IA_ataques( OBJECT_SELF ) *
             ( GetLocalInt( OBJECT_SELF, "RDOdanoArco" ) ? GetLocalInt( OBJECT_SELF, "RDOdanoArco" ) : 5 ) *
-            IA_entra( nBase + GetAbilityModifier( ABILITY_DEXTERITY ), nCA ) / 20 : 0;
+            IA_entra( nBase + RDO_modTiro( OBJECT_SELF, OBJECT_INVALID ), nCA ) / 20 : 0;
         if( bConj && nLejos < 2 * GetHitDice( OBJECT_SELF ) )
             nLejos = 2 * GetHitDice( OBJECT_SELF );
         int nCosto = IA_costoCruzar( i, nCuerpo, o );
@@ -470,12 +471,12 @@ int IA_pesa( int v ) { return v * ( 90 + Random( 21 ) ) / 100; }
 // Todo se mide en dano por ronda x20, con lo que la criatura puede ver: CA, ataque, fuerza, tamano, arma, disciplina.
 // Devuelve el mejor ataque especial contra o (-1 si no conviene) y deja puesto el modo que mas rinde.
 int IA_tactica( int f, object o, float d ) {
-    int nAt = GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_STRENGTH ), nCA = GetAC( o );
+    int nAt = GetBaseAttackBonus( OBJECT_SELF ) + RDO_modAtaque( OBJECT_SELF ), nCA = GetAC( o );
     int nDano = IA_golpe( OBJECT_SELF ), nGolpes = IA_ataques( OBJECT_SELF );
     int p = IA_entra( nAt, nCA ), nBase = nGolpes * p * nDano;
     int nSuyo = 0; // lo que me pega el por ronda
     if( d <= 3.0 )
-        nSuyo = IA_ataques( o ) * IA_entra( GetBaseAttackBonus( o ) + GetAbilityModifier( ABILITY_STRENGTH, o ), GetAC( OBJECT_SELF ) ) * IA_golpe( o );
+        nSuyo = IA_ataques( o ) * IA_entra( GetBaseAttackBonus( o ) + RDO_modAtaque( o ), GetAC( OBJECT_SELF ) ) * IA_golpe( o );
 
     // Modos (uno solo y sin espera: se vuelven a decidir cada turno): dano que hago mas dano que me ahorro. Si no le
     // puedo pegar (o le pego siempre) la penalidad casi no cuesta. Cada opcion varia +-10%: si estan parejas alterna.
@@ -492,7 +493,7 @@ int IA_tactica( int f, object o, float d ) {
         // su ataque contra mi CA sin la pericia que ya tenga puesta
         int nMiCA = GetAC( OBJECT_SELF ) - ( GetActionMode( OBJECT_SELF, ACTION_MODE_EXPERTISE ) ? 5 : 0 ) -
                     ( GetActionMode( OBJECT_SELF, ACTION_MODE_IMPROVED_EXPERTISE ) ? 10 : 0 );
-        int nEl = GetBaseAttackBonus( o ) + GetAbilityModifier( ABILITY_STRENGTH, o ), pe = IA_entra( nEl, nMiCA );
+        int nEl = GetBaseAttackBonus( o ) + RDO_modAtaque( o ), pe = IA_entra( nEl, nMiCA );
         // herido, sobrevivir pesa mas
         int nVida = GetCurrentHitPoints() * 100 / ( GetMaxHitPoints() + 1 );
         int nPorPunto = IA_ataques( o ) * IA_golpe( o ) * ( nVida < 25 ? 3 : nVida < 50 ? 2 : 1 );
@@ -600,10 +601,10 @@ int IA_desenganche() {
     // gana: los dados de furtivo en lo que pegue; pierde: la chance del ataque de oportunidad
     int nFalla = 14 - GetSkillRank( SKILL_TUMBLE, OBJECT_SELF ); // de 20
     nFalla = nFalla < 0 ? 0 : nFalla > 20 ? 20 : nFalla;
-    int nPega = IA_entra( GetBaseAttackBonus( oEl ) + GetAbilityModifier( ABILITY_STRENGTH, oEl ), GetAC( OBJECT_SELF ) );
+    int nPega = IA_entra( GetBaseAttackBonus( oEl ) + RDO_modAtaque( oEl ), GetAC( OBJECT_SELF ) );
     int nCuesta = nFalla * nPega * IA_golpe( oEl ) / 400;
     int nGana = ( GetHitDice( OBJECT_SELF ) + 1 ) / 2 * 7 / 2 *
-                IA_entra( GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_DEXTERITY ), GetAC( oEl ) ) / 20;
+                IA_entra( GetBaseAttackBonus( OBJECT_SELF ) + RDO_modTiro( OBJECT_SELF, OBJECT_INVALID ), GetAC( oEl ) ) / 20;
     if( GetCurrentHitPoints() * 2 < GetMaxHitPoints() ) // herido: sacarselo de encima vale mas
         nGana *= 2;
     if( nGana <= nCuesta || GetCurrentHitPoints() <= IA_golpe( oEl ) || !Random( 3 ) )
@@ -627,7 +628,7 @@ int IA_esconderse( object o ) {
     object oEl = IA_amenaza();
     int nCuesta = 0;
     if( GetIsObjectValid( oEl ) ) // me come un ataque de oportunidad al apartarme
-        nCuesta = IA_entra( GetBaseAttackBonus( oEl ) + GetAbilityModifier( ABILITY_STRENGTH, oEl ), GetAC( OBJECT_SELF ) ) *
+        nCuesta = IA_entra( GetBaseAttackBonus( oEl ) + RDO_modAtaque( oEl ), GetAC( OBJECT_SELF ) ) *
                   IA_golpe( oEl ) / 20;
     // gana: el golpe desde oculto (furtivo si tiene) y, herido, que no le peguen
     int nGana = IA_golpe( OBJECT_SELF );
@@ -654,7 +655,7 @@ int IA_dote( object o ) {
         return FALSE;
     float d = GetDistanceToObject( o );
     if( f & ( 16 | 32 ) ) {
-        int bFacil = IA_entra( GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_STRENGTH ), GetAC( o ) ) >= 9;
+        int bFacil = IA_entra( GetBaseAttackBonus( OBJECT_SELF ) + RDO_modAtaque( OBJECT_SELF ), GetAC( o ) ) >= 9;
         if( f & 16 )
             IA_modo( ACTION_MODE_RAPID_SHOT, bFacil );
         if( f & 32 )
@@ -807,7 +808,7 @@ int IA_zonaBuscando( location lDest ) {
         }
         if( VectorMagnitude( b - c ) <= r ) { // lo que busca esta adentro
             int nPega = IA_ataques( OBJECT_SELF ) * IA_golpe( OBJECT_SELF ) *
-                IA_entra( GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_STRENGTH ), 15 ) / 20;
+                IA_entra( GetBaseAttackBonus( OBJECT_SELF ) + RDO_modAtaque( OBJECT_SELF ), 15 ) / 20;
             int nCosto = IA_costoCruzar( i, nPega, OBJECT_INVALID );
             if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 8 )
                 nCosto /= 2;

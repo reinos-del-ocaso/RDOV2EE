@@ -299,7 +299,7 @@ int IA_atacar( object o, int nPiso, int nEscudo ) {
 int IA_valorArma( object o ) {
     object w = GetItemInSlot( INVENTORY_SLOT_RIGHTHAND );
     int bDist = GetIsObjectValid( w ) && GetWeaponRanged( w );
-    int nMod = GetAbilityModifier( bDist ? ABILITY_DEXTERITY : ABILITY_STRENGTH );
+    int nMod = RDO_modAtaque( OBJECT_SELF );
     int nDano = IA_golpe( OBJECT_SELF ); // sin arma en la mano: garras, mordisco
     if( GetIsObjectValid( w ) ) {
         int nBase = GetBaseItemType( w );
@@ -341,7 +341,7 @@ int IA_apartarse( object o, int nMejor ) {
     int nHuidas = GetLocalInt( OBJECT_SELF, "RDOhuidas" );
     if( GetIsObjectValid( a ) && nHuidas < 2 && !IA_trabado() && nMejor < GetCurrentHitPoints( o ) ) {
         int nRecibo = IA_ataques( a ) * IA_golpe( a ) *
-            IA_entra( GetBaseAttackBonus( a ) + GetAbilityModifier( ABILITY_STRENGTH, a ), GetAC( OBJECT_SELF ) ) / 20;
+            IA_entra( GetBaseAttackBonus( a ) + RDO_modAtaque( a ), GetAC( OBJECT_SELF ) ) / 20;
         if( nRecibo * 3 >= GetCurrentHitPoints( OBJECT_SELF ) && Random( 2 ) ) {
             SetLocalInt( OBJECT_SELF, "RDOhuidas", nHuidas + 1 );
             ClearAllActions();

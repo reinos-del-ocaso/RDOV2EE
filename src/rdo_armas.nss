@@ -3,6 +3,8 @@
 // La usa la IA (j_inc_generic_ai): el de distancia dispara mientras no tenga a nadie encima; el de cuerpo a cuerpo,
 // solo si esta inmovilizado y no llega (nw_c2_defaultb lo hace reaccionar al hechizo).
 
+#include "rdo_atq_inc"
+
 // bonificador del arma: foco + el mayor entre mejora y ataque
 int RDO_bonoArma( object oArma ) {
     int nBono = 0;
@@ -70,8 +72,9 @@ void main() {
                 if( RDO_hayMunicion( nBase ) ) {
                     if( RDO_danoDisparo( oItem ) > GetLocalInt( OBJECT_SELF, "RDOdanoArco" ) )
                         SetLocalInt( OBJECT_SELF, "RDOdanoArco", RDO_danoDisparo( oItem ) );
-                    if( nDes + RDO_bonoArma( oItem ) > nDist )
-                        nDist = nDes + RDO_bonoArma( oItem );
+                    int nTira = RDO_modTiro( OBJECT_SELF, oItem ) + RDO_bonoArma( oItem );
+                    if( nTira > nDist )
+                        nDist = nTira;
                 }
             } else {
                 SetLocalInt( OBJECT_SELF, "RDOmano", TRUE );
