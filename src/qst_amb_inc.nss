@@ -209,8 +209,10 @@ string AMB_resrefMercenario( int nCr ) {
 
 // Marca el area como ocupada (sin spawn ni refuerzos) y crea los mercenarios; QST_deshacerZona la deja como estaba.
 // Devuelve cuantos se crearon.
-int AMB_crearMercenarios( object area, string sId, location lPc, int nCr );
-int AMB_crearMercenarios( object area, string sId, location lPc, int nCr ) {
+location AMB_enSuelo( location lPc, float fAdel, float fLado, float fGiro );
+// bJunto (carreta rota): lPc es la carreta y nacen a su lado, no delante del PJ
+int AMB_crearMercenarios( object area, string sId, location lPc, int nCr, int bJunto = FALSE );
+int AMB_crearMercenarios( object area, string sId, location lPc, int nCr, int bJunto = FALSE ) {
     SetLocalString( area, "QSTid", sId );
     SetLocalInt( area, "QSTcrOrig", GetLocalInt( area, RS_crArea_PN ) );
     SetLocalInt( area, "QSTftaOrig", GetLocalInt( area, RS_factorTransitoArea_PN ) );
@@ -225,7 +227,9 @@ int AMB_crearMercenarios( object area, string sId, location lPc, int nCr ) {
         float fDist = 15.0 + 3.0 * IntToFloat( i );
         float fLado = i % 2 == 0 ? -3.0 : 4.0;
         string sRes = AMB_resrefMercenario( nCr );
-        object c = CreateObject( OBJECT_TYPE_CREATURE, sRes, Location_createRelative( lPc, fDist, fLado, 180.0 ), FALSE, RS_CRIATURA_TAG );
+        location lAqui = bJunto ? AMB_enSuelo( lPc, i < 2 ? 3.0 : -3.0, i % 2 == 0 ? 2.0 : -2.0, 0.0 )
+            : Location_createRelative( lPc, fDist, fLado, 180.0 );
+        object c = CreateObject( OBJECT_TYPE_CREATURE, sRes, lAqui, FALSE, RS_CRIATURA_TAG );
         if( !GetIsObjectValid( c ) ) {
             WriteTimestampedLogEntry( "QST: mercader ambulante: no existe el blueprint " + sRes );
             continue;

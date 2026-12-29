@@ -643,6 +643,27 @@ void CAR_apagar( object o ) {
     AssignCommand( o, ClearAllActions( TRUE ) );
 }
 
+// Los PJ que cargan algo lo sueltan donde estan
+void CAR_soltarPJ( object area );
+void CAR_soltarPJ( object area ) {
+    int i;
+    for( i = 0; i < CAR_COSAS; i++ )
+        if( GetLocalInt( area, CAR_k( i ) + "e" ) == CAR_LLEVADA && GetIsPC( GetLocalObject( area, CAR_k( i ) + "p" ) ) )
+            CAR_soltar( area, i );
+}
+
+// Queda algun PJ (vivo o caido) en el area
+int CAR_hayPJ( object area );
+int CAR_hayPJ( object area ) {
+    object pc = GetFirstPC();
+    while( GetIsObjectValid( pc ) ) {
+        if( GetArea( pc ) == area && !GetIsDM( pc ) )
+            return TRUE;
+        pc = GetNextPC();
+    }
+    return FALSE;
+}
+
 // Saca la escena sin humo ni despedida (huida o matanza): las cosas desaparecen, la carreta queda nDura segundos
 void CAR_cerrarEscena( object area, int nDura );
 void CAR_cerrarEscena( object area, int nDura ) {
@@ -712,14 +733,14 @@ void CAR_huir( object area ) {
     }
     CAR_penalizar( area, "Los de la carreta huyeron: no pudiste protegerlos." );
     AMB_log( area, "carreta rota: huyeron en panico" );
-    SetLocalInt( area, "CARfase", 2 );
-    CAR_cerrarEscena( area, 120 );
+    CAR_soltarPJ( area );
+    SetLocalInt( area, "CARfase", 4 ); // la carreta y las cosas quedan hasta que salgan del area
 }
 
-// Rechazaron la ayuda y ya no miran: se oye el grito y desaparece toda la caravana
+// Rechazaron la ayuda y ya no miran: se oye el grito y mueren todos (quedan los cuerpos y la carreta)
 void CAR_matanza( object area );
 void CAR_matanza( object area ) {
-    SetLocalInt( area, "CARfase", 2 );
+    SetLocalInt( area, "CARfase", 4 );
     int nCr = GetLocalInt( area, "CARgrupo" );
     int i;
     for( i = 0; i < 6; i++ )
@@ -740,11 +761,11 @@ void CAR_matanza( object area ) {
             AssignCommand( w, SpeakString( "¡¡AAAHHH!!", TALKVOLUME_SHOUT ) );
         CAR_apagar( w );
         SetPlotFlag( w, FALSE );
-        AssignCommand( w, SetIsDestroyable( TRUE, FALSE, FALSE ) );
-        DestroyObject( w, 3.0 ); // unos segundos para que salga el grito
+        SetImmortal( w, FALSE );
+        AssignCommand( w, SetIsDestroyable( FALSE, FALSE, FALSE ) ); // quedan los cuerpos
+        ApplyEffectToObject( DURATION_TYPE_INSTANT, SupernaturalEffect( EffectDeath( FALSE, FALSE ) ), w );
     }
     AMB_log( area, "carreta rota: rechazada, murieron todos" );
-    CAR_cerrarEscena( area, 3 ); // tambien la carreta y la carga
 }
 
 /////////////////////////////////////// ofrecimiento //////////////////////////////////////////
@@ -799,6 +820,35 @@ void CAR_onNui() {
     }
 }
 
+// Mataron al mercader: los guardias salen corriendo; la carreta y las cosas quedan hasta que no haya PJ en el area (fase 4)
+void CAR_sinLider( object area );
+void CAR_sinLider( object area ) {
+    location lCentro = GetLocation( GetLocalObject( area, "CARcarreta" ) );
+    int i, nFrase = Random( 10 );
+    CAR_soltarPJ( area );
+    for( i = 1; i < 5; i++ ) {
+        object w = CAR_trabajador( area, i );
+        if( !GetIsObjectValid( w ) )
+            continue;
+        int k = GetLocalInt( w, "CARlleva" ) - 1;
+        if( k >= 0 )
+            CAR_soltar( area, k );
+        CAR_apagar( w );
+        float fAng = 72.0 * IntToFloat( i );
+        vector v = GetPositionFromLocation( lCentro ) + Vector( 40.0 * cos( fAng ), 40.0 * sin( fAng ), 0.0 );
+        AssignCommand( w, SpeakString( CAR_frasePanico( ( nFrase + 3 * i ) % 10 ) ) );
+        AssignCommand( w, ActionMoveToLocation( Location( area, v, fAng ), TRUE ) );
+        SetPlotFlag( w, FALSE );
+        SetImmortal( w, TRUE );
+        AssignCommand( w, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+        DestroyObject( w, 7.0 );
+    }
+    CAR_penalizar( area, "El mercader murió: la carreta se ha perdido." );
+    AMB_log( area, "carreta rota: murio el mercader, los guardias huyen" );
+    SetLocalInt( area, "CARsigue", TRUE ); // los atacantes siguen con el pulso
+    SetLocalInt( area, "CARfase", 4 );
+}
+
 // Cada segundo. OBJECT_SELF = area.
 void CAR_pulso( string sId ) {
     object area = OBJECT_SELF;
@@ -808,8 +858,39 @@ void CAR_pulso( string sId ) {
     int nFase = GetLocalInt( area, "CARfase" ); // 0 ofrece, 1 ataque, 2 terminado, 3 rechazado
     if( nFase == 2 )
         return;
+    if( nFase == 4 ) { // terminado sin exito: la escena se limpia cuando no queda ningun PJ en el area
+        if( !CAR_hayPJ( area ) ) {
+            int c;
+            for( c = 0; c < 5; c++ ) { // cuerpos
+                object w = c == 0 ? npc : GetLocalObject( area, "QSTc" + IntToString( c - 1 ) );
+                if( !GetIsObjectValid( w ) )
+                    continue;
+                AssignCommand( w, SetIsDestroyable( TRUE, FALSE, FALSE ) );
+                SetPlotFlag( w, FALSE );
+                DestroyObject( w, 0.5 );
+            }
+            CAR_cerrarEscena( area, 0 );
+            return;
+        }
+        AssignCommand( area, DelayCommand( 1.0, CAR_pulso( sId ) ) );
+        int j;
+        for( j = 0; GetLocalInt( area, "CARsigue" ) && j < GetLocalInt( area, "CARen" ); j++ ) { // los ladrones se llevan lo que puedan
+            object e = GetLocalObject( area, "CARe" + IntToString( j ) );
+            if( !GetIsObjectValid( e ) || GetIsDead( e ) ) {
+                int k = GetLocalInt( e, "CARlleva" ) - 1;
+                if( k >= 0 && GetLocalObject( area, CAR_k( k ) + "p" ) == e )
+                    CAR_soltar( area, k );
+            }
+            else if( GetLocalInt( e, "CARladron" ) )
+                CAR_ladron( area, e );
+            else
+                CAR_atacante( area, e );
+        }
+        return;
+    }
     if( !GetIsObjectValid( npc ) || GetIsDead( npc ) ) {
-        CAR_fallar( area, "El mercader murió: la carreta se ha perdido." );
+        CAR_sinLider( area );
+        AssignCommand( area, DelayCommand( 1.0, CAR_pulso( sId ) ) );
         return;
     }
     int nVacio = GetIsObjectValid( CAR_pjCercano( area, npc ) ) ? 0 : GetLocalInt( area, "CARvacio" ) + 1;
@@ -946,7 +1027,7 @@ void CAR_usarItem( object pc ) {
 void CAR_usar( object o, object pc );
 void CAR_usar( object o, object pc ) {
     object area = GetArea( o );
-    if( GetLocalString( area, "CARid" ) == "" || !GetIsPC( pc ) || GetIsDead( pc ) )
+    if( GetLocalString( area, "CARid" ) == "" || GetLocalInt( area, "CARfase" ) == 4 || !GetIsPC( pc ) || GetIsDead( pc ) )
         return;
     int k = GetLocalInt( pc, "CARlleva" ) - 1;
     if( k >= 0 && ( GetLocalObject( area, CAR_k( k ) + "p" ) != pc || GetLocalInt( area, CAR_k( k ) + "e" ) != CAR_LLEVADA ) )
@@ -1125,7 +1206,7 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
     if( nNivel > CAR_NIVEL_MAX )
         nNivel = CAR_NIVEL_MAX;
     // los guardias son flojos a proposito: CR de los ladrones (grupo -3)
-    int n = AMB_crearMercenarios( area, sId, lPc, nNivel > 4 ? nNivel - 3 : 1 );
+    int n = AMB_crearMercenarios( area, sId, lCarreta, nNivel > 4 ? nNivel - 3 : 1, TRUE );
     if( n < 3 ) {
         AMB_log( area, "carreta rota: NO sale, solo se crearon " + IntToString( n ) + " guardias" );
         QST_deshacerZona( area, TRUE );
@@ -1160,8 +1241,6 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
             if( nEv != EVENT_SCRIPT_CREATURE_ON_DEATH && nEv != EVENT_SCRIPT_CREATURE_ON_DIALOGUE )
                 SetEventScript( c, nEv, "" );
         AssignCommand( c, ClearAllActions( TRUE ) );
-        // nacen delante del PJ (AMB_crearMercenarios): van directo junto a la carreta
-        AssignCommand( c, ActionJumpToLocation( AMB_enSuelo( lCarreta, i < 2 ? 3.0 : -3.0, i % 2 == 0 ? 2.0 : -2.0, 0.0 ) ) );
     }
     SetName( npc, "Mercader" );
     AMB_sinIA( npc, "" );
@@ -1188,6 +1267,7 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
     DeleteLocalInt( area, "CARarreglada" );
     DeleteLocalInt( area, "CARjefeHecho" );
     DeleteLocalInt( area, "CARllamo" );
+    DeleteLocalInt( area, "CARsigue" );
     SetLocalInt( area, "CARgrupo", nNivel );
     SetLocalInt( area, "CARtipo", Random( 4 ) );
     DeleteLocalFloat( area, "CARavance" );
