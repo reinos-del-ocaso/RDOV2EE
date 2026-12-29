@@ -846,8 +846,9 @@ void IA_lanzar( int nSpell, object o ) {
 int IA_aptitud( object o ) {
     IA_aprender();
     string s = GetLocalString( OBJECT_SELF, "RDOiaApt" );
-    if( s == "" || GetLocalInt( OBJECT_SELF, "RDOapt" ) || GetDistanceToObject( o ) <= 3.0 )
+    if( s == "" || GetLocalInt( OBJECT_SELF, "RDOapt" ) )
         return FALSE;
+    int bCerca = GetDistanceToObject( o ) <= 3.0; // trabado solo lo que sale de uno (conos, alientos, pulsos) o es de toque
     int nHD = GetHitDice( OBJECT_SELF ), nVida = GetCurrentHitPoints( o ), nGrupo = IA_grupo( o );
     int nMejor = -1, nValorMejor = 0, p = FindSubString( s, "," );
     while( p > 0 ) {
@@ -855,6 +856,8 @@ int IA_aptitud( object o ) {
         s = GetStringRight( s, GetStringLength( s ) - p - 1 );
         p = FindSubString( s, "," );
         IA_datos( nSpell );
+        if( bCerca && !gSale && !GetLocalInt( GetModule(), "IAk" + IntToString( nSpell ) ) )
+            continue;
         int nCuantos = gArea ? IA_medios( nGrupo, o ) : 2; // en medios blancos
         if( nCuantos <= 0 || !GetHasSpell( nSpell ) || !IA_sirve( nSpell, o ) )
             continue;

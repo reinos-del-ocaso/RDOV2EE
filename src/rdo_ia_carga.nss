@@ -59,6 +59,7 @@ void IA_d( int nSpell, int d, int t, int n, int s, int a, int m, int f ) {
              GetStringLeft( sNombre, 5 ) == "Gaze_" )
         nSale = 1;
     SetLocalInt( oMod, "IAp" + k, nSale );
+    SetLocalInt( oMod, "IAk" + k, Get2DAString( "spells", "Range", nSpell ) == "T" ); // de toque
     if( !nSale && sForma == "sphere" && Get2DAString( "spells", "Range", nSpell ) != "P" ) // radio de las areas que se apuntan: se pueden tirar pasando al blanco
         SetLocalFloat( oMod, "IAr" + k, StringToFloat( Get2DAString( "spells", "TargetSizeX", nSpell ) ) );
 }
