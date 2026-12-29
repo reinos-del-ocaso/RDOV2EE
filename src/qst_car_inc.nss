@@ -237,7 +237,29 @@ void CAR_atacar( object o, object oBlanco ) {
 
 void CAR_ir( object o, location l, int bCorre );
 void CAR_ir( object o, location l, int bCorre ) {
-    if( GetCurrentAction( o ) != ACTION_MOVETOPOINT ) {
+    // se llama una vez por segundo: si no avanza, a los 2 s rodea y a los 4 s salta un tramo
+    vector p = GetPosition( o );
+    vector d = GetPositionFromLocation( l ) - p;
+    d.z = 0.0;
+    int n = VectorMagnitude( p - Vector( GetLocalFloat( o, "CARux" ), GetLocalFloat( o, "CARuy" ), p.z ) ) < 0.5 ?
+        GetLocalInt( o, "CARtrab" ) + 1 : 0;
+    SetLocalFloat( o, "CARux", p.x );
+    SetLocalFloat( o, "CARuy", p.y );
+    if( n >= 4 ) {
+        float fPaso = VectorMagnitude( d ) < 5.0 ? VectorMagnitude( d ) : 5.0;
+        AssignCommand( o, ClearAllActions( TRUE ) );
+        AssignCommand( o, ActionJumpToLocation( Location( GetArea( o ), p + VectorNormalize( d ) * fPaso, GetFacing( o ) ) ) );
+        n = 0;
+    }
+    else if( n == 2 ) {
+        vector v = VectorNormalize( d );
+        float fLado = Random( 2 ) ? 3.5 : -3.5;
+        AssignCommand( o, ClearAllActions( TRUE ) );
+        AssignCommand( o, ActionMoveToLocation( Location( GetArea( o ), p + Vector( -v.y * fLado, v.x * fLado, 0.0 ), GetFacing( o ) ), bCorre ) );
+        AssignCommand( o, ActionMoveToLocation( l, bCorre ) );
+    }
+    SetLocalInt( o, "CARtrab", n );
+    if( n != 2 && GetCurrentAction( o ) != ACTION_MOVETOPOINT ) {
         AssignCommand( o, ClearAllActions( TRUE ) );
         AssignCommand( o, ActionMoveToLocation( l, bCorre ) );
     }
@@ -396,34 +418,41 @@ int CAR_defensor( object area, object w, int i, int bArreglada ) {
     if( i > 0 ) {
         e = GetLastHostileActor( w );
         if( !GetIsObjectValid( e ) || GetIsDead( e ) || GetArea( e ) != area || GetDistanceBetween( w, e ) > CAR_VE_LADRON
+            || ( bArreglada && GetAttackTarget( e ) != w ) // a cargar: solo se defienden del que los esta atacando
             || ( GetIsPC( e ) && GetAttackTarget( e ) != w ) ) // un conjuro de area de quien ayuda no cuenta
             e = OBJECT_INVALID;
     }
     if( !GetIsObjectValid( e ) ) {
         e = CAR_enemigo( area, w, FALSE );
-        if( GetIsObjectValid( e ) && GetDistanceBetween( w, e ) > ( i > 0 ? CAR_EN_LA_CARA : CAR_AMENAZA ) )
+        if( GetIsObjectValid( e ) && GetDistanceBetween( w, e ) > ( i > 0 || bArreglada ? CAR_EN_LA_CARA : CAR_AMENAZA ) )
             e = OBJECT_INVALID;
     }
-    if( !GetIsObjectValid( e ) && i > 0 )
+    if( !GetIsObjectValid( e ) && i > 0 && !bArreglada )
         e = CAR_ladronDe( area, w );
     if( GetIsObjectValid( e ) ) {
         if( k >= 0 )
             CAR_soltar( area, k );
+        DeleteLocalInt( w, "CARobj" ); // libera la cosa que iba a buscar
         if( i > 0 ) // el mercader no pelea
             CAR_atacar( w, e );
         return FALSE;
     }
     location lCarreta = GetLocation( GetLocalObject( area, "CARcarreta" ) );
+    // el punto de la carreta del lado del que viene (el centro esta ocupado y se trababan)
+    vector vC = GetPositionFromLocation( lCarreta );
+    vector vL = GetPosition( w ) - vC;
+    vL.z = 0.0;
+    location lJunto = Location( area, vC + VectorNormalize( vL ) * 3.5, 0.0 );
     if( k >= 0 ) { // lleva algo: a la carreta
         SetLocalLocation( area, CAR_k( k ) + "l", GetLocation( w ) );
-        if( GetDistanceBetweenLocations( GetLocation( w ), lCarreta ) <= 4.0 ) {
+        if( GetDistanceBetweenLocations( GetLocation( w ), lCarreta ) <= 6.0 ) {
             if( bArreglada )
                 CAR_cargar( area, k );
             else
                 CAR_soltar( area, k );
         }
         else
-            CAR_ir( w, lCarreta, FALSE );
+            CAR_ir( w, lJunto, bArreglada );
         return FALSE;
     }
     // con la carreta arreglada cargan todo; antes, solo los guardias traen de vuelta lo que quedo lejos
@@ -437,7 +466,7 @@ int CAR_defensor( object area, object w, int i, int bArreglada ) {
             if( !bArreglada && GetDistanceBetweenLocations( GetLocation( o ), lCarreta ) <= 8.0 )
                 continue;
             object r = GetLocalObject( area, CAR_k( n ) + "r" );
-            if( GetIsObjectValid( r ) && r != w && !GetIsDead( r ) )
+            if( GetIsObjectValid( r ) && r != w && !GetIsDead( r ) && GetLocalInt( r, "CARobj" ) == n + 1 )
                 continue;
             if( GetDistanceBetween( w, o ) < fMejor ) {
                 fMejor = GetDistanceBetween( w, o );
@@ -446,7 +475,8 @@ int CAR_defensor( object area, object w, int i, int bArreglada ) {
         }
         if( nMejor >= 0 ) {
             SetLocalObject( area, CAR_k( nMejor ) + "r", w );
-            if( fMejor <= 2.0 )
+            SetLocalInt( w, "CARobj", nMejor + 1 );
+            if( fMejor <= 2.5 )
                 CAR_levantar( area, w, nMejor );
             else
                 CAR_ir( w, GetLocation( GetLocalObject( area, CAR_k( nMejor ) + "o" ) ), TRUE );
@@ -455,8 +485,8 @@ int CAR_defensor( object area, object w, int i, int bArreglada ) {
     }
     if( bArreglada )
         return FALSE;
-    if( GetDistanceBetweenLocations( GetLocation( w ), lCarreta ) > 4.0 ) {
-        CAR_ir( w, lCarreta, TRUE );
+    if( GetDistanceBetweenLocations( GetLocation( w ), lCarreta ) > 5.0 ) {
+        CAR_ir( w, lJunto, TRUE );
         return FALSE;
     }
     if( GetCurrentAction( w ) != ACTION_WAIT ) {
@@ -977,6 +1007,11 @@ void CAR_pulso( string sId ) {
             SetObjectVisualTransform( GetLocalObject( area, "CARcarreta" ), OBJECT_VISUAL_TRANSFORM_ROTATE_X, 0.0 );
             AssignCommand( npc, SpeakString( "¡La rueda ya está! ¡Carguen todo, rápido!" ) );
             CAR_aviso( area, "La carreta está arreglada: hay que cargar las cosas." );
+            for( i = 0; i < 5; i++ ) { // todos dejan lo que hacian y van a cargar
+                object w = CAR_trabajador( area, i );
+                if( GetIsObjectValid( w ) )
+                    AssignCommand( w, ClearAllActions( TRUE ) );
+            }
         }
         else if( FloatToInt( fAntes * 4.0 ) != FloatToInt( fAhora * 4.0 ) )
             CAR_aviso( area, "Arreglo de la carreta: " + IntToString( 25 * FloatToInt( fAhora * 4.0 ) ) + " %." );
