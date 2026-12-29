@@ -89,6 +89,7 @@ void RestMeUp( int initialDamage ) {
 
         // Control de clerigos
         ClericControl_onRest( subject ); // Si, esto es solo para PJs
+        ExecuteScript( "rdo_dogma", subject ); // (12/2026) un solo libro de dogma
 
         //RdlC_penaPorDormirConArmadura(subject);
     }
