@@ -28,9 +28,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
     int nRounds;
     effect eStun = EffectDazed(); // (12/2026) como nauseado: se mueve, pero no ataca ni lanza conjuros
     effect eBlind = EffectBlindness(); // aparte, para que valga aunque sea inmune al atontamiento
-    // nausea: se aplica a todos; el atontamiento de arriba solo refuerza a quien no es inmune
-    effect eNausea = EffectLinkEffects(EffectRunScript("", "", "rdo_nausea", 0.5),
-                                       EffectLinkEffects(EffectSpellFailure(100), EffectAttackDecrease(20)));
+    effect eSlow = EffectSlow(); // para los inmunes al atontamiento
     effect eVis = EffectVisualEffect(VFX_IMP_DAZED_S);
     effect eFind;
     object oTarget;
@@ -58,7 +56,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eVis, oTarget));
                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eStun, oTarget, RoundsToSeconds(nRounds),FALSE));
                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eBlind, oTarget, RoundsToSeconds(nRounds),FALSE));
-                   DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eNausea, oTarget, RoundsToSeconds(nRounds),FALSE));
+                   if (GetIsImmune(oTarget, IMMUNITY_TYPE_DAZED) || GetIsImmune(oTarget, IMMUNITY_TYPE_MIND_SPELLS))
+                       DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eSlow, oTarget, RoundsToSeconds(nRounds),FALSE));
                }
             }
         }
