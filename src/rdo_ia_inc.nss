@@ -260,6 +260,49 @@ void IA_rodear( object o, location l ) {
         ActionMoveToLocation( l, TRUE );
 }
 
+// Decision ante una zona: se toma una vez y se sostiene mientras esa zona exista (sin esto entraba, salia y volvia a
+// entrar, y se le podia pegar gratis). 1 = atacar de lejos, 2 = entrar igual, 3 o mas = esperando en el borde.
+int IA_decidido( int i ) {
+    string k = IntToString( i );
+    if( GetLocalObject( OBJECT_SELF, "RDOzDo" + k ) != GetLocalObject( GetArea( OBJECT_SELF ), "RDOzO" + k ) )
+        return 0;
+    return GetLocalInt( OBJECT_SELF, "RDOzD" + k );
+}
+
+void IA_decidir( int i, int nDecision ) {
+    string k = IntToString( i );
+    SetLocalObject( OBJECT_SELF, "RDOzDo" + k, GetLocalObject( GetArea( OBJECT_SELF ), "RDOzO" + k ) );
+    SetLocalInt( OBJECT_SELF, "RDOzD" + k, nDecision );
+}
+
+// o esta metido en la zona i: solo se llega entrando. Devuelve 0 = entra (sigue como si no hubiera zona),
+// 1 = turno resuelto aca, 2 = ataca de lejos con conjuros (lo resuelve su perfil)
+int IA_anteZona( object o, int i, location lBorde ) {
+    int d = IA_decidido( i );
+    if( !d ) {
+        int bLejos = GetLocalInt( OBJECT_SELF, "RDOarma" ) || GetStringLength( GetLocalString( OBJECT_SELF, "RDOiaConj" ) ) > 1;
+        if( bLejos && Random( 5 ) )
+            d = 1;
+        else
+            d = GetCurrentHitPoints() * 10 > GetMaxHitPoints() * 6 && Random( 3 ) ? 2 : 3;
+        IA_decidir( i, d );
+    }
+    if( d == 2 )
+        return 0;
+    if( d == 1 ) {
+        if( !GetLocalInt( OBJECT_SELF, "RDOarma" ) )
+            return 2;
+        ClearAllActions();
+        ActionEquipMostDamagingRanged( o );
+        ActionAttack( o );
+        return 1;
+    }
+    IA_decidir( i, d > 3 ? 2 : d + 1 ); // espera dos turnos; si sigue adentro, entra
+    ClearAllActions();
+    ActionMoveToLocation( lBorde, TRUE );
+    return 1;
+}
+
 // TRUE si la zona ya se ocupo del turno: salir (siempre primero) o rodear para llegar a o
 int IA_zona( object o ) {
     object oArea = GetArea( OBJECT_SELF );
@@ -286,23 +329,44 @@ int IA_zona( object o ) {
             float bx = ( b.x - c.x ) * f.x + ( b.y - c.y ) * f.y, by = ( b.x - c.x ) * l.x + ( b.y - c.y ) * l.y;
             float fLadoA = ax < 0.0 ? -1.0 : 1.0;
             if( fabs( ax ) <= fFondo + 0.5 && fabs( ay ) <= fAncho + 0.5 ) { // adentro: salir por la cara mas cercana
+                if( IA_decidido( i ) == 2 )
+                    continue;
                 ClearAllActions();
                 ActionMoveToLocation( Location( oArea, a + f * ( fLadoA * ( fFondo + 2.0 ) - ax ), 0.0 ), TRUE );
                 return TRUE;
             }
+            if( fabs( bx ) <= fFondo + 0.5 && fabs( by ) <= fAncho + 0.5 ) { // el blanco esta adentro
+                int q = IA_anteZona( o, i, Location( oArea, c + l * ay + f * ( fLadoA * ( fFondo + 2.0 ) ), 0.0 ) );
+                if( q )
+                    return q == 1;
+                continue;
+            }
             if( ax * bx >= 0.0 ) // los dos del mismo lado: no la cruza
                 continue;
             float y = ay + ( by - ay ) * ax / ( ax - bx ); // por donde la cruzaria
-            if( fabs( y ) > fAncho + 0.5 || !Random( 10 ) || IA_cruzaIgual( fAncho ) )
+            if( fabs( y ) > fAncho + 0.5 || IA_decidido( i ) == 2 )
                 continue;
+            if( !IA_decidido( i ) && ( !Random( 10 ) || IA_cruzaIgual( fAncho ) ) ) {
+                IA_decidir( i, 2 );
+                continue;
+            }
+            IA_decidir( i, 4 ); // rodea: no vuelve a sortear
             float fPunta = y < 0.0 ? -1.0 : 1.0;
             IA_rodear( o, Location( oArea, c + l * ( fPunta * ( fAncho + 2.0 ) ) + f * ( fLadoA * 2.0 ), 0.0 ) );
             return TRUE;
         }
         if( VectorMagnitude( a - c ) <= r ) { // adentro: salir por el lado mas corto
+            if( IA_decidido( i ) == 2 )
+                continue;
             ClearAllActions();
             ActionMoveToLocation( Location( oArea, c + VectorNormalize( a - c ) * ( r + 2.0 ), 0.0 ), TRUE );
             return TRUE;
+        }
+        if( VectorMagnitude( b - c ) <= r ) { // el blanco esta adentro
+            int q = IA_anteZona( o, i, Location( oArea, c + VectorNormalize( a - c ) * ( r + 2.0 ), 0.0 ) );
+            if( q )
+                return q == 1;
+            continue;
         }
         vector d = b - a;
         float fLargo = VectorMagnitude( d );
@@ -310,15 +374,16 @@ int IA_zona( object o ) {
             continue;
         vector u = VectorNormalize( d );
         float t = ( c.x - a.x ) * u.x + ( c.y - a.y ) * u.y; // punto del camino mas cercano al centro
-        if( t <= 0.0 || t >= fLargo || VectorMagnitude( a + u * t - c ) > r )
-            continue;
-        if( !Random( 10 ) ) // siempre alguno lo intenta
+        if( t <= 0.0 || t >= fLargo || VectorMagnitude( a + u * t - c ) > r || IA_decidido( i ) == 2 )
             continue;
         vector lado = Vector( -u.y, u.x, 0.0 );
         if( ( a.x + u.x * t - c.x ) * lado.x + ( a.y + u.y * t - c.y ) * lado.y < 0.0 )
             lado = lado * -1.0;
-        if( IA_cruzaIgual( r ) )
+        if( !IA_decidido( i ) && ( !Random( 10 ) || IA_cruzaIgual( r ) ) ) { // siempre alguno lo intenta
+            IA_decidir( i, 2 );
             continue;
+        }
+        IA_decidir( i, 4 ); // rodea: no vuelve a sortear
         IA_rodear( o, Location( oArea, c + lado * ( r + 2.0 ), 0.0 ) );
         return TRUE;
     }
