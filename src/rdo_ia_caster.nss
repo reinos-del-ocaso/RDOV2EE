@@ -291,7 +291,7 @@ int IA_atacar( object o, int nPiso, int nEscudo ) {
     ClearAllActions();
     IA_datos( nMejor );
     IA_probado( nMejor, o );
-    ActionCastSpellAtObject( nMejor, o );
+    IA_lanzar( nMejor, o );
     return TRUE;
 }
 

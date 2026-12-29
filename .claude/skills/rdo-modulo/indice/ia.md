@@ -68,6 +68,7 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Al buscar a quien no ve (`IA_buscar`), `IA_zonaBuscando` tambien pesa las areas: sale de la que lo agarra; si el lugar esta adentro entra solo si compensa, tira un area desde afuera o se queda en el borde; si esta en el camino, rodea.
 - Marcas sobre el blanco: siempre con `RDO_marcar` (`rdo_marcas_inc`): las borra el blanco y `mod_onenter` limpia las guardadas.
 - Areas que salen del lanzador (`IAp` al cargar, `IA_medios`): conos, alientos, aullidos y miradas no se descuentan por agarrarlo; el pulso solo si el blanco esta a 5 m.
+- Area esferica que se apunta (`IAr` = radio) y agarraria al lanzador: la tira pasando al blanco (`IA_lanzar`, conjuros y aptitudes), si esta a 1,5 m o mas. Pulsos y areas de alcance personal salen del cuerpo y no se apuntan; rayos y cadena no lo agarran.
 - Pendiente (revision 29/12, sin corregir): las zonas lanzadas por criaturas no se anotan.
 
 ## Moral: huir es raro (29/12, sin probar en juego)

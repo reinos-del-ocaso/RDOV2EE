@@ -140,6 +140,7 @@ void IA_disparar( object o ) {
 
 // datos del conjuro, precalculados al cargar el modulo (rdo_ia_carga)
 int gDano10, gTope, gNeutral, gSalva, gArea, gMental, gFijo10, gNivel, gSale;
+float gRadio;
 
 void IA_datos( int nSpell ) {
     object oMod = GetModule();
@@ -153,6 +154,7 @@ void IA_datos( int nSpell ) {
     gFijo10 = GetLocalInt( oMod, "IAf" + k );
     gNivel = GetLocalInt( oMod, "IAl" + k );
     gSale = GetLocalInt( oMod, "IAp" + k );
+    gRadio = GetLocalFloat( oMod, "IAr" + k );
 }
 
 // Aprender mirando: no se consultan las inmunidades del blanco. Si el conjuro de control que le tire no le quedo puesto,
@@ -688,9 +690,9 @@ int IA_dote( object o ) {
 // medios blancos de un area (recien despues de IA_datos). IA_grupo descuenta que la propia area me agarre: lo que sale
 // de mi (conos, alientos, pulsos...) no me toca, y el pulso solo sirve si el blanco esta a su alcance.
 int IA_medios( int nGrupo, object o ) {
-    if( !gSale )
-        return nGrupo;
     float d = GetDistanceToObject( o );
+    if( !gSale ) // la que se apunta se tira detras del blanco y no me agarra
+        return gRadio > 0.0 && d >= 1.5 && d <= 6.0 ? nGrupo + 4 : nGrupo;
     if( gSale == 2 && d > 5.0 )
         return 0;
     return d <= 6.0 ? nGrupo + 4 : nGrupo;
@@ -698,6 +700,18 @@ int IA_medios( int nGrupo, object o ) {
 
 // Aptitudes sortilegas (aliento, escupitajo, aullido...). Se comparan con un turno de golpes; nunca con alguien encima,
 // despues 1d4 rondas sin otra, y con azar: aunque rindan no siempre, y aunque no rindan alguna vez.
+// tira un conjuro o aptitud ofensiva (recien despues de IA_datos). Si el area me agarraria, apunta pasando al blanco:
+// lo alcanza igual y yo quedo afuera.
+void IA_lanzar( int nSpell, object o ) {
+    float d = GetDistanceToObject( o );
+    if( gRadio > 0.0 && d >= 1.5 && d < gRadio + 0.5 ) {
+        vector v = GetPosition( o );
+        v = v + VectorNormalize( v - GetPosition( OBJECT_SELF ) ) * ( gRadio + 0.5 - d );
+        ActionCastSpellAtLocation( nSpell, Location( GetArea( o ), v, 0.0 ) );
+    } else
+        ActionCastSpellAtObject( nSpell, o );
+}
+
 int IA_aptitud( object o ) {
     IA_aprender();
     string s = GetLocalString( OBJECT_SELF, "RDOiaApt" );
@@ -742,7 +756,7 @@ int IA_aptitud( object o ) {
     ClearAllActions();
     IA_datos( nMejor );
     IA_probado( nMejor, o );
-    ActionCastSpellAtObject( nMejor, o );
+    IA_lanzar( nMejor, o );
     return TRUE;
 }
 

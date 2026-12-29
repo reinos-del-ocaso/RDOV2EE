@@ -19,11 +19,13 @@ void IA_d( int nSpell, int d, int t, int n, int s, int a, int m, int f ) {
     int nSale = 0;
     if( GetStringLeft( sNombre, 6 ) == "Pulse_" )
         nSale = 2;
-    else if( sForma == "cone" || sForma == "hcone" || GetStringLeft( sNombre, 5 ) == "Cone_" ||
+    else if( nSpell == SPELL_LIGHTNING_BOLT || nSpell == SPELL_CHAIN_LIGHTNING || sForma == "cone" || sForma == "hcone" || GetStringLeft( sNombre, 5 ) == "Cone_" ||
              GetStringLeft( sNombre, 14 ) == "Dragon_Breath_" || GetStringLeft( sNombre, 5 ) == "Howl_" ||
              GetStringLeft( sNombre, 5 ) == "Gaze_" )
         nSale = 1;
     SetLocalInt( oMod, "IAp" + k, nSale );
+    if( !nSale && sForma == "sphere" && Get2DAString( "spells", "Range", nSpell ) != "P" ) // radio de las areas que se apuntan: se pueden tirar pasando al blanco
+        SetLocalFloat( oMod, "IAr" + k, StringToFloat( Get2DAString( "spells", "TargetSizeX", nSpell ) ) );
 }
 
 // aptitudes de criatura: se reconocen por el nombre en spells.2da
