@@ -62,4 +62,4 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Invocar: vale segun la criatura (2 DG por nivel de conjuro) contra los DG propios; menos de 1/4 = 0.
 - Invisibles: `nw_c2_default6`/`b` anotan de donde vino el ataque; a menos de 5 m se pega sin ver (si sabe que esta) y avisa; los avisados guardan `RDOinv`, arqueros incluidos; el que lo ve avisa en su idioma (`rdo_ia_aviso`: ProcessOrc/Goblin, gnoll 19) y los suyos anotan el lugar.
 - Medido en simulador (29/12, melee vs 4 PJ, funciones del motor simuladas): decision vieja ~9000 instrucciones y ~630 llamadas; `rdo_ia_melee` ~700 y ~75.
-- Voces en `rdo_ia_voz` (guerra, aviso, huida; 6 frases cada una). Orcos/trasgos/gnolls: rugido o su idioma, nunca en claro; bestias: voz de su aspecto.
+- Voces en `rdo_ia_voz` (guerra, aviso, huida; 6 frases cada una). Orcos/trasgos/gnolls: rugido o su idioma, nunca en claro; sin idioma: solo rugido de guerra, sin aviso ni grito de huida.

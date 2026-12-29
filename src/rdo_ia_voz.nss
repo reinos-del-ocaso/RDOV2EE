@@ -1,6 +1,6 @@
 // rdo_ia_voz - (12/2026) Lo que grita una criatura. Local RDOvozTipo: 1 grito de guerra, 2 aviso de invisible, 3 huida.
-// Gente (humanos, elfos, enanos...): frases en castellano. Orcos, trasgos y gnolls: su grito o algo en su idioma, nunca en
-// claro. El resto, y los que no saben hablar: rugido / voz de su aspecto.
+// Gente (humanos, elfos, enanos...): frases en castellano. Orcos, trasgos, gnolls, reptilianos y gigantes: su grito o
+// algo en su idioma, nunca en claro. Sin idioma: solo rugen al atacar; ni avisan ni gritan al huir (la logica corre igual).
 #include "dmfi_voice_inc"
 
 string RDO_frase( int nTipo, int i ) {
@@ -44,10 +44,16 @@ void main() {
         nLengua = 5;
     else if( nRaza == RACIAL_TYPE_HUMANOID_GOBLINOID )
         nLengua = 6;
+    else if( nRaza == RACIAL_TYPE_HUMANOID_REPTILIAN )
+        nLengua = 7;
+    else if( nRaza == RACIAL_TYPE_GIANT )
+        nLengua = 18;
     int bGente = !nLengua && ( nRaza == RACIAL_TYPE_HUMAN || nRaza == RACIAL_TYPE_HALFELF || nRaza == RACIAL_TYPE_ELF ||
                  nRaza == RACIAL_TYPE_DWARF || nRaza == RACIAL_TYPE_HALFLING || nRaza == RACIAL_TYPE_GNOME || nRaza == RACIAL_TYPE_HALFORC );
-    if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) < 6 || ( !bGente && !nLengua ) )
-        PlayVoiceChat( nRugido );
+    if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) < 6 || ( !bGente && !nLengua ) ) {
+        if( nTipo == 1 ) // sin idioma no grita nada; solo el rugido al atacar
+            PlayVoiceChat( nRugido );
+    }
     else if( bGente )
         SpeakString( RDO_frase( nTipo, Random( 6 ) ) );
     else if( Random( 2 ) )
