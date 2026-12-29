@@ -1793,6 +1793,23 @@ int AI_EquipAndAttack()
             iRangedAttack = TRUE;
         }
     }
+    // (12/2026) RDO: el arma con la que mejor ataca (ver rdo_armas). Se revisa cada ronda, asi vuelve solo al liberarse.
+    int nArma = GetLocalInt(OBJECT_SELF, "RDOarma");
+    if(nArma)
+    {
+        int bTrabado = AI_GetAIHaveEffect(GlobalEffectEntangle);
+        effect eTraba = GetFirstEffect(OBJECT_SELF);
+        while(!bTrabado && GetIsEffectValid(eTraba))
+        {
+            bTrabado = GetEffectType(eTraba) == EFFECT_TYPE_CUTSCENEIMMOBILIZE;
+            eTraba = GetNextEffect(OBJECT_SELF);
+        }
+        if(GlobalRangeToNearestEnemy > fRange)
+        {
+            if(nArma == 2 || bTrabado) iRangedAttack = TRUE;
+        }
+        else if(bTrabado) iRangedAttack = FALSE;
+    }
     // Declare everything
     object oEquipped, oMainWeapon, oMainPossessor, oPrimary, oSecondary, oTwohanded, oGloves;
     int iPickUpDisarmed, iRanged, iShield, iValidAmmo, iStrength, iPrimaryNum, iPrimaryValue,

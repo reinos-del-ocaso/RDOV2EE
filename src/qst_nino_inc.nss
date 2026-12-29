@@ -870,6 +870,8 @@ object NIN_crear( object area, object pc, int nDist, int bDbg ) {
 // Entrada de un PJ a un area con spawn (RS_onPcEntersArea, via qst_nino_enter), antes de generar el spawn.
 void NIN_onEnter( object area, object pc );
 void NIN_onEnter( object area, object pc ) {
+    if( !QST_permitida( pc, 5, 5 ) )
+        return;
     if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) )
         return;
     // tira el primer PJ del grupo que entra a un area vacia (NIN_areaApta exige el area pasiva)

@@ -1,0 +1,22 @@
+// rdo_ia_aviso - (12/2026) OBJECT_SELF ve a un invisible (local RDOavisoA): lo grita a su manera (rdo_ia_voz) y los
+// suyos quedan sabiendo donde esta.
+void main() {
+    object o = GetLocalObject( OBJECT_SELF, "RDOavisoA" );
+    if( !GetIsObjectValid( o ) || GetLocalInt( OBJECT_SELF, "RDOaviso" ) || GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 2 )
+        return;
+    SetLocalInt( OBJECT_SELF, "RDOaviso", TRUE );
+    DelayCommand( 18.0, DeleteLocalInt( OBJECT_SELF, "RDOaviso" ) );
+    SetLocalInt( OBJECT_SELF, "RDOvozTipo", 2 );
+    ExecuteScript( "rdo_ia_voz", OBJECT_SELF );
+    int n;
+    for( n = 1; n <= 6; n++ ) {
+        object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, OBJECT_SELF, n );
+        if( !GetIsObjectValid( c ) || GetDistanceToObject( c ) > 20.0 )
+            break;
+        SetLocalInt( c, "RDOvisto", TRUE );
+        SetLocalLocation( c, "RDOvistoLoc", GetLocation( o ) );
+        SetLocalObject( c, "RDOinv", o );
+        if( !GetIsInCombat( c ) )
+            ExecuteScript( "nw_c2_default3", c ); // que se ponga en marcha
+    }
+}

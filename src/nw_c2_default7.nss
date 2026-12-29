@@ -45,7 +45,7 @@ void main()
     {
          SignalEvent(OBJECT_SELF, EventUserDefined(1007));
     }
-    if( !GetLocalInt( OBJECT_SELF, "RDOrevivido" ) )
+    if( !GetLocalInt( OBJECT_SELF, "RDOrevivido" ) && !GetLocalInt( OBJECT_SELF, "RDOescapo" ) )
         craft_drop_items(oKiller);
 
 /*  REMOVIDO por Inquisidor para evitar error de compilacion en el include "prc_inc_clsfunc" que tambien comente
@@ -56,5 +56,6 @@ void main()
 */
 
 
+    ExecuteScript("rdo_moral", OBJECT_SELF); // (12/2026) los aliados chequean la moral
     ExecuteScript("prc_npc_death", OBJECT_SELF);   // (12/2026) enganche del PRC8
 }

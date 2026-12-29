@@ -33,6 +33,7 @@
 #include "rdo_rehacer_inc"
 #include "rdo_prueba_inc"
 #include "rdo_nwnx_inc"
+#include "rdo_marcas_inc"
 
 // Prepara un personaje recien creado
 void prepararPersonajeNivel1(object oPC);
@@ -73,6 +74,7 @@ void main()
     // Control de intercambio de bienes
     RDO_lugarEntrar( oPC ); // (12/2026) descarta la ubicacion de antes de un reinicio
     CIB_onClientEnter( oPC );
+    RDO_limpiarMarcas( oPC ); // (12/2026) marcas de la IA que quedaron guardadas en el personaje
 
     if( GetIsPC(oPC) && !GetIsDM(oPC) ) {
         if( !RDO_nombreIlegal( GetName( oPC ) ) )

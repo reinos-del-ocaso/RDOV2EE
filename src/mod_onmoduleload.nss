@@ -48,6 +48,7 @@
 
 void main()
 {
+    DelayCommand( 3.0, ExecuteScript( "rdo_ia_carga", GetModule() ) ); // (12/2026) datos de la IA, una sola vez
    if (GetGameDifficulty() ==  GAME_DIFFICULTY_CORE_RULES || GetGameDifficulty() ==  GAME_DIFFICULTY_DIFFICULT)
    {
         // * Setting the switch below will enable a seperate Use Magic Device Skillcheck for

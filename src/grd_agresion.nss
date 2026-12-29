@@ -41,11 +41,11 @@ void main() {
     if( !GetIsPC( pc ) || GetIsDM( pc ) || GetIsDMPossessed( pc ) )
         return;
     if( !bGuardia ) { // civil muerto: solo infamia
-        INF_sumarCiudad( pc, GRD_infamiaDeArea( GetArea( OBJECT_SELF ) ), INF_PVP_MIN + Random( INF_PVP_VAR + 1 ) );
+        INF_sumarMuerte( pc, OBJECT_SELF, GRD_infamiaDeArea( GetArea( OBJECT_SELF ) ), INF_PVP_MIN + Random( INF_PVP_VAR + 1 ) );
         return;
     }
     if( bMato )
-        INF_sumarCiudad( pc, INF_ciudadDeGuardia( OBJECT_SELF ), INF_PVP_MIN + Random( INF_PVP_VAR + 1 ) );
+        INF_sumarMuerte( pc, OBJECT_SELF, INF_ciudadDeGuardia( OBJECT_SELF ), INF_PVP_MIN + Random( INF_PVP_VAR + 1 ) );
     string sCiudad = GRD_ciudad( GetArea( OBJECT_SELF ) );
     int nAhora = GRD_ahora();
     int bEnPelea = GetLocalInt( pc, "GRDagr" + sCiudad ) > nAhora;

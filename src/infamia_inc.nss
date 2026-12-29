@@ -130,6 +130,76 @@ void INF_sumar( object oPC, int nDelta ) {
     INF_sumarCiudad( oPC, "tob", nDelta );
 }
 
+/////////////////////////////// muertes por accidente ///////////////////////////////
+
+// (12/2026) Una muerte por un conjuro de area que tambien alcanzo a enemigos (bola de fuego en plena pelea) cuenta poco.
+const int   INF_ACCIDENTE_PCT  = 20;   // % de la pena
+const int   INF_AREA_SEG       = 30;   // cuanto dura el recuerdo del ultimo conjuro de area (las nubes persisten)
+const float INF_AREA_ALCANCE   = 30.0; // del punto del conjuro a la victima (rayos y conos)
+const float INF_AREA_VECINOS   = 10.0; // de la victima a los otros alcanzados
+
+int INF_ahora();
+int INF_ahora() {
+    sqlquery q = SqlPrepareQueryObject( GetModule(), "SELECT CAST(strftime('%s','now') AS INTEGER);" );
+    SqlStep( q );
+    return SqlGetInt( q, 0 );
+}
+
+// Lo llama rdo_spellhook (OBJECT_SELF = el PJ): recuerda su ultimo conjuro hostil de area.
+void INF_anotarConjuro();
+void INF_anotarConjuro() {
+    int nId = GetSpellId();
+    if( Get2DAString( "spells", "HostileSetting", nId ) != "1" || Get2DAString( "spells", "TargetShape", nId ) == "" )
+        return;
+    SetLocalInt( OBJECT_SELF, "RDOaoeT", INF_ahora() );
+    SetLocalLocation( OBJECT_SELF, "RDOaoeLoc", GetSpellTargetLocation() );
+}
+
+// TRUE si la victima pudo caer dentro del area y junto a ella hay enemigos que el mismo PJ mato o hirio.
+int INF_muerteAccidental( object pc, object oVictima, location lMuerte );
+int INF_muerteAccidental( object pc, object oVictima, location lMuerte ) {
+    if( INF_ahora() - GetLocalInt( pc, "RDOaoeT" ) > INF_AREA_SEG )
+        return FALSE;
+    location lConjuro = GetLocalLocation( pc, "RDOaoeLoc" );
+    if( GetAreaFromLocation( lConjuro ) != GetAreaFromLocation( lMuerte ) || GetDistanceBetweenLocations( lConjuro, lMuerte ) > INF_AREA_ALCANCE )
+        return FALSE;
+    object o = GetFirstObjectInShape( SHAPE_SPHERE, INF_AREA_VECINOS, lMuerte, FALSE, OBJECT_TYPE_CREATURE );
+    while( GetIsObjectValid( o ) ) {
+        if( o != oVictima && o != pc && !GetIsPC( o ) && !GetIsObjectValid( GetMaster( o ) ) && !GetLocalInt( o, "INFcivil" ) &&
+            !INF_esGuardia( o ) && GetStandardFactionReputation( STANDARD_FACTION_DEFENDER, o ) < 50 ) {
+            object oPego = GetLastDamager( o );
+            while( GetIsObjectValid( GetMaster( oPego ) ) )
+                oPego = GetMaster( oPego );
+            if( oPego == pc && ( GetIsDead( o ) || GetIsEnemy( o, pc ) ) )
+                return TRUE;
+        }
+        o = GetNextObjectInShape( SHAPE_SPHERE, INF_AREA_VECINOS, lMuerte, FALSE, OBJECT_TYPE_CREATURE );
+    }
+    return FALSE;
+}
+
+void INF_aplicarMuerte( object pc, object oVictima, location lMuerte, string sCiudad, int nDelta );
+void INF_aplicarMuerte( object pc, object oVictima, location lMuerte, string sCiudad, int nDelta ) {
+    if( INF_muerteAccidental( pc, oVictima, lMuerte ) ) {
+        nDelta = nDelta * INF_ACCIDENTE_PCT / 100;
+        SendMessageToPC( pc, "La muerte pareció un accidente en medio de la pelea: la infamia es mucho menor." );
+    }
+    if( sCiudad == "" )
+        INF_sumar( pc, nDelta );
+    else
+        INF_sumarCiudad( pc, sCiudad, nDelta );
+}
+
+// Infamia por matar a alguien: en una ciudad, o en las tres con sCiudad "". Se calcula un momento despues, cuando el
+// conjuro ya alcanzo a todos.
+void INF_sumarMuerte( object pc, object oVictima, string sCiudad, int nDelta );
+void INF_sumarMuerte( object pc, object oVictima, string sCiudad, int nDelta ) {
+    if( nDelta <= 0 || !GetIsObjectValid( pc ) )
+        return;
+    location lMuerte = GetLocation( oVictima );
+    AssignCommand( GetModule(), DelayCommand( 1.5, INF_aplicarMuerte( pc, oVictima, lMuerte, sCiudad, nDelta ) ) );
+}
+
 // Ganar fama resta infamia punto por punto, en las tres ciudades.
 void INF_restarCiudad( object oPC, string sCiudad, int nDelta );
 void INF_restarCiudad( object oPC, string sCiudad, int nDelta ) {

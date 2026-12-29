@@ -7,4 +7,5 @@ void main()
     SetLocalFloat(OBJECT_SELF, "NewHenchChallenge", -4.0); // todo
 
 SetSpawnInCondition(AI_FLAG_COMBAT_AOE_DONT_MIND_IF_THEY_SURVIVE, AI_COMBAT_MASTER);
+    DeleteLocalInt(OBJECT_SELF, "RDOcontra"); // deja de contrarrestar
 }

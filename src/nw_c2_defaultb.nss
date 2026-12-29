@@ -31,6 +31,15 @@ int GetOurSpellLevelImmunity();
 
 void main()
 {
+    // (12/2026) RDO: de donde vino el ultimo ataque, para buscarlo si no se lo ve (rdo_ia_inc)
+    object oRdoDe = GetLastSpellCaster();
+    if( GetLastSpellHarmful() && GetObjectType( oRdoDe ) == OBJECT_TYPE_CREATURE && !GetObjectSeen( oRdoDe ) ) {
+        SetLocalInt( OBJECT_SELF, "RDOvisto", TRUE );
+        SetLocalLocation( OBJECT_SELF, "RDOvistoLoc", GetLocation( oRdoDe ) );
+    }
+    // (12/2026) RDO: si el hechizo lo dejo clavado y lejos de todos, que pase a disparar ya (una sola vez, 1 s despues)
+    if(GetLastSpellHarmful() && GetLocalInt(OBJECT_SELF, "RDOarma") == 1)
+        DelayCommand(1.0, ExecuteScript("rdo_trabado", OBJECT_SELF));
     // Pre-heartbeat-event
     if(FireUserEvent(AI_FLAG_UDE_SPELL_CAST_AT_PRE_EVENT, EVENT_SPELL_CAST_AT_PRE_EVENT))
         // We may exit if it fires

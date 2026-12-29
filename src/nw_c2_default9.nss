@@ -71,9 +71,12 @@
 void main()
 {
 /************************ [Important Spawn Settings] **************************/
-    SetAIInteger(AI_INTELLIGENCE, 10);
+    // (12/2026) la IA piensa segun la Inteligencia de la criatura (antes 10 para todas)
+    int nInt = GetAbilityScore(OBJECT_SELF, ABILITY_INTELLIGENCE);
+    SetAIInteger(AI_INTELLIGENCE, nInt <= 2 ? 1 : nInt <= 5 ? 3 : nInt <= 8 ? 5 : nInt <= 11 ? 6 : nInt <= 13 ? 7 : nInt <= 15 ? 8 : nInt <= 17 ? 9 : 10);
         // Intelligence value of the creauture. Can be 1-10, read readme's for help.
     SetAIInteger(AI_MORALE, 10);
+    ExecuteScript("rdo_armas", OBJECT_SELF); // (12/2026) con que arma ataca mejor
         // Will save (See readme). Remember: -1 or below means they always flee.
     //SetCustomAIFileName("CUSTOM_AI_FILE");
         // Sets our custom AI file. Really, only animation settings will apply when this is set.
@@ -606,6 +609,7 @@ void main()
         // This MUST be called. It fires these events:
         // SetUpSpells, SetUpSkillToUse, SetListeningPatterns, SetWeapons, AdvancedAuras.
         // These MUST be called! the AI might fail to work correctly if they don't fire!
+    ExecuteScript("rdo_ia_perfil", OBJECT_SELF); // (12/2026) despues del setup, para no saltearlo
 
 /************************ [User] ***********************************************
     This is the ONLY place you should add user things, on spawn, such as

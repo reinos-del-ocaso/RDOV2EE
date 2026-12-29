@@ -527,7 +527,7 @@ void ExecDeathActions(object matador, object pjMatado)
     if( GetIsPC( matador ) && GetIsPC( pjMatado ) && matador != pjMatado && !GetIsDM( matador ) && !GetIsDM( pjMatado ) ) {
         if( INF_nivel( INF_get( pjMatado ) ) < INF_NIVEL_BUSCADO ) {
             SetLocalInt( pjMatado, "INFok", TRUE );
-            INF_sumar( matador, INF_PVP_MIN + Random( INF_PVP_VAR + 1 ) );
+            INF_sumarMuerte( matador, pjMatado, "", INF_PVP_MIN + Random( INF_PVP_VAR + 1 ) );
         } else
             SendMessageToPC( matador, "Tu víctima era un criminal buscado: matarlo no mancha tu nombre." );
     }

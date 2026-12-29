@@ -71,7 +71,7 @@ void Muerte_perdidaDeBienes( object cueporPjMatado, int oroQueCargaba, object ma
             SetDroppableFlag( bolsaOro, TRUE );
             // (12/2026) infamia: el asesino suma tambien el oro que suelta el cuerpo (solo si esta muerte da infamia)
             if( GetLocalInt( pjMatado, "INFok" ) && GetIsPC( matador ) )
-                INF_sumar( matador, oroGanado );
+                INF_sumarMuerte( matador, pjMatado, "", oroGanado );
         }
     }
     RegGan_reset( pjMatado );

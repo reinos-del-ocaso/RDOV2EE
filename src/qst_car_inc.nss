@@ -854,8 +854,16 @@ void CAR_pagadorPulso( object npc, int n ) {
     if( !RDO_hablando( npc ) ) {
         if( GetDistanceBetween( npc, oMejor ) > 3.0 )
             AssignCommand( npc, ActionForceMoveToObject( oMejor, TRUE, 2.0, 8.0 ) );
-        if( n % 5 == 0 )
-            AssignCommand( npc, SpeakString( "¡" + GetName( oMejor ) + "! Lo de la carreta: háblame y te doy lo prometido." ) );
+        if( n % 5 == 0 ) {
+            // (12/2026) como en las demas misiones: segun la fama y el disfraz (la tirada, una vez por PJ)
+            string sVar = "CARtrato" + GetObjectUUID( oMejor );
+            int nForma = GetLocalInt( npc, sVar ) - 1;
+            if( nForma < 0 ) {
+                nForma = QST_formaDeLlamar( oMejor, npc );
+                SetLocalInt( npc, sVar, nForma + 1 );
+            }
+            AssignCommand( npc, SpeakString( "¡" + QST_tratamiento( oMejor, nForma ) + "! Lo de la carreta: háblame y te doy lo prometido." ) );
+        }
     }
     DelayCommand( 3.0, CAR_pagadorPulso( npc, n + 1 ) );
 }
@@ -1662,6 +1670,8 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
 // Desde qst_nino_enter, antes del mercader ambulante: solo para forzarla (/quest 6 2, subtipo del mercader). El sorteo esta en AMB_onEnter.
 int CAR_onEnter( object area, object pc );
 int CAR_onEnter( object area, object pc ) {
+    if( !QST_permitida( pc, 6, 6 ) )
+        return FALSE;
     if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) )
         return FALSE;
     int nTipo = 0;

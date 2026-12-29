@@ -24,6 +24,12 @@
 #include "SPC_inc"
 
 void main() {
+    // (12/2026) RDO: de donde vino el ultimo ataque, para buscarlo si no se lo ve (rdo_ia_inc)
+    object oRdoDe = GetLastDamager();
+    if( GetObjectType( oRdoDe ) == OBJECT_TYPE_CREATURE && !GetObjectSeen( oRdoDe ) ) {
+        SetLocalInt( OBJECT_SELF, "RDOvisto", TRUE );
+        SetLocalLocation( OBJECT_SELF, "RDOvistoLoc", GetLocation( oRdoDe ) );
+    }
     // Insertado por Inquisidor - BEGIN
     SisPremioCombate_onDamage( GetLastDamager(), GetTotalDamageDealt() );
     // Insertado por Inquisidor - END

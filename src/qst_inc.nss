@@ -155,6 +155,17 @@ void QST_dbgLeer( object pc ) {
     }
 }
 
+// (12/2026) Con el modo de prueba (/prueba) encendido no se ofrece nada solo: unicamente el tipo pedido con /quest.
+// nDesde..nHasta: los tipos de /quest que cubre quien pregunta.
+int QST_permitida( object pc, int nDesde, int nHasta );
+int QST_permitida( object pc, int nDesde, int nHasta ) {
+    if( !GetLocalInt( pc, "PRBactivo" ) ) // rdo_prueba_inc
+        return TRUE;
+    QST_dbgLeer( pc );
+    int nTipo = GetLocalInt( pc, "QSTdbgTipo" );
+    return nTipo >= nDesde && nTipo <= nHasta;
+}
+
 // Segundos desde 1970 (reloj del servidor).
 int QST_ahora();
 int QST_ahora() {
@@ -2157,6 +2168,8 @@ void QST_heartbeatPJ( object pc ) {
         QST_dbg( pc, "no sos el lider del grupo; reloj " + IntToString( nReloj ) + "/" + IntToString( QST_ESPERA ) );
         return;
     }
+    if( !QST_permitida( pc, 1, 4 ) )
+        return; // modo de prueba sin /quest
     // modo depuracion (CD key en la tabla qst_debug): sin reloj, sin enfriamiento y sin sorteo
     int bDebug = QST_esDebug( pc );
     if( !bDebug && GetLocalInt( pc, "QSTenfriar" ) > QST_ahora() ) {

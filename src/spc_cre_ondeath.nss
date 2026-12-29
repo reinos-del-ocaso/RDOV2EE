@@ -9,8 +9,51 @@ Esto incluye el loot y la XP.
 #include "rdo_perg_inc"
 
 // Funcion que se debe llamar desde el onDeath handler de las criaturas que den experiencia.
+// (12/2026) Bolsa con el botin de una criatura que escapa por moral (rdo_moral): queda donde huyo.
+const float SPC_BOLSA_DURACION = 180.0;
+
+void SPC_liberarBolsa( object bolsa ) {
+    object item = GetFirstItemInInventory( bolsa );
+    while( GetIsObjectValid( item ) ) {
+        CIB_cancelarReserva( item );
+        item = GetNextItemInInventory( bolsa );
+    }
+}
+
+void SPC_guardarEnBolsa( object item, object bolsa ) {
+    if( GetIsObjectValid( item ) && GetLocalInt( item, "RDObotin" ) ) {
+        object copia = CopyItem( item, bolsa, TRUE );
+        DeleteLocalInt( copia, "RDObotin" );
+        SetDroppableFlag( copia, TRUE );
+        DestroyObject( item );
+    }
+}
+
+object SPC_crearBolsaEscape() {
+    object bolsa = CreateObject( OBJECT_TYPE_PLACEABLE, "plc_lootbag3", GetLocation( OBJECT_SELF ) );
+    SetName( bolsa, "Bolsa abandonada" );
+    SetLocalInt( bolsa, "NW_DO_ONCE", TRUE ); // sin tesoro por defecto
+    SetPlotFlag( bolsa, TRUE );
+    SetUseableFlag( bolsa, TRUE );
+
+    int ranura;
+    for( ranura = 0; ranura < NUM_INVENTORY_SLOTS; ranura++ )
+        SPC_guardarEnBolsa( GetItemInSlot( ranura ), bolsa );
+    object item = GetFirstItemInInventory();
+    while( GetIsObjectValid( item ) ) {
+        SPC_guardarEnBolsa( item, bolsa );
+        item = GetNextItemInInventory();
+    }
+    if( GetGold() > 0 )
+        CreateItemOnObject( "nw_it_gold001", bolsa, GetGold() );
+    return bolsa;
+}
+
 void SisPremioCombate_onDeath( object sujetoAgresor );
 void SisPremioCombate_onDeath( object sujetoAgresor ) {
+    object bolsa = OBJECT_INVALID;
+    if( GetLocalInt( OBJECT_SELF, "RDOescapo" ) )
+        bolsa = SPC_crearBolsaEscape();
     object criaturaAgredida = OBJECT_SELF;
 
     // si la criatura no corresponde a un encuentro que da experiencia, saltear todo
@@ -149,14 +192,16 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
                         premioTotal *= 5;
 
                     // generar el tesoro
+                    SetLocalObject( GetModule(), "RTGdestino", bolsa );
                     int reporte = RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( nivelPremio ), premioTotal, sujetoAgresor, 100.0, IntToFloat( nivelPremio ) );
 
                     // (12/2026) los magos pueden dejar un pergamino de su nivel
-                    if( RDO_soltarPergamino( OBJECT_SELF, 100.0 ) )
+                    DeleteLocalObject( GetModule(), "RTGdestino" );
+                    if( RDO_soltarPergamino( OBJECT_SELF, 100.0, bolsa ) )
                         reporte |= 1;
 
                     // si se generó algo de tesoro y el destino del tesoro es el mismo cuerpo de la criatura, hacer que no se desvanezca hasta pasado cierto tiempo.
-                    if( (reporte&1)!=0 ) {
+                    if( (reporte&1)!=0 && !GetIsObjectValid( bolsa ) ) {
                         SetIsDestroyable( FALSE, TRUE, TRUE );
                         DelayCommand( 120.0, SistemaPremioCombate_desvanecerCuerpo() );
                     }
@@ -164,6 +209,17 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
             }//if( danioAcumuladoCorrespondienteAEsteEquipo != 0 )
         }//if( GetIsPC( liderEquipoAgresor ) )
     }//if( GetIsObjectValid( sujetoAgresor ) )
+
+    // La bolsa de la que escapo: si quedo vacia se borra. Los temporizadores van en la propia bolsa
+    // porque la criatura desaparece enseguida (y con ella sus DelayCommand, incluida la reserva del CIB).
+    if( GetIsObjectValid( bolsa ) ) {
+        if( !GetIsObjectValid( GetFirstItemInInventory( bolsa ) ) )
+            DestroyObject( bolsa );
+        else {
+            AssignCommand( bolsa, DelayCommand( 100.0, SPC_liberarBolsa( bolsa ) ) );
+            AssignCommand( bolsa, DestroyObject( bolsa, SPC_BOLSA_DURACION ) );
+        }
+    }
 
     // ejecutar todos los handlers que se subscribieron al evento onCreatureDeath
     RL_fire( GetLocalString( OBJECT_SELF, RS_onDeathHL_LN ), OBJECT_SELF );
