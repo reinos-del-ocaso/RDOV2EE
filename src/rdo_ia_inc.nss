@@ -154,6 +154,23 @@ int IA_preparar( object o ) {
             return TRUE;
         }
     }
+    // un potenciador corto por pelea, sin nadie encima
+    if( !GetLocalInt( OBJECT_SELF, "RDOcorto" ) && GetDistanceToObject( o ) > 3.0 ) {
+        string s = GetStringRight( RDO_CORTOS, GetStringLength( RDO_CORTOS ) - 1 );
+        int p = FindSubString( s, "," );
+        while( p > 0 ) {
+            int nCorto = StringToInt( GetStringLeft( s, p ) );
+            if( GetHasSpell( nCorto ) > 0 && !GetHasSpellEffect( nCorto ) ) {
+                SetLocalInt( OBJECT_SELF, "RDOcorto", TRUE );
+                DelayCommand( 60.0, DeleteLocalInt( OBJECT_SELF, "RDOcorto" ) );
+                ClearAllActions();
+                ActionCastSpellAtObject( nCorto, OBJECT_SELF );
+                return TRUE;
+            }
+            s = GetStringRight( s, GetStringLength( s ) - p - 1 );
+            p = FindSubString( s, "," );
+        }
+    }
     if( !GetLocalInt( OBJECT_SELF, "RDOinvoco" ) ) {
         int i;
         for( i = 0; i < GetSpellAbilityCount( OBJECT_SELF ); i++ ) {
