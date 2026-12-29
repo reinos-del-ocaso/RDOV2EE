@@ -51,3 +51,8 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 ## Gritos y zonas (dictado 29/12)
 - A veces, al atacar: grito de guerra las que hablan, rugido los animales (con azar y sin repetir seguido; colgado del fin de ronda ya existente).
 - Pared de fuego: evitarla, no quedarse encima y casi nunca cruzarla; siempre alguno lo intenta, pero los menos. Regla general: que tenga sentido en la realidad.
+
+## Programado en borrador (29/12, sin probar en juego ni publicar)
+- `rdo_ia_perfil` (fin de nw_c2_default9) asigna `rdo_ia_melee` / `rdo_ia_rango` / `rdo_ia_caster` (+ `rdo_ia_buff`) via `AI_CUSTOM_AI_SCRIPT`; comun en `rdo_ia_inc`. Dragones, aptitudes especiales y clases raras siguen con la IA vieja.
+- Instrucciones compiladas (estaticas): j_ai_detercombat 52349 (2684 llamadas al motor); melee 580/65, rango 593/67, caster 1299/90.
+- Falta: zonas y disipar, tabla de conjuros en OnModuleLoad, coordinacion entre criaturas, resto de dotes (ataque poderoso, furia...).

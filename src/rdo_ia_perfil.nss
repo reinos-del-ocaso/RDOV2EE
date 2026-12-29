@@ -1,0 +1,28 @@
+// rdo_ia_perfil - (12/2026) Al final de nw_c2_default9: le pone a la criatura su script de decision en combate.
+// Sin perfil (queda la IA de siempre): dragones, aptitudes especiales, plot, seguidores, civiles, los que ya traen uno
+// propio y las clases que no estan aca.
+int IA_nivel( int a, int b = CLASS_TYPE_INVALID, int c = CLASS_TYPE_INVALID ) {
+    return GetLevelByClass( a ) + ( b == CLASS_TYPE_INVALID ? 0 : GetLevelByClass( b ) ) +
+           ( c == CLASS_TYPE_INVALID ? 0 : GetLevelByClass( c ) );
+}
+
+void main() {
+    if( GetRacialType( OBJECT_SELF ) == RACIAL_TYPE_DRAGON || GetPlotFlag() || GetIsObjectValid( GetMaster() ) ||
+        GetLocalInt( OBJECT_SELF, "INFcivil" ) || GetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT" ) != "" ||
+        GetSpellAbilityCount( OBJECT_SELF ) > 0 )
+        return;
+    int nHD = GetHitDice( OBJECT_SELF );
+    int nLanza = IA_nivel( CLASS_TYPE_WIZARD, CLASS_TYPE_SORCERER, CLASS_TYPE_CLERIC ) + IA_nivel( CLASS_TYPE_DRUID, CLASS_TYPE_BARD );
+    int nPelea = IA_nivel( CLASS_TYPE_FIGHTER, CLASS_TYPE_ROGUE, CLASS_TYPE_HUMANOID ) +
+                 IA_nivel( CLASS_TYPE_MONSTROUS, CLASS_TYPE_ANIMAL, CLASS_TYPE_VERMIN ) +
+                 IA_nivel( CLASS_TYPE_GIANT, CLASS_TYPE_UNDEAD, CLASS_TYPE_COMMONER );
+    string s = "";
+    if( nLanza * 2 > nHD ) {
+        s = "rdo_ia_caster";
+        DelayCommand( 2.0, ExecuteScript( "rdo_ia_buff", OBJECT_SELF ) ); // ya estan sus aliados
+    } else if( !nLanza && nPelea == nHD ) {
+        s = GetLocalInt( OBJECT_SELF, "RDOarma" ) == 2 ? "rdo_ia_rango" : "rdo_ia_melee";
+    }
+    if( s != "" )
+        SetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT", s );
+}

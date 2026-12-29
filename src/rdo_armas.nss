@@ -49,8 +49,11 @@ void main() {
             if( GetWeaponRanged( oItem ) ) {
                 if( RDO_hayMunicion( nBase ) && nDes + RDO_bonoArma( oItem ) > nDist )
                     nDist = nDes + RDO_bonoArma( oItem );
-            } else if( RDO_bonoArma( oItem ) > nBonoCuerpo )
-                nBonoCuerpo = RDO_bonoArma( oItem );
+            } else {
+                SetLocalInt( OBJECT_SELF, "RDOmano", TRUE );
+                if( RDO_bonoArma( oItem ) > nBonoCuerpo )
+                    nBonoCuerpo = RDO_bonoArma( oItem );
+            }
         }
         if( bMano ) {
             bMano = FALSE;

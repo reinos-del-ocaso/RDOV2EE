@@ -609,6 +609,7 @@ void main()
         // This MUST be called. It fires these events:
         // SetUpSpells, SetUpSkillToUse, SetListeningPatterns, SetWeapons, AdvancedAuras.
         // These MUST be called! the AI might fail to work correctly if they don't fire!
+    ExecuteScript("rdo_ia_perfil", OBJECT_SELF); // (12/2026) despues del setup, para no saltearlo
 
 /************************ [User] ***********************************************
     This is the ONLY place you should add user things, on spawn, such as
