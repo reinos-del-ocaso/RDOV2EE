@@ -66,3 +66,5 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Zonas: `rdo_ia_zona` (desde `rdo_spellhook`) anota centro y radio en el area; `IA_zona` sale, rodea o dispara (10% cruza igual; solo no muertos/constructos de Int<=5 y cienos las ignoran; todo lo vivo las evita). Dotes: mascara `RDOdotes` al aparecer, `IA_dote`. No se chequean inmunidades (decision: seria metajuego).
 - Zonas por tipo (fuego, acido, veneno, mente, paso): el inmune (piel/efecto >=75%, veneno, mente, libertad de movimiento, paso forestal) la ignora. Se aproximan como circulos (la pared de fuego es alargada).
 - Paredes (TargetShape rectangle) como rectangulo atravesado a lanzador-punto; inmunidad por conjuro (itemprop 53 / iprp_spellcost, o efecto); incorporeos y plantas de Int<=5 ignoran.
+- Inmunidades precalculadas al aparecer (rdo_ia_perfil: RDOinm, RDOinmC); en combate solo se leen. La aptitud Web ya entra en el perfil.
+- Ficha al aparecer: RDOdotes, RDOiaConj (conjuros de ataque), RDOiaApt (aptitudes), RDOinm/RDOinmC (a los 3 s, con buffs), RDOres<tipo>. Resistencia >=15 a fuego/acido = ignora esa zona.

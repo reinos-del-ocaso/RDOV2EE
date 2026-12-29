@@ -2,67 +2,6 @@
 // amenaza y si rinde mas que atacar; elige el ataque por su valor (area solo sin aliados dentro); sin conjuros, pelea.
 #include "rdo_ia_inc"
 
-int IA_ataque( int i ) {
-    switch( i ) {
-        case 0: return SPELL_METEOR_SWARM;
-        case 1: return SPELL_HORRID_WILTING;
-        case 2: return SPELL_FIRE_STORM;
-        case 3: return SPELL_CHAIN_LIGHTNING;
-        case 4: return SPELL_FLAME_STRIKE;
-        case 5: return SPELL_CONE_OF_COLD;
-        case 6: return SPELL_ICE_STORM;
-        case 7: return SPELL_FIREBALL;
-        case 8: return SPELL_LIGHTNING_BOLT;
-        case 9: return SPELL_BURNING_HANDS;
-        case 10: return SPELL_SOUND_BURST;
-        case 11: return SPELL_CONFUSION;
-        case 12: return SPELL_FEAR;
-        case 13: return SPELL_SLEEP;
-        case 14: return SPELL_COLOR_SPRAY;
-        case 15: return SPELL_SLOW;
-        case 16: return SPELL_EVARDS_BLACK_TENTACLES;
-        case 17: return SPELL_STINKING_CLOUD;
-        case 18: return SPELL_ENTANGLE;
-        case 19: return SPELL_WEB;
-        case 20: return SPELL_GREASE;
-        case 21: return SPELL_FINGER_OF_DEATH;
-        case 22: return SPELL_SLAY_LIVING;
-        case 23: return SPELL_HOLD_MONSTER;
-        case 24: return SPELL_HOLD_PERSON;
-        case 25: return SPELL_SEARING_LIGHT;
-        case 26: return SPELL_FLAME_ARROW;
-        case 27: return SPELL_MELFS_ACID_ARROW;
-        case 28: return SPELL_BESTOW_CURSE;
-        case 29: return SPELL_BLINDNESS_AND_DEAFNESS;
-        case 30: return SPELL_MAGIC_MISSILE;
-        case 31: return SPELL_NEGATIVE_ENERGY_RAY;
-        case 32: return SPELL_DOOM;
-        case 33: return SPELL_DAZE;
-        case 34: return SPELL_FLARE;
-        case 35: return SPELL_RAY_OF_FROST;
-        case 36: return SPELL_ACID_SPLASH;
-        case 37: return SPELL_ELECTRIC_JOLT;
-    }
-    return -1;
-}
-
-// que conjuros de la lista tiene cada modelo: se mira una vez por resref y queda en el modulo
-string IA_tiene() {
-    object oMod = GetModule();
-    string sClave = "RDOiaAt" + GetResRef( OBJECT_SELF );
-    string s = GetLocalString( oMod, sClave );
-    if( s != "" )
-        return s;
-    int i, n;
-    for( i = 0; ( n = IA_ataque( i ) ) >= 0; i++ )
-        if( GetHasSpell( n ) > 0 )
-            s += IntToString( n ) + ",";
-    if( s == "" )
-        s = ",";
-    SetLocalString( oMod, sClave, s );
-    return s;
-}
-
 // Apoyo: cuanto dano EXTRA rinde en lo que queda de pelea, en puntos de golpe. Se compara con el mejor ataque, que es
 // lo que se pierde por gastar el turno. +1 al golpe = 5% mas por ataque: sobre uno solo tarda unos 10 turnos en
 // pagarse; sobre un grupo de 5, unos 2.
@@ -171,7 +110,7 @@ void IA_apoyo() {
 // el conjuro que mas vale ahora, medido en puntos de golpe: dano (sin pasarse de la vida del blanco) mas la parte
 // del blanco que deja fuera de juego, por la probabilidad de que no salve, por cuantos toma. Cuesta 3 por nivel.
 int IA_atacar( object o, int nPiso ) {
-    string s = IA_tiene();
+    string s = GetLocalString( OBJECT_SELF, "RDOiaConj" ); // cargado al aparecer
     int p = FindSubString( s, "," );
     if( p <= 0 )
         return FALSE;

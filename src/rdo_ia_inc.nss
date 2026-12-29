@@ -1,8 +1,6 @@
 // rdo_ia_inc - (12/2026) Comun a los perfiles de IA (rdo_ia_melee / rdo_ia_rango / rdo_ia_caster).
 // Reemplazan a j_ai_detercombat en la criatura que los tiene puestos (ver rdo_ia_perfil).
 
-#include "x2_inc_switches"
-
 // a veces, al atacar: grito si habla, rugido si no
 void IA_grito() {
     if( Random( 8 ) || GetLocalInt( OBJECT_SELF, "RDOgrito" ) )
@@ -144,62 +142,20 @@ int IA_grupo( object o ) {
 // ---- zonas peligrosas (las anota rdo_ia_zona) ----
 // Todo lo vivo tiene instinto de supervivencia. Caminan igual por el peligro los no muertos y constructos de poca
 // inteligencia, las plantas sin mente y los cienos.
+// lo calculado al aparecer (rdo_ia_perfil): RDOinm = 1 fuego, 2 acido, 3 veneno, 4 mente, 5 enmaranar (bit del
+// numero de tipo), bit 0 = no le importa ningun peligro. RDOinmC = conjuros a los que es inmune, ",192,".
 int IA_sinMente() {
-    int r = GetRacialType( OBJECT_SELF );
-    int a = GetAppearanceType( OBJECT_SELF );
-    if( ( r == 52 /* planta (PRC) */ || a == 1492 || a == 1496 || a == 1497 ) && GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 5 )
-        return TRUE;
-    return r == RACIAL_TYPE_OOZE ||
-           ( ( r == RACIAL_TYPE_UNDEAD || r == RACIAL_TYPE_CONSTRUCT ) && GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 5 );
+    return GetLocalInt( OBJECT_SELF, "RDOinm" ) & 1;
 }
 
 // TRUE si ese tipo de peligro no le hace nada (ver IA_tipo en rdo_ia_zona)
 int IA_leDaIgual( int nTipo, int nSpell ) {
-    if( GetCreatureFlag( OBJECT_SELF, CREATURE_VAR_IS_INCORPOREAL ) )
+    if( nTipo && ( GetLocalInt( OBJECT_SELF, "RDOinm" ) & ( 1 << nTipo ) ) )
         return TRUE;
-    // inmunidad a ese conjuro en particular (p.ej. las aranas a la telarana): piel de criatura o efecto
-    object oCuero = GetItemInSlot( INVENTORY_SLOT_CARMOUR );
-    itemproperty q = GetFirstItemProperty( oCuero );
-    while( GetIsItemPropertyValid( q ) ) {
-        if( GetItemPropertyType( q ) == ITEM_PROPERTY_IMMUNITY_SPECIFIC_SPELL &&
-            StringToInt( Get2DAString( "iprp_spellcost", "SpellIndex", GetItemPropertyCostTableValue( q ) ) ) == nSpell )
-            return TRUE;
-        q = GetNextItemProperty( oCuero );
-    }
-    effect s = GetFirstEffect( OBJECT_SELF );
-    while( GetIsEffectValid( s ) ) {
-        if( GetEffectType( s ) == EFFECT_TYPE_SPELL_IMMUNITY && GetEffectInteger( s, 0 ) == nSpell )
-            return TRUE;
-        s = GetNextEffect( OBJECT_SELF );
-    }
-    if( nTipo == 3 )
-        return GetIsImmune( OBJECT_SELF, IMMUNITY_TYPE_POISON );
-    if( nTipo == 4 )
-        return GetIsImmune( OBJECT_SELF, IMMUNITY_TYPE_MIND_SPELLS );
-    if( nTipo == 5 )
-        return GetHasSpellEffect( SPELL_FREEDOM_OF_MOVEMENT ) || GetIsImmune( OBJECT_SELF, IMMUNITY_TYPE_ENTANGLE ) ||
-               GetHasFeat( FEAT_WOODLAND_STRIDE );
-    if( nTipo != 1 && nTipo != 2 )
-        return FALSE;
-    // inmunidad de 75% o mas al fuego / acido, por la piel de criatura o por un efecto
-    int nIP = nTipo == 1 ? IP_CONST_DAMAGETYPE_FIRE : IP_CONST_DAMAGETYPE_ACID;
-    int nDano = nTipo == 1 ? DAMAGE_TYPE_FIRE : DAMAGE_TYPE_ACID;
-    object oPiel = GetItemInSlot( INVENTORY_SLOT_CARMOUR );
-    itemproperty ip = GetFirstItemProperty( oPiel );
-    while( GetIsItemPropertyValid( ip ) ) {
-        if( GetItemPropertyType( ip ) == ITEM_PROPERTY_IMMUNITY_DAMAGE_TYPE && GetItemPropertySubType( ip ) == nIP &&
-            GetItemPropertyCostTableValue( ip ) >= 5 )
-            return TRUE;
-        ip = GetNextItemProperty( oPiel );
-    }
-    effect e = GetFirstEffect( OBJECT_SELF );
-    while( GetIsEffectValid( e ) ) {
-        if( GetEffectType( e ) == EFFECT_TYPE_DAMAGE_IMMUNITY_INCREASE && GetEffectInteger( e, 0 ) == nDano &&
-            GetEffectInteger( e, 1 ) >= 75 )
-            return TRUE;
-        e = GetNextEffect( OBJECT_SELF );
-    }
-    return FALSE;
+    if( FindSubString( GetLocalString( OBJECT_SELF, "RDOinmC" ), "," + IntToString( nSpell ) + "," ) >= 0 )
+        return TRUE;
+    // lo unico que puede cambiar en plena pelea
+    return nTipo == 5 && GetHasSpellEffect( SPELL_FREEDOM_OF_MOVEMENT );
 }
 
 // poco listo, sano y con un desvio largo: a veces cruza
@@ -330,19 +286,18 @@ int IA_dote( object o ) {
 // Aptitudes sortilegas (aliento, escupitajo, aullido...). Se comparan con un turno de golpes; nunca con alguien encima,
 // no mas de una vez cada 3 rondas y con azar: aunque rindan no siempre, y aunque no rindan alguna vez.
 int IA_aptitud( object o ) {
-    int n = GetSpellAbilityCount( OBJECT_SELF );
-    if( !n || GetLocalInt( OBJECT_SELF, "RDOapt" ) || GetDistanceToObject( o ) <= 3.0 )
+    string s = GetLocalString( OBJECT_SELF, "RDOiaApt" );
+    if( s == "" || GetLocalInt( OBJECT_SELF, "RDOapt" ) || GetDistanceToObject( o ) <= 3.0 )
         return FALSE;
     int nHD = GetHitDice( OBJECT_SELF ), nVida = GetCurrentHitPoints( o ), nGrupo = IA_grupo( o );
-    int i, nAntes = -1, nMejor = -1, nValorMejor = 0;
-    for( i = 0; i < n; i++ ) {
-        int nSpell = GetSpellAbilitySpell( OBJECT_SELF, i );
-        if( nSpell < 0 || nSpell == nAntes )
-            continue;
-        nAntes = nSpell;
+    int nMejor = -1, nValorMejor = 0, p = FindSubString( s, "," );
+    while( p > 0 ) {
+        int nSpell = StringToInt( GetStringLeft( s, p ) );
+        s = GetStringRight( s, GetStringLength( s ) - p - 1 );
+        p = FindSubString( s, "," );
         IA_datos( nSpell );
         int nCuantos = gArea ? nGrupo : 1;
-        if( !( gDano10 + gNeutral ) || !nCuantos || !GetHasSpell( nSpell ) || GetHasSpellEffect( nSpell, o ) )
+        if( !nCuantos || !GetHasSpell( nSpell ) || GetHasSpellEffect( nSpell, o ) )
             continue;
         int nFalla = 100;
         if( gSalva ) {
