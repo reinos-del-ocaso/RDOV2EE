@@ -122,8 +122,8 @@ int IA_atacar( object o, int nPiso ) {
         s = GetStringRight( s, GetStringLength( s ) - p - 1 );
         p = FindSubString( s, "," );
         IA_datos( nSpell );
-        int nCuantos = gArea ? nGrupo : 1;
-        if( !nCuantos || GetHasSpell( nSpell ) <= 0 || GetHasSpellEffect( nSpell, o ) )
+        int nCuantos = gArea ? nGrupo : 2; // en medios blancos (ver IA_grupo)
+        if( nCuantos <= 0 || GetHasSpell( nSpell ) <= 0 || GetHasSpellEffect( nSpell, o ) || IA_yaPuesto( nSpell, o ) )
             continue;
         int nFalla = 100; // % de que no salve
         if( gSalva ) {
@@ -135,7 +135,7 @@ int IA_atacar( object o, int nPiso ) {
         nDano = nDano * ( 100 + nFalla ) / 200; // salvando hace la mitad
         if( nDano > nVida )
             nDano = nVida;
-        int nValor = ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos - gNivel * 3;
+        int nValor = ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos / 2 - gNivel * 3;
         nValor = IA_rebaja( nValor, nSpell, o ) * ( 85 + Random( 31 ) ) / 100;
         if( nValor > nValorMejor ) {
             nValorMejor = nValor;

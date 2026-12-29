@@ -125,9 +125,30 @@ void IA_datos( int nSpell ) {
 // para ese blanco vale la mitad la proxima vez (y otra mitad por cada fallo). Los de dano no se pueden observar asi.
 string IA_claveFallo( int nSpell, object o ) { return "RDOf" + IntToString( nSpell ) + "_" + ObjectToString( o ); }
 
+// Los conjuros de control no se apilan (dos telaranas no valen mas que una; dos bolas de fuego si): TRUE si otro de
+// los mios se lo acaba de tirar o si o esta parado en una zona de ese mismo conjuro.
+int IA_yaPuesto( int nSpell, object o ) { // recien despues de IA_datos( nSpell )
+    if( !gNeutral || gDano10 || gFijo10 )
+        return FALSE;
+    if( GetLocalInt( o, "RDOya" + IntToString( nSpell ) ) )
+        return TRUE;
+    object oArea = GetArea( o );
+    int i, n = GetLocalInt( oArea, "RDOzN" );
+    for( i = 0; i < n; i++ ) {
+        string k = IntToString( i );
+        if( GetLocalInt( oArea, "RDOzS" + k ) == nSpell && GetIsObjectValid( GetLocalObject( oArea, "RDOzO" + k ) ) &&
+            GetDistanceBetweenLocations( GetLocation( o ), GetLocalLocation( oArea, "RDOzL" + k ) ) <= GetLocalFloat( oArea, "RDOzR" + k ) )
+            return TRUE;
+    }
+    return FALSE;
+}
+
 void IA_probado( int nSpell, object o ) { // recien despues de IA_datos( nSpell )
     if( !gNeutral || gDano10 || gFijo10 )
         return;
+    string k = "RDOya" + IntToString( nSpell ); // los mios no le tiran otro por un turno y medio
+    SetLocalInt( o, k, TRUE );
+    DelayCommand( 9.0, DeleteLocalInt( o, k ) );
     SetLocalInt( OBJECT_SELF, "RDOult", nSpell + 1 );
     SetLocalObject( OBJECT_SELF, "RDOultO", o );
 }
@@ -152,19 +173,27 @@ int IA_rebaja( int nValor, int nSpell, object o ) {
 int IA_golpe( object o ) { return 5 + GetAbilityModifier( ABILITY_STRENGTH, o ); }
 int IA_ataques( object o ) { int n = 1 + ( GetBaseAttackBonus( o ) - 1 ) / 5; return n > 4 ? 4 : n; }
 
-// cuantos enemigos hay juntos en el blanco (hasta 4); 0 si alguno de mi bando quedaria dentro
+// Cuanto conviene un area sobre o, en medios blancos: +2 por enemigo adentro (hasta 4), -3 por cada uno de mi bando
+// que quedaria dentro y -4 si me agarra a mi. Lo que da 0 o menos no se tira.
 int IA_grupo( object o ) {
     // La reputacion se mide contra o: sus "amigos" son otros enemigos mios y sus "enemigos" son mi bando.
-    object oMio = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, o, 1, CREATURE_TYPE_IS_ALIVE, TRUE );
-    if( GetDistanceToObject( o ) <= 6.0 || ( GetIsObjectValid( oMio ) && GetDistanceBetween( o, oMio ) <= 6.0 ) )
-        return 0;
-    int n;
+    int nPuntos = 2, n;
     for( n = 1; n < 4; n++ ) {
         object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, o, n, CREATURE_TYPE_IS_ALIVE, TRUE );
         if( !GetIsObjectValid( c ) || GetDistanceBetween( o, c ) > 5.0 )
             break;
+        nPuntos += 2;
     }
-    return n;
+    if( GetDistanceToObject( o ) <= 6.0 )
+        nPuntos -= 4;
+    for( n = 1; n <= 3; n++ ) {
+        object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, o, n, CREATURE_TYPE_IS_ALIVE, TRUE );
+        if( !GetIsObjectValid( c ) || GetDistanceBetween( o, c ) > 6.0 )
+            break;
+        if( c != OBJECT_SELF )
+            nPuntos -= 3;
+    }
+    return nPuntos;
 }
 
 // ---- zonas peligrosas (las anota rdo_ia_zona) ----
@@ -268,10 +297,113 @@ int IA_zona( object o ) {
 }
 
 // ---- dotes: se anotan al aparecer (rdo_ia_perfil) y se usan si convienen; GetHasFeat ya dice si quedan usos ----
-// 1 ataque poderoso, 2 derribo, 4 furia, 8 castigar, 16 disparo rapido, 32 rafaga, 64 expulsar, 128 cancion
+// 1 ataque poderoso, 2 derribo, 4 furia, 8 castigar, 16 disparo rapido, 32 rafaga, 64 expulsar, 128 cancion,
+// 256 pericia, 512 pericia mayor, 1024 poderoso mayor, 2048 derribo mayor, 4096 desarmar, 8192 desarmar mayor,
+// 16384 punetazo aturdidor, 32768 disparo certero
 void IA_modo( int nModo, int bOn ) {
     if( GetActionMode( OBJECT_SELF, nModo ) != bOn )
         SetActionMode( OBJECT_SELF, nModo, bOn );
+}
+
+// de 20, cuantas tiradas aciertan
+int IA_entra( int nAtaque, int nCA ) {
+    int n = nAtaque + 21 - nCA;
+    return n < 1 ? 1 : n > 19 ? 19 : n;
+}
+
+int IA_pesa( int v ) { return v * ( 90 + Random( 21 ) ) / 100; }
+
+// Todo se mide en dano por ronda x20, con lo que la criatura puede ver: CA, ataque, fuerza, tamano, arma, disciplina.
+// Devuelve el mejor ataque especial contra o (-1 si no conviene) y deja puesto el modo que mas rinde.
+int IA_tactica( int f, object o, float d ) {
+    int nAt = GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_STRENGTH ), nCA = GetAC( o );
+    int nDano = IA_golpe( OBJECT_SELF ), nGolpes = IA_ataques( OBJECT_SELF );
+    int p = IA_entra( nAt, nCA ), nBase = nGolpes * p * nDano;
+    int nSuyo = 0; // lo que me pega el por ronda
+    if( d <= 3.0 )
+        nSuyo = IA_ataques( o ) * IA_entra( GetBaseAttackBonus( o ) + GetAbilityModifier( ABILITY_STRENGTH, o ), GetAC( OBJECT_SELF ) ) * IA_golpe( o );
+
+    // Modos (uno solo y sin espera: se vuelven a decidir cada turno): dano que hago mas dano que me ahorro. Si no le
+    // puedo pegar (o le pego siempre) la penalidad casi no cuesta. Cada opcion varia +-10%: si estan parejas alterna.
+    int nModo = 0, nMejor = IA_pesa( nBase ), v;
+    if( f & 1 ) {
+        v = IA_pesa( nGolpes * IA_entra( nAt - 5, nCA ) * ( nDano + 5 ) );
+        if( v > nMejor ) { nMejor = v; nModo = 1; }
+    }
+    if( f & 1024 ) {
+        v = IA_pesa( nGolpes * IA_entra( nAt - 10, nCA ) * ( nDano + 10 ) );
+        if( v > nMejor ) { nMejor = v; nModo = 1024; }
+    }
+    if( ( f & ( 256 | 512 ) ) && nSuyo && GetAttackTarget( o ) == OBJECT_SELF ) { // pericia
+        // su ataque contra mi CA sin la pericia que ya tenga puesta
+        int nMiCA = GetAC( OBJECT_SELF ) - ( GetActionMode( OBJECT_SELF, ACTION_MODE_EXPERTISE ) ? 5 : 0 ) -
+                    ( GetActionMode( OBJECT_SELF, ACTION_MODE_IMPROVED_EXPERTISE ) ? 10 : 0 );
+        int nEl = GetBaseAttackBonus( o ) + GetAbilityModifier( ABILITY_STRENGTH, o ), pe = IA_entra( nEl, nMiCA );
+        // herido, sobrevivir pesa mas
+        int nVida = GetCurrentHitPoints() * 100 / ( GetMaxHitPoints() + 1 );
+        int nPorPunto = IA_ataques( o ) * IA_golpe( o ) * ( nVida < 25 ? 3 : nVida < 50 ? 2 : 1 );
+        if( f & 256 ) {
+            v = IA_pesa( nGolpes * IA_entra( nAt - 5, nCA ) * nDano + ( pe - IA_entra( nEl, nMiCA + 5 ) ) * nPorPunto );
+            if( v > nMejor ) { nMejor = v; nModo = 256; }
+        }
+        if( f & 512 ) {
+            v = IA_pesa( nGolpes * IA_entra( nAt - 10, nCA ) * nDano + ( pe - IA_entra( nEl, nMiCA + 10 ) ) * nPorPunto );
+            if( v > nMejor ) { nMejor = v; nModo = 512; }
+        }
+    }
+    if( f & 1 )
+        IA_modo( ACTION_MODE_POWER_ATTACK, nModo == 1 );
+    if( f & 1024 )
+        IA_modo( ACTION_MODE_IMPROVED_POWER_ATTACK, nModo == 1024 );
+    if( f & 256 )
+        IA_modo( ACTION_MODE_EXPERTISE, nModo == 256 );
+    if( f & 512 )
+        IA_modo( ACTION_MODE_IMPROVED_EXPERTISE, nModo == 512 );
+
+    // ataques especiales: solo pegado y no mas de uno cada 3 rondas
+    if( d > 3.0 || !( f & ( 2 | 8 | 2048 | 4096 | 8192 | 16384 | 32768 ) ) || GetLocalInt( OBJECT_SELF, "RDOesp" ) )
+        return -1;
+    int nFeat = -1, nValor = 0, q;
+    if( f & ( 2 | 2048 ) ) { // derribo: -4; si entra y falla disciplina pierde su ronda y yo le pego mas facil
+        int bMayor = f & 2048;
+        if( GetCreatureSize( o ) <= GetCreatureSize( OBJECT_SELF ) + ( bMayor ? 1 : 0 ) ) {
+            q = IA_entra( nAt - 4, nCA );
+            int nCae = nAt - 4 + 14 - GetSkillRank( SKILL_DISCIPLINE, o ) - 11; // de 20
+            nCae = nCae < 0 ? 0 : nCae > 20 ? 20 : nCae;
+            v = q * nCae * ( nSuyo + nGolpes * 4 * nDano ) / 400 - ( p - q ) * nDano;
+            if( v > nValor ) { nValor = v; nFeat = bMayor ? FEAT_IMPROVED_KNOCKDOWN : FEAT_KNOCKDOWN; }
+        }
+    }
+    if( ( f & ( 4096 | 8192 ) ) && GetIsCreatureDisarmable( o ) &&
+        GetIsObjectValid( GetItemInSlot( INVENTORY_SLOT_RIGHTHAND, o ) ) ) { // desarmar: sin arma pega mucho menos 2 rondas
+        int bMayor = f & 8192;
+        q = IA_entra( nAt - ( bMayor ? 4 : 6 ), nCA );
+        int nSaca = nAt - ( bMayor ? 4 : 6 ) + 14 - GetSkillRank( SKILL_DISCIPLINE, o ) - 11;
+        nSaca = nSaca < 0 ? 0 : nSaca > 20 ? 20 : nSaca;
+        v = q * nSaca * nSuyo / 200 - ( p - q ) * nDano;
+        if( v > nValor ) { nValor = v; nFeat = bMayor ? FEAT_IMPROVED_DISARM : FEAT_DISARM; }
+    }
+    if( f & 16384 ) { // aturdidor: -4 y fortaleza
+        q = IA_entra( nAt - 4, nCA );
+        int nFalla = 10 + GetHitDice( OBJECT_SELF ) / 2 + GetAbilityModifier( ABILITY_WISDOM ) - GetFortitudeSavingThrow( o ) - 1;
+        nFalla = nFalla < 1 ? 1 : nFalla > 19 ? 19 : nFalla;
+        v = q * nFalla * ( nSuyo + nGolpes * 3 * nDano ) / 400 - ( p - q ) * nDano;
+        if( v > nValor ) { nValor = v; nFeat = FEAT_STUNNING_FIST; }
+    }
+    if( f & 32768 ) { // certero: -4, le baja el golpe o el paso unas rondas
+        q = IA_entra( nAt - 4, nCA );
+        v = q * nSuyo * 3 / 200 - ( p - q ) * nDano;
+        if( v > nValor ) { nValor = v; nFeat = FEAT_CALLED_SHOT; }
+    }
+    if( ( f & 8 ) && GetAlignmentGoodEvil( o ) == ALIGNMENT_GOOD ) { // castigar: acierta mas y suma el nivel
+        v = IA_entra( nAt + GetAbilityModifier( ABILITY_CHARISMA ), nCA ) * ( nDano + GetHitDice( OBJECT_SELF ) ) - p * nDano;
+        if( v > nValor ) { nValor = v; nFeat = FEAT_SMITE_GOOD; }
+    }
+    if( nFeat < 0 || !GetHasFeat( nFeat ) || Random( 5 ) < 2 ) // aunque convenga, no siempre
+        return -1;
+    SetLocalInt( OBJECT_SELF, "RDOesp", TRUE );
+    DelayCommand( 18.0, DeleteLocalInt( OBJECT_SELF, "RDOesp" ) );
+    return nFeat;
 }
 
 // TRUE si la dote se llevo el turno (los modos solo se ponen o se sacan)
@@ -280,13 +412,13 @@ int IA_dote( object o ) {
     if( !f )
         return FALSE;
     float d = GetDistanceToObject( o );
-    int nAcierta = GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_STRENGTH ) + 21 - GetAC( o ); // de 20
-    if( f & 1 ) // rinde si pega facil: cambia 5 de acertar por 5 de dano
-        IA_modo( ACTION_MODE_POWER_ATTACK, ( nAcierta - 5 ) * ( IA_golpe( OBJECT_SELF ) + 5 ) > nAcierta * IA_golpe( OBJECT_SELF ) );
-    if( f & 16 )
-        IA_modo( ACTION_MODE_RAPID_SHOT, nAcierta >= 9 );
-    if( f & 32 )
-        IA_modo( ACTION_MODE_FLURRY_OF_BLOWS, nAcierta >= 9 );
+    if( f & ( 16 | 32 ) ) {
+        int bFacil = IA_entra( GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_STRENGTH ), GetAC( o ) ) >= 9;
+        if( f & 16 )
+            IA_modo( ACTION_MODE_RAPID_SHOT, bFacil );
+        if( f & 32 )
+            IA_modo( ACTION_MODE_FLURRY_OF_BLOWS, bFacil );
+    }
     int nFeat = -1;
     object oSobre = OBJECT_SELF;
     if( ( f & 4 ) && d <= 10.0 && !GetHasFeatEffect( FEAT_BARBARIAN_RAGE ) && GetHasFeat( FEAT_BARBARIAN_RAGE ) )
@@ -295,11 +427,8 @@ int IA_dote( object o ) {
         nFeat = FEAT_BARD_SONGS;
     else if( ( f & 64 ) && d <= 10.0 && GetRacialType( o ) == RACIAL_TYPE_UNDEAD && GetHasFeat( FEAT_TURN_UNDEAD ) )
         nFeat = FEAT_TURN_UNDEAD;
-    else if( d <= 3.0 && ( f & 8 ) && !Random( 2 ) && GetAlignmentGoodEvil( o ) == ALIGNMENT_GOOD && GetHasFeat( FEAT_SMITE_GOOD ) ) {
-        nFeat = FEAT_SMITE_GOOD;
-        oSobre = o;
-    } else if( d <= 3.0 && ( f & 2 ) && !Random( 4 ) && nAcierta >= 12 && GetCreatureSize( o ) <= GetCreatureSize( OBJECT_SELF ) ) {
-        nFeat = FEAT_KNOCKDOWN;
+    else {
+        nFeat = IA_tactica( f, o, d );
         oSobre = o;
     }
     if( nFeat < 0 )
@@ -325,8 +454,8 @@ int IA_aptitud( object o ) {
         s = GetStringRight( s, GetStringLength( s ) - p - 1 );
         p = FindSubString( s, "," );
         IA_datos( nSpell );
-        int nCuantos = gArea ? nGrupo : 1;
-        if( !nCuantos || !GetHasSpell( nSpell ) || GetHasSpellEffect( nSpell, o ) )
+        int nCuantos = gArea ? nGrupo : 2; // en medios blancos
+        if( nCuantos <= 0 || !GetHasSpell( nSpell ) || GetHasSpellEffect( nSpell, o ) || IA_yaPuesto( nSpell, o ) )
             continue;
         int nFalla = 100;
         if( gSalva ) {
@@ -337,7 +466,7 @@ int IA_aptitud( object o ) {
         int nDano = ( gDano10 * ( nHD < gTope ? nHD : gTope ) + gFijo10 ) / 10 * ( 100 + nFalla ) / 200;
         if( nDano > nVida )
             nDano = nVida;
-        int nValor = IA_rebaja( ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos, nSpell, o );
+        int nValor = IA_rebaja( ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos / 2, nSpell, o );
         if( nValor > nValorMejor ) {
             nValorMejor = nValor;
             nMejor = nSpell;

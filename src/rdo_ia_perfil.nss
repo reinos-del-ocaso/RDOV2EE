@@ -164,7 +164,11 @@ void main() {
     int f = ( GetHasFeat( FEAT_POWER_ATTACK ) ? 1 : 0 ) | ( GetHasFeat( FEAT_KNOCKDOWN ) ? 2 : 0 ) |
             ( GetHasFeat( FEAT_BARBARIAN_RAGE ) ? 4 : 0 ) | ( GetHasFeat( FEAT_SMITE_GOOD ) ? 8 : 0 ) |
             ( GetHasFeat( FEAT_RAPID_SHOT ) ? 16 : 0 ) | ( GetHasFeat( FEAT_FLURRY_OF_BLOWS ) ? 32 : 0 ) |
-            ( GetHasFeat( FEAT_TURN_UNDEAD ) ? 64 : 0 ) | ( GetHasFeat( FEAT_BARD_SONGS ) ? 128 : 0 );
+            ( GetHasFeat( FEAT_TURN_UNDEAD ) ? 64 : 0 ) | ( GetHasFeat( FEAT_BARD_SONGS ) ? 128 : 0 ) |
+            ( GetHasFeat( FEAT_EXPERTISE ) ? 256 : 0 ) | ( GetHasFeat( FEAT_IMPROVED_EXPERTISE ) ? 512 : 0 ) |
+            ( GetHasFeat( FEAT_IMPROVED_POWER_ATTACK ) ? 1024 : 0 ) | ( GetHasFeat( FEAT_IMPROVED_KNOCKDOWN ) ? 2048 : 0 ) |
+            ( GetHasFeat( FEAT_DISARM ) ? 4096 : 0 ) | ( GetHasFeat( FEAT_IMPROVED_DISARM ) ? 8192 : 0 ) |
+            ( GetHasFeat( FEAT_STUNNING_FIST ) ? 16384 : 0 ) | ( GetHasFeat( FEAT_CALLED_SHOT ) ? 32768 : 0 );
     SetLocalInt( OBJECT_SELF, "RDOdotes", f );
     string s = "";
     if( nLanza * 2 > nHD ) {
