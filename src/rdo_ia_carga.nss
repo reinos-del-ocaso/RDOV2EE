@@ -14,6 +14,16 @@ void IA_d( int nSpell, int d, int t, int n, int s, int a, int m, int f ) {
     SetLocalInt( oMod, "IAm" + k, m );
     SetLocalInt( oMod, "IAf" + k, f );
     SetLocalInt( oMod, "IAl" + k, StringToInt( Get2DAString( "spells", "Innate", nSpell ) ) );
+    // de donde sale: 2 = pulso alrededor del propio lanzador, 1 = cono/aliento/aullido/mirada (sale de el, no lo agarra)
+    string sNombre = Get2DAString( "spells", "Label", nSpell ), sForma = Get2DAString( "spells", "TargetShape", nSpell );
+    int nSale = 0;
+    if( GetStringLeft( sNombre, 6 ) == "Pulse_" )
+        nSale = 2;
+    else if( sForma == "cone" || sForma == "hcone" || GetStringLeft( sNombre, 5 ) == "Cone_" ||
+             GetStringLeft( sNombre, 14 ) == "Dragon_Breath_" || GetStringLeft( sNombre, 5 ) == "Howl_" ||
+             GetStringLeft( sNombre, 5 ) == "Gaze_" )
+        nSale = 1;
+    SetLocalInt( oMod, "IAp" + k, nSale );
 }
 
 // aptitudes de criatura: se reconocen por el nombre en spells.2da

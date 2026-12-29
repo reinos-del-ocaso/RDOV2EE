@@ -139,7 +139,7 @@ void IA_disparar( object o ) {
 }
 
 // datos del conjuro, precalculados al cargar el modulo (rdo_ia_carga)
-int gDano10, gTope, gNeutral, gSalva, gArea, gMental, gFijo10, gNivel;
+int gDano10, gTope, gNeutral, gSalva, gArea, gMental, gFijo10, gNivel, gSale;
 
 void IA_datos( int nSpell ) {
     object oMod = GetModule();
@@ -152,6 +152,7 @@ void IA_datos( int nSpell ) {
     gMental = GetLocalInt( oMod, "IAm" + k );
     gFijo10 = GetLocalInt( oMod, "IAf" + k );
     gNivel = GetLocalInt( oMod, "IAl" + k );
+    gSale = GetLocalInt( oMod, "IAp" + k );
 }
 
 // Aprender mirando: no se consultan las inmunidades del blanco. Si el conjuro de control que le tire no le quedo puesto,
@@ -684,6 +685,17 @@ int IA_dote( object o ) {
     return TRUE;
 }
 
+// medios blancos de un area (recien despues de IA_datos). IA_grupo descuenta que la propia area me agarre: lo que sale
+// de mi (conos, alientos, pulsos...) no me toca, y el pulso solo sirve si el blanco esta a su alcance.
+int IA_medios( int nGrupo, object o ) {
+    if( !gSale )
+        return nGrupo;
+    float d = GetDistanceToObject( o );
+    if( gSale == 2 && d > 5.0 )
+        return 0;
+    return d <= 6.0 ? nGrupo + 4 : nGrupo;
+}
+
 // Aptitudes sortilegas (aliento, escupitajo, aullido...). Se comparan con un turno de golpes; nunca con alguien encima,
 // despues 1d4 rondas sin otra, y con azar: aunque rindan no siempre, y aunque no rindan alguna vez.
 int IA_aptitud( object o ) {
@@ -698,7 +710,7 @@ int IA_aptitud( object o ) {
         s = GetStringRight( s, GetStringLength( s ) - p - 1 );
         p = FindSubString( s, "," );
         IA_datos( nSpell );
-        int nCuantos = gArea ? nGrupo : 2; // en medios blancos
+        int nCuantos = gArea ? IA_medios( nGrupo, o ) : 2; // en medios blancos
         if( nCuantos <= 0 || !GetHasSpell( nSpell ) || !IA_sirve( nSpell, o ) )
             continue;
         int nFalla = 100;

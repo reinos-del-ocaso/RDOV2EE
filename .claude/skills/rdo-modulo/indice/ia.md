@@ -67,7 +67,8 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 
 - Al buscar a quien no ve (`IA_buscar`), `IA_zonaBuscando` tambien pesa las areas: sale de la que lo agarra; si el lugar esta adentro entra solo si compensa, tira un area desde afuera o se queda en el borde; si esta en el camino, rodea.
 - Marcas sobre el blanco: siempre con `RDO_marcar` (`rdo_marcas_inc`): las borra el blanco y `mod_onenter` limpia las guardadas.
-- Pendiente (revision 29/12, sin corregir): conos/pulsos/miradas se descuentan como si lo agarraran; las zonas lanzadas por criaturas no se anotan.
+- Areas que salen del lanzador (`IAp` al cargar, `IA_medios`): conos, alientos, aullidos y miradas no se descuentan por agarrarlo; el pulso solo si el blanco esta a 5 m.
+- Pendiente (revision 29/12, sin corregir): las zonas lanzadas por criaturas no se anotan.
 
 ## Moral: huir es raro (29/12, sin probar en juego)
 - Ver huir pesa segun quien: lider 5 (tope 3), igual o mas fuerte 2, dos mas debiles 1. Al fallar la tirada solo se va si esta bajo 30% de vida (o 1 de cada 10).

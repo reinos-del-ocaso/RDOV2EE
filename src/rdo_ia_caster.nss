@@ -254,7 +254,7 @@ int IA_mejor( object o, int nPiso, int nEscudo ) {
         s = GetStringRight( s, GetStringLength( s ) - p - 1 );
         p = FindSubString( s, "," );
         IA_datos( nSpell );
-        int nCuantos = gArea ? nGrupo : 2; // en medios blancos (ver IA_grupo)
+        int nCuantos = gArea ? IA_medios( nGrupo, o ) : 2; // en medios blancos (ver IA_grupo)
         if( gNivel <= nEscudo ) // a el no le entra; un area todavia sirve por los de al lado
             nCuantos = gArea ? nCuantos - 2 : 0;
         if( ( nSpell == SPELL_NEGATIVE_ENERGY_RAY || nSpell == SPELL_SLAY_LIVING || nSpell == SPELL_FINGER_OF_DEATH ) &&
