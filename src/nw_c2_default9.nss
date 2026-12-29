@@ -76,6 +76,7 @@ void main()
     SetAIInteger(AI_INTELLIGENCE, nInt <= 2 ? 1 : nInt <= 5 ? 3 : nInt <= 8 ? 5 : nInt <= 11 ? 6 : nInt <= 13 ? 7 : nInt <= 15 ? 8 : nInt <= 17 ? 9 : 10);
         // Intelligence value of the creauture. Can be 1-10, read readme's for help.
     SetAIInteger(AI_MORALE, 10);
+    ExecuteScript("rdo_armas", OBJECT_SELF); // (12/2026) con que arma ataca mejor
         // Will save (See readme). Remember: -1 or below means they always flee.
     //SetCustomAIFileName("CUSTOM_AI_FILE");
         // Sets our custom AI file. Really, only animation settings will apply when this is set.

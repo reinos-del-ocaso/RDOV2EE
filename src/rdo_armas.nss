@@ -1,0 +1,63 @@
+// rdo_armas - (12/2026) Al aparecer (nw_c2_default9): mira que armas lleva y con cual ataca mejor. Se calcula una sola vez.
+// Local RDOarma: 1 = mejor cuerpo a cuerpo, 2 = mejor a distancia, 0 = no tiene con que disparar.
+// La usa la IA (j_inc_generic_ai): el de distancia dispara mientras no tenga a nadie encima; el de cuerpo a cuerpo,
+// solo si esta inmovilizado y no llega (nw_c2_defaultb lo hace reaccionar al hechizo).
+
+// bonificador del arma: foco + el mayor entre mejora y ataque
+int RDO_bonoArma( object oArma ) {
+    int nBono = 0;
+    itemproperty ip = GetFirstItemProperty( oArma );
+    while( GetIsItemPropertyValid( ip ) ) {
+        int nTipo = GetItemPropertyType( ip );
+        if( ( nTipo == ITEM_PROPERTY_ENHANCEMENT_BONUS || nTipo == ITEM_PROPERTY_ATTACK_BONUS ) && GetItemPropertyCostTableValue( ip ) > nBono )
+            nBono = GetItemPropertyCostTableValue( ip );
+        ip = GetNextItemProperty( oArma );
+    }
+    string sFoco = Get2DAString( "baseitems", "WeaponFocusFeat", GetBaseItemType( oArma ) );
+    if( sFoco != "" && GetHasFeat( StringToInt( sFoco ), OBJECT_SELF ) )
+        nBono++;
+    return nBono;
+}
+
+int RDO_hayMunicion( int nBase ) {
+    int nTipo, nSlot;
+    if( nBase == BASE_ITEM_LONGBOW || nBase == BASE_ITEM_SHORTBOW ) { nTipo = BASE_ITEM_ARROW; nSlot = INVENTORY_SLOT_ARROWS; }
+    else if( nBase == BASE_ITEM_LIGHTCROSSBOW || nBase == BASE_ITEM_HEAVYCROSSBOW ) { nTipo = BASE_ITEM_BOLT; nSlot = INVENTORY_SLOT_BOLTS; }
+    else if( nBase == BASE_ITEM_SLING ) { nTipo = BASE_ITEM_BULLET; nSlot = INVENTORY_SLOT_BULLETS; }
+    else return TRUE; // arrojadizas
+    if( GetIsObjectValid( GetItemInSlot( nSlot ) ) )
+        return TRUE;
+    object oItem = GetFirstItemInInventory();
+    while( GetIsObjectValid( oItem ) ) {
+        if( GetBaseItemType( oItem ) == nTipo )
+            return TRUE;
+        oItem = GetNextItemInInventory();
+    }
+    return FALSE;
+}
+
+void main() {
+    int nFue = GetAbilityModifier( ABILITY_STRENGTH ), nDes = GetAbilityModifier( ABILITY_DEXTERITY );
+    int nCuerpo = GetHasFeat( FEAT_WEAPON_FINESSE ) && nDes > nFue ? nDes : nFue;
+    int nBonoCuerpo = 0, nDist = -100;
+    object oMano = GetItemInSlot( INVENTORY_SLOT_RIGHTHAND );
+    object oItem = GetIsObjectValid( oMano ) ? oMano : GetFirstItemInInventory();
+    int bMano = GetIsObjectValid( oMano );
+    while( GetIsObjectValid( oItem ) ) {
+        int nBase = GetBaseItemType( oItem );
+        if( Get2DAString( "baseitems", "WeaponWield", nBase ) != "" || Get2DAString( "baseitems", "WeaponType", nBase ) != "" ) {
+            if( GetWeaponRanged( oItem ) ) {
+                if( RDO_hayMunicion( nBase ) && nDes + RDO_bonoArma( oItem ) > nDist )
+                    nDist = nDes + RDO_bonoArma( oItem );
+            } else if( RDO_bonoArma( oItem ) > nBonoCuerpo )
+                nBonoCuerpo = RDO_bonoArma( oItem );
+        }
+        if( bMano ) {
+            bMano = FALSE;
+            oItem = GetFirstItemInInventory();
+        } else
+            oItem = GetNextItemInInventory();
+    }
+    if( nDist > -100 )
+        SetLocalInt( OBJECT_SELF, "RDOarma", nDist > nCuerpo + nBonoCuerpo ? 2 : 1 );
+}
