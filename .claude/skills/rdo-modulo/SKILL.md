@@ -331,3 +331,4 @@ Balanza (12/2026): la ventana de un objeto ajeno muestra "X% -> Y%" y apaga Comp
 - Enemigos: IA de Jasperre (`j_ai_*`, `nw_c2_default*`; se llega por `x2_def_*`); mercenarios: `nw_ch_ac*`. Primer paso de un rearmado por etapas.
 - `AI_INTELLIGENCE` sale de la Inteligencia de la criatura (`nw_c2_default9`). El miedo propio de Jasperre sigue apagado (`AI_FLAG_FLEEING_FEARLESS`).
 - Moral: `rdo_moral` (lo llama `nw_c2_default7`); reglas en su cabecera. Huir apaga la IA con la local `AI_TOGGLE`.
+- Principio del responsable: la IA nueva tiene que ser mas eficiente que la actual: pocos chequeos, bien espaciados y en el evento correcto (nada de latidos).

@@ -1,7 +1,8 @@
 // rdo_moral - (12/2026) Moral de los enemigos. OBJECT_SELF = la criatura que acaba de morir (lo llama nw_c2_default7).
 // Cada aliado cercano acumula peso por las bajas que ve (1 si era mas debil, 2 si era igual o mas fuerte, 4 si era el lider).
-// Con peso 2 o mas tira d20 + Voluntad (+2 si queda un jefe mas fuerte) contra 10 + peso; si falla, huye.
-// El mas fuerte del grupo no chequea. No tienen miedo: alimanas, no muertos, constructos, cienos, elementales e inmunes al miedo.
+// Con peso 2 o mas tira d20 + Voluntad (+2 si queda un jefe mas fuerte) contra 10 + peso; si falla, huye. Varias muertes juntas (una bola de fuego) se resuelven en una sola tirada, 1,5 s despues.
+// Solo corre al morir alguien: no hay latidos.
+// El mas fuerte del grupo no chequea. No tienen miedo: alimanas, no muertos, constructos, cienos, plantas e inmunes al miedo.
 #include "infamia_inc"
 
 const float RDO_MORAL_RADIO = 30.0;
@@ -12,8 +13,9 @@ int RDO_poder( object o ) {
 
 int RDO_sinMiedo( object o ) {
     int r = GetRacialType( o );
+    int a = GetAppearanceType( o ); // treants y enredaderas cargados con otra raza: 1492, 1496, 1497
     return r == RACIAL_TYPE_VERMIN || r == RACIAL_TYPE_UNDEAD || r == RACIAL_TYPE_CONSTRUCT || r == RACIAL_TYPE_OOZE ||
-        r == RACIAL_TYPE_ELEMENTAL || GetIsImmune( o, IMMUNITY_TYPE_FEAR );
+        r == 52 /* planta (PRC) */ || a == 1492 || a == 1496 || a == 1497 || GetIsImmune( o, IMMUNITY_TYPE_FEAR );
 }
 
 int RDO_delGrupo( object o, object oMuerto, object oEnemigo ) {
@@ -35,6 +37,22 @@ void RDO_huir( object oEnemigo, int nPulsos ) {
     ClearAllActions( TRUE );
     ActionMoveAwayFromObject( GetIsObjectValid( pc ) ? pc : oEnemigo, TRUE, 40.0 );
     DelayCommand( 6.0, RDO_huir( oEnemigo, nPulsos + 1 ) );
+}
+
+// una sola tirada por todas las bajas acumuladas. OBJECT_SELF = quien duda
+void RDO_tirarMoral( object oEnemigo ) {
+    DeleteLocalInt( OBJECT_SELF, "RDOmoralPend" );
+    if( GetIsDead( OBJECT_SELF ) || GetLocalInt( OBJECT_SELF, "RDOhuyo" ) )
+        return;
+    int nPeso = GetLocalInt( OBJECT_SELF, "RDOmoralBaja" );
+    int nTirada = d20() + GetWillSavingThrow( OBJECT_SELF ) + GetLocalInt( OBJECT_SELF, "RDOmoralJefe" );
+    if( nTirada >= 10 + nPeso )
+        return;
+    SetLocalInt( OBJECT_SELF, "RDOhuyo", TRUE );
+    SetLocalInt( OBJECT_SELF, "AI_TOGGLE", TRUE ); // apaga la IA de Jasperre
+    if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) >= 6 && Random( 2 ) )
+        SpeakString( Random( 2 ) ? "¡Huyamos!" : "¡Sálvese quien pueda!" );
+    RDO_huir( oEnemigo, 0 );
 }
 
 void main() {
@@ -72,13 +90,10 @@ void main() {
         SetLocalInt( c, "RDOmoralBaja", nPeso );
         if( nPeso < 2 || ( c == oFuerte && !bLider ) )
             continue;
-        int nTirada = d20() + GetWillSavingThrow( c ) + ( !bLider && GetHitDice( oFuerte ) > GetHitDice( c ) ? 2 : 0 );
-        if( nTirada >= 10 + nPeso )
-            continue;
-        SetLocalInt( c, "RDOhuyo", TRUE );
-        SetLocalInt( c, "AI_TOGGLE", TRUE ); // apaga la IA de Jasperre
-        if( GetAbilityScore( c, ABILITY_INTELLIGENCE ) >= 6 && Random( 2 ) )
-            AssignCommand( c, SpeakString( Random( 2 ) ? "¡Huyamos!" : "¡Sálvese quien pueda!" ) );
-        AssignCommand( c, RDO_huir( oEnemigo, 0 ) );
+        SetLocalInt( c, "RDOmoralJefe", !bLider && GetHitDice( oFuerte ) > GetHitDice( c ) ? 2 : 0 );
+        if( !GetLocalInt( c, "RDOmoralPend" ) ) {
+            SetLocalInt( c, "RDOmoralPend", TRUE );
+            AssignCommand( c, DelayCommand( 1.5, RDO_tirarMoral( oEnemigo ) ) );
+        }
     }
 }
