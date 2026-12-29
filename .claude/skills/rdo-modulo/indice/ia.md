@@ -52,6 +52,11 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - A veces, al atacar: grito de guerra las que hablan, rugido los animales (con azar y sin repetir seguido; colgado del fin de ronda ya existente).
 - Pared de fuego: evitarla, no quedarse encima y casi nunca cruzarla; siempre alguno lo intenta, pero los menos. Regla general: que tenga sentido en la realidad.
 
+## Botin del que escapa (29/12, sin probar en juego)
+- `rdo_moral` marca con `RDObotin` lo que la criatura iba a soltar; `spc_cre_ondeath` lo pasa, junto con el oro y el tesoro generado, a una "Bolsa abandonada" (`plc_lootbag3`) donde huyo. El tesoro de area con cofre sigue yendo al cofre. Vacia se borra; si no, dura 180 s y la reserva se libera a los 100 s.
+- Temporizadores en la bolsa (AssignCommand): la criatura desaparece enseguida y sus DelayCommand se pierden.
+- Los componentes de `craft_drop_items` no salen para el que escapa.
+
 ## Programado en borrador (29/12, sin probar en juego ni publicar)
 - `rdo_ia_perfil` (fin de nw_c2_default9) asigna `rdo_ia_melee` / `rdo_ia_rango` / `rdo_ia_caster` (+ `rdo_ia_buff`) via `AI_CUSTOM_AI_SCRIPT`; comun en `rdo_ia_inc`. Dragones, aptitudes especiales y clases raras siguen con la IA vieja.
 - Instrucciones compiladas (estaticas): j_ai_detercombat 52349 (2684 llamadas al motor); melee 580/65, rango 593/67, caster 1299/90.

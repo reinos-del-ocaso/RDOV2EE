@@ -28,6 +28,14 @@ int RDO_delGrupo( object o, object oMuerto, object oEnemigo ) {
         ( GetRacialType( o ) == GetRacialType( oMuerto ) || GetLocalInt( oMuerto, "RDOeraLider" ) ) && GetIsEnemy( oEnemigo, o ) && GetDistanceBetween( o, oMuerto ) <= RDO_MORAL_RADIO;
 }
 
+// (12/2026) lo que iba a soltar queda marcado para la bolsa (spc_cre_ondeath) y no cae con ella
+void RDO_guardar( object oItem ) {
+    if( GetIsObjectValid( oItem ) && GetDroppableFlag( oItem ) ) {
+        SetLocalInt( oItem, "RDObotin", TRUE );
+        SetDroppableFlag( oItem, FALSE );
+    }
+}
+
 // se escapo: muerte normal a nombre de quien lo puso en fuga, sin dejar cuerpo ni cosas
 void RDO_irse( object oEnemigo ) {
     if( GetIsDead( OBJECT_SELF ) )
@@ -35,14 +43,14 @@ void RDO_irse( object oEnemigo ) {
     SetLocalInt( OBJECT_SELF, "RDOescapo", TRUE ); // nw_c2_default7: sin botin
     object oItem = GetFirstItemInInventory();
     while( GetIsObjectValid( oItem ) ) {
-        SetDroppableFlag( oItem, FALSE );
+        RDO_guardar( oItem );
         oItem = GetNextItemInInventory();
     }
     int i;
     for( i = 0; i < NUM_INVENTORY_SLOTS; i++ ) {
         oItem = GetItemInSlot( i );
         if( GetIsObjectValid( oItem ) )
-            SetDroppableFlag( oItem, FALSE );
+            RDO_guardar( oItem );
     }
     SetLootable( OBJECT_SELF, FALSE );
     SetIsDestroyable( TRUE, FALSE, FALSE );

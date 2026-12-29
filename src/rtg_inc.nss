@@ -295,6 +295,10 @@ int RTG_determineLoot( object cadaver, float desiredCr, float numberOfTokensEspe
     // desiredLevel = desiredCr ^ IPS_ITEM_CR_TO_LEVEL_EXPONENT
 
     float desiredLevel = IPS_crToLevel( desiredCr );
+    // (12/2026) lo que iria al cuerpo va a otro contenedor si se indica (criatura que escapa)
+    object destino = GetLocalObject( GetModule(), "RTGdestino" );
+    if( !GetIsObjectValid( destino ) )
+        destino = cadaver;
 
     // esperanzaValorItems = fraccionItems * esperanzaNumTokens * valorUnToken
     // esperanzaValorItems = esperanzaNumItems * valorUnItem
@@ -319,7 +323,7 @@ int RTG_determineLoot( object cadaver, float desiredCr, float numberOfTokensEspe
 //            SendMessageToPC( GetFirstPC(), "RTG_determineLoot: 2- item="+GetName(item) );
         }
         else {
-            object item = RTG_generateItem( racialDistribution.singularItemTypeDistribution, cadaver, desiredLevel );
+            object item = RTG_generateItem( racialDistribution.singularItemTypeDistribution, destino, desiredLevel );
             CIB_distribuir( item, reservationDuration );
             reporte |= 1;
 //            SendMessageToPC( GetFirstPC(), "RTG_determineLoot: 3- item="+GetName(item) );
@@ -339,7 +343,7 @@ int RTG_determineLoot( object cadaver, float desiredCr, float numberOfTokensEspe
     // y como mucho un paquete (un solo tipo de municion) por tesoro generado. Antes, por lo barato de cada
     // proyectil, salian en promedio mas paquetes de municion que items.
     if( numberOfAmmoPacks > 0 && !huboItemsSingulares ) {
-        object item = RTG_generateItem( racialDistribution.ammoTypeDistribution, cadaver, desiredLevel );
+        object item = RTG_generateItem( racialDistribution.ammoTypeDistribution, destino, desiredLevel );
         reporte |= 1;
     }
 
@@ -364,7 +368,7 @@ int RTG_determineLoot( object cadaver, float desiredCr, float numberOfTokensEspe
             reporte |= 2;
         }
         else {
-            CIB_Oro_generarEnContenedor( cadaver ,FloatToInt( desiredCr*RTG_TOKEN_VALUE_PER_CR ), (reservationDuration > 0.0 || GetIsObjectValid(beneficiario)) );
+            CIB_Oro_generarEnContenedor( destino ,FloatToInt( desiredCr*RTG_TOKEN_VALUE_PER_CR ), (reservationDuration > 0.0 || GetIsObjectValid(beneficiario)) );
             reporte |= 1;
         }
     }

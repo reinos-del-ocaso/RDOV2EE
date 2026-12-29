@@ -50,8 +50,8 @@ string RDO_pergaminosDeNivel(int nNivel)
 }
 
 // Llamar desde el onDeath de la criatura. Devuelve TRUE si dejo un pergamino.
-int RDO_soltarPergamino(object oCriatura, float fReserva);
-int RDO_soltarPergamino(object oCriatura, float fReserva)
+int RDO_soltarPergamino(object oCriatura, float fReserva, object oDestino = OBJECT_INVALID);
+int RDO_soltarPergamino(object oCriatura, float fReserva, object oDestino = OBJECT_INVALID)
 {
     int nMago = GetLevelByClass(CLASS_TYPE_WIZARD, oCriatura);
     if (nMago <= 0 || GetIsPC(oCriatura) || d100() > RDO_PERGAMINO_CHANCE) return FALSE;
@@ -75,7 +75,8 @@ int RDO_soltarPergamino(object oCriatura, float fReserva)
         nInicio = FindSubString(sLista, " ", nInicio) + 1;
     string sNumero = GetSubString(sLista, nInicio, FindSubString(sLista, " ", nInicio) - nInicio);
 
-    object oPergamino = CreateItemOnObject("prc_scr_" + sNumero, oCriatura);
+    object oPergamino = CreateItemOnObject("prc_scr_" + sNumero,
+        GetIsObjectValid(oDestino) ? oDestino : oCriatura);
     if (!GetIsObjectValid(oPergamino)) return FALSE;
     SetDroppableFlag(oPergamino, TRUE);
     CIB_distribuir(oPergamino, fReserva);
