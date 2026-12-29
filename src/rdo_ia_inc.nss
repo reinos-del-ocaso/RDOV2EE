@@ -140,7 +140,7 @@ void IA_disparar( object o ) {
 }
 
 // datos del conjuro, precalculados al cargar el modulo (rdo_ia_carga)
-int gDano10, gTope, gNeutral, gSalva, gArea, gMental, gFijo10, gNivel, gSale;
+int gDano10, gTope, gNeutral, gSalva, gArea, gMental, gFijo10, gNivel, gSale, gEstado, gTurnos;
 float gRadio;
 
 void IA_datos( int nSpell ) {
@@ -156,6 +156,8 @@ void IA_datos( int nSpell ) {
     gNivel = GetLocalInt( oMod, "IAl" + k );
     gSale = GetLocalInt( oMod, "IAp" + k );
     gRadio = GetLocalFloat( oMod, "IAr" + k );
+    gEstado = GetLocalInt( oMod, "IAe" + k );
+    gTurnos = GetLocalInt( oMod, "IAq" + k );
 }
 
 // Aprender mirando: no se consultan las inmunidades del blanco. Si el conjuro de control que le tire no le quedo puesto,
@@ -690,6 +692,64 @@ int IA_dote( object o ) {
 
 // medios blancos de un area (recien despues de IA_datos). IA_grupo descuenta que la propia area me agarre: lo que sale
 // de mi (conos, alientos, pulsos...) no me toca, y el pulso solo sirve si el blanco esta a su alcance.
+// Cuanto vale dejar a o en el estado del conjuro (si entra), en puntos de golpe: el dano que le saco, mas el que
+// suman los mios porque le baja la CA, mas lo que le pego si lo freno cuando se esta yendo.
+object gEstO;      // se mide una vez por blanco
+int gSuDano, gMios, gHuye;
+
+int IA_valorEstado( object o ) { // recien despues de IA_datos( nSpell )
+    if( !gNeutral || !gEstado )
+        return 0;
+    if( o != gEstO ) {
+        gEstO = o;
+        gSuDano = IA_ataques( o ) * IA_golpe( o ) / 2;
+        int n = IA_meTiran( o );
+        if( n > gSuDano )
+            gSuDano = n;
+        n = 3 * ( GetLevelByClass( CLASS_TYPE_WIZARD, o ) + GetLevelByClass( CLASS_TYPE_SORCERER, o ) +
+                  GetLevelByClass( CLASS_TYPE_CLERIC, o ) + GetLevelByClass( CLASS_TYPE_DRUID, o ) ); // lo que dejaria de lanzar
+        if( n > gSuDano )
+            gSuDano = n;
+        gMios = 0; // los mios que lo tienen al lado
+        for( n = 1; n <= 3; n++ ) {
+            object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, o, n, CREATURE_TYPE_IS_ALIVE, TRUE );
+            if( !GetIsObjectValid( c ) || GetDistanceBetween( o, c ) > 5.0 )
+                break;
+            gMios++;
+        }
+        gHuye = GetDistanceToObject( o ) > 5.0 && GetCurrentAction( o ) == ACTION_MOVETOPOINT &&
+                VectorMagnitude( AngleToVector( GetFacing( o ) ) + VectorNormalize( GetPosition( o ) - GetPosition( OBJECT_SELF ) ) ) > 1.7;
+    }
+    int nNiega = 100, nCA = 0, nTurnos = gTurnos;
+    int nDes = GetAbilityModifier( ABILITY_DEXTERITY, o );
+    if( nDes < 0 )
+        nDes = 0;
+    switch( gEstado ) {
+        case 1: nCA = nDes + 2; break;
+        case 3: if( gMios ) nTurnos = 1; break; // el primer golpe lo despierta
+        case 4: nCA = 2; nNiega = gMios || IA_meTiran( o ) ? 10 : 100; break; // trabado lejos no llega a nadie
+        case 5: nCA = 2; nNiega = 50; break;
+        case 6: nCA = 4; break;
+        case 7: nCA = nDes + 2; nNiega = 50; break;
+        case 8: nNiega = 60; break;
+        case 10: nNiega = 15; break;
+    }
+    int nValor = gSuDano * nNiega / 100 * nTurnos;
+    if( gEstado == 9 )
+        return nValor + GetCurrentHitPoints( o );
+    int nAtacan = gMios > 0 ? gMios : 1; // si no hay nadie pegado, al menos el que se acerque
+    int nPorTurno = IA_ataques( OBJECT_SELF ) * IA_golpe( OBJECT_SELF );
+    int nExtra = 0;
+    if( nCA > 0 ) {
+        int nAtaque = GetHitDice( OBJECT_SELF ) + 3, ac = GetAC( o );
+        nExtra = nAtacan * nPorTurno * ( IA_entra( nAtaque, ac - nCA ) - IA_entra( nAtaque, ac ) ) / 20 * nTurnos;
+    }
+    if( gHuye && ( gEstado == 1 || gEstado == 3 || gEstado == 4 || gEstado == 6 ) )
+        nExtra += nPorTurno / 2 * nTurnos; // si no lo freno se va
+    int nVida = GetCurrentHitPoints( o );
+    return nValor + ( nExtra > nVida ? nVida : nExtra );
+}
+
 int IA_medios( int nGrupo, object o ) {
     float d = GetDistanceToObject( o );
     if( !gSale ) // la que se apunta se tira detras del blanco y no me agarra
@@ -737,7 +797,7 @@ int IA_aptitud( object o ) {
         int nDano = ( gDano10 * ( nHD < gTope ? nHD : gTope ) + gFijo10 ) / 10 * ( 100 + nFalla ) / 200;
         if( nDano > nVida )
             nDano = nVida;
-        int nValor = IA_rebaja( ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos / 2, nSpell, o );
+        int nValor = IA_rebaja( ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2, nSpell, o );
         if( nValor > nValorMejor ) {
             nValorMejor = nValor;
             nMejor = nSpell;

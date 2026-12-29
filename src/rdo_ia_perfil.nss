@@ -134,7 +134,7 @@ void IA_fichaAptitudes() {
     for( i = 0; i < GetSpellAbilityCount( OBJECT_SELF ); i++ ) {
         int n = GetSpellAbilitySpell( OBJECT_SELF, i );
         string k = IntToString( n );
-        if( n != nAntes && GetLocalInt( oMod, "IAd" + k ) + GetLocalInt( oMod, "IAn" + k ) )
+        if( n != nAntes && GetLocalInt( oMod, "IAd" + k ) + GetLocalInt( oMod, "IAn" + k ) + GetLocalInt( oMod, "IAf" + k ) )
             s += k + ",";
         nAntes = n;
     }
@@ -152,7 +152,8 @@ void main() {
         string sApt = Get2DAString( "spells", "Label", GetSpellAbilitySpell( OBJECT_SELF, i ) );
         if( GetStringLeft( sApt, 5 ) != "Bolt_" && GetStringLeft( sApt, 5 ) != "Cone_" && GetStringLeft( sApt, 6 ) != "Pulse_" &&
             GetStringLeft( sApt, 5 ) != "Howl_" && GetStringLeft( sApt, 5 ) != "Gaze_" && GetStringLeft( sApt, 5 ) != "Aura_" &&
-            GetStringLeft( sApt, 13 ) != "Dragon_Breath" && sApt != "Web" )
+            GetStringLeft( sApt, 13 ) != "Dragon_Breath" && sApt != "Web" &&
+            sApt != "Giant_hurl_rock" && sApt != "Golem_Breath_Gas" )
             return;
     }
     int nHD = GetHitDice( OBJECT_SELF );

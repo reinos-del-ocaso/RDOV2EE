@@ -272,7 +272,7 @@ int IA_mejor( object o, int nPiso, int nEscudo ) {
         nDano = nDano * ( 100 + nFalla ) / 200; // salvando hace la mitad
         if( nDano > nVida )
             nDano = nVida;
-        int nValor = ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos / 2 - gNivel * 3;
+        int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - gNivel * 3;
         nValor = IA_rebaja( nValor, nSpell, o ) * ( 85 + Random( 31 ) ) / 100;
         if( nValor > nValorMejor ) {
             nValorMejor = nValor;

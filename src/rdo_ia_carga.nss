@@ -1,7 +1,42 @@
 // rdo_ia_carga - (12/2026) Lo llama mod_onmoduleload: calcula una sola vez los datos de cada conjuro de ataque y los
 // deja en el modulo; en combate solo se consultan (IA_datos en rdo_ia_caster).
 // Columnas: dano promedio x10 por nivel, tope de niveles, cuanto neutraliza (0-100), salvacion (1 fort, 2 reflejos,
-// 3 voluntad), de area, mental, dano fijo x10.
+// 3 voluntad), de area, mental, dano fijo x10. IA_e: que estado deja y por cuantos turnos (lo cuantifica
+// IA_valorEstado): 1 paralizado/aturdido, 2 sin atacar, 3 dormido, 4 enredado, 5 lento, 6 derribado, 7 cegado,
+// 8 confundido, 9 muerte, 10 penalizador menor.
+
+void IA_e( int nSpell, int nTipo, int nTurnos ) {
+    SetLocalInt( GetModule(), "IAe" + IntToString( nSpell ), nTipo );
+    SetLocalInt( GetModule(), "IAq" + IntToString( nSpell ), nTurnos );
+}
+
+// las aptitudes que dejan un estado se reconocen por el nombre; 0 = solo dano
+int IA_estadoNombre( string s ) {
+    s = GetStringUpperCase( s );
+    if( FindSubString( s, "PARALY" ) >= 0 || FindSubString( s, "STUN" ) >= 0 || FindSubString( s, "PETRIF" ) >= 0 )
+        return 1;
+    if( FindSubString( s, "DAZE" ) >= 0 || FindSubString( s, "FEAR" ) >= 0 || FindSubString( s, "CHARM" ) >= 0 ||
+        FindSubString( s, "DOMIN" ) >= 0 )
+        return 2;
+    if( FindSubString( s, "SLEEP" ) >= 0 )
+        return 3;
+    if( FindSubString( s, "WEB" ) >= 0 )
+        return 4;
+    if( FindSubString( s, "SLOW" ) >= 0 )
+        return 5;
+    if( FindSubString( s, "KNOCKDOWN" ) >= 0 )
+        return 6;
+    if( FindSubString( s, "BLIND" ) >= 0 )
+        return 7;
+    if( FindSubString( s, "CONFUS" ) >= 0 )
+        return 8;
+    if( FindSubString( s, "DEATH" ) >= 0 )
+        return 9;
+    if( FindSubString( s, "DRAIN" ) >= 0 || FindSubString( s, "WEAKEN" ) >= 0 || FindSubString( s, "DOOM" ) >= 0 ||
+        FindSubString( s, "DISEASE" ) >= 0 || FindSubString( s, "POISON" ) >= 0 )
+        return 10;
+    return 0;
+}
 
 void IA_d( int nSpell, int d, int t, int n, int s, int a, int m, int f ) {
     object oMod = GetModule();
@@ -33,7 +68,16 @@ void IA_aptitudes() {
     int i;
     for( i = 195; i <= 300; i++ ) {
         string s = Get2DAString( "spells", "Label", i );
-        if( GetStringLeft( s, 5 ) == "Bolt_" )
+        int e = IA_estadoNombre( s );
+        if( !e && ( GetStringLeft( s, 5 ) == "Gaze_" || ( GetStringLeft( s, 5 ) == "Howl_" && s != "Howl_Sonic" ) ) )
+            e = 2;
+        if( e && ( GetStringLeft( s, 5 ) == "Bolt_" || GetStringLeft( s, 5 ) == "Cone_" || GetStringLeft( s, 5 ) == "Howl_" ||
+                   GetStringLeft( s, 5 ) == "Gaze_" || GetStringLeft( s, 6 ) == "Pulse_" || GetStringLeft( s, 14 ) == "Dragon_Breath_" ) ) {
+            // no hacen dano: valen por lo que dejan
+            int nArea = GetStringLeft( s, 5 ) != "Bolt_";
+            IA_d( i, 0, 0, 1, e == 1 || e == 9 || e == 10 ? 1 : e == 4 || e == 6 ? 2 : 3, nArea, e == 2 || e == 8, 0 );
+            IA_e( i, e, e == 6 ? 1 : 2 );
+        } else if( GetStringLeft( s, 5 ) == "Bolt_" )
             IA_d( i, 18, 20, 0, 2, 0, 0, 0 );
         else if( GetStringLeft( s, 5 ) == "Cone_" )
             IA_d( i, 15, 20, 0, 2, 1, 0, 0 );
@@ -41,10 +85,11 @@ void IA_aptitudes() {
             IA_d( i, 30, 20, 0, 2, 1, 0, 0 );
         else if( GetStringLeft( s, 6 ) == "Pulse_" )
             IA_d( i, 10, 20, 0, 2, 1, 0, 0 );
-        else if( GetStringLeft( s, 5 ) == "Howl_" || GetStringLeft( s, 5 ) == "Gaze_" )
-            IA_d( i, 0, 0, 50, 3, 1, 1, 0 );
+        else if( s == "Howl_Sonic" )
+            IA_d( i, 10, 20, 0, 1, 1, 0, 0 );
     }
     IA_d( SPELLABILITY_GOLEM_BREATH_GAS, 0, 0, 40, 1, 1, 0, 100 );
+    IA_e( SPELLABILITY_GOLEM_BREATH_GAS, 10, 3 );
     IA_d( 775, 0, 0, 0, 2, 1, 0, 140 ); // roca de gigante
 }
 
@@ -88,4 +133,24 @@ void main() {
     IA_d( SPELL_RAY_OF_FROST, 0, 0, 0, 0, 0, 0, 30 );
     IA_d( SPELL_ACID_SPLASH, 0, 0, 0, 0, 0, 0, 30 );
     IA_d( SPELL_ELECTRIC_JOLT, 0, 0, 0, 0, 0, 0, 30 );
+    IA_e( SPELL_CONFUSION, 8, 2 );
+    IA_e( SPELL_FEAR, 2, 2 );
+    IA_e( SPELL_SLEEP, 3, 2 );
+    IA_e( SPELL_COLOR_SPRAY, 3, 2 );
+    IA_e( SPELL_SOUND_BURST, 1, 1 );
+    IA_e( SPELL_SLOW, 5, 3 );
+    IA_e( SPELL_EVARDS_BLACK_TENTACLES, 1, 2 );
+    IA_e( SPELL_STINKING_CLOUD, 2, 2 );
+    IA_e( SPELL_ENTANGLE, 4, 2 );
+    IA_e( SPELL_WEB, 4, 2 );
+    IA_e( SPELL_GREASE, 6, 1 );
+    IA_e( SPELL_FINGER_OF_DEATH, 9, 2 );
+    IA_e( SPELL_SLAY_LIVING, 9, 2 );
+    IA_e( SPELL_HOLD_MONSTER, 1, 3 );
+    IA_e( SPELL_HOLD_PERSON, 1, 3 );
+    IA_e( SPELL_BESTOW_CURSE, 10, 3 );
+    IA_e( SPELL_BLINDNESS_AND_DEAFNESS, 7, 3 );
+    IA_e( SPELL_DOOM, 10, 3 );
+    IA_e( SPELL_DAZE, 2, 1 );
+    IA_e( SPELL_FLARE, 10, 2 );
 }
