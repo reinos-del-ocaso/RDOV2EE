@@ -3,6 +3,7 @@
 // igual o mas fuerte, 4 si era el lider. Sin moral, tira contra miedo (CD 10 + la mitad del nivel del que mato); si falla,
 // grita, corre y a los pocos segundos se va: se ejecuta su muerte normal (cuenta como vencido) sin cuerpo ni botin.
 // El mas fuerte del grupo no tira. No tienen moral: alimanas, no muertos, constructos, cienos, plantas e inmunes al miedo.
+// Las bajas pesan entre los de la misma raza, aunque sean de grupos distintos; la del lider, sobre todos sus aliados.
 // Varias bajas juntas (una bola de fuego) dan una sola tirada, 1,5 s despues. Solo corre al morir alguien: no hay latidos.
 #include "infamia_inc"
 
@@ -23,7 +24,8 @@ int RDO_sinMiedo( object o ) {
 
 int RDO_delGrupo( object o, object oMuerto, object oEnemigo ) {
     return o != oMuerto && !GetIsDead( o ) && !GetIsPC( o ) && !GetIsObjectValid( GetMaster( o ) ) &&
-        GetFactionEqual( o, oMuerto ) && GetIsEnemy( oEnemigo, o ) && GetDistanceBetween( o, oMuerto ) <= RDO_MORAL_RADIO;
+        GetFactionEqual( o, oMuerto ) &&
+        ( GetRacialType( o ) == GetRacialType( oMuerto ) || GetLocalInt( oMuerto, "RDOeraLider" ) ) && GetIsEnemy( oEnemigo, o ) && GetDistanceBetween( o, oMuerto ) <= RDO_MORAL_RADIO;
 }
 
 // se escapo: muerte normal a nombre de quien lo puso en fuga, sin dejar cuerpo ni cosas
@@ -78,6 +80,7 @@ void main() {
 
     // el lider caido es el que superaba en dados de golpe a todos los que quedan; el mas fuerte vivo no chequea
     object oFuerte = OBJECT_INVALID;
+    SetLocalInt( oMuerto, "RDOeraLider", TRUE ); // primero se mira a todos los aliados
     int nMaxHD = 0, n = 1;
     object o = GetNearestCreature( CREATURE_TYPE_IS_ALIVE, TRUE, oMuerto, n );
     while( GetIsObjectValid( o ) && GetDistanceBetween( o, oMuerto ) <= RDO_MORAL_RADIO ) {
@@ -90,6 +93,7 @@ void main() {
         o = GetNearestCreature( CREATURE_TYPE_IS_ALIVE, TRUE, oMuerto, ++n );
     }
     int bLider = nMaxHD > 0 && GetHitDice( oMuerto ) > nMaxHD;
+    SetLocalInt( oMuerto, "RDOeraLider", bLider ); // si no lo era, solo pesa entre los de su raza
 
     n = 1;
     o = GetNearestCreature( CREATURE_TYPE_IS_ALIVE, TRUE, oMuerto, n );
