@@ -63,6 +63,22 @@ void main() {
     SetLocalFloat( oArea, "RDOzR" + IntToString( i ), r );
     DeleteLocalObject( oArea, "RDOzO" + IntToString( i ) );
     SetLocalInt( oArea, "RDOzT" + IntToString( i ), IA_tipo( GetSpellId() ) );
+    SetLocalInt( oArea, "RDOzS" + IntToString( i ), GetSpellId() );
+    // las paredes son rectangulos (spells.2da), atravesados a la linea lanzador-punto
+    float fAncho = 0.0, fFondo = 0.0;
+    if( Get2DAString( "spells", "TargetShape", GetSpellId() ) == "rectangle" ) {
+        fFondo = StringToFloat( Get2DAString( "spells", "TargetSizeX", GetSpellId() ) ) / 2.0;
+        fAncho = StringToFloat( Get2DAString( "spells", "TargetSizeY", GetSpellId() ) ) / 2.0;
+        vector v = GetPositionFromLocation( l ) - GetPosition( OBJECT_SELF );
+        v.z = 0.0;
+        if( VectorMagnitude( v ) < 0.1 )
+            v = AngleToVector( GetFacing( OBJECT_SELF ) );
+        v = VectorNormalize( v );
+        SetLocalFloat( oArea, "RDOzX" + IntToString( i ), v.x );
+        SetLocalFloat( oArea, "RDOzY" + IntToString( i ), v.y );
+    }
+    SetLocalFloat( oArea, "RDOzW" + IntToString( i ), fAncho );
+    SetLocalFloat( oArea, "RDOzF" + IntToString( i ), fFondo );
     if( i >= GetLocalInt( oArea, "RDOzN" ) )
         SetLocalInt( oArea, "RDOzN", i + 1 );
     DelayCommand( 1.0, IA_objeto( oArea, i, l ) );

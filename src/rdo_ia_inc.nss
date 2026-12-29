@@ -141,15 +141,35 @@ int IA_grupo( object o ) {
 
 // ---- zonas peligrosas (las anota rdo_ia_zona) ----
 // Todo lo vivo tiene instinto de supervivencia. Caminan igual por el peligro los no muertos y constructos de poca
-// inteligencia, y los cienos.
+// inteligencia, las plantas sin mente y los cienos.
 int IA_sinMente() {
     int r = GetRacialType( OBJECT_SELF );
+    int a = GetAppearanceType( OBJECT_SELF );
+    if( ( r == 52 /* planta (PRC) */ || a == 1492 || a == 1496 || a == 1497 ) && GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 5 )
+        return TRUE;
     return r == RACIAL_TYPE_OOZE ||
            ( ( r == RACIAL_TYPE_UNDEAD || r == RACIAL_TYPE_CONSTRUCT ) && GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 5 );
 }
 
 // TRUE si ese tipo de peligro no le hace nada (ver IA_tipo en rdo_ia_zona)
-int IA_leDaIgual( int nTipo ) {
+int IA_leDaIgual( int nTipo, int nSpell ) {
+    if( GetCreatureFlag( OBJECT_SELF, CREATURE_VAR_IS_INCORPOREAL ) )
+        return TRUE;
+    // inmunidad a ese conjuro en particular (p.ej. las aranas a la telarana): piel de criatura o efecto
+    object oCuero = GetItemInSlot( INVENTORY_SLOT_CARMOUR );
+    itemproperty q = GetFirstItemProperty( oCuero );
+    while( GetIsItemPropertyValid( q ) ) {
+        if( GetItemPropertyType( q ) == ITEM_PROPERTY_IMMUNITY_SPECIFIC_SPELL &&
+            StringToInt( Get2DAString( "iprp_spellcost", "SpellIndex", GetItemPropertyCostTableValue( q ) ) ) == nSpell )
+            return TRUE;
+        q = GetNextItemProperty( oCuero );
+    }
+    effect s = GetFirstEffect( OBJECT_SELF );
+    while( GetIsEffectValid( s ) ) {
+        if( GetEffectType( s ) == EFFECT_TYPE_SPELL_IMMUNITY && GetEffectInteger( s, 0 ) == nSpell )
+            return TRUE;
+        s = GetNextEffect( OBJECT_SELF );
+    }
     if( nTipo == 3 )
         return GetIsImmune( OBJECT_SELF, IMMUNITY_TYPE_POISON );
     if( nTipo == 4 )
@@ -180,6 +200,22 @@ int IA_leDaIgual( int nTipo ) {
     return FALSE;
 }
 
+// poco listo, sano y con un desvio largo: a veces cruza
+int IA_cruzaIgual( float fMedio ) {
+    int nInt = GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE );
+    return nInt >= 3 && nInt <= 8 && fMedio >= 5.0 && GetCurrentHitPoints() * 10 > GetMaxHitPoints() * 6 && !Random( 3 );
+}
+
+// el desvio: o dispara desde donde esta, o camina hasta el punto
+void IA_rodear( object o, location l ) {
+    ClearAllActions();
+    if( GetLocalInt( OBJECT_SELF, "RDOarma" ) && Random( 2 ) ) {
+        ActionEquipMostDamagingRanged( o );
+        ActionAttack( o );
+    } else
+        ActionMoveToLocation( l, TRUE );
+}
+
 // TRUE si la zona ya se ocupo del turno: salir (siempre primero) o rodear para llegar a o
 int IA_zona( object o ) {
     object oArea = GetArea( OBJECT_SELF );
@@ -191,11 +227,34 @@ int IA_zona( object o ) {
     for( i = 0; i < n; i++ ) {
         string k = IntToString( i );
         float r = GetLocalFloat( oArea, "RDOzR" + k );
-        if( r == 0.0 || !GetIsObjectValid( GetLocalObject( oArea, "RDOzO" + k ) ) || IA_leDaIgual( GetLocalInt( oArea, "RDOzT" + k ) ) )
+        if( r == 0.0 || !GetIsObjectValid( GetLocalObject( oArea, "RDOzO" + k ) ) ||
+            IA_leDaIgual( GetLocalInt( oArea, "RDOzT" + k ), GetLocalInt( oArea, "RDOzS" + k ) ) )
             continue;
         vector c = GetPositionFromLocation( GetLocalLocation( oArea, "RDOzL" + k ) );
         c.z = a.z;
         b.z = a.z;
+        float fAncho = GetLocalFloat( oArea, "RDOzW" + k );
+        if( fAncho > 0.0 ) { // pared: rectangulo
+            float fFondo = GetLocalFloat( oArea, "RDOzF" + k );
+            vector f = Vector( GetLocalFloat( oArea, "RDOzX" + k ), GetLocalFloat( oArea, "RDOzY" + k ), 0.0 ); // frente
+            vector l = Vector( -f.y, f.x, 0.0 ); // a lo largo
+            float ax = ( a.x - c.x ) * f.x + ( a.y - c.y ) * f.y, ay = ( a.x - c.x ) * l.x + ( a.y - c.y ) * l.y;
+            float bx = ( b.x - c.x ) * f.x + ( b.y - c.y ) * f.y, by = ( b.x - c.x ) * l.x + ( b.y - c.y ) * l.y;
+            float fLadoA = ax < 0.0 ? -1.0 : 1.0;
+            if( fabs( ax ) <= fFondo + 0.5 && fabs( ay ) <= fAncho + 0.5 ) { // adentro: salir por la cara mas cercana
+                ClearAllActions();
+                ActionMoveToLocation( Location( oArea, a + f * ( fLadoA * ( fFondo + 2.0 ) - ax ), 0.0 ), TRUE );
+                return TRUE;
+            }
+            if( ax * bx >= 0.0 ) // los dos del mismo lado: no la cruza
+                continue;
+            float y = ay + ( by - ay ) * ax / ( ax - bx ); // por donde la cruzaria
+            if( fabs( y ) > fAncho + 0.5 || !Random( 10 ) || IA_cruzaIgual( fAncho ) )
+                continue;
+            float fPunta = y < 0.0 ? -1.0 : 1.0;
+            IA_rodear( o, Location( oArea, c + l * ( fPunta * ( fAncho + 2.0 ) ) + f * ( fLadoA * 2.0 ), 0.0 ) );
+            return TRUE;
+        }
         if( VectorMagnitude( a - c ) <= r ) { // adentro: salir por el lado mas corto
             ClearAllActions();
             ActionMoveToLocation( Location( oArea, c + VectorNormalize( a - c ) * ( r + 2.0 ), 0.0 ), TRUE );
@@ -214,16 +273,9 @@ int IA_zona( object o ) {
         vector lado = Vector( -u.y, u.x, 0.0 );
         if( ( a.x + u.x * t - c.x ) * lado.x + ( a.y + u.y * t - c.y ) * lado.y < 0.0 )
             lado = lado * -1.0;
-        // poco listo, sano y con un desvio largo: cruza
-        int nInt = GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE );
-        if( nInt >= 3 && nInt <= 8 && r > 5.0 && GetCurrentHitPoints() * 10 > GetMaxHitPoints() * 6 && !Random( 3 ) )
+        if( IA_cruzaIgual( r ) )
             continue;
-        ClearAllActions();
-        if( GetLocalInt( OBJECT_SELF, "RDOarma" ) && Random( 2 ) ) {
-            ActionEquipMostDamagingRanged( o );
-            ActionAttack( o );
-        } else
-            ActionMoveToLocation( Location( oArea, c + lado * ( r + 2.0 ), 0.0 ), TRUE );
+        IA_rodear( o, Location( oArea, c + lado * ( r + 2.0 ), 0.0 ) );
         return TRUE;
     }
     return FALSE;
