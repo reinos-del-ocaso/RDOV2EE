@@ -854,8 +854,16 @@ void CAR_pagadorPulso( object npc, int n ) {
     if( !RDO_hablando( npc ) ) {
         if( GetDistanceBetween( npc, oMejor ) > 3.0 )
             AssignCommand( npc, ActionForceMoveToObject( oMejor, TRUE, 2.0, 8.0 ) );
-        if( n % 5 == 0 )
-            AssignCommand( npc, SpeakString( "¡" + GetName( oMejor ) + "! Lo de la carreta: háblame y te doy lo prometido." ) );
+        if( n % 5 == 0 ) {
+            // (12/2026) como en las demas misiones: segun la fama y el disfraz (la tirada, una vez por PJ)
+            string sVar = "CARtrato" + GetObjectUUID( oMejor );
+            int nForma = GetLocalInt( npc, sVar ) - 1;
+            if( nForma < 0 ) {
+                nForma = QST_formaDeLlamar( oMejor, npc );
+                SetLocalInt( npc, sVar, nForma + 1 );
+            }
+            AssignCommand( npc, SpeakString( "¡" + QST_tratamiento( oMejor, nForma ) + "! Lo de la carreta: háblame y te doy lo prometido." ) );
+        }
     }
     DelayCommand( 3.0, CAR_pagadorPulso( npc, n + 1 ) );
 }
