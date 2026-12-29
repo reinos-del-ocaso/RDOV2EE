@@ -63,8 +63,7 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Sin conjuros de ataque que antes tenia: cada turno gasta 1 de moral (`rdo_moral` llamado en vivo); cada 3, tira y si falla huye. Quien nunca tuvo, pelea con su arma.
 
 ## Zonas: decidir una vez (29/12, sin probar en juego)
-- Si al blanco solo se llega entrando (esta dentro de la zona), `IA_anteZona` decide y lo sostiene mientras la zona exista: atacar de lejos (arco o conjuros), entrar igual, o esperar dos turnos en el borde y entrar. Evita el entrar/salir en bucle.
-- Lo mismo al cruzar: el que sorteo cruzar ya no se sale; el que rodea no vuelve a sortear.
+- Ante un area hostil en el camino (o con el blanco dentro), `IA_anteZona` pesa tres opciones en los proximos 3 turnos y sostiene la elegida mientras la zona exista: atacar de lejos, cruzar (`IA_costoCruzar`: dano segun tipo y vida que queda, turnos perdidos si no salva; con Int<=8 pesa la mitad) o rodear (turnos por el desvio). Si nada conviene y no se puede rodear, espera dos turnos y entra. Evita el entrar/salir en bucle. Las cifras son estimadas, a ajustar probando.
 
 ## Programado en borrador (29/12, sin probar en juego ni publicar)
 - `rdo_ia_perfil` (fin de nw_c2_default9) asigna `rdo_ia_melee` / `rdo_ia_rango` / `rdo_ia_caster` (+ `rdo_ia_buff`) via `AI_CUSTOM_AI_SCRIPT`; comun en `rdo_ia_inc`. Dragones, aptitudes especiales y clases raras siguen con la IA vieja.
