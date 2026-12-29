@@ -1026,32 +1026,41 @@ int CAR_parejo( location lCarreta ) {
     return TRUE;
 }
 
-int CAR_crear( object area, object pc );
-int CAR_crear( object area, object pc ) {
+// bForzado (/quest 6 2): si no hay un lugar que cumpla todo, afloja las condiciones hasta que salga
+int CAR_crear( object area, object pc, int bForzado = FALSE );
+int CAR_crear( object area, object pc, int bForzado = FALSE ) {
     location lPc = GetLocation( pc );
     location lCarreta;
     object oSalida = OBJECT_INVALID;
     float fAdel, fLado;
     int bOk = FALSE;
     int k;
-    for( k = 0; k < 60 && !bOk; k++ ) {
-        fAdel = 12.0 + 3.0 * IntToFloat( k / 5 ); // AMB_lugarBueno suma 20 m
-        fLado = 3.0 * IntToFloat( ( k % 5 + 1 ) / 2 ) * ( k % 5 % 2 == 1 ? 1.0 : -1.0 ); // 0, 3, -3, 6, -6
-        if( !AMB_lugarBueno( lPc, fAdel, fLado ) )
-            continue;
-        lCarreta = AMB_enSuelo( lPc, 20.0 + fAdel, fLado, 180.0 );
-        if( !CAR_parejo( lCarreta ) )
-            continue;
-        oSalida = CAR_transicion( area, lCarreta );
-        if( !GetIsObjectValid( oSalida ) ) {
-            bOk = TRUE;
-            break;
+    // pasadas: 0 todo; 1 transiciones a 15 m; 2 sin mirar distancia ni altura de las cosas; 3 donde sea
+    int nPasada, nUsada = 0;
+    for( nPasada = 0; nPasada < ( bForzado ? 4 : 1 ) && !bOk; nPasada++ ) {
+        float fMinima = nPasada == 0 ? CAR_DIST_SALIDA : ( nPasada == 1 ? 15.0 : 0.0 );
+        nUsada = nPasada;
+        for( k = 0; k < 60 && !bOk; k++ ) {
+            fAdel = 12.0 + 3.0 * IntToFloat( k / 5 ); // AMB_lugarBueno suma 20 m
+            fLado = 3.0 * IntToFloat( ( k % 5 + 1 ) / 2 ) * ( k % 5 % 2 == 1 ? 1.0 : -1.0 ); // 0, 3, -3, 6, -6
+            if( nPasada < 3 && !AMB_lugarBueno( lPc, fAdel, fLado ) )
+                continue;
+            lCarreta = AMB_enSuelo( lPc, nPasada < 3 ? 20.0 + fAdel : 8.0, nPasada < 3 ? fLado : 0.0, 180.0 );
+            if( nPasada < 2 && !CAR_parejo( lCarreta ) )
+                continue;
+            oSalida = CAR_transicion( area, lCarreta );
+            if( !GetIsObjectValid( oSalida ) ) {
+                bOk = TRUE;
+                break;
+            }
+            vector a = GetPosition( oSalida );
+            vector b = GetPositionFromLocation( lCarreta );
+            a.z = b.z;
+            bOk = VectorMagnitude( a - b ) >= fMinima;
         }
-        vector a = GetPosition( oSalida );
-        vector b = GetPositionFromLocation( lCarreta );
-        a.z = b.z;
-        bOk = VectorMagnitude( a - b ) >= CAR_DIST_SALIDA;
     }
+    if( bOk && nUsada > 0 )
+        QST_dbg( pc, "carreta rota: forzada en un sitio que en juego normal no valdria (pasada " + IntToString( nUsada ) + ")" );
     if( !bOk ) {
         AMB_log( area, "carreta rota: NO sale, sin lugar parejo (carreta y cosas) a " + IntToString( FloatToInt( CAR_DIST_SALIDA ) ) + " m de las transiciones" );
         return FALSE;
@@ -1145,7 +1154,7 @@ int CAR_crear( object area, object pc ) {
 // Desde qst_nino_enter, antes del mercader ambulante: solo para forzarla (/quest 6 2, subtipo del mercader). El sorteo esta en AMB_onEnter.
 int CAR_onEnter( object area, object pc );
 int CAR_onEnter( object area, object pc ) {
-    if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) || !AMB_esRuta( area ) )
+    if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) )
         return FALSE;
     int nTipo = 0;
     if( QST_esDebug( pc ) ) {
@@ -1154,6 +1163,10 @@ int CAR_onEnter( object area, object pc ) {
     }
     if( nTipo != 6 || GetLocalInt( pc, "QSTdbgSub" ) != 2 )
         return FALSE;
+    if( !AMB_esRuta( area ) ) {
+        QST_dbg( pc, "carreta rota: no sale, el area no es camino" );
+        return FALSE;
+    }
     string sNo = "";
     if( GetLocalString( area, RS_sge_PN ) == "" ) sNo = "el area no tiene SGE";
     else if( GetLocalInt( area, "QSTciudad" ) || GetLocalInt( area, "seguro" ) ) sNo = "es ciudad o lugar seguro";
@@ -1165,5 +1178,5 @@ int CAR_onEnter( object area, object pc ) {
         QST_dbg( pc, "carreta rota: no sale, " + sNo );
         return FALSE;
     }
-    return CAR_crear( area, pc );
+    return CAR_crear( area, pc, TRUE );
 }

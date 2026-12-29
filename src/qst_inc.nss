@@ -183,7 +183,7 @@ void QST_ocultarJefe( object area, object oJefe ); // (12/2026) definida junto a
 void NIN_hablar( object pc, object nino );
 void AMB_hablar( object pc, object npc ); // (12/2026) mercader ambulante (qst_amb_inc)
 void CAR_pulsoPj( object pc ); // (12/2026) carreta rota (qst_car_inc)
-int CAR_crear( object area, object pc );
+int CAR_crear( object area, object pc, int bForzado = FALSE );
 void ENC_pulsoPj( object pc ); // (12/2026) encargos del tablon (qst_enc_inc)
 void ENC_cargar();
 void MER_hablar( object pc, object npc ); // qst_mer_inc

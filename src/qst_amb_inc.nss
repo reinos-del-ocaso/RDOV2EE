@@ -401,6 +401,8 @@ int AMB_onEnter( object area, object pc ) {
         nTipo = GetLocalInt( pc, "QSTdbgTipo" );
     }
     string sPre = "mercader ambulante [" + GetName( area ) + "]: ";
+    if( nTipo == 6 && GetLocalInt( pc, "QSTdbgSub" ) == 2 ) // carreta rota forzada (CAR_onEnter): nunca el mercader sano
+        return FALSE;
     if( !AMB_esRuta( area ) ) {
         if( nTipo == 6 )
             QST_dbg( pc, sPre + "no sale, el area no es camino (RDOcamino) ni tiene 'ruta' o 'camino' en el nombre" );
