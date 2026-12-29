@@ -187,3 +187,38 @@ int IA_aptitud( object o ) {
     ActionCastSpellAtObject( nMejor, o );
     return TRUE;
 }
+
+// avisa a los de cerca (lo oyen tambien los que siguen con la IA de siempre), a lo sumo cada 30 s
+void IA_pedirAyuda() {
+    if( GetLocalInt( OBJECT_SELF, "RDOayuda" ) || GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 2 )
+        return;
+    SetLocalInt( OBJECT_SELF, "RDOayuda", TRUE );
+    DelayCommand( 30.0, DeleteLocalInt( OBJECT_SELF, "RDOayuda" ) );
+    SpeakString( "CALL_TO_ARMS", TALKVOLUME_SILENT_TALK );
+}
+
+// sin nadie a la vista: ir a donde lo oye o donde estaba la ultima vez, mirando lo invisible si puede
+void IA_buscar() {
+    object o = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, 1,
+                                   CREATURE_TYPE_PERCEPTION, PERCEPTION_HEARD );
+    location l;
+    if( GetIsObjectValid( o ) )
+        l = GetLocation( o );
+    else if( GetLocalInt( OBJECT_SELF, "RDOvisto" ) )
+        l = GetLocalLocation( OBJECT_SELF, "RDOvistoLoc" );
+    else
+        return;
+    DeleteLocalInt( OBJECT_SELF, "RDOvisto" ); // se va una vez; si no hay nada, deja de buscar
+    ClearAllActions();
+    int nVer = GetHasSpell( SPELL_TRUE_SEEING ) ? SPELL_TRUE_SEEING : GetHasSpell( SPELL_SEE_INVISIBILITY ) ? SPELL_SEE_INVISIBILITY : -1;
+    if( nVer >= 0 && !GetHasSpellEffect( nVer ) )
+        ActionCastSpellAtObject( nVer, OBJECT_SELF );
+    ActionMoveToLocation( l, TRUE );
+}
+
+// deja anotado donde esta el blanco
+void IA_anotar( object o ) {
+    SetLocalInt( OBJECT_SELF, "RDOvisto", TRUE );
+    SetLocalLocation( OBJECT_SELF, "RDOvistoLoc", GetLocation( o ) );
+    IA_pedirAyuda();
+}

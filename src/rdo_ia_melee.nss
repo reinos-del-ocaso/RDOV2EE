@@ -4,8 +4,11 @@ void main() {
     if( IA_ocupado() || IA_pocion() )
         return;
     object o = IA_blanco();
-    if( !GetIsObjectValid( o ) )
+    if( !GetIsObjectValid( o ) ) {
+        IA_buscar();
         return;
+    }
+    IA_anotar( o );
     IA_grito();
     if( IA_aptitud( o ) )
         return;

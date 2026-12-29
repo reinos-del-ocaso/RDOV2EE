@@ -46,49 +46,21 @@ int IA_ataque( int i ) {
     return -1;
 }
 
-int IA_cura( int i ) {
-    switch( i ) {
-        case 0: return SPELL_HEAL;
-        case 1: return SPELL_CURE_CRITICAL_WOUNDS;
-        case 2: return SPELL_CURE_SERIOUS_WOUNDS;
-        case 3: return SPELL_CURE_MODERATE_WOUNDS;
-        case 4: return SPELL_CURE_LIGHT_WOUNDS;
-    }
-    return -1;
-}
-
 // que conjuros de la lista tiene cada modelo: se mira una vez por resref y queda en el modulo
-string IA_tiene( int nTipo ) {
+string IA_tiene() {
     object oMod = GetModule();
-    string sClave = "RDOia" + IntToString( nTipo ) + GetResRef( OBJECT_SELF );
+    string sClave = "RDOiaAt" + GetResRef( OBJECT_SELF );
     string s = GetLocalString( oMod, sClave );
     if( s != "" )
         return s;
     int i, n;
-    for( i = 0; ( n = nTipo == 0 ? IA_ataque( i ) : IA_cura( i ) ) >= 0; i++ )
+    for( i = 0; ( n = IA_ataque( i ) ) >= 0; i++ )
         if( GetHasSpell( n ) > 0 )
             s += IntToString( n ) + ",";
     if( s == "" )
         s = ",";
     SetLocalString( oMod, sClave, s );
     return s;
-}
-
-// lanza el primero de la lista que le quede
-int IA_lanzar( int nTipo, object o ) {
-    string s = IA_tiene( nTipo );
-    int p = FindSubString( s, "," );
-    while( p > 0 ) {
-        int nSpell = StringToInt( GetStringLeft( s, p ) );
-        if( GetHasSpell( nSpell ) > 0 && !GetHasSpellEffect( nSpell, o ) ) {
-            ClearAllActions();
-            ActionCastSpellAtObject( nSpell, o );
-            return TRUE;
-        }
-        s = GetStringRight( s, GetStringLength( s ) - p - 1 );
-        p = FindSubString( s, "," );
-    }
-    return FALSE;
 }
 
 // Apoyo: cuanto dano EXTRA rinde en lo que queda de pelea, en puntos de golpe. Se compara con el mejor ataque, que es
@@ -108,10 +80,44 @@ void IA_proponer( int nSpell, object o, int nValor ) {
     }
 }
 
+// curar y sacar estados pesan como el resto: lo que se recupera (el doble si esta por caer) o los turnos que se
+// devuelven. Vale tambien con alguien encima.
+void IA_curas() {
+    int nCL = GetHitDice( OBJECT_SELF ), n;
+    for( n = 0; n <= 5; n++ ) {
+        object o = n ? GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, OBJECT_SELF, n ) : OBJECT_SELF;
+        if( !GetIsObjectValid( o ) || ( n && GetDistanceToObject( o ) > 15.0 ) )
+            break;
+        int nFalta = GetMaxHitPoints( o ) - GetCurrentHitPoints( o );
+        if( nFalta * 3 > GetMaxHitPoints( o ) ) { // recien con un tercio perdido
+            int nPeso = GetCurrentHitPoints( o ) * 10 < GetMaxHitPoints( o ) * 3 ? 2 : 1;
+            int i;
+            for( i = 0; i < 5; i++ ) {
+                int nSpell = i == 0 ? SPELL_CURE_LIGHT_WOUNDS : i == 1 ? SPELL_CURE_MODERATE_WOUNDS :
+                             i == 2 ? SPELL_CURE_SERIOUS_WOUNDS : i == 3 ? SPELL_CURE_CRITICAL_WOUNDS : SPELL_HEAL;
+                int nTope = 5 * ( i + 1 );
+                int nCura = i == 4 ? nFalta : 9 * ( i + 1 ) / 2 + ( nCL < nTope ? nCL : nTope );
+                IA_proponer( nSpell, o, ( nCura < nFalta ? nCura : nFalta ) * nPeso - ( i + 1 ) * 2 );
+            }
+        }
+        // estados: lo que ese deja de pegar en unos 3 turnos, mas un fijo por dejarlo indefenso
+        int nVuelve = IA_ataques( o ) * IA_golpe( o ) * 3 / 2 + 10;
+        effect e = GetFirstEffect( o );
+        while( GetIsEffectValid( e ) ) {
+            int t = GetEffectType( e );
+            if( t == EFFECT_TYPE_PARALYZE )
+                IA_proponer( SPELL_REMOVE_PARALYSIS, o, nVuelve * 2 );
+            else if( t == EFFECT_TYPE_BLINDNESS )
+                IA_proponer( SPELL_REMOVE_BLINDNESS_AND_DEAFNESS, o, nVuelve );
+            else if( t == EFFECT_TYPE_FRIGHTENED )
+                IA_proponer( SPELL_REMOVE_FEAR, o, nVuelve );
+            e = GetNextEffect( o );
+        }
+    }
+}
+
 // solo sin nadie encima. Turnos que quedan: 2 mas los enemigos a la vista (hasta 8).
 void IA_apoyo() {
-    gValor = 0;
-    gApoyo = -1;
     int nTurnos = 2;
     while( nTurnos < 8 && GetIsObjectValid( IA_enemigo( nTurnos - 1 ) ) )
         nTurnos++;
@@ -135,6 +141,15 @@ void IA_apoyo() {
     }
     IA_proponer( SPELL_BLESS, OBJECT_SELF, nGrupo * nTurnos / 100 );
     IA_proponer( SPELL_PRAYER, OBJECT_SELF, nGrupo * nTurnos * 2 / 100 ); // suma a los mios y resta a los otros
+    // invocar: cuanto antes, mas turnos rinde. Con uno ya llamado, no.
+    if( !GetIsObjectValid( GetAssociate( ASSOCIATE_TYPE_SUMMONED ) ) ) {
+        int i;
+        for( i = 1; i <= 9; i++ )
+            IA_proponer( i == 1 ? SPELL_SUMMON_CREATURE_I : i == 2 ? SPELL_SUMMON_CREATURE_II : i == 3 ? SPELL_SUMMON_CREATURE_III :
+                         i == 4 ? SPELL_SUMMON_CREATURE_IV : i == 5 ? SPELL_SUMMON_CREATURE_V : i == 6 ? SPELL_SUMMON_CREATURE_VI :
+                         i == 7 ? SPELL_SUMMON_CREATURE_VII : i == 8 ? SPELL_SUMMON_CREATURE_VIII : SPELL_SUMMON_CREATURE_IX,
+                         OBJECT_SELF, ( 3 + 2 * i ) * nTurnos / 2 );
+    }
     // favor divino (solo yo): +1 cada 3 niveles al golpe y al dano
     int nBono = GetHitDice( OBJECT_SELF ) / 3;
     nBono = nBono < 1 ? 1 : nBono > 5 ? 5 : nBono;
@@ -144,7 +159,7 @@ void IA_apoyo() {
 // el conjuro que mas vale ahora, medido en puntos de golpe: dano (sin pasarse de la vida del blanco) mas la parte
 // del blanco que deja fuera de juego, por la probabilidad de que no salve, por cuantos toma. Cuesta 3 por nivel.
 int IA_atacar( object o, int nPiso ) {
-    string s = IA_tiene( 0 );
+    string s = IA_tiene();
     int p = FindSubString( s, "," );
     if( p <= 0 )
         return FALSE;
@@ -188,16 +203,20 @@ int IA_atacar( object o, int nPiso ) {
 void main() {
     if( IA_ocupado() )
         return;
-    if( GetCurrentHitPoints() * 10 < GetMaxHitPoints() * 4 && ( IA_lanzar( 1, OBJECT_SELF ) || IA_pocion() ) )
+    if( !GetHasSpell( SPELL_CURE_LIGHT_WOUNDS ) && !GetHasSpell( SPELL_CURE_MODERATE_WOUNDS ) && IA_pocion() )
         return;
     object o = IA_blanco();
-    if( !GetIsObjectValid( o ) )
+    if( !GetIsObjectValid( o ) ) {
+        IA_buscar();
         return;
+    }
+    IA_anotar( o );
     IA_grito();
     if( IA_aptitud( o ) )
         return;
     gApoyo = -1;
     gValor = 0;
+    IA_curas();
     if( !GetIsObjectValid( IA_amenaza() ) ) // con uno en la cara no se buffea
         IA_apoyo();
     if( IA_atacar( o, gValor ) )
