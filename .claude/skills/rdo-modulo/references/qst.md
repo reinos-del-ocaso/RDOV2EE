@@ -199,7 +199,9 @@ Scripts: `qst_car_inc` (todo), `qst_car_spawn` (crea un enemigo con las tablas A
 - **Carga** (carreta arreglada): los guardias dejan de perseguir y solo pelean con quien los ataca o tienen a 4 m. `CAR_ir` detecta trabados (rodea a los 2 s, salta un tramo a los 4 s) y van al borde de la carreta (6 m valen para cargar).
 - **Arreglo**: 135 s con los 5 trabajando, +30 s por cada uno que falte o este peleando (enemigo a 10 m).
 - **Final**: arreglada, sin enemigos vivos y todo cargado o perdido. Si al minuto 6 quedan enemigos, huyen en panico. Fallar despues de aceptar: -600 de fama. Si matan al mercader (`CAR_sinLider`, fase 4) los guardias huyen corriendo y la carreta y las cosas quedan hasta que no haya ningun PJ en el area.
-- **Pago**: 600 + 150 por cosa cargada (XP, oro x2 y fama) en la ciudad mas cercana por caminos; pendiente en `rdo_misiones`, tabla `qst_car_pago`. Un solo pagador por area (`CARpagador`) llama a los que faltan; cada PJ le hace clic (`qst_car_pago`) y acepta en la NUI `qst_carp`.
+- **Pago**: 600 + 150 por cosa cargada (XP, oro x2 y fama) en la ciudad mas cercana por caminos; pendiente en `rdo_misiones`, tabla `qst_car_pago`. Un solo pagador por area (`CARpagador`) llama a los que faltan; cada PJ le hace clic (`qst_car_pago`) y cobra en la NUI `qst_carp` con el regateo de siempre (CD 10 + CR, guardado en `qst_car_cr`).
+
+**Ciudad de cada camino**: precalculada en las variables del area (`RDOciudad`, `RDOciudadRef`, `RDOvecina`, `RDOdist`, `RDOcobro`) con `python3 -I .claude/skills/rdo-modulo/scripts/caminos.py`; volver a correrlo si cambian transiciones, mapas de camino o las listas de ciudades. La usan `PAT_buscarCiudad` (patrullas, mercaderes) y `CAR_ciudadCercana`.
 
 
 ## Encargos del tablon: cargar mercancias (12/2026)

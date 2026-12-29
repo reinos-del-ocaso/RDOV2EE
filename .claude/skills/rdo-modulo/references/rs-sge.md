@@ -45,7 +45,7 @@ El CR efectivo (`Cr` x (100+`fta`)/100) sube de a 1 por mapa al alejarse de las 
 
 ### Caminos entre ciudades (`RDOcamino`)
 
-Variable de area int `RDOcamino` = 1 en los 58 mapas del camino mas facil entre ciudades: Benzor-Ornal, Benzor-Bria, Bria-M'ror, Benzor-Trommel (Ruta del Este), Trommel-Tobaro, Trommel-Sholo, Sholo-Brosna, Brosna-Karak Kadrim. La usan `rs_patrulla` y `AMB_esRuta` (mercader ambulante; ademas acepta "ruta"/"camino" en el nombre; los mercenarios de `qst_mer_inc` salen donde NO es ruta). Para sumar un mapa al camino basta con ponerle la variable.
+Variable de area int `RDOcamino` = 1 en los 58 mapas del camino mas facil entre ciudades: Benzor-Ornal, Benzor-Bria, Bria-M'ror, Benzor-Trommel (Ruta del Este), Trommel-Tobaro, Trommel-Sholo, Sholo-Brosna, Brosna-Karak Kadrim. La usan `rs_patrulla` y `AMB_esRuta` (mercader ambulante; ademas acepta "ruta"/"camino" en el nombre; los mercenarios de `qst_mer_inc` salen donde NO es ruta). Para sumar un mapa al camino basta con ponerle la variable y correr `scripts/caminos.py` (deja la ciudad de cada camino en sus variables `RDOciudad`/`RDOvecina`/`RDOdist`; `PAT_buscarCiudad` las usa en vez de calcular).
 
 ## Formato de descriptor (40 caracteres fijos, ver `rs_sgetools.nss` ~L380 y ~L607)
 

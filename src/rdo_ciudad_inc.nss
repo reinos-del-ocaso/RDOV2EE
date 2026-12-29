@@ -23,6 +23,14 @@ string PAT_ciudad( int i ) {
 // bCamino: solo pasa por caminos entre ciudades (variable de area RDOcamino) y areas de Cr 0.
 int PAT_buscarCiudad( object oArea, int nMax, int bCamino = FALSE );
 int PAT_buscarCiudad( object oArea, int nMax, int bCamino = FALSE ) {
+    // (12/2026) los caminos traen la ciudad ya calculada en sus variables (skill rdo-modulo, scripts/caminos.py)
+    string sFija = GetLocalString( oArea, "RDOciudad" );
+    if( sFija != "" ) {
+        SetLocalString( oArea, "PATciudad", sFija );
+        SetLocalString( oArea, "PATvecina", GetLocalString( oArea, "RDOvecina" ) );
+        SetLocalString( oArea, "PATciudadRef", GetLocalString( oArea, "RDOciudadRef" ) );
+        return GetLocalInt( oArea, "RDOdist" ) <= nMax;
+    }
     string sFiltro = bCamino ? " AND v.b IN (SELECT ref FROM qst_area WHERE camino = 1)" : "";
     object oMod = GetModule();
     int nMejor = nMax + 1;

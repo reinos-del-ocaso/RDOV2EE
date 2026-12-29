@@ -581,6 +581,8 @@ string CAR_nombreCiudad( int n ) {
 // se trababa unos segundos al terminar la carga.
 int CAR_ciudadCercana( object area );
 int CAR_ciudadCercana( object area ) {
+    if( GetLocalInt( area, "RDOcobro" ) )
+        return GetLocalInt( area, "RDOcobro" ); // ya calculada (scripts/caminos.py del skill)
     object oMod = GetModule();
     SqlStep( SqlPrepareQueryObject( oMod, "CREATE TABLE IF NOT EXISTS car_bfs(ref TEXT PRIMARY KEY, d INTEGER);" ) );
     SqlStep( SqlPrepareQueryObject( oMod, "DELETE FROM car_bfs;" ) );
@@ -614,6 +616,7 @@ int CAR_ciudadCercana( object area ) {
 void CAR_tabla();
 void CAR_tabla() {
     SqlStep( SqlPrepareQueryCampaign( QST_DB, "CREATE TABLE IF NOT EXISTS qst_car_pago(clave TEXT PRIMARY KEY, ciudad INTEGER NOT NULL, xp INTEGER NOT NULL);" ) );
+    SqlStep( SqlPrepareQueryCampaign( QST_DB, "CREATE TABLE IF NOT EXISTS qst_car_cr(clave TEXT PRIMARY KEY, cr INTEGER NOT NULL);" ) );
 }
 
 void CAR_exito( object area );
@@ -632,6 +635,10 @@ void CAR_exito( object area ) {
             SqlBindString( q, "@k", QST_clave( pc ) );
             SqlBindInt( q, "@c", nCiudad );
             SqlBindInt( q, "@x", nXp );
+            SqlStep( q );
+            q = SqlPrepareQueryCampaign( QST_DB, "INSERT OR REPLACE INTO qst_car_cr(clave, cr) VALUES(@k, @c);" );
+            SqlBindString( q, "@k", QST_clave( pc ) );
+            SqlBindInt( q, "@c", GetLocalInt( area, "CARgrupo" ) ); // para el regateo al cobrar
             SqlStep( q );
             SendMessageToPC( pc, "Carreta salvada con " + IntToString( nSalvadas ) + " de " + IntToString( CAR_COSAS ) + " cosas. Cobra tu recompensa en " + sCiudad + "." );
         }
@@ -705,6 +712,14 @@ void CAR_pulsoPj( object pc ) {
     DelayCommand( 2.0, CAR_pagadorPulso( npc, 0 ) ); // recien creado el cliente no muestra lo que dice
 }
 
+// CD del regateo: 10 + CR de la carreta, como en las demas misiones
+int CAR_cdRegateo( object pc );
+int CAR_cdRegateo( object pc ) {
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT cr FROM qst_car_cr WHERE clave = @k;" );
+    SqlBindString( q, "@k", QST_clave( pc ) );
+    return 10 + ( SqlStep( q ) ? SqlGetInt( q, 0 ) : GetHitDice( pc ) );
+}
+
 // Clic en el pagador (qst_car_pago)
 void CAR_cobroHablar( object pc, object npc );
 void CAR_cobroHablar( object pc, object npc ) {
@@ -717,34 +732,58 @@ void CAR_cobroHablar( object pc, object npc ) {
     int nVieja = NuiFindWindow( pc, "qst_carp" );
     if( nVieja != 0 )
         NuiDestroy( pc, nVieja );
-    json col = JsonArray();
-    col = JsonArrayInsert( col, NuiHeight( NuiText( JsonString( "¡Ahí están! Sin ustedes no llegaba con la carga. " +
-        "Aquí tienen lo prometido." ), FALSE, NUI_SCROLLBARS_AUTO ), 80.0 ) );
-    json fila = JsonArray();
-    fila = JsonArrayInsert( fila, NuiSpacer() );
-    fila = JsonArrayInsert( fila, NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "Aceptar la recompensa" ) ), "car_cobrar" ), 210.0 ), 35.0 ) );
-    fila = JsonArrayInsert( fila, NuiSpacer() );
-    col = JsonArrayInsert( col, NuiRow( fila ) );
+    string sCd = IntToString( CAR_cdRegateo( pc ) );
+    json col = JsonArrayInsert( JsonArray(), NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ),
+        QST_texto( "¡Ahí están! Sin ustedes no llegaba con la carga.\n\nAquí tienen lo prometido. Se lo han ganado.", 410.0, 200.0 ) ) ) );
+    col = JsonArrayInsert( col, QST_boton( "car_gracias", "Gracias, ha sido un placer.", 550.0 ) );
+    col = JsonArrayInsert( col, QST_boton( "car_persuadir", "[Persuadir, CD " + sCd + "] Creo que merezco un poco más.", 550.0 ) );
+    col = JsonArrayInsert( col, QST_boton( "car_enganar", "[Engañar, CD " + sCd + "] Esto era más difícil de lo que dijiste. Merezco una compensación.", 550.0 ) );
+    col = JsonArrayInsert( col, QST_boton( "car_intimidar", "[Intimidar, CD " + sCd + "] Exijo más.", 550.0 ) );
     SetLocalObject( pc, "CARpaga", npc );
-    NuiCreate( pc, NuiWindow( NuiCol( col ), JsonString( GetName( npc ) ), NuiRect( -1.0, -1.0, 380.0, 180.0 ),
-        JsonBool( FALSE ), JsonNull(), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) ), "qst_carp" );
+    NuiCreate( pc, NuiWindow( NuiCol( col ), JsonString( GetName( npc ) ), NuiRect( -1.0, -1.0, 580.0, 440.0 ),
+        JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "qst_carp" );
     RDO_gestoHablar( npc, pc, "qst_carp" );
 }
 
-void CAR_cobrar( object pc );
-void CAR_cobrar( object pc ) {
+// Opcion: 0 gracias, 1 persuadir, 2 enganar, 3 intimidar (mismas reglas que QST_entregar)
+void CAR_cobrar( object pc, int nOpcion );
+void CAR_cobrar( object pc, int nOpcion ) {
     int nXp = CAR_pendiente( pc );
     if( !nXp )
         return;
+    int nCd = CAR_cdRegateo( pc );
     sqlquery d = SqlPrepareQueryCampaign( QST_DB, "DELETE FROM qst_car_pago WHERE clave = @k;" );
     SqlBindString( d, "@k", QST_clave( pc ) );
     SqlStep( d );
+    int nBonoOro = 0;
+    int nDeltaFama = 0;
+    string sRespuesta = "Gracias de nuevo. No lo olvidaré.";
+    if( nOpcion > 0 ) {
+        int nSkill = nOpcion == 1 ? SKILL_PERSUADE : ( nOpcion == 2 ? SKILL_BLUFF : SKILL_INTIMIDATE );
+        int nDado = d20();
+        int nTirada = nDado + GetSkillRank( nSkill, pc );
+        int nMargen = nTirada - nCd;
+        SendMessageToPC( pc, "Tirada: " + IntToString( nDado ) + " + " + IntToString( nTirada - nDado ) + " = " + IntToString( nTirada ) + " contra CD " + IntToString( nCd ) + "." );
+        if( nMargen >= 0 ) {
+            nBonoOro = nMargen >= 10 ? 50 : 25;
+            sRespuesta = nMargen >= 10 ? "Está bien, está bien... tienes toda la razón. Toma, y algo más." : "Supongo que es justo. Toma un poco más.";
+            if( nOpcion == 3 )
+                nDeltaFama = -nXp / 4;
+        }
+        else {
+            nDeltaFama = nMargen <= -10 ? -( nXp * 3 ) / 2 : -nXp;
+            sRespuesta = nMargen <= -10 ? "¿Cómo te atreves? Toma lo acordado y vete. Todos sabrán de esto." : "No. Lo acordado es lo acordado.";
+        }
+    }
     Experience_dar( pc, nXp );
     QST_sumarFama( pc, nXp );
     int nOro = QST_oroDeXp( nXp );
+    nOro += nOro * nBonoOro / 100;
     GiveGoldToCreature( pc, nOro );
     CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nOro );
     SendMessageToPC( pc, "Recompensa de la carreta: " + IntToString( nXp ) + " de experiencia y " + IntToString( nOro ) + " de oro." );
+    QST_sumarFama( pc, nDeltaFama );
+    AssignCommand( GetLocalObject( pc, "CARpaga" ), SpeakString( sRespuesta ) );
 }
 
 /////////////////////////////////////// pulso //////////////////////////////////////////
@@ -916,9 +955,13 @@ void CAR_onNui();
 void CAR_onNui() {
     object pc = NuiGetEventPlayer();
     int nTok = NuiGetEventWindow();
-    if( NuiGetWindowId( pc, nTok ) == "qst_carp" && NuiGetEventType() == "click" && NuiGetEventElement() == "car_cobrar" ) {
-        NuiDestroy( pc, nTok );
-        CAR_cobrar( pc );
+    if( NuiGetWindowId( pc, nTok ) == "qst_carp" && NuiGetEventType() == "click" ) {
+        string sElem = NuiGetEventElement();
+        int nOpcion = sElem == "car_gracias" ? 0 : ( sElem == "car_persuadir" ? 1 : ( sElem == "car_enganar" ? 2 : ( sElem == "car_intimidar" ? 3 : -1 ) ) );
+        if( nOpcion >= 0 ) {
+            NuiDestroy( pc, nTok );
+            CAR_cobrar( pc, nOpcion );
+        }
         return;
     }
     if( NuiGetWindowId( pc, nTok ) != "qst_car" || NuiGetEventType() != "click" )
