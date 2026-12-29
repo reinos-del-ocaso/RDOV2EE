@@ -72,6 +72,7 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Bono de ataque siempre con `rdo_atq_inc` (`RDO_modAtaque` / `modCuerpo` / `modTiro`): Fuerza, Destreza con Sutileza y arma que la admita; tiro y arrojadizas con Destreza (Zen, Brutal Throw). No usar `ABILITY_STRENGTH` suelto para golpear.
 - Estados (`IAe` tipo, `IAq` turnos en `rdo_ia_carga`; `IA_valorEstado` en `rdo_ia_inc`): valen en daño = lo que le niegan al blanco + lo que suman los que lo tienen al lado por bajarle la CA + lo que se gana si se estaba yendo y queda frenado; por la chance de que entre. Las aptitudes de estado (rayos, miradas, aullidos) no cuentan como daño. Cifras estimadas.
 - El perfil acepta una aptitud con daño por nivel, neutralizacion o daño fijo (`IAf`); la roca de gigante y el aliento de golem tambien.
+- Quien esta alrededor de alguien: usar `IA_mirar(o)` (una pasada de 6 m, contadores `gMios3..6`, `gSuyos5`, `gSano3`), no `GetNearestCreature` suelto. Para buscar blanco no hay radio.
 - Pendiente (revision 29/12, sin corregir): las zonas lanzadas por criaturas no se anotan.
 
 ## Moral: huir es raro (29/12, sin probar en juego)

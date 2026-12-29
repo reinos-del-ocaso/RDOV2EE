@@ -221,26 +221,45 @@ int IA_rebaja( int nValor, int nSpell, object o ) {
 int IA_golpe( object o ) { return 5 + GetAbilityModifier( ABILITY_STRENGTH, o ); }
 int IA_ataques( object o ) { int n = 1 + ( GetBaseAttackBonus( o ) - 1 ) / 5; return n > 4 ? 4 : n; }
 
+// Quien esta alrededor de o: una sola pasada de 6 m por decision, y todos (areas, estados, provocar, furtivo) la leen.
+// Para elegir blanco no hay radio: GetNearestCreature llega tan lejos como haga falta.
+object gCerca;                               // alrededor de quien se miro
+int gMios3, gMios4, gMios5, gMios6, gSuyos5; // los de mi bando (sin contarme) y los del suyo, segun la distancia
+int gSano3;                                  // hay uno de los mios a 3 m con vida para aguantarlo
+
+void IA_mirar( object o ) {
+    if( o == gCerca )
+        return;
+    gCerca = o;
+    gMios3 = 0; gMios4 = 0; gMios5 = 0; gMios6 = 0; gSuyos5 = 0; gSano3 = FALSE;
+    location l = GetLocation( o );
+    object c = GetFirstObjectInShape( SHAPE_SPHERE, 6.0, l, FALSE, OBJECT_TYPE_CREATURE );
+    while( GetIsObjectValid( c ) ) {
+        if( c != o && c != OBJECT_SELF && !GetIsDead( c ) ) {
+            float d = GetDistanceBetween( o, c );
+            if( GetIsEnemy( c, o ) ) {
+                if( d <= 6.0 ) gMios6++;
+                if( d <= 5.0 ) gMios5++;
+                if( d <= 4.0 ) gMios4++;
+                if( d <= 3.0 ) {
+                    gMios3++;
+                    if( GetCurrentHitPoints( c ) * 4 > GetMaxHitPoints( c ) )
+                        gSano3 = TRUE;
+                }
+            } else if( d <= 5.0 && GetIsFriend( c, o ) )
+                gSuyos5++;
+        }
+        c = GetNextObjectInShape( SHAPE_SPHERE, 6.0, l, FALSE, OBJECT_TYPE_CREATURE );
+    }
+}
+
 // Cuanto conviene un area sobre o, en medios blancos: +2 por enemigo adentro (hasta 4), -3 por cada uno de mi bando
 // que quedaria dentro y -4 si me agarra a mi. Lo que da 0 o menos no se tira.
 int IA_grupo( object o ) {
-    // La reputacion se mide contra o: sus "amigos" son otros enemigos mios y sus "enemigos" son mi bando.
-    int nPuntos = 2, n;
-    for( n = 1; n < 4; n++ ) {
-        object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, o, n, CREATURE_TYPE_IS_ALIVE, TRUE );
-        if( !GetIsObjectValid( c ) || GetDistanceBetween( o, c ) > 5.0 )
-            break;
-        nPuntos += 2;
-    }
+    IA_mirar( o );
+    int nPuntos = 2 + 2 * ( gSuyos5 > 3 ? 3 : gSuyos5 ) - 3 * ( gMios6 > 3 ? 3 : gMios6 );
     if( GetDistanceToObject( o ) <= 6.0 )
         nPuntos -= 4;
-    for( n = 1; n <= 3; n++ ) {
-        object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, o, n, CREATURE_TYPE_IS_ALIVE, TRUE );
-        if( !GetIsObjectValid( c ) || GetDistanceBetween( o, c ) > 6.0 )
-            break;
-        if( c != OBJECT_SELF )
-            nPuntos -= 3;
-    }
     return nPuntos;
 }
 
@@ -562,14 +581,8 @@ int IA_tactica( int f, object o, float d ) {
         int nGana = GetSkillRank( SKILL_TAUNT, OBJECT_SELF ) - GetSkillRank( SKILL_CONCENTRATION, o );
         nGana = nGana > 6 ? 6 : nGana;
         if( nGana > 0 ) {
-            int nMios = 1, n;
-            for( n = 1; n <= 4; n++ ) { // los enemigos de o que estan encima de el son de mi bando
-                object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, o, n, CREATURE_TYPE_IS_ALIVE, TRUE );
-                if( !GetIsObjectValid( c ) || GetDistanceBetween( o, c ) > 4.0 )
-                    break;
-                if( c != OBJECT_SELF )
-                    nMios++;
-            }
+            IA_mirar( o ); // los mios que estan encima de el
+            int nMios = 1 + ( gMios4 > 4 ? 4 : gMios4 );
             v = nGana * nGolpes * nDano * 3 * nMios - nBase;
             if( v > nValor ) { nValor = v; nFeat = -2; }
         }
@@ -589,16 +602,8 @@ int IA_desenganche() {
     object oEl = IA_amenaza();
     if( !GetIsObjectValid( oEl ) )
         return FALSE;
-    object oAguanta = OBJECT_INVALID;
-    int n;
-    for( n = 1; n <= 3; n++ ) { // los enemigos de el son de mi bando
-        object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, oEl, n, CREATURE_TYPE_IS_ALIVE, TRUE );
-        if( !GetIsObjectValid( c ) || GetDistanceBetween( oEl, c ) > 3.0 )
-            break;
-        if( c != OBJECT_SELF && GetCurrentHitPoints( c ) * 4 > GetMaxHitPoints( c ) )
-            oAguanta = c;
-    }
-    if( !GetIsObjectValid( oAguanta ) )
+    IA_mirar( oEl ); // hace falta otro de los mios que lo aguante
+    if( !gSano3 )
         return FALSE;
     // gana: los dados de furtivo en lo que pegue; pierde: la chance del ataque de oportunidad
     int nFalla = 14 - GetSkillRank( SKILL_TUMBLE, OBJECT_SELF ); // de 20
@@ -710,13 +715,10 @@ int IA_valorEstado( object o ) { // recien despues de IA_datos( nSpell )
                   GetLevelByClass( CLASS_TYPE_CLERIC, o ) + GetLevelByClass( CLASS_TYPE_DRUID, o ) ); // lo que dejaria de lanzar
         if( n > gSuDano )
             gSuDano = n;
-        gMios = 0; // los mios que lo tienen al lado
-        for( n = 1; n <= 3; n++ ) {
-            object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, o, n, CREATURE_TYPE_IS_ALIVE, TRUE );
-            if( !GetIsObjectValid( c ) || GetDistanceBetween( o, c ) > 5.0 )
-                break;
-            gMios++;
-        }
+        IA_mirar( o ); // los mios que lo tienen al lado, conmigo
+        gMios = gMios5 + ( GetDistanceToObject( o ) <= 5.0 );
+        if( gMios > 3 )
+            gMios = 3;
         gHuye = GetDistanceToObject( o ) > 5.0 && GetCurrentAction( o ) == ACTION_MOVETOPOINT &&
                 VectorMagnitude( AngleToVector( GetFacing( o ) ) + VectorNormalize( GetPosition( o ) - GetPosition( OBJECT_SELF ) ) ) > 1.7;
     }
