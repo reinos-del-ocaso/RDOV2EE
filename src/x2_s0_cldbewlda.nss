@@ -5,7 +5,7 @@
 //:://////////////////////////////////////////////
 /*
     A cone of noxious air goes forth from the caster.
-    Enemies in the area of effect are stunned and blinded
+    Enemies in the area of effect are dazed (can move, cannot attack or cast)
     1d6 rounds. Foritude save negates effect.
 */
 //:://////////////////////////////////////////////
@@ -26,10 +26,8 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_CONJURATION);
 
     //Declare major variables
     int nRounds;
-    effect eStun = EffectStunned();
-    effect eBlind = EffectBlindness();
-    eStun = EffectLinkEffects(eBlind,eStun);
-    effect eVis = EffectVisualEffect(VFX_DUR_BLIND);
+    effect eStun = EffectDazed(); // (12/2026) como nauseado: se mueve, pero no ataca ni lanza conjuros
+    effect eVis = EffectVisualEffect(VFX_IMP_DAZED_S);
     effect eFind;
     object oTarget;
     object oCreator;
