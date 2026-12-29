@@ -22,14 +22,33 @@ void IA_proponer( int nSpell, object o, int nValor ) {
 location gZona;      // si el apoyo es al suelo (disipar una zona)
 int bZona;
 
-// Disipar pesa como el resto: la probabilidad de arrancarlo por lo que saca. Sobre un enemigo, los conjuros a favor
-// que tiene puestos (mas y mas altos, mas vale); sobre una zona, los mios atrapados menos los otros.
-void IA_disipar( object o ) {
-    int nSpell, nTope;
+int gHechizo;
+int IA_mejor( object o, int nPiso, int nEscudo );
+
+// manto o globo a la vista: hasta que nivel de conjuro se come
+int IA_escudo( object o ) {
+    if( GetHasSpellEffect( SPELL_SPELL_MANTLE, o ) || GetHasSpellEffect( SPELL_GREATER_SPELL_MANTLE, o ) ||
+        GetHasSpellEffect( SPELL_LESSER_SPELL_MANTLE, o ) )
+        return 99;
+    if( GetHasSpellEffect( SPELL_GLOBE_OF_INVULNERABILITY, o ) )
+        return 4;
+    return GetHasSpellEffect( SPELL_MINOR_GLOBE_OF_INVULNERABILITY, o ) ? 3 : -1;
+}
+
+// Disipar pesa como el resto: que le saco, por la probabilidad de arrancarlo, contra lo mejor que puedo tirarle. Con
+// pocos conjuros encima casi nunca gana. Con manto o globo vale lo que hoy no le puedo tirar (y Breach no falla).
+// Sobre una zona: los mios atrapados menos los otros.
+void IA_disipar( object o, int nEscudo ) {
+    int nSpell = -1, nTope = 0;
     if( GetHasSpell( SPELL_GREATER_DISPELLING ) > 0 )      { nSpell = SPELL_GREATER_DISPELLING; nTope = 15; }
     else if( GetHasSpell( SPELL_DISPEL_MAGIC ) > 0 )       { nSpell = SPELL_DISPEL_MAGIC; nTope = 10; }
     else if( GetHasSpell( SPELL_LESSER_DISPEL ) > 0 )      { nSpell = SPELL_LESSER_DISPEL; nTope = 5; }
-    else
+    int nBreach = -1;
+    if( nEscudo >= 0 ) {
+        if( GetHasSpell( SPELL_GREATER_SPELL_BREACH ) > 0 )     nBreach = SPELL_GREATER_SPELL_BREACH;
+        else if( GetHasSpell( SPELL_LESSER_SPELL_BREACH ) > 0 ) nBreach = SPELL_LESSER_SPELL_BREACH;
+    }
+    if( nSpell < 0 && nBreach < 0 )
         return;
     int nHD = GetHitDice( OBJECT_SELF );
     int p = ( nHD < nTope ? nHD : nTope ) + 10 - GetHitDice( o ); // d20 + mi nivel contra 11 + el suyo, de 20
@@ -42,16 +61,26 @@ void IA_disipar( object o ) {
         if( s >= 0 && s != nAntes ) {
             nAntes = s;
             if( Get2DAString( "spells", "HostileSetting", s ) != "1" )
-                nSuma += 8 + 5 * StringToInt( Get2DAString( "spells", "Innate", s ) );
+                nSuma += 1 + 2 * StringToInt( Get2DAString( "spells", "Innate", s ) );
         }
         e = GetNextEffect( o );
     }
-    int nValor = nSuma * p / 20 - 6;
-    if( nValor > gValor ) {
+    int nValor = nSuma - 9, nCon = nSpell;
+    if( nEscudo >= 0 ) {
+        nValor = IA_mejor( o, 0, -1 ) + nSuma + 10; // lo que volveria a poder tirarle
+        if( nBreach >= 0 ) {
+            nCon = nBreach;
+            p = 20;
+        }
+    }
+    nValor = nValor * p / 20;
+    if( nCon >= 0 && nValor > gValor ) {
         gValor = nValor;
-        gApoyo = nSpell;
+        gApoyo = nCon;
         oApoyo = o;
     }
+    if( nSpell < 0 )
+        return;
 
     object oArea = GetArea( OBJECT_SELF );
     int i, n = GetLocalInt( oArea, "RDOzN" );
@@ -169,11 +198,12 @@ void IA_apoyo() {
 
 // el conjuro que mas vale ahora, medido en puntos de golpe: dano (sin pasarse de la vida del blanco) mas la parte
 // del blanco que deja fuera de juego, por la probabilidad de que no salve, por cuantos toma. Cuesta 3 por nivel.
-int IA_atacar( object o, int nPiso ) {
+// deja en gHechizo el ataque que mas vale (o -1) y devuelve cuanto vale; nEscudo = nivel de conjuro que o absorbe
+int IA_mejor( object o, int nPiso, int nEscudo ) {
     string s = GetLocalString( OBJECT_SELF, "RDOiaConj" ); // cargado al aparecer
     int p = FindSubString( s, "," );
     if( p <= 0 )
-        return FALSE;
+        return nPiso;
     int nHD = GetHitDice( OBJECT_SELF ), nVida = GetCurrentHitPoints( o ), nGrupo = IA_grupo( o );
     int nMod = GetLocalInt( OBJECT_SELF, "RDOiaMod" );
     int nMejor = -1, nValorMejor = nPiso;
@@ -183,6 +213,8 @@ int IA_atacar( object o, int nPiso ) {
         p = FindSubString( s, "," );
         IA_datos( nSpell );
         int nCuantos = gArea ? nGrupo : 2; // en medios blancos (ver IA_grupo)
+        if( gNivel <= nEscudo ) // a el no le entra; un area todavia sirve por los de al lado
+            nCuantos = gArea ? nCuantos - 2 : 0;
         if( nCuantos <= 0 || GetHasSpell( nSpell ) <= 0 || !IA_sirve( nSpell, o ) )
             continue;
         int nFalla = 100; // % de que no salve
@@ -202,6 +234,13 @@ int IA_atacar( object o, int nPiso ) {
             nMejor = nSpell;
         }
     }
+    gHechizo = nMejor;
+    return nValorMejor;
+}
+
+int IA_atacar( object o, int nPiso, int nEscudo ) {
+    IA_mejor( o, nPiso, nEscudo );
+    int nMejor = gHechizo;
     if( nMejor < 0 )
         return FALSE;
     ClearAllActions();
@@ -233,8 +272,9 @@ void main() {
     IA_curas();
     if( !GetIsObjectValid( IA_amenaza() ) ) // con uno en la cara no se buffea
         IA_apoyo();
-    IA_disipar( o );
-    if( IA_atacar( o, gValor ) )
+    int nEscudo = IA_escudo( o );
+    IA_disipar( o, nEscudo );
+    if( IA_atacar( o, gValor, nEscudo ) )
         return;
     if( gApoyo >= 0 ) {
         ClearAllActions();

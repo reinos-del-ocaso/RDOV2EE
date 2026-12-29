@@ -76,3 +76,4 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Disipar (IA_disipar, lanzadores): por conjuros a favor del blanco o por los mios atrapados en una zona. Provocar pesa por aliados encima del blanco, lo marca (RDOprov) y ellos lo prefieren. Los conjuros no tienen espera.
 - Picaros (131072): prefieren al que mira a otro; IA_desenganche se sale y vuelve solo si un aliado aguanta al que lo marca; solo, nunca escapa. Sin aviso hablado para la telarana (decidido).
 - Sigilo al aparecer: a quien no tiene HiPS se le presta 1 s (EffectBonusFeat). Con HiPS propio, IA_esconderse (262144) puede apartarse y volver a ocultarse.
+- Manto/globo (IA_escudo): lo absorbido vale 0; quitarlo (Breach antes que disipar) vale el mejor ataque bloqueado. Disipar buffs sueltos pesa poco (1+2*nivel, -9).
