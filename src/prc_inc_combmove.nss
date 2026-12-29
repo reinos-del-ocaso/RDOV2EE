@@ -274,6 +274,7 @@ void TigerBlooded(object oInitiator, object oTarget);
 #include "prc_inc_combat"
 #include "prc_inc_sp_tch"
 #include "prc_feat_const"
+#include "rdo_const_skill" // SKILL_ESCAPE_ARTIST
 
 //////////////////////////////////////////////////
 /*             Internal functions               */
@@ -360,7 +361,11 @@ int _DoGrappleCheck(object oPC, object oTarget, int nExtraBonus, int nSwitch = -
         }
 
         int nPCCheck = nPCBAB + nPCStr + nPCBonus + d20();
-        int nTargetCheck = RDO_Sujetar(oTarget) + nTargetBonus;
+        // (12/2026) contra una presa se defiende con Disciplina o Escapismo, lo que tenga mas alto
+        int nDefensa = RDO_Sujetar(oTarget);
+        if (nSwitch != GRAPPLE_ESCAPE && GetSkillRank(SKILL_ESCAPE_ARTIST, oTarget) > nDefensa)
+            nDefensa = GetSkillRank(SKILL_ESCAPE_ARTIST, oTarget);
+        int nTargetCheck = nDefensa + nTargetBonus;
         // Now roll the ability check
         SendMessageToPC(oPC, "Presa: "+IntToString(nPCCheck)+" vs "+IntToString(nTargetCheck));
         if (GetIsPC(oTarget))
