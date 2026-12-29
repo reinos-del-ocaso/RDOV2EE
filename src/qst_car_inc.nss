@@ -1362,7 +1362,8 @@ void CAR_pulso( string sId ) {
 
     int bNadaSuelto = CAR_cuantas( area, CAR_SUELO ) + CAR_cuantas( area, CAR_LLEVADA ) == 0;
     bArreglada = GetLocalInt( area, "CARarreglada" );
-    if( bArreglada && nVivos == 0 && nOleadas >= CAR_OLEADAS_MIN && ( bNadaSuelto || nSeg >= CAR_LIMITE ) ) {
+    // no espera a limpiar la oleada: arreglada y cargada, se va
+    if( bArreglada && nOleadas >= CAR_OLEADAS_MIN && ( bNadaSuelto || nSeg >= CAR_LIMITE ) ) {
         SetLocalInt( area, "CARfase", 2 );
         CAR_exito( area );
     }

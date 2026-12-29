@@ -237,3 +237,5 @@ Scripts: `qst_enc_inc` (todo), `qst_enc_npc` (hablar/usar), `qst_enc_abrir` (`/q
 **Persuadir / enganar / intimidar** (12/2026): los textos de los botones y las respuestas salen de `QST_alAzar("a|b|c")` (qst_inc); una mision nueva con estas opciones debe traer variantes. Frases cortas (boton de 550 px).
 
 **Carreta, sin comportamiento**: `CAR_sinComportamiento` repone cada pulso los scripts de evento de mercader y guardias y anota en el log ("tenia el script") lo que encontro; `RDOsinOrdenes` hace que `x2_def_onconv` ignore las ordenes.
+
+**Exito de la carreta**: arreglada, sin cosas sueltas ni cargadas y con al menos 3 oleadas; no hace falta matar a los enemigos (los que quedan desaparecen en la limpieza).
