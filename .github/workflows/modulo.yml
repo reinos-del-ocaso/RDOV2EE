@@ -133,6 +133,7 @@ jobs:
   build:
     needs: [cambios, compilar]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # Empaquetar en el mismo contenedor: en la máquina de GitHub tardaba el triple.
     container:
       image: urothis/nwserver:8193.37-bookworm
@@ -171,6 +172,7 @@ jobs:
       !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
       && (needs.build.result == 'success' || needs.cambios.outputs.corrida != '')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: write
       actions: read
