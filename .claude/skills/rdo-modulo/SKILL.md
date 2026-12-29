@@ -330,6 +330,9 @@ Balanza (12/2026): la ventana de un objeto ajeno muestra "X% -> Y%" y apaga Comp
 ## IA de criaturas (12/2026, en prueba)
 - Enemigos: IA de Jasperre (`j_ai_*`, `nw_c2_default*`; se llega por `x2_def_*`); mercenarios: `nw_ch_ac*`. Primer paso de un rearmado por etapas.
 - `AI_INTELLIGENCE` sale de la Inteligencia de la criatura (`nw_c2_default9`). El miedo propio de Jasperre sigue apagado (`AI_FLAG_FLEEING_FEARLESS`).
+- Pendiente (dictado 29/12, sin programar): no publicar hasta tener el sistema entero y comparar cantidad de verificaciones vieja/nueva.
+  - Areas persistentes: el hechizo avisa al lanzarse (centro y radio) a los cercanos, sin chequeo continuo. Dentro: primero salir. Fuera: rodear, cruzar o tratar como bloqueo segun inteligencia; moverse por puntos y atacar solo a cierta distancia.
+  - Casters: esa logica solo para casters. Buffs al aparecer segun contexto (bless/aid rinden en grupo, no solo).
 - Armas: `rdo_armas` (spawn, `nw_c2_default9`) guarda la local `RDOarma` (1 cuerpo a cuerpo, 2 distancia); `j_inc_generic_ai` la usa (inmovilizado y sin nadie a mano: dispara) y `rdo_trabado` lo hace reaccionar.
 - Moral: `rdo_moral` (lo llama `nw_c2_default7`): contador, no tirada por baja; las bajas pesan entre la misma raza (grupos vecinos incluidos) y la del lider sobre todos; reglas en su cabecera. El que escapa muere por script (corre su OnDeath, sin botin: local `RDOescapo`).
 - Principio del responsable: la IA nueva tiene que ser mas eficiente que la actual: pocos chequeos, bien espaciados y en el evento correcto (nada de latidos).
