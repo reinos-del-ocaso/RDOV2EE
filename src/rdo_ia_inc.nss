@@ -22,6 +22,20 @@ void IA_soltar( int n ) {
 }
 
 // TRUE si hay que dejarlo seguir con lo que hace (los eventos llaman muchas veces por ronda)
+// (12/2026) lanzar a la defensiva: con un enemigo encima, si la prueba de Concentracion (CD 15 + nivel) sale al menos
+// la mitad de las veces contra su conjuro mas alto (se estima como medio DG). Sin nadie encima se apaga.
+void IA_defensivo() {
+    int nRango = GetSkillRank( SKILL_CONCENTRATION );
+    object o = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, 1, CREATURE_TYPE_IS_ALIVE, TRUE );
+    int nNivel = ( GetHitDice( OBJECT_SELF ) + 1 ) / 2;
+    if( nNivel > 9 )
+        nNivel = 9;
+    if( GetHasFeat( FEAT_COMBAT_CASTING ) )
+        nRango += 4;
+    SetActionMode( OBJECT_SELF, ACTION_MODE_DEFENSIVE_CAST,
+                   nRango > 0 && GetIsObjectValid( o ) && GetDistanceToObject( o ) <= 3.5 && nRango + 11 >= 15 + nNivel );
+}
+
 int IA_ocupado() {
     if( !GetCommandable() || GetIsDead( OBJECT_SELF ) )
         return TRUE;
@@ -34,6 +48,7 @@ int IA_ocupado() {
     SetLocalInt( OBJECT_SELF, "RDOiaSeq", n );
     SetLocalInt( OBJECT_SELF, "RDOiaEsp", n );
     DelayCommand( 5.0, IA_soltar( n ) );
+    IA_defensivo();
     return FALSE;
 }
 
