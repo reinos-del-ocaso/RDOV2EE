@@ -35,3 +35,9 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 ## Carga previa (dictado 29/12)
 - En el OnModuleLoad: clasificar cada conjuro una sola vez (tipo de uso) y dejarlo en el modulo, repartido con DelayCommand (evita TMI).
 - La lista por criatura no se puede leer al cargar (no hay criatura todavia): se arma al aparecer la primera de cada resref y se guarda en el modulo; las demas la consultan.
+
+## Moverse, arqueros y cambio de arma (dictado 29/12)
+- Irse estando trabado es una opcion que pesa el riesgo: probabilidad de que el ataque de oportunidad pegue (su ataque contra mi CA).
+- Arquero sin disparo a bocajarro con un enemigo encima o acercandose: a veces cambia a melee, a veces corre; no siempre, el melee tiene que poder alcanzarlo en algun momento (propuesto: tope de huidas seguidas).
+- Melee con arco que lleva rondas sin alcanzar a nadie, o enmarañado: puede pasar a distancia.
+- Se evalua cada tanto, no todo el tiempo (propuesto: contar rondas sin pegar y decidir a la tercera).
