@@ -1,11 +1,14 @@
 // rdo_moral - (12/2026) Moral de los enemigos. OBJECT_SELF = la criatura que acaba de morir (lo llama nw_c2_default7).
-// Cada aliado cercano acumula peso por las bajas que ve (1 si era mas debil, 2 si era igual o mas fuerte, 4 si era el lider).
-// Con peso 2 o mas tira d20 + Voluntad (+2 si queda un jefe mas fuerte) contra 10 + peso; si falla, huye. Varias muertes juntas (una bola de fuego) se resuelven en una sola tirada, 1,5 s despues.
-// Solo corre al morir alguien: no hay latidos.
-// El mas fuerte del grupo no chequea. No tienen miedo: alimanas, no muertos, constructos, cienos, plantas e inmunes al miedo.
+// Cada criatura tiene un contador de moral (RDO_MORAL_BASE). Cada baja aliada que ve lo gasta: 1 si era mas debil, 2 si era
+// igual o mas fuerte, 4 si era el lider. Sin moral, tira contra miedo (CD 10 + la mitad del nivel del que mato); si falla,
+// grita, corre y a los pocos segundos se va: se ejecuta su muerte normal (cuenta como vencido) sin cuerpo ni botin.
+// El mas fuerte del grupo no tira. No tienen moral: alimanas, no muertos, constructos, cienos, plantas e inmunes al miedo.
+// Varias bajas juntas (una bola de fuego) dan una sola tirada, 1,5 s despues. Solo corre al morir alguien: no hay latidos.
 #include "infamia_inc"
 
 const float RDO_MORAL_RADIO = 30.0;
+const int   RDO_MORAL_BASE  = 3;
+const float RDO_HUIDA_SEG   = 5.0;  // lo que corre antes de perderse; se lo puede matar mientras tanto
 
 int RDO_poder( object o ) {
     return GetHitDice( o ) * 1000 + GetMaxHitPoints( o );
@@ -23,20 +26,28 @@ int RDO_delGrupo( object o, object oMuerto, object oEnemigo ) {
         GetFactionEqual( o, oMuerto ) && GetIsEnemy( oEnemigo, o ) && GetDistanceBetween( o, oMuerto ) <= RDO_MORAL_RADIO;
 }
 
-// mientras huye: si lo alcanzan se da vuelta y pelea; a los 30 s deja de correr
-void RDO_huir( object oEnemigo, int nPulsos ) {
+// se escapo: muerte normal a nombre de quien lo puso en fuga, sin dejar cuerpo ni cosas
+void RDO_irse( object oEnemigo ) {
     if( GetIsDead( OBJECT_SELF ) )
         return;
-    object pc = GetNearestCreature( CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC );
-    int bAcorralado = nPulsos > 0 && GetIsObjectValid( pc ) && GetDistanceToObject( pc ) < 2.5;
-    if( bAcorralado || nPulsos >= 5 ) {
-        DeleteLocalInt( OBJECT_SELF, "AI_TOGGLE" ); // vuelve la IA
-        ClearAllActions( TRUE );
-        return;
+    SetLocalInt( OBJECT_SELF, "RDOescapo", TRUE ); // nw_c2_default7: sin botin
+    object oItem = GetFirstItemInInventory();
+    while( GetIsObjectValid( oItem ) ) {
+        SetDroppableFlag( oItem, FALSE );
+        oItem = GetNextItemInInventory();
     }
-    ClearAllActions( TRUE );
-    ActionMoveAwayFromObject( GetIsObjectValid( pc ) ? pc : oEnemigo, TRUE, 40.0 );
-    DelayCommand( 6.0, RDO_huir( oEnemigo, nPulsos + 1 ) );
+    int i;
+    for( i = 0; i < NUM_INVENTORY_SLOTS; i++ ) {
+        oItem = GetItemInSlot( i );
+        if( GetIsObjectValid( oItem ) )
+            SetDroppableFlag( oItem, FALSE );
+    }
+    SetLootable( OBJECT_SELF, FALSE );
+    SetIsDestroyable( TRUE, FALSE, FALSE );
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, EffectVisualEffect( VFX_DUR_CUTSCENE_INVISIBILITY ), OBJECT_SELF );
+    object oMata = GetIsObjectValid( oEnemigo ) ? oEnemigo : OBJECT_SELF;
+    AssignCommand( oMata, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDeath( FALSE, FALSE ), OBJECT_SELF ) );
+    DestroyObject( OBJECT_SELF, 2.0 );
 }
 
 // una sola tirada por todas las bajas acumuladas. OBJECT_SELF = quien duda
@@ -44,15 +55,17 @@ void RDO_tirarMoral( object oEnemigo ) {
     DeleteLocalInt( OBJECT_SELF, "RDOmoralPend" );
     if( GetIsDead( OBJECT_SELF ) || GetLocalInt( OBJECT_SELF, "RDOhuyo" ) )
         return;
-    int nPeso = GetLocalInt( OBJECT_SELF, "RDOmoralBaja" );
-    int nTirada = d20() + GetWillSavingThrow( OBJECT_SELF ) + GetLocalInt( OBJECT_SELF, "RDOmoralJefe" );
-    if( nTirada >= 10 + nPeso )
+    if( WillSave( OBJECT_SELF, 10 + GetHitDice( oEnemigo ) / 2, SAVING_THROW_TYPE_FEAR, oEnemigo ) )
         return;
     SetLocalInt( OBJECT_SELF, "RDOhuyo", TRUE );
     SetLocalInt( OBJECT_SELF, "AI_TOGGLE", TRUE ); // apaga la IA de Jasperre
-    if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) >= 6 && Random( 2 ) )
+    if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) >= 6 )
         SpeakString( Random( 2 ) ? "¡Huyamos!" : "¡Sálvese quien pueda!" );
-    RDO_huir( oEnemigo, 0 );
+    else
+        PlayVoiceChat( VOICE_CHAT_FLEE );
+    ClearAllActions( TRUE );
+    ActionMoveAwayFromObject( oEnemigo, TRUE, 40.0 );
+    DelayCommand( RDO_HUIDA_SEG, RDO_irse( oEnemigo ) );
 }
 
 void main() {
@@ -83,14 +96,13 @@ void main() {
     while( GetIsObjectValid( o ) && GetDistanceBetween( o, oMuerto ) <= RDO_MORAL_RADIO ) {
         object c = o;
         o = GetNearestCreature( CREATURE_TYPE_IS_ALIVE, TRUE, oMuerto, ++n );
-        if( !RDO_delGrupo( c, oMuerto, oEnemigo ) || RDO_sinMiedo( c ) || GetPlotFlag( c ) || GetLocalInt( c, "RDOhuyo" ) ||
+        if( !RDO_delGrupo( c, oMuerto, oEnemigo ) || RDO_sinMiedo( c ) || GetPlotFlag( c ) || GetImmortal( c ) || GetLocalInt( c, "RDOhuyo" ) ||
             GetLocalInt( c, "merc" ) || GetLocalInt( c, "INFcivil" ) || INF_esGuardia( c ) )
             continue;
-        int nPeso = GetLocalInt( c, "RDOmoralBaja" ) + ( bLider ? 4 : GetHitDice( oMuerto ) >= GetHitDice( c ) ? 2 : 1 );
-        SetLocalInt( c, "RDOmoralBaja", nPeso );
-        if( nPeso < 2 || ( c == oFuerte && !bLider ) )
+        int nGastada = GetLocalInt( c, "RDOmoralGastada" ) + ( bLider ? 4 : GetHitDice( oMuerto ) >= GetHitDice( c ) ? 2 : 1 );
+        SetLocalInt( c, "RDOmoralGastada", nGastada );
+        if( nGastada < RDO_MORAL_BASE || ( c == oFuerte && !bLider ) )
             continue;
-        SetLocalInt( c, "RDOmoralJefe", !bLider && GetHitDice( oFuerte ) > GetHitDice( c ) ? 2 : 0 );
         if( !GetLocalInt( c, "RDOmoralPend" ) ) {
             SetLocalInt( c, "RDOmoralPend", TRUE );
             AssignCommand( c, DelayCommand( 1.5, RDO_tirarMoral( oEnemigo ) ) );
