@@ -161,7 +161,12 @@ void main() {
     int nPelea = IA_nivel( CLASS_TYPE_FIGHTER, CLASS_TYPE_ROGUE, CLASS_TYPE_HUMANOID ) +
                  IA_nivel( CLASS_TYPE_MONSTROUS, CLASS_TYPE_ANIMAL, CLASS_TYPE_VERMIN ) +
                  IA_nivel( CLASS_TYPE_GIANT, CLASS_TYPE_UNDEAD, CLASS_TYPE_COMMONER ) +
-                 IA_nivel( CLASS_TYPE_BARBARIAN, CLASS_TYPE_MONK );
+                 IA_nivel( CLASS_TYPE_BARBARIAN, CLASS_TYPE_MONK ) +
+                 IA_nivel( CLASS_TYPE_PALADIN, CLASS_TYPE_RANGER, CLASS_TYPE_ABERRATION ) +
+                 IA_nivel( CLASS_TYPE_CONSTRUCT, CLASS_TYPE_ELEMENTAL, CLASS_TYPE_FEY ) +
+                 IA_nivel( CLASS_TYPE_BEAST, CLASS_TYPE_MAGICAL_BEAST, CLASS_TYPE_OUTSIDER ) +
+                 IA_nivel( CLASS_TYPE_SHAPECHANGER, CLASS_TYPE_ASSASSIN, CLASS_TYPE_BLACKGUARD ) +
+                 IA_nivel( 38 /* cieno */, 52 /* Battlerager */, 56 /* Warpriest */ ); // dragones no
     int f = ( GetHasFeat( FEAT_POWER_ATTACK ) ? 1 : 0 ) | ( GetHasFeat( FEAT_KNOCKDOWN ) ? 2 : 0 ) |
             ( GetHasFeat( FEAT_BARBARIAN_RAGE ) ? 4 : 0 ) | ( GetHasFeat( FEAT_SMITE_GOOD ) ? 8 : 0 ) |
             ( GetHasFeat( FEAT_RAPID_SHOT ) ? 16 : 0 ) | ( GetHasFeat( FEAT_FLURRY_OF_BLOWS ) ? 32 : 0 ) |

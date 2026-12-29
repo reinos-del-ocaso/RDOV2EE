@@ -74,7 +74,8 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - El perfil acepta una aptitud con daño por nivel, neutralizacion o daño fijo (`IAf`); la roca de gigante y el aliento de golem tambien.
 - Quien esta alrededor de alguien: usar `IA_mirar(o)` (una pasada de 6 m, contadores `gMios3..6`, `gSuyos5`, `gSano3`), no `GetNearestCreature` suelto. Para buscar blanco no hay radio.
 - `rdo_armas`: cuenta como arma solo lo que tiene `WeaponType` 1..4 y `NumDice` en baseitems (la columna trae "0" en lo que no es arma, y "0" no es vacio).
-- Pendiente (revision 29/12, sin corregir): las zonas lanzadas por criaturas no se anotan.
+- Perfil: entran todas las clases de pelea (incluidas bestia magica, constructo, elemental, ajeno, fata, aberracion, paladin, explorador, que no usan sus pocos conjuros). Fuera: dragones (no tocar), aptitudes no contempladas, mezcla con poca magia. En las tablas de `rs_ade`: ~1000 de 1256 con IA nueva.
+- Decidido: las zonas lanzadas por criaturas NO se anotan (reaccionan a lo que hacen los jugadores); revisar solo si se ve en juego.
 
 ## Moral: huir es raro (29/12, sin probar en juego)
 - Ver huir pesa segun quien: lider 5 (tope 3), igual o mas fuerte 2, dos mas debiles 1. Al fallar la tirada solo se va si esta bajo 30% de vida (o 1 de cada 10).
