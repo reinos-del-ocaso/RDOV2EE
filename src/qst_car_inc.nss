@@ -327,6 +327,21 @@ object CAR_crearEnemigo( object area, int nCr, int nMin, int nMax, int bCaster )
     return e;
 }
 
+// nombre propio del jefe segun lo que salio (humano, trasgo, orco o gnoll)
+string CAR_nombreJefe( object j );
+string CAR_nombreJefe( object j ) {
+    int nRaza = GetRacialType( j );
+    if( nRaza == RACIAL_TYPE_HUMANOID_GOBLINOID )
+        return QST_alAzar( "Snikk Dientenegro|Grubnak el Rata|Vrik Tresdedos|Mugz el Chillón|Zarrig Cuchillo Sucio" );
+    if( nRaza == RACIAL_TYPE_HUMANOID_ORC )
+        return QST_alAzar( "Gruumak Rompecráneos|Thokk el Desollador|Urzog Colmillo Roto|Mag'duk Puño de Hierro|Kragan el Tuerto" );
+    if( nRaza == RACIAL_TYPE_HUMANOID_MONSTROUS )
+        return QST_alAzar( "Yeenak Carroñero|Hrrgaz Risa Rota|Gnarl el Despellejador|Krakk Fauces Rojas" );
+    if( GetGender( j ) == GENDER_FEMALE )
+        return QST_alAzar( "Mara la Cuervo|Ysolda Dagaroja|Brunna la Tuerta|Selka Manos Largas|Vessa la Víbora" );
+    return QST_alAzar( "Rurik el Tuerto|Darro Malasangre|Ulric Mediamano|Vargo el Carnicero|Tobas Lenguafría" );
+}
+
 void CAR_oleada( object area, int nOleada );
 void CAR_oleada( object area, int nOleada ) {
     int nCr = GetLocalInt( area, "CARgrupo" );
@@ -359,10 +374,12 @@ void CAR_oleada( object area, int nOleada ) {
         object j = CAR_crearEnemigo( area, nCr + 2, nCr + 2, nCr + 2, Random( 2 ) );
         if( GetIsObjectValid( j ) ) {
             SetLocalInt( j, "CARjefe", TRUE );
+            string sJefe = CAR_nombreJefe( j );
+            SetName( j, sJefe );
             SetLocalInt( j, "Boss", 1 ); // vida maxima (RS_vida_inc no la promedia)
             AssignCommand( j, SpeakString( "¡¡AAAHHH!! ¡Vamos, traigan las cosas!" ) );
-            DelayCommand( 3.0, CAR_dice( npc, CAR_una( "¡Ese es el que los manda! ¡Bájenlo!",
-                "¡Cuidado, ahí está el jefe!", "¡El grandote es el cabecilla! ¡A por él!" ) ) );
+            DelayCommand( 3.0, CAR_dice( npc, CAR_una( "¡Es " + sJefe + "! ¡El que los manda! ¡A por él!",
+                "¡Cuidado, ese es " + sJefe + "! ¡He oído lo que hace!", "¡" + sJefe + "! Sabía que estaba detrás de esto. ¡No lo dejen acercarse!" ) ) );
             AssignCommand( j, ActionPlayAnimation( ANIMATION_FIREFORGET_VICTORY1 ) );
             ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_HOWL_WAR_CRY ), j );
         }
