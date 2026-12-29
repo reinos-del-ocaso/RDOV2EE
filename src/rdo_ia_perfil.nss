@@ -168,7 +168,8 @@ void main() {
             ( GetHasFeat( FEAT_EXPERTISE ) ? 256 : 0 ) | ( GetHasFeat( FEAT_IMPROVED_EXPERTISE ) ? 512 : 0 ) |
             ( GetHasFeat( FEAT_IMPROVED_POWER_ATTACK ) ? 1024 : 0 ) | ( GetHasFeat( FEAT_IMPROVED_KNOCKDOWN ) ? 2048 : 0 ) |
             ( GetHasFeat( FEAT_DISARM ) ? 4096 : 0 ) | ( GetHasFeat( FEAT_IMPROVED_DISARM ) ? 8192 : 0 ) |
-            ( GetHasFeat( FEAT_STUNNING_FIST ) ? 16384 : 0 ) | ( GetHasFeat( FEAT_CALLED_SHOT ) ? 32768 : 0 );
+            ( GetHasFeat( FEAT_STUNNING_FIST ) ? 16384 : 0 ) | ( GetHasFeat( FEAT_CALLED_SHOT ) ? 32768 : 0 ) |
+            ( GetSkillRank( SKILL_TAUNT ) * 2 > GetHitDice( OBJECT_SELF ) ? 65536 : 0 );
     SetLocalInt( OBJECT_SELF, "RDOdotes", f );
     string s = "";
     if( nLanza * 2 > nHD ) {
@@ -184,5 +185,8 @@ void main() {
     if( s != "" ) {
         SetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT", s );
         IA_fichaAptitudes();
+        // entrenado en sigilo: espera escondido
+        if( GetSkillRank( SKILL_HIDE ) + GetSkillRank( SKILL_MOVE_SILENTLY ) > 2 * GetHitDice( OBJECT_SELF ) )
+            SetActionMode( OBJECT_SELF, ACTION_MODE_STEALTH, TRUE );
     }
 }

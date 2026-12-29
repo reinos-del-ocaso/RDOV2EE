@@ -123,7 +123,7 @@ int IA_atacar( object o, int nPiso ) {
         p = FindSubString( s, "," );
         IA_datos( nSpell );
         int nCuantos = gArea ? nGrupo : 2; // en medios blancos (ver IA_grupo)
-        if( nCuantos <= 0 || GetHasSpell( nSpell ) <= 0 || GetHasSpellEffect( nSpell, o ) || IA_yaPuesto( nSpell, o ) )
+        if( nCuantos <= 0 || GetHasSpell( nSpell ) <= 0 || !IA_sirve( nSpell, o ) )
             continue;
         int nFalla = 100; // % de que no salve
         if( gSalva ) {
