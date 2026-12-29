@@ -187,7 +187,14 @@ void main() {
         SetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT", s );
         IA_fichaAptitudes();
         // entrenado en sigilo: espera escondido
-        if( GetSkillRank( SKILL_HIDE ) + GetSkillRank( SKILL_MOVE_SILENTLY ) > 2 * GetHitDice( OBJECT_SELF ) )
-            SetActionMode( OBJECT_SELF, ACTION_MODE_STEALTH, TRUE );
+        // Sin "esconderse a plena vista" se la presta un segundo: aparece escondido aunque ya lo esten mirando.
+        if( GetSkillRank( SKILL_HIDE ) + GetSkillRank( SKILL_MOVE_SILENTLY ) > 2 * GetHitDice( OBJECT_SELF ) ) {
+            if( !GetHasFeat( FEAT_HIDE_IN_PLAIN_SIGHT ) )
+                ApplyEffectToObject( DURATION_TYPE_TEMPORARY, SupernaturalEffect( EffectBonusFeat( FEAT_HIDE_IN_PLAIN_SIGHT ) ),
+                                     OBJECT_SELF, 1.0 );
+            else // lo tiene de verdad: puede volver a esconderse en plena pelea (IA_esconderse)
+                SetLocalInt( OBJECT_SELF, "RDOdotes", f | 262144 );
+            DelayCommand( 0.1, SetActionMode( OBJECT_SELF, ACTION_MODE_STEALTH, TRUE ) );
+        }
     }
 }

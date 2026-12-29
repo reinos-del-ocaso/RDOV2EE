@@ -328,7 +328,7 @@ int IA_zona( object o ) {
 // ---- dotes: se anotan al aparecer (rdo_ia_perfil) y se usan si convienen; GetHasFeat ya dice si quedan usos ----
 // 1 ataque poderoso, 2 derribo, 4 furia, 8 castigar, 16 disparo rapido, 32 rafaga, 64 expulsar, 128 cancion,
 // 256 pericia, 512 pericia mayor, 1024 poderoso mayor, 2048 derribo mayor, 4096 desarmar, 8192 desarmar mayor,
-// 16384 punetazo aturdidor, 32768 disparo certero, 65536 provocar, 131072 ataque furtivo
+// 16384 punetazo aturdidor, 32768 disparo certero, 65536 provocar, 131072 ataque furtivo, 262144 esconderse a plena vista (propio)
 void IA_modo( int nModo, int bOn ) {
     if( GetActionMode( OBJECT_SELF, nModo ) != bOn )
         SetActionMode( OBJECT_SELF, nModo, bOn );
@@ -488,6 +488,37 @@ int IA_desenganche() {
     ClearAllActions();
     ActionMoveAwayFromObject( oEl, TRUE, 6.0 );
     ActionAttack( oEl ); // vuelve; para entonces el otro lo tiene ocupado
+    return TRUE;
+}
+
+// Con esconderse a plena vista propio: apartarse, ocultarse y volver, si lo que suma el golpe escondido lo vale.
+int IA_esconderse( object o ) {
+    if( !( GetLocalInt( OBJECT_SELF, "RDOdotes" ) & 262144 ) || GetLocalInt( OBJECT_SELF, "RDOesc" ) ||
+        GetActionMode( OBJECT_SELF, ACTION_MODE_STEALTH ) )
+        return FALSE;
+    // de 20: que no me vea
+    int nOculto = GetSkillRank( SKILL_HIDE, OBJECT_SELF ) - GetSkillRank( SKILL_SPOT, o ) + 10;
+    nOculto = nOculto < 0 ? 0 : nOculto > 20 ? 20 : nOculto;
+    object oEl = IA_amenaza();
+    int nCuesta = 0;
+    if( GetIsObjectValid( oEl ) ) // me come un ataque de oportunidad al apartarme
+        nCuesta = IA_entra( GetBaseAttackBonus( oEl ) + GetAbilityModifier( ABILITY_STRENGTH, oEl ), GetAC( OBJECT_SELF ) ) *
+                  IA_golpe( oEl ) / 20;
+    // gana: el golpe desde oculto (furtivo si tiene) y, herido, que no le peguen
+    int nGana = IA_golpe( OBJECT_SELF );
+    if( GetLocalInt( OBJECT_SELF, "RDOdotes" ) & 131072 )
+        nGana += ( GetHitDice( OBJECT_SELF ) + 1 ) / 2 * 7 / 2;
+    if( GetCurrentHitPoints() * 2 < GetMaxHitPoints() )
+        nGana *= 2;
+    nGana = nGana * nOculto / 20;
+    if( nGana <= nCuesta || GetCurrentHitPoints() <= nCuesta * 2 || !Random( 3 ) )
+        return FALSE;
+    SetLocalInt( OBJECT_SELF, "RDOesc", TRUE );
+    DelayCommand( 6.0 * d4(), DeleteLocalInt( OBJECT_SELF, "RDOesc" ) );
+    ClearAllActions();
+    ActionMoveAwayFromObject( o, TRUE, 5.0 );
+    ActionDoCommand( SetActionMode( OBJECT_SELF, ACTION_MODE_STEALTH, TRUE ) );
+    ActionAttack( o );
     return TRUE;
 }
 
