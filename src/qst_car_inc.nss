@@ -503,6 +503,19 @@ int CAR_defensor( object area, object w, int i, int bArreglada ) {
 // grupo (no se enojan por un golpe sin querer) y, como los convocados, no cuentan para la XP.
 
 // Corre como accion del PJ: asi el creador del efecto es el
+// Ignoran las ordenes del jugador: sin acciones nuevas salvo durante el pulso, que los destraba, les ordena y los vuelve a trabar.
+void CAR_trabar( object area, int bTrabar );
+void CAR_trabar( object area, int bTrabar ) {
+    if( bTrabar && GetLocalInt( area, "CARfase" ) != 1 )
+        return;
+    int i;
+    for( i = 0; i < 5; i++ ) {
+        object w = CAR_trabajador( area, i );
+        if( GetIsObjectValid( w ) )
+            SetCommandable( !bTrabar, w );
+    }
+}
+
 void CAR_aplicarDominio( object w );
 void CAR_aplicarDominio( object w ) {
     ApplyEffectToObject( DURATION_TYPE_PERMANENT, TagEffect( SupernaturalEffect( EffectCutsceneDominated() ), "CARdominio" ), w );
@@ -548,6 +561,7 @@ void CAR_dominar( object area ) {
 
 void CAR_limpiar( object area, int bExito );
 void CAR_limpiar( object area, int bExito ) {
+    CAR_trabar( area, FALSE );
     object npc = GetLocalObject( area, "CARnpc" );
     object oCarreta = GetLocalObject( area, "CARcarreta" );
     int k;
@@ -606,6 +620,7 @@ void CAR_penalizar( object area, string sMsg ) {
 
 void CAR_fallar( object area, string sMsg );
 void CAR_fallar( object area, string sMsg ) {
+    CAR_trabar( area, FALSE );
     object npc = GetLocalObject( area, "CARnpc" );
     if( GetIsObjectValid( npc ) && !GetIsDead( npc ) )
         AssignCommand( npc, SpeakString( "¡Está todo perdido, yo me largo!" ) );
@@ -672,6 +687,7 @@ void CAR_tabla() {
 
 void CAR_exito( object area );
 void CAR_exito( object area ) {
+    CAR_trabar( area, FALSE );
     int nSalvadas = CAR_cuantas( area, CAR_CARGADA );
     int nXp = CAR_XP_BASE + CAR_XP_COSA * nSalvadas;
     int nCiudad = CAR_ciudadCercana( area );
@@ -824,6 +840,7 @@ void CAR_cobrar( object pc, int nOpcion ) {
 // Sin IA: que no vuelvan a pelear mientras huyen o esperan
 void CAR_apagar( object o );
 void CAR_apagar( object o ) {
+    SetCommandable( TRUE, o );
     CAR_liberar( o );
     int nEv;
     for( nEv = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; nEv <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; nEv++ )
@@ -901,6 +918,7 @@ string CAR_frasePanico( int n ) {
 // Mercader y guardias huyen gritando, cada uno para un lado, y se pierde fama
 void CAR_huir( object area );
 void CAR_huir( object area ) {
+    CAR_trabar( area, FALSE );
     object npc = GetLocalObject( area, "CARnpc" );
     location lCentro = GetLocation( GetLocalObject( area, "CARcarreta" ) );
     int i, nFrase = Random( 10 );
@@ -928,6 +946,7 @@ void CAR_huir( object area ) {
 // Rechazaron la ayuda y ya no miran: se oye el grito y mueren todos (quedan los cuerpos y la carreta)
 void CAR_matanza( object area );
 void CAR_matanza( object area ) {
+    CAR_trabar( area, FALSE );
     SetLocalInt( area, "CARfase", 4 );
     int nCr = GetLocalInt( area, "CARgrupo" );
     int i;
@@ -1022,6 +1041,7 @@ void CAR_onNui() {
 // Mataron al mercader: los guardias salen corriendo; la carreta y las cosas quedan hasta que no haya PJ en el area (fase 4)
 void CAR_sinLider( object area );
 void CAR_sinLider( object area ) {
+    CAR_trabar( area, FALSE );
     location lCentro = GetLocation( GetLocalObject( area, "CARcarreta" ) );
     int i, nFrase = Random( 10 );
     CAR_soltarPJ( area );
@@ -1055,6 +1075,7 @@ void CAR_pulso( string sId ) {
         return;
     object npc = GetLocalObject( area, "CARnpc" );
     int nFase = GetLocalInt( area, "CARfase" ); // 0 ofrece, 1 ataque, 2 terminado, 3 rechazado
+    CAR_trabar( area, FALSE );
     if( nFase == 2 )
         return;
     if( nFase == 4 ) { // terminado sin exito: la escena se limpia cuando no queda ningun PJ en el area
@@ -1095,6 +1116,7 @@ void CAR_pulso( string sId ) {
     int nVacio = GetIsObjectValid( CAR_pjCercano( area, npc ) ) ? 0 : GetLocalInt( area, "CARvacio" ) + 1;
     SetLocalInt( area, "CARvacio", nVacio );
     AssignCommand( area, DelayCommand( 1.0, CAR_pulso( sId ) ) );
+    AssignCommand( area, DelayCommand( 0.1, CAR_trabar( area, TRUE ) ) ); // despues de las ordenes de este pulso
     int nSeg = GetLocalInt( area, "CARseg" ) + 1;
     SetLocalInt( area, "CARseg", nSeg );
 
