@@ -67,7 +67,9 @@ void main() {
     int bMano = GetIsObjectValid( oMano );
     while( GetIsObjectValid( oItem ) ) {
         int nBase = GetBaseItemType( oItem );
-        if( Get2DAString( "baseitems", "WeaponWield", nBase ) != "" || Get2DAString( "baseitems", "WeaponType", nBase ) != "" ) {
+        // arma = tipo de dano 1..4 y dados propios (armaduras, escudos, varitas y demas tienen "0" o nada)
+        if( StringToInt( Get2DAString( "baseitems", "WeaponType", nBase ) ) > 0 &&
+            StringToInt( Get2DAString( "baseitems", "NumDice", nBase ) ) > 0 ) {
             if( GetWeaponRanged( oItem ) ) {
                 if( RDO_hayMunicion( nBase ) ) {
                     if( RDO_danoDisparo( oItem ) > GetLocalInt( OBJECT_SELF, "RDOdanoArco" ) )
