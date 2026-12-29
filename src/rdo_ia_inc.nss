@@ -140,11 +140,12 @@ int IA_grupo( object o ) {
 }
 
 // ---- zonas peligrosas (las anota rdo_ia_zona) ----
-// sin mente: no le importan
+// Todo lo vivo tiene instinto de supervivencia. Caminan igual por el peligro los no muertos y constructos de poca
+// inteligencia, y los cienos.
 int IA_sinMente() {
     int r = GetRacialType( OBJECT_SELF );
-    return r == RACIAL_TYPE_VERMIN || r == RACIAL_TYPE_OOZE || r == RACIAL_TYPE_CONSTRUCT ||
-           ( r == RACIAL_TYPE_UNDEAD && GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 3 );
+    return r == RACIAL_TYPE_OOZE ||
+           ( ( r == RACIAL_TYPE_UNDEAD || r == RACIAL_TYPE_CONSTRUCT ) && GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 5 );
 }
 
 // TRUE si la zona ya se ocupo del turno: salir (siempre primero) o rodear para llegar a o
