@@ -577,14 +577,32 @@ string CAR_nombreCiudad( int n ) {
     return "Benzor";
 }
 
+// Un solo recorrido del grafo de areas (qst_vec) para las 8 ciudades. Con QST_camino ciudad por ciudad el juego
+// se trababa unos segundos al terminar la carga.
 int CAR_ciudadCercana( object area );
 int CAR_ciudadCercana( object area ) {
+    object oMod = GetModule();
+    SqlStep( SqlPrepareQueryObject( oMod, "CREATE TABLE IF NOT EXISTS car_bfs(ref TEXT PRIMARY KEY, d INTEGER);" ) );
+    SqlStep( SqlPrepareQueryObject( oMod, "DELETE FROM car_bfs;" ) );
+    sqlquery q = SqlPrepareQueryObject( oMod, "INSERT INTO car_bfs(ref, d) VALUES(@r, 0);" );
+    SqlBindString( q, "@r", GetResRef( area ) );
+    SqlStep( q );
+    int d;
+    for( d = 1; d <= 30; d++ ) {
+        q = SqlPrepareQueryObject( oMod, "INSERT OR IGNORE INTO car_bfs(ref, d) SELECT v.b, @d FROM car_bfs f JOIN qst_vec v ON v.a = f.ref WHERE f.d = @d - 1;" );
+        SqlBindInt( q, "@d", d );
+        SqlStep( q );
+    }
     int n, nMejor = 1, nDist = 1000;
     for( n = 1; n <= 8; n++ ) {
         object a = QST_msjAreaDe( n );
         if( !GetIsObjectValid( a ) )
             continue;
-        int d = QST_camino( area, a, 30 );
+        q = SqlPrepareQueryObject( oMod, "SELECT d FROM car_bfs WHERE ref = @r;" );
+        SqlBindString( q, "@r", GetResRef( a ) );
+        if( !SqlStep( q ) )
+            continue;
+        d = SqlGetInt( q, 0 );
         if( d > 0 && d < nDist ) {
             nDist = d;
             nMejor = n;
