@@ -7,4 +7,5 @@ void main()
     SetLocalFloat(OBJECT_SELF, "NewHenchChallenge", 2.0); // conservador
 
 SetSpawnInCondition(AI_FLAG_COMBAT_NEVER_HIT_ALLIES, AI_COMBAT_MASTER);
+    DeleteLocalInt(OBJECT_SELF, "RDOcontra"); // deja de contrarrestar
 }

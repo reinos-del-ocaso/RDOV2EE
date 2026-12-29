@@ -184,6 +184,20 @@ void main() {
     IA_x( 127, 9, 2, 0, 3 );               // asesino fantasmal
     IA_x( 566, 10, 3, 1, 3 );              // plaga maligna
     IA_x( 731, 4, 2, 1, 2 );               // telarana de bebilith
+    IA_d( 11, 35, 10, 0, 2, 1, 0, 0 ); // Call_Lightning
+    IA_d( 60, 0, 0, 0, 2, 0, 0, 140 ); // Flame_Lash
+    IA_d( 516, 35, 15, 0, 2, 0, 0, 0 ); // Ball_Lightning
+    IA_x( 437, 9, 2, 0, 1 ); // Drown
+    IA_x( 569, 2, 2, 1, 1 ); // Cloud_of_Bewilderment
+    IA_d( 3147, 0, 0, 0, 0, 0, 0, 150 ); // Lesser_Fire_Orb
+    IA_d( 3103, 35, 15, 0, 0, 0, 0, 0 ); // Fire_Orb
+    IA_d( 3109, 0, 0, 0, 0, 0, 0, 90 ); // Burning_Bolt
+    IA_d( 3178, 35, 5, 0, 2, 1, 0, 0 ); // Snillocs_Snowball
+    IA_d( 521, 0, 0, 0, 1, 0, 0, 60 ); // Horizikauls_Boom
+    IA_d( 520, 18, 10, 0, 2, 1, 0, 0 ); // Gedlees_Electric_Loop
+    IA_x( 366, 9, 2, 0, 1 ); // Destruction
+    IA_x( 485, 1, 3, 0, 1 ); // Flesh_to_stone
+    IA_x( 64, 1, 2, 0, 1 ); // Ghoul_Touch
     SetLocalInt( GetModule(), "IAp805", 2 ); // hedor y niebla salen del cuerpo
     SetLocalInt( GetModule(), "IAp306", 2 );
     IA_e( SPELL_CONFUSION, 8, 2 );

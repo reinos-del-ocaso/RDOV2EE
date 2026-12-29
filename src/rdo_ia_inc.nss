@@ -821,6 +821,8 @@ int IA_valorEstado( object o ) { // recien despues de IA_datos( nSpell )
 }
 
 int IA_medios( int nGrupo, object o ) {
+    if( gMios6 && GetLocalInt( OBJECT_SELF, "RDOnoAliados" ) ) // mercenario cuidando a los suyos
+        return 0;
     float d = GetDistanceToObject( o );
     if( !gSale ) // la que se apunta se tira detras del blanco y no me agarra
         return gRadio > 0.0 && d >= 1.5 && d <= 6.0 ? nGrupo + 4 : nGrupo;

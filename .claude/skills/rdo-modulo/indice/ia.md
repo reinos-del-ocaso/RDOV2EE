@@ -116,3 +116,9 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - `rdo_ia_hibrido`: todos los paladines/exploradores, pelea con apoyo, mezclas con poca magia y clases no contempladas. Comparte `rdo_ia_magia_inc` con `rdo_ia_caster` y suma furtivo/sigilo/dotes; no se aparta ni pierde moral sin conjuros. Reemplaza lo dicho arriba sobre `rdo_ia_caster` con `RDOmarcial`.
 - Datos nuevos en `rdo_ia_carga`: barrera, muro de fuego, circulo de muerte, ceguera en masa, mirada petrificante, asesino fantasmal, plaga maligna, telarana de bebilith. Sin usar (se ignoran): oscuridad de draña, esfera de invisibilidad, rayo ocular, wild surge. Con IA vieja solo dragones, beholders y plot.
 - (30/12) A 3 m o menos `IA_aptitud` solo considera lo que sale de la criatura (`IAp`: conos, alientos, pulsos, aullidos, miradas) y las de toque (`IAk`); proyectiles y roca siguen a distancia.
+
+## Mercenarios (30/12, pedido del usuario; sin probar en juego)
+- `rdo_ia_hench` reemplaza a `DetermineCombatRound` en `HenchmenCombatRound` solo para `merc` con amo; las ordenes (quedarse, seguir, curar al amo, defender) se resuelven antes, como siempre.
+- Perfil al primer combate (`RDOhPerfil`: lanzador, hibrido, pelea). No se potencian solos (sin `IA_preparar`).
+- Conversacion: `NewHenchChallenge` 2 con cuidado / 0 conservador / -1 moderado / -4 todo (umbral 250/150/120/100 % del arma, espera 4/2/0/0 rondas); `HenchRange` arco; `DoNotCastMelee`; `RDOcontra` contrarrestar. Areas sin aliados salvo "a todo su poder".
+- La ficha vive en `rdo_ia_ficha_inc` (comun con `rdo_ia_perfil`).

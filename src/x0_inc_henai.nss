@@ -349,7 +349,14 @@ void HenchmenCombatRound(object oIntruder)
         int bSinHechizos = iHaveMaster && GetLocalInt(OBJECT_SELF, "DoNotCastMelee") && fEnemigo <= 3.5 && nPararHechizos != 10;
         if (bSinHechizos)
             SetLocalInt(OBJECT_SELF, "X2_L_STOPCASTING", 10);
-        DetermineCombatRound(oIntruder);
+        // (12/2026 RDO) el mercenario contratado decide con la IA nueva, respetando las ordenes (rdo_ia_hench)
+        if (iHaveMaster && GetLocalInt(OBJECT_SELF, "merc"))
+        {
+            SetLocalObject(OBJECT_SELF, "RDOhBlanco", GetIsObjectValid(oIntruder) ? oIntruder : oNearestTarget);
+            ExecuteScript("rdo_ia_hench", OBJECT_SELF);
+        }
+        else
+            DetermineCombatRound(oIntruder);
         if (bSinHechizos)
             SetLocalInt(OBJECT_SELF, "X2_L_STOPCASTING", nPararHechizos);
 		// QUITADO: porque no esta en la version original de bioware
