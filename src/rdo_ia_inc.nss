@@ -199,12 +199,20 @@ void IA_pedirAyuda() {
 
 // sin nadie a la vista: ir a donde lo oye o donde estaba la ultima vez, mirando lo invisible si puede
 void IA_buscar() {
-    // a menos de 5 pies se le pega aunque no se lo vea
-    object oPegado = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, 1,
-                                         CREATURE_TYPE_IS_ALIVE, TRUE );
-    if( GetIsObjectValid( oPegado ) && GetDistanceToObject( oPegado ) <= 1.6 ) {
+    // cerca (sin caminar casi) se le pega aunque no se lo vea, si sabe que esta: se lo avisaron, lo ataco o lo vio.
+    // Vale para arqueros (disparan); el 50% de ocultacion lo pone el juego.
+    object oInv = GetLocalObject( OBJECT_SELF, "RDOinv" );
+    if( !GetIsObjectValid( oInv ) || GetIsDead( oInv ) ) {
+        oInv = OBJECT_INVALID;
+        if( GetLocalInt( OBJECT_SELF, "RDOvisto" ) )
+            oInv = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, 1,
+                                       CREATURE_TYPE_IS_ALIVE, TRUE );
+    }
+    if( GetIsObjectValid( oInv ) && GetDistanceToObject( oInv ) <= 5.0 ) {
         ClearAllActions();
-        ActionAttack( oPegado );
+        ActionAttack( oInv );
+        SetLocalObject( OBJECT_SELF, "RDOavisoA", oInv );
+        ExecuteScript( "rdo_ia_aviso", OBJECT_SELF ); // que vengan los demas
         return;
     }
     object o = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, 1,
@@ -235,6 +243,7 @@ void IA_anotar( object o ) {
     SetLocalInt( OBJECT_SELF, "RDOvisto", TRUE );
     SetLocalLocation( OBJECT_SELF, "RDOvistoLoc", GetLocation( o ) );
     IA_pedirAyuda();
+    DeleteLocalObject( OBJECT_SELF, "RDOinv" ); // ya lo tengo a la vista
     // si lo veo y esta invisible, aviso a los mios donde esta
     effect e = GetFirstEffect( o );
     while( GetIsEffectValid( e ) ) {

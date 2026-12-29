@@ -60,5 +60,5 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Aptitudes (`IA_aptitud` en `rdo_ia_inc`, datos por nombre en spells.2da al cargar): ataques y auras; nunca pegado, max. 1 cada 3 rondas, 60% si rinde mas que golpear y 12% si no. Criaturas con otras aptitudes (furia, invocar, encantar) siguen con la IA vieja.
 - Rescatado de la IA vieja: buscar al que no se ve (`IA_buscar`), curar/sacar paralisis, ceguera y miedo por peso (`IA_curas`, sirve aun amenazado), pedir ayuda (grito CALL_TO_ARMS de Jasperre), invocar temprano. Pendiente: expulsar no muertos, disipar, zonas.
 - Invocar: vale segun la criatura (2 DG por nivel de conjuro) contra los DG propios; menos de 1/4 = 0.
-- Invisibles: `nw_c2_default6`/`b` anotan de donde vino el ataque; a menos de 1.6 m se pega sin ver; el que lo ve avisa en su idioma (`rdo_ia_aviso`: ProcessOrc/Goblin, gnoll 19) y los suyos anotan el lugar.
+- Invisibles: `nw_c2_default6`/`b` anotan de donde vino el ataque; a menos de 5 m se pega sin ver (si sabe que esta) y avisa; los avisados guardan `RDOinv`, arqueros incluidos; el que lo ve avisa en su idioma (`rdo_ia_aviso`: ProcessOrc/Goblin, gnoll 19) y los suyos anotan el lugar.
 - Medido en simulador (29/12, melee vs 4 PJ, funciones del motor simuladas): decision vieja ~9000 instrucciones y ~630 llamadas; `rdo_ia_melee` ~700 y ~75.

@@ -24,5 +24,8 @@ void main() {
             break;
         SetLocalInt( c, "RDOvisto", TRUE );
         SetLocalLocation( c, "RDOvistoLoc", GetLocation( o ) );
+        SetLocalObject( c, "RDOinv", o );
+        if( !GetIsInCombat( c ) )
+            ExecuteScript( "nw_c2_default3", c ); // que se ponga en marcha
     }
 }
