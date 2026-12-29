@@ -8,9 +8,17 @@ int IA_nivel( int a, int b = CLASS_TYPE_INVALID, int c = CLASS_TYPE_INVALID ) {
 
 void main() {
     if( GetRacialType( OBJECT_SELF ) == RACIAL_TYPE_DRAGON || GetPlotFlag() || GetIsObjectValid( GetMaster() ) ||
-        GetLocalInt( OBJECT_SELF, "INFcivil" ) || GetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT" ) != "" ||
-        GetSpellAbilityCount( OBJECT_SELF ) > 0 )
+        GetLocalInt( OBJECT_SELF, "INFcivil" ) || GetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT" ) != "" )
         return;
+    // solo con aptitudes que sabe usar (ataques y auras); con otras (furia, invocar...) sigue la IA de siempre
+    int i;
+    for( i = 0; i < GetSpellAbilityCount( OBJECT_SELF ); i++ ) {
+        string sApt = Get2DAString( "spells", "Label", GetSpellAbilitySpell( OBJECT_SELF, i ) );
+        if( GetStringLeft( sApt, 5 ) != "Bolt_" && GetStringLeft( sApt, 5 ) != "Cone_" && GetStringLeft( sApt, 6 ) != "Pulse_" &&
+            GetStringLeft( sApt, 5 ) != "Howl_" && GetStringLeft( sApt, 5 ) != "Gaze_" && GetStringLeft( sApt, 5 ) != "Aura_" &&
+            GetStringLeft( sApt, 13 ) != "Dragon_Breath" )
+            return;
+    }
     int nHD = GetHitDice( OBJECT_SELF );
     int nLanza = IA_nivel( CLASS_TYPE_WIZARD, CLASS_TYPE_SORCERER, CLASS_TYPE_CLERIC ) + IA_nivel( CLASS_TYPE_DRUID, CLASS_TYPE_BARD );
     int nPelea = IA_nivel( CLASS_TYPE_FIGHTER, CLASS_TYPE_ROGUE, CLASS_TYPE_HUMANOID ) +

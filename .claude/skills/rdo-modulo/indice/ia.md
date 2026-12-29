@@ -57,3 +57,4 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Instrucciones compiladas (estaticas): j_ai_detercombat 52349 (2684 llamadas al motor); melee 580/65, rango 593/67, caster 1299/90.
 - Falta: zonas y disipar, tabla de conjuros en OnModuleLoad, coordinacion entre criaturas, resto de dotes (ataque poderoso, furia...).
 - Valor por conjuro en `rdo_ia_caster` (tabla en `rdo_ia_carga`, corre en mod_onmoduleload; `IA_datos` solo lee): dano por nivel/fijo, cuanto neutraliza, salvacion, area, mental. Valores estimados por Claude, a revisar. Apoyo (bless, prayer, haste, aid, divine favor): dano extra en los turnos que quedan, comparado con el mejor ataque; nunca con uno en la cara.
+- Aptitudes (`IA_aptitud` en `rdo_ia_inc`, datos por nombre en spells.2da al cargar): ataques y auras; nunca pegado, max. 1 cada 3 rondas, 60% si rinde mas que golpear y 12% si no. Criaturas con otras aptitudes (furia, invocar, encantar) siguen con la IA vieja.

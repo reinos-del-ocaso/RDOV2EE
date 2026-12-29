@@ -7,6 +7,8 @@ void main() {
     if( !GetIsObjectValid( o ) )
         return;
     IA_grito();
+    if( IA_aptitud( o ) )
+        return;
     if( GetDistanceToObject( o ) <= 3.0 ) {
         DeleteLocalInt( OBJECT_SELF, "RDOsinLlegar" );
         if( GetHasFeat( FEAT_KNOCKDOWN ) && !Random( 4 ) && GetCreatureSize( o ) <= GetCreatureSize( OBJECT_SELF ) ) {

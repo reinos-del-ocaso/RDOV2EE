@@ -8,6 +8,8 @@ void main() {
     if( !GetIsObjectValid( o ) )
         return;
     IA_grito();
+    if( IA_aptitud( o ) )
+        return;
     object oCerca = IA_enemigo( 1 );
     if( GetIsObjectValid( oCerca ) && GetDistanceToObject( oCerca ) <= 4.0 ) {
         int nHuidas = GetLocalInt( OBJECT_SELF, "RDOhuidas" );

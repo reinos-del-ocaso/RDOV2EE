@@ -106,3 +106,84 @@ void IA_disparar( object o ) {
     ActionEquipMostDamagingRanged( o );
     ActionAttack( o );
 }
+
+// datos del conjuro, precalculados al cargar el modulo (rdo_ia_carga)
+int gDano10, gTope, gNeutral, gSalva, gArea, gMental, gFijo10, gNivel;
+
+void IA_datos( int nSpell ) {
+    object oMod = GetModule();
+    string k = IntToString( nSpell );
+    gDano10 = GetLocalInt( oMod, "IAd" + k );
+    gTope = GetLocalInt( oMod, "IAt" + k );
+    gNeutral = GetLocalInt( oMod, "IAn" + k );
+    gSalva = GetLocalInt( oMod, "IAs" + k );
+    gArea = GetLocalInt( oMod, "IAa" + k );
+    gMental = GetLocalInt( oMod, "IAm" + k );
+    gFijo10 = GetLocalInt( oMod, "IAf" + k );
+    gNivel = GetLocalInt( oMod, "IAl" + k );
+}
+
+int IA_golpe( object o ) { return 5 + GetAbilityModifier( ABILITY_STRENGTH, o ); }
+int IA_ataques( object o ) { int n = 1 + ( GetBaseAttackBonus( o ) - 1 ) / 5; return n > 4 ? 4 : n; }
+
+// cuantos enemigos hay juntos en el blanco (hasta 4); 0 si alguno de mi bando quedaria dentro
+int IA_grupo( object o ) {
+    // La reputacion se mide contra o: sus "amigos" son otros enemigos mios y sus "enemigos" son mi bando.
+    object oMio = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, o, 1, CREATURE_TYPE_IS_ALIVE, TRUE );
+    if( GetDistanceToObject( o ) <= 6.0 || ( GetIsObjectValid( oMio ) && GetDistanceBetween( o, oMio ) <= 6.0 ) )
+        return 0;
+    int n;
+    for( n = 1; n < 4; n++ ) {
+        object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, o, n, CREATURE_TYPE_IS_ALIVE, TRUE );
+        if( !GetIsObjectValid( c ) || GetDistanceBetween( o, c ) > 5.0 )
+            break;
+    }
+    return n;
+}
+
+// Aptitudes sortilegas (aliento, escupitajo, aullido...). Se comparan con un turno de golpes; nunca con alguien encima,
+// no mas de una vez cada 3 rondas y con azar: aunque rindan no siempre, y aunque no rindan alguna vez.
+int IA_aptitud( object o ) {
+    int n = GetSpellAbilityCount( OBJECT_SELF );
+    if( !n || GetLocalInt( OBJECT_SELF, "RDOapt" ) || GetDistanceToObject( o ) <= 3.0 )
+        return FALSE;
+    int nHD = GetHitDice( OBJECT_SELF ), nVida = GetCurrentHitPoints( o ), nGrupo = IA_grupo( o );
+    int i, nAntes = -1, nMejor = -1, nValorMejor = 0;
+    for( i = 0; i < n; i++ ) {
+        int nSpell = GetSpellAbilitySpell( OBJECT_SELF, i );
+        if( nSpell < 0 || nSpell == nAntes )
+            continue;
+        nAntes = nSpell;
+        IA_datos( nSpell );
+        int nCuantos = gArea ? nGrupo : 1;
+        if( !( gDano10 + gNeutral ) || !nCuantos || !GetHasSpell( nSpell ) || GetHasSpellEffect( nSpell, o ) )
+            continue;
+        int nFalla = 100;
+        if( gSalva ) {
+            int nSalva = gSalva == 1 ? GetFortitudeSavingThrow( o ) : gSalva == 2 ? GetReflexSavingThrow( o ) : GetWillSavingThrow( o );
+            nFalla = ( 9 + nHD / 2 - nSalva ) * 5 + 5 * GetAbilityModifier( ABILITY_CONSTITUTION );
+            nFalla = nFalla < 5 ? 5 : nFalla > 95 ? 95 : nFalla;
+        }
+        int nDano = ( gDano10 * ( nHD < gTope ? nHD : gTope ) + gFijo10 ) / 10 * ( 100 + nFalla ) / 200;
+        if( nDano > nVida )
+            nDano = nVida;
+        int nValor = ( nDano + nVida * gNeutral / 100 * nFalla / 100 ) * nCuantos;
+        if( nValor > nValorMejor ) {
+            nValorMejor = nValor;
+            nMejor = nSpell;
+        }
+    }
+    if( nMejor < 0 )
+        return FALSE;
+    // un turno de golpes (la mitad entra); si tiene que caminar hasta el, casi nada
+    int nGolpes = IA_ataques( OBJECT_SELF ) * IA_golpe( OBJECT_SELF ) / 2;
+    if( GetDistanceToObject( o ) > 8.0 )
+        nGolpes /= 4;
+    if( Random( 100 ) >= ( nValorMejor > nGolpes ? 60 : 12 ) )
+        return FALSE;
+    SetLocalInt( OBJECT_SELF, "RDOapt", TRUE );
+    DelayCommand( 18.0, DeleteLocalInt( OBJECT_SELF, "RDOapt" ) );
+    ClearAllActions();
+    ActionCastSpellAtObject( nMejor, o );
+    return TRUE;
+}

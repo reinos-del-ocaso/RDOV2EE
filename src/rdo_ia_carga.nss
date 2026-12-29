@@ -16,7 +16,28 @@ void IA_d( int nSpell, int d, int t, int n, int s, int a, int m, int f ) {
     SetLocalInt( oMod, "IAl" + k, StringToInt( Get2DAString( "spells", "Innate", nSpell ) ) );
 }
 
+// aptitudes de criatura: se reconocen por el nombre en spells.2da
+void IA_aptitudes() {
+    int i;
+    for( i = 195; i <= 300; i++ ) {
+        string s = Get2DAString( "spells", "Label", i );
+        if( GetStringLeft( s, 5 ) == "Bolt_" )
+            IA_d( i, 18, 20, 0, 2, 0, 0, 0 );
+        else if( GetStringLeft( s, 5 ) == "Cone_" )
+            IA_d( i, 15, 20, 0, 2, 1, 0, 0 );
+        else if( GetStringLeft( s, 14 ) == "Dragon_Breath_" )
+            IA_d( i, 30, 20, 0, 2, 1, 0, 0 );
+        else if( GetStringLeft( s, 6 ) == "Pulse_" )
+            IA_d( i, 10, 20, 0, 2, 1, 0, 0 );
+        else if( GetStringLeft( s, 5 ) == "Howl_" || GetStringLeft( s, 5 ) == "Gaze_" )
+            IA_d( i, 0, 0, 50, 3, 1, 1, 0 );
+    }
+    IA_d( SPELLABILITY_GOLEM_BREATH_GAS, 0, 0, 40, 1, 1, 0, 100 );
+    IA_d( 775, 0, 0, 0, 2, 1, 0, 140 ); // roca de gigante
+}
+
 void main() {
+    IA_aptitudes();
     IA_d( SPELL_METEOR_SWARM, 0, 0, 0, 2, 1, 0, 700 );
     IA_d( SPELL_HORRID_WILTING, 45, 25, 0, 1, 1, 0, 0 );
     IA_d( SPELL_FIRE_STORM, 35, 20, 0, 2, 1, 0, 0 );

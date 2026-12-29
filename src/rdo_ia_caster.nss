@@ -2,22 +2,6 @@
 // amenaza y si rinde mas que atacar; elige el ataque por su valor (area solo sin aliados dentro); sin conjuros, pelea.
 #include "rdo_ia_inc"
 
-// datos del conjuro, precalculados al cargar el modulo (rdo_ia_carga)
-int gDano10, gTope, gNeutral, gSalva, gArea, gMental, gFijo10, gNivel;
-
-void IA_datos( int nSpell ) {
-    object oMod = GetModule();
-    string k = IntToString( nSpell );
-    gDano10 = GetLocalInt( oMod, "IAd" + k );
-    gTope = GetLocalInt( oMod, "IAt" + k );
-    gNeutral = GetLocalInt( oMod, "IAn" + k );
-    gSalva = GetLocalInt( oMod, "IAs" + k );
-    gArea = GetLocalInt( oMod, "IAa" + k );
-    gMental = GetLocalInt( oMod, "IAm" + k );
-    gFijo10 = GetLocalInt( oMod, "IAf" + k );
-    gNivel = GetLocalInt( oMod, "IAl" + k );
-}
-
 int IA_ataque( int i ) {
     switch( i ) {
         case 0: return SPELL_METEOR_SWARM;
@@ -113,8 +97,6 @@ int IA_lanzar( int nTipo, object o ) {
 int gApoyo;          // conjuro de apoyo elegido
 object oApoyo;       // sobre quien
 
-int IA_golpe( object o ) { return 5 + GetAbilityModifier( ABILITY_STRENGTH, o ); }
-int IA_ataques( object o ) { int n = 1 + ( GetBaseAttackBonus( o ) - 1 ) / 5; return n > 4 ? 4 : n; }
 int gValor;          // su valor
 
 void IA_proponer( int nSpell, object o, int nValor ) {
@@ -157,21 +139,6 @@ void IA_apoyo() {
     int nBono = GetHitDice( OBJECT_SELF ) / 3;
     nBono = nBono < 1 ? 1 : nBono > 5 ? 5 : nBono;
     IA_proponer( SPELL_DIVINE_FAVOR, OBJECT_SELF, IA_ataques( OBJECT_SELF ) * nBono * ( IA_golpe( OBJECT_SELF ) * 5 + 50 ) * nTurnos / 100 );
-}
-
-// cuantos enemigos hay juntos en el blanco (hasta 4); 0 si alguno de mi bando quedaria dentro
-int IA_grupo( object o ) {
-    // La reputacion se mide contra o: sus "amigos" son otros enemigos mios y sus "enemigos" son mi bando.
-    object oMio = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, o, 1, CREATURE_TYPE_IS_ALIVE, TRUE );
-    if( GetDistanceToObject( o ) <= 6.0 || ( GetIsObjectValid( oMio ) && GetDistanceBetween( o, oMio ) <= 6.0 ) )
-        return 0;
-    int n;
-    for( n = 1; n < 4; n++ ) {
-        object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, o, n, CREATURE_TYPE_IS_ALIVE, TRUE );
-        if( !GetIsObjectValid( c ) || GetDistanceBetween( o, c ) > 5.0 )
-            break;
-    }
-    return n;
 }
 
 // el conjuro que mas vale ahora, medido en puntos de golpe: dano (sin pasarse de la vida del blanco) mas la parte
@@ -227,6 +194,8 @@ void main() {
     if( !GetIsObjectValid( o ) )
         return;
     IA_grito();
+    if( IA_aptitud( o ) )
+        return;
     gApoyo = -1;
     gValor = 0;
     if( !GetIsObjectValid( IA_amenaza() ) ) // con uno en la cara no se buffea
