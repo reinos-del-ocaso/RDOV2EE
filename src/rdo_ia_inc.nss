@@ -78,6 +78,7 @@ object IA_blanco() {
                       + ( nSaco > 100 ? 100 : nSaco ) * 2 / 5
                       + p * 3 / 2
                       + ( bCaido ? -25 : GetAttackTarget( o ) == OBJECT_SELF ? 15 : 0 )
+                      + ( GetLocalInt( o, "RDOprov" ) ? 15 : 0 ) // provocado: a ese
                       + Random( 15 );
         if( nPuntos > nMejor ) {
             nMejor = nPuntos;
@@ -425,11 +426,23 @@ int IA_tactica( int f, object o, float d ) {
         v = IA_entra( nAt + GetAbilityModifier( ABILITY_CHARISMA ), nCA ) * ( nDano + GetHitDice( OBJECT_SELF ) ) - p * nDano;
         if( v > nValor ) { nValor = v; nFeat = FEAT_SMITE_GOOD; }
     }
-    if( f & 65536 ) { // provocar: cuesta la ronda; le baja la CA (hasta 6) unas 3 rondas, a mi y a los mios
+    // provocar: cuesta la ronda y le baja la CA (hasta 6) unas 3 rondas. Vale mas cuantos mas de los mios le pegan,
+    // que ademas pasan a preferirlo. Si ya lo provocaron, nadie repite.
+    if( ( f & 65536 ) && !GetLocalInt( o, "RDOprov" ) ) {
         int nGana = GetSkillRank( SKILL_TAUNT, OBJECT_SELF ) - GetSkillRank( SKILL_CONCENTRATION, o );
         nGana = nGana > 6 ? 6 : nGana;
-        v = nGana * nGolpes * nDano * 4 - nBase;
-        if( nGana > 0 && v > nValor ) { nValor = v; nFeat = -2; }
+        if( nGana > 0 ) {
+            int nMios = 1, n;
+            for( n = 1; n <= 4; n++ ) { // los enemigos de o que estan encima de el son de mi bando
+                object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, o, n, CREATURE_TYPE_IS_ALIVE, TRUE );
+                if( !GetIsObjectValid( c ) || GetDistanceBetween( o, c ) > 4.0 )
+                    break;
+                if( c != OBJECT_SELF )
+                    nMios++;
+            }
+            v = nGana * nGolpes * nDano * 3 * nMios - nBase;
+            if( v > nValor ) { nValor = v; nFeat = -2; }
+        }
     }
     if( nFeat == -1 || ( nFeat >= 0 && !GetHasFeat( nFeat ) ) || Random( 5 ) < 2 ) // aunque convenga, no siempre
         return -1;
@@ -467,6 +480,8 @@ int IA_dote( object o ) {
         return FALSE;
     ClearAllActions();
     if( nFeat == -2 ) {
+        SetLocalInt( o, "RDOprov", TRUE );
+        DelayCommand( 18.0, DeleteLocalInt( o, "RDOprov" ) );
         ActionUseSkill( SKILL_TAUNT, o );
         ActionAttack( o );
         return TRUE;

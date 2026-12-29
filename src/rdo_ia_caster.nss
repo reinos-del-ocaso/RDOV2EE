@@ -19,6 +19,66 @@ void IA_proponer( int nSpell, object o, int nValor ) {
     }
 }
 
+location gZona;      // si el apoyo es al suelo (disipar una zona)
+int bZona;
+
+// Disipar pesa como el resto: la probabilidad de arrancarlo por lo que saca. Sobre un enemigo, los conjuros a favor
+// que tiene puestos (mas y mas altos, mas vale); sobre una zona, los mios atrapados menos los otros.
+void IA_disipar( object o ) {
+    int nSpell, nTope;
+    if( GetHasSpell( SPELL_GREATER_DISPELLING ) > 0 )      { nSpell = SPELL_GREATER_DISPELLING; nTope = 15; }
+    else if( GetHasSpell( SPELL_DISPEL_MAGIC ) > 0 )       { nSpell = SPELL_DISPEL_MAGIC; nTope = 10; }
+    else if( GetHasSpell( SPELL_LESSER_DISPEL ) > 0 )      { nSpell = SPELL_LESSER_DISPEL; nTope = 5; }
+    else
+        return;
+    int nHD = GetHitDice( OBJECT_SELF );
+    int p = ( nHD < nTope ? nHD : nTope ) + 10 - GetHitDice( o ); // d20 + mi nivel contra 11 + el suyo, de 20
+    p = p < 1 ? 1 : p > 19 ? 19 : p;
+
+    int nSuma = 0, nAntes = -1;
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        int s = GetEffectSpellId( e );
+        if( s >= 0 && s != nAntes ) {
+            nAntes = s;
+            if( Get2DAString( "spells", "HostileSetting", s ) != "1" )
+                nSuma += 8 + 5 * StringToInt( Get2DAString( "spells", "Innate", s ) );
+        }
+        e = GetNextEffect( o );
+    }
+    int nValor = nSuma * p / 20 - 6;
+    if( nValor > gValor ) {
+        gValor = nValor;
+        gApoyo = nSpell;
+        oApoyo = o;
+    }
+
+    object oArea = GetArea( OBJECT_SELF );
+    int i, n = GetLocalInt( oArea, "RDOzN" );
+    for( i = 0; i < n; i++ ) {
+        string k = IntToString( i );
+        float r = GetLocalFloat( oArea, "RDOzR" + k );
+        if( r == 0.0 || !GetIsObjectValid( GetLocalObject( oArea, "RDOzO" + k ) ) )
+            continue;
+        location l = GetLocalLocation( oArea, "RDOzL" + k );
+        int nAdentro = 0, j;
+        for( j = 0; j <= 4; j++ ) { // yo (0) y los 4 mas cercanos a la zona de cualquier bando
+            object c = j ? GetNearestObjectToLocation( OBJECT_TYPE_CREATURE, l, j ) : OBJECT_SELF;
+            if( !GetIsObjectValid( c ) || ( j && c == OBJECT_SELF ) || GetIsDead( c ) ||
+                GetDistanceBetweenLocations( GetLocation( c ), l ) > r )
+                continue;
+            nAdentro += GetIsEnemy( c ) ? -1 : 1;
+        }
+        nValor = nAdentro * ( 12 + 5 * StringToInt( Get2DAString( "spells", "Innate", GetLocalInt( oArea, "RDOzS" + k ) ) ) ) * p / 20;
+        if( nValor > gValor ) {
+            gValor = nValor;
+            gApoyo = nSpell;
+            gZona = l;
+            bZona = TRUE;
+        }
+    }
+}
+
 // curar y sacar estados pesan como el resto: lo que se recupera (el doble si esta por caer) o los turnos que se
 // devuelven. Vale tambien con alguien encima.
 void IA_curas() {
@@ -169,14 +229,19 @@ void main() {
         return;
     gApoyo = -1;
     gValor = 0;
+    bZona = FALSE;
     IA_curas();
     if( !GetIsObjectValid( IA_amenaza() ) ) // con uno en la cara no se buffea
         IA_apoyo();
+    IA_disipar( o );
     if( IA_atacar( o, gValor ) )
         return;
     if( gApoyo >= 0 ) {
         ClearAllActions();
-        ActionCastSpellAtObject( gApoyo, oApoyo );
+        if( bZona )
+            ActionCastSpellAtLocation( gApoyo, gZona );
+        else
+            ActionCastSpellAtObject( gApoyo, oApoyo );
         return;
     }
     if( IA_dote( o ) )

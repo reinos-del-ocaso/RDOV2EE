@@ -73,3 +73,4 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Coordinacion: un conjuro de control ya lanzado sobre el blanco (RDOya<spell>, 9 s) o con zona activa encima no se repite; los de dano si.
 - IA_blanco pesa dano/vida restante y CA; incluye el caido mas cercano (remate, -25). IA_sirve: estado no se repite, mixto vale solo dano. Provocar y sigilo segun habilidades al aparecer. Objetos (varitas/pergaminos) NO se usan: decidido.
 - Espera de especiales y aptitudes: 1d4 rondas (pedido de Fernando).
+- Disipar (IA_disipar, lanzadores): por conjuros a favor del blanco o por los mios atrapados en una zona. Provocar pesa por aliados encima del blanco, lo marca (RDOprov) y ellos lo prefieren. Los conjuros no tienen espera.
