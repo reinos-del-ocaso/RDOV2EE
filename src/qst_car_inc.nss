@@ -587,6 +587,32 @@ void CAR_trabar( object area, int bTrabar ) {
     }
 }
 
+// Cada pulso del ataque: la gente de la carreta no tiene comportamiento propio. Si algo les puso un script (al
+// dominarlos o por otro lado) se borra, y queda anotado en el log para saber cual era.
+void CAR_sinComportamiento( object area );
+void CAR_sinComportamiento( object area ) {
+    int i, nEv;
+    for( i = 0; i < 5; i++ ) {
+        object w = CAR_trabajador( area, i );
+        if( !GetIsObjectValid( w ) )
+            continue;
+        for( nEv = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; nEv <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; nEv++ ) {
+            if( nEv == EVENT_SCRIPT_CREATURE_ON_DEATH )
+                continue;
+            string sDebe = nEv == EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR ? "qst_car_bloq" :
+                nEv != EVENT_SCRIPT_CREATURE_ON_DIALOGUE ? "" : i == 0 ? "qst_car_obj" : "amb_guardia";
+            string sTiene = GetEventScript( w, nEv );
+            if( sTiene != sDebe ) {
+                WriteTimestampedLogEntry( "QST: carreta: " + GetName( w ) + " tenia el script " + sTiene + " en el evento " + IntToString( nEv ) );
+                SetEventScript( w, nEv, sDebe );
+            }
+        }
+        SetListening( w, FALSE );
+        if( GetCurrentAction( w ) == ACTION_FOLLOW ) // se iba detras del jugador
+            AssignCommand( w, ClearAllActions( TRUE ) );
+    }
+}
+
 void CAR_aplicarDominio( object w );
 void CAR_aplicarDominio( object w ) {
     ApplyEffectToObject( DURATION_TYPE_PERMANENT, TagEffect( SupernaturalEffect( EffectCutsceneDominated() ), "CARdominio" ), w );
@@ -1261,6 +1287,7 @@ void CAR_pulso( string sId ) {
     }
 
     CAR_dominar( area );
+    CAR_sinComportamiento( area );
     int bArreglada = GetLocalInt( area, "CARarreglada" );
     int nOleadas = GetLocalInt( area, "CARoleadas" );
     if( nOleadas < CAR_OLEADAS_MAX && nSeg >= CAR_PRIMERA + CAR_CADA * nOleadas && ( nOleadas < CAR_OLEADAS_MIN || !bArreglada ) ) {
@@ -1579,6 +1606,7 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
             if( nEv != EVENT_SCRIPT_CREATURE_ON_DEATH && nEv != EVENT_SCRIPT_CREATURE_ON_DIALOGUE )
                 SetEventScript( c, nEv, "" );
         SetEventScript( c, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
+        SetLocalInt( c, "RDOsinOrdenes", TRUE ); // x2_def_onconv
         SetListening( c, FALSE ); // no oyen los gritos de ordenes ("sigueme", "ataca")
         AssignCommand( c, ClearAllActions( TRUE ) );
     }
@@ -1586,6 +1614,7 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
     AMB_sinIA( npc, "" );
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_car_obj" );
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
+    SetLocalInt( npc, "RDOsinOrdenes", TRUE );
     SetListening( npc, FALSE ); // no oyen los gritos de ordenes ("sigueme", "ataca")
     ChangeToStandardFaction( npc, STANDARD_FACTION_MERCHANT );
     SetLocalString( npc, "AMBid", sId );
