@@ -553,6 +553,7 @@ void QST_msjSqlTabla();
 void QST_msjSqlTabla() {
     sqlquery q = SqlPrepareQueryCampaign( QST_DB, "CREATE TABLE IF NOT EXISTS qst_msj (clave TEXT PRIMARY KEY, exito INTEGER, xp INTEGER, desde INTEGER, nombre TEXT, lugar TEXT);" );
     SqlStep( q );
+    SqlStep( SqlPrepareQueryCampaign( QST_DB, "CREATE TABLE IF NOT EXISTS qst_msj_cr (clave TEXT PRIMARY KEY, cr INTEGER);" ) );
 }
 
 // entrada 4 de "rdo_mision": entregada la carta, falta el mensajero con la respuesta (la 2 o la 3 la reemplazan)
@@ -578,6 +579,10 @@ void QST_msjEntregar( object pc, object npc ) {
     SqlBindString( q, "@n", GetLocalString( holder, "QSTmsjNombre" ) );
     SqlBindString( q, "@l", GetName( GetLocalObject( holder, "QSTarea" ) ) );
     SqlStep( q );
+    sqlquery qc = SqlPrepareQueryCampaign( QST_DB, "INSERT OR REPLACE INTO qst_msj_cr(clave, cr) VALUES(@c, @r);" );
+    SqlBindString( qc, "@c", QST_clave( pc ) );
+    SqlBindInt( qc, "@r", GetLocalInt( holder, "QSTcr" ) ); // para el regateo al cobrar
+    SqlStep( qc );
     SetLocalInt( pc, "QSTmsjRes", TRUE );
     int nSlot = GetLocalInt( pc, "QSTslot" );
     if( nSlot > 0 )
@@ -599,47 +604,91 @@ void QST_msjVentana( object pc, object npc, string sTexto ) {
     RDO_gestoHablar( npc, pc, "qst_msj_res" );
 }
 
-void QST_msjResultadoDar( object pc, object npc );
-void QST_msjResultadoDar( object pc, object npc ) {
+// CD del regateo: 10 + CR de la mision entregada
+int QST_msjCd( object pc );
+int QST_msjCd( object pc ) {
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT cr FROM qst_msj_cr WHERE clave = @c;" );
+    SqlBindString( q, "@c", QST_clave( pc ) );
+    return 10 + ( SqlStep( q ) ? SqlGetInt( q, 0 ) : GetHitDice( pc ) );
+}
+
+void QST_msjBorrarResultado( object pc );
+void QST_msjBorrarResultado( object pc ) {
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "DELETE FROM qst_msj WHERE clave = @c;" );
+    SqlBindString( q, "@c", QST_clave( pc ) );
+    SqlStep( q );
+    DeleteLocalInt( pc, "QSTmsjRes" );
+}
+
+// Exito: ventana con el regateo; se paga al elegir (QST_msjCobrar). Fracaso: se resuelve aqui. TRUE si ya no queda nada.
+int QST_msjResultadoDar( object pc, object npc );
+int QST_msjResultadoDar( object pc, object npc ) {
     QST_msjSqlTabla();
     sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT exito, xp, nombre, lugar FROM qst_msj WHERE clave = @c;" );
     SqlBindString( q, "@c", QST_clave( pc ) );
-    DeleteLocalInt( pc, "QSTmsjRes" );
     if( !SqlStep( q ) )
-        return;
+        return TRUE;
     int bExito = SqlGetInt( q, 0 );
     int nXp = SqlGetInt( q, 1 );
     string sNombre = SqlGetString( q, 2 );
     string sLugar = SqlGetString( q, 3 );
-    sqlquery qb = SqlPrepareQueryCampaign( QST_DB, "DELETE FROM qst_msj WHERE clave = @c;" );
-    SqlBindString( qb, "@c", QST_clave( pc ) );
-    SqlStep( qb );
     string sDice;
     if( bExito ) {
         sDice = GetName( pc ) + ", el " + sNombre + " recibió la correspondencia. Te envía su más sincero agradecimiento: " +
             "en " + sLugar + " no olvidarán lo que hiciste. Aquí tienes tu recompensa.";
-        QST_msjVentana( pc, npc, sDice );
-        SendMessageToPC( pc, "Mensajero: " + sDice );
-        Experience_dar( pc, nXp );
-        int nOro = QST_oroDeXp( nXp ); // (12/2026) sin escalar por nivel
-        GiveGoldToCreature( pc, nOro );
-        CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nOro );
-        SendMessageToPC( pc, "Recompensa de la misión: " + IntToString( nXp ) + " de experiencia y " + IntToString( nOro ) + " de oro." );
-        QST_diario( pc, 2 );
-        QST_sumarFama( pc, nXp );
+        QST_cerrarVentanas( pc );
+        json col = JsonArrayInsert( JsonArray(), NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ), QST_texto( sDice, 410.0, 200.0 ) ) ) );
+        col = QST_botonesRegateo( col, "qst_msjp_", QST_msjCd( pc ) );
+        SetLocalObject( pc, "QSTmsjPaga", npc );
+        NuiCreate( pc, NuiWindow( NuiCol( col ), JsonString( "Mensajero" ), NuiRect( -1.0, -1.0, 580.0, 440.0 ),
+            JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "qst_msj_res" );
+        RDO_gestoHablar( npc, pc, "qst_msj_res" );
+        return FALSE;
     }
-    else {
-        sDice = GetName( pc ) + ", hablé con el " + sNombre + " y no recibió nada. ¿Qué pasó?";
-        QST_msjVentana( pc, npc, sDice );
-        SendMessageToPC( pc, "Mensajero: " + sDice );
-        QST_diario( pc, 3 );
-        SendMessageToPC( pc, "Misión fallida." );
-        QST_sumarFama( pc, -nXp );
+    QST_msjBorrarResultado( pc );
+    sDice = GetName( pc ) + ", hablé con el " + sNombre + " y no recibió nada. ¿Qué pasó?";
+    QST_msjVentana( pc, npc, sDice );
+    SendMessageToPC( pc, "Mensajero: " + sDice );
+    QST_diario( pc, 3 );
+    SendMessageToPC( pc, "Misión fallida." );
+    QST_sumarFama( pc, -nXp );
+    return TRUE;
+}
+
+void QST_msjResultadoIrse( object npc, int nIntento = 0 );
+
+// Eleccion en la ventana del resultado: 0 gracias, 1 persuadir, 2 enganar, 3 intimidar
+void QST_msjCobrar( object pc, int nOpcion );
+void QST_msjCobrar( object pc, int nOpcion ) {
+    QST_msjSqlTabla();
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT xp FROM qst_msj WHERE clave = @c AND exito = 1;" );
+    SqlBindString( q, "@c", QST_clave( pc ) );
+    if( !SqlStep( q ) )
+        return;
+    int nXp = SqlGetInt( q, 0 );
+    int nCd = QST_msjCd( pc );
+    QST_msjBorrarResultado( pc );
+    int nBono = QST_regatear( pc, nOpcion, nCd, nXp );
+    Experience_dar( pc, nXp );
+    int nOro = QST_oroDeXp( nXp ); // (12/2026) sin escalar por nivel
+    nOro += nOro * nBono / 100;
+    GiveGoldToCreature( pc, nOro );
+    CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nOro );
+    SendMessageToPC( pc, "Recompensa de la misión: " + IntToString( nXp ) + " de experiencia y " + IntToString( nOro ) + " de oro." );
+    QST_diario( pc, 2 );
+    QST_sumarFama( pc, nXp );
+    QST_sumarFama( pc, GetLocalInt( pc, "QSTregFama" ) );
+    object npc = GetLocalObject( pc, "QSTmsjPaga" );
+    DeleteLocalObject( pc, "QSTmsjPaga" );
+    if( GetIsObjectValid( npc ) ) {
+        SetLocalInt( npc, "QSTmsjDado", TRUE );
+        AssignCommand( npc, SpeakString( GetLocalString( pc, "QSTregDice" ) ) );
+        DeleteLocalObject( pc, "QSTmsjPortador" );
+        DelayCommand( 4.0, QST_msjResultadoIrse( npc ) );
     }
 }
 
 // (12/2026) Se va cuando el PJ cierra el cuadro o se aleja; como maximo espera un minuto.
-void QST_msjResultadoIrse( object npc, int nIntento = 0 );
 void QST_msjResultadoIrse( object npc, int nIntento = 0 ) {
     if( !GetIsObjectValid( npc ) )
         return;
@@ -673,9 +722,10 @@ void QST_msjResultadoHablar( object pc, object npc ) {
         AssignCommand( npc, SpeakString( "Busco a " + GetName( oPara ) + "." ) );
         return;
     }
-    SetLocalInt( npc, "QSTmsjDado", TRUE );
     AssignCommand( npc, SetFacingPoint( GetPosition( pc ) ) );
-    QST_msjResultadoDar( pc, npc );
+    if( !QST_msjResultadoDar( pc, npc ) )
+        return; // espera a que elija como cobrar; puede volver a hablarle
+    SetLocalInt( npc, "QSTmsjDado", TRUE );
     DeleteLocalObject( pc, "QSTmsjPortador" );
     DelayCommand( 4.0, QST_msjResultadoIrse( npc ) );
 }

@@ -13,5 +13,6 @@ void main()
         SendMessageToPC(oPC, sBook);
         SendMessageToPC(oPC, "No se ha podido darte el dogma de tu dios. Por favor, informalo a un DM.");
     }
+    DelayCommand( 1.0, ExecuteScript( "rdo_dogma", oPC ) ); // (12/2026) si ya tenia uno, no quedan dos
 //    DelayCommand(0.5, AssignCommand(oPC, JumpToLocation(GetLocation(GetWaypointByTag("inicio2")))));
 }

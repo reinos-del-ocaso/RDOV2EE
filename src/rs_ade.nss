@@ -1505,8 +1505,8 @@ string ADE_Humanoid_TrasgoCaverna_getCaster();
 string ADE_Humanoid_TrasgoCaverna_getCaster() {
     string arregloDMDs;
                //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
-    arregloDMDs += "006,M,023,110,????????,goblina007       "; // humanoid 4 sorcerer 7  "Humanoid / Goblin / Trasgo Brujo D&D"
-    arregloDMDs += "007,M,023,110,????????,goblina011       "; // humanoid 4 sorcerer 8  "Humanoid / Goblin / Trasgo Gran Brujo D&D"
+    arregloDMDs +=   "006,S,023,110,????????,mGoblinShaman06  "; // humanoid 1 Cleri 6  - Cr6    - Shaman Trasgo D&D
+    arregloDMDs +=   "008,S,023,110,????????,mGoblinShaman08  "; // humanoid 1 Cleri 8  - Cr8    - Shaman Trasgo D&D
     return arregloDMDs;
 }
 
@@ -1515,9 +1515,9 @@ string ADE_Humanoid_TrasgoCaverna_getMelee();
 string ADE_Humanoid_TrasgoCaverna_getMelee() {
     string arregloDMDs;
                //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
-    arregloDMDs += "006,M,023,110,????????,goblina010       "; // humanoid 4 rogue 5    "Humanoid / Goblin / Trasgo de las cavernas Acechador D&D"
-    arregloDMDs += "007,M,023,110,????????,goblina013       "; // humanoid 4 fighter 6  "Humanoid / Goblin / Trasgo de las Cavernas Guerrero D&D"
-    arregloDMDs += "008,M,023,110,????????,goblina014       "; // humanoid 4 fighter 7  "Humanoid / Goblin / Trasgo de las Cavernas Campeon D&D"
+    arregloDMDs +=     "006,M,023,110,????????,mGoblinThug07    "; // humanoid 1 Rogue 7  - Cr6    - Maton Trasgo D&D
+    arregloDMDs +=     "007,M,023,110,????????,mGoblinRogue08   "; // humanoid 1 Rogue 8  - Cr7    - Acechador Trasgo D&D
+    arregloDMDs +=     "008,M,023,110,????????,mGoblinFighter08 "; // humanoid 1 Fight 8  - Cr8    - Combatiente Trasgo D&D
     return arregloDMDs;
 }
 
