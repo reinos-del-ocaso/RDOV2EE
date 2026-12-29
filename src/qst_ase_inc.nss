@@ -1149,6 +1149,8 @@ int ASE_crear( object area, object pc ) {
 // Entrada de un PJ a un area con spawn (qst_nino_enter), antes de generar el spawn.
 void ASE_onEnter( object area, object pc );
 void ASE_onEnter( object area, object pc ) {
+    if( !QST_permitida( pc, 8, 8 ) )
+        return;
     if( !GetIsPC( pc ) || GetIsDM( pc ) || GetIsDead( pc ) || AMB_esRuta( area ) )
         return;
     int bForzado = FALSE;

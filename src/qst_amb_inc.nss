@@ -404,6 +404,8 @@ int CAR_nivelParty( object pc, object area ) {
 // Entrada de un PJ a un area con spawn (qst_nino_enter), antes del spawn. Devuelve TRUE si salio el mercader.
 int AMB_onEnter( object area, object pc );
 int AMB_onEnter( object area, object pc ) {
+    if( !QST_permitida( pc, 6, 6 ) )
+        return FALSE;
     if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) )
         return FALSE;
     int bDbg = QST_esDebug( pc );

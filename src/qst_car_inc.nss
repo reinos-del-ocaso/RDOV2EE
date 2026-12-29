@@ -1662,6 +1662,8 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
 // Desde qst_nino_enter, antes del mercader ambulante: solo para forzarla (/quest 6 2, subtipo del mercader). El sorteo esta en AMB_onEnter.
 int CAR_onEnter( object area, object pc );
 int CAR_onEnter( object area, object pc ) {
+    if( !QST_permitida( pc, 6, 6 ) )
+        return FALSE;
     if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) )
         return FALSE;
     int nTipo = 0;

@@ -239,3 +239,5 @@ Scripts: `qst_enc_inc` (todo), `qst_enc_npc` (hablar/usar), `qst_enc_abrir` (`/q
 **Carreta, sin comportamiento**: `CAR_sinComportamiento` repone cada pulso los scripts de evento de mercader y guardias y anota en el log ("tenia el script") lo que encontro; `RDOsinOrdenes` hace que `x2_def_onconv` y `nw_ch_ac4` ignoren las ordenes.
 
 **Exito de la carreta**: arreglada, sin cosas sueltas ni cargadas y con al menos 3 oleadas; no hace falta matar a los enemigos (los que quedan desaparecen en la limpieza).
+
+**Modo de prueba**: con `/prueba` encendido no se ofrece nada solo; cada disparador pregunta `QST_permitida(pc, desde, hasta)` y solo pasa el tipo pedido con `/quest`. Un disparador nuevo tiene que llamarla.

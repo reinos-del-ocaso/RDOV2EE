@@ -284,6 +284,8 @@ void MER_crear( object pc, int nNivel ) {
 // Entrada de un PJ a un area con spawn (qst_nino_enter).
 void MER_onEnter( object area, object pc );
 void MER_onEnter( object area, object pc ) {
+    if( !QST_permitida( pc, 7, 7 ) )
+        return;
     if( !GetIsPC( pc ) || GetIsDM( pc ) || GetIsDead( pc ) || AMB_esRuta( area ) )
         return;
     int bForzado = QST_esDebug( pc ) && GetLocalInt( pc, "QSTdbgTipo" ) == 7;
