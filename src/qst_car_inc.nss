@@ -498,6 +498,54 @@ int CAR_defensor( object area, object w, int i, int bArreglada ) {
 
 /////////////////////////////////////// final //////////////////////////////////////////
 
+/////////////////////////////////////// dominio //////////////////////////////////////////
+// (12/2026) Al aceptar ayudar, el mercader y los guardias pasan a ser DOMINADOS (cutscene) de quien acepto: quedan en su
+// grupo (no se enojan por un golpe sin querer) y, como los convocados, no cuentan para la XP.
+
+// Corre como accion del PJ: asi el creador del efecto es el
+void CAR_aplicarDominio( object w );
+void CAR_aplicarDominio( object w ) {
+    ApplyEffectToObject( DURATION_TYPE_PERMANENT, TagEffect( SupernaturalEffect( EffectCutsceneDominated() ), "CARdominio" ), w );
+}
+
+void CAR_liberar( object w );
+void CAR_liberar( object w ) {
+    effect e = GetFirstEffect( w );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectTag( e ) == "CARdominio" )
+            RemoveEffect( w, e );
+        e = GetNextEffect( w );
+    }
+}
+
+// Cada pulso (y al aceptar): todos dominados por el mismo PJ presente. El motor arrastra a los dominados cuando el amo
+// cambia de mapa: se los libera y vuelven junto a la carreta.
+void CAR_dominar( object area );
+void CAR_dominar( object area ) {
+    object amo = GetLocalObject( area, "CARamo" );
+    if( !GetIsObjectValid( amo ) || GetArea( amo ) != area ) {
+        amo = CAR_pjCercano( area, GetLocalObject( area, "CARcarreta" ) );
+        SetLocalObject( area, "CARamo", amo );
+    }
+    int i;
+    for( i = 0; i < 5; i++ ) {
+        object w = CAR_trabajador( area, i );
+        if( !GetIsObjectValid( w ) || GetIsDead( w ) )
+            continue;
+        if( GetArea( w ) != area ) {
+            CAR_liberar( w );
+            AssignCommand( w, ClearAllActions( TRUE ) );
+            AssignCommand( w, JumpToLocation( GetLocation( GetLocalObject( area, "CARcarreta" ) ) ) );
+        }
+        else if( !GetIsObjectValid( amo ) )
+            CAR_liberar( w );
+        else if( GetMaster( w ) != amo ) {
+            CAR_liberar( w );
+            AssignCommand( amo, CAR_aplicarDominio( w ) );
+        }
+    }
+}
+
 void CAR_limpiar( object area, int bExito );
 void CAR_limpiar( object area, int bExito ) {
     object npc = GetLocalObject( area, "CARnpc" );
@@ -527,6 +575,9 @@ void CAR_limpiar( object area, int bExito ) {
         DeleteLocalObject( area, "CARe" + IntToString( k ) );
     }
     DeleteLocalInt( area, "CARen" );
+    for( k = 0; k < 5; k++ )
+        CAR_liberar( CAR_trabajador( area, k ) );
+    DeleteLocalObject( area, "CARamo" );
     DeleteLocalString( area, "CARid" );
     DeleteLocalObject( area, "CARnpc" );
     DeleteLocalObject( area, "CARcarreta" );
@@ -644,6 +695,9 @@ void CAR_exito( object area ) {
         }
         pc = GetNextPC();
     }
+    int i;
+    for( i = 0; i < 5; i++ )
+        CAR_liberar( CAR_trabajador( area, i ) );
     AssignCommand( npc, ClearAllActions( TRUE ) );
     AssignCommand( npc, SpeakString( "¡Lista! Los espero en " + sCiudad + " para darles la recompensa." ) );
     AMB_log( area, "carreta rota: salvada, " + IntToString( nSalvadas ) + " cosas, se cobra en " + sCiudad );
@@ -770,6 +824,7 @@ void CAR_cobrar( object pc, int nOpcion ) {
 // Sin IA: que no vuelvan a pelear mientras huyen o esperan
 void CAR_apagar( object o );
 void CAR_apagar( object o ) {
+    CAR_liberar( o );
     int nEv;
     for( nEv = EVENT_SCRIPT_CREATURE_ON_HEARTBEAT; nEv <= EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR; nEv++ )
         SetEventScript( o, nEv, "" );
@@ -954,6 +1009,8 @@ void CAR_onNui() {
     SetLocalInt( area, "CARseg", 0 );
     if( sBoton == "car_si" ) {
         SetLocalInt( area, "CARfase", 1 );
+        SetLocalObject( area, "CARamo", pc );
+        CAR_dominar( area );
         AssignCommand( npc, SpeakString( "¡Gracias! ¡Atentos, que ahí vienen!" ) );
     }
     else {
@@ -1096,6 +1153,7 @@ void CAR_pulso( string sId ) {
             SetLocalLocation( area, CAR_k( k ) + "l", GetLocation( p ) );
     }
 
+    CAR_dominar( area );
     int bArreglada = GetLocalInt( area, "CARarreglada" );
     int nOleadas = GetLocalInt( area, "CARoleadas" );
     if( nOleadas < CAR_OLEADAS_MAX && nSeg >= CAR_PRIMERA + CAR_CADA * nOleadas && ( nOleadas < CAR_OLEADAS_MIN || !bArreglada ) ) {

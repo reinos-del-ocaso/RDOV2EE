@@ -5,7 +5,7 @@
 //:://////////////////////////////////////////////
 /*
     A cone of noxious air goes forth from the caster.
-    Enemies in the area of effect are stunned and blinded
+    Enemies in the area of effect are blinded and dazed (can move, cannot attack or cast)
     1d6 rounds. Foritude save negates effect.
 */
 //:://////////////////////////////////////////////
