@@ -225,3 +225,5 @@ Scripts: `qst_enc_inc` (todo), `qst_enc_npc` (hablar/usar), `qst_enc_abrir` (`/q
 - Cada pedido sortea 5 criaturas de `qst_enc_lista` (generado: SGE a 10 mapas o menos del vendedor, CR declarado 1-10; magos: alimanas, bestias magicas, aberraciones, dragones, elementales, fatas, cienos, ajenos; peleteros: animales y bestias). Coincide por nombre original del blueprint. Si cambian los SGE hay que regenerar la lista.
 - Puntos de CR (`GetChallengeRating` de la criatura muerta): peletero 40 por 1500 de oro, mago 80 por 3000, proporcional. Items `enc_parte` / `enc_piel` (tag `ENCparte`, sin peso), uno por muerte (`spc_cre_ondeath` -> `qst_enc_muerte`), solo a quien acepto; dejan de caer al juntar lo que falta.
 - El pedido vence a los 2 dias (tabla `enc_parte`): lo juntado se pudre. El baul personal y el cofre del gremio rechazan las partes.
+
+**Regateo al cobrar** (12/2026): `QST_botonesRegateo` + `QST_regatear` (en `qst_inc.nss`) los usan el mensajero (solo si salio bien; NUI `qst_msj_res`, `QST_msjCobrar`, CR en `qst_msj_cr`) y la carreta. El pago queda pendiente hasta que elige.

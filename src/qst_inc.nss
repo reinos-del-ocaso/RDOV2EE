@@ -188,6 +188,7 @@ void ENC_pulsoPj( object pc ); // (12/2026) encargos del tablon (qst_enc_inc)
 void ENC_cargar();
 void MER_hablar( object pc, object npc ); // qst_mer_inc
 void ASE_hablar( object pc, object npc ); // (12/2026) mercenario herido (qst_ase_inc)
+void QST_msjCobrar( object pc, int nOpcion ); // en qst_msj_inc
 void ASE_onNui( object pc, object npc, string sElem );
 void NIN_onNui( object pc, object nino, string sElem );
 
@@ -3657,6 +3658,10 @@ void QST_onNui() {
     }
     else if( sElem == "qst_msj_ok" || sElem == "qst_mer_ok" )
         NuiDestroy( pc, nTok );
+    else if( GetStringLeft( sElem, 9 ) == "qst_msjp_" ) { // (12/2026) cobro del mensajero, con regateo
+        NuiDestroy( pc, nTok );
+        QST_msjCobrar( pc, StringToInt( GetStringRight( sElem, 1 ) ) );
+    }
     else if( GetStringLeft( sElem, 8 ) == "qst_nin_" ) { // (12/2026) nino perdido
         NuiDestroy( pc, nTok );
         NIN_onNui( pc, npc, sElem );
@@ -3685,6 +3690,40 @@ void QST_onModuleLoad() {
     ExecuteScript( "arn_load", GetModule() ); // reto de la arena de Gloin (arn_inc)
     ExecuteScript( "grm_load", GetModule() ); // gremios de jugadores (grm_inc)
     ENC_cargar(); // (12/2026) encargos del tablon (qst_enc_inc)
+}
+
+// (12/2026) Regateo al cobrar (mensajero y carreta): las mismas opciones y reglas que QST_entregar.
+json QST_botonesRegateo( json col, string sPref, int nCd );
+json QST_botonesRegateo( json col, string sPref, int nCd ) {
+    string sCd = IntToString( nCd );
+    col = JsonArrayInsert( col, QST_boton( sPref + "0", "Gracias, ha sido un placer.", 550.0 ) );
+    col = JsonArrayInsert( col, QST_boton( sPref + "1", "[Persuadir, CD " + sCd + "] Creo que merezco un poco más.", 550.0 ) );
+    col = JsonArrayInsert( col, QST_boton( sPref + "2", "[Engañar, CD " + sCd + "] Esto era más difícil de lo que dijiste. Merezco una compensación.", 550.0 ) );
+    return JsonArrayInsert( col, QST_boton( sPref + "3", "[Intimidar, CD " + sCd + "] Exijo más.", 550.0 ) );
+}
+
+// Opcion: 0 gracias, 1 persuadir, 2 enganar, 3 intimidar. Devuelve el % de oro extra; deja en el PJ la respuesta
+// ("QSTregDice") y la fama a sumar o restar ("QSTregFama").
+int QST_regatear( object pc, int nOpcion, int nCd, int nPremio );
+int QST_regatear( object pc, int nOpcion, int nCd, int nPremio ) {
+    DeleteLocalInt( pc, "QSTregFama" );
+    SetLocalString( pc, "QSTregDice", "Gracias de nuevo. No lo olvidaré." );
+    if( nOpcion <= 0 )
+        return 0;
+    int nSkill = nOpcion == 1 ? SKILL_PERSUADE : ( nOpcion == 2 ? SKILL_BLUFF : SKILL_INTIMIDATE );
+    int nDado = d20();
+    int nTirada = nDado + GetSkillRank( nSkill, pc );
+    int nMargen = nTirada - nCd;
+    SendMessageToPC( pc, "Tirada: " + IntToString( nDado ) + " + " + IntToString( nTirada - nDado ) + " = " + IntToString( nTirada ) + " contra CD " + IntToString( nCd ) + "." );
+    if( nMargen >= 0 ) {
+        SetLocalString( pc, "QSTregDice", nMargen >= 10 ? "Está bien, está bien... tienes toda la razón. Toma, y algo más." : "Supongo que es justo. Toma un poco más." );
+        if( nOpcion == 3 )
+            SetLocalInt( pc, "QSTregFama", -nPremio / 4 );
+        return nMargen >= 10 ? 50 : 25;
+    }
+    SetLocalString( pc, "QSTregDice", nMargen <= -10 ? "¿Cómo te atreves? Toma lo acordado y vete. Todos sabrán de esto." : "No. Lo acordado es lo acordado." );
+    SetLocalInt( pc, "QSTregFama", nMargen <= -10 ? -( nPremio * 3 ) / 2 : -nPremio );
+    return 0;
 }
 
 #include "qst_msj_inc"

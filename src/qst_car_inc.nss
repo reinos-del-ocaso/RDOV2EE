@@ -732,13 +732,9 @@ void CAR_cobroHablar( object pc, object npc ) {
     int nVieja = NuiFindWindow( pc, "qst_carp" );
     if( nVieja != 0 )
         NuiDestroy( pc, nVieja );
-    string sCd = IntToString( CAR_cdRegateo( pc ) );
     json col = JsonArrayInsert( JsonArray(), NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( npc ) ),
         QST_texto( "¡Ahí están! Sin ustedes no llegaba con la carga.\n\nAquí tienen lo prometido. Se lo han ganado.", 410.0, 200.0 ) ) ) );
-    col = JsonArrayInsert( col, QST_boton( "car_gracias", "Gracias, ha sido un placer.", 550.0 ) );
-    col = JsonArrayInsert( col, QST_boton( "car_persuadir", "[Persuadir, CD " + sCd + "] Creo que merezco un poco más.", 550.0 ) );
-    col = JsonArrayInsert( col, QST_boton( "car_enganar", "[Engañar, CD " + sCd + "] Esto era más difícil de lo que dijiste. Merezco una compensación.", 550.0 ) );
-    col = JsonArrayInsert( col, QST_boton( "car_intimidar", "[Intimidar, CD " + sCd + "] Exijo más.", 550.0 ) );
+    col = QST_botonesRegateo( col, "car_cobrar_", CAR_cdRegateo( pc ) );
     SetLocalObject( pc, "CARpaga", npc );
     NuiCreate( pc, NuiWindow( NuiCol( col ), JsonString( GetName( npc ) ), NuiRect( -1.0, -1.0, 580.0, 440.0 ),
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "qst_carp" );
@@ -755,26 +751,7 @@ void CAR_cobrar( object pc, int nOpcion ) {
     sqlquery d = SqlPrepareQueryCampaign( QST_DB, "DELETE FROM qst_car_pago WHERE clave = @k;" );
     SqlBindString( d, "@k", QST_clave( pc ) );
     SqlStep( d );
-    int nBonoOro = 0;
-    int nDeltaFama = 0;
-    string sRespuesta = "Gracias de nuevo. No lo olvidaré.";
-    if( nOpcion > 0 ) {
-        int nSkill = nOpcion == 1 ? SKILL_PERSUADE : ( nOpcion == 2 ? SKILL_BLUFF : SKILL_INTIMIDATE );
-        int nDado = d20();
-        int nTirada = nDado + GetSkillRank( nSkill, pc );
-        int nMargen = nTirada - nCd;
-        SendMessageToPC( pc, "Tirada: " + IntToString( nDado ) + " + " + IntToString( nTirada - nDado ) + " = " + IntToString( nTirada ) + " contra CD " + IntToString( nCd ) + "." );
-        if( nMargen >= 0 ) {
-            nBonoOro = nMargen >= 10 ? 50 : 25;
-            sRespuesta = nMargen >= 10 ? "Está bien, está bien... tienes toda la razón. Toma, y algo más." : "Supongo que es justo. Toma un poco más.";
-            if( nOpcion == 3 )
-                nDeltaFama = -nXp / 4;
-        }
-        else {
-            nDeltaFama = nMargen <= -10 ? -( nXp * 3 ) / 2 : -nXp;
-            sRespuesta = nMargen <= -10 ? "¿Cómo te atreves? Toma lo acordado y vete. Todos sabrán de esto." : "No. Lo acordado es lo acordado.";
-        }
-    }
+    int nBonoOro = QST_regatear( pc, nOpcion, nCd, nXp );
     Experience_dar( pc, nXp );
     QST_sumarFama( pc, nXp );
     int nOro = QST_oroDeXp( nXp );
@@ -782,8 +759,8 @@ void CAR_cobrar( object pc, int nOpcion ) {
     GiveGoldToCreature( pc, nOro );
     CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nOro );
     SendMessageToPC( pc, "Recompensa de la carreta: " + IntToString( nXp ) + " de experiencia y " + IntToString( nOro ) + " de oro." );
-    QST_sumarFama( pc, nDeltaFama );
-    AssignCommand( GetLocalObject( pc, "CARpaga" ), SpeakString( sRespuesta ) );
+    QST_sumarFama( pc, GetLocalInt( pc, "QSTregFama" ) );
+    AssignCommand( GetLocalObject( pc, "CARpaga" ), SpeakString( GetLocalString( pc, "QSTregDice" ) ) );
 }
 
 /////////////////////////////////////// pulso //////////////////////////////////////////
@@ -957,8 +934,8 @@ void CAR_onNui() {
     int nTok = NuiGetEventWindow();
     if( NuiGetWindowId( pc, nTok ) == "qst_carp" && NuiGetEventType() == "click" ) {
         string sElem = NuiGetEventElement();
-        int nOpcion = sElem == "car_gracias" ? 0 : ( sElem == "car_persuadir" ? 1 : ( sElem == "car_enganar" ? 2 : ( sElem == "car_intimidar" ? 3 : -1 ) ) );
-        if( nOpcion >= 0 ) {
+        if( GetStringLeft( sElem, 11 ) == "car_cobrar_" ) {
+            int nOpcion = StringToInt( GetStringRight( sElem, 1 ) );
             NuiDestroy( pc, nTok );
             CAR_cobrar( pc, nOpcion );
         }
