@@ -7,6 +7,7 @@
 
 const float  CAR_DIST_SALIDA   = 45.0;  // tres bolas de fuego (13,3 m de diametro) mas el radio de las cosas
 const float  CAR_RADIO_COSAS   = 4.5;   // las cosas van en circulo alrededor de la carreta
+const float  CAR_DIST_PJ       = 25.0;  // en juego normal, la carreta no sale mas cerca que esto de quien entra
 const float  CAR_DESNIVEL      = 0.3;   // diferencia de altura maxima entre la carreta y cada cosa
 const float  CAR_DIST_EMPIEZA  = 15.0;  // un PJ a esta distancia del mercader arranca el ataque
 const int    CAR_COSAS         = 6;
@@ -1026,44 +1027,98 @@ int CAR_parejo( location lCarreta ) {
     return TRUE;
 }
 
+// Guarda las posiciones de las transiciones del area (CARtr<i>) para medir muchas veces
+void CAR_anotarTransiciones( object area );
+void CAR_anotarTransiciones( object area ) {
+    int n = 0;
+    object o = GetFirstObjectInArea( area );
+    while( GetIsObjectValid( o ) ) {
+        int t = GetObjectType( o );
+        if( ( t == OBJECT_TYPE_DOOR || t == OBJECT_TYPE_TRIGGER ) && GetIsObjectValid( GetTransitionTarget( o ) ) )
+            SetLocalLocation( area, "CARtr" + IntToString( n++ ), GetLocation( o ) );
+        o = GetNextObjectInArea( area );
+    }
+    SetLocalInt( area, "CARtrN", n );
+}
+
+// TRUE si se puede caminar en linea recta de 'a' a 'b' (se mira cada 2 m)
+int CAR_camino( object area, vector a, vector b );
+int CAR_camino( object area, vector a, vector b ) {
+    b.z = a.z;
+    int n = FloatToInt( VectorMagnitude( b - a ) / 2.0 );
+    int i;
+    for( i = 1; i < n; i++ ) {
+        location l = Location( area, a + ( b - a ) * ( IntToFloat( i ) / IntToFloat( n ) ), 0.0 );
+        if( Get2DAString( "surfacemat", "Walk", GetSurfaceMaterial( l ) ) != "1" )
+            return FALSE;
+    }
+    return TRUE;
+}
+
+// Busca en todas las direcciones el sitio MAS LEJANO (del PJ y de las transiciones) y lo deja en CARsitio.
+// pasada 0: juego normal (todo); 1: sin distancias minimas; 2: sin mirar la altura de las cosas; 3: sin mirar el camino.
+int CAR_buscarSitio( object area, object pc, int nPasada );
+int CAR_buscarSitio( object area, object pc, int nPasada ) {
+    vector p = GetPosition( pc );
+    float fAncho = GetAreaSize( AREA_WIDTH, area ) * 10.0;
+    float fAlto = GetAreaSize( AREA_HEIGHT, area ) * 10.0;
+    int nTr = GetLocalInt( area, "CARtrN" );
+    float fMejor = -1.0;
+    int g, d, i;
+    for( g = 0; g < 12; g++ ) {
+        float fAng = GetFacing( pc ) + 30.0 * IntToFloat( g );
+        for( d = 0; d < 14; d++ ) {
+            float fDist = 15.0 + 5.0 * IntToFloat( d );
+            vector v = p + Vector( fDist * cos( fAng ), fDist * sin( fAng ), 0.0 );
+            if( v.x < 5.0 || v.y < 5.0 || v.x > fAncho - 5.0 || v.y > fAlto - 5.0 )
+                continue;
+            location l = Location( area, v, fAng + 180.0 );
+            if( Get2DAString( "surfacemat", "Walk", GetSurfaceMaterial( l ) ) != "1" )
+                continue;
+            v.z = GetGroundHeight( l );
+            l = Location( area, v, fAng + 180.0 );
+            float fPuntos = fDist;
+            float fTr = 1000.0;
+            for( i = 0; i < nTr; i++ ) {
+                vector t = GetPositionFromLocation( GetLocalLocation( area, "CARtr" + IntToString( i ) ) );
+                t.z = v.z;
+                if( VectorMagnitude( t - v ) < fTr )
+                    fTr = VectorMagnitude( t - v );
+            }
+            if( fTr < fPuntos )
+                fPuntos = fTr;
+            if( fPuntos <= fMejor || ( nPasada == 0 && ( fDist < CAR_DIST_PJ || fTr < CAR_DIST_SALIDA ) ) )
+                continue;
+            if( ( nPasada < 2 && !CAR_parejo( l ) ) || ( nPasada < 3 && !CAR_camino( area, p, v ) ) )
+                continue;
+            fMejor = fPuntos;
+            SetLocalLocation( area, "CARsitio", l );
+        }
+    }
+    return fMejor >= 0.0;
+}
+
 // bForzado (/quest 6 2): si no hay un lugar que cumpla todo, afloja las condiciones hasta que salga
 int CAR_crear( object area, object pc, int bForzado = FALSE );
 int CAR_crear( object area, object pc, int bForzado = FALSE ) {
     location lPc = GetLocation( pc );
-    location lCarreta;
-    object oSalida = OBJECT_INVALID;
-    float fAdel, fLado;
+    CAR_anotarTransiciones( area );
+    int nPasada;
     int bOk = FALSE;
     int k;
-    // pasadas: 0 todo; 1 transiciones a 15 m; 2 sin mirar distancia ni altura de las cosas; 3 donde sea
-    int nPasada, nUsada = 0;
-    for( nPasada = 0; nPasada < ( bForzado ? 4 : 1 ) && !bOk; nPasada++ ) {
-        float fMinima = nPasada == 0 ? CAR_DIST_SALIDA : ( nPasada == 1 ? 15.0 : 0.0 );
-        nUsada = nPasada;
-        for( k = 0; k < 60 && !bOk; k++ ) {
-            fAdel = 12.0 + 3.0 * IntToFloat( k / 5 ); // AMB_lugarBueno suma 20 m
-            fLado = 3.0 * IntToFloat( ( k % 5 + 1 ) / 2 ) * ( k % 5 % 2 == 1 ? 1.0 : -1.0 ); // 0, 3, -3, 6, -6
-            if( nPasada < 3 && !AMB_lugarBueno( lPc, fAdel, fLado ) )
-                continue;
-            lCarreta = AMB_enSuelo( lPc, nPasada < 3 ? 20.0 + fAdel : 8.0, nPasada < 3 ? fLado : 0.0, 180.0 );
-            if( nPasada < 2 && !CAR_parejo( lCarreta ) )
-                continue;
-            oSalida = CAR_transicion( area, lCarreta );
-            if( !GetIsObjectValid( oSalida ) ) {
-                bOk = TRUE;
-                break;
-            }
-            vector a = GetPosition( oSalida );
-            vector b = GetPositionFromLocation( lCarreta );
-            a.z = b.z;
-            bOk = VectorMagnitude( a - b ) >= fMinima;
-        }
-    }
-    if( bOk && nUsada > 0 )
-        QST_dbg( pc, "carreta rota: forzada en un sitio que en juego normal no valdria (pasada " + IntToString( nUsada ) + ")" );
+    for( nPasada = 0; nPasada < ( bForzado ? 4 : 1 ) && !bOk; nPasada++ )
+        bOk = CAR_buscarSitio( area, pc, nPasada );
     if( !bOk ) {
-        AMB_log( area, "carreta rota: NO sale, sin lugar parejo (carreta y cosas) a " + IntToString( FloatToInt( CAR_DIST_SALIDA ) ) + " m de las transiciones" );
+        AMB_log( area, "carreta rota: NO sale, sin lugar parejo y lejos (transiciones a " + IntToString( FloatToInt( CAR_DIST_SALIDA ) ) + " m)" );
         return FALSE;
+    }
+    location lCarreta = GetLocalLocation( area, "CARsitio" );
+    object oSalida = CAR_transicion( area, lCarreta );
+    if( bForzado ) {
+        vector vD = GetPositionFromLocation( lCarreta ) - GetPosition( pc );
+        vD.z = 0.0;
+        QST_dbg( pc, "carreta rota: a " + IntToString( FloatToInt( VectorMagnitude( vD ) ) ) + " m tuyos" +
+            ( nPasada > 1 ? " (forzada, pasada " + IntToString( nPasada - 1 ) + ")" : "" ) );
     }
     string sId = "CAR" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
     int nNivel = CAR_nivelParty( pc, area );
@@ -1076,7 +1131,7 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
         QST_deshacerZona( area, TRUE );
         return FALSE;
     }
-    object npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, AMB_enSuelo( lPc, 18.0 + fAdel, 2.0 + fLado, 180.0 ), FALSE, "CARmercader" );
+    object npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, AMB_enSuelo( lCarreta, 2.0, 2.0, 0.0 ), FALSE, "CARmercader" );
     object oCarreta = CreateObject( OBJECT_TYPE_PLACEABLE, AMB_CARRETA, lCarreta );
     if( !GetIsObjectValid( npc ) || !GetIsObjectValid( oCarreta ) ) {
         AMB_log( area, "carreta rota: NO sale, fallo la creacion del mercader o la carreta" );
@@ -1105,7 +1160,8 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
             if( nEv != EVENT_SCRIPT_CREATURE_ON_DEATH && nEv != EVENT_SCRIPT_CREATURE_ON_DIALOGUE )
                 SetEventScript( c, nEv, "" );
         AssignCommand( c, ClearAllActions( TRUE ) );
-        AssignCommand( c, ActionMoveToLocation( AMB_enSuelo( lCarreta, i < 2 ? 3.0 : -3.0, i % 2 == 0 ? 2.0 : -2.0, 0.0 ) ) );
+        // nacen delante del PJ (AMB_crearMercenarios): van directo junto a la carreta
+        AssignCommand( c, ActionJumpToLocation( AMB_enSuelo( lCarreta, i < 2 ? 3.0 : -3.0, i % 2 == 0 ? 2.0 : -2.0, 0.0 ) ) );
     }
     SetName( npc, "Mercader" );
     AMB_sinIA( npc, "" );
