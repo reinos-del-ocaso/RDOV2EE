@@ -180,6 +180,12 @@ void IA_curas() {
                 IA_proponer( SPELL_REMOVE_BLINDNESS_AND_DEAFNESS, o, nVuelve );
             else if( t == EFFECT_TYPE_FRIGHTENED )
                 IA_proponer( SPELL_REMOVE_FEAR, o, nVuelve );
+            else if( t == EFFECT_TYPE_POISON )
+                IA_proponer( SPELL_NEUTRALIZE_POISON, o, nVuelve / 2 );
+            else if( t == EFFECT_TYPE_DISEASE )
+                IA_proponer( SPELL_REMOVE_DISEASE, o, nVuelve / 3 );
+            else if( t == EFFECT_TYPE_NEGATIVELEVEL || t == EFFECT_TYPE_ABILITY_DECREASE )
+                IA_proponer( SPELL_RESTORATION, o, nVuelve / 2 );
             e = GetNextEffect( o );
         }
     }
@@ -321,7 +327,7 @@ int IA_valorArma( object o ) {
 int IA_sinConjuros( object o ) {
     string s = GetLocalString( OBJECT_SELF, "RDOiaConj" );
     int p = FindSubString( s, "," );
-    if( p <= 0 ) // nunca tuvo
+    if( p <= 0 || GetLocalInt( OBJECT_SELF, "RDOmarcial" ) ) // nunca tuvo, o lo suyo es el arma
         return FALSE;
     while( p > 0 ) {
         if( GetHasSpell( StringToInt( GetStringLeft( s, p ) ) ) > 0 )
@@ -353,8 +359,26 @@ int IA_apartarse( object o, int nMejor ) {
     return FALSE;
 }
 
+// hay un invisible cerca que no veo: purga
+int IA_purga() {
+    if( GetHasSpell( SPELL_INVISIBILITY_PURGE ) <= 0 || GetHasSpellEffect( SPELL_INVISIBILITY_PURGE ) )
+        return FALSE;
+    int n;
+    for( n = 1; n <= 3; n++ ) {
+        object o = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, n );
+        if( !GetIsObjectValid( o ) || GetDistanceToObject( o ) > 10.0 )
+            break;
+        if( !GetObjectSeen( o ) && GetHasSpellEffect( SPELL_INVISIBILITY, o ) + GetHasSpellEffect( SPELL_IMPROVED_INVISIBILITY, o ) ) {
+            ClearAllActions();
+            ActionCastSpellAtObject( SPELL_INVISIBILITY_PURGE, OBJECT_SELF );
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 void main() {
-    if( IA_ocupado() )
+    if( IA_ocupado() || IA_purga() )
         return;
     if( !GetHasSpell( SPELL_CURE_LIGHT_WOUNDS ) && !GetHasSpell( SPELL_CURE_MODERATE_WOUNDS ) && IA_pocion() )
         return;
@@ -367,7 +391,7 @@ void main() {
     if( IA_zona( o ) )
         return;
     IA_grito();
-    if( IA_aptitud( o ) )
+    if( IA_preparar( o ) || IA_aptitud( o ) )
         return;
     gApoyo = -1;
     gValor = 0;

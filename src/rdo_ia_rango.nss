@@ -13,7 +13,7 @@ void main() {
     if( IA_zona( o ) )
         return;
     IA_grito();
-    if( IA_aptitud( o ) || IA_dote( o ) )
+    if( IA_preparar( o ) || IA_aptitud( o ) || IA_dote( o ) )
         return;
     object oCerca = IA_enemigo( 1 );
     if( GetIsObjectValid( oCerca ) && GetDistanceToObject( oCerca ) <= 4.0 ) {

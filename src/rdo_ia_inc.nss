@@ -3,6 +3,7 @@
 
 #include "rdo_marcas_inc"
 #include "rdo_atq_inc"
+#include "rdo_ia_buffs_inc"
 
 // a veces, al atacar: grito si habla, rugido si no
 void IA_grito() {
@@ -123,6 +124,47 @@ int IA_trabado() {
         if( GetEffectType( e ) == EFFECT_TYPE_ENTANGLE || GetEffectType( e ) == EFFECT_TYPE_CUTSCENEIMMOBILIZE )
             return TRUE;
         e = GetNextEffect( OBJECT_SELF );
+    }
+    return FALSE;
+}
+
+// ve dentro de la oscuridad magica
+int IA_veOscuro() {
+    effect e = GetFirstEffect( OBJECT_SELF );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == EFFECT_TYPE_ULTRAVISION || GetEffectType( e ) == EFFECT_TYPE_TRUESEEING )
+            return TRUE;
+        e = GetNextEffect( OBJECT_SELF );
+    }
+    return FALSE;
+}
+
+// al empezar la pelea, una sola vez cada cosa: si ve en la oscuridad la tira sobre si y pelea adentro; y sus
+// invocaciones de criatura
+int IA_preparar( object o ) {
+    if( GetDistanceToObject( o ) > 20.0 )
+        return FALSE;
+    if( !GetLocalInt( OBJECT_SELF, "RDOosc" ) ) {
+        int nSpell = GetHasSpell( SPELL_DARKNESS ) > 0 ? SPELL_DARKNESS : GetHasSpell( 1958 ) > 0 ? 1958 : -1;
+        if( nSpell >= 0 && IA_veOscuro() ) {
+            SetLocalInt( OBJECT_SELF, "RDOosc", TRUE );
+            DelayCommand( 60.0, DeleteLocalInt( OBJECT_SELF, "RDOosc" ) );
+            ClearAllActions();
+            ActionCastSpellAtLocation( nSpell, GetLocation( OBJECT_SELF ) );
+            return TRUE;
+        }
+    }
+    if( !GetLocalInt( OBJECT_SELF, "RDOinvoco" ) ) {
+        int i;
+        for( i = 0; i < GetSpellAbilityCount( OBJECT_SELF ); i++ ) {
+            int n = GetSpellAbilitySpell( OBJECT_SELF, i );
+            if( RDO_esInvocacion( n ) && GetHasSpell( n ) > 0 ) {
+                SetLocalInt( OBJECT_SELF, "RDOinvoco", TRUE );
+                ClearAllActions();
+                ActionCastSpellAtLocation( n, GetLocation( o ) );
+                return TRUE;
+            }
+        }
     }
     return FALSE;
 }
@@ -571,9 +613,12 @@ int IA_tactica( int f, object o, float d ) {
         v = q * nSuyo * 3 / 200 - ( p - q ) * nDano;
         if( v > nValor ) { nValor = v; nFeat = FEAT_CALLED_SHOT; }
     }
-    if( ( f & 8 ) && GetAlignmentGoodEvil( o ) == ALIGNMENT_GOOD ) { // castigar: acierta mas y suma el nivel
+    int nAlin = GetAlignmentGoodEvil( o ); // castigar el bien o el mal, segun la dote que tenga
+    int nCastigo = nAlin == ALIGNMENT_GOOD && GetHasFeat( FEAT_SMITE_GOOD ) ? FEAT_SMITE_GOOD :
+                   nAlin == ALIGNMENT_EVIL && GetHasFeat( FEAT_SMITE_EVIL ) ? FEAT_SMITE_EVIL : 0;
+    if( ( f & 8 ) && nCastigo ) { // acierta mas y suma el nivel
         v = IA_entra( nAt + GetAbilityModifier( ABILITY_CHARISMA ), nCA ) * ( nDano + GetHitDice( OBJECT_SELF ) ) - p * nDano;
-        if( v > nValor ) { nValor = v; nFeat = FEAT_SMITE_GOOD; }
+        if( v > nValor ) { nValor = v; nFeat = nCastigo; }
     }
     // provocar: cuesta la ronda y le baja la CA (hasta 6) unas 3 rondas. Vale mas cuantos mas de los mios le pegan,
     // que ademas pasan a preferirlo. Si ya lo provocaron, nadie repite.
@@ -657,6 +702,12 @@ int IA_esconderse( object o ) {
 
 // TRUE si la dote se llevo el turno (los modos solo se ponen o se sacan)
 int IA_dote( object o ) {
+    // paladin herido: imponer manos
+    if( GetCurrentHitPoints() * 2 < GetMaxHitPoints() && GetHasFeat( FEAT_LAY_ON_HANDS ) ) {
+        ClearAllActions();
+        ActionUseFeat( FEAT_LAY_ON_HANDS, OBJECT_SELF );
+        return TRUE;
+    }
     int f = GetLocalInt( OBJECT_SELF, "RDOdotes" );
     if( !f )
         return FALSE;

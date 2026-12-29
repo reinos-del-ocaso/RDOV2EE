@@ -2,6 +2,7 @@
 // Sin perfil (queda la IA de siempre): dragones, aptitudes especiales, plot, seguidores, civiles, los que ya traen uno
 // propio y las clases que no estan aca.
 #include "x2_inc_switches"
+#include "rdo_ia_buffs_inc"
 
 int IA_nivel( int a, int b = CLASS_TYPE_INVALID, int c = CLASS_TYPE_INVALID ) {
     return GetLevelByClass( a ) + ( b == CLASS_TYPE_INVALID ? 0 : GetLevelByClass( b ) ) +
@@ -49,6 +50,8 @@ int IA_ataque( int i ) {
         case 35: return SPELL_RAY_OF_FROST;
         case 36: return SPELL_ACID_SPLASH;
         case 37: return SPELL_ELECTRIC_JOLT;
+        case 38: return 1970; // enmaranar racial (yuan-ti)
+        case 39: return SPELL_DARKNESS;
     }
     return -1;
 }
@@ -68,6 +71,12 @@ string IA_tiene() {
         s = ",";
     SetLocalString( oMod, sClave, s );
     return s;
+}
+
+// aptitudes de apoyo (curar, bendecir, disipar): las usa el perfil lanzador
+int IA_aptApoyo( string s ) {
+    return s == "Aid" || s == "Bless" || GetStringLeft( s, 5 ) == "Cure_" || s == "Neutralize_Poison" || s == "Remove_Disease" ||
+           s == "Dispel_Magic" || s == "PROTECTION_FROM_ALIGNMENT" || s == "Aura_versus_Alignment";
 }
 
 // una sola vez al aparecer: que peligros puede ignorar (formato en rdo_ia_inc, IA_leDaIgual)
@@ -145,15 +154,20 @@ void main() {
     if( GetRacialType( OBJECT_SELF ) == RACIAL_TYPE_DRAGON || GetPlotFlag() || GetIsObjectValid( GetMaster() ) ||
         GetLocalInt( OBJECT_SELF, "INFcivil" ) || GetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT" ) != "" )
         return;
+    DelayCommand( 1.0, ExecuteScript( "rdo_ia_buff", OBJECT_SELF ) ); // potenciadores y auras, con cualquier IA
     DelayCommand( 3.0, IA_inmunidades() ); // con los buffs iniciales ya puestos
-    // solo con aptitudes que sabe usar (ataques, auras y telarana); con otras (furia, invocar...) sigue la IA de siempre
-    int i;
+    // solo si sabe usar todas sus aptitudes (ataque o estado con datos, apoyo, potenciador, aura, invocacion); con
+    // otras (cambiar de forma aparte, que se ignora) sigue la IA de siempre
+    int i, bApoya = FALSE;
     for( i = 0; i < GetSpellAbilityCount( OBJECT_SELF ); i++ ) {
-        string sApt = Get2DAString( "spells", "Label", GetSpellAbilitySpell( OBJECT_SELF, i ) );
-        if( GetStringLeft( sApt, 5 ) != "Bolt_" && GetStringLeft( sApt, 5 ) != "Cone_" && GetStringLeft( sApt, 6 ) != "Pulse_" &&
-            GetStringLeft( sApt, 5 ) != "Howl_" && GetStringLeft( sApt, 5 ) != "Gaze_" && GetStringLeft( sApt, 5 ) != "Aura_" &&
-            GetStringLeft( sApt, 13 ) != "Dragon_Breath" && sApt != "Web" &&
-            sApt != "Giant_hurl_rock" && sApt != "Golem_Breath_Gas" )
+        int n = GetSpellAbilitySpell( OBJECT_SELF, i );
+        string sApt = Get2DAString( "spells", "Label", n ), k = IntToString( n );
+        object oMod = GetModule();
+        if( IA_aptApoyo( sApt ) )
+            bApoya = TRUE;
+        else if( !( GetLocalInt( oMod, "IAd" + k ) + GetLocalInt( oMod, "IAn" + k ) + GetLocalInt( oMod, "IAf" + k ) ) &&
+                 !RDO_esBuff( n ) && !RDO_esInvocacion( n ) && GetStringLeft( sApt, 5 ) != "Aura_" &&
+                 FindSubString( ",Darkness,Race_Darkness,Continual_Flame,Light,Identify,Legend_Lore,Race_Clair,Clairaudience_and_Clairvoyance,Etherealness,Polymorph_Self,Animate_Dead,Create_Undead,Remove_Curse,Remove_Fear,Heal,", "," + sApt + "," ) < 0 )
             return;
     }
     int nHD = GetHitDice( OBJECT_SELF );
@@ -168,7 +182,7 @@ void main() {
                  IA_nivel( CLASS_TYPE_SHAPECHANGER, CLASS_TYPE_ASSASSIN, CLASS_TYPE_BLACKGUARD ) +
                  IA_nivel( 38 /* cieno */, 52 /* Battlerager */, 56 /* Warpriest */ ); // dragones no
     int f = ( GetHasFeat( FEAT_POWER_ATTACK ) ? 1 : 0 ) | ( GetHasFeat( FEAT_KNOCKDOWN ) ? 2 : 0 ) |
-            ( GetHasFeat( FEAT_BARBARIAN_RAGE ) ? 4 : 0 ) | ( GetHasFeat( FEAT_SMITE_GOOD ) ? 8 : 0 ) |
+            ( GetHasFeat( FEAT_BARBARIAN_RAGE ) ? 4 : 0 ) | ( GetHasFeat( FEAT_SMITE_GOOD ) || GetHasFeat( FEAT_SMITE_EVIL ) ? 8 : 0 ) |
             ( GetHasFeat( FEAT_RAPID_SHOT ) ? 16 : 0 ) | ( GetHasFeat( FEAT_FLURRY_OF_BLOWS ) ? 32 : 0 ) |
             ( GetHasFeat( FEAT_TURN_UNDEAD ) ? 64 : 0 ) | ( GetHasFeat( FEAT_BARD_SONGS ) ? 128 : 0 ) |
             ( GetHasFeat( FEAT_EXPERTISE ) ? 256 : 0 ) | ( GetHasFeat( FEAT_IMPROVED_EXPERTISE ) ? 512 : 0 ) |
@@ -179,14 +193,21 @@ void main() {
             ( GetHasFeat( FEAT_SNEAK_ATTACK ) || GetLevelByClass( CLASS_TYPE_ROGUE ) ? 131072 : 0 );
     SetLocalInt( OBJECT_SELF, "RDOdotes", f );
     string s = "";
-    if( nLanza * 2 > nHD ) {
+    int bPelea = !nLanza && nPelea == nHD;
+    // paladines y exploradores con conjuros, y los de pelea con aptitudes de apoyo: deciden como el lanzador (arma, conjuro
+    // o apoyo), pero quedarse sin conjuros no les baja la moral (RDOmarcial)
+    if( bPelea && !bApoya && IA_nivel( CLASS_TYPE_PALADIN, CLASS_TYPE_RANGER ) )
+        bApoya = IA_tiene() != "," || GetHasSpell( SPELL_CURE_LIGHT_WOUNDS ) || GetHasSpell( SPELL_BLESS ) ||
+                 GetHasSpell( SPELL_DIVINE_FAVOR ) || GetHasSpell( SPELL_PRAYER ) || GetHasSpell( SPELL_BULLS_STRENGTH ) ||
+                 GetHasSpell( SPELL_CATS_GRACE );
+    if( nLanza * 2 > nHD || ( bPelea && bApoya ) ) {
         s = "rdo_ia_caster";
+        SetLocalInt( OBJECT_SELF, "RDOmarcial", bPelea );
         SetLocalString( OBJECT_SELF, "RDOiaConj", IA_tiene() );
         int nMod = GetAbilityModifier( ABILITY_INTELLIGENCE ), nSab = GetAbilityModifier( ABILITY_WISDOM ), nCar = GetAbilityModifier( ABILITY_CHARISMA );
         nMod = nSab > nMod ? nSab : nMod;
         SetLocalInt( OBJECT_SELF, "RDOiaMod", nCar > nMod ? nCar : nMod ); // para la CD de sus conjuros
-        DelayCommand( 2.0, ExecuteScript( "rdo_ia_buff", OBJECT_SELF ) ); // ya estan sus aliados
-    } else if( !nLanza && nPelea == nHD ) {
+    } else if( bPelea ) {
         s = GetLocalInt( OBJECT_SELF, "RDOarma" ) == 2 ? "rdo_ia_rango" : "rdo_ia_melee";
     }
     if( s != "" ) {

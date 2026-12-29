@@ -63,6 +63,12 @@ void IA_d( int nSpell, int d, int t, int n, int s, int a, int m, int f ) {
         SetLocalFloat( oMod, "IAr" + k, StringToFloat( Get2DAString( "spells", "TargetSizeX", nSpell ) ) );
 }
 
+// solo deja un estado
+void IA_x( int nSpell, int nTipo, int nTurnos, int a, int s ) {
+    IA_d( nSpell, 0, 0, 1, s, a, 0, 0 );
+    IA_e( nSpell, nTipo, nTurnos );
+}
+
 // aptitudes de criatura: se reconocen por el nombre en spells.2da
 void IA_aptitudes() {
     int i;
@@ -133,6 +139,44 @@ void main() {
     IA_d( SPELL_RAY_OF_FROST, 0, 0, 0, 0, 0, 0, 30 );
     IA_d( SPELL_ACID_SPLASH, 0, 0, 0, 0, 0, 0, 30 );
     IA_d( SPELL_ELECTRIC_JOLT, 0, 0, 0, 0, 0, 0, 30 );
+    IA_d( 1970, 0, 0, 35, 2, 1, 0, 0 ); // enmaranar racial
+    IA_d( SPELL_DARKNESS, 0, 0, 30, 0, 1, 0, 0 );
+    IA_e( 1970, 4, 2 );
+    IA_e( SPELL_DARKNESS, 7, 2 );
+    // aptitudes y conjuros que usan las criaturas de las tablas (valores estimados)
+    IA_x( 16, 2, 2, 0, 3 );
+    IA_x( 15, 2, 2, 0, 3 );
+    IA_x( 43, 2, 2, 0, 3 );
+    IA_x( 45, 2, 2, 0, 3 );
+    IA_x( 44, 2, 2, 0, 3 );
+    IA_x( 155, 2, 2, 0, 3 );
+    IA_x( 129, 10, 3, 0, 1 );
+    IA_x( 132, 1, 2, 0, 0 );
+    IA_x( 87, 9, 2, 0, 1 );
+    IA_x( 75, 6, 1, 1, 1 );
+    IA_x( 805, 10, 3, 1, 1 );
+    IA_x( 306, 10, 3, 1, 1 );
+    IA_x( 686, 2, 2, 1, 3 );
+    IA_x( 276, 2, 2, 1, 3 );
+    IA_x( 190, 9, 2, 1, 1 );
+    IA_x( 194, 1, 1, 1, 3 );
+    IA_x( 3222, 1, 1, 1, 3 );
+    IA_x( 713, 1, 2, 1, 3 );
+    IA_x( 551, 1, 2, 1, 3 );
+    IA_x( 552, 2, 2, 0, 3 );
+    IA_x( 763, 1, 1, 1, 3 );
+    IA_d( 76, 25, 10, 0, 2, 1, 0, 0 );
+    IA_d( 498, 0, 0, 0, 2, 1, 0, 120 );
+    IA_d( 135, 0, 0, 0, 2, 1, 0, 300 );
+    IA_d( 188, 35, 20, 0, 0, 0, 0, 0 );
+    IA_d( 278, 0, 0, 0, 2, 1, 0, 70 );
+    IA_d( 279, 0, 0, 0, 2, 1, 0, 70 );
+    IA_d( 264, 0, 0, 0, 2, 1, 0, 100 );
+    IA_d( 370, 0, 0, 0, 3, 1, 0, 150 );
+    IA_d( 3179, 20, 10, 0, 3, 1, 0, 0 );
+    IA_d( 518, 35, 10, 0, 2, 0, 0, 0 );
+    SetLocalInt( GetModule(), "IAp805", 2 ); // hedor y niebla salen del cuerpo
+    SetLocalInt( GetModule(), "IAp306", 2 );
     IA_e( SPELL_CONFUSION, 8, 2 );
     IA_e( SPELL_FEAR, 2, 2 );
     IA_e( SPELL_SLEEP, 3, 2 );
