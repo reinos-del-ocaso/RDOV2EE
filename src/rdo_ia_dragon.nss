@@ -2,7 +2,8 @@
 // demas perfiles; lo propio del dragon:
 //   coletazo  : de regalo, cada 1d4 asaltos, a los enemigos que tiene a la espalda
 //   alas      : de regalo, un golpe por ala y por asalto, mientras no tenga mas de 3 encima
-//   aleteo    : (wing buffet, j_ai_wingbuffet) con mas de 3 encima; cada 1d4 asaltos
+//   aleteo    : (wing buffet, j_ai_wingbuffet) con mas de 3 rodeandolo; cada 1d4 asaltos. Si el aliento esta listo y
+//               un cono los agarra a todos, prefiere el aliento
 //   aliento   : cada 1d4 asaltos, apuntado adonde agarra mas enemigos sin tocar a nadie que no lo sea
 //   vuelo     : (j_ai_wingflying) solo a dar caza a quien le guarda rencor y esta lejos; cada 3 asaltos como mucho
 //   interes   : sin danio solo mira o se acerca caminando; al que apenas lo rasco y se aleja, lo deja ir.
@@ -173,18 +174,6 @@ void DRG_alas() {
     DRG_esperar( "RDOalas", 5.5 );
 }
 
-int DRG_aleteo() {
-    if( GetCreatureSize( OBJECT_SELF ) < CREATURE_SIZE_HUGE || !DRG_listo( "RDOaleteo" ) ||
-        ( GetLocalInt( OBJECT_SELF, "AI_COMBAT_MASTER" ) & 0x40000000 ) ) // AI_FLAG_COMBAT_NO_WING_BUFFET
-        return FALSE;
-    if( DRG_cerca( DRG_ALETEO ) <= 3 )
-        return FALSE;
-    DRG_esperar( "RDOaleteo", 6.0 * d4() - 0.5 ); // 1d4 asaltos
-    DRG_esperar( "RDOvolando", 2.5 ); // que otra decision no le pise el aleteo
-    ExecuteScript( "j_ai_wingbuffet", OBJECT_SELF );
-    return TRUE;
-}
-
 // a cuantos enemigos agarra un cono hacia o; -1 si toca a alguien que no es enemigo
 int DRG_enCono( object o ) {
     float fDir = VectorToAngle( GetPosition( o ) - GetPosition( OBJECT_SELF ) );
@@ -200,6 +189,23 @@ int DRG_enCono( object o ) {
         c++;
     }
     return c;
+}
+
+int DRG_aleteo() {
+    if( GetCreatureSize( OBJECT_SELF ) < CREATURE_SIZE_HUGE || !DRG_listo( "RDOaleteo" ) ||
+        ( GetLocalInt( OBJECT_SELF, "AI_COMBAT_MASTER" ) & 0x40000000 ) ) // AI_FLAG_COMBAT_NO_WING_BUFFET
+        return FALSE;
+    int c = DRG_cerca( DRG_ALETEO ), n;
+    if( c <= 3 )
+        return FALSE;
+    if( DRG_listo( "RDOaliento" ) ) // todos adelante: mejor el cono
+        for( n = 1; n <= c; n++ )
+            if( DRG_enCono( IA_enemigo( n ) ) >= c )
+                return FALSE;
+    DRG_esperar( "RDOaleteo", 6.0 * d4() - 0.5 ); // 1d4 asaltos
+    DRG_esperar( "RDOvolando", 2.5 ); // que otra decision no le pise el aleteo
+    ExecuteScript( "j_ai_wingbuffet", OBJECT_SELF );
+    return TRUE;
 }
 
 int DRG_aliento() {
