@@ -12,6 +12,7 @@
 
 //#include "nw_inc_nui_insp"
 #include "prc_nui_sb_inc"
+#include "rdo_libro_inc"
 #include "prc_nui_consts"
 
 //
@@ -89,9 +90,9 @@ void main()
     }
 
     // (12/2026) sin clases con libro propio no se abre una ventana vacia
-    if (JsonGetLength(GetSupportedNUISpellbookClasses(OBJECT_SELF)) == 0)
+    if (JsonGetLength(RDO_libroClases(OBJECT_SELF)) == 0)
     {
-        SendMessageToPC(OBJECT_SELF, "No tenés ninguna clase que use este libro de conjuros.");
+        SendMessageToPC(OBJECT_SELF, "No tenés conjuros para mostrar en el libro.");
         return;
     }
 
@@ -103,7 +104,11 @@ void main()
 
     // GetLocalInt returns 0 if not set, which is Barb class which conveniently doesn't have spells :)
     // if there was no selected class then there is nothing to render
-    if (selectedClassId != CLASS_TYPE_BARBARIAN)
+    if (RDO_libroEsMotor(OBJECT_SELF, selectedClassId))
+    {
+        jRoot = RDO_libroFilas(OBJECT_SELF, selectedClassId, jRoot); // (12/2026) clases con libro del juego
+    }
+    else if (selectedClassId != CLASS_TYPE_BARBARIAN)
     {
         // create the metamagic/metapsionic/metamystery/sudden buttons if applicable
         // suddens are on their own row so its possible we can have 2 NuiRows in the list
@@ -134,7 +139,7 @@ void main()
 
     jRoot = NuiCol(jRoot);
 
-    string title = "PRC8 Spellbook";
+    string title = "Libro de conjuros";
 
     if (selectedClassId != CLASS_TYPE_BARBARIAN)
         title = title + ": " + GetStringByStrRef(StringToInt(Get2DACache("classes", "Name", selectedClassId)));
@@ -195,7 +200,7 @@ json CreateSpellBookClassButtons()
 {
     json jRow = JsonArray();
     // Get all the Classes that can use the NUI Spellbook
-    json classList = GetSupportedNUISpellbookClasses(OBJECT_SELF);
+    json classList = RDO_libroClases(OBJECT_SELF);
 
     // if we have selected a class already due to re-rendering, we need to disable
     // the button for it.

@@ -34,6 +34,11 @@ void main()
     // Descriptions and Icons are accuratly stored on the feat
     string spellDesc = GetStringByStrRef(StringToInt(Get2DACache("feat", "DESCRIPTION", featID)));
     string spellIcon = Get2DACache("feat", "ICON", featID);
+    if (!featID && spellId) // (12/2026) conjuro del libro del juego: sale de spells.2da
+    {
+        spellDesc = GetStringByStrRef(StringToInt(Get2DACache("spells", "SpellDesc", spellId)));
+        spellIcon = Get2DACache("spells", "IconResRef", spellId);
+    }
 
     json jRoot = JsonArray();
     json jGroup = JsonArray();

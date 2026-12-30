@@ -1,0 +1,220 @@
+// (12/2026) Libro de conjuros NUI para las clases con libro del juego (mago, clérigo, druida, paladín, explorador,
+// hechicero y bardo). Comparte la ventana con el libro del PRC (prc_nui_sb_view / prc_nui_sb_event).
+#include "prc_nui_sb_inc"
+
+const string RDO_LIBRO_PRE    = "rdoL_";       // prefijo de los botones propios
+const string RDO_LIBRO_SPELL  = "rdoL_s_";     // + indice en RDO_LIBRO_BOTONES
+const string RDO_LIBRO_METAB  = "rdoL_m_";     // + METAMAGIC_*
+const string RDO_LIBRO_BOTONES = "RDOLibroBtns"; // json: [conjuro, metamagia, nivel de dominio, es opción de un radial]
+const string RDO_LIBRO_META   = "RDOLibroMeta";  // metamagia elegida (espontáneos)
+const string RDO_LIBRO_RADIAL = "RDOLibroRad";   // json del conjuro radial abierto
+
+int RDO_libroClase( int i ) { // las clases con libro del juego; -1 al terminar
+    switch( i ) {
+        case 0: return CLASS_TYPE_WIZARD;
+        case 1: return CLASS_TYPE_CLERIC;
+        case 2: return CLASS_TYPE_DRUID;
+        case 3: return CLASS_TYPE_SORCERER;
+        case 4: return CLASS_TYPE_BARD;
+        case 5: return CLASS_TYPE_PALADIN;
+        case 6: return CLASS_TYPE_RANGER;
+    }
+    return -1;
+}
+
+int RDO_libroEspontaneo( int nClase ) {
+    return nClase == CLASS_TYPE_SORCERER || nClase == CLASS_TYPE_BARD;
+}
+
+int RDO_libroCantidad( object oPC, int nClase, int nNivel ) {
+    if( RDO_libroEspontaneo( nClase ) )
+        return GetKnownSpellCount( oPC, nClase, nNivel );
+    return GetMemorizedSpellCountByLevel( oPC, nClase, nNivel );
+}
+
+// TRUE si esta clase del personaje se muestra con el libro del juego
+int RDO_libroEsMotor( object oPC, int nClase ) {
+    int i = 0;
+    while( RDO_libroClase( i ) != -1 && RDO_libroClase( i ) != nClase )
+        i++;
+    if( RDO_libroClase( i ) == -1 || !GetLevelByClass( nClase, oPC ) )
+        return FALSE;
+    if( RDO_libroEspontaneo( nClase ) && IsClassAllowedToUseNUISpellbook( oPC, nClase ) )
+        return FALSE; // con clase de prestigio usa el libro del PRC
+    int nNivel;
+    for( nNivel = 0; nNivel <= 9; nNivel++ )
+        if( RDO_libroCantidad( oPC, nClase, nNivel ) > 0 )
+            return TRUE;
+    return FALSE;
+}
+
+// Las clases que entran en la ventana: primero las del juego, despues las del PRC
+json RDO_libroClases( object oPC ) {
+    json jLista = JsonArray();
+    int i;
+    for( i = 0; RDO_libroClase( i ) != -1; i++ )
+        if( RDO_libroEsMotor( oPC, RDO_libroClase( i ) ) )
+            jLista = JsonArrayInsert( jLista, JsonInt( RDO_libroClase( i ) ) );
+    json jPrc = GetSupportedNUISpellbookClasses( oPC );
+    for( i = 0; i < JsonGetLength( jPrc ); i++ )
+        jLista = JsonArrayInsert( jLista, JsonArrayGet( jPrc, i ) );
+    return jLista;
+}
+
+string RDO_libroNombre( int nConjuro, int nMeta ) {
+    string s = GetStringByStrRef( StringToInt( Get2DACache( "spells", "Name", nConjuro ) ) );
+    if( nMeta == METAMAGIC_EMPOWER )  s += " (potenciado)";
+    if( nMeta == METAMAGIC_EXTEND )   s += " (extendido)";
+    if( nMeta == METAMAGIC_MAXIMIZE ) s += " (maximizado)";
+    if( nMeta == METAMAGIC_QUICKEN )  s += " (apresurado)";
+    if( nMeta == METAMAGIC_SILENT )   s += " (silencioso)";
+    if( nMeta == METAMAGIC_STILL )    s += " (inmóvil)";
+    return s;
+}
+
+json RDO_libroBoton( string sId, string sIcono, string sAyuda, int bActivo ) {
+    json jBoton = NuiId( NuiButtonImage( JsonString( sIcono ) ), sId );
+    jBoton = NuiWidth( jBoton, 38.0 );
+    jBoton = NuiHeight( jBoton, 38.0 );
+    if( !bActivo )
+        jBoton = GreyOutButton( jBoton, 38.0, 38.0 );
+    return NuiTooltip( jBoton, JsonString( sAyuda ) );
+}
+
+// Filas de la ventana para una clase del juego (metamagia, niveles, conjuros y opciones del radial abierto).
+json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
+    int i, j;
+    if( RDO_libroEspontaneo( nClase ) ) {
+        json jFila = JsonArray();
+        int nMeta = METAMAGIC_EMPOWER;
+        while( nMeta <= METAMAGIC_STILL ) {
+            int nDote = nMeta == METAMAGIC_EMPOWER ? FEAT_EMPOWER_SPELL : nMeta == METAMAGIC_EXTEND ? FEAT_EXTEND_SPELL :
+                        nMeta == METAMAGIC_MAXIMIZE ? FEAT_MAXIMIZE_SPELL : nMeta == METAMAGIC_QUICKEN ? FEAT_QUICKEN_SPELL :
+                        nMeta == METAMAGIC_SILENT ? FEAT_SILENCE_SPELL : FEAT_STILL_SPELL;
+            if( GetHasFeat( nDote, oPC ) )
+                jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_METAB + IntToString( nMeta ), Get2DACache( "feat", "ICON", nDote ),
+                    GetStringByStrRef( StringToInt( Get2DACache( "feat", "FEAT", nDote ) ) ), GetLocalInt( oPC, RDO_LIBRO_META ) == nMeta ) );
+            nMeta *= 2;
+        }
+        if( JsonGetLength( jFila ) )
+            jRoot = JsonArrayInsert( jRoot, NuiRow( jFila ) );
+    } else
+        DeleteLocalInt( oPC, RDO_LIBRO_META );
+
+    // niveles
+    int nSel = GetLocalInt( oPC, PRC_SPELLBOOK_SELECTED_CIRCLE_VAR );
+    if( !RDO_libroCantidad( oPC, nClase, nSel ) ) {
+        nSel = 0;
+        while( nSel < 9 && !RDO_libroCantidad( oPC, nClase, nSel ) )
+            nSel++;
+        SetLocalInt( oPC, PRC_SPELLBOOK_SELECTED_CIRCLE_VAR, nSel );
+    }
+    json jNiveles = JsonArray();
+    for( i = 0; i <= 9; i++ ) {
+        if( !RDO_libroCantidad( oPC, nClase, i ) )
+            continue;
+        json jBoton = NuiId( NuiButtonImage( JsonString( GetSpellLevelIcon( i ) ) ), PRC_SPELLBOOK_NUI_CIRCLE_BUTTON_BASEID + IntToString( i ) );
+        jBoton = NuiTooltip( NuiHeight( NuiWidth( jBoton, 42.0 ), 42.0 ), JsonString( GetSpellLevelToolTip( i ) ) );
+        if( i != nSel )
+            jBoton = GreyOutButton( jBoton, 42.0, 42.0 );
+        jNiveles = JsonArrayInsert( jNiveles, jBoton );
+    }
+    jRoot = JsonArrayInsert( jRoot, NuiRow( jNiveles ) );
+
+    // conjuros del nivel: [conjuro, meta, dominio, 0] y sus usos [listos, total]
+    json jDatos = JsonArray();
+    json jUsos = JsonArray();
+    int nCant = RDO_libroCantidad( oPC, nClase, nSel );
+    for( i = 0; i < nCant; i++ ) {
+        int nConjuro, nMeta, nDom, nListos, nTotal;
+        if( RDO_libroEspontaneo( nClase ) ) {
+            nConjuro = GetKnownSpellId( oPC, nClase, nSel, i );
+            nMeta = GetLocalInt( oPC, RDO_LIBRO_META );
+            nDom = 0;
+            nListos = GetSpellUsesLeft( oPC, nClase, nConjuro, nMeta );
+            nTotal = -1;
+        } else {
+            nConjuro = GetMemorizedSpellId( oPC, nClase, nSel, i );
+            if( nConjuro < 0 )
+                continue; // espacio sin preparar
+            nMeta = GetMemorizedSpellMetaMagic( oPC, nClase, nSel, i );
+            nDom = GetMemorizedSpellIsDomainSpell( oPC, nClase, nSel, i ) > 0 ? nSel : 0;
+            nListos = GetMemorizedSpellReady( oPC, nClase, nSel, i ) > 0;
+            nTotal = 1;
+        }
+        json jDato = JsonArray();
+        jDato = JsonArrayInsert( jDato, JsonInt( nConjuro ) );
+        jDato = JsonArrayInsert( jDato, JsonInt( nMeta ) );
+        jDato = JsonArrayInsert( jDato, JsonInt( nDom ) );
+        jDato = JsonArrayInsert( jDato, JsonInt( 0 ) );
+        // los repetidos se juntan en un solo botón
+        for( j = 0; j < JsonGetLength( jDatos ); j++ )
+            if( JsonArrayGet( jDatos, j ) == jDato )
+                break;
+        if( j < JsonGetLength( jDatos ) ) {
+            json jU = JsonArrayGet( jUsos, j );
+            json jNuevo = JsonArray();
+            jNuevo = JsonArrayInsert( jNuevo, JsonInt( JsonGetInt( JsonArrayGet( jU, 0 ) ) + nListos ) );
+            jNuevo = JsonArrayInsert( jNuevo, JsonInt( JsonGetInt( JsonArrayGet( jU, 1 ) ) + nTotal ) );
+            jUsos = JsonArraySet( jUsos, j, jNuevo );
+        } else {
+            json jU = JsonArray();
+            jU = JsonArrayInsert( jU, JsonInt( nListos ) );
+            jU = JsonArrayInsert( jU, JsonInt( nTotal ) );
+            jDatos = JsonArrayInsert( jDatos, jDato );
+            jUsos = JsonArrayInsert( jUsos, jU );
+        }
+    }
+
+    json jFila = JsonArray();
+    for( i = 0; i < JsonGetLength( jDatos ); i++ ) {
+        json jDato = JsonArrayGet( jDatos, i );
+        int nConjuro = JsonGetInt( JsonArrayGet( jDato, 0 ) );
+        int nListos = JsonGetInt( JsonArrayGet( JsonArrayGet( jUsos, i ), 0 ) );
+        int nTotal = JsonGetInt( JsonArrayGet( JsonArrayGet( jUsos, i ), 1 ) );
+        string sAyuda = RDO_libroNombre( nConjuro, JsonGetInt( JsonArrayGet( jDato, 1 ) ) ) + "  " + IntToString( nListos );
+        if( nTotal >= 0 )
+            sAyuda += "/" + IntToString( nTotal );
+        jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( i ), Get2DACache( "spells", "IconResRef", nConjuro ), sAyuda, nListos > 0 ) );
+        if( JsonGetLength( jFila ) >= NUI_SPELLBOOK_SPELL_BUTTON_LENGTH ) {
+            jRoot = JsonArrayInsert( jRoot, NuiRow( jFila ) );
+            jFila = JsonArray();
+        }
+    }
+    if( JsonGetLength( jFila ) )
+        jRoot = JsonArrayInsert( jRoot, NuiRow( jFila ) );
+
+    // opciones del conjuro radial elegido
+    json jRad = GetLocalJson( oPC, RDO_LIBRO_RADIAL );
+    if( jRad != JsonNull() ) {
+        int nMadre = JsonGetInt( JsonArrayGet( jRad, 0 ) );
+        jFila = JsonArray();
+        jFila = JsonArrayInsert( jFila, NuiHeight( NuiWidth( NuiLabel( JsonString( "Opción:" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 70.0 ), 38.0 ) );
+        for( i = 1; i <= 8; i++ ) {
+            string sSub = Get2DACache( "spells", "SubRadSpell" + IntToString( i ), nMadre );
+            if( sSub == "" )
+                continue;
+            int nSub = StringToInt( sSub );
+            json jDato = JsonArraySet( JsonArraySet( jRad, 0, JsonInt( nSub ) ), 3, JsonInt( 1 ) );
+            jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ),
+                Get2DACache( "spells", "IconResRef", nSub ), RDO_libroNombre( nSub, 0 ), TRUE ) );
+            jDatos = JsonArrayInsert( jDatos, jDato );
+        }
+        jRoot = JsonArrayInsert( jRoot, NuiRow( jFila ) );
+    }
+    SetLocalJson( oPC, RDO_LIBRO_BOTONES, jDatos );
+    return jRoot;
+}
+
+// Lanza lo elegido (locales RDOLibroS/M/D/C) y refresca la ventana cuando termina.
+void RDO_libroLanzar( object oPC, object oObjetivo, location lLugar ) {
+    int nConjuro = GetLocalInt( oPC, "RDOLibroS" );
+    int nMeta = GetLocalInt( oPC, "RDOLibroM" );
+    int nDom = GetLocalInt( oPC, "RDOLibroD" );
+    int nClase = GetLocalInt( oPC, "RDOLibroC" );
+    if( GetIsObjectValid( oObjetivo ) )
+        AssignCommand( oPC, ActionCastSpellAtObject( nConjuro, oObjetivo, nMeta, FALSE, nDom, PROJECTILE_PATH_TYPE_DEFAULT, FALSE, nClase ) );
+    else
+        AssignCommand( oPC, ActionCastSpellAtLocation( nConjuro, lLugar, nMeta, FALSE, PROJECTILE_PATH_TYPE_DEFAULT, FALSE, nClase, FALSE, nDom ) );
+    AssignCommand( oPC, ActionDoCommand( ExecuteScript( "rdo_libro_ref", oPC ) ) );
+}
