@@ -3,13 +3,16 @@
 //   coletazo  : de regalo, una vez por asalto, a los enemigos que tiene a la espalda
 //   aleteo    : (wing buffet, j_ai_wingbuffet) con 3 o mas encima, o 2 sin aliento listo; cada 3 asaltos como mucho
 //   aliento   : cada 1d4 asaltos, apuntado adonde agarra mas enemigos sin tocar a nadie que no lo sea
-//   vuelo     : (j_ai_wingflying) solo si el blanco esta lejos; cada 3 asaltos como mucho
+//   vuelo     : (j_ai_wingflying) solo a dar caza a quien le guarda rencor y esta lejos; cada 3 asaltos como mucho
+//   interes   : sin danio solo mira o se acerca caminando; al que apenas lo rasco y se aleja, lo deja ir.
+//               El rencor es el danio recibido (nw_c2_default6 lo anota en "RDOenc_<quien>")
 #include "rdo_ia_magia_inc"
 
 const float DRG_LEJOS = 8.0;    // a partir de aca puede volar hasta el
 const float DRG_ALETEO = 6.7;   // radio del wing buffet (RADIUS_SIZE_GARGANTUAN)
 const float DRG_COLA = 7.0;     // alcance del coletazo
 const float DRG_CONO = 14.0;    // largo del aliento
+const float DRG_SOLTAR = 20.0;  // mas lejos que esto y sin rencor, que se vaya
 
 int DRG_listo( string s ) { return !GetLocalInt( OBJECT_SELF, s ); }
 
@@ -35,6 +38,59 @@ int DRG_cerca( float f ) {
             c++;
     }
     return c;
+}
+
+// porcentaje de sus puntos de golpe que le saco o
+int DRG_rencor( object o ) {
+    return GetLocalInt( OBJECT_SELF, "RDOenc_" + ObjectToString( o ) ) * 100 / ( GetMaxHitPoints() + 1 );
+}
+
+// lo quiere matar? Cada dragon tiene su genio (5 a 15%); malherido se enoja con la mitad
+int DRG_caza( object o ) {
+    int nGenio = GetLocalInt( OBJECT_SELF, "RDOgenio" );
+    if( !nGenio ) {
+        nGenio = 5 + Random( 11 );
+        SetLocalInt( OBJECT_SELF, "RDOgenio", nGenio );
+    }
+    if( GetCurrentHitPoints() < GetMaxHitPoints() / 2 )
+        nGenio /= 2;
+    return DRG_rencor( o ) >= nGenio;
+}
+
+// Con quien se ocupa: al que tiene al lado antes que a uno lejano. OBJECT_INVALID: no le interesa nadie.
+object DRG_blanco( object o ) {
+    int n;
+    object oCerca = OBJECT_INVALID, oCaza = OBJECT_INVALID;
+    for( n = 1; n <= 8; n++ ) {
+        object x = IA_enemigo( n );
+        if( !GetIsObjectValid( x ) )
+            break;
+        if( GetDistanceToObject( x ) <= DRG_LEJOS ) {
+            if( !GetIsObjectValid( oCerca ) || DRG_rencor( x ) > DRG_rencor( oCerca ) )
+                oCerca = x;
+        } else if( DRG_caza( x ) && ( !GetIsObjectValid( oCaza ) || DRG_rencor( x ) > DRG_rencor( oCaza ) ) )
+            oCaza = x;
+    }
+    if( GetIsObjectValid( oCerca ) )
+        return GetDistanceToObject( o ) <= DRG_LEJOS ? o : oCerca;
+    if( GetIsObjectValid( oCaza ) )
+        return oCaza;
+    // nadie encima ni nadie a quien cazar
+    int bSano = GetCurrentHitPoints() >= GetMaxHitPoints();
+    if( GetDistanceToObject( o ) > DRG_SOLTAR && !GetLocalInt( OBJECT_SELF, "RDOpega_" + ObjectToString( o ) ) ) {
+        ClearAllActions(); // se va: lo mira irse
+        SetFacingPoint( GetPosition( o ) );
+        return OBJECT_INVALID;
+    }
+    if( bSano ) { // todavia no le hicieron nada: mira, o se arrima caminando
+        ClearAllActions();
+        if( d3() == 1 )
+            ActionMoveToObject( o, FALSE, 7.0 );
+        else
+            SetFacingPoint( GetPosition( o ) );
+        return OBJECT_INVALID;
+    }
+    return o;
 }
 
 // Coletazo (regla 3.5: dano por tamanio + Fuerza y media, Reflejos para la mitad). No gasta el turno.
@@ -140,22 +196,27 @@ int DRG_aliento() {
     return TRUE;
 }
 
-// vuela hasta un blanco lejano; entre los lejanos, primero el que lanza o el que tira
-int DRG_volar( object o ) {
-    if( GetDistanceToObject( o ) <= DRG_LEJOS || !DRG_listo( "RDOvuelo" ) ||
-        !( GetLocalInt( OBJECT_SELF, "AI_COMBAT_MASTER" ) & 0x00000008 ) ) // AI_FLAG_COMBAT_FLYING
+// Vuela a dar caza: solo a quien le guarda rencor y esta lejos. Con dos o mas encima pelea ahi; con uno, se va solo
+// si el de lejos le hizo mas del doble de danio.
+int DRG_volar() {
+    if( !DRG_listo( "RDOvuelo" ) || !( GetLocalInt( OBJECT_SELF, "AI_COMBAT_MASTER" ) & 0x00000008 ) ) // AI_FLAG_COMBAT_FLYING
         return FALSE;
-    int n;
-    for( n = 1; n <= 6; n++ ) {
+    int n, nCerca = 0, nAca = 0, nMas = 0;
+    object o = OBJECT_INVALID;
+    for( n = 1; n <= 8; n++ ) {
         object x = IA_enemigo( n );
         if( !GetIsObjectValid( x ) )
             break;
-        if( GetDistanceToObject( x ) > DRG_LEJOS && ( IA_deRango( x ) || GetLevelByClass( CLASS_TYPE_WIZARD, x ) +
-            GetLevelByClass( CLASS_TYPE_SORCERER, x ) + GetLevelByClass( CLASS_TYPE_CLERIC, x ) > 0 ) ) {
+        if( GetDistanceToObject( x ) <= DRG_LEJOS ) {
+            nCerca++;
+            nAca += DRG_rencor( x );
+        } else if( DRG_caza( x ) && DRG_rencor( x ) >= nMas ) {
+            nMas = DRG_rencor( x );
             o = x;
-            break;
         }
     }
+    if( !GetIsObjectValid( o ) || nCerca > 1 || ( nCerca == 1 && nMas <= 2 * nAca ) )
+        return FALSE;
     float fDura = 4.5 + GetDistanceToObject( o ) / 10.0;
     DRG_esperar( "RDOvuelo", 18.0 );
     DRG_esperar( "RDOvolando", fDura );
@@ -169,9 +230,13 @@ void main() {
         return;
     object o = IA_blanco();
     if( !GetIsObjectValid( o ) ) {
-        IA_buscar();
+        if( GetCurrentHitPoints() < GetMaxHitPoints() * 9 / 10 ) // solo sale a buscar si le dolio
+            IA_buscar();
         return;
     }
+    o = DRG_blanco( o );
+    if( !GetIsObjectValid( o ) )
+        return;
     IA_anotar( o );
     if( IA_zona( o ) )
         return;
@@ -190,8 +255,8 @@ void main() {
     IA_toque( o, nEscudo );
     int nArma = IA_valorArma( o );
     int nPiso = gValor > nArma ? gValor : nArma;
-    // lejos y con el vuelo listo: a veces vuela aunque tenga con que tirarle de ahi
-    if( GetDistanceToObject( o ) > DRG_LEJOS && d2() == 1 && DRG_volar( o ) )
+    // a veces sale a cazar aunque tenga con que tirarle desde aca
+    if( d2() == 1 && DRG_volar() )
         return;
     if( IA_aptitud( o ) || IA_atacar( o, nPiso, nEscudo ) )
         return;
@@ -203,7 +268,7 @@ void main() {
             ActionCastSpellAtObject( gApoyo, oApoyo );
         return;
     }
-    if( DRG_volar( o ) || IA_dote( o ) )
+    if( DRG_volar() || IA_dote( o ) )
         return;
     IA_pegar( o );
 }

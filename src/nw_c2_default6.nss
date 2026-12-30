@@ -23,12 +23,25 @@
 #include "j_inc_other_ai"
 #include "SPC_inc"
 
+// (12/2026) RDO: deja de contar un golpe reciente
+void RDO_enfriar( string s ) { SetLocalInt( OBJECT_SELF, s, GetLocalInt( OBJECT_SELF, s ) - 1 ); }
+
 void main() {
     // (12/2026) RDO: de donde vino el ultimo ataque, para buscarlo si no se lo ve (rdo_ia_inc)
     object oRdoDe = GetLastDamager();
     if( GetObjectType( oRdoDe ) == OBJECT_TYPE_CREATURE && !GetObjectSeen( oRdoDe ) ) {
         SetLocalInt( OBJECT_SELF, "RDOvisto", TRUE );
         SetLocalLocation( OBJECT_SELF, "RDOvistoLoc", GetLocation( oRdoDe ) );
+    }
+    // (12/2026) RDO: el rencor de los dragones (rdo_ia_dragon)
+    if( GetLocalInt( OBJECT_SELF, "RDOdragon" ) ) {
+        object oQuien = GetObjectType( oRdoDe ) == OBJECT_TYPE_AREA_OF_EFFECT ? GetAreaOfEffectCreator( oRdoDe ) : oRdoDe;
+        if( GetIsObjectValid( oQuien ) && oQuien != OBJECT_SELF && GetTotalDamageDealt() > 0 ) {
+            string sId = ObjectToString( oQuien );
+            SetLocalInt( OBJECT_SELF, "RDOenc_" + sId, GetLocalInt( OBJECT_SELF, "RDOenc_" + sId ) + GetTotalDamageDealt() );
+            SetLocalInt( OBJECT_SELF, "RDOpega_" + sId, GetLocalInt( OBJECT_SELF, "RDOpega_" + sId ) + 1 );
+            DelayCommand( 12.0, RDO_enfriar( "RDOpega_" + sId ) );
+        }
     }
     // Insertado por Inquisidor - BEGIN
     SetLocalObject( OBJECT_SELF, "RDOrastroDe", oRdoDe );

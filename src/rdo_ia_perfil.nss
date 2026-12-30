@@ -6,6 +6,7 @@
 
 // los dragones van todos con su perfil: lo que no tengan cargado simplemente no lo usan
 void IA_dragon() {
+    SetLocalInt( OBJECT_SELF, "RDOdragon", TRUE ); // nw_c2_default6 anota quien le hace danio
     IA_fichaDotes();
     SetLocalInt( OBJECT_SELF, "RDOmarcial", TRUE ); // sin conjuros no huye: pelea
     SetLocalString( OBJECT_SELF, "RDOiaConj", IA_tiene() );
