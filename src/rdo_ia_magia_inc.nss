@@ -381,6 +381,8 @@ int IA_mejor( object o, int nPiso, int nEscudo ) {
             // las ranuras altas se cuidan (IA_costoRanura)
             int nRanura = gNivel + 2 * bPot;
             int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - nSobra / 4 - IA_costoRanura( nRanura );
+            if( gArea && nCuantos <= 2 ) // un area sobre uno solo se desperdicia: la ranura pesa doble
+                nValor -= GetLocalInt( OBJECT_SELF, "RDOmodo" ) == 4 ? 0 : IA_costoRanura( nRanura );
             nValor = IA_rebaja( nValor, nSpell, o ) * nAzar / 100;
             if( nValor > nValorMejor ) {
                 nValorMejor = nValor;
