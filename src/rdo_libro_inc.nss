@@ -126,8 +126,20 @@ int RDO_libroPorFila( object oPC ) {
     return n < 3 ? 3 : n;
 }
 
+// Cada fila necesita un espacio elástico al final: si no, la fila más angosta (el botón de clase) le impone su ancho
+// a toda la columna y los conjuros quedan aplastados.
+json RDO_libroEstirar( json jFilas ) {
+    int i;
+    for( i = 0; i < JsonGetLength( jFilas ); i++ ) {
+        json jFila = JsonArrayGet( jFilas, i );
+        json jHijos = JsonArrayInsert( JsonObjectGet( jFila, "children" ), NuiSpacer() );
+        jFilas = JsonArraySet( jFilas, i, JsonObjectSet( jFila, "children", jHijos ) );
+    }
+    return jFilas;
+}
+
 json RDO_libroTitulo( string sTexto ) {
-    return NuiRow( JsonArrayInsert( JsonArray(), NuiHeight( NuiLabel( JsonString( sTexto ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 20.0 ) ) );
+    return NuiRow( JsonArrayInsert( JsonArray(), NuiHeight( NuiWidth( NuiLabel( JsonString( sTexto ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 200.0 ), 20.0 ) ) );
 }
 
 // Filas de la ventana para una clase del juego. Devuelve [cabecera (jRoot con metamagia, niveles y radial), lista de conjuros].

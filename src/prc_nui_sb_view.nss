@@ -108,7 +108,7 @@ void main()
 
     // (12/2026) casilla para ver todos los niveles juntos; la lista de conjuros va aparte, con barra de desplazamiento
     jRoot = JsonArrayInsert(jRoot, NuiRow(JsonArrayInsert(JsonArray(),
-        NuiHeight(NuiId(NuiCheck(JsonString("Expandir niveles"), NuiBind("rdo_agr")), "rdo_agr"), 24.0))));
+        NuiHeight(NuiWidth(NuiId(NuiCheck(JsonString("Expandir niveles"), NuiBind("rdo_agr")), "rdo_agr"), 200.0f), 24.0f))));
     int bAgrupar = GetLocalInt(OBJECT_SELF, RDO_LIBRO_AGRUPAR);
     json jLista = JsonArray();
 
@@ -151,11 +151,12 @@ void main()
         }
     }
 
-    // (12/2026) lista (con desplazamiento) y abajo a la izquierda el boton para cambiar el tamaño
-    jRoot = JsonArrayInsert(jRoot, NuiGroup(NuiCol(jLista), FALSE, NUI_SCROLLBARS_AUTO));
+    // (12/2026) lista (con desplazamiento) y abajo a la derecha el boton para cambiar el tamaño
+    jRoot = RDO_libroEstirar(jRoot);
+    jRoot = JsonArrayInsert(jRoot, NuiGroup(NuiCol(RDO_libroEstirar(jLista)), FALSE, NUI_SCROLLBARS_Y));
     int bTamano = GetLocalInt(OBJECT_SELF, RDO_LIBRO_TAMANO);
-    json jAbajo = JsonArrayInsert(JsonArray(), CreateResizeButton(bTamano));
-    jAbajo = JsonArrayInsert(jAbajo, NuiSpacer());
+    json jAbajo = JsonArrayInsert(JsonArray(), NuiSpacer());
+    jAbajo = JsonArrayInsert(jAbajo, CreateResizeButton(bTamano));
     jRoot = JsonArrayInsert(jRoot, NuiHeight(NuiRow(jAbajo), 34.0));
 
     jRoot = NuiCol(jRoot);
