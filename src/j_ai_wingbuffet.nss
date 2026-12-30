@@ -28,7 +28,8 @@ void main()
     ClearAllActions();// To rid errors.
     effect eKnockDown = EffectKnockdown();
     int nDamage;
-    int nDC = GetHitDice(OBJECT_SELF);
+    int nHD = GetHitDice(OBJECT_SELF);
+    int nDC = nHD / 2; // (12/2026) RDO: antes los dados de golpe enteros
     effect eDam;
     effect eVis = EffectVisualEffect(VFX_IMP_PULSE_WIND);
     // Use a delay based on range,
@@ -57,8 +58,8 @@ void main()
             {
                 if(!ReflexSave(oTarget, nDC))
                 {
-                    // Randomise damage. (nDC = Hit dice)
-                    nDamage = Random(nDC) + 11;
+                    // Randomise damage.
+                    nDamage = Random(nHD) + 11;
                     eDam = EffectDamage(nDamage, DAMAGE_TYPE_BLUDGEONING);
                     // Randomise knockdown, to minimum of 6.0 (1.0/2 = 0.5. + 5.5 = 6.0)
                     fRandomKnockdown = 5.5 + ((IntToFloat(Random(30)) + 1.0)/10.0);
