@@ -10,9 +10,32 @@ object oApoyo;       // sobre quien
 
 int gValor;          // su valor
 
+// (12/2026) Conversion espontanea del clerigo: nivel 1 a 4 si puede sacar ese conjuro gastando otro preparado (no de
+// dominio). Buenos y neutrales convierten en curas; malignos, en infligir. Con bGastar quema la ranura.
+int IA_espontaneo( int nSpell, int bGastar = FALSE ) {
+    int bMalo = GetAlignmentGoodEvil( OBJECT_SELF ) == ALIGNMENT_EVIL;
+    int nNivel =
+        nSpell == ( bMalo ? SPELL_INFLICT_LIGHT_WOUNDS : SPELL_CURE_LIGHT_WOUNDS ) ? 1 :
+        nSpell == ( bMalo ? SPELL_INFLICT_MODERATE_WOUNDS : SPELL_CURE_MODERATE_WOUNDS ) ? 2 :
+        nSpell == ( bMalo ? SPELL_INFLICT_SERIOUS_WOUNDS : SPELL_CURE_SERIOUS_WOUNDS ) ? 3 :
+        nSpell == ( bMalo ? SPELL_INFLICT_CRITICAL_WOUNDS : SPELL_CURE_CRITICAL_WOUNDS ) ? 4 : 0;
+    if( !nNivel || GetLevelByClass( CLASS_TYPE_CLERIC ) <= 0 )
+        return FALSE;
+    int j = GetMemorizedSpellCountByLevel( OBJECT_SELF, CLASS_TYPE_CLERIC, nNivel );
+    while( --j >= 0 ) {
+        if( GetMemorizedSpellReady( OBJECT_SELF, CLASS_TYPE_CLERIC, nNivel, j ) != TRUE ||
+            GetMemorizedSpellIsDomainSpell( OBJECT_SELF, CLASS_TYPE_CLERIC, nNivel, j ) == TRUE )
+            continue;
+        if( bGastar )
+            SetMemorizedSpellReady( OBJECT_SELF, CLASS_TYPE_CLERIC, nNivel, j, FALSE );
+        return TRUE;
+    }
+    return FALSE;
+}
+
 void IA_proponer( int nSpell, object o, int nValor ) {
     nValor = nValor * ( 85 + Random( 31 ) ) / 100;
-    if( nValor > gValor && GetHasSpell( nSpell ) > 0 && !GetHasSpellEffect( nSpell, o ) ) {
+    if( nValor > gValor && ( GetHasSpell( nSpell ) > 0 || IA_espontaneo( nSpell ) ) && !GetHasSpellEffect( nSpell, o ) ) {
         gValor = nValor;
         gApoyo = nSpell;
         oApoyo = o;
@@ -375,4 +398,14 @@ int IA_purga() {
         }
     }
     return FALSE;
+}
+
+// (12/2026) Lanza el apoyo elegido (gApoyo), convirtiendo un preparado si no lo tiene.
+void IA_lanzarApoyo() {
+    if( bZona )
+        ActionCastSpellAtLocation( gApoyo, gZona );
+    else if( GetHasSpell( gApoyo ) <= 0 && IA_espontaneo( gApoyo, TRUE ) )
+        ActionCastSpellAtObject( gApoyo, oApoyo, METAMAGIC_NONE, TRUE );
+    else
+        ActionCastSpellAtObject( gApoyo, oApoyo );
 }
