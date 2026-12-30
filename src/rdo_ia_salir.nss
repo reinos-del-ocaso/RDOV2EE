@@ -39,16 +39,23 @@ void main() {
     if( IA_decidido( i ) == 2 && GetIsObjectValid( oBlanco ) && GetDistanceToObject( oBlanco ) <= 3.0 &&
         2 * GetCurrentHitPoints() > GetMaxHitPoints() )
         return;
-    vector a = GetPosition( OBJECT_SELF ), c = GetPositionFromLocation( GetLocalLocation( oArea, "RDOzL" + k ) ), v;
+    if( !GetIsObjectValid( oBlanco ) )
+        oBlanco = IA_blanco();
+    int bVe = GetIsObjectValid( oBlanco ) && GetObjectSeen( oBlanco ); // sale hacia donde va el que persigue
+    vector a = GetPosition( OBJECT_SELF ), c = GetPositionFromLocation( GetLocalLocation( oArea, "RDOzL" + k ) ), v, p;
+    if( bVe )
+        p = IA_dondeVa( oBlanco );
     c.z = a.z;
     if( GetLocalFloat( oArea, "RDOzW" + k ) > 0.0 ) { // pared: por la cara mas cercana
         vector f = Vector( GetLocalFloat( oArea, "RDOzX" + k ), GetLocalFloat( oArea, "RDOzY" + k ), 0.0 );
         float ax = ( a.x - c.x ) * f.x + ( a.y - c.y ) * f.y;
-        v = a + f * ( ( ax < 0.0 ? -1.0 : 1.0 ) * ( GetLocalFloat( oArea, "RDOzF" + k ) + 2.0 ) - ax );
+        float s = bVe ? ( p.x - c.x ) * f.x + ( p.y - c.y ) * f.y : ax;
+        v = a + f * ( ( s < 0.0 ? -1.0 : 1.0 ) * ( GetLocalFloat( oArea, "RDOzF" + k ) + 2.0 ) - ax );
     } else {
         vector u = a - c;
         u = VectorMagnitude( u ) < 0.1 ? AngleToVector( IntToFloat( Random( 360 ) ) ) : VectorNormalize( u );
-        v = c + u * ( GetLocalFloat( oArea, "RDOzR" + k ) + 2.0 );
+        float r = GetLocalFloat( oArea, "RDOzR" + k );
+        v = bVe ? IA_salida( a, c, r, p ) : c + u * ( r + 2.0 );
     }
     ClearAllActions( TRUE );
     ActionMoveToLocation( Location( oArea, v, GetFacing( OBJECT_SELF ) ), TRUE );

@@ -419,6 +419,36 @@ void IA_pasos( object o ) {
     DelayCommand( 1.0, ExecuteScript( "rdo_ia_paso", OBJECT_SELF ) );
 }
 
+// Donde va a estar o en los proximos segundos: si camina, unos metros mas adelante
+vector IA_dondeVa( object o ) {
+    vector p = GetPosition( o );
+    if( GetCurrentAction( o ) == ACTION_MOVETOPOINT )
+        p = p + AngleToVector( GetFacing( o ) ) * 8.0;
+    return p;
+}
+
+// Por donde salir de un area redonda (centro c, radio r) estando en a, si lo que persigue va a estar en p. El proximo
+// dano es recien en 6 s y en ese tiempo se cruza entera: conviene seguir hacia el en vez de salir por donde entro.
+vector IA_salida( vector a, vector c, float r, vector p ) {
+    c.z = a.z;
+    p.z = a.z;
+    vector v;
+    if( VectorMagnitude( p - c ) > r ) { // derecho hacia el, hasta pasar el borde
+        vector u = VectorNormalize( p - a ), f = a - c;
+        float fu = f.x * u.x + f.y * u.y, q = fu * fu - ( f.x * f.x + f.y * f.y - r * r );
+        if( q >= 0.0 ) {
+            v = a + u * ( sqrt( q ) - fu + 1.5 );
+            if( VectorMagnitude( v - a ) <= 15.0 )
+                return v;
+        }
+    } else { // va a estar adentro: al borde del lado de el
+        v = c + VectorNormalize( p - c ) * ( r + 2.0 );
+        if( VectorMagnitude( v - a ) <= 15.0 )
+            return v;
+    }
+    return c + VectorNormalize( a - c ) * ( r + 2.0 ); // muy lejos para un turno: por el lado mas corto
+}
+
 // Elige ante la zona i. fDesvio = metros de mas si se la rodea (negativo: el blanco esta adentro, no se puede).
 // Devuelve 0 = cruza (sigue como si no hubiera zona), 1 = turno resuelto aca, 2 = de lejos con conjuros (su perfil).
 int IA_anteZona( object o, int i, location lPunto, float fDesvio ) {
@@ -514,11 +544,13 @@ int IA_zona( object o ) {
             float ax = ( a.x - c.x ) * f.x + ( a.y - c.y ) * f.y, ay = ( a.x - c.x ) * l.x + ( a.y - c.y ) * l.y;
             float bx = ( b.x - c.x ) * f.x + ( b.y - c.y ) * f.y, by = ( b.x - c.x ) * l.x + ( b.y - c.y ) * l.y;
             float fLadoA = ax < 0.0 ? -1.0 : 1.0;
-            if( fabs( ax ) <= fFondo + 0.5 && fabs( ay ) <= fAncho + 0.5 ) { // adentro: salir por la cara mas cercana
+            if( fabs( ax ) <= fFondo + 0.5 && fabs( ay ) <= fAncho + 0.5 ) { // adentro: salir por la cara hacia donde va el blanco
                 if( IA_decidido( i ) == 2 )
                     continue;
+                vector p = IA_dondeVa( o );
+                float fSale = ( p.x - c.x ) * f.x + ( p.y - c.y ) * f.y < 0.0 ? -1.0 : 1.0;
                 ClearAllActions();
-                ActionMoveToLocation( Location( oArea, a + f * ( fLadoA * ( fFondo + 2.0 ) - ax ), 0.0 ), TRUE );
+                ActionMoveToLocation( Location( oArea, a + f * ( fSale * ( fFondo + 2.0 ) - ax ), 0.0 ), TRUE );
                 IA_pasos( o );
                 return TRUE;
             }
@@ -541,11 +573,11 @@ int IA_zona( object o ) {
                 return q == 1;
             continue;
         }
-        if( VectorMagnitude( a - c ) <= r ) { // adentro: salir por el lado mas corto
+        if( VectorMagnitude( a - c ) <= r ) { // adentro: salir hacia donde va el blanco
             if( IA_decidido( i ) == 2 )
                 continue;
             ClearAllActions();
-            ActionMoveToLocation( Location( oArea, c + VectorNormalize( a - c ) * ( r + 2.0 ), 0.0 ), TRUE );
+            ActionMoveToLocation( Location( oArea, IA_salida( a, c, r, IA_dondeVa( o ) ), 0.0 ), TRUE );
             IA_pasos( o );
             return TRUE;
         }
@@ -986,7 +1018,7 @@ int IA_zonaBuscando( location lDest ) {
         location lBorde = Location( oArea, c + VectorNormalize( a - c ) * ( r + 2.0 ), 0.0 );
         if( VectorMagnitude( a - c ) <= r ) {
             ClearAllActions();
-            ActionMoveToLocation( lBorde, TRUE );
+            ActionMoveToLocation( Location( oArea, IA_salida( a, c, r, b ), 0.0 ), TRUE );
             SetLocalLocation( OBJECT_SELF, "RDOpasoL", lDest );
             IA_pasos( OBJECT_INVALID );
             return TRUE;
