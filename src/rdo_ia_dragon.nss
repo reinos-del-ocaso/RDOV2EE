@@ -93,13 +93,16 @@ object DRG_blanco( object o ) {
     return o;
 }
 
-// Coletazo (regla 3.5: dano por tamanio + Fuerza y media, Reflejos para la mitad). No gasta el turno.
+// Coletazo: dano por tamanio + Fuerza y media, Reflejos para la mitad. El que falla y es dos categorias mas chico, al piso.
+// No gasta el turno.
 void DRG_coletazo() {
     if( GetCreatureSize( OBJECT_SELF ) < CREATURE_SIZE_LARGE || !DRG_listo( "RDOcola" ) )
         return;
     int nHD = GetHitDice( OBJECT_SELF ), n, bPego = FALSE;
     int nDC = 10 + nHD / 2 + GetAbilityModifier( ABILITY_CONSTITUTION );
     float fMira = GetFacing( OBJECT_SELF );
+    // el motor dice "enorme" casi desde adulto: la categoria para derribar sale de los dados de golpe (grande hasta 27)
+    int nTam = nHD < 28 ? CREATURE_SIZE_LARGE : CREATURE_SIZE_HUGE;
     for( n = 1; n <= 8; n++ ) {
         object o = IA_enemigo( n );
         if( !GetIsObjectValid( o ) || GetDistanceToObject( o ) > DRG_COLA )
@@ -108,7 +111,10 @@ void DRG_coletazo() {
             DRG_desvio( fMira, VectorToAngle( GetPosition( o ) - GetPosition( OBJECT_SELF ) ) ) < 100.0 ) // solo atras
             continue;
         int nDado = nHD < 19 ? d8() : nHD < 29 ? d6( 2 ) : d8( 2 );
-        int nDano = GetReflexAdjustedDamage( nDado + GetAbilityModifier( ABILITY_STRENGTH ) * 3 / 2, o, nDC );
+        int nBase = nDado + GetAbilityModifier( ABILITY_STRENGTH ) * 3 / 2;
+        int nDano = GetReflexAdjustedDamage( nBase, o, nDC );
+        if( nDano >= nBase && nTam - GetCreatureSize( o ) >= 2 ) // fallo la salvacion
+            ApplyEffectToObject( DURATION_TYPE_TEMPORARY, EffectKnockdown(), o, 6.0 );
         SendMessageToPC( o, GetName( OBJECT_SELF ) + " barre con la cola." );
         ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_PULSE_WIND ), o );
         if( nDano > 0 )
