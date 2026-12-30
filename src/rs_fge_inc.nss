@@ -113,7 +113,7 @@ void FGE_Planar_Demon( struct RS_DatosSGE datosSGE ) {
 // CRs: 1,3,7,10,15      Factions: ?
 void FGE_Planar_Formicida( struct RS_DatosSGE datosSGE );
 void FGE_Planar_Formicida( struct RS_DatosSGE datosSGE ) {
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_Planar_Formicida_getCaster(), 0.3, 0.15, 0 );
+    float faeCasters = RS_generarCaster( datosSGE, ADE_Planar_Formicida_getCaster(), 0.3 );
     RS_generarGrupo( datosSGE, ADE_Planar_Formicida_getMelee(), 1.0 - faeCasters, 0.08 );
 }
 
@@ -157,7 +157,7 @@ void FGE_Giant_Hill( struct RS_DatosSGE datosSGE ) {
 void FGE_Giant_Ogro( struct RS_DatosSGE datosSGE );
 void FGE_Giant_Ogro( struct RS_DatosSGE datosSGE ) {
     float faeCasters =
-        RS_generarGrupo( datosSGE, ADE_Giant_Ogro_getCaster(), 0.25            , 0.10, 0, 0.35 );   // de 15% a 35% del poder del encuentro estaria comprendido por casters. No poner casters cuya FAE sea superior al 30%. Ignorar el filtro de FAE minima para el ultimo DMD.
+        RS_generarCaster( datosSGE, ADE_Giant_Ogro_getCaster(), 0.25 );   // de 15% a 35% del poder del encuentro estaria comprendido por casters. No poner casters cuya FAE sea superior al 30%. Ignorar el filtro de FAE minima para el ultimo DMD.
         RS_generarGrupo( datosSGE, ADE_Giant_Ogro_getMelee() , 1.0 - faeCasters, 0.1 , 1, 0.5 ); // el resto del poder del encuentro estara comprendido por luchadores. No poner luchadores cuya FAE sea superior al 40% del encuentro excepto para el primer DMD. Ignorar el filtro de FAE minima para el ultimo DMD.
 }
 
@@ -167,7 +167,7 @@ void FGE_Giant_Ogro( struct RS_DatosSGE datosSGE ) {
 void FGE_Humanoid_Kobold( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_Kobold( struct RS_DatosSGE datosSGE ) {
     float faeCasters =
-        RS_generarGrupo( datosSGE, ADE_Humanoid_Kobold_getCaster(), 0.25            , 0.15, 0, 0.3, 2, 0.10 );   // de 10% a 40% del poder del encuentro estaria comprendido por casters. No poner ningun casters cuya FAE supere al 30%. No poner casters cuya FAE sea menor a 10% excepto si para los ultimos 2 DMDs.
+        RS_generarCaster( datosSGE, ADE_Humanoid_Kobold_getCaster(), 0.25 );   // de 10% a 40% del poder del encuentro estaria comprendido por casters. No poner ningun casters cuya FAE supere al 30%. No poner casters cuya FAE sea menor a 10% excepto si para los ultimos 2 DMDs.
         RS_generarGrupo( datosSGE, ADE_Humanoid_Kobold_getMelee() , 1.0 - faeCasters, 0.1 , 1, 0.5, 2, 0.25 );  // el resto del poder del encuentro estaria comprendido por fighters. No poner fighters cuya FAE supere al 45% excepto si es alguno de los 2 primeros DMDs. No poner fighter cuya FAE este por debajo del 25% excepto para los ultimos dos DMDs.
 }
 
@@ -182,7 +182,7 @@ void FGE_Humanoid_Kobold( struct RS_DatosSGE datosSGE ) {
 // CRs: 3,4,5,6     FActons: gnoll
 void FGE_Humanoid_Gnoll( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_Gnoll( struct RS_DatosSGE datosSGE ) {
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_Humanoid_Gnoll_getCaster(), 0.30, 0.2, 0 );   // de 10% a 50% del poder del encuentro estaria comprendido por casters.
+    float faeCasters = RS_generarCaster( datosSGE, ADE_Humanoid_Gnoll_getCaster(), 0.30 );   // de 10% a 50% del poder del encuentro estaria comprendido por casters.
     RS_generarGrupo( datosSGE, ADE_Humanoid_Gnoll_getMelee(), 1.0 - faeCasters, 0.08, 1, 0.50 );  // el resto del poder del encuentro estaria comprendido por fighters. No poner fighters cuya FAE sea superior al 50% excepto el ultimo. No poner fighters cuya FAE sea inferios al 23%, excepto el primero.
 }
 
@@ -193,15 +193,14 @@ void FGE_Humanoid_Gnoll( struct RS_DatosSGE datosSGE ) {
 /******* Human Outlaws *********/
 
 // CRs: 3-16      Factions: Hostile
-// (12/2026) El grupo del jefe de una mision (QST_prepararZona, marca QSTcapt en el area) siempre trae hechicero; los demas, a veces.
+// (12/2026) Como mucho un hechicero, y a veces: mas seguido en el grupo del jefe de una mision (marca QSTcapt en el area).
 const int FGE_BANDIDOS_PROB_CASTER = 35; // %
 void FGE_Humanoid_HuOutLaw( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_HuOutLaw( struct RS_DatosSGE datosSGE ){
     datosSGE.onCreatureGeneratedHL = HL_addBack( datosSGE.onCreatureGeneratedHL, "rs_fge_henchname" );
     datosSGE.faccionId = STANDARD_FACTION_HOSTILE;
-    float faeCasters = 0.0;
-    if( GetLocalInt( OBJECT_SELF, "QSTcapt" ) || Random( 100 ) < FGE_BANDIDOS_PROB_CASTER )
-        faeCasters = RS_generarGrupo( datosSGE, ADE_Merc_HuSorc_get(), 0.3, 0.15, 0 );
+    float faeCasters = RS_generarCaster( datosSGE, ADE_Merc_HuSorc_get(), 0.3,
+                                         GetLocalInt( OBJECT_SELF, "QSTcapt" ) ? 50 : FGE_BANDIDOS_PROB_CASTER );
     string sumaHuBandit = RS_ArregloDMDs_sumar( ADE_Merc_HuRogue_get(), ADE_Merc_HuFight_get() );
     RS_generarGrupo( datosSGE, sumaHuBandit, 1.0 - faeCasters, 0.08 );
     datosSGE.onCreatureGeneratedHL = HL_removeBack( datosSGE.onCreatureGeneratedHL );
@@ -214,7 +213,7 @@ void FGE_Humanoid_HuBarbarian( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_HuBarbarian( struct RS_DatosSGE datosSGE ){
     datosSGE.onCreatureGeneratedHL = HL_addBack( datosSGE.onCreatureGeneratedHL, "rs_fge_henchname" );
     datosSGE.faccionId = STANDARD_FACTION_HOSTILE;
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_Merc_HuSorc_get(), 0.3, 0.15, 0 );
+    float faeCasters = RS_generarCaster( datosSGE, ADE_Merc_HuSorc_get(), 0.3 );
     RS_generarGrupo( datosSGE, ADE_Merc_HuBarb_get(), 1.0 - faeCasters, 0.08 );
     datosSGE.onCreatureGeneratedHL = HL_removeBack( datosSGE.onCreatureGeneratedHL );
 }
@@ -227,7 +226,7 @@ void FGE_Humanoid_HuBarbarian( struct RS_DatosSGE datosSGE ){
 // CRs: 2-18      Factions: Dragones
 void FGE_Humanoid_Lizardmen( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_Lizardmen( struct RS_DatosSGE datosSGE ) {
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_Humanoid_Lizardmen_getCaster(), 0.3, 0.15, 0 );
+    float faeCasters = RS_generarCaster( datosSGE, ADE_Humanoid_Lizardmen_getCaster(), 0.3 );
     RS_generarGrupo( datosSGE, ADE_Humanoid_Lizardmen_getMelee(), 1.0 - faeCasters );
 }
 
@@ -240,7 +239,7 @@ void FGE_Humanoid_Lizardmen( struct RS_DatosSGE datosSGE ) {
 // CRs: 3-20      Factions: ORCOS
 void FGE_Humanoid_Orco( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_Orco( struct RS_DatosSGE datosSGE ) {
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_Humanoid_Orco_getCaster(), 0.3, 0.15, 0 );
+    float faeCasters = RS_generarCaster( datosSGE, ADE_Humanoid_Orco_getCaster(), 0.3 );
     RS_generarGrupo( datosSGE, ADE_Humanoid_Orco_getMelee(), 1.0 - faeCasters, 0.08 );
 }
 
@@ -263,7 +262,7 @@ void FGE_Humanoid_Minotauro( struct RS_DatosSGE datosSGE ) {
 void FGE_Humanoid_Stinger( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_Stinger( struct RS_DatosSGE datosSGE ) {
     float faeCasters =
-        RS_generarGrupo( datosSGE, ADE_Humanoid_Stinger_getCaster(), 0.35            , 0.15, 0, 0.5, 1 );   // de 20% a 50% del poder del encuentro estaria comprendido por casters. No poner casters cuya FAE sea superior al 50%.
+        RS_generarCaster( datosSGE, ADE_Humanoid_Stinger_getCaster(), 0.35 );   // de 20% a 50% del poder del encuentro estaria comprendido por casters. No poner casters cuya FAE sea superior al 50%.
     RS_generarGrupo( datosSGE, ADE_Humanoid_Stinger_getMelee() , 1.0 - faeCasters, 0.10, 1, 0.5, 1, 0.23 );  // el resto del poder del encuentro estaria comprendido por fighters
 }
 
@@ -272,7 +271,7 @@ void FGE_Humanoid_Stinger( struct RS_DatosSGE datosSGE ) {
 void FGE_Humanoid_Saurion( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_Saurion( struct RS_DatosSGE datosSGE ) {
     float faeCasters =
-        RS_generarGrupo( datosSGE, ADE_Humanoid_Saurion_getCaster(), 0.35            , 0.15, 0, 0.5, 1 );   // de 20% a 50% del poder del encuentro estaria comprendido por casters. No poner casters cuya FAE sea superior al 50%.
+        RS_generarCaster( datosSGE, ADE_Humanoid_Saurion_getCaster(), 0.35 );   // de 20% a 50% del poder del encuentro estaria comprendido por casters. No poner casters cuya FAE sea superior al 50%.
     RS_generarGrupo( datosSGE, ADE_Humanoid_Saurion_getMelee() , 1.0 - faeCasters, 0.10, 1, 0.5, 1, 0.23 );  // el resto del poder del encuentro estaria comprendido por fighters
 }
 
@@ -303,7 +302,7 @@ void FGE_Humanoid_WElfTribe( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_WElfTribe( struct RS_DatosSGE datosSGE ){
     datosSGE.onCreatureGeneratedHL = HL_addBack( datosSGE.onCreatureGeneratedHL, "rs_fge_henchname" );
     datosSGE.faccionId = STANDARD_FACTION_HOSTILE;
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_WildElves_Sorcerer_getCaster(), 0.3, 0.15, 0 );
+    float faeCasters = RS_generarCaster( datosSGE, ADE_WildElves_Sorcerer_getCaster(), 0.3 );
     RS_generarGrupo( datosSGE, ADE_WildElves_Barbarian_getMelee(), 1.0 - faeCasters, 0.08 );
     datosSGE.onCreatureGeneratedHL = HL_removeBack( datosSGE.onCreatureGeneratedHL );
 }
@@ -318,7 +317,7 @@ void FGE_Humanoid_WElfTribe( struct RS_DatosSGE datosSGE ){
 void FGE_Humanoid_Trasgo( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_Trasgo( struct RS_DatosSGE datosSGE ) {
     float faeCasters =
-        RS_generarGrupo( datosSGE, ADE_Humanoid_Trasgo_getCaster(), 0.25            , 0.15, 0, 0.35, 2, 0.10 );   // de 10% a 40% del poder del encuentro estaria comprendido por casters. No poner ningun casters cuya FAE supere al 35%. No poner casters cuya FAE sea menor a 10% excepto si para los ultimos 2 DMDs.
+        RS_generarCaster( datosSGE, ADE_Humanoid_Trasgo_getCaster(), 0.25 );   // de 10% a 40% del poder del encuentro estaria comprendido por casters. No poner ningun casters cuya FAE supere al 35%. No poner casters cuya FAE sea menor a 10% excepto si para los ultimos 2 DMDs.
     RS_generarGrupo( datosSGE, ADE_Humanoid_Trasgo_getMelee() , 1.0 - faeCasters, 0.1 , 2, 0.45, 2, 0.25 );  // el resto del poder del encuentro estaria comprendido por fighters. No poner fighters cuya FAE supere al 45% excepto si es alguno de los 2 primeros DMDs. No poner fighter cuya FAE este por debajo del 25% excepto para los ultimos dos DMDs.
 }
 
@@ -327,7 +326,7 @@ void FGE_Humanoid_Trasgo( struct RS_DatosSGE datosSGE ) {
 void FGE_Humanoid_TrasgoCaverna( struct RS_DatosSGE datosSGE );
 void FGE_Humanoid_TrasgoCaverna( struct RS_DatosSGE datosSGE ) {
     float faeCasters =
-        RS_generarGrupo( datosSGE, ADE_Humanoid_TrasgoCaverna_getCaster(), 0.25            , 0.15, 0, 0.35, 2 );   // de 20% a 40% del poder del encuentro estaria comprendido por casters. No poner casters cuya FAE sea superior al 40%. Ignorar el filtro de FAE minima para los dos últimos DMDs.
+        RS_generarCaster( datosSGE, ADE_Humanoid_TrasgoCaverna_getCaster(), 0.25 );   // de 20% a 40% del poder del encuentro estaria comprendido por casters. No poner casters cuya FAE sea superior al 40%. Ignorar el filtro de FAE minima para los dos últimos DMDs.
     RS_generarGrupo( datosSGE, ADE_Humanoid_TrasgoCaverna_getMelee() , 1.0 - faeCasters, 0.1 , 2, 0.5 , 1, 0.24 ); // el resto del poder del encuentro estara comprendido por luchadores. No poner luchadores cuya FAE sea superior al 40% del encuentro excepto para los primeros dos DMD. Ignorar el filtro de FAE minima para el ultimo DMD.
 }
 
@@ -393,7 +392,7 @@ string FGE_Undead_get() {
 float FGE_Undead_Fantasma( struct RS_DatosSGE datosSGE );
 float FGE_Undead_Fantasma( struct RS_DatosSGE datosSGE ) {
     float faeCasters =
-        RS_generarGrupo( datosSGE, ADE_Undead_Fantasma_getCaster(), 0.25            , 0.10, 0, 0.3 , 3 );   // de 15% a 35% del poder del encuentro estaria comprendido por casters. No poner casters cuya FAE sea superior al 30%. Ignorar el filtro de FAE minima para los ultimos tres DMDs (o sea para todos).
+        RS_generarCaster( datosSGE, ADE_Undead_Fantasma_getCaster(), 0.25 );   // de 15% a 35% del poder del encuentro estaria comprendido por casters. No poner casters cuya FAE sea superior al 30%. Ignorar el filtro de FAE minima para los ultimos tres DMDs (o sea para todos).
     return faeCasters + RS_generarGrupo( datosSGE, ADE_Undead_Fantasma_getMelee() , 1.0 - faeCasters, 0.1 , 1, 0.50 ); // el resto del poder del encuentro estara comprendido por luchadores. No poner luchadores cuya FAE sea superior al 40% del encuentro excepto para el primer DMD. Ignorar el filtro de FAE minima para los ultimos 2 DMDs.
 }
 
