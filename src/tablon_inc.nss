@@ -198,9 +198,13 @@ int TAB_armar( int k, object tablon, int nCrLo, int nCrHi ) {
         if( nVec < 4 )
             continue;
         int nCrEf = QST_crEfectivo( centro ); // antes de que la zona suba
-        int bDragon = nCrEf + QST_SUBA_CR >= TAB_CR_DRAGON && Random( 100 ) < TAB_PROB_DRAGON; // (12/2026) cuenta el CR con la suba del evento
+        string sForz = GetLocalString( oMod, "TABforzar" ); // (12/2026) /tablon (modo de prueba): SGE pedido
+        int bDragon = nCrEf + QST_SUBA_CR >= TAB_CR_DRAGON && // (12/2026) cuenta el CR con la suba del evento
+            ( sForz == "" ? Random( 100 ) < TAB_PROB_DRAGON : sForz == "sgedragones" );
+        if( sForz == "sgedragones" && !bDragon )
+            continue;
         // (12/2026) un solo tipo de invasion por evento: el mismo SGE en el area central y en las vecinas
-        string sTema = bDragon ? "sgedragones" : TAB_temaSge();
+        string sTema = bDragon ? "sgedragones" : sForz != "" ? sForz : TAB_temaSge();
         string sId = "T" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
         // (12/2026) el jefe puede ser una criatura sola o un grupo con lider, como en la mision de BOSS; el dragon siempre solo
         if( bDragon )
