@@ -100,6 +100,8 @@ void main()
         return;
     }
 
+    RDO_libroCargar(OBJECT_SELF); // (12/2026) posicion, tamaño y "agrupar" guardados
+
     json jRoot = JsonArray();
     json jRow = CreateSpellBookClassButtons();
     jRoot = JsonArrayInsert(jRoot, jRow);

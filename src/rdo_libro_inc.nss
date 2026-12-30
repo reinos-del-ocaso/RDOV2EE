@@ -83,6 +83,41 @@ json RDO_libroBoton( string sId, string sIcono, string sAyuda, int bActivo ) {
     return NuiTooltip( jBoton, JsonString( sAyuda ) );
 }
 
+// Preferencias de la ventana (posición, tamaño y "agrupar"): se guardan en la base "rdo_libro" por CD key + personaje
+string RDO_libroClave( object oPC, string sDato ) {
+    return sDato + "|" + GetPCPublicCDKey( oPC ) + "|" + GetName( oPC );
+}
+
+void RDO_libroGuardar( object oPC ) {
+    json jGeo = GetLocalJson( oPC, PRC_SPELLBOOK_NUI_GEOMETRY_VAR );
+    if( jGeo != JsonNull() )
+        SetCampaignString( "rdo_libro", RDO_libroClave( oPC, "geo" ), JsonDump( jGeo ) );
+    SetCampaignInt( "rdo_libro", RDO_libroClave( oPC, "agr" ), GetLocalInt( oPC, RDO_LIBRO_AGRUPAR ) );
+}
+
+// La primera vez que se abre en la sesión trae lo guardado
+void RDO_libroCargar( object oPC ) {
+    if( GetLocalInt( oPC, "RDOLibroCargado" ) )
+        return;
+    SetLocalInt( oPC, "RDOLibroCargado", TRUE );
+    string sGeo = GetCampaignString( "rdo_libro", RDO_libroClave( oPC, "geo" ) );
+    if( sGeo != "" )
+        SetLocalJson( oPC, PRC_SPELLBOOK_NUI_GEOMETRY_VAR, JsonParse( sGeo ) );
+    SetLocalInt( oPC, RDO_LIBRO_AGRUPAR, GetCampaignInt( "rdo_libro", RDO_libroClave( oPC, "agr" ) ) );
+}
+
+// Al mover o estirar llegan muchos avisos seguidos: se guarda cuando paran (2 s)
+void RDO_libroGuardarSi( object oPC, int nVez ) {
+    if( GetIsObjectValid( oPC ) && GetLocalInt( oPC, "RDOLibroVez" ) == nVez )
+        RDO_libroGuardar( oPC );
+}
+
+void RDO_libroGuardarLuego( object oPC ) {
+    int nVez = GetLocalInt( oPC, "RDOLibroVez" ) + 1;
+    SetLocalInt( oPC, "RDOLibroVez", nVez );
+    DelayCommand( 2.0, RDO_libroGuardarSi( oPC, nVez ) );
+}
+
 // Botones de conjuro que entran en una fila según el ancho de la ventana
 int RDO_libroPorFila( object oPC ) {
     json jGeo = GetLocalJson( oPC, PRC_SPELLBOOK_NUI_GEOMETRY_VAR );

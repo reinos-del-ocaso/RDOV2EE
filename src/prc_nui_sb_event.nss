@@ -66,6 +66,8 @@ int DetermineShapeForSpell(string shape);
 //   int the bitwise int representation of the targetType
 int DetermineTargetType(string targetType);
 
+#include "rdo_libro_inc"
+
 void main()
 {
     object oPlayer   = NuiGetEventPlayer();
@@ -78,6 +80,7 @@ void main()
     {
         // Save the geometry
         SetWindowGeometry(oPlayer, nToken);
+        RDO_libroGuardarLuego(oPlayer); // (12/2026) queda guardada para la proxima vez
         return;
     }
 
@@ -88,6 +91,7 @@ void main()
         if (bAgrupar != GetLocalInt(oPlayer, "RDOLibroAgr"))
         {
             SetLocalInt(oPlayer, "RDOLibroAgr", bAgrupar);
+            RDO_libroGuardar(oPlayer);
             ExecuteScript("prc_nui_sb_view", oPlayer);
         }
         return;
