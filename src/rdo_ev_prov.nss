@@ -25,6 +25,13 @@ void main()
     int nSerie = GetLocalInt( oNpc, RDO_PROV_SERIE ) + 1;
     SetLocalInt( oNpc, RDO_PROV_SERIE, nSerie );
     SetLocalObject( oNpc, RDO_PROV_PJ, oPj );
-    AssignCommand( oNpc, RDO_provLatido( nSerie, nAsaltos * 6 ) );
+    AssignCommand( oNpc, DelayCommand( nAsaltos * 6.0, RDO_provFin( nSerie ) ) );
+
+    // Cambia ya de blanco solo si esta atacando; si esta usando otra cosa, lo
+    // toma la IA en su proxima decision
+    if( oBlanco != oPj && GetCommandable( oNpc ) && GetCurrentAction( oNpc ) == ACTION_ATTACKOBJECT ) {
+        AssignCommand( oNpc, ClearAllActions() );
+        AssignCommand( oNpc, ActionAttack( oPj ) );
+    }
     FloatingTextStringOnCreature( GetName( oNpc ) + " va por vos (" + IntToString( nAsaltos ) + " asaltos).", oPj, FALSE );
 }

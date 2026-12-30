@@ -595,9 +595,6 @@ void DetermineCombatRound(object oIntruder = OBJECT_INVALID, int nAI_Difficulty 
     MyPrintString("************** DETERMINE COMBAT ROUND START *************");
     MyPrintString("**************  " + GetTag(OBJECT_SELF) + "  ************");
 
-    // RDO: provocado, solo ataca al que lo provoco (ver rdo_prov_inc)
-    if(GetIsObjectValid(RDO_provocador(OBJECT_SELF))) return;
-
     // May 2003
     // Abort out of here, if petrified
     if (GetHasEffect(EFFECT_TYPE_PETRIFY, OBJECT_SELF) == TRUE)
@@ -722,6 +719,10 @@ void DetermineCombatRound(object oIntruder = OBJECT_INVALID, int nAI_Difficulty 
     // ********************************
     // * DetermineCombatRound: ACTIONS
     // ********************************
+
+    // RDO: provocado, su blanco es el que lo provoco (ver rdo_prov_inc)
+    if(GetIsObjectValid(RDO_provocador(OBJECT_SELF)))
+        oIntruder = RDO_provocador(OBJECT_SELF);
 
     if(GetIsObjectValid(oIntruder))
     {

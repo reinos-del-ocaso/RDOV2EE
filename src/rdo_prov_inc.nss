@@ -15,20 +15,10 @@ object RDO_provocador( object oNpc )
     return oPj;
 }
 
-// Corre sobre el NPC (OBJECT_SELF) cada segundo mientras dura
-void RDO_provLatido( int nSerie, int nQuedan )
+// Fin de la provocacion (OBJECT_SELF = NPC). No toca sus acciones: la IA solo
+// consulta RDO_provocador al elegir blanco, asi no interrumpe conjuros ni dotes.
+void RDO_provFin( int nSerie )
 {
-    if( GetLocalInt( OBJECT_SELF, RDO_PROV_SERIE ) != nSerie || GetIsDead( OBJECT_SELF ) )
-        return;
-    if( nQuedan <= 0 ) {
+    if( GetLocalInt( OBJECT_SELF, RDO_PROV_SERIE ) == nSerie )
         DeleteLocalObject( OBJECT_SELF, RDO_PROV_PJ );
-        return;
-    }
-    object oPj = RDO_provocador( OBJECT_SELF );
-    if( GetIsObjectValid( oPj ) && GetCommandable()
-            && GetAttackTarget() != oPj && GetAttemptedAttackTarget() != oPj ) {
-        ClearAllActions( TRUE );
-        ActionAttack( oPj );
-    }
-    DelayCommand( 1.0, RDO_provLatido( nSerie, nQuedan - 1 ) );
 }

@@ -12243,6 +12243,15 @@ int AI_SetUpAllObjects(object oImputBackup)
         DeleteAIInteger(AI_SPELL_TURNS_ATTACKING);
     }
 
+    // RDO: provocado, su blanco es el que lo provoco (ver rdo_prov_inc)
+    object oProvocador = RDO_provocador(OBJECT_SELF);
+    if(GetIsObjectValid(oProvocador))
+    {
+        GlobalMeleeTarget = oProvocador;
+        GlobalSpellTarget = oProvocador;
+        GlobalRangedTarget = oProvocador;
+    }
+
     // Set the final objects we chose
     SetAIObject(AI_LAST_MELEE_TARGET, GlobalMeleeTarget);
     SetAIObject(AI_LAST_SPELL_TARGET, GlobalSpellTarget);
@@ -16806,9 +16815,6 @@ Arguments: oIntruder
 ************************* [AI_DetermineCombatRound] ***************************/
 void AI_DetermineCombatRound(object oIntruder = OBJECT_INVALID)
 {
-    // RDO: provocado, solo ataca al que lo provoco (ver rdo_prov_inc)
-    if(GetIsObjectValid(RDO_provocador(OBJECT_SELF))) return;
-
     // 46: "[DRC] START [Intruder]" + GetName(oIntruder)
     DebugActionSpeakByInt(46, oIntruder);
 
