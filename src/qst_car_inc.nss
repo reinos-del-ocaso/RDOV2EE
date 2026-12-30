@@ -14,10 +14,14 @@ const int    CAR_COSAS         = 6;
 const int    CAR_OLEADAS_MIN   = 3;
 const int    CAR_OLEADAS_MAX   = 5;
 const int    CAR_PRIMERA       = 10;    // segundos hasta la primera oleada
-const int    CAR_CADA          = 60;    // segundos entre oleadas
-const int    CAR_ARREGLO       = 135;   // segundos de arreglo con los 5 trabajando (termina al llegar la 3a oleada)
+const int    CAR_PLAZO         = 120;   // segundos para limpiar una oleada; despues llega la siguiente igual
+const int    CAR_RESPIRO       = 30;    // segundos de descanso antes de la siguiente
+const int    CAR_RAPIDO        = 60;    // limpiandola en este tiempo adelanta el arreglo (CAR_PREMIO)
+const float  CAR_PREMIO        = 0.15;
+const int    CAR_ARREGLO       = 150;   // segundos de arreglo, sin pelea y con los 5 (3 oleadas rapidas: sale en la 3a)
 const int    CAR_ARREGLO_FALTA = 30;    // segundos de mas por cada uno que no trabaja
-const int    CAR_LIMITE        = 360;   // al minuto 6, si quedan bichos, huyen en panico
+const int    CAR_LIMITE        = 750;   // al minuto 12:30, si quedan bichos, huyen en panico
+const float  CAR_PELEA         = 30.0;  // con un enemigo vivo a esta distancia de la carreta no se arregla
 const float  CAR_LEJOS         = 70.0;  // rechazo: recien con todos los PJ a esta distancia (o fuera del mapa) caen
 const float  CAR_AMENAZA       = 10.0;  // un enemigo a esta distancia interrumpe al que arregla o carga
 const float  CAR_VE_LADRON     = 20.0;  // un guardia (uno solo por ladron) va a frenar al que roba a esta distancia
@@ -360,7 +364,8 @@ void CAR_oleada( object area, int nOleada ) {
                 SetEventScript( e, nEv, "" );
         SetEventScript( e, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
     }
-    CAR_aviso( area, "¡Llegan atacantes! (oleada " + IntToString( nOleada ) + ")" );
+    CAR_aviso( area, "¡Llegan atacantes! (oleada " + IntToString( nOleada ) + ")" +
+        ( GetLocalInt( area, "CARarreglada" ) ? "" : ". La rueda no se arregla mientras estén encima." ) );
     object npc = GetLocalObject( area, "CARnpc" );
     string q = CAR_perseguidores( area );
     if( nOleada == 1 )
@@ -394,6 +399,7 @@ void CAR_ladron( object area, object e ) {
         SetLocalLocation( area, CAR_k( k ) + "l", GetLocation( e ) );
         if( GetDistanceBetweenLocations( GetLocation( e ), lSalida ) <= 4.0 ) {
             SetLocalInt( area, CAR_k( k ) + "e", CAR_PERDIDA );
+            SetLocalInt( area, "CARescapo", TRUE ); // esta oleada ya no da premio
             DeleteLocalObject( area, CAR_k( k ) + "p" );
             CAR_aviso( area, "Un ladrón se escapó con parte de la carga." );
             CAR_dice( GetLocalObject( area, "CARnpc" ), CAR_una( "¡Mi mercancía! ¡Se la lleva!",
@@ -1298,9 +1304,14 @@ void CAR_pulso( string sId ) {
     CAR_sinComportamiento( area );
     int bArreglada = GetLocalInt( area, "CARarreglada" );
     int nOleadas = GetLocalInt( area, "CARoleadas" );
-    if( nOleadas < CAR_OLEADAS_MAX && nSeg >= CAR_PRIMERA + CAR_CADA * nOleadas && ( nOleadas < CAR_OLEADAS_MIN || !bArreglada ) ) {
+    if( nOleadas < CAR_OLEADAS_MAX && nSeg >= ( nOleadas ? GetLocalInt( area, "CARproxima" ) : CAR_PRIMERA )
+        && ( nOleadas < CAR_OLEADAS_MIN || !bArreglada ) ) {
         nOleadas++;
         SetLocalInt( area, "CARoleadas", nOleadas );
+        SetLocalInt( area, "CARolaSeg", nSeg );
+        SetLocalInt( area, "CARproxima", nSeg + CAR_PLAZO + CAR_RESPIRO );
+        DeleteLocalInt( area, "CARlimpia" );
+        DeleteLocalInt( area, "CARescapo" );
         CAR_oleada( area, nOleadas );
     }
 
@@ -1310,7 +1321,10 @@ void CAR_pulso( string sId ) {
         if( GetIsObjectValid( w ) )
             nTrabajan += CAR_defensor( area, w, i, bArreglada );
     }
-    if( !bArreglada && nTrabajan > 0 ) {
+    // solo se arregla sin enemigos cerca: cuanto antes limpian la oleada, mas avanza
+    object oPelea = CAR_enemigo( area, GetLocalObject( area, "CARcarreta" ), FALSE );
+    if( !bArreglada && nTrabajan > 0 &&
+        ( !GetIsObjectValid( oPelea ) || GetDistanceBetween( oPelea, GetLocalObject( area, "CARcarreta" ) ) > CAR_PELEA ) ) {
         float fAntes = GetLocalFloat( area, "CARavance" );
         float fAhora = fAntes + 1.0 / IntToFloat( CAR_ARREGLO + CAR_ARREGLO_FALTA * ( 5 - nTrabajan ) );
         SetLocalFloat( area, "CARavance", fAhora );
@@ -1366,6 +1380,18 @@ void CAR_pulso( string sId ) {
             CAR_ladron( area, e );
         else
             CAR_atacante( area, e );
+    }
+    // oleada limpia: un respiro y llega la siguiente; si fue rapido, el arreglo avanza de golpe
+    if( nOleadas > 0 && nVivos == 0 && !GetLocalInt( area, "CARlimpia" ) ) {
+        SetLocalInt( area, "CARlimpia", TRUE );
+        if( GetLocalInt( area, "CARproxima" ) > nSeg + CAR_RESPIRO )
+            SetLocalInt( area, "CARproxima", nSeg + CAR_RESPIRO );
+        if( !bArreglada && !GetLocalInt( area, "CARescapo" ) && nSeg - GetLocalInt( area, "CARolaSeg" ) <= CAR_RAPIDO ) {
+            float fAvance = GetLocalFloat( area, "CARavance" ) + CAR_PREMIO;
+            SetLocalFloat( area, "CARavance", fAvance );
+            CAR_aviso( area, "¡Rápidos! La carreta adelanta: arreglo al " +
+                IntToString( fAvance < 1.0 ? FloatToInt( fAvance * 100.0 ) : 100 ) + " %." );
+        }
     }
 
     int bNadaSuelto = CAR_cuantas( area, CAR_SUELO ) + CAR_cuantas( area, CAR_LLEVADA ) == 0;
@@ -1644,6 +1670,9 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
     DeleteLocalInt( area, "CARseg" );
     DeleteLocalInt( area, "CARvacio" );
     DeleteLocalInt( area, "CARoleadas" );
+    DeleteLocalInt( area, "CARproxima" );
+    DeleteLocalInt( area, "CARlimpia" );
+    DeleteLocalInt( area, "CARescapo" );
     DeleteLocalInt( area, "CARarreglada" );
     DeleteLocalInt( area, "CARjefeHecho" );
     DeleteLocalInt( area, "CARllamo" );
