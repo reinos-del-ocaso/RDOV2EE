@@ -73,6 +73,7 @@ void RDO_libroReajustar(object oPlayer, int nVez)
     if (!GetIsObjectValid(oPlayer) || GetLocalInt(oPlayer, "RDOLibroRe") != nVez)
         return;
     SetLocalInt(oPlayer, "RDOLibroCuerpo", TRUE);
+    SetLocalInt(oPlayer, "RDOLibroCenir", TRUE);
     ExecuteScript("prc_nui_sb_view", oPlayer);
 }
 
@@ -96,7 +97,7 @@ void main()
         {
             int nVez = GetLocalInt(oPlayer, "RDOLibroRe") + 1;
             SetLocalInt(oPlayer, "RDOLibroRe", nVez);
-            DelayCommand(0.4, RDO_libroReajustar(oPlayer, nVez));
+            DelayCommand(0.8, RDO_libroReajustar(oPlayer, nVez));
         }
         return;
     }
@@ -117,14 +118,6 @@ void main()
     // Not a mouseup event, nothing to do.
     if (sEvent != "mouseup")
     {
-        return;
-    }
-
-    // (12/2026) icono de cambiar el tamaño (al volver a tocarlo, los conjuros se reacomodan al ancho nuevo)
-    if (sElement == "rdo_tam")
-    {
-        SetLocalInt(oPlayer, "RDOLibroTam", !GetLocalInt(oPlayer, "RDOLibroTam"));
-        ExecuteScript("prc_nui_sb_view", oPlayer);
         return;
     }
 

@@ -9,7 +9,6 @@ const string RDO_LIBRO_BOTONES = "RDOLibroBtns"; // json: [conjuro, metamagia, n
 const string RDO_LIBRO_META   = "RDOLibroMeta";  // metamagia elegida (espontáneos)
 const string RDO_LIBRO_RADIAL = "RDOLibroRad";   // json del conjuro radial abierto
 const string RDO_LIBRO_AGRUPAR = "RDOLibroAgr";  // todos los niveles juntos, uno abajo del otro
-const string RDO_LIBRO_TAMANO  = "RDOLibroTam";  // modo "cambiar el tamaño" de la ventana
 
 int RDO_libroClase( int i ) { // las clases con libro del juego; -1 al terminar
     switch( i ) {
@@ -127,7 +126,7 @@ json RDO_libroTitulo( string sTexto ) {
     return NuiRow( JsonArrayInsert( JsonArray(), NuiHeight( NuiWidth( NuiLabel( JsonString( sTexto ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 200.0 ), 20.0 ) ) );
 }
 
-// Acomoda todo en el tamaño de la ventana: los íconos se agrandan o se achican hasta que entre. Cada fila lleva un
+// Devuelve [filas, ancho que ocupan, alto que ocupan]. Acomoda todo en el tamaño de la ventana: los íconos se agrandan o se achican hasta que entre. Cada fila lleva un
 // espacio elástico al final (si no, la fila más angosta le impone su ancho a toda la ventana). Sin texto en la ventana:
 // los rótulos ("Nivel 1", "Opción:") no se dibujan, cada grupo empieza en su fila y lo demás va en la ayuda del ícono.
 json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
@@ -155,16 +154,16 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
 
     // el mayor tamaño de ícono con el que entra todo
     int nGrupos = JsonGetLength( jBotones );
-    int nPorFila;
+    int nPorFila, nAlto;
     for( s = 80; s >= 14; s -= 2 ) {
-        nPorFila = FloatToInt( ( fAncho - 40.0 ) / IntToFloat( s + 7 ) );
+        nPorFila = FloatToInt( ( fAncho - 36.0 ) / IntToFloat( s + 7 ) );
         if( nPorFila < 1 )
             nPorFila = 1;
-        int nAlto = 100; // barra de título, márgenes y el botón de abajo
+        nAlto = 66; // barra de título y márgenes
         for( i = 0; i < nGrupos; i++ ) {
             int n = JsonGetLength( JsonArrayGet( jBotones, i ) );
             if( JsonArrayGet( jFijas, i ) != JsonNull() ) { // clases (hasta 3, tamaño fijo) y la casilla al lado
-                nAlto += fAncho - 40.0 < IntToFloat( n * 39 + 170 ) ? 72 : 40;
+                nAlto += fAncho - 36.0 < IntToFloat( n * 39 + 170 ) ? 72 : 40;
                 continue;
             }
             nAlto += ( ( n + nPorFila - 1 ) / nPorFila ) * ( s + 8 );
@@ -176,12 +175,23 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
         s = 14;
     float fLado = IntToFloat( s );
 
+    // ancho que ocupa lo dibujado (para ceñir la ventana después de estirarla)
+    int nAncho = 0;
+    for( i = 0; i < nGrupos; i++ ) {
+        int n = JsonGetLength( JsonArrayGet( jBotones, i ) );
+        int nFila = ( n > nPorFila ? nPorFila : n ) * ( s + 7 );
+        if( JsonArrayGet( jFijas, i ) != JsonNull() )
+            nFila = fAncho - 36.0 < IntToFloat( n * 39 + 170 ) ? 170 : n * 39 + 170;
+        if( nFila > nAncho )
+            nAncho = nFila;
+    }
+
     json jRes = JsonArray();
     for( i = 0; i < nGrupos; i++ ) {
         json jDelGrupo = JsonArrayGet( jBotones, i );
         json jCasilla = JsonArrayGet( jFijas, i );
         if( jCasilla != JsonNull() ) {
-            if( fAncho - 40.0 < IntToFloat( JsonGetLength( jDelGrupo ) * 39 + 170 ) ) { // no entra al lado: abajo
+            if( fAncho - 36.0 < IntToFloat( JsonGetLength( jDelGrupo ) * 39 + 170 ) ) { // no entra al lado: abajo
                 jRes = JsonArrayInsert( jRes, NuiRow( JsonArrayInsert( jDelGrupo, NuiSpacer() ) ) );
                 jDelGrupo = JsonArray();
             }
@@ -204,7 +214,7 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
             }
         }
     }
-    return jRes;
+    return JsonArrayInsert( JsonArrayInsert( JsonArrayInsert( JsonArray(), jRes ), JsonInt( nAncho + 36 ) ), JsonInt( nAlto ) );
 }
 
 // Filas de la ventana para una clase del juego. Devuelve [cabecera (jRoot con metamagia, niveles y radial), lista de conjuros].
