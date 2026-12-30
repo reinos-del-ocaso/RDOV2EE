@@ -29,7 +29,8 @@ void main()
     effect eKnockDown = EffectKnockdown();
     int nDamage;
     int nHD = GetHitDice(OBJECT_SELF);
-    int nDC = nHD / 2; // (12/2026) RDO: antes los dados de golpe enteros
+    // (12/2026) RDO: la mitad de la dificultad de las demas habilidades del dragon (antes los dados de golpe)
+    int nDC = (10 + nHD / 2 + GetAbilityModifier(ABILITY_CONSTITUTION)) / 2;
     effect eDam;
     effect eVis = EffectVisualEffect(VFX_IMP_PULSE_WIND);
     // Use a delay based on range,
