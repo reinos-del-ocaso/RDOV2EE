@@ -18,6 +18,15 @@ void main() {
         SetLocalInt( c, "RDOvisto", TRUE );
         SetLocalLocation( c, "RDOvistoLoc", GetLocation( o ) );
         SetLocalObject( c, "RDOinv", o );
+        // con el dato lo ven 6 s y atacan ya (rdo_ia_rastro); el que ya lo venia siguiendo sigue con lo suyo
+        if( !GetLocalInt( c, "RDOrastroOn" ) && GetStringLeft( GetLocalString( c, "AI_CUSTOM_AI_SCRIPT" ), 6 ) == "rdo_ia" &&
+            ( GetIsPC( o ) || GetIsPC( GetMaster( o ) ) ) ) {
+            SetLocalObject( c, "RDOrastroA", o );
+            SetLocalInt( c, "RDOrastroT", 0 );
+            SetLocalInt( c, "RDOrastroAli", TRUE );
+            SetLocalInt( c, "RDOrastroOn", TRUE );
+            DelayCommand( 0.1, ExecuteScript( "rdo_ia_rastro", c ) );
+        }
         if( !GetIsInCombat( c ) )
             ExecuteScript( "nw_c2_default3", c ); // que se ponga en marcha
     }

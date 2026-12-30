@@ -46,6 +46,8 @@ void main()
 
     // Set up objects.
     object oAttacker = GetLastAttacker();
+    SetLocalObject( OBJECT_SELF, "RDOrastroDe", oAttacker );
+    ExecuteScript( "rdo_ia_rastro", OBJECT_SELF );
     object oWeapon = GetLastWeaponUsed(oAttacker);
     int iMode = GetLastAttackMode(oAttacker);       // Currently unused
     int iAttackType = GetLastAttackType(oAttacker);
