@@ -410,6 +410,15 @@ int IA_costoCruzar( int i, int nPega, object o ) {
     return nDano * GetMaxHitPoints() / ( nVida > 0 ? nVida : 1 ) + nPierde;
 }
 
+// Mientras esquiva caminando vuelve a mirar cada segundo (rdo_ia_paso), sin esperar a su turno
+void IA_pasos( object o ) {
+    SetLocalObject( OBJECT_SELF, "RDOpasoA", o );
+    if( GetLocalInt( OBJECT_SELF, "RDOpasoP" ) )
+        return;
+    SetLocalInt( OBJECT_SELF, "RDOpasoP", TRUE );
+    DelayCommand( 1.0, ExecuteScript( "rdo_ia_paso", OBJECT_SELF ) );
+}
+
 // Elige ante la zona i. fDesvio = metros de mas si se la rodea (negativo: el blanco esta adentro, no se puede).
 // Devuelve 0 = cruza (sigue como si no hubiera zona), 1 = turno resuelto aca, 2 = de lejos con conjuros (su perfil).
 int IA_anteZona( object o, int i, location lPunto, float fDesvio ) {
@@ -474,6 +483,8 @@ int IA_anteZona( object o, int i, location lPunto, float fDesvio ) {
     ActionMoveToLocation( lPunto, TRUE );
     if( d == 3 && !bDentro && GetLocalInt( OBJECT_SELF, "RDOzDos" ) ) // segundo tramo del rodeo
         ActionMoveToLocation( GetLocalLocation( OBJECT_SELF, "RDOzSig" ), TRUE );
+    if( d == 3 && !bDentro )
+        IA_pasos( o );
     return 1;
 }
 
@@ -508,6 +519,7 @@ int IA_zona( object o ) {
                     continue;
                 ClearAllActions();
                 ActionMoveToLocation( Location( oArea, a + f * ( fLadoA * ( fFondo + 2.0 ) - ax ), 0.0 ), TRUE );
+                IA_pasos( o );
                 return TRUE;
             }
             if( fabs( bx ) <= fFondo + 0.5 && fabs( by ) <= fAncho + 0.5 ) { // el blanco esta adentro
@@ -534,6 +546,7 @@ int IA_zona( object o ) {
                 continue;
             ClearAllActions();
             ActionMoveToLocation( Location( oArea, c + VectorNormalize( a - c ) * ( r + 2.0 ), 0.0 ), TRUE );
+            IA_pasos( o );
             return TRUE;
         }
         if( VectorMagnitude( b - c ) <= r ) { // el blanco esta adentro
@@ -974,6 +987,8 @@ int IA_zonaBuscando( location lDest ) {
         if( VectorMagnitude( a - c ) <= r ) {
             ClearAllActions();
             ActionMoveToLocation( lBorde, TRUE );
+            SetLocalLocation( OBJECT_SELF, "RDOpasoL", lDest );
+            IA_pasos( OBJECT_INVALID );
             return TRUE;
         }
         if( VectorMagnitude( b - c ) <= r ) { // lo que busca esta adentro
@@ -1023,6 +1038,8 @@ int IA_zonaBuscando( location lDest ) {
         ClearAllActions();
         ActionMoveToLocation( Location( oArea, c + lado * ( r + 2.0 ), 0.0 ), TRUE );
         ActionMoveToLocation( lDest, TRUE );
+        SetLocalLocation( OBJECT_SELF, "RDOpasoL", lDest );
+        IA_pasos( OBJECT_INVALID );
         return TRUE;
     }
     return FALSE;
@@ -1061,8 +1078,12 @@ void IA_buscar() {
         return;
     }
     DeleteLocalInt( OBJECT_SELF, "RDOvisto" ); // se va una vez; si no hay nada, deja de buscar
-    if( IA_zonaBuscando( l ) )
+    if( IA_zonaBuscando( l ) ) {
+        // un area le corta el paso: no se olvida, asi cuando desaparece sigue (antes quedaba parada para siempre)
+        SetLocalInt( OBJECT_SELF, "RDOvisto", TRUE );
+        SetLocalLocation( OBJECT_SELF, "RDOvistoLoc", l );
         return;
+    }
     ClearAllActions();
     // casi siempre ya lo tiene puesto (son buffs largos); si no, se lo echa antes de ir
     if( !GetHasSpellEffect( SPELL_TRUE_SEEING ) && !GetHasSpellEffect( SPELL_SEE_INVISIBILITY ) ) {

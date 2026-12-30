@@ -58,4 +58,6 @@ void main() {
     SetLocalInt( OBJECT_SELF, "RDOiaEsp", s );
     DelayCommand( 4.0, IA_soltar( s ) );
     SetLocalInt( OBJECT_SELF, "RDOsaliendo", TRUE );
+    SetLocalLocation( OBJECT_SELF, "RDOpasoL", GetLocation( OBJECT_SELF ) );
+    IA_pasos( oBlanco );
 }
