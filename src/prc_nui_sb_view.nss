@@ -88,6 +88,13 @@ void main()
         NuiDestroy(OBJECT_SELF, nPreviousToken);
     }
 
+    // (12/2026) sin clases con libro propio no se abre una ventana vacia
+    if (JsonGetLength(GetSupportedNUISpellbookClasses(OBJECT_SELF)) == 0)
+    {
+        SendMessageToPC(OBJECT_SELF, "No tenés ninguna clase que use este libro de conjuros.");
+        return;
+    }
+
     json jRoot = JsonArray();
     json jRow = CreateSpellBookClassButtons();
     jRoot = JsonArrayInsert(jRoot, jRow);
