@@ -353,7 +353,9 @@ void HenchmenCombatRound(object oIntruder)
         if (iHaveMaster && GetLocalInt(OBJECT_SELF, "merc"))
         {
             SetLocalObject(OBJECT_SELF, "RDOhBlanco", GetIsObjectValid(oIntruder) ? oIntruder : oNearestTarget);
-            ExecuteScript("rdo_ia_hench", OBJECT_SELF);
+            // demorado: la ronda de BioWare ya gasta mucho y juntos dan TOO MANY INSTRUCTIONS
+            SetLocalInt(OBJECT_SELF, "RDOhSin", GetLocalInt(OBJECT_SELF, "X2_L_STOPCASTING") == 10);
+            DelayCommand(0.0, ExecuteScript("rdo_ia_hench", OBJECT_SELF));
         }
         else
             DetermineCombatRound(oIntruder);
