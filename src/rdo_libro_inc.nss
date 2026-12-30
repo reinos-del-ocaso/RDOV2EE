@@ -128,12 +128,11 @@ json RDO_libroTitulo( string sTexto ) {
 }
 
 // Acomoda todo en el tamaño de la ventana: los íconos se agrandan o se achican hasta que entre. Cada fila lleva un
-// espacio elástico al final (si no, la fila más angosta le impone su ancho a toda la ventana).
+// espacio elástico al final (si no, la fila más angosta le impone su ancho a toda la ventana). Sin texto en la ventana:
+// los rótulos ("Nivel 1", "Opción:") no se dibujan, cada grupo empieza en su fila y lo demás va en la ayuda del ícono.
 json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
-    json jTitulos = JsonArray();  // por grupo: su título ("" sin título)
     json jBotones = JsonArray();  // por grupo: sus botones; un grupo sin botones es una fila que va tal cual
     json jFijas = JsonArray();
-    string sTitulo = "";
     int i, j, s;
     for( i = 0; i < JsonGetLength( jFilas ); i++ ) {
         json jFila = JsonArrayGet( jFilas, i );
@@ -143,19 +142,15 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
         for( j = 0; j < JsonGetLength( jHijos ); j++ ) {
             json jHijo = JsonArrayGet( jHijos, j );
             string sTipo = JsonGetString( JsonObjectGet( jHijo, "type" ) );
-            if( sTipo == "label" )
-                sTitulo = JsonGetString( JsonObjectGet( jHijo, "value" ) );
-            else if( FindSubString( sTipo, "button" ) >= 0 )
+            if( FindSubString( sTipo, "button" ) >= 0 )
                 jDelGrupo = JsonArrayInsert( jDelGrupo, jHijo );
             else if( sTipo == "check" )
                 bFija = TRUE;
         }
         if( !bFija && !JsonGetLength( jDelGrupo ) )
-            continue; // solo un título: es el del grupo que viene
-        jTitulos = JsonArrayInsert( jTitulos, JsonString( sTitulo ) );
+            continue; // solo un rótulo
         jBotones = JsonArrayInsert( jBotones, jDelGrupo );
         jFijas = JsonArrayInsert( jFijas, bFija ? jFila : JsonNull() );
-        sTitulo = "";
     }
 
     // el mayor tamaño de ícono con el que entra todo
@@ -168,8 +163,6 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
         int nAlto = 100; // barra de título, márgenes y el botón de abajo
         for( i = 0; i < nGrupos; i++ ) {
             int n = JsonGetLength( JsonArrayGet( jBotones, i ) );
-            if( JsonGetString( JsonArrayGet( jTitulos, i ) ) != "" )
-                nAlto += 24;
             nAlto += n ? ( ( n + nPorFila - 1 ) / nPorFila ) * ( s + 8 ) : 32;
         }
         if( nAlto <= FloatToInt( fAlto ) )
@@ -181,10 +174,6 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
 
     json jRes = JsonArray();
     for( i = 0; i < nGrupos; i++ ) {
-        string sT = JsonGetString( JsonArrayGet( jTitulos, i ) );
-        if( sT != "" )
-            jRes = JsonArrayInsert( jRes, NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(),
-                JsonArrayGet( JsonObjectGet( RDO_libroTitulo( sT ), "children" ), 0 ) ), NuiSpacer() ) ) );
         json jDelGrupo = JsonArrayGet( jBotones, i );
         if( !JsonGetLength( jDelGrupo ) ) {
             json jFija = JsonArrayGet( jFijas, i );
@@ -346,7 +335,7 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
             jFila = JsonArray();
             jFila = JsonArrayInsert( jFila, NuiHeight( NuiWidth( NuiLabel( JsonString( "Espontáneo:" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 90.0 ), 38.0 ) );
             jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ),
-                Get2DACache( "spells", "IconResRef", nConjuro ), RDO_libroNombre( nConjuro, 0 ) + "  " + IntToString( nLibres ), nLibres > 0 ) );
+                Get2DACache( "spells", "IconResRef", nConjuro ), RDO_libroNombre( nConjuro, 0 ) + " (espontáneo)  " + IntToString( nLibres ), nLibres > 0 ) );
             jDatos = JsonArrayInsert( jDatos, jDato );
             jLista = JsonArrayInsert( jLista, NuiRow( jFila ) );
         }
