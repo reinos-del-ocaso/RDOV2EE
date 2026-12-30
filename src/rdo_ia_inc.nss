@@ -1094,6 +1094,20 @@ int IA_hayMelee( object o ) {
     return FALSE;
 }
 
+// (12/2026) Perdio a un jugador y no se queda quieta: 30 s buscandolo alrededor de l (rdo_ia_rastreo)
+void IA_rastrear( object o, location l ) {
+    if( !GetIsObjectValid( o ) || GetIsDead( o ) || !( GetIsPC( o ) || GetIsPC( GetMaster( o ) ) ) || IA_sinMente() ||
+        ( GetLocalInt( OBJECT_SELF, "RDOdragon" ) && GetCurrentHitPoints() >= GetMaxHitPoints() * 9 / 10 ) ) // ni lo rasco
+        return;
+    SetLocalObject( OBJECT_SELF, "RDObuscaA", o );
+    SetLocalLocation( OBJECT_SELF, "RDObuscaL", l );
+    SetLocalInt( OBJECT_SELF, "RDObuscaT", 0 );
+    if( !GetLocalInt( OBJECT_SELF, "RDObusca" ) ) {
+        SetLocalInt( OBJECT_SELF, "RDObusca", TRUE );
+        DelayCommand( 3.0, ExecuteScript( "rdo_ia_rastreo", OBJECT_SELF ) );
+    }
+}
+
 void IA_buscar() {
     // cerca (sin caminar casi) se le pega aunque no se lo vea, si sabe que esta: se lo avisaron, lo ataco o lo vio.
     // Vale para arqueros (disparan); el 50% de ocultacion lo pone el juego.
@@ -1114,6 +1128,8 @@ void IA_buscar() {
         ExecuteScript( "rdo_ia_aviso", OBJECT_SELF ); // que vengan los demas
         return;
     }
+    if( GetLocalInt( OBJECT_SELF, "RDObusca" ) ) // ya lo esta rastreando: no le pisa el camino
+        return;
     object o = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, 1,
                                    CREATURE_TYPE_PERCEPTION, PERCEPTION_HEARD );
     location l;
@@ -1127,7 +1143,8 @@ void IA_buscar() {
             IA_sinSalida( GetLastDamager() );
         return;
     }
-    DeleteLocalInt( OBJECT_SELF, "RDOvisto" ); // se va una vez; si no hay nada, deja de buscar
+    DeleteLocalInt( OBJECT_SELF, "RDOvisto" ); // va a donde lo vio; despues sigue rastreando
+    IA_rastrear( GetIsObjectValid( o ) ? o : oInv, l );
     if( IA_zonaBuscando( l ) ) {
         // un area le corta el paso: no se olvida, asi cuando desaparece sigue (antes quedaba parada para siempre)
         SetLocalInt( OBJECT_SELF, "RDOvisto", TRUE );
