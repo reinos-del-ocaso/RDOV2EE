@@ -240,6 +240,33 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
     return JsonArrayInsert( JsonArrayInsert( JsonArrayInsert( JsonArray(), jRes ), JsonInt( nAncho + 36 ) ), JsonInt( nAlto ) );
 }
 
+// (12/2026) Conocidos de un espontaneo que van en este nivel: con una metamagia elegida, los que la admiten pasan al
+// nivel del espacio que gastan; los que no, quedan en el suyo (oscurecidos).
+json RDO_libroConocidos( object oPC, int nClase, int nNivel ) {
+    int nMeta = GetLocalInt( oPC, RDO_LIBRO_META );
+    int nSube = nMeta == METAMAGIC_QUICKEN ? 4 : nMeta == METAMAGIC_MAXIMIZE ? 3 : nMeta == METAMAGIC_EMPOWER ? 2 : nMeta ? 1 : 0;
+    json j = JsonArray();
+    int nBase, i;
+    for( nBase = 0; nBase <= 9; nBase++ ) {
+        if( nBase != nNivel && nBase != nNivel - nSube )
+            continue;
+        for( i = 0; i < GetKnownSpellCount( oPC, nClase, nBase ); i++ ) {
+            int nConjuro = GetKnownSpellId( oPC, nClase, nBase, i );
+            int nVa = nMeta && nBase + nSube <= 9 && ( HexToInt( Get2DACache( "spells", "MetaMagic", nConjuro ) ) & nMeta ) ?
+                      nBase + nSube : nBase;
+            if( nVa == nNivel )
+                j = JsonArrayInsert( j, JsonInt( nConjuro ) );
+        }
+    }
+    return j;
+}
+
+int RDO_libroEnNivel( object oPC, int nClase, int nNivel ) {
+    if( RDO_libroEspontaneo( nClase ) )
+        return JsonGetLength( RDO_libroConocidos( oPC, nClase, nNivel ) );
+    return RDO_libroCantidad( oPC, nClase, nNivel );
+}
+
 // Filas de la ventana para una clase del juego. Devuelve [cabecera (jRoot con metamagia, niveles y radial), lista de conjuros].
 json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
     int i, j;
@@ -263,16 +290,16 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
     // niveles
     int bAgrupar = GetLocalInt( oPC, RDO_LIBRO_AGRUPAR );
     int nSel = GetLocalInt( oPC, PRC_SPELLBOOK_SELECTED_CIRCLE_VAR );
-    if( !RDO_libroCantidad( oPC, nClase, nSel ) ) {
+    if( !RDO_libroEnNivel( oPC, nClase, nSel ) ) {
         nSel = 0;
-        while( nSel < 9 && !RDO_libroCantidad( oPC, nClase, nSel ) )
+        while( nSel < 9 && !RDO_libroEnNivel( oPC, nClase, nSel ) )
             nSel++;
         SetLocalInt( oPC, PRC_SPELLBOOK_SELECTED_CIRCLE_VAR, nSel );
     }
     if( !bAgrupar ) {
         json jNiveles = JsonArray();
         for( i = 0; i <= 9; i++ ) {
-            if( !RDO_libroCantidad( oPC, nClase, i ) )
+            if( !RDO_libroEnNivel( oPC, nClase, i ) )
                 continue;
             json jBoton = NuiId( NuiButtonImage( JsonString( GetSpellLevelIcon( i ) ) ), PRC_SPELLBOOK_NUI_CIRCLE_BUTTON_BASEID + IntToString( i ) );
             jBoton = NuiTooltip( NuiHeight( NuiWidth( jBoton, 42.0 ), 42.0 ), JsonString( GetSpellLevelToolTip( i ) ) );
@@ -288,7 +315,8 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
     int nPorFila = RDO_libroPorFila( oPC );
     int nNivel;
     for( nNivel = bAgrupar ? 0 : nSel; nNivel <= ( bAgrupar ? 9 : nSel ); nNivel++ ) {
-        int nCant = RDO_libroCantidad( oPC, nClase, nNivel );
+        json jConocidos = RDO_libroEspontaneo( nClase ) ? RDO_libroConocidos( oPC, nClase, nNivel ) : JsonArray();
+        int nCant = RDO_libroEspontaneo( nClase ) ? JsonGetLength( jConocidos ) : RDO_libroCantidad( oPC, nClase, nNivel );
         if( !nCant )
             continue;
         // conjuros del nivel y sus usos [listos, total]
@@ -297,7 +325,7 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
         for( i = 0; i < nCant; i++ ) {
             int nConjuro, nMeta, nDom, nListos, nTotal;
             if( RDO_libroEspontaneo( nClase ) ) {
-                nConjuro = GetKnownSpellId( oPC, nClase, nNivel, i );
+                nConjuro = JsonGetInt( JsonArrayGet( jConocidos, i ) );
                 nMeta = GetLocalInt( oPC, RDO_LIBRO_META );
                 nDom = 0;
                 nListos = GetSpellUsesLeft( oPC, nClase, nConjuro, nMeta );
