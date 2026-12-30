@@ -321,7 +321,9 @@ int IA_mejor( object o, int nPiso, int nEscudo ) {
             nDano -= nSobra;
             if( gArea ) // en un area lo que sobra en uno le sirve contra los otros
                 nSobra = 0;
-            int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - nSobra / 4 - ( gNivel + 2 * bPot ) * 3;
+            // la ranura cuesta 3 por nivel, y 5 mas por cada nivel sobre el 3: las altas se cuidan
+            int nRanura = gNivel + 2 * bPot;
+            int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - nSobra / 4 - nRanura * 3 - ( nRanura > 3 ? ( nRanura - 3 ) * 5 : 0 );
             nValor = IA_rebaja( nValor, nSpell, o ) * nAzar / 100;
             if( nValor > nValorMejor ) {
                 nValorMejor = nValor;
