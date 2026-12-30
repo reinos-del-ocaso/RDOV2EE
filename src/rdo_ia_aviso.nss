@@ -4,7 +4,9 @@
 
 void main() {
     object o = GetLocalObject( OBJECT_SELF, "RDOavisoA" );
-    if( !GetIsObjectValid( o ) )
+    // solo avisa el que lo tiene a melee: de lejos o con arma de rango no se sabe donde esta, y hasta entonces lo buscan
+    if( !GetIsObjectValid( o ) || GetDistanceBetween( OBJECT_SELF, o ) > 3.0 ||
+        GetWeaponRanged( GetItemInSlot( INVENTORY_SLOT_RIGHTHAND ) ) )
         return;
     // avisan todos, animales incluidos; la voz es solo de los que hablan
     if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) > 2 && !GetLocalInt( OBJECT_SELF, "RDOaviso" ) ) { // el grito a lo sumo cada 18 s; avisar, siempre
@@ -25,7 +27,7 @@ void main() {
         SetLocalInt( c, "RDOvisto", TRUE );
         SetLocalLocation( c, "RDOvistoLoc", GetLocation( o ) );
         SetLocalObject( c, "RDOinv", o );
-        // con el dato lo siguen 6 s y atacan ya (rdo_ia_rastro); el que ya lo venia siguiendo sigue con lo suyo
+        // con el dato lo siguen 3 s y atacan ya (rdo_ia_rastro); el que ya lo venia siguiendo sigue con lo suyo
         if( !GetLocalInt( c, "RDOrastroOn" ) && GetStringLeft( GetLocalString( c, "AI_CUSTOM_AI_SCRIPT" ), 6 ) == "rdo_ia" &&
             ( GetIsPC( o ) || GetIsPC( GetMaster( o ) ) ) ) {
             SetLocalObject( c, "RDOrastroA", o );

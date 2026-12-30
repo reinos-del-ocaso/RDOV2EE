@@ -137,7 +137,7 @@ json RDO_libroTitulo( string sTexto ) {
 // Devuelve [filas, ancho que ocupan, alto que ocupan]. Acomoda todo en el tamaño de la ventana: los íconos se agrandan o se achican hasta que entre. Cada fila lleva un
 // espacio elástico al final (si no, la fila más angosta le impone su ancho a toda la ventana). Sin texto en la ventana:
 // los rótulos ("Nivel 1", "Opción:") no se dibujan, cada grupo empieza en su fila y lo demás va en la ayuda del ícono.
-json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
+json RDO_libroAjustar( json jFilas, float fAncho, float fAlto, int nCols = 0 ) {
     json jBotones = JsonArray();  // por grupo: sus botones; un grupo sin botones es una fila que va tal cual
     json jFijas = JsonArray();    // por grupo: la casilla que va a la derecha de sus botones (la fila de las clases)
     int i, j, s = 14;
@@ -149,7 +149,7 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
         for( j = 0; j < JsonGetLength( jHijos ); j++ ) {
             json jHijo = JsonArrayGet( jHijos, j );
             string sTipo = JsonGetString( JsonObjectGet( jHijo, "type" ) );
-            if( FindSubString( sTipo, "button" ) >= 0 )
+            if( FindSubString( sTipo, "button" ) >= 0 || sTipo == "spacer" ) // un espacio guarda un lugar vacio
                 jDelGrupo = JsonArrayInsert( jDelGrupo, jHijo );
             else if( sTipo == "check" )
                 jCasilla = jHijo;
@@ -178,7 +178,7 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
                     nAlto += fAncho - 36.0 < IntToFloat( n * 39 + 170 ) ? 72 : 40;
                     continue;
                 }
-                if( !bParte && n > nPorFila )
+                if( !bParte && ( n > nPorFila || nCols > nPorFila ) )
                     bEntra = FALSE;
                 nAlto += ( ( n + nPorFila - 1 ) / nPorFila ) * ( s + 8 ) + ( bParte ? 10 : 0 );
             }
@@ -197,7 +197,7 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
     float fLado = IntToFloat( s );
 
     // ancho que ocupa lo dibujado (para ceñir la ventana después de estirarla)
-    int nAncho = 0;
+    int nAncho = ( nCols > nPorFila ? nPorFila : nCols ) * ( s + 7 );
     for( i = 0; i < nGrupos; i++ ) {
         int n = JsonGetLength( JsonArrayGet( jBotones, i ) );
         int nFila = ( n > nPorFila ? nPorFila : n ) * ( s + 7 );
@@ -240,25 +240,41 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
     return JsonArrayInsert( JsonArrayInsert( JsonArrayInsert( JsonArray(), jRes ), JsonInt( nAncho + 36 ) ), JsonInt( nAlto ) );
 }
 
-// (12/2026) Conocidos de un espontaneo que van en este nivel: con una metamagia elegida, los que la admiten pasan al
-// nivel del espacio que gastan; los que no, quedan en el suyo (oscurecidos).
+int RDO_libroSube( int nMeta ) { // niveles de espacio que suma la metamagia
+    return nMeta == METAMAGIC_QUICKEN ? 4 : nMeta == METAMAGIC_MAXIMIZE ? 3 : nMeta == METAMAGIC_EMPOWER ? 2 : nMeta ? 1 : 0;
+}
+
+int RDO_libroNivelMax( object oPC, int nClase ) { // el nivel mas alto que conoce
+    int n = 9;
+    while( n > 0 && !GetKnownSpellCount( oPC, nClase, n ) )
+        n--;
+    return n;
+}
+
+// (12/2026) Conocidos de un espontaneo que van en este nivel: con una metamagia elegida, solo los que la admiten y
+// llegan a un nivel que tiene, en el nivel del espacio que gastan; los demas no se muestran.
 json RDO_libroConocidos( object oPC, int nClase, int nNivel ) {
     int nMeta = GetLocalInt( oPC, RDO_LIBRO_META );
-    int nSube = nMeta == METAMAGIC_QUICKEN ? 4 : nMeta == METAMAGIC_MAXIMIZE ? 3 : nMeta == METAMAGIC_EMPOWER ? 2 : nMeta ? 1 : 0;
+    int nBase = nNivel - RDO_libroSube( nMeta ), i;
     json j = JsonArray();
-    int nBase, i;
-    for( nBase = 0; nBase <= 9; nBase++ ) {
-        if( nBase != nNivel && nBase != nNivel - nSube )
-            continue;
-        for( i = 0; i < GetKnownSpellCount( oPC, nClase, nBase ); i++ ) {
-            int nConjuro = GetKnownSpellId( oPC, nClase, nBase, i );
-            int nVa = nMeta && nBase + nSube <= 9 && ( HexToInt( Get2DACache( "spells", "MetaMagic", nConjuro ) ) & nMeta ) ?
-                      nBase + nSube : nBase;
-            if( nVa == nNivel )
-                j = JsonArrayInsert( j, JsonInt( nConjuro ) );
-        }
+    if( nBase < 0 || nNivel > RDO_libroNivelMax( oPC, nClase ) )
+        return j;
+    for( i = 0; i < GetKnownSpellCount( oPC, nClase, nBase ); i++ ) {
+        int nConjuro = GetKnownSpellId( oPC, nClase, nBase, i );
+        if( !nMeta || ( HexToInt( Get2DACache( "spells", "MetaMagic", nConjuro ) ) & nMeta ) )
+            j = JsonArrayInsert( j, JsonInt( nConjuro ) );
     }
     return j;
+}
+
+// La fila mas larga sin metamagia (con una nunca es mas larga): el tamanio de los iconos se calcula con esa, asi no
+// cambia al elegirla.
+int RDO_libroColumnas( object oPC, int nClase ) {
+    int i, nCols = 0;
+    for( i = 0; i <= 9; i++ )
+        if( GetKnownSpellCount( oPC, nClase, i ) > nCols )
+            nCols = GetKnownSpellCount( oPC, nClase, i );
+    return nCols;
 }
 
 int RDO_libroEnNivel( object oPC, int nClase, int nNivel ) {
@@ -284,6 +300,7 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
         }
         if( JsonGetLength( jFila ) )
             jRoot = JsonArrayInsert( jRoot, NuiRow( jFila ) );
+        SetLocalInt( oPC, "RDOLibroCols", RDO_libroColumnas( oPC, nClase ) );
     } else
         DeleteLocalInt( oPC, RDO_LIBRO_META );
 
@@ -299,8 +316,11 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
     if( !bAgrupar ) {
         json jNiveles = JsonArray();
         for( i = 0; i <= 9; i++ ) {
-            if( !RDO_libroEnNivel( oPC, nClase, i ) )
+            if( !RDO_libroEnNivel( oPC, nClase, i ) ) {
+                if( RDO_libroEspontaneo( nClase ) && i <= RDO_libroNivelMax( oPC, nClase ) )
+                    jNiveles = JsonArrayInsert( jNiveles, NuiHeight( NuiWidth( NuiSpacer(), 42.0 ), 42.0 ) );
                 continue;
+            }
             json jBoton = NuiId( NuiButtonImage( JsonString( GetSpellLevelIcon( i ) ) ), PRC_SPELLBOOK_NUI_CIRCLE_BUTTON_BASEID + IntToString( i ) );
             jBoton = NuiTooltip( NuiHeight( NuiWidth( jBoton, 42.0 ), 42.0 ), JsonString( GetSpellLevelToolTip( i ) ) );
             if( i != nSel )
@@ -317,8 +337,12 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
     for( nNivel = bAgrupar ? 0 : nSel; nNivel <= ( bAgrupar ? 9 : nSel ); nNivel++ ) {
         json jConocidos = RDO_libroEspontaneo( nClase ) ? RDO_libroConocidos( oPC, nClase, nNivel ) : JsonArray();
         int nCant = RDO_libroEspontaneo( nClase ) ? JsonGetLength( jConocidos ) : RDO_libroCantidad( oPC, nClase, nNivel );
-        if( !nCant )
+        if( !nCant ) {
+            if( bAgrupar && RDO_libroEspontaneo( nClase ) && nNivel <= RDO_libroNivelMax( oPC, nClase ) &&
+                ( nNivel || GetKnownSpellCount( oPC, nClase, 0 ) ) )
+                jLista = JsonArrayInsert( jLista, NuiRow( JsonArrayInsert( JsonArray(), NuiSpacer() ) ) );
             continue;
+        }
         // conjuros del nivel y sus usos [listos, total]
         json jDelNivel = JsonArray();
         json jUsos = JsonArray();
@@ -374,12 +398,7 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
             string sAyuda = RDO_libroNombre( nConjuro, JsonGetInt( JsonArrayGet( jDato, 1 ) ) ) + "  " + IntToString( nListos );
             if( nTotal >= 0 )
                 sAyuda += "/" + IntToString( nTotal );
-            // (12/2026) con una metamagia elegida, los conjuros que no la admiten se oscurecen
-            int nElegida = GetLocalInt( oPC, RDO_LIBRO_META );
-            int bSirve = !nElegida || ( HexToInt( Get2DACache( "spells", "MetaMagic", nConjuro ) ) & nElegida );
-            if( !bSirve )
-                sAyuda += "  (no admite esa metamagia)";
-            jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ), Get2DACache( "spells", "IconResRef", nConjuro ), sAyuda, nListos > 0 && bSirve ) );
+            jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ), Get2DACache( "spells", "IconResRef", nConjuro ), sAyuda, nListos > 0 ) );
             jDatos = JsonArrayInsert( jDatos, jDato );
             if( JsonGetLength( jFila ) >= nPorFila ) {
                 jLista = JsonArrayInsert( jLista, NuiRow( jFila ) );
