@@ -15,6 +15,8 @@
 #include "ReglasDeLaCasa"
 #include "Mod_inc"
 #include "inc_ca_arma"
+#include "prc_inc_skin"
+#include "prc_ipfeat_const"
 
 
 int tieneEfectoPolymorph( object creature ) {
@@ -77,7 +79,13 @@ void main() {
                      (GetHasFeat(FEAT_IMPROVED_INITIATIVE, oPC) && (Item_GetIsMeleeWeapon(oItem) || Item_GetIsRangedWeapon(oItem)))
                    )
                 )
-            ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectCutsceneParalyze(), oPC, 6.0);
+            {
+                // (12/2026) Pierde sus acciones pero no la Destreza en la CA: Esquiva prodigiosa en la piel mientras dura
+                ExecuteScript("rdo_esquiva_lim", oPC);
+                AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyBonusFeat(IP_CONST_FEAT_UNCANNY_DODGE1), GetPCSkin(oPC), 6.0);
+                ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectCutsceneParalyze(), oPC, 6.0);
+                DelayCommand(6.0, ExecuteScript("rdo_esquiva_lim", oPC));
+            }
         }
 
         if ((GetLocalInt(oPC, ESTADO_INVENTARIO_REDUCIDO) == INVENTARIO_REDUCIDO_ACTIVADO) && (GetLocalInt(GetArea(oPC), "puede") != 1))

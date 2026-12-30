@@ -276,6 +276,7 @@ int RDO_dormirInterrumpido( object oPC ) {
 
 void main() {
     object oPC = GetLastPCRested();
+    ExecuteScript("rdo_esquiva_lim", oPC); // (12/2026)
 
     // Control de posibles bugs de invulnerabilidad
     if (GetPlotFlag(oPC)==TRUE && !GetIsDM(oPC)) {

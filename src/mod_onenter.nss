@@ -44,6 +44,7 @@ void darVaritas( object oDM );
 void main()
 {
     object oPC  = GetEnteringObject();
+    DelayCommand(1.0, ExecuteScript("rdo_esquiva_lim", oPC)); // (12/2026) resto de la esquiva temporal
     // (12/2026) Racionador de oro eliminado: se destruye el que ya tengan los jugadores. La lista de mercenarios preferidos que guardaba
     // (clave "MSmp") no se migra: los mercenarios desaparecen al reiniciar, solo sirve para reconexiones y ahora vive en el propio PJ.
     object oRacionador = GetItemPossessedBy( oPC, "cib_oro_racionad" );
