@@ -53,6 +53,8 @@ void IMP_vigilar( location lInicio, int nPulso, int nSeq, int nDC, int nPenetra,
         FloatingTextStringOnCreature( "Pierdes la concentración y la implosión se detiene.", OBJECT_SELF, FALSE );
         return;
     }
+    if( nPulso % 4 == 1 && GetIsPC( OBJECT_SELF ) ) // de rodillas, como en la Tormenta de venganza
+        PlayAnimation( ANIMATION_LOOPING_MEDITATE, 1.0, 6.0 );
     if( nPulso % 4 == 0 )
         IMP_matar( IMP_siguiente( nSeq, fAlcance ), nSeq, nDC, nPenetra );
     if( nPulso < 12 )
@@ -84,7 +86,6 @@ void main()
     // un conjuro hostil deja al PJ atacando solo, y eso cortaria la concentracion
     if( GetIsPC( OBJECT_SELF ) ) {
         DelayCommand( 0.2, ClearAllActions( TRUE ) );
-        DelayCommand( 0.3, ActionPlayAnimation( ANIMATION_LOOPING_MEDITATE, 1.0, 18.0 ) );
         FloatingTextStringOnCreature( "Te concentras en la implosión: quédate quieto para que siga.", OBJECT_SELF, FALSE );
     }
     DelayCommand( 1.0, IMP_vigilar( lInicio, 1, nSeq, nDC, nPenetra, fAlcance ) );
