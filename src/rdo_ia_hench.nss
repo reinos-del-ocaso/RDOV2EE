@@ -69,6 +69,8 @@ int H_magia( object o ) {
     float f = GetLocalFloat( OBJECT_SELF, "NewHenchChallenge" );
     int nModo = f <= -4.0 ? 3 : f < 0.0 ? 2 : f >= 2.0 ? 0 : 1;
     SetLocalInt( OBJECT_SELF, "RDOnoAliados", nModo < 3 );
+    SetLocalInt( OBJECT_SELF, "RDOreservar", nModo < 3 ); // cuenta lo que hace el grupo
+    SetLocalInt( OBJECT_SELF, "RDOtodo", nModo == 3 );
 
     int nContra = GetLocalInt( OBJECT_SELF, "RDOcontra" ); // 1 arcanos, 2 divinos
     if( ( nContra == 1 && IA_nivelDe( o, CLASS_TYPE_WIZARD, CLASS_TYPE_SORCERER, CLASS_TYPE_BARD ) ) ||
