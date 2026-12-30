@@ -1061,8 +1061,12 @@ void IA_buscar() {
         return;
     }
     DeleteLocalInt( OBJECT_SELF, "RDOvisto" ); // se va una vez; si no hay nada, deja de buscar
-    if( IA_zonaBuscando( l ) )
+    if( IA_zonaBuscando( l ) ) {
+        // un area le corta el paso: no se olvida, asi cuando desaparece sigue (antes quedaba parada para siempre)
+        SetLocalInt( OBJECT_SELF, "RDOvisto", TRUE );
+        SetLocalLocation( OBJECT_SELF, "RDOvistoLoc", l );
         return;
+    }
     ClearAllActions();
     // casi siempre ya lo tiene puesto (son buffs largos); si no, se lo echa antes de ir
     if( !GetHasSpellEffect( SPELL_TRUE_SEEING ) && !GetHasSpellEffect( SPELL_SEE_INVISIBILITY ) ) {
