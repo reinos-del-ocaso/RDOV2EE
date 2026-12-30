@@ -745,6 +745,8 @@ void CIB_onAcquire( object acquiredItem, int acquiredAmount, object acquiredFrom
         else {
             FloatingTextStringOnCreature( "Advertencia: El oro nativo del juego no es válido. Use la herramienta para racionar el oro.", acquiredBy, FALSE );
             AssignCommand( acquiredBy, TakeGoldFromCreature( acquiredAmount, acquiredBy, TRUE ) );
+            // (12/2026) se anota: si era lo devuelto por un intercambio cancelado, rdo_ev_trade lo repone
+            SetLocalInt( acquiredBy, "RDOoroQuitado", GetLocalInt( acquiredBy, "RDOoroQuitado" ) + acquiredAmount );
         }
 
     } // end of else if( GetIsPC( acquiredBy ) )
