@@ -27,6 +27,16 @@ void main()
     // (12/2026) PRC8 anulaba Provocar y Parar a todos; aca se usan. El 0 quita la penalizacion ya puesta.
     SetCompositeBonus(oSkin, "DieDieDie_Taunt", 0, ITEM_PROPERTY_DECREASED_SKILL_MODIFIER, SKILL_TAUNT);
     SetCompositeBonus(oSkin, "DieDieDie_Parry", 0, ITEM_PROPERTY_DECREASED_SKILL_MODIFIER, SKILL_PARRY);
+    // (12/2026) lo anterior no quita nada si el PRC ya borro su variable local y la penalizacion quedo en la piel:
+    // se borra directamente toda resta grande (la de PRC8 era de 50) de Provocar y Parar.
+    itemproperty ipResta = GetFirstItemProperty(oSkin);
+    while (GetIsItemPropertyValid(ipResta)) {
+        if (GetItemPropertyType(ipResta) == ITEM_PROPERTY_DECREASED_SKILL_MODIFIER
+            && (GetItemPropertySubType(ipResta) == SKILL_PARRY || GetItemPropertySubType(ipResta) == SKILL_TAUNT)
+            && GetItemPropertyCostTableValue(ipResta) >= 10)
+            RemoveItemProperty(oSkin, ipResta);
+        ipResta = GetNextItemProperty(oSkin);
+    }
     /*int nTumble = GetSkillRank(SKILL_TUMBLE, oPC, TRUE);
     int nSpellCraft = GetSkillRank(SKILL_SPELLCRAFT, oPC);
     if (nTumble >= 5)

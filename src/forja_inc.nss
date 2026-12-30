@@ -893,6 +893,17 @@ int FORJA_cdEncantamiento( int nValorResultante ) {
     return FORJA_techo( IntToFloat( nValorResultante ) / 620.0 + 10.0 );
 }
 
+// (12/2026) cada fallo sin perdidas deja al objeto mas dificil: +1 a la CD de extraer y de encantar (queda guardado en el objeto).
+const string FORJA_VAR_DIFICULTAD = "FORJAdif";
+int FORJA_dificultad( object oItem );
+int FORJA_dificultad( object oItem ) { return GetLocalInt( oItem, FORJA_VAR_DIFICULTAD ); }
+void FORJA_resistirse( object oPJ, object oItem );
+void FORJA_resistirse( object oPJ, object oItem ) {
+    int nDif = FORJA_dificultad( oItem ) + 1;
+    SetLocalInt( oItem, FORJA_VAR_DIFICULTAD, nDif );
+    SendMessageToPC( oPJ, "El objeto se resiste cada vez más: su CD en la forja sube 1 (total +" + IntToString( nDif ) + ")." );
+}
+
 string FORJA_nombreHabilidad( string sTipo );
 string FORJA_nombreHabilidad( string sTipo ) {
     return FORJA_esArma( sTipo ) ? "Fabricar armas" : "Fabricar armaduras";
@@ -1000,10 +1011,11 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
         // sin segunda comprobacion: el oro ya se verifico arriba y GetGold puede seguir mostrando el valor anterior justo despues de cobrar (como en guardia_inc)
         AssignCommand( oPJ, TakeGoldFromCreature( FORJA_precio( d.nValor ), oPJ, TRUE ) );
     } else
-        nResultado = FORJA_tirar( oPJ, d.sTipo, FORJA_cdExtraccion( d.nValor, nValorSin ) );
+        nResultado = FORJA_tirar( oPJ, d.sTipo, FORJA_cdExtraccion( d.nValor, nValorSin ) + FORJA_dificultad( oItem ) );
     if( nResultado == 1 ) {
         SendMessageToPC( oPJ, "No lo logras, pero no pasa nada: puedes volver a intentarlo." );
-        return FALSE;
+        FORJA_resistirse( oPJ, oItem );
+        return TRUE; // la ventana muestra la CD nueva
     }
     if( nResultado == 3 ) {
         SendMessageToPC( oPJ, "¡La forja estalla en chispas! El objeto se ha destruido." );
@@ -1062,11 +1074,12 @@ int FORJA_encantar( object oPJ, object oItem, object oGema, int bPagar ) {
         // sin segunda comprobacion (ver FORJA_extraer): GetGold puede seguir mostrando el valor anterior justo despues de cobrar
         AssignCommand( oPJ, TakeGoldFromCreature( FORJA_precio( nValorResultante ), oPJ, TRUE ) );
     } else {
-        nResultado = FORJA_tirar( oPJ, d.sTipo, FORJA_cdEncantamiento( nValorResultante ) );
+        nResultado = FORJA_tirar( oPJ, d.sTipo, FORJA_cdEncantamiento( nValorResultante ) + FORJA_dificultad( oItem ) );
     }
     if( nResultado == 1 ) {
         SendMessageToPC( oPJ, "No lo logras, pero no pasa nada: la gema se conserva y puedes volver a intentarlo." );
-        return FALSE;
+        FORJA_resistirse( oPJ, oItem );
+        return TRUE; // la ventana muestra la CD nueva
     }
     if( nResultado >= 2 ) {
         string sNombre = GetName( oGema );
@@ -1275,7 +1288,7 @@ void FORJA_abrirVentana( object oPJ, object oForja ) {
             continue;
         int nValorSin = FORJA_valor( FORJA_quitarPos( d.sDescs, i ), d.fBase, d.nBase, d.nArm );
         jXNom = JsonArrayInsert( jXNom, JsonString( FORJA_nombreDescriptor( sD ) ) );
-        jXCd = JsonArrayInsert( jXCd, JsonString( "CD " + IntToString( FORJA_cdExtraccion( d.nValor, nValorSin ) ) ) );
+        jXCd = JsonArrayInsert( jXCd, JsonString( "CD " + IntToString( FORJA_cdExtraccion( d.nValor, nValorSin ) + FORJA_dificultad( d.oItem ) ) ) );
         jXPag = JsonArrayInsert( jXPag, JsonString( "Pagar " + FORJA_miles( FORJA_precio( d.nValor ) ) ) );
         jXPos = JsonArrayInsert( jXPos, JsonInt( i ) );
         nFilas++;
@@ -1299,7 +1312,7 @@ void FORJA_abrirVentana( object oPJ, object oForja ) {
             jENom = JsonArrayInsert( jENom, JsonString( GetName( oG ) ) );
             if( sMotivo == "" ) {
                 int nValorRes = FORJA_valor( FORJA_aplicar( d.sDescs, sG, d.nBase ), d.fBase, d.nBase, d.nArm );
-                jEEst = JsonArrayInsert( jEEst, JsonString( "CD " + IntToString( FORJA_cdEncantamiento( nValorRes ) ) ) );
+                jEEst = JsonArrayInsert( jEEst, JsonString( "CD " + IntToString( FORJA_cdEncantamiento( nValorRes ) + FORJA_dificultad( d.oItem ) ) ) );
                 jEPag = JsonArrayInsert( jEPag, JsonString( "Pagar " + FORJA_miles( FORJA_precio( nValorRes ) ) ) );
                 jEOk = JsonArrayInsert( jEOk, JsonBool( TRUE ) );
             } else {

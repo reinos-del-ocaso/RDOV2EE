@@ -232,7 +232,9 @@ void RS_onPcEntersArea( object pc ) {
 
                 // Llamar al SGE para cada encuentro inicial. Para evitar los congelamientos, se distribuye el consumo de recursos del procesador del spawn inicial en el tiempo
                 float intervaloDistribucionTemporal = 12.0 / IntToFloat( cantEncuentros );
-                RS_distribuirSpawnInicial( sge, cantEncuentros, intervaloDistribucionTemporal );
+                // (12/2026) diferido: asi el SGE tiene su propio limite de instrucciones y no se suma a todo el onEnter
+                // del area (TOO MANY INSTRUCTIONS cortaba el spawn y el resto del def_area_onenter)
+                DelayCommand( 0.1, RS_distribuirSpawnInicial( sge, cantEncuentros, intervaloDistribucionTemporal ) );
 
                 // si el tipo de spawn del area actual esta hostil con el PJ que entra, y el CR del area aterior es mayor o igual al CR del area actual, y el area anterior tiene el mismo tipo de spawn
                 // calcular la cantidad de refuerzos salteados por persecucion. Los refuerzos salteados son los de menor poder. O sea que esto aumenta la dificultad del primer refuerzo, y disminuye la cantidad de refuerzos

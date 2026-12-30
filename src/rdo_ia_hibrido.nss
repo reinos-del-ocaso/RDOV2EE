@@ -33,10 +33,7 @@ void main() {
         return;
     if( gApoyo >= 0 && gValor >= nArma ) {
         ClearAllActions();
-        if( bZona )
-            ActionCastSpellAtLocation( gApoyo, gZona );
-        else
-            ActionCastSpellAtObject( gApoyo, oApoyo );
+        IA_lanzarApoyo();
         return;
     }
     if( IA_desenganche() || IA_esconderse( o ) || IA_dote( o ) )

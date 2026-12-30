@@ -195,7 +195,7 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
                     SetLocalObject( GetModule(), "RTGdestino", bolsa );
                     int reporte = RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( nivelPremio ), premioTotal, sujetoAgresor, 100.0, IntToFloat( nivelPremio ) );
 
-                    // (12/2026) los magos pueden dejar un pergamino de su nivel
+                    // (12/2026) los lanzadores pueden dejar un pergamino de su lista y nivel
                     DeleteLocalObject( GetModule(), "RTGdestino" );
                     if( RDO_soltarPergamino( OBJECT_SELF, 100.0, bolsa ) )
                         reporte |= 1;

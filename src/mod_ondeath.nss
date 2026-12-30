@@ -9,6 +9,7 @@
 void main()
 {
     object pjMatado = GetLastPlayerDied();
+    ExecuteScript("rdo_esquiva_lim", pjMatado); // (12/2026)
     object oPC = pjMatado;
 
     if( ARN_onMuertePJ( pjMatado ) ) // reto de la arena de Gloin: revive sin penalidad

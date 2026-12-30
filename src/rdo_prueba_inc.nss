@@ -113,6 +113,17 @@ int PRB_chat( object pc, string sMensaje ) {
         PRB_quest( pc, s == "/quest" ? "" : GetStringRight( s, GetStringLength( s ) - 7 ) );
         return TRUE;
     }
+    if( s == "/tablon" || GetStringLeft( s, 8 ) == "/tablon " ) { // (12/2026) evento de tablon a pedido (tab_debug)
+        if( GetIsDM( pc ) || !PRB_habilitado( pc ) )
+            return FALSE;
+        if( !PRB_activo( pc ) )
+            SendMessageToPC( pc, "Primero enciende el modo de prueba con /prueba." );
+        else {
+            SetLocalString( pc, "TABdbg", s == "/tablon" ? "" : GetStringRight( s, GetStringLength( s ) - 8 ) );
+            ExecuteScript( "tab_debug", pc );
+        }
+        return TRUE;
+    }
     if( s == "/mercaderes" ) { // (12/2026) interruptor de los encargos del tablon
         if( GetIsDM( pc ) || !PRB_habilitado( pc ) )
             return FALSE;
@@ -146,6 +157,6 @@ int PRB_chat( object pc, string sMensaje ) {
     SetLocalInt( pc, "PRBactivo", bPrender );
     if( !bPrender && PRB_questApagar( pc ) )
         SendMessageToPC( pc, "Quest de prueba apagada." );
-    SendMessageToPC( pc, bPrender ? "Modo de prueba encendido: /huellas siempre acierta y puedes usar /clima, /quest y /rehacer." : "Modo de prueba apagado." );
+    SendMessageToPC( pc, bPrender ? "Modo de prueba encendido: /huellas siempre acierta y puedes usar /clima, /quest, /tablon y /rehacer." : "Modo de prueba apagado." );
     return TRUE;
 }

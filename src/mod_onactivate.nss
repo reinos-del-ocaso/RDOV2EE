@@ -12,6 +12,7 @@ Put into: OnItemActivate Event
 //:: Created On: 2003-07-16
 //:://////////////////////////////////////////////
 
+#include "rdo_runa_inc"
 #include "x2_inc_switches"
 #include "Vendas_inc"
 #include "RS_DMC_onActivat"
@@ -42,7 +43,6 @@ void main()
     location targetLocation = GetItemActivatedTargetLocation();
     string activatedItemTag = GetTag( activatedItem );
     string activatedItemResRef = GetResRef( activatedItem );
-    string itemActivatorId = GetStringLeft( GetName(itemActivator), 10 );
     int activadorEsDM = GetIsDM( itemActivator );
 
     if( activatedItemResRef == "vendas" )
@@ -153,17 +153,10 @@ void main()
     else if(activatedItemTag == "summon")
         AssignCommand(itemActivator, ActionStartConversation(OBJECT_SELF, "summon", TRUE, FALSE));
 
-    else if(GetName(activatedItem) == "Runa sin usar") {
-        SetCampaignString("Teleport", "loct"+itemActivatorId+GetStringLeft(GetName(GetArea(itemActivator)),15), GetTag(GetArea(itemActivator)), GetModule());
-        SetCampaignVector("Teleport", "locv"+itemActivatorId+GetStringLeft(GetName(GetArea(itemActivator)),15), GetPositionFromLocation(GetLocation(itemActivator)), GetModule());
-        SetCampaignFloat("Teleport", "locf"+itemActivatorId+GetStringLeft(GetName(GetArea(itemActivator)),15), GetFacing(itemActivator), GetModule());
-
-        SetName(activatedItem, GetName(GetArea(itemActivator)));
-    }
-    else if(activatedItemTag == "Runa") {
-        SetCampaignLocation("Teleport", "loc", Location(GetObjectByTag(GetCampaignString("Teleport", "loct"+itemActivatorId+GetStringLeft(GetName(activatedItem),15), GetModule())), GetCampaignVector("Teleport", "locv"+itemActivatorId+GetStringLeft(GetName(activatedItem),15), GetModule()), GetCampaignFloat("Teleport", "locf"+itemActivatorId+GetStringLeft(GetName(activatedItem),15), GetModule())), itemActivator);
-        SendMessageToPC(itemActivator, "Runa activada");
-    }
+    else if(GetName(activatedItem) == "Runa sin usar")
+        RUNA_grabar(activatedItem, itemActivator);
+    else if(activatedItemTag == "Runa" || activatedItemTag == "rdo_runa_v2")
+        RUNA_activar(activatedItem, itemActivator);
     else if(activatedItemTag == "Droga1") {
         drogas_SmokePipe(targetedObject);
 

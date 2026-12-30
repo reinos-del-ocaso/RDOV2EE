@@ -103,3 +103,8 @@ Antes de tocar una tabla, correr el validador y comparar contra esta lista.
 
 ## Criaturas que caminan (`rs_vagar_inc`, 12/2026)
 Cada encuentro del RandomSpawn camina junto hacia puntos al azar (tramos de 14 s y descansos de 12 a 30 s, hasta 20 m de donde aparecio) y los humanoides hacen gestos al descansar. `RS_marcarCriatura` numera el encuentro (`RSV_agrupar`, local `RSVg`) y `RS_onHeartbeat` lo mueve (`RSV_pulso`). **Regla del responsable: no se usa en ningun evento de mision** (`RSV_permitida` mira las marcas del area), salvo los bandidos comunes de la carta (`QSTmsjCarta`). Un evento de mision nuevo tiene que quedar cubierto ahi; una criatura con camino propio borra su `RSVg` (como `rs_patrulla`).
+
+## TOO MANY INSTRUCTIONS en el spawn
+- El spawn inicial se lanza con `DelayCommand(0.1, ...)` desde `rs_onenter` para que tenga su propio limite (524288, `terraform/servidor-nwn/settings.tml`) y no corte `def_area_onenter`.
+- `RS_marcarCriatura` escribe en el log "RS: quedan N instrucciones" (area, sge, criatura, fae) cuando quedan menos de 150000.
+- Los SGE con bucle de reintentos deben tener tope de intentos.

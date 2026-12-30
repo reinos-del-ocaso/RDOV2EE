@@ -82,6 +82,7 @@ void ClearArena(object oPC,string sArena)
 void main()
 {
     object oRespawner = GetLastRespawnButtonPresser();
+    ExecuteScript("rdo_esquiva_lim", oRespawner); // (12/2026)
     ApplyEffectToObject(DURATION_TYPE_INSTANT,EffectResurrection(),oRespawner);
     ApplyEffectToObject(DURATION_TYPE_INSTANT,EffectHeal(GetMaxHitPoints(oRespawner)), oRespawner);
     SetCampaignInt("Death", "paraRevivir", GetCampaignInt("Death", "paraRevivir", oRespawner)+1, oRespawner);

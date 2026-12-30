@@ -3,7 +3,7 @@
 // Respeta la conversacion de estrategias: conjuros con cuidado / a todo su poder, sin conjuros de cerca, contrarrestar,
 // arco si / no / a criterio. No se potencia solo.
 // NewHenchChallenge: 2 = con cuidado, 0 = por defecto (conservador), -1 = moderado, -4 = a todo su poder.
-#include "rdo_ia_magia_inc"
+#include "rdo_cura_inc"
 #include "rdo_ia_ficha_inc"
 
 // perfil de cada uno segun sus clases: 1 lanzador, 2 hibrido, 3 de pelea
@@ -22,14 +22,6 @@ void H_ficha() {
     SetLocalInt( OBJECT_SELF, "RDOiaMod", nCar > nMod ? nCar : nMod );
 }
 
-void H_tirar() {
-    ClearAllActions();
-    if( bZona )
-        ActionCastSpellAtLocation( gApoyo, gZona );
-    else
-        ActionCastSpellAtObject( gApoyo, oApoyo );
-}
-
 // despues de un conjuro, cuanto espera para el proximo segun la orden
 void H_esperar( int nModo ) {
     int nRondas = nModo == 0 ? 4 : nModo == 1 ? 2 : 0;
@@ -43,6 +35,35 @@ int IA_nivelDe( object o, int a, int b, int c ) {
     return GetLevelByClass( a, o ) + GetLevelByClass( b, o ) + ( c == CLASS_TYPE_INVALID ? 0 : GetLevelByClass( c, o ) );
 }
 
+// (12/2026) clerigo "con cuidado": fuera de curar, solo conjuros que potencian al grupo
+int H_potenciar() {
+    int i;
+    for( i = 0; i < 6; i++ ) {
+        int nSpell = i == 0 ? SPELL_PRAYER : i == 1 ? SPELL_BLESS : i == 2 ? SPELL_AID : i == 3 ? SPELL_BULLS_STRENGTH :
+                     i == 4 ? SPELL_ENDURANCE : SPELL_SHIELD_OF_FAITH;
+        if( GetHasSpell( nSpell ) <= 0 )
+            continue;
+        object oQuien = OBJECT_SELF;
+        if( i >= 2 ) { // los de un solo blanco: un companero que este peleando y no lo tenga
+            oQuien = OBJECT_INVALID;
+            int n;
+            for( n = 1; n <= 6 && !GetIsObjectValid( oQuien ); n++ ) {
+                object o = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, OBJECT_SELF, n );
+                if( !GetIsObjectValid( o ) || GetDistanceToObject( o ) > 10.0 )
+                    break;
+                if( GetIsInCombat( o ) && !GetHasSpellEffect( nSpell, o ) )
+                    oQuien = o;
+            }
+        }
+        if( !GetIsObjectValid( oQuien ) || GetHasSpellEffect( nSpell, oQuien ) )
+            continue;
+        ClearAllActions();
+        ActionCastSpellAtObject( nSpell, oQuien );
+        return TRUE;
+    }
+    return FALSE;
+}
+
 // TRUE si uso un conjuro o aptitud
 int H_magia( object o ) {
     float f = GetLocalFloat( OBJECT_SELF, "NewHenchChallenge" );
@@ -54,6 +75,15 @@ int H_magia( object o ) {
         ( nContra == 2 && IA_nivelDe( o, CLASS_TYPE_CLERIC, CLASS_TYPE_DRUID, CLASS_TYPE_INVALID ) ) ) {
         ClearAllActions();
         ActionCounterSpell( o );
+        return TRUE;
+    }
+
+    if( nModo == 0 && GetLevelByClass( CLASS_TYPE_CLERIC ) > 0 ) {
+        if( H_curar() )
+            return TRUE;
+        if( GetLocalInt( OBJECT_SELF, "RDOhEsp" ) || !H_potenciar() )
+            return FALSE;
+        H_esperar( 1 );
         return TRUE;
     }
 

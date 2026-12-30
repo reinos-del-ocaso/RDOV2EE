@@ -198,6 +198,7 @@ void HenchmenCombatRound(object oIntruder)
     // ****************************************
 
     // * BK: stop fighting if something bizarre that shouldn't happen, happens
+    if (GetLocalInt(OBJECT_SELF, "RDOhSoloCura")) return; // (12/2026) no pelea: lo maneja rdo_ia_cura
     if (bkEvaluationSanityCheck(oIntruder, GetFollowDistance()) == TRUE) return;
 
     if(GetAssociateState(NW_ASC_IS_BUSY) || GetAssociateState(NW_ASC_MODE_DYING)) {
