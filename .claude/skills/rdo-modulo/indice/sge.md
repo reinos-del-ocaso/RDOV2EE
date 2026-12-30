@@ -200,3 +200,6 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgewelfbarbtribe`: Wild Elf Barbarian Tribes exclusivamente | - | 18l
 - `sgeyuanti`:  | Humanoid_YuanTis_getCaster, Humanoid_YuanTis_getMelee | 10l
 - `sgezombi1`: Script Generador de Encuentros - Grupales simples | template author: Inquisidor | script n | Undead_Zombi_getMelee | 14l
+
+## Lanzadores por grupo (12/2026)
+- Usar `RS_generarCaster(datos, lista, fae, prob)` (rs_sgetools), no `RS_generarGrupo`, para la parte de lanzadores: como mucho uno, 50% por defecto (bandidos 35%, jefe de mision 50%, nigromante 100%). El resto lo llenan los de pelea (`1.0 - faeCasters`).

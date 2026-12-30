@@ -607,6 +607,19 @@ float RS_generarSolitario( struct RS_DatosSGE datosSGE, string arregloDMDs, floa
 
 
 
+// (12/2026) Lanzadores de un grupo: como mucho UNO, y solo nProb veces de cada 100 (pedido: no siempre). Su parte del
+// encuentro varia +-10% alrededor de faeCaster para que no salga siempre el mismo. Devuelve lo que aporta (0 = ninguno):
+// el resto lo completan los de pelea.
+float RS_generarCaster( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeCaster=0.3, int nProb=50 );
+float RS_generarCaster( struct RS_DatosSGE datosSGE, string arregloDMDs, float faeCaster=0.3, int nProb=50 ) {
+    if( GetLocalInt( OBJECT_SELF, "QSTsolo" ) ) // encuentro de una sola criatura: como siempre
+        return RS_generarGrupo( datosSGE, arregloDMDs, faeCaster );
+    if( Random( 100 ) >= nProb )
+        return 0.0;
+    return RS_generarSolitario( datosSGE, arregloDMDs, faeCaster + IntToFloat( Random( 21 ) - 10 ) / 100.0, 0.2 );
+}
+
+
 //  0123456789012345678901234567890123456789
 // "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
 const int RS_DVD_CR_OFFSET = 0;

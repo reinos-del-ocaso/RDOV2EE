@@ -20,6 +20,10 @@ void main() {
         ExecuteScript( "rdo_cancel_tgt", oPJ );
         return;
     }
+    if( GetLocalString( oPJ, "ONPLAYERTARGET_ACTION" ) == "RDO_LIBRO" ) { // (12/2026) libro de conjuros (clases del juego)
+        ExecuteScript( "rdo_libro_tgt", OBJECT_SELF );
+        return;
+    }
     if( GetLocalString( oPJ, "ONPLAYERTARGET_ACTION" ) != "" ) { // (12/2026) cursor del PRC: salto y libro de conjuros
         ExecuteScript( "prc_onplaytarget", OBJECT_SELF );
         return;

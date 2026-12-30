@@ -12,7 +12,7 @@ void main() {
 
     struct RS_DatosSGE datosSGE = RS_getDatosSGE();
 
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_Humanoid_Kobold_getCaster(), 0.3, 0.2 );   // 30% del poder del encuentro estaria comprendido por casters
+    float faeCasters = RS_generarCaster( datosSGE, ADE_Humanoid_Kobold_getCaster(), 0.3 );   // 30% del poder del encuentro estaria comprendido por casters
 
     RS_generarGrupo( datosSGE, ADE_Humanoid_Kobold_getMelee(), 1.0 - faeCasters );  // el resto del poder del encuentro estaria comprendido por fighters
 

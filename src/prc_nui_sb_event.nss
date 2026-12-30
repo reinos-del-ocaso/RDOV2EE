@@ -87,6 +87,14 @@ void main()
         return;
     }
 
+    // (12/2026) botones de las clases con libro del juego
+    if (GetStringLeft(sElement, 5) == "rdoL_")
+    {
+        ExecuteScript("rdo_libro_ev", OBJECT_SELF);
+        return;
+    }
+    DeleteLocalJson(oPlayer, "RDOLibroRad"); // cambiar de clase o nivel cierra las opciones del radial
+
     int spellId;
     int featId;
     int realSpellId;

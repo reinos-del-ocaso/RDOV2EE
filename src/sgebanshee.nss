@@ -10,6 +10,6 @@ Ubicacion: Bosque de los susurros centro sur
 void main() {
     struct RS_DatosSGE datosSGE = RS_getDatosSGE();
     RS_generarSolitario( RS_getDatosSGE(0.3,0.2), ADE_Undead_Banshees_get() );
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_Undead_EsqueletoH_getCaster(), 0.3, 0.15, 0 );
+    float faeCasters = RS_generarCaster( datosSGE, ADE_Undead_EsqueletoH_getCaster(), 0.3 );
     RS_generarGrupo( datosSGE, FGE_Esqueletos_get(), 1.0 - faeCasters );
 }

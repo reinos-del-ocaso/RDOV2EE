@@ -71,6 +71,14 @@ void main()
         return;
     }
 
+    // (12/2026) /libro o /sb: libro de conjuros NUI de las clases del PRC (prc_nui_sb_view)
+    string sCmdLibro = GetStringLowerCase( message.content );
+    if( ( sCmdLibro == "/libro" || sCmdLibro == "/sb" ) && !GetIsDM( message.speaker ) ) {
+        ExecuteScript( "prc_nui_sb_view", message.speaker );
+        SetPCChatMessage( "" );
+        return;
+    }
+
     // (12/2026) /guild: administracion del gremio (grm_inc)
     if( GetStringLowerCase( message.content ) == "/guild" && !GetIsDM( message.speaker ) ) {
         ExecuteScript( "grm_cmd", message.speaker );

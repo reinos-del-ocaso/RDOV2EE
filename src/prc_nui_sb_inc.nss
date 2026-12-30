@@ -463,6 +463,25 @@ int IsClassAllowedToUseNUISpellbook(object oPlayer, int nClass)
                 && !GetLevelByClass(CLASS_TYPE_BARD)))
          return TRUE;
 
+    // (12/2026) RDO: asesino (espontaneo) y clases del PRC con libro propio preparado
+    if (nClass == CLASS_TYPE_ASSASSIN
+        || nClass == CLASS_TYPE_BLACKGUARD
+        || nClass == CLASS_TYPE_BLIGHTER
+        || nClass == CLASS_TYPE_CULTIST_SHATTERED_PEAK
+        || nClass == CLASS_TYPE_HEALER
+        || nClass == CLASS_TYPE_KNIGHT_CHALICE
+        || nClass == CLASS_TYPE_KNIGHT_MIDDLECIRCLE
+        || nClass == CLASS_TYPE_NENTYAR_HUNTER
+        || nClass == CLASS_TYPE_OCULAR
+        || nClass == CLASS_TYPE_SHAMAN
+        || nClass == CLASS_TYPE_SLAYER_OF_DOMIEL
+        || nClass == CLASS_TYPE_SOHEI
+        || nClass == CLASS_TYPE_SOLDIER_OF_LIGHT
+        || nClass == CLASS_TYPE_UR_PRIEST
+        || nClass == CLASS_TYPE_VASSAL
+        || nClass == CLASS_TYPE_VIGILANT)
+        return TRUE;
+
     // Binders
     if (nClass == CLASS_TYPE_BINDER)
         return TRUE;

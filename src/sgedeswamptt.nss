@@ -30,7 +30,7 @@ void Troll( struct RS_DatosSGE datosSGE ) {
 
 /*****Humanoid / Lizardmen*/
 void Lizard( struct RS_DatosSGE datosSGE ) {
-    float faeCasters = RS_generarGrupo( datosSGE, ADE_Humanoid_Lizardmen_getCaster(), 0.3, 0.15, 0 );
+    float faeCasters = RS_generarCaster( datosSGE, ADE_Humanoid_Lizardmen_getCaster(), 0.3 );
     RS_generarGrupo( datosSGE, ADE_Humanoid_Lizardmen_getMelee(), 1.0 - faeCasters );
 }
 
