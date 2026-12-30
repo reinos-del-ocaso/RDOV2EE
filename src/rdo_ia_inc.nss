@@ -1,6 +1,7 @@
 // rdo_ia_inc - (12/2026) Comun a los perfiles de IA (rdo_ia_melee / rdo_ia_rango / rdo_ia_caster / rdo_ia_hibrido).
 // Reemplazan a j_ai_detercombat en la criatura que los tiene puestos (ver rdo_ia_perfil).
 
+#include "rdo_grupo_inc"
 #include "rdo_marcas_inc"
 #include "rdo_atq_inc"
 #include "rdo_ia_buffs_inc"
@@ -1077,6 +1078,22 @@ int IA_zonaBuscando( location lDest ) {
     return FALSE;
 }
 
+// (12/2026) con arma a distancia
+int IA_deRango( object o ) { return GetWeaponRanged( GetItemInSlot( INVENTORY_SLOT_RIGHTHAND, o ) ); }
+
+// Hay alguno de su grupo peleando a melee con o: recien ahi los de rango saben donde tirarle a quien no ven
+int IA_hayMelee( object o ) {
+    int n;
+    for( n = 1; n <= 8; n++ ) {
+        object c = GetNearestCreature( CREATURE_TYPE_IS_ALIVE, TRUE, o, n );
+        if( !GetIsObjectValid( c ) || GetDistanceBetween( c, o ) > 3.0 )
+            break;
+        if( c != OBJECT_SELF && GetFactionEqual( c ) && RDO_mismoGrupo( OBJECT_SELF, c ) && !IA_deRango( c ) )
+            return TRUE;
+    }
+    return FALSE;
+}
+
 void IA_buscar() {
     // cerca (sin caminar casi) se le pega aunque no se lo vea, si sabe que esta: se lo avisaron, lo ataco o lo vio.
     // Vale para arqueros (disparan); el 50% de ocultacion lo pone el juego.
@@ -1087,7 +1104,8 @@ void IA_buscar() {
             oInv = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, 1,
                                        CREATURE_TYPE_IS_ALIVE, TRUE );
     }
-    if( GetIsObjectValid( oInv ) && GetDistanceToObject( oInv ) <= 5.0 ) {
+    if( GetIsObjectValid( oInv ) && GetDistanceToObject( oInv ) <= 5.0 &&
+        ( !IA_deRango( OBJECT_SELF ) || GetObjectSeen( oInv ) || IA_hayMelee( oInv ) ) ) {
         if( IA_zona( oInv ) )
             return;
         ClearAllActions();
