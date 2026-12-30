@@ -7,7 +7,7 @@ El juego mantiene 1 evento activo (y a veces un segundo, 30 %) mientras haya jug
     (las salidas a areas CR 0 o sin CR, como interiores, no cuentan) mas 4 de esas areas vecinas (la "cruz");
   - el area central tiene un solo encuentro BOSS (CR efectivo +2, vida maxima, botin de ultimo refuerzo) con el SGE de
     no-muertos, diablos, demonios u orcos; las vecinas conservan su CR efectivo y usan ESE MISMO SGE (un solo tipo de invasion por evento);
-  - variante dragon (CR efectivo central 10 o mas, 10 %): el area central usa sgedragones y las vecinas dejan de generar
+  - variante dragon (CR efectivo central 8 o mas, o sea 10 con la suba del evento; 10 %): el area central usa sgedragones y las vecinas dejan de generar
     encuentros; al entrar a una vecina se avisa;
   - dura 1 hora o hasta que muera el jefe; despues todo vuelve a lo anterior. Al morir el jefe, todos los PJ presentes en
     el area reciben un cobro pendiente (variable en el PJ) de oro = CR efectivo x 300 (+ fama 1000-1500, dragon 3000-4000)
@@ -27,7 +27,7 @@ const int    TAB_PROB_SEGUNDO  = 30;    // % de que haya un segundo evento a la 
 const int    TAB_PROB_SESGO    = 65;    // % de buscar el area para un PJ conectado
 const int    TAB_PROB_DRAGON   = 10;
 const int    TAB_CR_MIN_SIN_SESGO = 5;  // CR efectivo minimo del area central cuando el evento no se busca para un PJ
-const int    TAB_CR_DRAGON     = 10;    // CR efectivo central minimo para el evento del dragon
+const int    TAB_CR_DRAGON     = 10;    // CR central minimo (ya con QST_SUBA_CR) para el evento del dragon
 const int    TAB_ORO_POR_CR    = 300;
 const int    TAB_FAMA_MIN      = 1000;
 const int    TAB_FAMA_MAX      = 1500;
@@ -198,7 +198,7 @@ int TAB_armar( int k, object tablon, int nCrLo, int nCrHi ) {
         if( nVec < 4 )
             continue;
         int nCrEf = QST_crEfectivo( centro ); // antes de que la zona suba
-        int bDragon = nCrEf >= TAB_CR_DRAGON && Random( 100 ) < TAB_PROB_DRAGON;
+        int bDragon = nCrEf + QST_SUBA_CR >= TAB_CR_DRAGON && Random( 100 ) < TAB_PROB_DRAGON; // (12/2026) cuenta el CR con la suba del evento
         // (12/2026) un solo tipo de invasion por evento: el mismo SGE en el area central y en las vecinas
         string sTema = bDragon ? "sgedragones" : TAB_temaSge();
         string sId = "T" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
