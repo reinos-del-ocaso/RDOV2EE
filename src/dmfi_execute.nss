@@ -436,7 +436,8 @@ void DoControlFunction(int iFaction, object oUser)
         case 47: ChangeFaction(oTarget, GetLocalObject(oUser, "dmfi_customfaction7")); nMessage = -1;break;
         case 48: ChangeFaction(oTarget, GetLocalObject(oUser, "dmfi_customfaction8")); nMessage = -1;break;
         case 49: ChangeFaction(oTarget, GetLocalObject(oUser, "dmfi_customfaction9")); nMessage = -1;break;
-        case 51: RemoveHenchman(GetMaster(oTarget), oTarget);
+        case 51: DeleteLocalObject(oTarget, "HENdueno"); // que no vuelva solo (rdo_hench_inc)
+                 RemoveHenchman(GetMaster(oTarget), oTarget);
                  SetLocalObject(oUser, "dmfi_henchman", oTarget); nMessage = -1;break;
         case 52: RemoveHenchman(oTarget, GetAssociate(ASSOCIATE_TYPE_HENCHMAN, oTarget));
                  AddHenchman(oTarget, GetLocalObject(oUser, "dmfi_henchman")); nMessage = -1;break;

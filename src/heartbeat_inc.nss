@@ -11,6 +11,7 @@
 #include "Horses_inc"
 #include "inc_bat_hechizos"
 #include "inc_bat_dotes"
+#include "rdo_hench_inc"
 #include "inc_ca_arma"
 #include "aviso_reinicio"
 #include "rdo_lugar_inc"
@@ -110,6 +111,7 @@ void heartbeat_ejecutar() {
         BatHechizosHeartbeatPJ( oPC ); // recuperacion gradual de hechizos (fondo de puntos)
         CaArma_sincronizar( oPC ); // (12/2026) CA de armas dobles como CA de escudo
         BatDotesHeartbeatPJ( oPC ); // (12/2026) recuperacion gradual de usos diarios de dotes
+        HEN_vigilar( oPC ); // (12/2026) henchmen que pierden el dueno
         AvisoReinicio_heartbeatPJ( oPC ); // aviso de reinicio por actualizacion (solo mensajes)
         QST_heartbeatPJ( oPC ); // misiones de NPC: reloj y busqueda de quien te llame (cada 30 s)
     }
