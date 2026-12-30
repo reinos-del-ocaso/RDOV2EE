@@ -87,9 +87,16 @@ string RDO_libroClave( object oPC, string sDato ) {
     return sDato + "|" + GetPCPublicCDKey( oPC ) + "|" + GetName( oPC );
 }
 
+// A veces el cliente avisa una posicion basura (esquina 0,0 o casi sin tamanio): esa no se guarda ni se usa
+int RDO_libroGeoOk( json j ) {
+    return JsonGetType( j ) == JSON_TYPE_OBJECT &&
+           JsonGetFloat( JsonObjectGet( j, "w" ) ) >= 40.0 && JsonGetFloat( JsonObjectGet( j, "h" ) ) >= 40.0 &&
+           ( fabs( JsonGetFloat( JsonObjectGet( j, "x" ) ) ) >= 1.0 || fabs( JsonGetFloat( JsonObjectGet( j, "y" ) ) ) >= 1.0 );
+}
+
 void RDO_libroGuardar( object oPC ) {
     json jGeo = GetLocalJson( oPC, PRC_SPELLBOOK_NUI_GEOMETRY_VAR );
-    if( jGeo != JsonNull() )
+    if( RDO_libroGeoOk( jGeo ) )
         SetCampaignString( "rdo_libro", RDO_libroClave( oPC, "geo" ), JsonDump( jGeo ) );
     SetCampaignInt( "rdo_libro", RDO_libroClave( oPC, "agr" ), GetLocalInt( oPC, RDO_LIBRO_AGRUPAR ) );
 }
@@ -100,7 +107,8 @@ void RDO_libroCargar( object oPC ) {
         return;
     SetLocalInt( oPC, "RDOLibroCargado", TRUE );
     string sGeo = GetCampaignString( "rdo_libro", RDO_libroClave( oPC, "geo" ) );
-    if( sGeo != "" )
+    DeleteLocalJson( oPC, PRC_SPELLBOOK_NUI_GEOMETRY_VAR );
+    if( sGeo != "" && RDO_libroGeoOk( JsonParse( sGeo ) ) )
         SetLocalJson( oPC, PRC_SPELLBOOK_NUI_GEOMETRY_VAR, JsonParse( sGeo ) );
     SetLocalInt( oPC, RDO_LIBRO_AGRUPAR, GetCampaignInt( "rdo_libro", RDO_libroClave( oPC, "agr" ) ) );
 }

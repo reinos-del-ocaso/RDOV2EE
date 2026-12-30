@@ -87,6 +87,15 @@ void main()
 
     if (sEvent == "watch" && sElement == "geometry")
     {
+        // (12/2026) posicion basura: se vuelve a la ultima buena en vez de guardarla
+        json jNueva = NuiGetBind(oPlayer, nToken, "geometry");
+        if (!RDO_libroGeoOk(jNueva))
+        {
+            json jAntes = GetLocalJson(oPlayer, PRC_SPELLBOOK_NUI_GEOMETRY_VAR);
+            if (JsonGetType(jNueva) == JSON_TYPE_OBJECT && RDO_libroGeoOk(jAntes))
+                NuiSetBind(oPlayer, nToken, "geometry", jAntes);
+            return;
+        }
         // Save the geometry
         SetWindowGeometry(oPlayer, nToken);
         RDO_libroGuardarLuego(oPlayer); // (12/2026) queda guardada para la proxima vez
