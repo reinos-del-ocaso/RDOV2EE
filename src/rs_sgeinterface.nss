@@ -289,6 +289,11 @@ void RS_setLootCorpseMethod() {
 // El parametros 'datosSGE' deben ser obtenidos llamando a 'RS_getDatosSGE()'
 void RS_marcarCriatura( struct RS_DatosSGE datosSGE, object criatura, float fraccionAporteEncuentro );
 void RS_marcarCriatura( struct RS_DatosSGE datosSGE, object criatura, float fraccionAporteEncuentro ) {
+    // (12/2026) rastro para TOO MANY INSTRUCTIONS: queda en el log que se estaba generando cuando se acababan
+    if( GetScriptInstructionsRemaining() < 150000 )
+        WriteTimestampedLogEntry( "RS: quedan " + IntToString( GetScriptInstructionsRemaining() ) + " instrucciones. area=[" +
+            GetTag( OBJECT_SELF ) + "] sge=[" + GetLocalString( OBJECT_SELF, "RSsge" ) + "] criatura=[" + GetResRef( criatura ) +
+            "] fae=" + FloatToString( fraccionAporteEncuentro, 4, 3 ) );
 
     // (12/2026) guardias: ropa y nombre de la ciudad que pidio el SGE
     string sCiudadGuardia = GetLocalString( OBJECT_SELF, "RDOciudadGuardia" );
