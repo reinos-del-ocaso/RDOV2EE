@@ -150,10 +150,23 @@ int IA_puntos( int i, int nCL ) {
     return 9 * ( i + 1 ) / 2 + ( nCL < nTope ? nCL : nTope );
 }
 
-// Mercenario que guarda recursos (RDOreservar, lo pone rdo_ia_hench salvo "a todo su poder"):
-// lo que el resto del grupo le saca en un turno al blanco. Rematar es trabajo de ellos.
+// Mercenarios: RDOmodo (lo pone rdo_ia_hench) 1 = con cuidado, 2 = por defecto, 3 = moderado,
+// 4 = a todo su poder; 0 = no es mercenario. Cuanta mas moderacion, mas pesa gastar.
+
+// cuanto resta usar una ranura: 3 por nivel y 5 mas por cada nivel sobre el 3
+int IA_costoRanura( int nRanura ) {
+    int m = GetLocalInt( OBJECT_SELF, "RDOmodo" );
+    if( m == 4 )
+        return nRanura * 3;
+    int n = nRanura * 3 + ( nRanura > 3 ? ( nRanura - 3 ) * 5 : 0 );
+    return m == 1 ? n * 2 : m == 2 ? n * 3 / 2 : n;
+}
+
+// lo que el resto del grupo le saca en un turno al blanco (rematar es trabajo de ellos); con mas
+// moderacion se confia mas en el grupo
 int IA_aporteGrupo( object o ) {
-    if( !GetLocalInt( OBJECT_SELF, "RDOreservar" ) )
+    int m = GetLocalInt( OBJECT_SELF, "RDOmodo" );
+    if( !m || m == 4 )
         return 0;
     object oAmo = GetMaster();
     if( !GetIsPC( oAmo ) )
@@ -168,7 +181,7 @@ int IA_aporteGrupo( object o ) {
             a = GetNextFactionMember( oAmo, bPJ );
         }
     }
-    return nSuma;
+    return nSuma * ( m == 1 ? 3 : m == 2 ? 2 : 1 ) / 2;
 }
 
 // vida que vale la pena sacarle con un conjuro a un solo blanco
@@ -180,7 +193,7 @@ int IA_vidaUtil( object o ) {
 // para un area cuenta el mas sano del monton: que el elegido este por caer no quita los de al lado
 int IA_vidaUtilArea( object o ) {
     int nMejor = IA_vidaUtil( o ), i;
-    if( !GetLocalInt( OBJECT_SELF, "RDOreservar" ) )
+    if( !GetLocalInt( OBJECT_SELF, "RDOmodo" ) )
         return nMejor;
     for( i = 1; i <= 6; i++ ) {
         object e = GetNearestCreature( CREATURE_TYPE_IS_ALIVE, TRUE, o, i );
@@ -332,7 +345,6 @@ int IA_mejor( object o, int nPiso, int nEscudo ) {
         return nPiso;
     int nHD = GetHitDice( OBJECT_SELF ), nGrupo = IA_grupo( o );
     int nUno = IA_vidaUtil( o ), nMonton = IA_vidaUtilArea( o );
-    int bTodo = GetLocalInt( OBJECT_SELF, "RDOtodo" );
     int nMod = GetLocalInt( OBJECT_SELF, "RDOiaMod" );
     int nMejor = -1, nValorMejor = nPiso;
     while( p > 0 ) {
@@ -366,9 +378,9 @@ int IA_mejor( object o, int nPiso, int nEscudo ) {
             nDano -= nSobra;
             if( gArea ) // en un area lo que sobra en uno le sirve contra los otros
                 nSobra = 0;
-            // la ranura cuesta 3 por nivel, y 5 mas por cada nivel sobre el 3: las altas se cuidan
+            // las ranuras altas se cuidan (IA_costoRanura)
             int nRanura = gNivel + 2 * bPot;
-            int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - nSobra / 4 - nRanura * 3 - ( nRanura > 3 && !bTodo ? ( nRanura - 3 ) * 5 : 0 );
+            int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - nSobra / 4 - IA_costoRanura( nRanura );
             nValor = IA_rebaja( nValor, nSpell, o ) * nAzar / 100;
             if( nValor > nValorMejor ) {
                 nValorMejor = nValor;
