@@ -65,6 +65,19 @@ void main()
     // AI status check. Is the AI on?
     if(GetAIOff() || GetSpawnInCondition(AI_FLAG_OTHER_LAG_IGNORE_HEARTBEAT, AI_OTHER_MASTER)) return;
 
+    // (12/2026) RDO: la IA nueva se volvia a llamar solo al atacar o ser atacada: el que se movia o esperaba al borde de un
+    // area quedaba parado mirando. Sin nada en la cola y sabiendo que hay un enemigo, vuelve a decidir.
+    string sIA = GetLocalString(OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT");
+    if(GetStringLeft(sIA, 6) == "rdo_ia" && GetCurrentAction() == ACTION_INVALID && !GetLocalInt(OBJECT_SELF, "RDOhuyo") &&
+       !JumpOutOfHeartBeat() &&
+       (GetLocalInt(OBJECT_SELF, "RDOvisto") ||
+        GetIsObjectValid(GetNearestCreature(CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, 1,
+                                            CREATURE_TYPE_PERCEPTION, PERCEPTION_SEEN))))
+    {
+        ExecuteScript(sIA, OBJECT_SELF);
+        return;
+    }
+
     // Define the enemy and player to use.
     object oEnemy = GetNearestCreature(CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY);
     object oPlayer = GetNearestCreature(CREATURE_TYPE_PLAYER_CHAR, PLAYER_CHAR_IS_PC);
