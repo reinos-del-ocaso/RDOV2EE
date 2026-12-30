@@ -86,9 +86,15 @@ json CreateMetaFeatButtonRow(json spellList);
 
 void main()
 {
+    // (12/2026) "solo el cuerpo": reacomoda o refresca la ventana abierta sin volver a crearla (nunca la abre)
+    int bSoloCuerpo = GetLocalInt(OBJECT_SELF, "RDOLibroCuerpo");
+    DeleteLocalInt(OBJECT_SELF, "RDOLibroCuerpo");
+
     // look for existing window and destroy
     int nPreviousToken = NuiFindWindow(OBJECT_SELF, PRC_SPELLBOOK_NUI_WINDOW_ID);
-    if(nPreviousToken != 0)
+    if (bSoloCuerpo && nPreviousToken == 0)
+        return;
+    if(nPreviousToken != 0 && !bSoloCuerpo)
     {
         NuiDestroy(OBJECT_SELF, nPreviousToken);
     }
@@ -127,10 +133,10 @@ void main()
         // create the metamagic/metapsionic/metamystery/sudden buttons if applicable
         // suddens are on their own row so its possible we can have 2 NuiRows in the list
         jRow = CreateMetaMagicFeatButtons(selectedClassId);
-        int i;
-        for(i = 0; i < JsonGetLength(jRow); i++)
+        int k;
+        for(k = 0; k < JsonGetLength(jRow); k++)
         {
-            jRoot = JsonArrayInsert(jRoot, JsonArrayGet(jRow, i));
+            jRoot = JsonArrayInsert(jRoot, JsonArrayGet(jRow, k));
         }
 
         if (bAgrupar && selectedClassId != CLASS_TYPE_BINDER)
@@ -151,15 +157,32 @@ void main()
         }
     }
 
-    // (12/2026) lista (con desplazamiento) y abajo a la derecha el boton para cambiar el tamaño
-    jRoot = RDO_libroEstirar(jRoot);
-    jRoot = JsonArrayInsert(jRoot, NuiGroup(NuiCol(RDO_libroEstirar(jLista)), FALSE, NUI_SCROLLBARS_Y));
+    // (12/2026) todo se acomoda al tamaño de la ventana; abajo a la derecha, el boton para cambiarlo
+    json jGeo = GetLocalJson(OBJECT_SELF, PRC_SPELLBOOK_NUI_GEOMETRY_VAR);
+    float fAncho = jGeo == JsonNull() ? 489.0f : JsonGetFloat(JsonObjectGet(jGeo, "w"));
+    float fAlto = jGeo == JsonNull() ? 420.0f : JsonGetFloat(JsonObjectGet(jGeo, "h"));
+    fAncho = fAncho < 180.0f ? 180.0f : fAncho;
+    fAlto = fAlto < 160.0f ? 160.0f : fAlto;
+    SetLocalInt(OBJECT_SELF, "RDOLibroW", FloatToInt(fAncho));
+    SetLocalInt(OBJECT_SELF, "RDOLibroH", FloatToInt(fAlto));
+
+    int i;
+    for (i = 0; i < JsonGetLength(jLista); i++)
+        jRoot = JsonArrayInsert(jRoot, JsonArrayGet(jLista, i));
+    jRoot = RDO_libroAjustar(jRoot, fAncho, fAlto);
     int bTamano = GetLocalInt(OBJECT_SELF, RDO_LIBRO_TAMANO);
     json jAbajo = JsonArrayInsert(JsonArray(), NuiSpacer());
     jAbajo = JsonArrayInsert(jAbajo, CreateResizeButton(bTamano));
     jRoot = JsonArrayInsert(jRoot, NuiHeight(NuiRow(jAbajo), 34.0));
 
     jRoot = NuiCol(jRoot);
+    if (bSoloCuerpo)
+    {
+        NuiSetGroupLayout(OBJECT_SELF, nPreviousToken, "rdo_cuerpo", jRoot);
+        return;
+    }
+    // el cuerpo va en un grupo para poder cambiarlo con la ventana abierta (barra solo si ni achicando entra)
+    jRoot = NuiCol(JsonArrayInsert(JsonArray(), NuiId(NuiGroup(jRoot, FALSE, NUI_SCROLLBARS_AUTO), "rdo_cuerpo")));
 
     string title = "Libro de conjuros";
 
@@ -187,7 +210,7 @@ void main()
         float y = JsonGetFloat(JsonObjectGet(geometry, "y"));
         float w = JsonGetFloat(JsonObjectGet(geometry, "w"));
         float h = JsonGetFloat(JsonObjectGet(geometry, "h"));
-        geometry = NuiRect(x, y, w < 300.0f ? 300.0f : w, h < 260.0f ? 260.0f : h);
+        geometry = NuiRect(x, y, w < 180.0f ? 180.0f : w, h < 160.0f ? 160.0f : h);
     }
 
     float QUICKBAR_HEIGHT_ESTIMATE = 40.0f;

@@ -68,6 +68,14 @@ int DetermineTargetType(string targetType);
 
 #include "rdo_libro_inc"
 
+void RDO_libroReajustar(object oPlayer, int nVez)
+{
+    if (!GetIsObjectValid(oPlayer) || GetLocalInt(oPlayer, "RDOLibroRe") != nVez)
+        return;
+    SetLocalInt(oPlayer, "RDOLibroCuerpo", TRUE);
+    ExecuteScript("prc_nui_sb_view", oPlayer);
+}
+
 void main()
 {
     object oPlayer   = NuiGetEventPlayer();
@@ -81,6 +89,15 @@ void main()
         // Save the geometry
         SetWindowGeometry(oPlayer, nToken);
         RDO_libroGuardarLuego(oPlayer); // (12/2026) queda guardada para la proxima vez
+        // si cambió el tamaño, se reacomodan los íconos cuando deja de estirar
+        json jGeo = NuiGetBind(oPlayer, nToken, "geometry");
+        if (abs(FloatToInt(JsonGetFloat(JsonObjectGet(jGeo, "w"))) - GetLocalInt(oPlayer, "RDOLibroW")) > 6 ||
+            abs(FloatToInt(JsonGetFloat(JsonObjectGet(jGeo, "h"))) - GetLocalInt(oPlayer, "RDOLibroH")) > 6)
+        {
+            int nVez = GetLocalInt(oPlayer, "RDOLibroRe") + 1;
+            SetLocalInt(oPlayer, "RDOLibroRe", nVez);
+            DelayCommand(0.4, RDO_libroReajustar(oPlayer, nVez));
+        }
         return;
     }
 
