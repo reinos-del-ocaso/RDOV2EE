@@ -52,6 +52,7 @@ void main()
         SetItemCursedFlag( oRacionador, FALSE );
         DestroyObject( oRacionador );
     }
+    DeleteLocalInt( oPC, "RDOLibroCargado" ); // libro de conjuros: posicion y tamanio se vuelven a leer de la base
     DeleteLocalInt( oPC, "PRBactivo" ); // modo de prueba (rdo_prueba_inc): se apaga al desconectarse
     PRB_questApagar( oPC ); // y la quest forzada con /quest
     DeleteLocalInt( oPC, "RDOidioma" ); // idioma activo (rdo_chat_inc): al entrar se habla en comun

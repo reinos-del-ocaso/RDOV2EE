@@ -87,9 +87,16 @@ string RDO_libroClave( object oPC, string sDato ) {
     return sDato + "|" + GetPCPublicCDKey( oPC ) + "|" + GetName( oPC );
 }
 
+// A veces el cliente avisa una posicion basura (esquina 0,0 o casi sin tamanio): esa no se guarda ni se usa
+int RDO_libroGeoOk( json j ) {
+    return JsonGetType( j ) == JSON_TYPE_OBJECT &&
+           JsonGetFloat( JsonObjectGet( j, "w" ) ) >= 40.0 && JsonGetFloat( JsonObjectGet( j, "h" ) ) >= 40.0 &&
+           ( fabs( JsonGetFloat( JsonObjectGet( j, "x" ) ) ) >= 1.0 || fabs( JsonGetFloat( JsonObjectGet( j, "y" ) ) ) >= 1.0 );
+}
+
 void RDO_libroGuardar( object oPC ) {
     json jGeo = GetLocalJson( oPC, PRC_SPELLBOOK_NUI_GEOMETRY_VAR );
-    if( jGeo != JsonNull() )
+    if( RDO_libroGeoOk( jGeo ) )
         SetCampaignString( "rdo_libro", RDO_libroClave( oPC, "geo" ), JsonDump( jGeo ) );
     SetCampaignInt( "rdo_libro", RDO_libroClave( oPC, "agr" ), GetLocalInt( oPC, RDO_LIBRO_AGRUPAR ) );
 }
@@ -100,7 +107,8 @@ void RDO_libroCargar( object oPC ) {
         return;
     SetLocalInt( oPC, "RDOLibroCargado", TRUE );
     string sGeo = GetCampaignString( "rdo_libro", RDO_libroClave( oPC, "geo" ) );
-    if( sGeo != "" )
+    DeleteLocalJson( oPC, PRC_SPELLBOOK_NUI_GEOMETRY_VAR );
+    if( sGeo != "" && RDO_libroGeoOk( JsonParse( sGeo ) ) )
         SetLocalJson( oPC, PRC_SPELLBOOK_NUI_GEOMETRY_VAR, JsonParse( sGeo ) );
     SetLocalInt( oPC, RDO_LIBRO_AGRUPAR, GetCampaignInt( "rdo_libro", RDO_libroClave( oPC, "agr" ) ) );
 }
@@ -338,7 +346,12 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
             string sAyuda = RDO_libroNombre( nConjuro, JsonGetInt( JsonArrayGet( jDato, 1 ) ) ) + "  " + IntToString( nListos );
             if( nTotal >= 0 )
                 sAyuda += "/" + IntToString( nTotal );
-            jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ), Get2DACache( "spells", "IconResRef", nConjuro ), sAyuda, nListos > 0 ) );
+            // (12/2026) con una metamagia elegida, los conjuros que no la admiten se oscurecen
+            int nElegida = GetLocalInt( oPC, RDO_LIBRO_META );
+            int bSirve = !nElegida || ( HexToInt( Get2DACache( "spells", "MetaMagic", nConjuro ) ) & nElegida );
+            if( !bSirve )
+                sAyuda += "  (no admite esa metamagia)";
+            jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ), Get2DACache( "spells", "IconResRef", nConjuro ), sAyuda, nListos > 0 && bSirve ) );
             jDatos = JsonArrayInsert( jDatos, jDato );
             if( JsonGetLength( jFila ) >= nPorFila ) {
                 jLista = JsonArrayInsert( jLista, NuiRow( jFila ) );
