@@ -1,7 +1,8 @@
 // rdo_ia_dragon - (12/2026) Decision de combate de los dragones (la pone rdo_ia_perfil). Los conjuros se eligen como en los
 // demas perfiles; lo propio del dragon:
 //   coletazo  : de regalo, cada 1d4 asaltos, a los enemigos que tiene a la espalda
-//   aleteo    : (wing buffet, j_ai_wingbuffet) con 3 o mas encima, o 2 sin aliento listo; cada 3 asaltos como mucho
+//   alas      : de regalo, un golpe por ala y por asalto, mientras no tenga mas de 3 encima
+//   aleteo    : (wing buffet, j_ai_wingbuffet) con mas de 3 encima; cada 1d4 asaltos
 //   aliento   : cada 1d4 asaltos, apuntado adonde agarra mas enemigos sin tocar a nadie que no lo sea
 //   vuelo     : (j_ai_wingflying) solo a dar caza a quien le guarda rencor y esta lejos; cada 3 asaltos como mucho
 //   interes   : sin danio solo mira o se acerca caminando; al que apenas lo rasco y se aleja, lo deja ir.
@@ -127,14 +128,58 @@ void DRG_coletazo() {
         DRG_esperar( "RDOcola", 6.0 * d4() - 0.5 ); // 1d4 asaltos
 }
 
+// Ataques de ala (3.5: secundarios, a -5, dano por tamanio + media Fuerza), a los de adelante o a los costados. Con mas
+// de 3 encima no: ahi va el aletazo (salvo que no pueda aletear). No gastan el turno.
+void DRG_alas() {
+    if( GetCreatureSize( OBJECT_SELF ) < CREATURE_SIZE_LARGE || !DRG_listo( "RDOalas" ) ||
+        ( GetCreatureSize( OBJECT_SELF ) >= CREATURE_SIZE_HUGE && DRG_cerca( DRG_ALETEO ) > 3 ) )
+        return;
+    int nTam = StringToInt( Get2DAString( "appearance", "SIZECATEGORY", GetAppearanceType( OBJECT_SELF ) ) );
+    if( !nTam )
+        nTam = GetCreatureSize( OBJECT_SELF );
+    int nStr = GetAbilityModifier( ABILITY_STRENGTH );
+    int nBono = GetBaseAttackBonus( OBJECT_SELF ) + nStr - 5 - ( nTam >= 7 ? 8 : nTam == 6 ? 4 : nTam == 5 ? 2 : 1 );
+    float fMira = GetFacing( OBJECT_SELF );
+    object oUno = OBJECT_INVALID, oDos = OBJECT_INVALID;
+    int n;
+    for( n = 1; n <= 8; n++ ) {
+        object o = IA_enemigo( n );
+        if( !GetIsObjectValid( o ) || GetDistanceToObject( o ) > DRG_ALETEO )
+            break;
+        if( DRG_desvio( fMira, VectorToAngle( GetPosition( o ) - GetPosition( OBJECT_SELF ) ) ) >= 100.0 ) // atras: la cola
+            continue;
+        if( !GetIsObjectValid( oUno ) )
+            oUno = o;
+        else {
+            oDos = o;
+            break;
+        }
+    }
+    if( !GetIsObjectValid( oUno ) )
+        return;
+    if( !GetIsObjectValid( oDos ) )
+        oDos = oUno; // las dos alas al mismo
+    for( n = 0; n < 2; n++ ) {
+        object o = n ? oDos : oUno;
+        int nTiro = d20();
+        if( nTiro == 1 || ( nTiro < 20 && nTiro + nBono < GetAC( o ) ) ) {
+            SendMessageToPC( o, GetName( OBJECT_SELF ) + " falla un golpe de ala." );
+            continue;
+        }
+        int nDado = nTam >= 7 ? d8( 2 ) : nTam == 6 ? d6( 2 ) : nTam == 5 ? d8() : d6();
+        SendMessageToPC( o, GetName( OBJECT_SELF ) + " golpea con el ala." );
+        ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDamage( nDado + nStr / 2, DAMAGE_TYPE_BLUDGEONING ), o );
+    }
+    DRG_esperar( "RDOalas", 5.5 );
+}
+
 int DRG_aleteo() {
     if( GetCreatureSize( OBJECT_SELF ) < CREATURE_SIZE_HUGE || !DRG_listo( "RDOaleteo" ) ||
         ( GetLocalInt( OBJECT_SELF, "AI_COMBAT_MASTER" ) & 0x40000000 ) ) // AI_FLAG_COMBAT_NO_WING_BUFFET
         return FALSE;
-    int c = DRG_cerca( DRG_ALETEO );
-    if( c < 2 || ( c < 3 && DRG_listo( "RDOaliento" ) ) )
+    if( DRG_cerca( DRG_ALETEO ) <= 3 )
         return FALSE;
-    DRG_esperar( "RDOaleteo", 18.0 );
+    DRG_esperar( "RDOaleteo", 6.0 * d4() - 0.5 ); // 1d4 asaltos
     DRG_esperar( "RDOvolando", 2.5 ); // que otra decision no le pise el aleteo
     ExecuteScript( "j_ai_wingbuffet", OBJECT_SELF );
     return TRUE;
@@ -250,6 +295,7 @@ void main() {
         return;
     IA_grito();
     DRG_coletazo();
+    DRG_alas();
     if( IA_preparar( o ) || DRG_aleteo() || DRG_aliento() )
         return;
     gApoyo = -1;
