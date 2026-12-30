@@ -132,25 +132,25 @@ json RDO_libroTitulo( string sTexto ) {
 // los rótulos ("Nivel 1", "Opción:") no se dibujan, cada grupo empieza en su fila y lo demás va en la ayuda del ícono.
 json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
     json jBotones = JsonArray();  // por grupo: sus botones; un grupo sin botones es una fila que va tal cual
-    json jFijas = JsonArray();
+    json jFijas = JsonArray();    // por grupo: la casilla que va a la derecha de sus botones (la fila de las clases)
     int i, j, s;
     for( i = 0; i < JsonGetLength( jFilas ); i++ ) {
         json jFila = JsonArrayGet( jFilas, i );
         json jHijos = JsonObjectGet( jFila, "children" );
         json jDelGrupo = JsonArray();
-        int bFija = FALSE;
+        json jCasilla = JsonNull();
         for( j = 0; j < JsonGetLength( jHijos ); j++ ) {
             json jHijo = JsonArrayGet( jHijos, j );
             string sTipo = JsonGetString( JsonObjectGet( jHijo, "type" ) );
             if( FindSubString( sTipo, "button" ) >= 0 )
                 jDelGrupo = JsonArrayInsert( jDelGrupo, jHijo );
             else if( sTipo == "check" )
-                bFija = TRUE;
+                jCasilla = jHijo;
         }
-        if( !bFija && !JsonGetLength( jDelGrupo ) )
+        if( !JsonGetLength( jDelGrupo ) )
             continue; // solo un rótulo
         jBotones = JsonArrayInsert( jBotones, jDelGrupo );
-        jFijas = JsonArrayInsert( jFijas, bFija ? jFila : JsonNull() );
+        jFijas = JsonArrayInsert( jFijas, jCasilla );
     }
 
     // el mayor tamaño de ícono con el que entra todo
@@ -163,7 +163,11 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
         int nAlto = 100; // barra de título, márgenes y el botón de abajo
         for( i = 0; i < nGrupos; i++ ) {
             int n = JsonGetLength( JsonArrayGet( jBotones, i ) );
-            nAlto += n ? ( ( n + nPorFila - 1 ) / nPorFila ) * ( s + 8 ) : 32;
+            if( JsonArrayGet( jFijas, i ) != JsonNull() ) { // clases (hasta 3, tamaño fijo) y la casilla al lado
+                nAlto += fAncho - 40.0 < IntToFloat( n * 39 + 170 ) ? 72 : 40;
+                continue;
+            }
+            nAlto += ( ( n + nPorFila - 1 ) / nPorFila ) * ( s + 8 );
         }
         if( nAlto <= FloatToInt( fAlto ) )
             break;
@@ -175,9 +179,13 @@ json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
     json jRes = JsonArray();
     for( i = 0; i < nGrupos; i++ ) {
         json jDelGrupo = JsonArrayGet( jBotones, i );
-        if( !JsonGetLength( jDelGrupo ) ) {
-            json jFija = JsonArrayGet( jFijas, i );
-            jRes = JsonArrayInsert( jRes, JsonObjectSet( jFija, "children", JsonArrayInsert( JsonObjectGet( jFija, "children" ), NuiSpacer() ) ) );
+        json jCasilla = JsonArrayGet( jFijas, i );
+        if( jCasilla != JsonNull() ) {
+            if( fAncho - 40.0 < IntToFloat( JsonGetLength( jDelGrupo ) * 39 + 170 ) ) { // no entra al lado: abajo
+                jRes = JsonArrayInsert( jRes, NuiRow( JsonArrayInsert( jDelGrupo, NuiSpacer() ) ) );
+                jDelGrupo = JsonArray();
+            }
+            jRes = JsonArrayInsert( jRes, NuiRow( JsonArrayInsert( JsonArrayInsert( jDelGrupo, jCasilla ), NuiSpacer() ) ) );
             continue;
         }
         json jFila = JsonArray();

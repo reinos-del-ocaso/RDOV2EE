@@ -110,11 +110,11 @@ void main()
 
     json jRoot = JsonArray();
     json jRow = CreateSpellBookClassButtons();
-    jRoot = JsonArrayInsert(jRoot, jRow);
 
-    // (12/2026) casilla para ver todos los niveles juntos; la lista de conjuros va aparte, con barra de desplazamiento
-    jRoot = JsonArrayInsert(jRoot, NuiRow(JsonArrayInsert(JsonArray(),
-        NuiHeight(NuiWidth(NuiId(NuiCheck(JsonString("Expandir niveles"), NuiBind("rdo_agr")), "rdo_agr"), 200.0f), 24.0f))));
+    // (12/2026) a la derecha de las clases, la casilla para ver todos los niveles juntos
+    jRow = JsonObjectSet(jRow, "children", JsonArrayInsert(JsonObjectGet(jRow, "children"),
+        NuiHeight(NuiWidth(NuiId(NuiCheck(JsonString("Expandir niveles"), NuiBind("rdo_agr")), "rdo_agr"), 160.0f), 32.0f)));
+    jRoot = JsonArrayInsert(jRoot, jRow);
     int bAgrupar = GetLocalInt(OBJECT_SELF, RDO_LIBRO_AGRUPAR);
     json jLista = JsonArray();
 
@@ -173,7 +173,7 @@ void main()
     int bTamano = GetLocalInt(OBJECT_SELF, RDO_LIBRO_TAMANO);
     json jAbajo = JsonArrayInsert(JsonArray(), NuiSpacer());
     jAbajo = JsonArrayInsert(jAbajo, CreateResizeButton(bTamano));
-    jRoot = JsonArrayInsert(jRoot, NuiHeight(NuiRow(jAbajo), 34.0));
+    jRoot = JsonArrayInsert(jRoot, NuiHeight(NuiRow(jAbajo), 28.0));
 
     jRoot = NuiCol(jRoot);
     if (bSoloCuerpo)
@@ -413,18 +413,16 @@ json CreateGroupedSpellButtons(int nClass)
 // (12/2026) icono de flecha diagonal: activa o desactiva el cambio de tamaño
 json CreateResizeButton(int bActivo)
 {
-    // flecha de dos puntas dibujada sobre el boton (no depende de ninguna textura)
+    // flecha hacia abajo y a la derecha, sin marco ni fondo: dibujada sobre un rotulo vacio (tambien recibe el click)
+    json jColor = bActivo ? NuiColor(255, 210, 80) : NuiColor(230, 230, 230, 150);
     json jTrazos = JsonArray();
-    int i;
-    for (i = 0; i < 3; i++)
-    {
-        string sPuntos = i == 0 ? "[8.0,22.0,22.0,8.0]" : i == 1 ? "[14.0,8.0,22.0,8.0,22.0,16.0]" : "[8.0,14.0,8.0,22.0,16.0,22.0]";
-        jTrazos = JsonArrayInsert(jTrazos, NuiDrawListPolyLine(JsonBool(TRUE),
-            bActivo ? NuiColor(255, 210, 80) : NuiColor(230, 230, 230), JsonBool(FALSE), JsonFloat(2.0f), JsonParse(sPuntos)));
-    }
-    json jButton = NuiId(NuiButton(JsonString("")), "rdo_tam");
+    jTrazos = JsonArrayInsert(jTrazos, NuiDrawListPolyLine(JsonBool(TRUE), jColor, JsonBool(FALSE), JsonFloat(2.0f),
+        JsonParse("[4.0,4.0,19.0,19.0]")));
+    jTrazos = JsonArrayInsert(jTrazos, NuiDrawListPolyLine(JsonBool(TRUE), jColor, JsonBool(FALSE), JsonFloat(2.0f),
+        JsonParse("[19.0,8.0,19.0,19.0,8.0,19.0]")));
+    json jButton = NuiId(NuiLabel(JsonString(""), JsonInt(NUI_HALIGN_CENTER), JsonInt(NUI_VALIGN_MIDDLE)), "rdo_tam");
     jButton = NuiDrawList(jButton, JsonBool(FALSE), jTrazos);
-    jButton = NuiWidth(NuiHeight(jButton, 30.0f), 30.0f);
+    jButton = NuiWidth(NuiHeight(jButton, 24.0f), 24.0f);
     return NuiTooltip(jButton, JsonString(bActivo ? "Fijar el tamaño" :
         "Cambiar el tamaño: arrastrá la esquina de abajo a la derecha y volvé a tocar acá"));
 }
