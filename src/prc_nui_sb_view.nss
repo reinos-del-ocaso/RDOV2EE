@@ -55,7 +55,6 @@ json CreateSpellbookCircleButtons(int nClass);
 
 json CreateSpellButton(int nClass, string sFile, int spellbookId);
 json CreateGroupedSpellButtons(int nClass);
-json CreateResizeButton(int bActivo);
 
 //
 // CreateMetaMagicFeatButtons
@@ -157,23 +156,37 @@ void main()
         }
     }
 
-    // (12/2026) todo se acomoda al tamaño de la ventana; abajo a la derecha, el boton para cambiarlo
+    // (12/2026) todo se acomoda al tamaño de la ventana (se estira desde la esquina de abajo a la derecha)
     json jGeo = GetLocalJson(OBJECT_SELF, PRC_SPELLBOOK_NUI_GEOMETRY_VAR);
     float fAncho = jGeo == JsonNull() ? 489.0f : JsonGetFloat(JsonObjectGet(jGeo, "w"));
     float fAlto = jGeo == JsonNull() ? 420.0f : JsonGetFloat(JsonObjectGet(jGeo, "h"));
-    fAncho = fAncho < 180.0f ? 180.0f : fAncho;
-    fAlto = fAlto < 160.0f ? 160.0f : fAlto;
+    fAncho = fAncho < 120.0f ? 120.0f : fAncho;
+    fAlto = fAlto < 100.0f ? 100.0f : fAlto;
     SetLocalInt(OBJECT_SELF, "RDOLibroW", FloatToInt(fAncho));
     SetLocalInt(OBJECT_SELF, "RDOLibroH", FloatToInt(fAlto));
 
     int i;
     for (i = 0; i < JsonGetLength(jLista); i++)
         jRoot = JsonArrayInsert(jRoot, JsonArrayGet(jLista, i));
-    jRoot = RDO_libroAjustar(jRoot, fAncho, fAlto);
-    int bTamano = GetLocalInt(OBJECT_SELF, RDO_LIBRO_TAMANO);
-    json jAbajo = JsonArrayInsert(JsonArray(), NuiSpacer());
-    jAbajo = JsonArrayInsert(jAbajo, CreateResizeButton(bTamano));
-    jRoot = JsonArrayInsert(jRoot, NuiHeight(NuiRow(jAbajo), 28.0));
+    json jAjuste = RDO_libroAjustar(jRoot, fAncho, fAlto);
+    jRoot = JsonArrayGet(jAjuste, 0);
+
+    // recién estirada: la ventana se ciñe a los íconos, así no queda espacio de más que estorbe
+    if (bSoloCuerpo && GetLocalInt(OBJECT_SELF, "RDOLibroCenir"))
+    {
+        DeleteLocalInt(OBJECT_SELF, "RDOLibroCenir");
+        float fW = IntToFloat(JsonGetInt(JsonArrayGet(jAjuste, 1)));
+        float fH = IntToFloat(JsonGetInt(JsonArrayGet(jAjuste, 2)));
+        if (fW > fAncho) fW = fAncho;
+        if (fH > fAlto) fH = fAlto;
+        SetLocalInt(OBJECT_SELF, "RDOLibroW", FloatToInt(fW));
+        SetLocalInt(OBJECT_SELF, "RDOLibroH", FloatToInt(fH));
+        json jVentana = NuiGetBind(OBJECT_SELF, nPreviousToken, "geometry");
+        jVentana = NuiRect(JsonGetFloat(JsonObjectGet(jVentana, "x")), JsonGetFloat(JsonObjectGet(jVentana, "y")), fW, fH);
+        NuiSetBind(OBJECT_SELF, nPreviousToken, "geometry", jVentana);
+        SetLocalJson(OBJECT_SELF, PRC_SPELLBOOK_NUI_GEOMETRY_VAR, jVentana);
+        RDO_libroGuardar(OBJECT_SELF);
+    }
 
     jRoot = NuiCol(jRoot);
     if (bSoloCuerpo)
@@ -184,10 +197,10 @@ void main()
     // el cuerpo va en un grupo para poder cambiarlo con la ventana abierta (barra solo si ni achicando entra)
     jRoot = NuiCol(JsonArrayInsert(JsonArray(), NuiId(NuiGroup(jRoot, FALSE, NUI_SCROLLBARS_AUTO), "rdo_cuerpo")));
 
-    string title = "Libro de conjuros";
+    string title = "Libro";
 
     if (selectedClassId != CLASS_TYPE_BARBARIAN)
-        title = title + ": " + GetStringByStrRef(StringToInt(Get2DACache("classes", "Name", selectedClassId)));
+        title = GetStringByStrRef(StringToInt(Get2DACache("classes", "Name", selectedClassId)));
 
     // This is the main window with jRoot as the main pane.  It includes titles and parameters (more on those later)
     json nui = NuiWindow(jRoot, JsonString(title), NuiBind("geometry"), NuiBind("resizable"), NuiBind("collapsed"), NuiBind("closable"), NuiBind("transparent"), NuiBind("border"),JSON_NULL,JSON_NULL, NuiBind("edgeConstraint"));
@@ -210,30 +223,19 @@ void main()
         float y = JsonGetFloat(JsonObjectGet(geometry, "y"));
         float w = JsonGetFloat(JsonObjectGet(geometry, "w"));
         float h = JsonGetFloat(JsonObjectGet(geometry, "h"));
-        geometry = NuiRect(x, y, w < 180.0f ? 180.0f : w, h < 160.0f ? 160.0f : h);
+        geometry = NuiRect(x, y, w < 120.0f ? 120.0f : w, h < 100.0f ? 100.0f : h);
     }
 
-    float QUICKBAR_HEIGHT_ESTIMATE = 40.0f;
-	float CHAT_BAR_ESTIMATE = 20.0f;
-    float MIN_BOTTOM_PADDING = 10.0f;
-	
-	int uiScale = GetPlayerDeviceProperty(OBJECT_SELF, PLAYER_DEVICE_PROPERTY_GUI_SCALE); 
-    float scale = IntToFloat(uiScale) / 100.0f; 
+    // (12/2026) sin reservar margen abajo: la ventana se puede llevar a cualquier parte de la pantalla
+    json edgeConstraint = NuiRect(0.0f, 0.0f, 0.0f, 0.0f);
 
-    float bottomSize = QUICKBAR_HEIGHT_ESTIMATE * scale + CHAT_BAR_ESTIMATE * scale + MIN_BOTTOM_PADDING;
-	float screenW = IntToFloat(GetPlayerDeviceProperty(OBJECT_SELF, PLAYER_DEVICE_PROPERTY_GUI_WIDTH));
-    float screenH = IntToFloat(GetPlayerDeviceProperty(OBJECT_SELF, PLAYER_DEVICE_PROPERTY_GUI_HEIGHT));
-	
-    json edgeConstraint = NuiRect(0.0f,0.0f, 0.0f, bottomSize);
-	
-	//json edgeConstraint = NuiRect(0.0f, 0.0f, 0.0f, 0.0f);
     // Set the binds to their default values
     NuiSetBind(OBJECT_SELF, nToken, "geometry", geometry);
     NuiSetBind(OBJECT_SELF, nToken, "collapsed", JsonBool(FALSE));
-    NuiSetBind(OBJECT_SELF, nToken, "resizable", JsonBool(bTamano));
+    NuiSetBind(OBJECT_SELF, nToken, "resizable", JsonBool(TRUE));
     NuiSetBind(OBJECT_SELF, nToken, "closable", JsonBool(TRUE));
-    NuiSetBind(OBJECT_SELF, nToken, "transparent", JsonBool(!bTamano));
-    NuiSetBind(OBJECT_SELF, nToken, "border", JsonBool(bTamano));
+    NuiSetBind(OBJECT_SELF, nToken, "transparent", JsonBool(TRUE));
+    NuiSetBind(OBJECT_SELF, nToken, "border", JsonBool(FALSE));
     NuiSetBind(OBJECT_SELF, nToken, "rdo_agr", JsonBool(bAgrupar));
     NuiSetBindWatch(OBJECT_SELF, nToken, "rdo_agr", TRUE);		
 	NuiSetBind(OBJECT_SELF, nToken, "edgeConstraint", edgeConstraint);		      
@@ -408,23 +410,6 @@ json CreateGroupedSpellButtons(int nClass)
             jRows = JsonArrayInsert(jRows, NuiRow(tempRow));
     }
     return jRows;
-}
-
-// (12/2026) icono de flecha diagonal: activa o desactiva el cambio de tamaño
-json CreateResizeButton(int bActivo)
-{
-    // flecha hacia abajo y a la derecha, sin marco ni fondo: dibujada sobre un rotulo vacio (tambien recibe el click)
-    json jColor = bActivo ? NuiColor(255, 210, 80) : NuiColor(230, 230, 230, 150);
-    json jTrazos = JsonArray();
-    jTrazos = JsonArrayInsert(jTrazos, NuiDrawListPolyLine(JsonBool(TRUE), jColor, JsonBool(FALSE), JsonFloat(2.0f),
-        JsonParse("[4.0,4.0,19.0,19.0]")));
-    jTrazos = JsonArrayInsert(jTrazos, NuiDrawListPolyLine(JsonBool(TRUE), jColor, JsonBool(FALSE), JsonFloat(2.0f),
-        JsonParse("[19.0,8.0,19.0,19.0,8.0,19.0]")));
-    json jButton = NuiId(NuiLabel(JsonString(""), JsonInt(NUI_HALIGN_CENTER), JsonInt(NUI_VALIGN_MIDDLE)), "rdo_tam");
-    jButton = NuiDrawList(jButton, JsonBool(FALSE), jTrazos);
-    jButton = NuiWidth(NuiHeight(jButton, 24.0f), 24.0f);
-    return NuiTooltip(jButton, JsonString(bActivo ? "Fijar el tamaño" :
-        "Cambiar el tamaño: arrastrá la esquina de abajo a la derecha y volvé a tocar acá"));
 }
 
 json CreateSpellbookSpellButtons(int nClass, int circle)
