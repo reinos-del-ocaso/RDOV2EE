@@ -105,6 +105,7 @@
 //#include "x0_i0_walkway"   - include in x0_i0_anims
 #include "x0_i0_behavior"
 #include "x0_i0_anims"
+#include "rdo_prov_inc"
 
 
 /**********************************************************************
@@ -593,6 +594,9 @@ void DetermineCombatRound(object oIntruder = OBJECT_INVALID, int nAI_Difficulty 
 
     MyPrintString("************** DETERMINE COMBAT ROUND START *************");
     MyPrintString("**************  " + GetTag(OBJECT_SELF) + "  ************");
+
+    // RDO: provocado, solo ataca al que lo provoco (ver rdo_prov_inc)
+    if(GetIsObjectValid(RDO_provocador(OBJECT_SELF))) return;
 
     // May 2003
     // Abort out of here, if petrified

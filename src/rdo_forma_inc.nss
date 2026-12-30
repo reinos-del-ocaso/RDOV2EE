@@ -1,7 +1,7 @@
 // PnP Shifter y demas cambios de forma: al copiar un humanoide no se toman las
 // caracteristicas ni los dados de golpe de la plantilla. Se le quitan al
 // personaje los modificadores de su raza y se le suman los de la raza copiada.
-// Las criaturas que no estan aca (monstruos, yuan-ti...) quedan como siempre.
+// Las criaturas que no estan aca (monstruos y demas) quedan como siempre.
 
 struct RDO_forma
 {
@@ -60,6 +60,12 @@ struct RDO_forma RDO_formaDe( object oPlantilla )
             return RDO_formaMods( 2, 0, 2 );    // hombre lagarto
         if( a >= 451 && a <= 453 )
             return RDO_formaMods( 0, -2, 4 );   // troglodita
+        if( a == 285 || a == 287 )
+            return RDO_formaMods( 0, 2, 0 );    // yuan-ti puracasta
+        if( a == 286 )
+            return RDO_formaMods( 4, 2, 2 );    // yuan-ti hibrido
+        if( a == 1868 )
+            return RDO_formaMods( 8, 2, 6 );    // yuan-ti abominacion
         return rNada;
     }
 

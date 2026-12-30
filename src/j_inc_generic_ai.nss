@@ -76,6 +76,7 @@ have no effect on: Targeting, Counterspelling, Shouting, Seeing/Percieving.
 
 ************************* [Intelligence Documentation] ************************/
 #include "nw_i0_plot"
+#include "rdo_prov_inc"
 // Include: All constants. Also contains Get/Set/Delete Spawn In Conditions.
 #include "j_inc_constants"
 // Sets effects. This doesn't have to be seperate, but I like it seperate.
@@ -16805,6 +16806,9 @@ Arguments: oIntruder
 ************************* [AI_DetermineCombatRound] ***************************/
 void AI_DetermineCombatRound(object oIntruder = OBJECT_INVALID)
 {
+    // RDO: provocado, solo ataca al que lo provoco (ver rdo_prov_inc)
+    if(GetIsObjectValid(RDO_provocador(OBJECT_SELF))) return;
+
     // 46: "[DRC] START [Intruder]" + GetName(oIntruder)
     DebugActionSpeakByInt(46, oIntruder);
 
