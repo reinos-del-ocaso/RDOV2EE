@@ -675,6 +675,8 @@ void DetermineCombatRound(object oIntruder = OBJECT_INVALID, int nAI_Difficulty 
 
     }
     */
+    if (GetLocalInt(OBJECT_SELF, "RDOhSoloCura") && GetIsPC(GetMaster(OBJECT_SELF)))
+        return; // (12/2026) no pelea: lo maneja rdo_ia_cura
     // * BK: stop fighting if something bizarre that shouldn't happen, happens
     if (bkEvaluationSanityCheck(oIntruder, GetFollowDistance()) == TRUE)
         return;

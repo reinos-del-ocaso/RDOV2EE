@@ -2,6 +2,7 @@
 
 void main()
 {
+    DeleteLocalInt(OBJECT_SELF, "RDOhSoloCura"); // (12/2026) deja de dedicarse solo a curar
     // (12/2026 RDO) "Usa tus hechizos con cuidado": los mercenarios contratados usan la IA de henchman de Bioware (nw_ch_ac*),
     // que no lee los flags de Jasperre de abajo. Esta variable la lee x0_inc_henai / nw_i0_generic.
     SetLocalFloat(OBJECT_SELF, "NewHenchChallenge", 2.0); // conservador
