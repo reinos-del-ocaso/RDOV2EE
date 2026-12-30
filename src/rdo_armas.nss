@@ -41,27 +41,36 @@ int RDO_danoDisparo( object oArma ) {
     return nDano < 1 ? 1 : nDano;
 }
 
-int RDO_hayMunicion( int nBase ) {
-    int nTipo, nSlot;
-    if( nBase == BASE_ITEM_LONGBOW || nBase == BASE_ITEM_SHORTBOW ) { nTipo = BASE_ITEM_ARROW; nSlot = INVENTORY_SLOT_ARROWS; }
-    else if( nBase == BASE_ITEM_LIGHTCROSSBOW || nBase == BASE_ITEM_HEAVYCROSSBOW ) { nTipo = BASE_ITEM_BOLT; nSlot = INVENTORY_SLOT_BOLTS; }
-    else if( nBase == BASE_ITEM_SLING ) { nTipo = BASE_ITEM_BULLET; nSlot = INVENTORY_SLOT_BULLETS; }
-    else return TRUE; // arrojadizas
-    if( GetIsObjectValid( GetItemInSlot( nSlot ) ) )
-        return TRUE;
+// Munición que lleva en la mochila: 1 flechas, 2 virotes, 4 balas. Se mira ANTES de recorrer las armas: el juego tiene un
+// solo cursor de inventario por criatura, y recorrerlo adentro del otro recorrido lo hacía volver atrás sin fin
+// (TOO MANY INSTRUCTIONS en las criaturas con arma a distancia y la munición en la mochila).
+int RDO_municionMochila() {
+    int nHay = 0;
     object oItem = GetFirstItemInInventory();
     while( GetIsObjectValid( oItem ) ) {
-        if( GetBaseItemType( oItem ) == nTipo )
-            return TRUE;
+        int nTipo = GetBaseItemType( oItem );
+        if( nTipo == BASE_ITEM_ARROW ) nHay = nHay | 1;
+        else if( nTipo == BASE_ITEM_BOLT ) nHay = nHay | 2;
+        else if( nTipo == BASE_ITEM_BULLET ) nHay = nHay | 4;
         oItem = GetNextItemInInventory();
     }
-    return FALSE;
+    return nHay;
+}
+
+int RDO_hayMunicion( int nBase, int nMochila ) {
+    int nBit, nSlot;
+    if( nBase == BASE_ITEM_LONGBOW || nBase == BASE_ITEM_SHORTBOW ) { nBit = 1; nSlot = INVENTORY_SLOT_ARROWS; }
+    else if( nBase == BASE_ITEM_LIGHTCROSSBOW || nBase == BASE_ITEM_HEAVYCROSSBOW ) { nBit = 2; nSlot = INVENTORY_SLOT_BOLTS; }
+    else if( nBase == BASE_ITEM_SLING ) { nBit = 4; nSlot = INVENTORY_SLOT_BULLETS; }
+    else return TRUE; // arrojadizas
+    return GetIsObjectValid( GetItemInSlot( nSlot ) ) || ( nMochila & nBit );
 }
 
 void main() {
     int nFue = GetAbilityModifier( ABILITY_STRENGTH ), nDes = GetAbilityModifier( ABILITY_DEXTERITY );
     int nCuerpo = GetHasFeat( FEAT_WEAPON_FINESSE ) && nDes > nFue ? nDes : nFue;
     int nBonoCuerpo = 0, nDist = -100;
+    int nMochila = RDO_municionMochila();
     object oMano = GetItemInSlot( INVENTORY_SLOT_RIGHTHAND );
     object oItem = GetIsObjectValid( oMano ) ? oMano : GetFirstItemInInventory();
     int bMano = GetIsObjectValid( oMano );
@@ -71,7 +80,7 @@ void main() {
         if( StringToInt( Get2DAString( "baseitems", "WeaponType", nBase ) ) > 0 &&
             StringToInt( Get2DAString( "baseitems", "NumDice", nBase ) ) > 0 ) {
             if( GetWeaponRanged( oItem ) ) {
-                if( RDO_hayMunicion( nBase ) ) {
+                if( RDO_hayMunicion( nBase, nMochila ) ) {
                     if( RDO_danoDisparo( oItem ) > GetLocalInt( OBJECT_SELF, "RDOdanoArco" ) )
                         SetLocalInt( OBJECT_SELF, "RDOdanoArco", RDO_danoDisparo( oItem ) );
                     int nTira = RDO_modTiro( OBJECT_SELF, oItem ) + RDO_bonoArma( oItem );
