@@ -402,7 +402,7 @@ int IA_costoCruzar( int i, int nPega, object o ) {
                  nTipo == 4 ? GetWillSavingThrow( OBJECT_SELF ) : GetReflexSavingThrow( OBJECT_SELF );
     int nFalla = ( 12 + StringToInt( Get2DAString( "spells", "Innate", nSpell ) ) - nSalva ) * 5;
     nFalla = nFalla < 5 ? 5 : nFalla > 95 ? 95 : nFalla;
-    int nDano = nTipo == 1 ? 28 : nTipo == 2 ? 14 : nTipo == 0 ? 20 : 0; // dos turnos adentro
+    int nDano = nTipo == 1 ? 28 : nTipo == 2 ? 14 : nTipo == 0 || nSpell == SPELL_CLOUDKILL ? 20 : 0; // dos turnos adentro
     int nPierde = nTipo >= 3 ? nPega * 2 * nFalla / 100 : 0;              // trabado, mareado o envenenado
     if( nTipo >= 3 )
         nDano += IA_meTiran( o ) * 2 * nFalla / 100;                       // y mientras, me siguen tirando
@@ -415,7 +415,11 @@ int IA_costoCruzar( int i, int nPega, object o ) {
 int IA_anteZona( object o, int i, location lPunto, float fDesvio ) {
     int bArma = GetLocalInt( OBJECT_SELF, "RDOarma" );
     int bConj = GetStringLength( GetLocalString( OBJECT_SELF, "RDOiaConj" ) ) > 1;
-    int d = IA_decidido( i );
+    int d = IA_decidido( i ), bDentro = fDesvio < 0.0;
+    string kZ = IntToString( i );
+    // si el blanco salio del area (o se metio), lo decidido ya no vale: antes seguia esperando aunque pudiera rodearla
+    if( d && GetLocalInt( OBJECT_SELF, "RDOzA" + kZ ) != bDentro )
+        d = 0;
     if( !d || ( d == 1 && !bArma && !bConj ) ) {
         int nCA = GetAC( o ), nBase = GetBaseAttackBonus( OBJECT_SELF );
         int nCuerpo = IA_ataques( OBJECT_SELF ) * IA_golpe( OBJECT_SELF ) *
@@ -441,6 +445,8 @@ int IA_anteZona( object o, int i, location lPunto, float fDesvio ) {
         else
             d = fDesvio < 0.0 ? 5 : 3; // nada conviene: rodea, o espera si no se puede
         IA_decidir( i, d );
+        SetLocalInt( OBJECT_SELF, "RDOzA" + kZ, bDentro );
+        DeleteLocalInt( OBJECT_SELF, "RDOzHP" );
     }
     if( d == 2 )
         return 0;
@@ -453,12 +459,21 @@ int IA_anteZona( object o, int i, location lPunto, float fDesvio ) {
         return 1;
     }
     if( d >= 5 ) {
-        IA_decidir( i, d > 5 ? 2 : 6 ); // espera dos turnos; si sigue adentro, cruza
+        int nAntes = GetLocalInt( OBJECT_SELF, "RDOzHP" );
+        SetLocalInt( OBJECT_SELF, "RDOzHP", GetCurrentHitPoints() );
         if( GetCurrentHitPoints() < GetMaxHitPoints() && IA_sinSalida( o ) )
             return 1;
+        if( nAntes > GetCurrentHitPoints() && GetDistanceToObject( o ) > 4.0 ) { // le tiran mientras espera: se va
+            ClearAllActions();
+            ActionMoveAwayFromObject( o, TRUE, 30.0 );
+            return 1;
+        }
+        IA_decidir( i, d > 5 ? 2 : 6 ); // espera dos turnos; si sigue adentro, cruza
     }
     ClearAllActions();
     ActionMoveToLocation( lPunto, TRUE );
+    if( d == 3 && !bDentro && GetLocalInt( OBJECT_SELF, "RDOzDos" ) ) // segundo tramo del rodeo
+        ActionMoveToLocation( GetLocalLocation( OBJECT_SELF, "RDOzSig" ), TRUE );
     return 1;
 }
 
@@ -479,6 +494,7 @@ int IA_zona( object o ) {
         vector c = GetPositionFromLocation( GetLocalLocation( oArea, "RDOzL" + k ) );
         c.z = a.z;
         b.z = a.z;
+        DeleteLocalInt( OBJECT_SELF, "RDOzDos" );
         float fAncho = GetLocalFloat( oArea, "RDOzW" + k );
         if( fAncho > 0.0 ) { // pared: rectangulo
             float fFondo = GetLocalFloat( oArea, "RDOzF" + k );
@@ -537,9 +553,13 @@ int IA_zona( object o ) {
         vector lado = Vector( -u.y, u.x, 0.0 );
         if( ( a.x + u.x * t - c.x ) * lado.x + ( a.y + u.y * t - c.y ) * lado.y < 0.0 )
             lado = lado * -1.0;
-        vector v = c + lado * ( r + 2.0 );
-        int q = IA_anteZona( o, i, Location( oArea, v, 0.0 ),
-                             VectorMagnitude( v - a ) + VectorMagnitude( b - v ) - fLargo );
+        // dos tramos: un solo punto al costado hacia que la linea recta cortara el borde del area
+        vector v = c + lado * ( r + 3.0 );
+        vector w = c + VectorNormalize( VectorNormalize( a - c ) + lado ) * ( r + 3.0 );
+        SetLocalInt( OBJECT_SELF, "RDOzDos", TRUE );
+        SetLocalLocation( OBJECT_SELF, "RDOzSig", Location( oArea, v, 0.0 ) );
+        int q = IA_anteZona( o, i, Location( oArea, w, 0.0 ),
+                             VectorMagnitude( w - a ) + VectorMagnitude( v - w ) + VectorMagnitude( b - v ) - fLargo );
         if( q )
             return q == 1;
     }

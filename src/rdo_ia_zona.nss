@@ -52,6 +52,10 @@ void main() {
     float r = IA_radio( GetSpellId() );
     if( r == 0.0 )
         return;
+    // el radio real del conjuro: con uno de mas, a quien estaba apenas afuera se lo daba por adentro y no se rodeaba
+    float fTam = StringToFloat( Get2DAString( "spells", "TargetSizeX", GetSpellId() ) );
+    if( Get2DAString( "spells", "TargetShape", GetSpellId() ) == "sphere" && fTam > 0.0 )
+        r = fTam + 0.5;
     location l = GetSpellTargetLocation();
     object oArea = GetArea( OBJECT_SELF );
     int i;
