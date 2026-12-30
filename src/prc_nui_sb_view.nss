@@ -206,6 +206,7 @@ void main()
 
     // finally create it and it'll return us a non-zero token.
     int nToken = NuiCreate(OBJECT_SELF, nui, PRC_SPELLBOOK_NUI_WINDOW_ID);
+    ExecuteScript("rdo_libro_vig", OBJECT_SELF); // (12/2026) refresca si cambian los conjuros
 
     // get the geometry of the window in case we opened this before and have a
     // preference for location
