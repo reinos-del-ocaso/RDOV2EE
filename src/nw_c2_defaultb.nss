@@ -38,6 +38,10 @@ void main()
         SetLocalLocation( OBJECT_SELF, "RDOvistoLoc", GetLocation( oRdoDe ) );
     }
     // (12/2026) RDO: si el hechizo lo dejo clavado y lejos de todos, que pase a disparar ya (una sola vez, 1 s despues)
+    if( GetLastSpellHarmful() && GetObjectType( oRdoDe ) == OBJECT_TYPE_CREATURE ) {
+        SetLocalObject( OBJECT_SELF, "RDOrastroDe", oRdoDe );
+        ExecuteScript( "rdo_ia_rastro", OBJECT_SELF );
+    }
     if(GetLastSpellHarmful() && GetLocalInt(OBJECT_SELF, "RDOarma") == 1)
         DelayCommand(1.0, ExecuteScript("rdo_trabado", OBJECT_SELF));
     // Pre-heartbeat-event
