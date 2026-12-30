@@ -31,6 +31,8 @@ void main() {
         SetLocalLocation( OBJECT_SELF, "RDOvistoLoc", GetLocation( oRdoDe ) );
     }
     // Insertado por Inquisidor - BEGIN
+    SetLocalObject( OBJECT_SELF, "RDOrastroDe", oRdoDe );
+    ExecuteScript( "rdo_ia_rastro", OBJECT_SELF );
     SisPremioCombate_onDamage( GetLastDamager(), GetTotalDamageDealt() );
     // Insertado por Inquisidor - END
 
