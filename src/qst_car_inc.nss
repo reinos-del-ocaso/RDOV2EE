@@ -788,6 +788,37 @@ void CAR_tabla() {
     SqlStep( SqlPrepareQueryCampaign( QST_DB, "CREATE TABLE IF NOT EXISTS qst_car_cr(clave TEXT PRIMARY KEY, cr INTEGER NOT NULL);" ) );
 }
 
+// (12/2026) Quien salvo a quien: el mercader tal cual era (nombre y aspecto), para una mision futura en la que vuelve
+// a pedir ayuda. Tabla qst_car_salvado, una fila por PJ y carreta.
+void CAR_tablaSalvado();
+void CAR_tablaSalvado() {
+    SqlStep( SqlPrepareQueryCampaign( QST_DB, "CREATE TABLE IF NOT EXISTS qst_car_salvado(clave TEXT, sid TEXT, nombre TEXT, cr INTEGER, cuando INTEGER, npc BLOB, PRIMARY KEY(clave, sid));" ) );
+}
+
+void CAR_recordar( object pc, object npc, string sId, int nCr );
+void CAR_recordar( object pc, object npc, string sId, int nCr ) {
+    CAR_tablaSalvado();
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "INSERT OR REPLACE INTO qst_car_salvado(clave, sid, nombre, cr, cuando, npc) VALUES(@k, @s, @n, @c, @t, @o);" );
+    SqlBindString( q, "@k", QST_clave( pc ) );
+    SqlBindString( q, "@s", sId );
+    SqlBindString( q, "@n", GetName( npc ) );
+    SqlBindInt( q, "@c", nCr );
+    SqlBindInt( q, "@t", QST_ahora() );
+    SqlBindObject( q, "@o", npc );
+    SqlStep( q );
+}
+
+// El ultimo que salvo este PJ, recreado en 'l'; OBJECT_INVALID si no hay ninguno
+object CAR_salvado( object pc, location l );
+object CAR_salvado( object pc, location l ) {
+    CAR_tablaSalvado();
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT npc FROM qst_car_salvado WHERE clave = @k ORDER BY cuando DESC LIMIT 1;" );
+    SqlBindString( q, "@k", QST_clave( pc ) );
+    if( !SqlStep( q ) )
+        return OBJECT_INVALID;
+    return SqlGetObject( q, 0, l );
+}
+
 void CAR_exito( object area );
 void CAR_exito( object area ) {
     CAR_trabar( area, FALSE );
@@ -817,6 +848,12 @@ void CAR_exito( object area ) {
     int i;
     for( i = 0; i < 5; i++ )
         CAR_liberar( CAR_trabajador( area, i ) );
+    pc = GetFirstPC();
+    while( GetIsObjectValid( pc ) ) {
+        if( GetArea( pc ) == area && !GetIsDM( pc ) )
+            CAR_recordar( pc, npc, GetLocalString( area, "CARid" ), GetLocalInt( area, "CARgrupo" ) );
+        pc = GetNextPC();
+    }
     AssignCommand( npc, ClearAllActions( TRUE ) );
     AssignCommand( npc, SpeakString( "¡Lista! Los espero en " + sCiudad + " para darles la recompensa." ) );
     AMB_log( area, "carreta rota: salvada, " + IntToString( nSalvadas ) + " cosas, se cobra en " + sCiudad );
@@ -883,10 +920,16 @@ void CAR_pulsoPj( object pc ) {
         CAR_quitarItem( pc );
     if( GetIsDead( pc ) || GetIsInCombat( pc ) || !CAR_pendiente( pc ) || GetIsObjectValid( GetLocalObject( area, "CARpagador" ) ) )
         return;
-    object npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, Location_createRelative( GetLocation( pc ), 3.0, 0.0, 180.0 ) );
+    location lAca = Location_createRelative( GetLocation( pc ), 3.0, 0.0, 180.0 );
+    object npc = CAR_salvado( pc, lAca ); // el mismo al que salvo
+    if( GetIsObjectValid( npc ) )
+        ChangeToStandardFaction( npc, STANDARD_FACTION_MERCHANT );
+    else {
+        npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, lAca );
+        SetName( npc, "Mercader de la carreta" );
+    }
     if( !GetIsObjectValid( npc ) )
         return;
-    SetName( npc, "Mercader de la carreta" );
     AMB_sinIA( npc, "qst_car_pago" );
     SetPlotFlag( npc, TRUE );
     SetLocalObject( area, "CARpagador", npc );
@@ -1645,7 +1688,10 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
         SetListening( c, FALSE ); // no oyen los gritos de ordenes ("sigueme", "ataca")
         AssignCommand( c, ClearAllActions( TRUE ) );
     }
-    SetName( npc, "Mercader" );
+    // nombre propio: es a quien se salva (CAR_recordar)
+    SetName( npc, GetGender( npc ) == GENDER_FEMALE ?
+        QST_alAzar( "Nerea Valdés|Ilda Montero|Berta Soler|Odalys Ferro|Jimena Rocha|Telma Aranda|Rosaura Pinto|Elvira Camba" ) :
+        QST_alAzar( "Aldo Ferrán|Benno Quiroga|Casimiro Vela|Dorian Salcedo|Efraín Moya|Gaspar Ledesma|Ruperto Ibarra|Tadeo Márquez" ) );
     AMB_sinIA( npc, "" );
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_car_obj" );
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );

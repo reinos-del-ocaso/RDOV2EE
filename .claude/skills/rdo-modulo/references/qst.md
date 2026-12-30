@@ -201,6 +201,8 @@ Scripts: `qst_car_inc` (todo), `qst_car_spawn` (crea un enemigo con las tablas A
 - **Final**: arreglada y todo cargado o perdido (minimo 3 oleadas), aunque queden enemigos vivos. Si al minuto 12:30 quedan enemigos, huyen en panico. Fallar despues de aceptar: -600 de fama. Si matan al mercader (`CAR_sinLider`, fase 4) los guardias huyen corriendo y la carreta y las cosas quedan hasta que no haya ningun PJ en el area.
 - **Pago**: 600 + 150 por cosa cargada (XP, oro x2 y fama) en la ciudad mas cercana por caminos; pendiente en `rdo_misiones`, tabla `qst_car_pago`. Un solo pagador por area (`CARpagador`) llama a los que faltan; cada PJ le hace clic (`qst_car_pago`) y cobra en la NUI `qst_carp` con el regateo de siempre (CD 10 + CR, guardado en `qst_car_cr`).
 
+**Salvados** (12/2026): el mercader de la carreta sale con nombre propio; al salvarlo, `CAR_recordar` guarda por PJ en `qst_car_salvado` (misiones) su nombre, el CR y la criatura serializada. `CAR_salvado(pj, loc)` recrea al ultimo (ya es quien paga la carreta). Base para una mision futura en la que vuelve con su gente a pedir ayuda (sin hacer).
+
 **Ciudad de cada camino**: precalculada en las variables del area (`RDOciudad`, `RDOciudadRef`, `RDOvecina`, `RDOdist`, `RDOcobro`) con `python3 -I .claude/skills/rdo-modulo/scripts/caminos.py`; volver a correrlo si cambian transiciones, mapas de camino o las listas de ciudades. La usan `PAT_buscarCiudad` (patrullas, mercaderes) y `CAR_ciudadCercana`.
 
 
