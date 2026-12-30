@@ -23,6 +23,7 @@
                GetMatchedSubstring
 ************************* [On Conversation] ***********************************/
 
+#include "rdo_grupo_inc"
 #include "j_inc_other_ai"
 #include "VNNPC_inc"
 
@@ -105,6 +106,9 @@ void main()
     {
         if(GetIsFriend(oShouter) || GetFactionEqual(oShouter))
         {
+            // (12/2026) RDO: los pedidos de ayuda entre criaturas solo valen dentro del grupo de spawn
+            if(!GetIsPC(oShouter) && !GetIsPC(GetMaster(oShouter)) && !RDO_mismoGrupo(OBJECT_SELF, oShouter))
+                return;
             // If they are a friend, not a PC, and a valid number, react.
             // In the actual RespondToShout call, we do check to see if we bother.
             // - Is PC - or is...master?

@@ -978,7 +978,7 @@ int IA_aptitud( object o ) {
 
 // avisa a los de cerca (lo oyen tambien los que siguen con la IA de siempre), a lo sumo cada 30 s
 void IA_pedirAyuda() {
-    if( GetLocalInt( OBJECT_SELF, "RDOayuda" ) || GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 2 )
+    if( GetLocalInt( OBJECT_SELF, "RDOayuda" ) ) // todos piden ayuda, animales incluidos
         return;
     SetLocalInt( OBJECT_SELF, "RDOayuda", TRUE );
     DelayCommand( 30.0, DeleteLocalInt( OBJECT_SELF, "RDOayuda" ) );

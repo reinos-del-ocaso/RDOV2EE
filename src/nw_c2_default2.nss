@@ -31,6 +31,7 @@
                GetLastPerceptionVanished, GetLastPerceptionInaudible.
 ************************* [On Percieve] ***************************************/
 
+#include "rdo_grupo_inc"
 #include "j_inc_other_ai"
 #include "SPC_inc"
 
@@ -153,7 +154,9 @@ void main()
             }
         }
         // Else, they are an equal faction, or not an enemy (or both)
-        else
+        // (12/2026) RDO: ver a un aliado muerto o peleando solo arrastra si es del mismo grupo de spawn; los demas
+        // entran cuando perciben ellos al enemigo
+        else if(GetIsObjectValid(GetMaster(OBJECT_SELF)) || RDO_mismoGrupo(OBJECT_SELF, oPerceived))
         {
             // If they are dead, say we saw something on waypoints, we charge in
             // to investigate.

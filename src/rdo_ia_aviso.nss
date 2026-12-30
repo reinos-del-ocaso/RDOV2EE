@@ -1,5 +1,7 @@
 // rdo_ia_aviso - (12/2026) OBJECT_SELF ve a un invisible (local RDOavisoA): lo grita a su manera (rdo_ia_voz) y los
-// suyos quedan sabiendo donde esta.
+// suyos (los de su grupo de spawn) quedan sabiendo donde esta.
+#include "rdo_grupo_inc"
+
 void main() {
     object o = GetLocalObject( OBJECT_SELF, "RDOavisoA" );
     if( !GetIsObjectValid( o ) )
@@ -12,10 +14,14 @@ void main() {
         ExecuteScript( "rdo_ia_voz", OBJECT_SELF );
     }
     int n;
-    for( n = 1; n <= 6; n++ ) {
+    int nAvisados = 0;
+    for( n = 1; n <= 12 && nAvisados < 6; n++ ) {
         object c = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, OBJECT_SELF, n );
         if( !GetIsObjectValid( c ) || GetDistanceToObject( c ) > 20.0 )
             break;
+        if( !RDO_mismoGrupo( OBJECT_SELF, c ) ) // solo su grupo: si no, se dispara la dificultad del encuentro
+            continue;
+        nAvisados++;
         SetLocalInt( c, "RDOvisto", TRUE );
         SetLocalLocation( c, "RDOvistoLoc", GetLocation( o ) );
         SetLocalObject( c, "RDOinv", o );

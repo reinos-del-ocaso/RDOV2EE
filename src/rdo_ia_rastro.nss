@@ -41,6 +41,7 @@ void main() {
     DelayCommand( 0.5, ExecuteScript( "rdo_ia_rastro", OBJECT_SELF ) );
     if( bFase ) {
         if( !bAliado ) {
+            IA_pedirAyuda(); // el mismo llamado que cuando lo ve: la invisibilidad no trae ni mas ni menos gente
             SetLocalObject( OBJECT_SELF, "RDOavisoA", o );
             ExecuteScript( "rdo_ia_aviso", OBJECT_SELF );
         }
