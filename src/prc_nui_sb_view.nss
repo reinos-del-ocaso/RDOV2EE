@@ -108,7 +108,7 @@ void main()
 
     // (12/2026) casilla para ver todos los niveles juntos; la lista de conjuros va aparte, con barra de desplazamiento
     jRoot = JsonArrayInsert(jRoot, NuiRow(JsonArrayInsert(JsonArray(),
-        NuiHeight(NuiId(NuiCheck(JsonString("Agrupar por nivel (todos juntos)"), NuiBind("rdo_agr")), "rdo_agr"), 24.0))));
+        NuiHeight(NuiId(NuiCheck(JsonString("Expandir niveles"), NuiBind("rdo_agr")), "rdo_agr"), 24.0))));
     int bAgrupar = GetLocalInt(OBJECT_SELF, RDO_LIBRO_AGRUPAR);
     json jLista = JsonArray();
 
