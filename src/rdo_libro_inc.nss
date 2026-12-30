@@ -251,66 +251,29 @@ int RDO_libroNivelMax( object oPC, int nClase ) { // el nivel mas alto que conoc
     return n;
 }
 
-// (12/2026) Conocidos de un espontaneo que van en este nivel: con una metamagia elegida, los que la admiten pasan al
-// nivel del espacio que gastan; los que no (o no llegan a ese nivel), quedan en el suyo (oscurecidos).
+// (12/2026) Conocidos de un espontaneo que van en este nivel: con una metamagia elegida, solo los que la admiten y
+// llegan a un nivel que tiene, en el nivel del espacio que gastan; los demas no se muestran.
 json RDO_libroConocidos( object oPC, int nClase, int nNivel ) {
     int nMeta = GetLocalInt( oPC, RDO_LIBRO_META );
-    int nSube = RDO_libroSube( nMeta ), nMax = RDO_libroNivelMax( oPC, nClase );
+    int nBase = nNivel - RDO_libroSube( nMeta ), i;
     json j = JsonArray();
-    int nBase, i;
-    for( nBase = 0; nBase <= 9; nBase++ ) {
-        if( nBase != nNivel && nBase != nNivel - nSube )
-            continue;
-        for( i = 0; i < GetKnownSpellCount( oPC, nClase, nBase ); i++ ) {
-            int nConjuro = GetKnownSpellId( oPC, nClase, nBase, i );
-            int nVa = nMeta && nBase + nSube <= nMax && ( HexToInt( Get2DACache( "spells", "MetaMagic", nConjuro ) ) & nMeta ) ?
-                      nBase + nSube : nBase;
-            if( nVa == nNivel )
-                j = JsonArrayInsert( j, JsonInt( nConjuro ) );
-        }
+    if( nBase < 0 || nNivel > RDO_libroNivelMax( oPC, nClase ) )
+        return j;
+    for( i = 0; i < GetKnownSpellCount( oPC, nClase, nBase ); i++ ) {
+        int nConjuro = GetKnownSpellId( oPC, nClase, nBase, i );
+        if( !nMeta || ( HexToInt( Get2DACache( "spells", "MetaMagic", nConjuro ) ) & nMeta ) )
+            j = JsonArrayInsert( j, JsonInt( nConjuro ) );
     }
     return j;
 }
 
-// Si ese conjuro, en la fila de este nivel, se puede lanzar con la metamagia elegida
-int RDO_libroSirve( object oPC, int nClase, int nConjuro, int nNivel ) {
-    int nMeta = GetLocalInt( oPC, RDO_LIBRO_META );
-    if( !nMeta )
-        return TRUE;
-    if( !( HexToInt( Get2DACache( "spells", "MetaMagic", nConjuro ) ) & nMeta ) )
-        return FALSE;
-    if( !RDO_libroEspontaneo( nClase ) )
-        return TRUE;
-    int i, nBase = nNivel - RDO_libroSube( nMeta );
-    for( i = 0; nBase >= 0 && i < GetKnownSpellCount( oPC, nClase, nBase ); i++ )
-        if( GetKnownSpellId( oPC, nClase, nBase, i ) == nConjuro )
-            return TRUE;
-    return FALSE;
-}
-
-// La fila mas larga que puede llegar a haber, sin metamagia o con cualquiera de las que tiene: el tamanio de los iconos
-// se calcula con esa, asi no cambia al elegir una.
+// La fila mas larga sin metamagia (con una nunca es mas larga): el tamanio de los iconos se calcula con esa, asi no
+// cambia al elegirla.
 int RDO_libroColumnas( object oPC, int nClase ) {
-    int nMax = RDO_libroNivelMax( oPC, nClase ), nCols = 0, nBase, i, nMeta;
-    json jCuenta = JsonObject();
-    for( nBase = 0; nBase <= nMax; nBase++ )
-        for( i = 0; i < GetKnownSpellCount( oPC, nClase, nBase ); i++ ) {
-            int nMascara = HexToInt( Get2DACache( "spells", "MetaMagic", GetKnownSpellId( oPC, nClase, nBase, i ) ) );
-            for( nMeta = 0; nMeta <= METAMAGIC_STILL; nMeta = nMeta ? nMeta * 2 : 1 ) {
-                int nDote = nMeta == METAMAGIC_EMPOWER ? FEAT_EMPOWER_SPELL : nMeta == METAMAGIC_EXTEND ? FEAT_EXTEND_SPELL :
-                            nMeta == METAMAGIC_MAXIMIZE ? FEAT_MAXIMIZE_SPELL : nMeta == METAMAGIC_QUICKEN ? FEAT_QUICKEN_SPELL :
-                            nMeta == METAMAGIC_SILENT ? FEAT_SILENCE_SPELL : FEAT_STILL_SPELL;
-                if( nMeta && !GetHasFeat( nDote, oPC ) )
-                    continue;
-                int nSube = RDO_libroSube( nMeta );
-                int nVa = nMeta && ( nMascara & nMeta ) && nBase + nSube <= nMax ? nBase + nSube : nBase;
-                string k = IntToString( nMeta ) + "_" + IntToString( nVa );
-                int n = JsonGetInt( JsonObjectGet( jCuenta, k ) ) + 1;
-                jCuenta = JsonObjectSet( jCuenta, k, JsonInt( n ) );
-                if( n > nCols )
-                    nCols = n;
-            }
-        }
+    int i, nCols = 0;
+    for( i = 0; i <= 9; i++ )
+        if( GetKnownSpellCount( oPC, nClase, i ) > nCols )
+            nCols = GetKnownSpellCount( oPC, nClase, i );
     return nCols;
 }
 
@@ -435,12 +398,7 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
             string sAyuda = RDO_libroNombre( nConjuro, JsonGetInt( JsonArrayGet( jDato, 1 ) ) ) + "  " + IntToString( nListos );
             if( nTotal >= 0 )
                 sAyuda += "/" + IntToString( nTotal );
-            // (12/2026) con una metamagia elegida, los conjuros que no la admiten se oscurecen
-            int nElegida = GetLocalInt( oPC, RDO_LIBRO_META );
-            int bSirve = !nElegida || RDO_libroSirve( oPC, nClase, nConjuro, nNivel );
-            if( !bSirve )
-                sAyuda += "  (no se puede con esa metamagia)";
-            jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ), Get2DACache( "spells", "IconResRef", nConjuro ), sAyuda, nListos > 0 && bSirve ) );
+            jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ), Get2DACache( "spells", "IconResRef", nConjuro ), sAyuda, nListos > 0 ) );
             jDatos = JsonArrayInsert( jDatos, jDato );
             if( JsonGetLength( jFila ) >= nPorFila ) {
                 jLista = JsonArrayInsert( jLista, NuiRow( jFila ) );
