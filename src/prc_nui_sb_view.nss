@@ -53,6 +53,10 @@ json CreateSpellbookSpellButtons(int nClass, int circle);
 //
 json CreateSpellbookCircleButtons(int nClass);
 
+json CreateSpellButton(int nClass, string sFile, int spellbookId);
+json CreateGroupedSpellButtons(int nClass);
+json CreateResizeButton(int bActivo);
+
 //
 // CreateMetaMagicFeatButtons
 // Takes a class and creates the appropriate meta feat buttons it can use or
@@ -100,13 +104,21 @@ void main()
     json jRow = CreateSpellBookClassButtons();
     jRoot = JsonArrayInsert(jRoot, jRow);
 
+    // (12/2026) casilla para ver todos los niveles juntos; la lista de conjuros va aparte, con barra de desplazamiento
+    jRoot = JsonArrayInsert(jRoot, NuiRow(JsonArrayInsert(JsonArray(),
+        NuiHeight(NuiId(NuiCheck(JsonString("Agrupar por nivel (todos juntos)"), NuiBind("rdo_agr")), "rdo_agr"), 24.0))));
+    int bAgrupar = GetLocalInt(OBJECT_SELF, RDO_LIBRO_AGRUPAR);
+    json jLista = JsonArray();
+
     int selectedClassId = GetLocalInt(OBJECT_SELF, PRC_SPELLBOOK_SELECTED_CLASSID_VAR);
 
     // GetLocalInt returns 0 if not set, which is Barb class which conveniently doesn't have spells :)
     // if there was no selected class then there is nothing to render
     if (RDO_libroEsMotor(OBJECT_SELF, selectedClassId))
     {
-        jRoot = RDO_libroFilas(OBJECT_SELF, selectedClassId, jRoot); // (12/2026) clases con libro del juego
+        json jPartes = RDO_libroFilas(OBJECT_SELF, selectedClassId, jRoot); // (12/2026) clases con libro del juego
+        jRoot = JsonArrayGet(jPartes, 0);
+        jLista = JsonArrayGet(jPartes, 1);
     }
     else if (selectedClassId != CLASS_TYPE_BARBARIAN)
     {
@@ -119,23 +131,30 @@ void main()
             jRoot = JsonArrayInsert(jRoot, JsonArrayGet(jRow, i));
         }
 
-        // create the spell/feat circle buttons for the class (most use 0-9, but
-        // ToB uses something similar that ranges from 1-9 and Invokers essentially
-        // go 1-4 as examples
-        jRow = CreateSpellbookCircleButtons(selectedClassId);
-        jRoot = JsonArrayInsert(jRoot, jRow);
-
-        // Get the currently selected circle's spell buttons
-        int currentCircle = GetLocalInt(OBJECT_SELF, PRC_SPELLBOOK_SELECTED_CIRCLE_VAR);
-        jRow = CreateSpellbookSpellButtons(selectedClassId, currentCircle);
-
-        // since we limit how many buttons a row can have here we need to add
-        // multiple NuiRows if they exist
-        for(i = 0; i < JsonGetLength(jRow); i++)
+        if (bAgrupar && selectedClassId != CLASS_TYPE_BINDER)
         {
-            jRoot = JsonArrayInsert(jRoot, JsonArrayGet(jRow, i));
+            jLista = CreateGroupedSpellButtons(selectedClassId);
+        }
+        else
+        {
+            // create the spell/feat circle buttons for the class (most use 0-9, but
+            // ToB uses something similar that ranges from 1-9 and Invokers essentially
+            // go 1-4 as examples
+            jRow = CreateSpellbookCircleButtons(selectedClassId);
+            jRoot = JsonArrayInsert(jRoot, jRow);
+
+            // Get the currently selected circle's spell buttons
+            int currentCircle = GetLocalInt(OBJECT_SELF, PRC_SPELLBOOK_SELECTED_CIRCLE_VAR);
+            jLista = CreateSpellbookSpellButtons(selectedClassId, currentCircle);
         }
     }
+
+    // (12/2026) lista (con desplazamiento) y abajo a la izquierda el boton para cambiar el tamaño
+    jRoot = JsonArrayInsert(jRoot, NuiGroup(NuiCol(jLista), FALSE, NUI_SCROLLBARS_AUTO));
+    int bTamano = GetLocalInt(OBJECT_SELF, RDO_LIBRO_TAMANO);
+    json jAbajo = JsonArrayInsert(JsonArray(), CreateResizeButton(bTamano));
+    jAbajo = JsonArrayInsert(jAbajo, NuiSpacer());
+    jRoot = JsonArrayInsert(jRoot, NuiHeight(NuiRow(jAbajo), 34.0));
 
     jRoot = NuiCol(jRoot);
 
@@ -157,17 +176,15 @@ void main()
     // Default to put this near the middle and let the person adjust its location
     if (geometry == JsonNull())
     {
-        geometry = NuiRect(-1.0f,-1.0f, 489.0f, 351.0f);
+        geometry = NuiRect(-1.0f,-1.0f, 489.0f, 420.0f);
     }
     else
     {
         float x = JsonGetFloat(JsonObjectGet(geometry, "x"));
-        float y = JsonGetFloat(JsonObjectGet(geometry, "y"));				
-		
-		float WINDOW_WIDTH = 489.0f;
-        float WINDOW_HEIGHT = 351.0f;
-		
-        geometry = NuiRect(x, y, WINDOW_WIDTH, WINDOW_HEIGHT);
+        float y = JsonGetFloat(JsonObjectGet(geometry, "y"));
+        float w = JsonGetFloat(JsonObjectGet(geometry, "w"));
+        float h = JsonGetFloat(JsonObjectGet(geometry, "h"));
+        geometry = NuiRect(x, y, w < 300.0f ? 300.0f : w, h < 260.0f ? 260.0f : h);
     }
 
     float QUICKBAR_HEIGHT_ESTIMATE = 40.0f;
@@ -187,10 +204,12 @@ void main()
     // Set the binds to their default values
     NuiSetBind(OBJECT_SELF, nToken, "geometry", geometry);
     NuiSetBind(OBJECT_SELF, nToken, "collapsed", JsonBool(FALSE));
-    NuiSetBind(OBJECT_SELF, nToken, "resizable", JsonBool(FALSE));
+    NuiSetBind(OBJECT_SELF, nToken, "resizable", JsonBool(bTamano));
     NuiSetBind(OBJECT_SELF, nToken, "closable", JsonBool(TRUE));
-    NuiSetBind(OBJECT_SELF, nToken, "transparent", JsonBool(TRUE));
-    NuiSetBind(OBJECT_SELF, nToken, "border", JsonBool(FALSE));		
+    NuiSetBind(OBJECT_SELF, nToken, "transparent", JsonBool(!bTamano));
+    NuiSetBind(OBJECT_SELF, nToken, "border", JsonBool(bTamano));
+    NuiSetBind(OBJECT_SELF, nToken, "rdo_agr", JsonBool(bAgrupar));
+    NuiSetBindWatch(OBJECT_SELF, nToken, "rdo_agr", TRUE);		
 	NuiSetBind(OBJECT_SELF, nToken, "edgeConstraint", edgeConstraint);		      
 	
     NuiSetBindWatch(OBJECT_SELF, nToken, "geometry", TRUE);
@@ -296,6 +315,94 @@ json CreateSpellbookCircleButtons(int nClass)
     return jRow;
 }
 
+json CreateSpellButton(int nClass, string sFile, int spellbookId)
+{
+    int featId;
+    int spellId;
+    // Binders don't have a spellbook, so spellbookId is actually SpellID
+    if (nClass == CLASS_TYPE_BINDER)
+    {
+        spellId = spellbookId;
+        featId = StringToInt(Get2DACache("spells", "FeatID", spellId));
+    }
+    else
+    {
+        spellId = StringToInt(Get2DACache(sFile, "SpellID", spellbookId));
+        featId = StringToInt(Get2DACache(sFile, "FeatID", spellbookId));
+    }
+
+    json jSpellButton = NuiId(NuiButtonImage(GetSpellIcon(spellId, featId, nClass)), PRC_SPELLBOOK_NUI_SPELL_BUTTON_BASEID + IntToString(spellbookId));
+    jSpellButton = NuiWidth(jSpellButton, 38.0f);
+    jSpellButton = NuiHeight(jSpellButton, 38.0f);
+
+    // the RealSpellID has the accurate descriptions for the spells/abilities
+    int realSpellId = StringToInt(Get2DACache(sFile, "RealSpellID", spellbookId));
+    return NuiTooltip(jSpellButton, JsonString(GetSpellName(spellId, realSpellId, featId, nClass)));
+}
+
+// (12/2026) todos los niveles uno abajo del otro. El 2da se recorre una sola vez (limite de instrucciones).
+json CreateGroupedSpellButtons(int nClass)
+{
+    string sFile = GetClassSpellbookFile(nClass);
+    json jPorNivel = JsonObject();
+    int total = Get2DARowCount(sFile);
+    int i;
+    for (i = 0; i < total; i++)
+    {
+        int spellId = StringToInt(Get2DACache(sFile, "SpellID", i));
+        string sLevel = Get2DACache("spells", "Innate", spellId);
+        if (sLevel == "" || !ShouldAddSpell(nClass, spellId, OBJECT_SELF) || !IsSpellKnown(OBJECT_SELF, nClass, spellId))
+            continue;
+        json jNivel = JsonObjectGet(jPorNivel, sLevel);
+        if (jNivel == JsonNull())
+            jNivel = JsonArray();
+        jPorNivel = JsonObjectSet(jPorNivel, sLevel, JsonArrayInsert(jNivel, JsonInt(i)));
+    }
+
+    json jRows = JsonArray();
+    int rowLimit = RDO_libroPorFila(OBJECT_SELF);
+    int level;
+    for (level = 0; level <= 9; level++)
+    {
+        json jNivel = JsonObjectGet(jPorNivel, IntToString(level));
+        if (jNivel == JsonNull())
+            continue;
+        jRows = JsonArrayInsert(jRows, RDO_libroTitulo(GetSpellLevelToolTip(level)));
+        json tempRow = JsonArray();
+        for (i = 0; i < JsonGetLength(jNivel); i++)
+        {
+            tempRow = JsonArrayInsert(tempRow, CreateSpellButton(nClass, sFile, JsonGetInt(JsonArrayGet(jNivel, i))));
+            if (JsonGetLength(tempRow) >= rowLimit)
+            {
+                jRows = JsonArrayInsert(jRows, NuiRow(tempRow));
+                tempRow = JsonArray();
+            }
+        }
+        if (JsonGetLength(tempRow) > 0)
+            jRows = JsonArrayInsert(jRows, NuiRow(tempRow));
+    }
+    return jRows;
+}
+
+// (12/2026) icono de flecha diagonal: activa o desactiva el cambio de tamaño
+json CreateResizeButton(int bActivo)
+{
+    // flecha de dos puntas dibujada sobre el boton (no depende de ninguna textura)
+    json jTrazos = JsonArray();
+    int i;
+    for (i = 0; i < 3; i++)
+    {
+        string sPuntos = i == 0 ? "[8.0,22.0,22.0,8.0]" : i == 1 ? "[14.0,8.0,22.0,8.0,22.0,16.0]" : "[8.0,14.0,8.0,22.0,16.0,22.0]";
+        jTrazos = JsonArrayInsert(jTrazos, NuiDrawListPolyLine(JsonBool(TRUE),
+            bActivo ? NuiColor(255, 210, 80) : NuiColor(230, 230, 230), JsonBool(FALSE), JsonFloat(2.0f), JsonParse(sPuntos)));
+    }
+    json jButton = NuiId(NuiButton(JsonString("")), "rdo_tam");
+    jButton = NuiDrawList(jButton, JsonBool(FALSE), jTrazos);
+    jButton = NuiWidth(NuiHeight(jButton, 30.0f), 30.0f);
+    return NuiTooltip(jButton, JsonString(bActivo ? "Fijar el tamaño" :
+        "Cambiar el tamaño: arrastrá la esquina de abajo a la derecha y volvé a tocar acá"));
+}
+
 json CreateSpellbookSpellButtons(int nClass, int circle)
 {
     json jRows = JsonArray();
@@ -306,34 +413,13 @@ json CreateSpellbookSpellButtons(int nClass, int circle)
     string sFile = GetClassSpellbookFile(nClass);
 
     // how many buttons a row can have before we have to make a new row.
-    int rowLimit = NUI_SPELLBOOK_SPELL_BUTTON_LENGTH;
+    int rowLimit = RDO_libroPorFila(OBJECT_SELF); // (12/2026) segun el ancho de la ventana
 
     json tempRow = JsonArray();
     int i;
     for (i = 0; i < JsonGetLength(spellListAtCircle); i++)
     {
-        int spellbookId = JsonGetInt(JsonArrayGet(spellListAtCircle, i));
-        int featId;
-        int spellId;
-        // Binders don't have a spellbook, so spellbookId is actually SpellID
-        if (nClass == CLASS_TYPE_BINDER)
-        {
-            spellId = spellbookId;
-            featId = StringToInt(Get2DACache("spells", "FeatID", spellId));
-        }
-        else
-        {
-            spellId = StringToInt(Get2DACache(sFile, "SpellID", spellbookId));
-            featId = StringToInt(Get2DACache(sFile, "FeatID", spellbookId));
-        }
-
-        json jSpellButton = NuiId(NuiButtonImage(GetSpellIcon(spellId, featId, nClass)), PRC_SPELLBOOK_NUI_SPELL_BUTTON_BASEID + IntToString(spellbookId));
-        jSpellButton = NuiWidth(jSpellButton, 38.0f);
-        jSpellButton = NuiHeight(jSpellButton, 38.0f);
-
-        // the RealSpellID has the accurate descriptions for the spells/abilities
-        int realSpellId = StringToInt(Get2DACache(sFile, "RealSpellID", spellbookId));
-        jSpellButton = NuiTooltip(jSpellButton, JsonString(GetSpellName(spellId, realSpellId, featId, nClass)));
+        json jSpellButton = CreateSpellButton(nClass, sFile, JsonGetInt(JsonArrayGet(spellListAtCircle, i)));
 
         // if the row limit has been reached, make a new row
         tempRow = JsonArrayInsert(tempRow, jSpellButton);

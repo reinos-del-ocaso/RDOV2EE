@@ -81,9 +81,29 @@ void main()
         return;
     }
 
+    // (12/2026) casilla "agrupar por nivel"
+    if (sEvent == "watch" && sElement == "rdo_agr")
+    {
+        int bAgrupar = JsonGetInt(NuiGetBind(oPlayer, nToken, "rdo_agr"));
+        if (bAgrupar != GetLocalInt(oPlayer, "RDOLibroAgr"))
+        {
+            SetLocalInt(oPlayer, "RDOLibroAgr", bAgrupar);
+            ExecuteScript("prc_nui_sb_view", oPlayer);
+        }
+        return;
+    }
+
     // Not a mouseup event, nothing to do.
     if (sEvent != "mouseup")
     {
+        return;
+    }
+
+    // (12/2026) icono de cambiar el tamaño (al volver a tocarlo, los conjuros se reacomodan al ancho nuevo)
+    if (sElement == "rdo_tam")
+    {
+        SetLocalInt(oPlayer, "RDOLibroTam", !GetLocalInt(oPlayer, "RDOLibroTam"));
+        ExecuteScript("prc_nui_sb_view", oPlayer);
         return;
     }
 
@@ -180,6 +200,10 @@ void main()
                 featId = StringToInt(Get2DACache("spells", "FeatID", spellId));
         }
     }
+
+    // (12/2026) la casilla y otros elementos que no son un conjuro no lanzan nada
+    if (featId == 0 && spellId == 0)
+        return;
 
     json jPayload = NuiGetEventPayload();
     int nButton = JsonGetInt(JsonObjectGet(jPayload, "mouse_btn"));
