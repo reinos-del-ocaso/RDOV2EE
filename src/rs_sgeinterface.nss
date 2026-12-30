@@ -301,7 +301,14 @@ void RS_marcarCriatura( struct RS_DatosSGE datosSGE, object criatura, float frac
         RSV_agrupar( OBJECT_SELF, criatura, datosSGE.ubicacionEncuentro ); // (12/2026) caminan juntas (rs_vagar_inc)
 
     vector vGrupo = GetPositionFromLocation( datosSGE.ubicacionEncuentro ); // grupo para pedir ayuda (rdo_grupo_inc)
-    SetLocalString( criatura, "RDOgrupo", FloatToString( vGrupo.x, 0, 1 ) + "_" + FloatToString( vGrupo.y, 0, 1 ) );
+    string sGrupo = "RDOgrp_" + FloatToString( vGrupo.x, 0, 1 ) + "_" + FloatToString( vGrupo.y, 0, 1 );
+    int nGrupo = GetLocalInt( OBJECT_SELF, sGrupo );
+    if( !nGrupo ) { // numero al azar por grupo; se borra al terminar el SGE, asi el proximo spawn sale con otro
+        nGrupo = Random( 1000000000 ) + 1;
+        SetLocalInt( OBJECT_SELF, sGrupo, nGrupo );
+        DelayCommand( 0.1, DeleteLocalInt( OBJECT_SELF, sGrupo ) );
+    }
+    SetLocalInt( criatura, "RDOgrupo", nGrupo );
 
     // Llevar la vida de la criatura al promedio de sus dados (excluir con la variable int "Boss" = 1)
     RS_vida_ajustarAPromedio( criatura );
