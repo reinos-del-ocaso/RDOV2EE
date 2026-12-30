@@ -346,7 +346,12 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
             string sAyuda = RDO_libroNombre( nConjuro, JsonGetInt( JsonArrayGet( jDato, 1 ) ) ) + "  " + IntToString( nListos );
             if( nTotal >= 0 )
                 sAyuda += "/" + IntToString( nTotal );
-            jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ), Get2DACache( "spells", "IconResRef", nConjuro ), sAyuda, nListos > 0 ) );
+            // (12/2026) con una metamagia elegida, los conjuros que no la admiten se oscurecen
+            int nElegida = GetLocalInt( oPC, RDO_LIBRO_META );
+            int bSirve = !nElegida || ( HexToInt( Get2DACache( "spells", "MetaMagic", nConjuro ) ) & nElegida );
+            if( !bSirve )
+                sAyuda += "  (no admite esa metamagia)";
+            jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ), Get2DACache( "spells", "IconResRef", nConjuro ), sAyuda, nListos > 0 && bSirve ) );
             jDatos = JsonArrayInsert( jDatos, jDato );
             if( JsonGetLength( jFila ) >= nPorFila ) {
                 jLista = JsonArrayInsert( jLista, NuiRow( jFila ) );
