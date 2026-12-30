@@ -1,15 +1,42 @@
 // rdo_ia_perfil - (12/2026) Al final de nw_c2_default9: le pone a la criatura su script de decision en combate.
-// Sin perfil (queda la IA de siempre): dragones, aptitudes no contempladas (hoy, beholders), plot, seguidores, civiles y los que ya
+// Los dragones van con rdo_ia_dragon. Sin perfil (queda la IA de siempre): aptitudes no contempladas (hoy, beholders), plot, seguidores, civiles y los que ya
 // traen uno propio.
 #include "x2_inc_switches"
 #include "rdo_ia_ficha_inc"
 
+// los dragones van todos con su perfil: lo que no tengan cargado simplemente no lo usan
+void IA_dragon() {
+    IA_fichaDotes();
+    SetLocalInt( OBJECT_SELF, "RDOmarcial", TRUE ); // sin conjuros no huye: pelea
+    SetLocalString( OBJECT_SELF, "RDOiaConj", IA_tiene() );
+    int nMod = GetAbilityModifier( ABILITY_INTELLIGENCE ), nSab = GetAbilityModifier( ABILITY_WISDOM ), nCar = GetAbilityModifier( ABILITY_CHARISMA );
+    nMod = nSab > nMod ? nSab : nMod;
+    SetLocalInt( OBJECT_SELF, "RDOiaMod", nCar > nMod ? nCar : nMod );
+    IA_fichaAptitudes();
+    // los alientos los maneja rdo_ia_dragon, con su propia espera
+    string s = GetLocalString( OBJECT_SELF, "RDOiaApt" ), sQueda = "";
+    int p = FindSubString( s, "," );
+    while( p > 0 ) {
+        int n = StringToInt( GetStringLeft( s, p ) );
+        s = GetStringRight( s, GetStringLength( s ) - p - 1 );
+        p = FindSubString( s, "," );
+        if( n != 771 && FindSubString( Get2DAString( "spells", "Label", n ), "Breath" ) < 0 )
+            sQueda += IntToString( n ) + ",";
+    }
+    SetLocalString( OBJECT_SELF, "RDOiaApt", sQueda );
+    SetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT", "rdo_ia_dragon" );
+}
+
 void main() {
-    if( GetRacialType( OBJECT_SELF ) == RACIAL_TYPE_DRAGON || GetPlotFlag() || GetIsObjectValid( GetMaster() ) ||
+    if( GetPlotFlag() || GetIsObjectValid( GetMaster() ) ||
         GetLocalInt( OBJECT_SELF, "INFcivil" ) || GetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT" ) != "" )
         return;
     DelayCommand( 1.0, ExecuteScript( "rdo_ia_buff", OBJECT_SELF ) ); // potenciadores y auras, con cualquier IA
     DelayCommand( 3.0, IA_inmunidades() ); // con los buffs iniciales ya puestos
+    if( GetRacialType( OBJECT_SELF ) == RACIAL_TYPE_DRAGON ) {
+        IA_dragon();
+        return;
+    }
     // solo si sabe usar todas sus aptitudes (ataque o estado con datos, apoyo, potenciador, aura, invocacion); con
     // otras (cambiar de forma aparte, que se ignora) sigue la IA de siempre
     int i, bApoya = FALSE;
