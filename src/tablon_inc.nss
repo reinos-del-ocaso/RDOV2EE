@@ -154,6 +154,22 @@ string TAB_ruta( object origen, object destino ) {
     return sCamino;
 }
 
+// (12/2026) Evento del dragon: todos los conectados ven (o, bajo techo, oyen) pasar a la bestia rumbo al area central.
+void TAB_anunciarDragon( object centro );
+void TAB_anunciarDragon( object centro ) {
+    string sLugar = GetStringRight( GetName( centro ), 1 ) == " " ? GetStringLeft( GetName( centro ), GetStringLength( GetName( centro ) ) - 1 ) : GetName( centro );
+    object pc = GetFirstPC();
+    while( GetIsObjectValid( pc ) ) {
+        object a = GetArea( pc );
+        string sTexto = GetIsAreaInterior( a ) || !GetIsAreaAboveGround( a )
+            ? "Un rugido lejano hace temblar las paredes y el polvo cae del techo. Algo enorme ha pasado sobre vuestras cabezas, rumbo a " + sLugar + "..."
+            : "Una sombra aterradora cubre el cielo y el aire se vuelve pesado. Unas alas inmensas pasan sobre vuestras cabezas y se pierden rumbo a " + sLugar + "...";
+        FloatingTextStringOnCreature( "Una sombra aterradora surca los cielos...", pc, FALSE );
+        SendMessageToPC( pc, sTexto );
+        pc = GetNextPC();
+    }
+}
+
 // Arma el evento k con ese tablon. nCrLo..nCrHi: rango de CR efectivo del area central. TRUE si quedo armado.
 int TAB_armar( int k, object tablon, int nCrLo, int nCrHi );
 int TAB_armar( int k, object tablon, int nCrLo, int nCrHi ) {
@@ -251,6 +267,8 @@ int TAB_armar( int k, object tablon, int nCrLo, int nCrHi ) {
         SetCustomToken( nTok + 4, sRuta == "" ? "" : " Ruta desde " + GetName( GetArea( tablon ) ) + ": " + sRuta + "." );
         WriteTimestampedLogEntry( "TABLON: evento " + sId + " (tablon " + GetName( GetArea( tablon ) ) + ", centro " + GetResRef( centro ) +
             ", CR " + IntToString( nCrEf ) + ( bDragon ? ", dragon" : "" ) + ")" );
+        if( bDragon )
+            TAB_anunciarDragon( centro );
         return TRUE;
     }
     return FALSE;
