@@ -14,10 +14,16 @@ const int    CAR_COSAS         = 6;
 const int    CAR_OLEADAS_MIN   = 3;
 const int    CAR_OLEADAS_MAX   = 5;
 const int    CAR_PRIMERA       = 10;    // segundos hasta la primera oleada
-const int    CAR_CADA          = 60;    // segundos entre oleadas
-const int    CAR_ARREGLO       = 135;   // segundos de arreglo con los 5 trabajando (termina al llegar la 3a oleada)
-const int    CAR_ARREGLO_FALTA = 30;    // segundos de mas por cada uno que no trabaja
-const int    CAR_LIMITE        = 360;   // al minuto 6, si quedan bichos, huyen en panico
+const int    CAR_PLAZO         = 120;   // segundos para limpiar una oleada; despues llega la siguiente igual
+const int    CAR_RESPIRO       = 30;    // segundos de descanso antes de la siguiente
+const int    CAR_RAPIDO        = 60;    // limpiandola en este tiempo adelanta el arreglo (CAR_PREMIO)
+const float  CAR_PREMIO        = 0.36;
+// El arreglo avanza siempre. El mercader solo, sin limpiar nada, termina al minuto 12; cada guardia que trabaja suma
+// CAR_AYUDA y cada oleada que llega acelera a todos CAR_ACELERA.
+const float  CAR_ARREGLO       = 1055.0;
+const float  CAR_AYUDA         = 0.10;
+const float  CAR_ACELERA       = 0.25;
+const int    CAR_LIMITE        = 750;   // al minuto 12:30, si quedan bichos, huyen en panico
 const float  CAR_LEJOS         = 70.0;  // rechazo: recien con todos los PJ a esta distancia (o fuera del mapa) caen
 const float  CAR_AMENAZA       = 10.0;  // un enemigo a esta distancia interrumpe al que arregla o carga
 const float  CAR_VE_LADRON     = 20.0;  // un guardia (uno solo por ladron) va a frenar al que roba a esta distancia
@@ -394,6 +400,7 @@ void CAR_ladron( object area, object e ) {
         SetLocalLocation( area, CAR_k( k ) + "l", GetLocation( e ) );
         if( GetDistanceBetweenLocations( GetLocation( e ), lSalida ) <= 4.0 ) {
             SetLocalInt( area, CAR_k( k ) + "e", CAR_PERDIDA );
+            SetLocalInt( area, "CARescapo", TRUE ); // esta oleada ya no da premio
             DeleteLocalObject( area, CAR_k( k ) + "p" );
             CAR_aviso( area, "Un ladrón se escapó con parte de la carga." );
             CAR_dice( GetLocalObject( area, "CARnpc" ), CAR_una( "¡Mi mercancía! ¡Se la lleva!",
@@ -782,6 +789,37 @@ void CAR_tabla() {
     SqlStep( SqlPrepareQueryCampaign( QST_DB, "CREATE TABLE IF NOT EXISTS qst_car_cr(clave TEXT PRIMARY KEY, cr INTEGER NOT NULL);" ) );
 }
 
+// (12/2026) Quien salvo a quien: el mercader tal cual era (nombre y aspecto), para una mision futura en la que vuelve
+// a pedir ayuda. Tabla qst_car_salvado, una fila por PJ y carreta.
+void CAR_tablaSalvado();
+void CAR_tablaSalvado() {
+    SqlStep( SqlPrepareQueryCampaign( QST_DB, "CREATE TABLE IF NOT EXISTS qst_car_salvado(clave TEXT, sid TEXT, nombre TEXT, cr INTEGER, cuando INTEGER, npc BLOB, PRIMARY KEY(clave, sid));" ) );
+}
+
+void CAR_recordar( object pc, object npc, string sId, int nCr );
+void CAR_recordar( object pc, object npc, string sId, int nCr ) {
+    CAR_tablaSalvado();
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "INSERT OR REPLACE INTO qst_car_salvado(clave, sid, nombre, cr, cuando, npc) VALUES(@k, @s, @n, @c, @t, @o);" );
+    SqlBindString( q, "@k", QST_clave( pc ) );
+    SqlBindString( q, "@s", sId );
+    SqlBindString( q, "@n", GetName( npc ) );
+    SqlBindInt( q, "@c", nCr );
+    SqlBindInt( q, "@t", QST_ahora() );
+    SqlBindObject( q, "@o", npc );
+    SqlStep( q );
+}
+
+// El ultimo que salvo este PJ, recreado en 'l'; OBJECT_INVALID si no hay ninguno
+object CAR_salvado( object pc, location l );
+object CAR_salvado( object pc, location l ) {
+    CAR_tablaSalvado();
+    sqlquery q = SqlPrepareQueryCampaign( QST_DB, "SELECT npc FROM qst_car_salvado WHERE clave = @k ORDER BY cuando DESC LIMIT 1;" );
+    SqlBindString( q, "@k", QST_clave( pc ) );
+    if( !SqlStep( q ) )
+        return OBJECT_INVALID;
+    return SqlGetObject( q, 0, l );
+}
+
 void CAR_exito( object area );
 void CAR_exito( object area ) {
     CAR_trabar( area, FALSE );
@@ -811,6 +849,12 @@ void CAR_exito( object area ) {
     int i;
     for( i = 0; i < 5; i++ )
         CAR_liberar( CAR_trabajador( area, i ) );
+    pc = GetFirstPC();
+    while( GetIsObjectValid( pc ) ) {
+        if( GetArea( pc ) == area && !GetIsDM( pc ) )
+            CAR_recordar( pc, npc, GetLocalString( area, "CARid" ), GetLocalInt( area, "CARgrupo" ) );
+        pc = GetNextPC();
+    }
     AssignCommand( npc, ClearAllActions( TRUE ) );
     AssignCommand( npc, SpeakString( "¡Lista! Los espero en " + sCiudad + " para darles la recompensa." ) );
     AMB_log( area, "carreta rota: salvada, " + IntToString( nSalvadas ) + " cosas, se cobra en " + sCiudad );
@@ -877,10 +921,16 @@ void CAR_pulsoPj( object pc ) {
         CAR_quitarItem( pc );
     if( GetIsDead( pc ) || GetIsInCombat( pc ) || !CAR_pendiente( pc ) || GetIsObjectValid( GetLocalObject( area, "CARpagador" ) ) )
         return;
-    object npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, Location_createRelative( GetLocation( pc ), 3.0, 0.0, 180.0 ) );
+    location lAca = Location_createRelative( GetLocation( pc ), 3.0, 0.0, 180.0 );
+    object npc = CAR_salvado( pc, lAca ); // el mismo al que salvo
+    if( GetIsObjectValid( npc ) )
+        ChangeToStandardFaction( npc, STANDARD_FACTION_MERCHANT );
+    else {
+        npc = CreateObject( OBJECT_TYPE_CREATURE, AMB_MERCADER, lAca );
+        SetName( npc, "Mercader de la carreta" );
+    }
     if( !GetIsObjectValid( npc ) )
         return;
-    SetName( npc, "Mercader de la carreta" );
     AMB_sinIA( npc, "qst_car_pago" );
     SetPlotFlag( npc, TRUE );
     SetLocalObject( area, "CARpagador", npc );
@@ -1298,21 +1348,30 @@ void CAR_pulso( string sId ) {
     CAR_sinComportamiento( area );
     int bArreglada = GetLocalInt( area, "CARarreglada" );
     int nOleadas = GetLocalInt( area, "CARoleadas" );
-    if( nOleadas < CAR_OLEADAS_MAX && nSeg >= CAR_PRIMERA + CAR_CADA * nOleadas && ( nOleadas < CAR_OLEADAS_MIN || !bArreglada ) ) {
+    if( nOleadas < CAR_OLEADAS_MAX && nSeg >= ( nOleadas ? GetLocalInt( area, "CARproxima" ) : CAR_PRIMERA )
+        && ( nOleadas < CAR_OLEADAS_MIN || !bArreglada ) ) {
         nOleadas++;
         SetLocalInt( area, "CARoleadas", nOleadas );
+        SetLocalInt( area, "CARolaSeg", nSeg );
+        SetLocalInt( area, "CARproxima", nSeg + CAR_PLAZO + CAR_RESPIRO );
+        DeleteLocalInt( area, "CARlimpia" );
+        DeleteLocalInt( area, "CARescapo" );
         CAR_oleada( area, nOleadas );
     }
 
-    int i, nTrabajan = 0;
+    int i, nGuardias = 0;
     for( i = 0; i < 5; i++ ) {
         object w = CAR_trabajador( area, i );
-        if( GetIsObjectValid( w ) )
-            nTrabajan += CAR_defensor( area, w, i, bArreglada );
+        if( !GetIsObjectValid( w ) )
+            continue;
+        int bTrabaja = CAR_defensor( area, w, i, bArreglada );
+        if( i > 0 ) // el mercader arregla siempre
+            nGuardias += bTrabaja;
     }
-    if( !bArreglada && nTrabajan > 0 ) {
+    if( !bArreglada ) {
         float fAntes = GetLocalFloat( area, "CARavance" );
-        float fAhora = fAntes + 1.0 / IntToFloat( CAR_ARREGLO + CAR_ARREGLO_FALTA * ( 5 - nTrabajan ) );
+        float fAhora = fAntes + ( 1.0 + CAR_ACELERA * IntToFloat( nOleadas > 1 ? nOleadas - 1 : 0 ) ) *
+            ( 1.0 + CAR_AYUDA * IntToFloat( nGuardias ) ) / CAR_ARREGLO;
         SetLocalFloat( area, "CARavance", fAhora );
         if( fAhora >= 1.0 ) {
             SetLocalInt( area, "CARarreglada", TRUE );
@@ -1366,6 +1425,18 @@ void CAR_pulso( string sId ) {
             CAR_ladron( area, e );
         else
             CAR_atacante( area, e );
+    }
+    // oleada limpia: un respiro y llega la siguiente; si fue rapido, el arreglo avanza de golpe
+    if( nOleadas > 0 && nVivos == 0 && !GetLocalInt( area, "CARlimpia" ) ) {
+        SetLocalInt( area, "CARlimpia", TRUE );
+        if( GetLocalInt( area, "CARproxima" ) > nSeg + CAR_RESPIRO )
+            SetLocalInt( area, "CARproxima", nSeg + CAR_RESPIRO );
+        if( !bArreglada && !GetLocalInt( area, "CARescapo" ) && nSeg - GetLocalInt( area, "CARolaSeg" ) <= CAR_RAPIDO ) {
+            float fAvance = GetLocalFloat( area, "CARavance" ) + CAR_PREMIO;
+            SetLocalFloat( area, "CARavance", fAvance );
+            CAR_aviso( area, "¡Rápidos! La carreta adelanta: arreglo al " +
+                IntToString( fAvance < 1.0 ? FloatToInt( fAvance * 100.0 ) : 100 ) + " %." );
+        }
     }
 
     int bNadaSuelto = CAR_cuantas( area, CAR_SUELO ) + CAR_cuantas( area, CAR_LLEVADA ) == 0;
@@ -1619,7 +1690,10 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
         SetListening( c, FALSE ); // no oyen los gritos de ordenes ("sigueme", "ataca")
         AssignCommand( c, ClearAllActions( TRUE ) );
     }
-    SetName( npc, "Mercader" );
+    // nombre propio: es a quien se salva (CAR_recordar)
+    SetName( npc, GetGender( npc ) == GENDER_FEMALE ?
+        QST_alAzar( "Nerea Valdés|Ilda Montero|Berta Soler|Odalys Ferro|Jimena Rocha|Telma Aranda|Rosaura Pinto|Elvira Camba" ) :
+        QST_alAzar( "Aldo Ferrán|Benno Quiroga|Casimiro Vela|Dorian Salcedo|Efraín Moya|Gaspar Ledesma|Ruperto Ibarra|Tadeo Márquez" ) );
     AMB_sinIA( npc, "" );
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_car_obj" );
     SetEventScript( npc, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "qst_car_bloq" );
@@ -1644,6 +1718,9 @@ int CAR_crear( object area, object pc, int bForzado = FALSE ) {
     DeleteLocalInt( area, "CARseg" );
     DeleteLocalInt( area, "CARvacio" );
     DeleteLocalInt( area, "CARoleadas" );
+    DeleteLocalInt( area, "CARproxima" );
+    DeleteLocalInt( area, "CARlimpia" );
+    DeleteLocalInt( area, "CARescapo" );
     DeleteLocalInt( area, "CARarreglada" );
     DeleteLocalInt( area, "CARjefeHecho" );
     DeleteLocalInt( area, "CARllamo" );

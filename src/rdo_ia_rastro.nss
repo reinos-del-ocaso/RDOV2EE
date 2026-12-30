@@ -35,6 +35,9 @@ void main() {
         GetLocalInt( OBJECT_SELF, "RDOhuyo" ) || t >= ( bAliado ? 6 : 18 ) ||
         ( bFase && Random( 100 ) >= ( t == 0 ? 100 : t == 6 ? 50 : 25 ) ) ) {
         DeleteLocalInt( OBJECT_SELF, "RDOrastroOn" );
+        if( GetIsObjectValid( o ) && GetArea( o ) == GetArea( OBJECT_SELF ) && !GetIsDead( OBJECT_SELF ) &&
+            !GetLocalInt( OBJECT_SELF, "RDOhuyo" ) && !GetObjectSeen( o ) ) // se le acabo la pista: a buscarlo
+            IA_rastrear( o, GetLocation( OBJECT_SELF ) );
         return;
     }
     int bRango = IA_deRango( OBJECT_SELF );
@@ -44,6 +47,7 @@ void main() {
         DeleteLocalObject( OBJECT_SELF, "RDOinv" );
         if( GetAttackTarget() == o )
             ClearAllActions();
+        IA_rastrear( o, GetLocation( OBJECT_SELF ) );
         return;
     }
     SetLocalInt( OBJECT_SELF, "RDOrastroT", t + 1 );

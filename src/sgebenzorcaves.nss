@@ -11,7 +11,7 @@ void main() {
     struct RS_DatosSGE datosSGE = RS_getDatosSGE();
     int selector = Random(7);
     if( selector==0 )
-        RS_generarGrupo( datosSGE, FGE_NPC_mercenary_get() );
+        FGE_NPC_mercenary_generar( datosSGE );
     else if( selector<=2 )
         RS_generarGrupo( datosSGE, ADE_NPC_Bandits_get() );
     else if( GetIsDay() )

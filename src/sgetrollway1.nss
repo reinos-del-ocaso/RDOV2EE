@@ -26,7 +26,7 @@ void main() {
     }
     else if( seccionEncuentro == Location_SECCION_NOR_OESTE ) {
         if( Random(3)==0 )
-            RS_generarGrupo( datosSGE, FGE_NPC_mercenary_get() );
+            FGE_NPC_mercenary_generar( datosSGE );
         else
             RS_generarMezclado( datosSGE,FGE_Pantano_getVariado());
     }

@@ -28,7 +28,7 @@ void main() {
         } else if( selector <= 17 ) {
             fae = RS_generarGrupo( datosSGE, ADE_Insects_Ants_get() );
         } else if( selector <= 19 ) {
-            fae = RS_generarGrupo( datosSGE, FGE_NPC_mercenary_get() );
+            fae = FGE_NPC_mercenary_generar( datosSGE );
         } else {
             fae = RS_generarGrupo( datosSGE, ADE_Humanoid_Lizardmen_getMelee() );
         }

@@ -28,7 +28,9 @@ void main()
     ClearAllActions();// To rid errors.
     effect eKnockDown = EffectKnockdown();
     int nDamage;
-    int nDC = GetHitDice(OBJECT_SELF);
+    int nHD = GetHitDice(OBJECT_SELF);
+    // (12/2026) RDO: la mitad de la dificultad de las demas habilidades del dragon (antes los dados de golpe)
+    int nDC = (10 + nHD / 2 + GetAbilityModifier(ABILITY_CONSTITUTION)) / 2;
     effect eDam;
     effect eVis = EffectVisualEffect(VFX_IMP_PULSE_WIND);
     // Use a delay based on range,
@@ -55,15 +57,20 @@ void main()
             SendMessageToPC(oTarget, sMessage);
             if(GetCreatureSize(oTarget) != CREATURE_SIZE_HUGE)
             {
-                if(!ReflexSave(oTarget, nDC))
+                // Randomise damage.
+                int nBase = Random(nHD) + 11;
+                // (12/2026) RDO: el que pasa Reflejos se come la mitad y no se cae (antes no le pasaba nada)
+                nDamage = GetReflexAdjustedDamage(nBase, oTarget, nDC);
+                if(nDamage > 0)
                 {
-                    // Randomise damage. (nDC = Hit dice)
-                    nDamage = Random(nDC) + 11;
                     eDam = EffectDamage(nDamage, DAMAGE_TYPE_BLUDGEONING);
-                    // Randomise knockdown, to minimum of 6.0 (1.0/2 = 0.5. + 5.5 = 6.0)
-                    fRandomKnockdown = 5.5 + ((IntToFloat(Random(30)) + 1.0)/10.0);
                     // We'll have a windy effect..depending on range
                     DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_INSTANT, eDam, oTarget));
+                }
+                if(nDamage >= nBase) // fallo la salvacion
+                {
+                    // Randomise knockdown, to minimum of 6.0 (1.0/2 = 0.5. + 5.5 = 6.0)
+                    fRandomKnockdown = 5.5 + ((IntToFloat(Random(30)) + 1.0)/10.0);
                     DelayCommand(fDelay, ApplyEffectToObject(DURATION_TYPE_TEMPORARY, eKnockDown, oTarget, fRandomKnockdown));
                 }
             }

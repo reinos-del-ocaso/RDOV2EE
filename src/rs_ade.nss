@@ -1812,8 +1812,8 @@ string ADE_NPC_Bandits_get() {
 
 //__________________________ NPCs / Human / Gypsy ______________________________
 // CRs: 1,4,8,9,10                    Faction: Hostil
-string ADE_NPC_Gypsy_get();
-string ADE_NPC_Gypsy_get() {
+string ADE_NPC_Gypsy_getMelee();
+string ADE_NPC_Gypsy_getMelee() {
     string arregloDMDs;
                 //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDMDs +=  "001,M,023,110,????????,nw_gypfemale     "; // NPC / Human  0.25
@@ -1821,10 +1821,17 @@ string ADE_NPC_Gypsy_get() {
     arregloDMDs +=  "001,M,023,110,????????,nw_gypsy001      "; // NPC / Human  0.5
     arregloDMDs +=  "001,M,023,110,????????,nw_gypsy002      "; // NPC / Human  0.5
     arregloDMDs +=  "004,M,023,110,????????,nw_gypsy003      "; // NPC / Human  4
+    arregloDMDs +=  "010,M,023,110,????????,nw_gypsy006      "; // NPC / Human  11
+    return arregloDMDs;
+}
+
+string ADE_NPC_Gypsy_getCaster();
+string ADE_NPC_Gypsy_getCaster() {
+    string arregloDMDs;
+                //  "###,@,###,###,????????,@@@@@@@@@@@@@@@@ "
     arregloDMDs +=  "004,M,023,110,????????,nw_gypsy004      "; // NPC / Human  4
     arregloDMDs +=  "008,M,023,110,????????,nw_gypsy005      "; // NPC / Human  8
     arregloDMDs +=  "009,M,023,110,????????,nw_gypsy007      "; // NPC / Human  10
-    arregloDMDs +=  "010,M,023,110,????????,nw_gypsy006      "; // NPC / Human  11
     return arregloDMDs;
 }
 
