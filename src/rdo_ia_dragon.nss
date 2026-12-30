@@ -1,6 +1,6 @@
 // rdo_ia_dragon - (12/2026) Decision de combate de los dragones (la pone rdo_ia_perfil). Los conjuros se eligen como en los
 // demas perfiles; lo propio del dragon:
-//   coletazo  : de regalo, una vez por asalto, a los enemigos que tiene a la espalda
+//   coletazo  : de regalo, cada 1d4 asaltos, a los enemigos que tiene a la espalda
 //   aleteo    : (wing buffet, j_ai_wingbuffet) con 3 o mas encima, o 2 sin aliento listo; cada 3 asaltos como mucho
 //   aliento   : cada 1d4 asaltos, apuntado adonde agarra mas enemigos sin tocar a nadie que no lo sea
 //   vuelo     : (j_ai_wingflying) solo a dar caza a quien le guarda rencor y esta lejos; cada 3 asaltos como mucho
@@ -124,7 +124,7 @@ void DRG_coletazo() {
         bPego = TRUE;
     }
     if( bPego )
-        DRG_esperar( "RDOcola", 5.5 );
+        DRG_esperar( "RDOcola", 6.0 * d4() - 0.5 ); // 1d4 asaltos
 }
 
 int DRG_aleteo() {
