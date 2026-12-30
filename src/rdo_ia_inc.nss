@@ -1,6 +1,7 @@
 // rdo_ia_inc - (12/2026) Comun a los perfiles de IA (rdo_ia_melee / rdo_ia_rango / rdo_ia_caster / rdo_ia_hibrido).
 // Reemplazan a j_ai_detercombat en la criatura que los tiene puestos (ver rdo_ia_perfil).
 
+#include "rdo_nwnx_inc"
 #include "rdo_grupo_inc"
 #include "rdo_marcas_inc"
 #include "rdo_atq_inc"
@@ -916,14 +917,38 @@ int IA_medios( int nGrupo, object o ) {
 // despues 1d4 rondas sin otra, y con azar: aunque rindan no siempre, y aunque no rindan alguna vez.
 // tira un conjuro o aptitud ofensiva (recien despues de IA_datos). Si el area me agarraria, apunta pasando al blanco:
 // lo alcanza igual y yo quedo afuera.
+// Potenciar de los espontaneos (lo elige IA_mejor): gMetaClase es la clase que paga la ranura
+int gMeta, gMetaClase, gMetaRanura;
+
+// clase espontanea con la dote y una ranura libre dos niveles arriba; 0 si no puede
+int IA_claseQuePotencia( int nNivel ) {
+    if( nNivel > 7 || !GetHasFeat( FEAT_EMPOWER_SPELL ) || !RDO_nwnxCreature() )
+        return 0;
+    if( GetLevelByClass( CLASS_TYPE_SORCERER ) && NWNX_Creature_GetRemainingSpellSlots( OBJECT_SELF, CLASS_TYPE_SORCERER, nNivel + 2 ) > 0 )
+        return CLASS_TYPE_SORCERER;
+    if( GetLevelByClass( CLASS_TYPE_BARD ) && NWNX_Creature_GetRemainingSpellSlots( OBJECT_SELF, CLASS_TYPE_BARD, nNivel + 2 ) > 0 )
+        return CLASS_TYPE_BARD;
+    return 0;
+}
+
 void IA_lanzar( int nSpell, object o ) {
     float d = GetDistanceToObject( o );
     if( gRadio > 0.0 && d >= 1.5 && d < gRadio + 0.5 ) {
         vector v = GetPosition( o );
         v = v + VectorNormalize( v - GetPosition( OBJECT_SELF ) ) * ( gRadio + 0.5 - d );
-        ActionCastSpellAtLocation( nSpell, Location( GetArea( o ), v, 0.0 ) );
-    } else
+        location l = Location( GetArea( o ), v, 0.0 );
+        if( gMeta )
+            ActionCastSpellAtLocation( nSpell, l, gMeta, TRUE );
+        else
+            ActionCastSpellAtLocation( nSpell, l );
+    } else if( gMeta )
+        ActionCastSpellAtObject( nSpell, o, gMeta, TRUE );
+    else
         ActionCastSpellAtObject( nSpell, o );
+    // el motor no cobra la ranura en un lanzamiento forzado: se descuenta al terminar
+    if( gMeta )
+        ActionDoCommand( NWNX_Creature_DecrementRemainingSpellSlots( OBJECT_SELF, gMetaClase, gMetaRanura ) );
+    gMeta = 0;
 }
 
 int IA_aptitud( object o ) {

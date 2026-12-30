@@ -283,6 +283,7 @@ void IA_apoyo() {
 // deja en gHechizo el ataque que mas vale (o -1) y devuelve cuanto vale; nEscudo = nivel de conjuro que o absorbe
 int IA_mejor( object o, int nPiso, int nEscudo ) {
     gHechizo = -1; // sin conjuros de ataque no queda el 0, que es un conjuro
+    gMeta = 0;
     string s = GetLocalString( OBJECT_SELF, "RDOiaConj" ); // cargado al aparecer
     int p = FindSubString( s, "," );
     if( p <= 0 )
@@ -309,17 +310,26 @@ int IA_mejor( object o, int nPiso, int nEscudo ) {
             nFalla = ( 9 + gNivel + nMod - nSalva ) * 5;
             nFalla = nFalla < 5 ? 5 : nFalla > 95 ? 95 : nFalla;
         }
-        int nDano = ( gDano10 * ( nHD < gTope ? nHD : gTope ) + gFijo10 ) / 10;
-        nDano = nDano * ( 100 + nFalla ) / 200; // salvando hace la mitad
-        int nSobra = nDano > nVida ? nDano - nVida : 0; // sobrematar resta
-        nDano -= nSobra;
-        if( gArea ) // en un area lo que sobra en uno le sirve contra los otros
-            nSobra = 0;
-        int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - nSobra / 4 - gNivel * 3;
-        nValor = IA_rebaja( nValor, nSpell, o ) * ( 85 + Random( 31 ) ) / 100;
-        if( nValor > nValorMejor ) {
-            nValorMejor = nValor;
-            nMejor = nSpell;
+        int nBase = ( gDano10 * ( nHD < gTope ? nHD : gTope ) + gFijo10 ) / 10;
+        int nAzar = 85 + Random( 31 ); // el mismo para la version normal y la potenciada
+        int nClasePot = nBase ? IA_claseQuePotencia( gNivel ) : 0;
+        int bPot;
+        for( bPot = 0; bPot <= ( nClasePot != 0 ); bPot++ ) {
+            int nDano = bPot ? nBase * 3 / 2 : nBase;
+            nDano = nDano * ( 100 + nFalla ) / 200; // salvando hace la mitad
+            int nSobra = nDano > nVida ? nDano - nVida : 0; // sobrematar resta
+            nDano -= nSobra;
+            if( gArea ) // en un area lo que sobra en uno le sirve contra los otros
+                nSobra = 0;
+            int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - nSobra / 4 - ( gNivel + 2 * bPot ) * 3;
+            nValor = IA_rebaja( nValor, nSpell, o ) * nAzar / 100;
+            if( nValor > nValorMejor ) {
+                nValorMejor = nValor;
+                nMejor = nSpell;
+                gMeta = bPot ? METAMAGIC_EMPOWER : 0;
+                gMetaClase = nClasePot;
+                gMetaRanura = gNivel + 2;
+            }
         }
     }
     gHechizo = nMejor;
