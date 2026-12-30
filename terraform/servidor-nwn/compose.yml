@@ -110,6 +110,8 @@ services:
     # avisa a los jugadores (vÃ­a la base de datos de campaÃ±a), espera AVISO_SEGUNDOS, detiene el
     # servidor, reemplaza el .mod y lo vuelve a levantar.
     # Si la Release dice [SIN-ESPERA] (comentario "SIN ESPERA" en el PR mergeado), no avisa ni espera.
+    # Además, si el servidor lleva más de MAX_ARRIBA_SEGUNDOS arriba y está vacío, lo reinicia. Cuántos hay conectados
+    # lo anota el módulo cada 30 s (src/rdo_presencia.nss); sin un dato reciente no reinicia.
     image: alpine:3.20
     container_name: nwn-actualizador
     restart: unless-stopped
@@ -124,6 +126,7 @@ services:
       INTERVALO: 300                   # cada cuÃ¡nto revisar, en segundos
       AVISO_SEGUNDOS: 300              # tiempo de gracia antes de reiniciar
       DB: /nwn/home/database/rdo_servidor.sqlite3
+      MAX_ARRIBA_SEGUNDOS: 86400       # reinicio con el servidor vacío pasadas estas horas (24 h); 0 = desactivado
     command:
       - sh
       - -c
@@ -160,6 +163,16 @@ services:
             else
               echo "Descarga invÃ¡lida, se reintenta en el prÃ³ximo ciclo"
               rm -f "$$NUEVO"
+            fi
+          fi
+          if [ "$$MAX_ARRIBA_SEGUNDOS" -gt 0 ]; then
+            ARRIBA=$$(docker inspect -f '{{.State.StartedAt}}' "$$CONTENEDOR" 2>/dev/null | jq -R 'sub("\\.[0-9]+"; "") | fromdateiso8601 | now - . | floor' 2>/dev/null)
+            if [ "$${ARRIBA:-0}" -gt "$$MAX_ARRIBA_SEGUNDOS" ]; then
+              HAY=$$(sqlite3 -cmd ".timeout 5000" "$$DB" "SELECT cantidad FROM jugadores WHERE id = 1 AND hora > CAST(strftime('%s','now') AS INTEGER) - 120;" 2>/dev/null)
+              if [ "$$HAY" = "0" ]; then
+                echo "Servidor vacío y con $$((ARRIBA / 3600)) horas arriba: reinicio"
+                docker restart -t 30 "$$CONTENEDOR"
+              fi
             fi
           fi
           sleep "$$INTERVALO"
