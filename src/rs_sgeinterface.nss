@@ -300,6 +300,9 @@ void RS_marcarCriatura( struct RS_DatosSGE datosSGE, object criatura, float frac
     if( !GetLocalInt( OBJECT_SELF, "QSTcapt" ) )
         RSV_agrupar( OBJECT_SELF, criatura, datosSGE.ubicacionEncuentro ); // (12/2026) caminan juntas (rs_vagar_inc)
 
+    vector vGrupo = GetPositionFromLocation( datosSGE.ubicacionEncuentro ); // grupo para pedir ayuda (rdo_grupo_inc)
+    SetLocalString( criatura, "RDOgrupo", FloatToString( vGrupo.x, 0, 1 ) + "_" + FloatToString( vGrupo.y, 0, 1 ) );
+
     // Llevar la vida de la criatura al promedio de sus dados (excluir con la variable int "Boss" = 1)
     RS_vida_ajustarAPromedio( criatura );
 
