@@ -66,6 +66,13 @@ float absFloat( float v ) {
 }
 
 
+// (12/2026) Regla general de los SGE: para completar un grupo se puede pasar de lo buscado, hasta el 120%.
+float RS_faeMaximoGrupo( float faeBuscado, float tolerancia );
+float RS_faeMaximoGrupo( float faeBuscado, float tolerancia ) {
+    float fMax = faeBuscado * 1.2;
+    return fMax > faeBuscado + tolerancia ? fMax : faeBuscado + tolerancia;
+}
+
 // Genera una o mas instancias de la plantilla de criatura dada y las registra al sistema de spawn ('RS_marcarCriatura()').
 // La cantidad de criaturas generada es tal que la suma de sus FAE sea lo mas cercana posible a 'faeGrupoBuscado'.
 // La toleracia 'toleranciaFaeGrupoBuscado' determina por cuanto se puede exceder la FAE generada por arriba de la FAE buscada.
@@ -82,14 +89,15 @@ float RS_generarGrupoHomogeneo( struct RS_DatosSGE datosSGE, int crInstancia, st
     if( !GetIsObjectValid( GetAreaFromLocation( datosSGE.ubicacionEncuentro ) ) )
         return 0.0;
 
-    float faeGrupoMax = faeGrupoBuscado + toleranciaFaeGrupoBuscado;
+    float faeGrupoMax = RS_faeMaximoGrupo( faeGrupoBuscado, toleranciaFaeGrupoBuscado );
     float faeInstancia = SisPremioCombate_poderRelativoSujeto( crInstancia, datosSGE.dificultadEncuentro ) / datosSGE.poderRelativoEncuentro ;
 
     float faeGrupoGenerado = 0.0; // aqui se van acumulando las FAE de las criaturas generadas hasta el momento
     float faeGrupoPrueba = faeInstancia;
 
     // en cada ciclo de el siguiente bucle e genera una intancia de la plantilla de criatura
-    while( absFloat(faeGrupoPrueba - faeGrupoBuscado) < absFloat( faeGrupoGenerado - faeGrupoBuscado )  &&  faeGrupoGenerado <= faeGrupoMax ) {
+    while( ( absFloat(faeGrupoPrueba - faeGrupoBuscado) < absFloat( faeGrupoGenerado - faeGrupoBuscado )  &&  faeGrupoGenerado <= faeGrupoMax ) ||
+           ( faeGrupoGenerado < faeGrupoBuscado - toleranciaFaeGrupoBuscado && faeGrupoPrueba <= faeGrupoMax ) ) {
 
         object criatura = RS_crearCriatura( plantilla, datosSGE.ubicacionEncuentro );
         if( GetIsObjectValid( criatura ) ) {
@@ -404,7 +412,7 @@ float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float fa
         return 0.0;
 
     float faeGrupoMin = faeGrupoBuscado - toleranciaFaeGrupoBuscado;
-    float faeGrupoMax = faeGrupoBuscado + toleranciaFaeGrupoBuscado;
+    float faeGrupoMax = RS_faeMaximoGrupo( faeGrupoBuscado, toleranciaFaeGrupoBuscado );
     int cantDMDs = GetStringLength( arregloDMDs ) / RS_DMD_TOTAL_SIZE;
 
     float faeGrupoGenerado = 0.0; // aqui se van acumulando las FAE de las criaturas generadas hasta el momento
@@ -481,7 +489,7 @@ float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float fa
         // si el fae del primer DMD del arreglo es mayor al fae faltante
         if( cotasDmdMasCercano.indiceCotaInferior < 0 ) {
             // si el fae del primer DMD no supera al fae maximo tolerado, poner el primer DMD (o cualquiera de los que le sigue con igual CR)
-            if( cotasDmdMasCercano.faeCotaSuperior - faeFaltante < toleranciaFaeGrupoBuscado ) {
+            if( faeGrupoGenerado + cotasDmdMasCercano.faeCotaSuperior <= faeGrupoMax ) {
                 RS_generarGrupo_instanciarDMD( datosSGE, arregloDMDs, cotasDmdMasCercano.indiceCotaSuperior, cotasDmdMasCercano.faeCotaSuperior );
                 faeGrupoGenerado += cotasDmdMasCercano.faeCotaSuperior;
             }
@@ -489,7 +497,8 @@ float RS_generarGrupo( struct RS_DatosSGE datosSGE, string arregloDMDs, float fa
         // si el fae del primer DMD del arreglos es menor al fae faltante
         else {
             // poner el DMD cuyo fae se acerca mas al fae faltante
-            if( cotasDmdMasCercano.faeCotaSuperior - faeFaltante < faeFaltante - cotasDmdMasCercano.faeCotaInferior ) {
+            if( cotasDmdMasCercano.faeCotaSuperior - faeFaltante < faeFaltante - cotasDmdMasCercano.faeCotaInferior &&
+                faeGrupoGenerado + cotasDmdMasCercano.faeCotaSuperior <= faeGrupoMax ) {
                 RS_generarGrupo_instanciarDMD( datosSGE, arregloDMDs, cotasDmdMasCercano.indiceCotaSuperior, cotasDmdMasCercano.faeCotaSuperior );
                 faeGrupoGenerado += cotasDmdMasCercano.faeCotaSuperior;
             } else {
