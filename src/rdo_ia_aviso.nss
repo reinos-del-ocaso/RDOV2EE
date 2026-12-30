@@ -2,9 +2,10 @@
 // suyos quedan sabiendo donde esta.
 void main() {
     object o = GetLocalObject( OBJECT_SELF, "RDOavisoA" );
-    if( !GetIsObjectValid( o ) || GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) <= 2 )
+    if( !GetIsObjectValid( o ) )
         return;
-    if( !GetLocalInt( OBJECT_SELF, "RDOaviso" ) ) { // el grito a lo sumo cada 18 s; avisar, siempre
+    // avisan todos, animales incluidos; la voz es solo de los que hablan
+    if( GetAbilityScore( OBJECT_SELF, ABILITY_INTELLIGENCE ) > 2 && !GetLocalInt( OBJECT_SELF, "RDOaviso" ) ) { // el grito a lo sumo cada 18 s; avisar, siempre
         SetLocalInt( OBJECT_SELF, "RDOaviso", TRUE );
         DelayCommand( 18.0, DeleteLocalInt( OBJECT_SELF, "RDOaviso" ) );
         SetLocalInt( OBJECT_SELF, "RDOvozTipo", 2 );
@@ -18,7 +19,7 @@ void main() {
         SetLocalInt( c, "RDOvisto", TRUE );
         SetLocalLocation( c, "RDOvistoLoc", GetLocation( o ) );
         SetLocalObject( c, "RDOinv", o );
-        // con el dato lo ven 6 s y atacan ya (rdo_ia_rastro); el que ya lo venia siguiendo sigue con lo suyo
+        // con el dato lo siguen 6 s y atacan ya (rdo_ia_rastro); el que ya lo venia siguiendo sigue con lo suyo
         if( !GetLocalInt( c, "RDOrastroOn" ) && GetStringLeft( GetLocalString( c, "AI_CUSTOM_AI_SCRIPT" ), 6 ) == "rdo_ia" &&
             ( GetIsPC( o ) || GetIsPC( GetMaster( o ) ) ) ) {
             SetLocalObject( c, "RDOrastroA", o );

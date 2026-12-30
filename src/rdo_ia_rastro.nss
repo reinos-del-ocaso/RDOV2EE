@@ -1,5 +1,5 @@
 // rdo_ia_rastro - (12/2026) Despues de que lo atacan, la criatura no pierde al atacante aunque se haga invisible: 6 s lo
-// ve seguro, otros 6 con 50% y otros 6 con 25%. Lo sigue y, cada vez que lo vuelve a encontrar, avisa a los suyos. Mientras
+// sigue seguro, otros 6 con 50% y otros 6 con 25%. Lo sigue y, cada vez que lo vuelve a encontrar, avisa a los suyos. Mientras
 // alguno lo tenga pegado (3 m) no lo pierde y sigue avisando: los de rango siguen tirando gracias a los de melee.
 // Lo llaman los eventos de ataque, dano y conjuro (local RDOrastroDe) y el aviso; despues se llama solo cada medio segundo.
 #include "rdo_ia_inc"
@@ -23,7 +23,7 @@ void main() {
     }
     object o = GetLocalObject( OBJECT_SELF, "RDOrastroA" );
     int t = GetLocalInt( OBJECT_SELF, "RDOrastroT" ), bFase = t % 12 == 0;
-    int bAliado = GetLocalInt( OBJECT_SELF, "RDOrastroAli" ); // solo le avisaron: lo ve 6 s
+    int bAliado = GetLocalInt( OBJECT_SELF, "RDOrastroAli" ); // solo le avisaron: lo sigue 6 s
     float d = GetDistanceBetween( OBJECT_SELF, o );
     int bPegado = GetIsObjectValid( o ) && GetArea( o ) == GetArea( OBJECT_SELF ) && d <= 3.0;
     if( bFase && bPegado ) { // lo tiene al lado: lo encontro, vuelve a empezar y avisa
@@ -40,7 +40,6 @@ void main() {
     SetLocalInt( OBJECT_SELF, "RDOrastroT", t + 1 );
     DelayCommand( 0.5, ExecuteScript( "rdo_ia_rastro", OBJECT_SELF ) );
     if( bFase ) {
-        ApplyEffectToObject( DURATION_TYPE_TEMPORARY, SupernaturalEffect( EffectSeeInvisible() ), OBJECT_SELF, 6.0 );
         if( !bAliado ) {
             SetLocalObject( OBJECT_SELF, "RDOavisoA", o );
             ExecuteScript( "rdo_ia_aviso", OBJECT_SELF );
