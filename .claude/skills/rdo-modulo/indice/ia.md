@@ -123,3 +123,4 @@ Entangle 156, Fireball 143, Grease 103, Sleep 98, Fear 94, Flame_Strike 78, Ice_
 - Conversacion: `NewHenchChallenge` 2 con cuidado / 0 conservador / -1 moderado / -4 todo (umbral 250/150/120/100 % del arma, espera 4/2/0/0 rondas); `HenchRange` arco; `DoNotCastMelee`; `RDOcontra` contrarrestar. Areas sin aliados salvo "a todo su poder".
 - La ficha vive en `rdo_ia_ficha_inc` (comun con `rdo_ia_perfil`).
 - `IA_defensivo` (en `IA_ocupado`, todos los perfiles y mercenarios): lanzar a la defensiva con enemigo a 3,5 m si Concentracion sale >= 50%.
+- TOO MANY INSTRUCTIONS (30/12): `ExecuteScript` gasta del cupo del que llama. `rdo_armas`, `rdo_ia_perfil` y `rdo_ia_hench` se lanzan con `DelayCommand`; no sumar trabajo sincrono a default9 ni a la ronda del henchman.

@@ -70,6 +70,14 @@ void RDO_tradeRecuperar( object oPj, int nAntes ) {
         }
         o = GetNearestObject( OBJECT_TYPE_ITEM, oPj, ++n );
     }
+    // no esta en el piso: el motor lo devolvio al inventario y CIB_onAcquire lo saco por nativo
+    int nQuitado = GetLocalInt( oPj, "RDOoroQuitado" );
+    if( nQuitado > 0 ) {
+        DeleteLocalInt( oPj, "RDOoroQuitado" );
+        GiveGoldToCreature( oPj, nQuitado < nFalta ? nQuitado : nFalta ); // el dado por script no pasa por OnAcquire
+        WriteTimestampedLogEntry( "ORO-TRUEQUE cancelado: repuesto a " + GetName( oPj, TRUE ) + ", monto=" + IntToString( nQuitado < nFalta ? nQuitado : nFalta ) );
+        return;
+    }
     WriteTimestampedLogEntry( "ORO-TRUEQUE cancelado: a " + GetName( oPj, TRUE ) + " le faltan " + IntToString( nFalta ) + " y no hay oro en el piso" );
 }
 
@@ -83,6 +91,8 @@ void main() {
         SetLocalInt( oOtro, RDO_TRADE_ORO_VN, GetGold( oOtro ) + 1 );
         SetLocalInt( oUno, "RDOtradeIni", GetGold( oUno ) + 1 ); // este no se ajusta con lo tirado
         SetLocalInt( oOtro, "RDOtradeIni", GetGold( oOtro ) + 1 );
+        DeleteLocalInt( oUno, "RDOoroQuitado" );
+        DeleteLocalInt( oOtro, "RDOoroQuitado" );
     }
     else if( StringToInt( NWNX_Events_GetEventData( "BARTER_COMPLETE" ) ) )
         DelayCommand( RDO_TRADE_ESPERA, RDO_tradeCerrar( oUno, oOtro ) );

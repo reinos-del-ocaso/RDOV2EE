@@ -18,10 +18,6 @@ void main()
 	// Get the effective caster level.
 	int nCasterLvl = PRCGetCasterLevel(OBJECT_SELF);
 
-	// Determine the save bonus.
-	int nBonus = 2 + (nCasterLvl / 6);
-	if (nBonus > 5) nBonus = 5;
-
 	// Determine the spell's duration, taking metamagic feats into account.
 	float fDuration = PRCGetMetaMagicDuration(MinutesToSeconds(nCasterLvl));
 
@@ -39,9 +35,9 @@ void main()
 
 			float fDelay = PRCGetSpellEffectDelay(lTarget, oTarget);
 
-			// Apply the curse and vfx.
+			// En mesa son +1 de moral, que suma con cualquier desvio: en NWN el unico que suma siempre es esquiva.
 			effect eCurse = EffectSavingThrowIncrease(SAVING_THROW_ALL, 1);
-			eCurse = EffectLinkEffects(eCurse, EffectACIncrease(1, AC_DEFLECTION_BONUS));
+			eCurse = EffectLinkEffects(eCurse, EffectACIncrease(1, AC_DODGE_BONUS));
 			eCurse = EffectLinkEffects(eCurse, EffectVisualEffect(VFX_DUR_CESSATE_POSITIVE));
 			eCurse = EffectLinkEffects(eCurse, EffectVisualEffect(VFX_DUR_PROTECTION_GOOD_MINOR));
 			DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_TEMPORARY, eCurse, oTarget, fDuration,TRUE,-1,nCasterLvl));

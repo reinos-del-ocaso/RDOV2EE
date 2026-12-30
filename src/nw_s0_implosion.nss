@@ -43,9 +43,6 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
 
     //Declare major variables
     object oTarget;
-    effect eDeath = EffectDeath(TRUE);
-     if(!GetPRCSwitch(PRC_165_DEATH_IMMUNITY))
-        eDeath = SupernaturalEffect(eDeath);
     effect eImplode= EffectVisualEffect(VFX_FNF_IMPLOSION);
     float fDelay;
     
@@ -68,13 +65,16 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
            //Make SR check
            if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay) && !GetIsIncorporeal(oTarget))
            {
-                int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF);
-                //Make Reflex save
-                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_SPELL, OBJECT_SELF, fDelay))
+                // (12/2026 RDO) como en la version original del modulo: CD +3, salvacion contra muerte y dano
+                // suficiente para matar (no efecto de muerte, asi que la inmunidad a muerte no lo frena)
+                int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF) + 3;
+                //Make Fortitude save
+                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_DEATH, OBJECT_SELF, fDelay))
                 {
                     DeathlessFrenzyCheck(oTarget);
-                    
-                    //Apply death effect and the VFX impact
+
+                    //Apply damage and the VFX impact
+                    effect eDeath = EffectDamage(GetCurrentHitPoints(oTarget) + 11);
                     DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDeath, oTarget));
                 }
            }

@@ -113,8 +113,8 @@ void main() {
         H_ficha();
     if( IA_ocupado() || IA_zona( o ) )
         return;
-    // HenchmenCombatRound pone 10 con "sin conjuros de cerca"
-    if( GetLocalInt( OBJECT_SELF, "X2_L_STOPCASTING" ) != 10 && ( IA_purga() || H_magia( o ) ) )
+    // RDOhSin lo pone HenchmenCombatRound con "sin conjuros de cerca"
+    if( !GetLocalInt( OBJECT_SELF, "RDOhSin" ) && ( IA_purga() || H_magia( o ) ) )
         return;
     if( IA_dote( o ) )
         return;
