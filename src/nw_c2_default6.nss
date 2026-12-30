@@ -71,6 +71,10 @@ void main() {
             // Set it to object to string, which we will delete later anywho.
             SetAIInteger(ObjectToString(oDamager), iDamage);
         }
+        // (12/2026) RDO: salir del area ya mismo, sin esperar al turno
+        SetLocalObject(OBJECT_SELF, "RDOaoe", oDamager);
+        ExecuteScript("rdo_ia_salir", OBJECT_SELF);
+        if(GetLocalInt(OBJECT_SELF, "RDOsaliendo")) return;
     }
     // Hostile attacker...
     else if(GetIsObjectValid(oDamager) && !GetFactionEqual(oDamager) &&

@@ -402,7 +402,7 @@ int IA_costoCruzar( int i, int nPega, object o ) {
                  nTipo == 4 ? GetWillSavingThrow( OBJECT_SELF ) : GetReflexSavingThrow( OBJECT_SELF );
     int nFalla = ( 12 + StringToInt( Get2DAString( "spells", "Innate", nSpell ) ) - nSalva ) * 5;
     nFalla = nFalla < 5 ? 5 : nFalla > 95 ? 95 : nFalla;
-    int nDano = nTipo == 1 ? 28 : nTipo == 2 ? 14 : nTipo == 0 ? 20 : 0; // dos turnos adentro
+    int nDano = nTipo == 1 ? 28 : nTipo == 2 ? 14 : nTipo == 0 || nSpell == SPELL_CLOUDKILL ? 20 : 0; // dos turnos adentro
     int nPierde = nTipo >= 3 ? nPega * 2 * nFalla / 100 : 0;              // trabado, mareado o envenenado
     if( nTipo >= 3 )
         nDano += IA_meTiran( o ) * 2 * nFalla / 100;                       // y mientras, me siguen tirando
