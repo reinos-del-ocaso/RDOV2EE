@@ -57,7 +57,8 @@ void RDO_irse( object oEnemigo ) {
     SetIsDestroyable( TRUE, FALSE, FALSE );
     ApplyEffectToObject( DURATION_TYPE_PERMANENT, EffectVisualEffect( VFX_DUR_CUTSCENE_INVISIBILITY ), OBJECT_SELF );
     object oMata = GetIsObjectValid( oEnemigo ) ? oEnemigo : OBJECT_SELF;
-    AssignCommand( oMata, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDeath( FALSE, FALSE ), OBJECT_SELF ) );
+    object oYo = OBJECT_SELF; // dentro de AssignCommand, OBJECT_SELF es oMata: sin esto moria el jugador
+    AssignCommand( oMata, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDeath( FALSE, FALSE ), oYo ) );
     DestroyObject( OBJECT_SELF, 2.0 );
 }
 
