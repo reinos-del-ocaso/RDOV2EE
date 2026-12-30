@@ -107,6 +107,7 @@ void main()
 
     RDO_libroCargar(OBJECT_SELF); // (12/2026) posicion, tamaño y "agrupar" guardados
 
+    DeleteLocalInt(OBJECT_SELF, "RDOLibroCols"); // lo pone RDO_libroFilas para los espontaneos
     json jRoot = JsonArray();
     json jRow = CreateSpellBookClassButtons();
 
@@ -168,21 +169,19 @@ void main()
     int i;
     for (i = 0; i < JsonGetLength(jLista); i++)
         jRoot = JsonArrayInsert(jRoot, JsonArrayGet(jLista, i));
-    json jAjuste = RDO_libroAjustar(jRoot, fAncho, fAlto);
+    json jAjuste = RDO_libroAjustar(jRoot, fAncho, fAlto, GetLocalInt(OBJECT_SELF, "RDOLibroCols"));
     jRoot = JsonArrayGet(jAjuste, 0);
 
-    // recién estirada: la ventana se ciñe a los íconos, así no queda espacio de más que estorbe
+    // recién estirada: el ancho se ciñe a los íconos; el alto queda como lo dejó el jugador, para que haya lugar cuando
+    // aparezcan filas nuevas (un nivel nuevo, una metamagia)
     if (bSoloCuerpo && GetLocalInt(OBJECT_SELF, "RDOLibroCenir"))
     {
         DeleteLocalInt(OBJECT_SELF, "RDOLibroCenir");
         float fW = IntToFloat(JsonGetInt(JsonArrayGet(jAjuste, 1)));
-        float fH = IntToFloat(JsonGetInt(JsonArrayGet(jAjuste, 2)));
         if (fW > fAncho) fW = fAncho;
-        if (fH > fAlto) fH = fAlto;
         SetLocalInt(OBJECT_SELF, "RDOLibroW", FloatToInt(fW));
-        SetLocalInt(OBJECT_SELF, "RDOLibroH", FloatToInt(fH));
         json jVentana = NuiGetBind(OBJECT_SELF, nPreviousToken, "geometry");
-        jVentana = NuiRect(JsonGetFloat(JsonObjectGet(jVentana, "x")), JsonGetFloat(JsonObjectGet(jVentana, "y")), fW, fH);
+        jVentana = NuiRect(JsonGetFloat(JsonObjectGet(jVentana, "x")), JsonGetFloat(JsonObjectGet(jVentana, "y")), fW, fAlto);
         NuiSetBind(OBJECT_SELF, nPreviousToken, "geometry", jVentana);
         SetLocalJson(OBJECT_SELF, PRC_SPELLBOOK_NUI_GEOMETRY_VAR, jVentana);
         RDO_libroGuardar(OBJECT_SELF);
