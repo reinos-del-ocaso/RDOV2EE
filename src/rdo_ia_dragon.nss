@@ -6,7 +6,8 @@
 //               un cono los agarra a todos, prefiere el aliento
 //   aliento   : cada 1d4 asaltos, apuntado adonde agarra mas enemigos sin tocar a nadie que no lo sea
 //   vuelo     : (j_ai_wingflying) solo a dar caza a quien le guarda rencor y esta lejos; cada 3 asaltos como mucho
-//   interes   : sin danio solo mira o se acerca caminando; al que apenas lo rasco y se aleja, lo deja ir.
+//   interes   : ataca apenas ve. Al que se escapa (se aleja) sin haberle hecho dolor, casi siempre lo deja ir
+//               (1 de cada 4 veces no). Vuelve a atacarlo si se arrima o le pega.
 //               El rencor es el danio recibido (nw_c2_default6 lo anota en "RDOenc_<quien>")
 #include "rdo_ia_magia_inc"
 
@@ -14,7 +15,7 @@ const float DRG_LEJOS = 8.0;    // a partir de aca puede volar hasta el
 const float DRG_ALETEO = 6.7;   // radio del wing buffet (RADIUS_SIZE_GARGANTUAN)
 const float DRG_COLA = 7.0;     // alcance del coletazo
 const float DRG_CONO = 14.0;    // largo del aliento
-const float DRG_SOLTAR = 20.0;  // mas lejos que esto y sin rencor, que se vaya
+const float DRG_HUIDA = 6.0;    // metros que hay que sacarle para que cuente como escaparse
 
 int DRG_listo( string s ) { return !GetLocalInt( OBJECT_SELF, s ); }
 
@@ -59,14 +60,32 @@ int DRG_caza( object o ) {
     return DRG_rencor( o ) >= nGenio;
 }
 
+// Se le esta escapando y lo deja ir? El capricho se tira una vez por escapada.
+int DRG_suelta( object o ) {
+    string s = ObjectToString( o );
+    float d = GetDistanceToObject( o );
+    float fMin = GetLocalFloat( OBJECT_SELF, "RDOmin_" + s );
+    if( fMin == 0.0 || d < fMin || d <= DRG_LEJOS || GetLocalInt( OBJECT_SELF, "RDOpega_" + s ) || DRG_caza( o ) ) {
+        SetLocalFloat( OBJECT_SELF, "RDOmin_" + s, d );
+        if( d <= DRG_LEJOS || GetLocalInt( OBJECT_SELF, "RDOpega_" + s ) || DRG_caza( o ) )
+            DeleteLocalInt( OBJECT_SELF, "RDOfue_" + s );
+    } else if( d > fMin + DRG_HUIDA && !GetLocalInt( OBJECT_SELF, "RDOfue_" + s ) )
+        SetLocalInt( OBJECT_SELF, "RDOfue_" + s, d4() == 1 ? 2 : 1 ); // 2: hoy no, lo corre
+    return GetLocalInt( OBJECT_SELF, "RDOfue_" + s ) == 1;
+}
+
 // Con quien se ocupa: al que tiene al lado antes que a uno lejano. OBJECT_INVALID: no le interesa nadie.
 object DRG_blanco( object o ) {
     int n;
-    object oCerca = OBJECT_INVALID, oCaza = OBJECT_INVALID;
+    object oCerca = OBJECT_INVALID, oCaza = OBJECT_INVALID, oOtro = OBJECT_INVALID;
     for( n = 1; n <= 8; n++ ) {
         object x = IA_enemigo( n );
         if( !GetIsObjectValid( x ) )
             break;
+        if( DRG_suelta( x ) )
+            continue;
+        if( !GetIsObjectValid( oOtro ) )
+            oOtro = x;
         if( GetDistanceToObject( x ) <= DRG_LEJOS ) {
             if( !GetIsObjectValid( oCerca ) || DRG_rencor( x ) > DRG_rencor( oCerca ) )
                 oCerca = x;
@@ -77,22 +96,13 @@ object DRG_blanco( object o ) {
         return GetDistanceToObject( o ) <= DRG_LEJOS ? o : oCerca;
     if( GetIsObjectValid( oCaza ) )
         return oCaza;
-    // nadie encima ni nadie a quien cazar
-    int bSano = GetCurrentHitPoints() >= GetMaxHitPoints();
-    if( GetDistanceToObject( o ) > DRG_SOLTAR && !GetLocalInt( OBJECT_SELF, "RDOpega_" + ObjectToString( o ) ) ) {
-        ClearAllActions(); // se va: lo mira irse
-        SetFacingPoint( GetPosition( o ) );
-        return OBJECT_INVALID;
-    }
-    if( bSano ) { // todavia no le hicieron nada: mira, o se arrima caminando
-        ClearAllActions();
-        if( d3() == 1 )
-            ActionMoveToObject( o, FALSE, 7.0 );
-        else
-            SetFacingPoint( GetPosition( o ) );
-        return OBJECT_INVALID;
-    }
-    return o;
+    if( !DRG_suelta( o ) )
+        return o;
+    if( GetIsObjectValid( oOtro ) )
+        return oOtro;
+    ClearAllActions(); // se escapo: lo mira irse
+    SetFacingPoint( GetPosition( o ) );
+    return OBJECT_INVALID;
 }
 
 // Coletazo: dano por tamanio + Fuerza y media, Reflejos para la mitad. El que falla y es tres categorias mas chico, al piso.
