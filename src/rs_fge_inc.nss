@@ -336,18 +336,13 @@ void FGE_Humanoid_TrasgoCaverna( struct RS_DatosSGE datosSGE ) {
 ////////////////////////////////////////////////////////////////////////////////
 
 //CRs: 1,2,3,4,5,6,7,8,9,10,11,12,13     Faction: hostile
-string FGE_NPC_mercenary_get();
-string FGE_NPC_mercenary_get() {
-    return RS_ArregloDMDs_sumar(
-        RS_ArregloDMDs_sumar(
-            RS_ArregloDMDs_sumar(
-                ADE_NPC_ElfMercenary_get(),
-                ADE_NPC_DwarfMercenary_get()
-            ),
-            ADE_NPC_HalflingMercenary_get()
-        ),
-        ADE_NPC_HumanMercenary_get()
-    );
+// (12/2026) como mucho un lanzador (elfos magos o humanos clerigos), y no siempre; el resto, enanos y medianos
+float FGE_NPC_mercenary_generar( struct RS_DatosSGE datosSGE );
+float FGE_NPC_mercenary_generar( struct RS_DatosSGE datosSGE ) {
+    float faeCaster = RS_generarCaster( datosSGE,
+        RS_ArregloDMDs_sumar( ADE_NPC_ElfMercenary_get(), ADE_NPC_HumanMercenary_get() ) );
+    return faeCaster + RS_generarGrupo( datosSGE,
+        RS_ArregloDMDs_sumar( ADE_NPC_DwarfMercenary_get(), ADE_NPC_HalflingMercenary_get() ), 1.0 - faeCaster );
 }
 
 

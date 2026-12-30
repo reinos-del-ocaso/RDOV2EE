@@ -10,7 +10,7 @@ names of the areas this script is asociated with: esteros centrales
 void main() {
     struct RS_DatosSGE datosSGE = RS_getDatosSGE();
     if( Random(5) == 0 )
-        RS_generarGrupo( datosSGE, FGE_NPC_mercenary_get() );
+        FGE_NPC_mercenary_generar( datosSGE );
     else
         RS_generarMezclado( datosSGE, ADE_EsterosCentrales_Camino_getVariado() );
 }

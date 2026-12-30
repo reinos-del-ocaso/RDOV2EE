@@ -28,7 +28,7 @@ void main() {
     // si el encuentro cae en el sector SUR del area = Ambiente Quebradas
     else {
         if( Random(5) == 0 )
-            RS_generarGrupo( datosSGE, FGE_NPC_mercenary_get() );
+            FGE_NPC_mercenary_generar( datosSGE );
         else
             RS_generarMezclado( datosSGE, FGE_Quebradas_getVariado() );
     }

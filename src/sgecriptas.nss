@@ -15,7 +15,7 @@ void main() {
     do {
         int selector = WeightedDie_throw( dado );
         switch( selector ) {
-            case 1: totalFae = RS_generarGrupo( datosSGE, FGE_NPC_mercenary_get() ); break;
+            case 1: totalFae = FGE_NPC_mercenary_generar( datosSGE ); break;
             case 2: totalFae = RS_generarGrupo( datosSGE, ADE_NPC_Bandits_get() ); break;
             case 3: { // (12/2026) gitanos: como mucho un lanzador, el resto de pelea
                 float faeCaster = RS_generarCaster( datosSGE, ADE_NPC_Gypsy_getCaster() );
