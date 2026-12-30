@@ -17,11 +17,11 @@ const int    CAR_PRIMERA       = 10;    // segundos hasta la primera oleada
 const int    CAR_PLAZO         = 120;   // segundos para limpiar una oleada; despues llega la siguiente igual
 const int    CAR_RESPIRO       = 30;    // segundos de descanso antes de la siguiente
 const int    CAR_RAPIDO        = 60;    // limpiandola en este tiempo adelanta el arreglo (CAR_PREMIO)
-const float  CAR_PREMIO        = 0.17;
+const float  CAR_PREMIO        = 0.36;
 // El arreglo avanza siempre. El mercader solo, sin limpiar nada, termina al minuto 12; cada guardia que trabaja suma
 // CAR_AYUDA y cada oleada que llega acelera a todos CAR_ACELERA.
 const float  CAR_ARREGLO       = 1055.0;
-const float  CAR_AYUDA         = 0.35;
+const float  CAR_AYUDA         = 0.10;
 const float  CAR_ACELERA       = 0.25;
 const int    CAR_LIMITE        = 750;   // al minuto 12:30, si quedan bichos, huyen en panico
 const float  CAR_LEJOS         = 70.0;  // rechazo: recien con todos los PJ a esta distancia (o fuera del mapa) caen
