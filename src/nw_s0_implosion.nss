@@ -1,91 +1,93 @@
 //::///////////////////////////////////////////////
 //:: Implosion
 //:: NW_S0_Implosion.nss
-//:: Copyright (c) 2001 Bioware Corp.
 //:://////////////////////////////////////////////
 /*
-    All persons within a 5ft radius of the spell must
-    save at +3 DC or die.
+    (12/2026) Como en mesa: dura mientras el conjurador se concentre, hasta 4 asaltos. Cada asalto muere una criatura
+    corporea (Fortaleza niega, con resistencia a conjuros), y ninguna puede ser elegida dos veces.
+    El primer asalto es la que se apunto; en los siguientes, el enemigo a la vista mas cercano dentro del alcance
+    (corto: 8 m + 1,5 m cada 2 niveles).
+    Del conjuro original del modulo: CD +3, salvacion contra muerte y dano suficiente para matar.
 */
-//:://////////////////////////////////////////////
-//:: Created By: Preston Watamaniuk
-//:: Created On: April 13, 2001
-//:://////////////////////////////////////////////
-
-//:: modified by mr_bumpkin Dec 4, 2003 for PRC stuff
-#include "prc_inc_spells"  
+#include "prc_inc_spells"
 #include "prc_add_spell_dc"
+#include "rdo_conc_inc"
 
+int IMP_vale( object o, int nSeq, float fAlcance ) {
+    return GetIsObjectValid( o ) && o != OBJECT_SELF && !GetIsDead( o ) && !GetIsIncorporeal( o ) &&
+           GetLocalInt( o, "RDOimp" + ObjectToString( OBJECT_SELF ) ) != nSeq &&
+           GetDistanceToObject( o ) <= fAlcance && LineOfSightObject( OBJECT_SELF, o ) &&
+           spellsIsTarget( o, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF );
+}
 
+// los que se eligen solos tienen que ser enemigos: nada de neutrales que pasaban
+object IMP_siguiente( int nSeq, float fAlcance ) {
+    int n = 1;
+    object o = GetNearestCreature( CREATURE_TYPE_IS_ALIVE, TRUE, OBJECT_SELF, n );
+    while( GetIsObjectValid( o ) && GetDistanceToObject( o ) <= fAlcance ) {
+        if( GetIsEnemy( o ) && IMP_vale( o, nSeq, fAlcance ) )
+            return o;
+        o = GetNearestCreature( CREATURE_TYPE_IS_ALIVE, TRUE, OBJECT_SELF, ++n );
+    }
+    return OBJECT_INVALID;
+}
 
+void IMP_matar( object o, int nSeq, int nDC, int nPenetra ) {
+    if( !GetIsObjectValid( o ) )
+        return;
+    SetLocalInt( o, "RDOimp" + ObjectToString( OBJECT_SELF ), nSeq );
+    SignalEvent( o, EventSpellCastAt( OBJECT_SELF, SPELL_IMPLOSION ) );
+    ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_IMPLOSION ), GetLocation( o ) );
+    if( PRCDoResistSpell( OBJECT_SELF, o, nPenetra, 0.5 ) ||
+        PRCMySavingThrow( SAVING_THROW_FORT, o, nDC, SAVING_THROW_TYPE_DEATH, OBJECT_SELF, 0.5 ) )
+        return;
+    DeathlessFrenzyCheck( o );
+    DelayCommand( 0.5, SPApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDamage( GetCurrentHitPoints( o ) + 11 ), o ) );
+}
+
+// corre en el conjurador cada segundo y medio; cada cuatro pulsos (un asalto) mata a otro
+void IMP_vigilar( location lInicio, int nPulso, int nSeq, int nDC, int nPenetra, float fAlcance ) {
+    if( GetLocalInt( OBJECT_SELF, "RDOimpSeq" ) != nSeq )
+        return; // lanzo otra Implosion
+    if( !RDO_concentrado( OBJECT_SELF, lInicio ) ) {
+        FloatingTextStringOnCreature( "Pierdes la concentración y la implosión se detiene.", OBJECT_SELF, FALSE );
+        return;
+    }
+    if( nPulso % 4 == 0 )
+        IMP_matar( IMP_siguiente( nSeq, fAlcance ), nSeq, nDC, nPenetra );
+    if( nPulso < 12 )
+        DelayCommand( 1.5, IMP_vigilar( lInicio, nPulso + 1, nSeq, nDC, nPenetra, fAlcance ) );
+}
 
 void main()
 {
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_EVOCATION);
+    if( !X2PreSpellCastCode() ) return;
 
-/*
-  Spellcast Hook Code
-  Added 2003-06-20 by Georg
-  If you want to make changes to all spells,
-  check x2_inc_spellhook.nss to find out more
+    PRCSetSchool( SPELL_SCHOOL_EVOCATION );
 
-*/
+    int nCasterLvl = PRCGetCasterLevel( OBJECT_SELF );
+    object oTarget = PRCGetSpellTargetObject();
+    float fAlcance = 8.0 + 1.5 * ( nCasterLvl / 2 );
+    int nPenetra = nCasterLvl + SPGetPenetr();
+    int nDC = PRCGetSaveDC( GetIsObjectValid( oTarget ) ? oTarget : OBJECT_SELF, OBJECT_SELF ) + 3;
+    int nSeq = GetLocalInt( OBJECT_SELF, "RDOimpSeq" ) + 1;
+    SetLocalInt( OBJECT_SELF, "RDOimpSeq", nSeq );
 
-    if (!X2PreSpellCastCode())
-    {
-    // If code within the PreSpellCastHook (i.e. UMD) reports FALSE, do not run this spell
-        return;
+    // primer asalto: la criatura apuntada (o, si se apunto al suelo, el enemigo mas cercano)
+    if( GetIsObjectValid( oTarget ) && GetObjectType( oTarget ) == OBJECT_TYPE_CREATURE ) {
+        if( IMP_vale( oTarget, nSeq, fAlcance + 2.0 ) )
+            IMP_matar( oTarget, nSeq, nDC, nPenetra );
+    } else
+        IMP_matar( IMP_siguiente( nSeq, fAlcance ), nSeq, nDC, nPenetra );
+
+    location lInicio = GetLocation( OBJECT_SELF );
+    // un conjuro hostil deja al PJ atacando solo, y eso cortaria la concentracion
+    if( GetIsPC( OBJECT_SELF ) ) {
+        DelayCommand( 0.2, ClearAllActions( TRUE ) );
+        DelayCommand( 0.3, ActionPlayAnimation( ANIMATION_LOOPING_MEDITATE, 1.0, 18.0 ) );
+        FloatingTextStringOnCreature( "Te concentras en la implosión: quédate quieto para que siga.", OBJECT_SELF, FALSE );
     }
+    DelayCommand( 1.0, IMP_vigilar( lInicio, 1, nSeq, nDC, nPenetra, fAlcance ) );
 
-// End of Spell Cast Hook
-
-
-    //Declare major variables
-    object oTarget;
-    effect eImplode= EffectVisualEffect(VFX_FNF_IMPLOSION);
-    float fDelay;
-    
-    int CasterLvl = PRCGetCasterLevel(OBJECT_SELF);
-
-    CasterLvl +=SPGetPenetr();
-    
-	//Apply the implose effect
-    ApplyEffectAtLocation(DURATION_TYPE_INSTANT, eImplode, PRCGetSpellTargetLocation());
-    //Get the first target in the shape
-    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_MEDIUM, PRCGetSpellTargetLocation());
-    while (GetIsObjectValid(oTarget))
-    {
-        if (oTarget != OBJECT_SELF
-            && spellsIsTarget(oTarget, SPELL_TARGET_STANDARDHOSTILE, OBJECT_SELF))
-        {
-           //Fire cast spell at event for the specified target
-            SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_IMPLOSION));
-           fDelay = PRCGetRandomDelay(0.4, 1.2);
-           //Make SR check
-           if (!PRCDoResistSpell(OBJECT_SELF, oTarget,CasterLvl, fDelay) && !GetIsIncorporeal(oTarget))
-           {
-                // (12/2026 RDO) como en la version original del modulo: CD +3, salvacion contra muerte y dano
-                // suficiente para matar (no efecto de muerte, asi que la inmunidad a muerte no lo frena)
-                int nDC = PRCGetSaveDC(oTarget,OBJECT_SELF) + 3;
-                //Make Fortitude save
-                if(!PRCMySavingThrow(SAVING_THROW_FORT, oTarget, nDC, SAVING_THROW_TYPE_DEATH, OBJECT_SELF, fDelay))
-                {
-                    DeathlessFrenzyCheck(oTarget);
-
-                    //Apply damage and the VFX impact
-                    effect eDeath = EffectDamage(GetCurrentHitPoints(oTarget) + 11);
-                    DelayCommand(fDelay, SPApplyEffectToObject(DURATION_TYPE_INSTANT, eDeath, oTarget));
-                }
-           }
-        }
-       //Get next target in the shape
-       oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_MEDIUM, PRCGetSpellTargetLocation());
-    }
-    
-    
-
-DeleteLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR");
-// Getting rid of the local integer storing the spellschool name
+    PRCSetSchool();
 }
-
