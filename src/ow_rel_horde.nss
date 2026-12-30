@@ -22,6 +22,11 @@ void main()
 
     if (OBJECT_SELF == oMaster)
     {
+        if (GetLocalInt(oTarget, "HRDpct"))
+        {
+            DestroyObject(oTarget);
+            return;
+        }
 
         SendMessageToPC(OBJECT_SELF, "You are target's master");
 
