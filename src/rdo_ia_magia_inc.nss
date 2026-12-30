@@ -165,14 +165,22 @@ void IA_toque( object o, int nEscudo ) {
         nFalla = nFalla < 5 ? 5 : nFalla > 95 ? 95 : nFalla;
         int nDano = i == 4 ? ( 10 * nCL < 150 ? 10 * nCL : 150 ) : IA_puntos( i, nCL );
         nDano = nDano * ( 100 + nFalla ) / 200;
-        if( nDano > nVida )
-            nDano = nVida;
-        IA_proponer( bNoMuerto ? IA_conjuroCura( i ) : IA_conjuroInfligir( i ), o, nDano * 3 / 4 - nNivel * 3 );
+        int nSobra = nDano > nVida ? nDano - nVida : 0; // sobrematar resta
+        nDano -= nSobra;
+        IA_proponer( bNoMuerto ? IA_conjuroCura( i ) : IA_conjuroInfligir( i ), o, ( nDano * 3 - nSobra ) / 4 - nNivel * 3 );
     }
 }
 
 // curar y sacar estados pesan como el resto: lo que se recupera (el doble si esta por caer) o los turnos que se
 // devuelven. Vale tambien con alguien encima.
+// Lo que vale curar con i: lo que se recupera (el doble si esta por caer), menos la mitad de
+// lo que sobra y el costo del nivel. Sanar cura 10 por nivel: con poco dano sale negativo.
+int IA_valorCura( int i, int nCL, int nFalta, int nPeso ) {
+    int nCura = i == 4 ? ( 10 * nCL < 150 ? 10 * nCL : 150 ) : IA_puntos( i, nCL );
+    int nSobra = nCura > nFalta ? nCura - nFalta : 0;
+    return ( nCura - nSobra ) * nPeso - nSobra / 2 - ( i + 1 ) * 2;
+}
+
 // Propone curas y quita estados de un aliado (nUmbral 3 = recien con un tercio de la vida perdido)
 void IA_curarA( object o, int nCL, int nUmbral ) {
     int nFalta = GetMaxHitPoints( o ) - GetCurrentHitPoints( o );
@@ -181,9 +189,8 @@ void IA_curarA( object o, int nCL, int nUmbral ) {
         int nPeso = GetCurrentHitPoints( o ) * 10 < GetMaxHitPoints( o ) * 3 ? 2 : 1;
         int i;
         for( i = 0; i < 5; i++ ) {
-            int nCura = i == 4 ? nFalta : IA_puntos( i, nCL );
             IA_proponer( bNoMuerto ? IA_conjuroInfligir( i ) : IA_conjuroCura( i ), o,
-                         ( nCura < nFalta ? nCura : nFalta ) * nPeso - ( i + 1 ) * 2 );
+                         IA_valorCura( i, nCL, nFalta, nPeso ) );
         }
         if( bNoMuerto )
             IA_proponer( SPELL_NEGATIVE_ENERGY_RAY, o, ( nFalta < 3 * nCL ? nFalta : 3 * nCL ) * nPeso - 3 );
@@ -304,9 +311,11 @@ int IA_mejor( object o, int nPiso, int nEscudo ) {
         }
         int nDano = ( gDano10 * ( nHD < gTope ? nHD : gTope ) + gFijo10 ) / 10;
         nDano = nDano * ( 100 + nFalla ) / 200; // salvando hace la mitad
-        if( nDano > nVida )
-            nDano = nVida;
-        int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - gNivel * 3;
+        int nSobra = nDano > nVida ? nDano - nVida : 0; // sobrematar resta
+        nDano -= nSobra;
+        if( gArea ) // en un area lo que sobra en uno le sirve contra los otros
+            nSobra = 0;
+        int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - nSobra / 4 - gNivel * 3;
         nValor = IA_rebaja( nValor, nSpell, o ) * ( 85 + Random( 31 ) ) / 100;
         if( nValor > nValorMejor ) {
             nValorMejor = nValor;

@@ -77,6 +77,7 @@ have no effect on: Targeting, Counterspelling, Shouting, Seeing/Percieving.
 ************************* [Intelligence Documentation] ************************/
 #include "nw_i0_plot"
 #include "rdo_prov_inc"
+#include "rdo_defcast_inc"
 // Include: All constants. Also contains Get/Set/Delete Spawn In Conditions.
 #include "j_inc_constants"
 // Sets effects. This doesn't have to be seperate, but I like it seperate.
@@ -2964,7 +2965,7 @@ int AI_AttemptConcentrationCheck(object oTarget)
         return FALSE;
     }
     // Jump out if we use defensive casting!
-    if(GetHasSkill(SKILL_CONCENTRATION) &&
+    if(GetHasSkill(SKILL_CONCENTRATION) && RDO_esLanzador() &&
         // If we have 15 + 9 skill (for a level 9 spell) so we'll never fail, we
         // always turn it on.
         ((GetSkillRank(SKILL_CONCENTRATION) >= i24) ||
