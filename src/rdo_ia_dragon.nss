@@ -1,8 +1,8 @@
 // rdo_ia_dragon - (12/2026) Decision de combate de los dragones (la pone rdo_ia_perfil). Los conjuros se eligen como en los
 // demas perfiles; lo propio del dragon:
 //   coletazo  : de regalo, cada 1d4 asaltos, a los enemigos que tiene a la espalda
-//   alas      : de regalo, un golpe por ala y por asalto, mientras no tenga mas de 3 encima
-//   aleteo    : (wing buffet, j_ai_wingbuffet) con mas de 3 rodeandolo; cada 1d4 asaltos. Si el aliento esta listo y
+//   alas      : de regalo, un golpe por ala y por asalto, mientras no tenga 3 o mas encima, y no en la ronda del aleteo
+//   aleteo    : (wing buffet, j_ai_wingbuffet) con 3 o mas rodeandolo; cada 1d4 asaltos. Si el aliento esta listo y
 //               un cono los agarra a todos, prefiere el aliento
 //   aliento   : cada 1d4 asaltos, apuntado adonde agarra mas enemigos sin tocar a nadie que no lo sea
 //   vuelo     : (j_ai_wingflying) solo a dar caza a quien le guarda rencor y esta lejos; cada 3 asaltos como mucho
@@ -129,11 +129,11 @@ void DRG_coletazo() {
         DRG_esperar( "RDOcola", 6.0 * d4() - 0.5 ); // 1d4 asaltos
 }
 
-// Ataques de ala (3.5: secundarios, a -5, dano por tamanio + media Fuerza), a los de adelante o a los costados. Con mas
-// de 3 encima no: ahi va el aletazo (salvo que no pueda aletear). No gastan el turno.
+// Ataques de ala (3.5: secundarios, a -5, dano por tamanio + media Fuerza), a los de adelante o a los costados. Con 3 o
+// mas encima no: ahi va el aletazo (salvo que no pueda aletear). No gastan el turno.
 void DRG_alas() {
     if( GetCreatureSize( OBJECT_SELF ) < CREATURE_SIZE_LARGE || !DRG_listo( "RDOalas" ) ||
-        ( GetCreatureSize( OBJECT_SELF ) >= CREATURE_SIZE_HUGE && DRG_cerca( DRG_ALETEO ) > 3 ) )
+        ( GetCreatureSize( OBJECT_SELF ) >= CREATURE_SIZE_HUGE && DRG_cerca( DRG_ALETEO ) >= 3 ) )
         return;
     int nTam = StringToInt( Get2DAString( "appearance", "SIZECATEGORY", GetAppearanceType( OBJECT_SELF ) ) );
     if( !nTam )
@@ -196,13 +196,14 @@ int DRG_aleteo() {
         ( GetLocalInt( OBJECT_SELF, "AI_COMBAT_MASTER" ) & 0x40000000 ) ) // AI_FLAG_COMBAT_NO_WING_BUFFET
         return FALSE;
     int c = DRG_cerca( DRG_ALETEO ), n;
-    if( c <= 3 )
+    if( c < 3 )
         return FALSE;
     if( DRG_listo( "RDOaliento" ) ) // todos adelante: mejor el cono
         for( n = 1; n <= c; n++ )
             if( DRG_enCono( IA_enemigo( n ) ) >= c )
                 return FALSE;
     DRG_esperar( "RDOaleteo", 6.0 * d4() - 0.5 ); // 1d4 asaltos
+    DRG_esperar( "RDOalas", 5.5 ); // en la ronda del aleteo no pega con las alas
     DRG_esperar( "RDOvolando", 2.5 ); // que otra decision no le pise el aleteo
     ExecuteScript( "j_ai_wingbuffet", OBJECT_SELF );
     return TRUE;
