@@ -6,6 +6,7 @@ void main() {
     object oAmo = GetMaster();
     if( !GetLocalInt( OBJECT_SELF, "RDOhSoloCura" ) || !GetIsPC( oAmo ) ) {
         DeleteLocalInt( OBJECT_SELF, "RDOhCuraCiclo" );
+        DeleteLocalInt( OBJECT_SELF, "RDOhCurando" );
         return;
     }
     DelayCommand( 3.0, ExecuteScript( "rdo_ia_cura", OBJECT_SELF ) );
@@ -16,7 +17,10 @@ void main() {
     int bPelea = GetIsObjectValid( oEnemigo ) && GetDistanceToObject( oEnemigo ) <= 25.0;
     if( bPelea || GetCurrentAction() == ACTION_ATTACKOBJECT )
         ClearAllActions( TRUE );
-    if( H_curar() )
+    // en pelea cura al que perdio mas de un cuarto; fuera de ella, mas de un decimo
+    int bCura = H_curarGrupo( oAmo, bPelea ? 4 : 10 );
+    SetLocalInt( OBJECT_SELF, "RDOhCurando", bCura ); // el latido no lo llama a seguir al amo
+    if( bCura )
         return;
     if( !bPelea )
         return;

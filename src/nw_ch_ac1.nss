@@ -80,7 +80,7 @@ void main()
     X2DoBreakConcentrationCheck();
 
     object oMaster = GetMaster();
-    if(!GetAssociateState(NW_ASC_IS_BUSY))
+    if(!GetAssociateState(NW_ASC_IS_BUSY) && !GetLocalInt(OBJECT_SELF, "RDOhCurando")) // RDO: curando
     {
 
         //Seek out and disable undisabled traps

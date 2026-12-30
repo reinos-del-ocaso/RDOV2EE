@@ -173,44 +173,49 @@ void IA_toque( object o, int nEscudo ) {
 
 // curar y sacar estados pesan como el resto: lo que se recupera (el doble si esta por caer) o los turnos que se
 // devuelven. Vale tambien con alguien encima.
+// Propone curas y quita estados de un aliado (nUmbral 3 = recien con un tercio de la vida perdido)
+void IA_curarA( object o, int nCL, int nUmbral ) {
+    int nFalta = GetMaxHitPoints( o ) - GetCurrentHitPoints( o );
+    if( nFalta * nUmbral > GetMaxHitPoints( o ) && !IA_constructo( o ) ) { // perdio mas de 1/nUmbral
+        int bNoMuerto = IA_noMuerto( o ); // a un aliado no muerto se lo sana infligiendo
+        int nPeso = GetCurrentHitPoints( o ) * 10 < GetMaxHitPoints( o ) * 3 ? 2 : 1;
+        int i;
+        for( i = 0; i < 5; i++ ) {
+            int nCura = i == 4 ? nFalta : IA_puntos( i, nCL );
+            IA_proponer( bNoMuerto ? IA_conjuroInfligir( i ) : IA_conjuroCura( i ), o,
+                         ( nCura < nFalta ? nCura : nFalta ) * nPeso - ( i + 1 ) * 2 );
+        }
+        if( bNoMuerto )
+            IA_proponer( SPELL_NEGATIVE_ENERGY_RAY, o, ( nFalta < 3 * nCL ? nFalta : 3 * nCL ) * nPeso - 3 );
+    }
+    // estados: lo que ese deja de pegar en unos 3 turnos, mas un fijo por dejarlo indefenso
+    int nVuelve = IA_ataques( o ) * IA_golpe( o ) * 3 / 2 + 10;
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        int t = GetEffectType( e );
+        if( t == EFFECT_TYPE_PARALYZE )
+            IA_proponer( SPELL_REMOVE_PARALYSIS, o, nVuelve * 2 );
+        else if( t == EFFECT_TYPE_BLINDNESS )
+            IA_proponer( SPELL_REMOVE_BLINDNESS_AND_DEAFNESS, o, nVuelve );
+        else if( t == EFFECT_TYPE_FRIGHTENED )
+            IA_proponer( SPELL_REMOVE_FEAR, o, nVuelve );
+        else if( t == EFFECT_TYPE_POISON )
+            IA_proponer( SPELL_NEUTRALIZE_POISON, o, nVuelve / 2 );
+        else if( t == EFFECT_TYPE_DISEASE )
+            IA_proponer( SPELL_REMOVE_DISEASE, o, nVuelve / 3 );
+        else if( t == EFFECT_TYPE_NEGATIVELEVEL || t == EFFECT_TYPE_ABILITY_DECREASE )
+            IA_proponer( SPELL_RESTORATION, o, nVuelve / 2 );
+        e = GetNextEffect( o );
+    }
+}
+
 void IA_curas() {
     int nCL = GetHitDice( OBJECT_SELF ), n;
     for( n = 0; n <= 5; n++ ) {
         object o = n ? GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, OBJECT_SELF, n ) : OBJECT_SELF;
         if( !GetIsObjectValid( o ) || ( n && GetDistanceToObject( o ) > 15.0 ) )
             break;
-        int nFalta = GetMaxHitPoints( o ) - GetCurrentHitPoints( o );
-        if( nFalta * 3 > GetMaxHitPoints( o ) && !IA_constructo( o ) ) { // recien con un tercio perdido
-            int bNoMuerto = IA_noMuerto( o ); // a un aliado no muerto se lo sana infligiendo
-            int nPeso = GetCurrentHitPoints( o ) * 10 < GetMaxHitPoints( o ) * 3 ? 2 : 1;
-            int i;
-            for( i = 0; i < 5; i++ ) {
-                int nCura = i == 4 ? nFalta : IA_puntos( i, nCL );
-                IA_proponer( bNoMuerto ? IA_conjuroInfligir( i ) : IA_conjuroCura( i ), o,
-                             ( nCura < nFalta ? nCura : nFalta ) * nPeso - ( i + 1 ) * 2 );
-            }
-            if( bNoMuerto )
-                IA_proponer( SPELL_NEGATIVE_ENERGY_RAY, o, ( nFalta < 3 * nCL ? nFalta : 3 * nCL ) * nPeso - 3 );
-        }
-        // estados: lo que ese deja de pegar en unos 3 turnos, mas un fijo por dejarlo indefenso
-        int nVuelve = IA_ataques( o ) * IA_golpe( o ) * 3 / 2 + 10;
-        effect e = GetFirstEffect( o );
-        while( GetIsEffectValid( e ) ) {
-            int t = GetEffectType( e );
-            if( t == EFFECT_TYPE_PARALYZE )
-                IA_proponer( SPELL_REMOVE_PARALYSIS, o, nVuelve * 2 );
-            else if( t == EFFECT_TYPE_BLINDNESS )
-                IA_proponer( SPELL_REMOVE_BLINDNESS_AND_DEAFNESS, o, nVuelve );
-            else if( t == EFFECT_TYPE_FRIGHTENED )
-                IA_proponer( SPELL_REMOVE_FEAR, o, nVuelve );
-            else if( t == EFFECT_TYPE_POISON )
-                IA_proponer( SPELL_NEUTRALIZE_POISON, o, nVuelve / 2 );
-            else if( t == EFFECT_TYPE_DISEASE )
-                IA_proponer( SPELL_REMOVE_DISEASE, o, nVuelve / 3 );
-            else if( t == EFFECT_TYPE_NEGATIVELEVEL || t == EFFECT_TYPE_ABILITY_DECREASE )
-                IA_proponer( SPELL_RESTORATION, o, nVuelve / 2 );
-            e = GetNextEffect( o );
-        }
+        IA_curarA( o, nCL, 3 );
     }
 }
 
