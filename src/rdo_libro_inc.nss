@@ -184,6 +184,31 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
     if( JsonGetLength( jFila ) )
         jRoot = JsonArrayInsert( jRoot, NuiRow( jFila ) );
 
+    // Conversión espontánea del clérigo: un preparado (que no sea de dominio) se gasta en curar, o herir si es malvado
+    if( nClase == CLASS_TYPE_CLERIC && nSel >= 1 && nSel <= 4 ) {
+        int nLibres = 0;
+        for( i = 0; i < nCant; i++ )
+            if( GetMemorizedSpellId( oPC, nClase, nSel, i ) >= 0 && GetMemorizedSpellReady( oPC, nClase, nSel, i ) > 0 &&
+                GetMemorizedSpellIsDomainSpell( oPC, nClase, nSel, i ) <= 0 )
+                nLibres++;
+        int bMalo = GetAlignmentGoodEvil( oPC ) == ALIGNMENT_EVIL;
+        int nConjuro = nSel == 1 ? ( bMalo ? SPELL_INFLICT_LIGHT_WOUNDS : SPELL_CURE_LIGHT_WOUNDS ) :
+                       nSel == 2 ? ( bMalo ? SPELL_INFLICT_MODERATE_WOUNDS : SPELL_CURE_MODERATE_WOUNDS ) :
+                       nSel == 3 ? ( bMalo ? SPELL_INFLICT_SERIOUS_WOUNDS : SPELL_CURE_SERIOUS_WOUNDS ) :
+                                   ( bMalo ? SPELL_INFLICT_CRITICAL_WOUNDS : SPELL_CURE_CRITICAL_WOUNDS );
+        json jDato = JsonArray();
+        jDato = JsonArrayInsert( jDato, JsonInt( nConjuro ) );
+        jDato = JsonArrayInsert( jDato, JsonInt( 0 ) );
+        jDato = JsonArrayInsert( jDato, JsonInt( 0 ) );
+        jDato = JsonArrayInsert( jDato, JsonInt( 2 ) ); // 2 = conversión espontánea
+        jFila = JsonArray();
+        jFila = JsonArrayInsert( jFila, NuiHeight( NuiWidth( NuiLabel( JsonString( "Espontáneo:" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 90.0 ), 38.0 ) );
+        jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ),
+            Get2DACache( "spells", "IconResRef", nConjuro ), RDO_libroNombre( nConjuro, 0 ) + "  " + IntToString( nLibres ), nLibres > 0 ) );
+        jDatos = JsonArrayInsert( jDatos, jDato );
+        jRoot = JsonArrayInsert( jRoot, NuiRow( jFila ) );
+    }
+
     // opciones del conjuro radial elegido
     json jRad = GetLocalJson( oPC, RDO_LIBRO_RADIAL );
     if( jRad != JsonNull() ) {
@@ -212,9 +237,10 @@ void RDO_libroLanzar( object oPC, object oObjetivo, location lLugar ) {
     int nMeta = GetLocalInt( oPC, "RDOLibroM" );
     int nDom = GetLocalInt( oPC, "RDOLibroD" );
     int nClase = GetLocalInt( oPC, "RDOLibroC" );
+    int bEsp = GetLocalInt( oPC, "RDOLibroE" );
     if( GetIsObjectValid( oObjetivo ) )
-        AssignCommand( oPC, ActionCastSpellAtObject( nConjuro, oObjetivo, nMeta, FALSE, nDom, PROJECTILE_PATH_TYPE_DEFAULT, FALSE, nClase ) );
+        AssignCommand( oPC, ActionCastSpellAtObject( nConjuro, oObjetivo, nMeta, FALSE, nDom, PROJECTILE_PATH_TYPE_DEFAULT, FALSE, nClase, bEsp ) );
     else
-        AssignCommand( oPC, ActionCastSpellAtLocation( nConjuro, lLugar, nMeta, FALSE, PROJECTILE_PATH_TYPE_DEFAULT, FALSE, nClase, FALSE, nDom ) );
+        AssignCommand( oPC, ActionCastSpellAtLocation( nConjuro, lLugar, nMeta, FALSE, PROJECTILE_PATH_TYPE_DEFAULT, FALSE, nClase, bEsp, nDom ) );
     AssignCommand( oPC, ActionDoCommand( ExecuteScript( "rdo_libro_ref", oPC ) ) );
 }

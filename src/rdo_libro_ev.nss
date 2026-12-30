@@ -49,6 +49,7 @@ void main() {
     SetLocalInt( oPC, "RDOLibroM", JsonGetInt( JsonArrayGet( jDato, 1 ) ) );
     SetLocalInt( oPC, "RDOLibroD", JsonGetInt( JsonArrayGet( jDato, 2 ) ) );
     SetLocalInt( oPC, "RDOLibroC", nClase );
+    SetLocalInt( oPC, "RDOLibroE", JsonGetInt( JsonArrayGet( jDato, 3 ) ) == 2 );
 
     string sRango = GetStringUpperCase( Get2DACache( "spells", "Range", nConjuro ) );
     if( sRango == "P" ) {
