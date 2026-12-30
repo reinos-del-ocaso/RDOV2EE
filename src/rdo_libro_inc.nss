@@ -119,15 +119,92 @@ void RDO_libroGuardarLuego( object oPC ) {
 }
 
 // Botones de conjuro que entran en una fila según el ancho de la ventana
-int RDO_libroPorFila( object oPC ) {
-    json jGeo = GetLocalJson( oPC, PRC_SPELLBOOK_NUI_GEOMETRY_VAR );
-    float fAncho = jGeo == JsonNull() ? 489.0 : JsonGetFloat( JsonObjectGet( jGeo, "w" ) );
-    int n = FloatToInt( ( fAncho - 40.0 ) / 43.0 );
-    return n < 3 ? 3 : n;
+int RDO_libroPorFila( object oPC ) { // cada grupo va en una sola fila; RDO_libroAjustar la parte
+    return 999;
 }
 
 json RDO_libroTitulo( string sTexto ) {
-    return NuiRow( JsonArrayInsert( JsonArray(), NuiHeight( NuiLabel( JsonString( sTexto ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 20.0 ) ) );
+    return NuiRow( JsonArrayInsert( JsonArray(), NuiHeight( NuiWidth( NuiLabel( JsonString( sTexto ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 200.0 ), 20.0 ) ) );
+}
+
+// Acomoda todo en el tamaño de la ventana: los íconos se agrandan o se achican hasta que entre. Cada fila lleva un
+// espacio elástico al final (si no, la fila más angosta le impone su ancho a toda la ventana). Sin texto en la ventana:
+// los rótulos ("Nivel 1", "Opción:") no se dibujan, cada grupo empieza en su fila y lo demás va en la ayuda del ícono.
+json RDO_libroAjustar( json jFilas, float fAncho, float fAlto ) {
+    json jBotones = JsonArray();  // por grupo: sus botones; un grupo sin botones es una fila que va tal cual
+    json jFijas = JsonArray();    // por grupo: la casilla que va a la derecha de sus botones (la fila de las clases)
+    int i, j, s;
+    for( i = 0; i < JsonGetLength( jFilas ); i++ ) {
+        json jFila = JsonArrayGet( jFilas, i );
+        json jHijos = JsonObjectGet( jFila, "children" );
+        json jDelGrupo = JsonArray();
+        json jCasilla = JsonNull();
+        for( j = 0; j < JsonGetLength( jHijos ); j++ ) {
+            json jHijo = JsonArrayGet( jHijos, j );
+            string sTipo = JsonGetString( JsonObjectGet( jHijo, "type" ) );
+            if( FindSubString( sTipo, "button" ) >= 0 )
+                jDelGrupo = JsonArrayInsert( jDelGrupo, jHijo );
+            else if( sTipo == "check" )
+                jCasilla = jHijo;
+        }
+        if( !JsonGetLength( jDelGrupo ) )
+            continue; // solo un rótulo
+        jBotones = JsonArrayInsert( jBotones, jDelGrupo );
+        jFijas = JsonArrayInsert( jFijas, jCasilla );
+    }
+
+    // el mayor tamaño de ícono con el que entra todo
+    int nGrupos = JsonGetLength( jBotones );
+    int nPorFila;
+    for( s = 80; s >= 14; s -= 2 ) {
+        nPorFila = FloatToInt( ( fAncho - 40.0 ) / IntToFloat( s + 7 ) );
+        if( nPorFila < 1 )
+            nPorFila = 1;
+        int nAlto = 100; // barra de título, márgenes y el botón de abajo
+        for( i = 0; i < nGrupos; i++ ) {
+            int n = JsonGetLength( JsonArrayGet( jBotones, i ) );
+            if( JsonArrayGet( jFijas, i ) != JsonNull() ) { // clases (hasta 3, tamaño fijo) y la casilla al lado
+                nAlto += fAncho - 40.0 < IntToFloat( n * 39 + 170 ) ? 72 : 40;
+                continue;
+            }
+            nAlto += ( ( n + nPorFila - 1 ) / nPorFila ) * ( s + 8 );
+        }
+        if( nAlto <= FloatToInt( fAlto ) )
+            break;
+    }
+    if( s < 14 )
+        s = 14;
+    float fLado = IntToFloat( s );
+
+    json jRes = JsonArray();
+    for( i = 0; i < nGrupos; i++ ) {
+        json jDelGrupo = JsonArrayGet( jBotones, i );
+        json jCasilla = JsonArrayGet( jFijas, i );
+        if( jCasilla != JsonNull() ) {
+            if( fAncho - 40.0 < IntToFloat( JsonGetLength( jDelGrupo ) * 39 + 170 ) ) { // no entra al lado: abajo
+                jRes = JsonArrayInsert( jRes, NuiRow( JsonArrayInsert( jDelGrupo, NuiSpacer() ) ) );
+                jDelGrupo = JsonArray();
+            }
+            jRes = JsonArrayInsert( jRes, NuiRow( JsonArrayInsert( JsonArrayInsert( jDelGrupo, jCasilla ), NuiSpacer() ) ) );
+            continue;
+        }
+        json jFila = JsonArray();
+        for( j = 0; j < JsonGetLength( jDelGrupo ); j++ ) {
+            json jBoton = JsonArrayGet( jDelGrupo, j );
+            int bGris = JsonGetType( JsonObjectGet( jBoton, "draw_list" ) ) == JSON_TYPE_ARRAY;
+            if( bGris )
+                jBoton = JsonObjectDel( JsonObjectDel( jBoton, "draw_list" ), "draw_list_scissor" );
+            jBoton = NuiHeight( NuiWidth( jBoton, fLado ), fLado );
+            if( bGris )
+                jBoton = GreyOutButton( jBoton, fLado, fLado );
+            jFila = JsonArrayInsert( jFila, jBoton );
+            if( JsonGetLength( jFila ) >= nPorFila || j == JsonGetLength( jDelGrupo ) - 1 ) {
+                jRes = JsonArrayInsert( jRes, NuiRow( JsonArrayInsert( jFila, NuiSpacer() ) ) );
+                jFila = JsonArray();
+            }
+        }
+    }
+    return jRes;
 }
 
 // Filas de la ventana para una clase del juego. Devuelve [cabecera (jRoot con metamagia, niveles y radial), lista de conjuros].
@@ -266,7 +343,7 @@ json RDO_libroFilas( object oPC, int nClase, json jRoot ) {
             jFila = JsonArray();
             jFila = JsonArrayInsert( jFila, NuiHeight( NuiWidth( NuiLabel( JsonString( "Espontáneo:" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 90.0 ), 38.0 ) );
             jFila = JsonArrayInsert( jFila, RDO_libroBoton( RDO_LIBRO_SPELL + IntToString( JsonGetLength( jDatos ) ),
-                Get2DACache( "spells", "IconResRef", nConjuro ), RDO_libroNombre( nConjuro, 0 ) + "  " + IntToString( nLibres ), nLibres > 0 ) );
+                Get2DACache( "spells", "IconResRef", nConjuro ), RDO_libroNombre( nConjuro, 0 ) + " (espontáneo)  " + IntToString( nLibres ), nLibres > 0 ) );
             jDatos = JsonArrayInsert( jDatos, jDato );
             jLista = JsonArrayInsert( jLista, NuiRow( jFila ) );
         }

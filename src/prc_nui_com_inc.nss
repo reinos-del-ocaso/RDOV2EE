@@ -409,16 +409,16 @@ string GetSpellLevelToolTip(int spellLevel)
 {
     switch (spellLevel)
     {
-        case 0: return "Cantrips";
-        case 1: return "Level 1";
-        case 2: return "Level 2";
-        case 3: return "Level 3";
-        case 4: return "Level 4";
-        case 5: return "Level 5";
-        case 6: return "Level 6";
-        case 7: return "Level 7";
-        case 8: return "Level 8";
-        case 9: return "Level 9";
+        case 0: return "Trucos";
+        case 1: return "Nivel 1";
+        case 2: return "Nivel 2";
+        case 3: return "Nivel 3";
+        case 4: return "Nivel 4";
+        case 5: return "Nivel 5";
+        case 6: return "Nivel 6";
+        case 7: return "Nivel 7";
+        case 8: return "Nivel 8";
+        case 9: return "Nivel 9";
     }
 
     return "";
