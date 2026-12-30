@@ -93,7 +93,8 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Insects_ScorpionBlack_getVariado` | 1749 | 3,6,7,8,9,13,16,18 | 9 | rs_ade, rs_fge_inc |
 | `ADE_Insect_Spider_getVariado` | 1768 | 3,5,6,7,8,9,10,11,12 | 12 | rs_ade, rs_fge_inc, sgebenoutercave, sgebensewer, sgebentowerhechi, sgebenzormine +3 |
 | `ADE_NPC_Bandits_get` | 1799 | 1,2,3,4,7,10 | 7 | rs_ade, sgebensewer, sgebenzorcaves, sgebenzorfarms, sgecriptas |
-| `ADE_NPC_Gypsy_get` | 1816 | 1,4,8,9,10 | 9 | rs_ade, sgecriptas |
+| `ADE_NPC_Gypsy_getMelee` | 1816 | 1,4,10 | 6 | rs_ade, sgecriptas |
+| `ADE_NPC_Gypsy_getCaster` | 1828 | 4,8,9 | 3 | rs_ade, sgecriptas |
 | `ADE_NPC_HumanMercenary_get` | 1835 | 3,4,6,9,11,12 | 6 | rs_ade |
 | `ADE_NPC_HalflingMercenary_get` | 1850 | 2,4,5,7,9,11 | 7 | rs_ade |
 | `ADE_NPC_ElfMercenary_get` | 1867 | 3,5,6,8,10,12 | 6 | rs_ade |

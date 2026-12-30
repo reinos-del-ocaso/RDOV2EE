@@ -17,7 +17,10 @@ void main() {
         switch( selector ) {
             case 1: totalFae = RS_generarGrupo( datosSGE, FGE_NPC_mercenary_get() ); break;
             case 2: totalFae = RS_generarGrupo( datosSGE, ADE_NPC_Bandits_get() ); break;
-            case 3: totalFae = RS_generarGrupo( datosSGE, ADE_NPC_Gypsy_get() ); break;
+            case 3: { // (12/2026) gitanos: como mucho un lanzador, el resto de pelea
+                float faeCaster = RS_generarCaster( datosSGE, ADE_NPC_Gypsy_getCaster() );
+                totalFae = faeCaster + RS_generarGrupo( datosSGE, ADE_NPC_Gypsy_getMelee(), 1.0 - faeCaster );
+                break; }
             case 4: totalFae = FGE_Undead_Fantasma( datosSGE ); break;
             case 6: totalFae = FGE_Undead_Esqueleto( datosSGE ); break;
             case 9: {
