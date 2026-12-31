@@ -2,7 +2,7 @@
 // Cada poder se recarga a los 30 minutos reales (es del portador: cambiar de arma no lo reinicia).
 // Nivel 2: invisibilidad con la vida al 30% o menos y Ver invisibilidad si hay cerca una criatura invisible, Clariaudiencia y clarividencia si hay alguien escondido, y desarma una trampa cercana y remueve parálisis y miedo. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
 // vida a la mitad o menos, celeridad contra un rival más fuerte, curar en masa con la vida al 20% o menos y una mejora
-// de Fuerza, Destreza o Constitucion (la de su caracteristica mas alta, al entrar a un area con CR; las tres comparten la recarga). Todos los niveles: comenta
+// de Fuerza, Destreza o Constitucion (la de su caracteristica mas alta, al entrar a un area con CR; las tres comparten la recarga). Todos los niveles: Curar heridas leves al agonizar, y comenta
 // si alguien del grupo tiene el alineamiento opuesto (bueno/malvado). Avisa de no muertos, ajenos y
 // eventos de tablon. En la mision del nino ver qst_nino_inc.
 // Requiere ips_property_inc.
@@ -243,9 +243,23 @@ int ArmaIntel_liberar( object oPC, object oArma ) {
                               ArmaIntel_frase( "¿Miedo? Conmigo no. Vuelve.", "Respira. No hay nada ahí que yo no pueda cortar.", "Deja de temblar, me haces quedar mal." ) );
 }
 
+// Desde el nivel 1: con el portador en puntos negativos (agonizando), Curar heridas leves (1d8 + nivel, máximo +5).
+void ArmaIntel_curaLeve( object oPC, object oArma ) {
+    if( !ArmaIntel_listo( oPC, "CURALEVE" ) )
+        return;
+    ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectHeal( d8() + ArmaIntel_nivelLanzador( oPC, 5 ) ), oPC );
+    ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_HEALING_S ), oPC );
+    ArmaIntel_avisar( oPC, oArma, "CURALEVE",
+                      ArmaIntel_frase( "No te duermas. Toma, respira.", "Todavía no, ¿me oyes? Arriba.", "No pienso quedarme tirada en el barro. Levántate." ) );
+}
+
 void ArmaIntel_heartbeatPJ( object oPC ) {
     // Sin la marca que pone rdo_arma_intel al equipar, no se revisa nada
-    if( !GetLocalInt( oPC, "RDOarmaIntel" ) || GetIsDead( oPC ) || GetCurrentHitPoints( oPC ) <= 0 )
+    if( !GetLocalInt( oPC, "RDOarmaIntel" ) )
+        return;
+    // agonizando (de 0 a -9) GetIsDead también da verdadero: se mira la vida primero
+    int nPG = GetCurrentHitPoints( oPC );
+    if( nPG <= -10 || ( nPG > 0 && GetIsDead( oPC ) ) )
         return;
 
     int nRanura = INVENTORY_SLOT_RIGHTHAND;
@@ -260,6 +274,10 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
         return;
     }
     object oArma = GetItemInSlot( nRanura, oPC );
+    if( nPG <= 0 ) {
+        ArmaIntel_curaLeve( oPC, oArma );
+        return;
+    }
     ArmaIntel_alineamiento( oPC, oArma );
     ArmaIntel_avisos( oPC, oArma );
     if( nNivel < 2 )
