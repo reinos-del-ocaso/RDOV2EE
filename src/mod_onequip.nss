@@ -87,6 +87,10 @@ void main() {
                 AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyBonusFeat(IP_CONST_FEAT_UNCANNY_DODGE1), GetPCSkin(oPC), 6.0);
                 ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectCutsceneParalyze(), oPC, 6.0);
                 DelayCommand(6.0, ExecuteScript("rdo_esquiva_lim", oPC));
+                // (12/2026) decir por qué: la dote solo evita la demora al cambiar de arma
+                SendMessageToPC( oPC, Item_GetIsMeleeWeapon(oItem) || Item_GetIsRangedWeapon(oItem)
+                    ? "Pierdes el asalto al cambiar de arma en combate porque no tienes la dote Iniciativa mejorada."
+                    : "Pierdes el asalto por equiparte esto en combate." );
             }
         }
 

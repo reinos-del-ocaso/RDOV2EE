@@ -571,6 +571,13 @@ void IPS_ItemProperty_Regeneration_remove( object item, object subject, string p
 }
 
 //- - - - - - - - - - - - - - Arma inteligente y arma danzante (12/2026) - - - - - - - //
+// Fila de itempropdef.2da en el hak (Tools/prc8/arma_intel.py); sin ese hak la propiedad no se ve, pero el arma funciona.
+const int IPS_PROPIEDAD_ARMA_INTELIGENTE = 200;
+void IPS_ItemProperty_IntelligentWeapon_apply( object item, object subject, string parameters );
+void IPS_ItemProperty_IntelligentWeapon_apply( object item, object subject, string parameters ) {
+    int nivel = 99 - StringToInt( GetSubString( parameters, 0, 2 ) );
+    AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyCustom( IPS_PROPIEDAD_ARMA_INTELIGENTE, nivel ), item );
+}
 // Todavia sin poderes: solo la marca en el item. nivel: 1 a 3. No se apila: cuenta la mas alta.
 // En lugar del Ego de D&D, al equiparla se compara con el nivel de fama del portador (ver rdo_arma_intel).
 int IPS_ArmaInteligente_famaRequerida( int nivel );
@@ -1460,7 +1467,9 @@ void IPS_ItemProperty_apply( string itemProperty, object item, object subject ) 
         case IPS_ItemProperty_Index_REGENERATION:
                  IPS_ItemProperty_Regeneration_apply( item, subject, parameters );
             break;
-        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON: // (12/2026) sin poderes todavia
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON: // (12/2026) los poderes van en rdo_arma_pod_inc; aca solo la propiedad visible
+                 IPS_ItemProperty_IntelligentWeapon_apply( item, subject, parameters );
+            break;
         case IPS_ItemProperty_Index_DANCING_WEAPON:
             break;
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
@@ -1558,6 +1567,8 @@ void IPS_ItemProperty_remove( string itemProperty, object item, object subject )
                  IPS_ItemProperty_Regeneration_remove( item, subject, parameters );
             break;
         case IPS_ItemProperty_Index_INTELLIGENT_WEAPON:
+                 Item_removeProperty( item, IPS_PROPIEDAD_ARMA_INTELIGENTE, -1 );
+            break;
         case IPS_ItemProperty_Index_DANCING_WEAPON:
             break;
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:

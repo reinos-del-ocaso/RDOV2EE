@@ -69,8 +69,8 @@ const int    MeleeWeaponDescriptor_BASE_ITEM_TYPE_OFFSET = 22;
 const int    MeleeWeaponDescriptor_BASE_ITEM_TYPE_WIDTH = 3;
 const int    MeleeWeaponDescriptor_TOTAL_WIDTH = 29;
 
-// (12/2026) Poner en TRUE cuando el arma inteligente tenga poderes: hasta entonces no sale en botin ni en tiendas.
-const int IPS_ARMA_INTELIGENTE_EN_BOTIN = FALSE;
+// (12/2026) El arma inteligente sale en botín y tiendas. La propiedad visible necesita el hak (Tools/prc8/arma_intel.py).
+const int IPS_ARMA_INTELIGENTE_EN_BOTIN = TRUE;
 
 object IPS_Item_generateMeleeWeapon( object container, float desiredLevel, string baseItemsDescriptorsArray, int isForAStore=FALSE );
 object IPS_Item_generateMeleeWeapon( object container, float desiredLevel, string baseItemsDescriptorsArray, int isForAStore=FALSE ) {
