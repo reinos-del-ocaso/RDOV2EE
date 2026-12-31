@@ -652,6 +652,13 @@ void NIN_senales( object nino ) {
                 SetLocalInt( nino, sK, TRUE );
                 SendMessageToPC( c, "Sientes una presencia maligna muy fuerte: " + NIN_ref( nino ) + " la emana. Quizá deberías hablarle." );
             }
+            // (12/2026) el arma inteligente equipada hace de Detectar el mal (rdo_arma_intel pone la marca)
+            if( !GetLocalInt( nino, sK ) && GetLocalInt( c, "RDOarmaIntel" ) && GetDistanceBetween( c, nino ) < 10.0 ) {
+                SetLocalInt( nino, sK, TRUE );
+                string sAviso = "Tu arma murmura: hay algo raro ahí... es " + NIN_ref( nino ) + ". Quizá deberías hablarle.";
+                FloatingTextStringOnCreature( sAviso, c, FALSE );
+                SendMessageToPC( c, sAviso );
+            }
             if( bLleva && NIN_esMiembro( nino, c ) && GetCurrentHitPoints( c ) * 100 < GetMaxHitPoints( c ) * NIN_HP_REVELA ) {
                 if( NIN_revelar( nino, "Estaba esperando este momento." ) )
                     return;

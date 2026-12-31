@@ -2,8 +2,11 @@
 // Cada poder se recarga a los 30 minutos reales (es del portador: cambiar de arma no lo reinicia).
 // Nivel 2: invisibilidad con la vida al 30% o menos. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
 // vida a la mitad o menos, celeridad contra un rival más fuerte, curar en masa con la vida al 20% o menos y una mejora
-// de Fuerza, Destreza o Constitucion (la de su caracteristica mas alta, al entrar a un area con CR; las tres comparten la recarga). Nivel 1: sin poderes.
+// de Fuerza, Destreza o Constitucion (la de su caracteristica mas alta, al entrar a un area con CR; las tres comparten la recarga). Todos los niveles: comenta
+// si alguien del grupo tiene el alineamiento opuesto (bueno/malvado). Avisa de no muertos, ajenos y
+// eventos de tablon. En la mision del nino ver qst_nino_inc.
 // Requiere ips_property_inc.
+#include "rdo_nom_inc"
 
 const int ARMA_INTEL_RECARGA = 1800;     // segundos
 
@@ -76,6 +79,76 @@ void ArmaIntel_curarEnMasa( object oPC, object oArma ) {
     SendMessageToPC( oPC, sFrase );
 }
 
+// Desde el nivel 1: el arma detecta en el grupo el alineamiento opuesto al del portador y lo comenta (solo lo oye él).
+// Un portador neutral no tiene opuesto.
+void ArmaIntel_alineamiento( object oPC, object oArma ) {
+    int nMio = GetAlignmentGoodEvil( oPC );
+    object oArea = GetArea( oPC );
+    if( nMio == ALIGNMENT_NEUTRAL || !GetIsObjectValid( oArea ) || !ArmaIntel_listo( oPC, "ALIN" ) )
+        return;
+    int nOpuesto = nMio == ALIGNMENT_GOOD ? ALIGNMENT_EVIL : ALIGNMENT_GOOD;
+    object oOtro = GetFirstFactionMember( oPC, FALSE );
+    while( GetIsObjectValid( oOtro ) ) {
+        if( oOtro != oPC && !GetIsDM( oOtro ) && GetArea( oOtro ) == oArea && GetDistanceBetween( oPC, oOtro ) <= 20.0
+            && GetAlignmentGoodEvil( oOtro ) == nOpuesto ) {
+            // el nombre que el portador le conoce, nunca el real de otro jugador
+            string sQuien = GetIsPC( oOtro ) && RDO_nomActivo() ? RDO_nomNombreVisible( oOtro, oPC ) : GetName( oOtro );
+            if( sQuien == "" )
+                sQuien = RDO_NOM_DESCONOCIDO;
+            string sFrase = GetName( oArma ) + ": " + ( nMio == ALIGNMENT_GOOD
+                ? ArmaIntel_frase( "Cuidado con " + sQuien + ". Siento un aura maligna.", "No le des la espalda a " + sQuien + ". Hay maldad ahí." )
+                : ArmaIntel_frase( "No me fío de " + sQuien + ". Es un bonachón.", sQuien + " rezuma bondad. No me gusta nada." ) );
+            SetLocalInt( oPC, "RDOarmaPoder_ALIN", ArmaIntel_ahora() + ARMA_INTEL_RECARGA );
+            FloatingTextStringOnCreature( sFrase, oPC, FALSE );
+            SendMessageToPC( oPC, sFrase );
+            return;
+        }
+        oOtro = GetNextFactionMember( oPC, FALSE );
+    }
+}
+
+// El arma dice algo que solo oye el portador; ese aviso no se repite hasta pasada la recarga
+void ArmaIntel_avisar( object oPC, object oArma, string sAviso, string sFrase ) {
+    SetLocalInt( oPC, "RDOarmaPoder_" + sAviso, ArmaIntel_ahora() + ARMA_INTEL_RECARGA );
+    FloatingTextStringOnCreature( GetName( oArma ) + ": " + sFrase, oPC, FALSE );
+    SendMessageToPC( oPC, GetName( oArma ) + ": " + sFrase );
+}
+
+// TRUE si hay en el área una criatura enemiga de esa raza
+int ArmaIntel_hayEnemigo( object oPC, int nRaza ) {
+    return GetIsObjectValid( GetNearestCreature( CREATURE_TYPE_RACIAL_TYPE, nRaza, oPC, 1,
+                             CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, CREATURE_TYPE_IS_ALIVE, TRUE ) );
+}
+
+// Desde el nivel 1: avisos de lo que está pasando (no muertos, criaturas de los planos, evento de tablón activo).
+// Como mucho uno por latido.
+void ArmaIntel_avisos( object oPC, object oArma ) {
+    if( ArmaIntel_listo( oPC, "NOMUERTOS" ) && ArmaIntel_hayEnemigo( oPC, RACIAL_TYPE_UNDEAD ) ) {
+        ArmaIntel_avisar( oPC, oArma, "NOMUERTOS",
+                          ArmaIntel_frase( "Cuidado, hay no muertos por aquí.", "Huele a tumba abierta. Los muertos caminan." ) );
+        return;
+    }
+    if( ArmaIntel_listo( oPC, "PLANOS" ) && ArmaIntel_hayEnemigo( oPC, RACIAL_TYPE_OUTSIDER ) ) {
+        ArmaIntel_avisar( oPC, oArma, "PLANOS",
+                          ArmaIntel_frase( "Siento esencia de los planos.", "Algo que no es de este mundo anda cerca." ) );
+        return;
+    }
+    if( !ArmaIntel_listo( oPC, "EVENTO" ) )
+        return;
+    // los eventos de tablón activos quedan en variables del módulo (tablon_inc)
+    object oMod = GetModule();
+    string sEventos;
+    int k;
+    for( k = 0; k < 4; k++ ) {
+        string sK = IntToString( k );
+        if( GetLocalString( oMod, "TABid" + sK ) != "" )
+            sEventos += ( sEventos == "" ? "" : "; y " ) + GetLocalString( oMod, "TABfrase" + sK )
+                        + " en " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) );
+    }
+    if( sEventos != "" )
+        ArmaIntel_avisar( oPC, oArma, "EVENTO", "Presiento " + sEventos + "." );
+}
+
 void ArmaIntel_heartbeatPJ( object oPC ) {
     // Sin la marca que pone rdo_arma_intel al equipar, no se revisa nada
     if( !GetLocalInt( oPC, "RDOarmaIntel" ) || GetIsDead( oPC ) || GetCurrentHitPoints( oPC ) <= 0 )
@@ -89,9 +162,13 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     }
     if( nNivel == 0 ) // ya no la lleva en las manos
         DeleteLocalInt( oPC, "RDOarmaIntel" );
-    if( nNivel < 2 )
+    if( nNivel == 0 )
         return;
     object oArma = GetItemInSlot( nRanura, oPC );
+    ArmaIntel_alineamiento( oPC, oArma );
+    ArmaIntel_avisos( oPC, oArma );
+    if( nNivel < 2 )
+        return;
     float fDura = RoundsToSeconds( ArmaIntel_nivelLanzador( oPC ) );
 
     // La mejora de característica se tira al entrar a un área con CR, sin esperar al combate
