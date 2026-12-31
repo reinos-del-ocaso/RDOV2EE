@@ -1,12 +1,11 @@
 // (12/2026) Poderes del arma inteligente equipada. Se miran en el latido del PJ (cada 6 s), sin eventos de golpe.
 // Cada poder se recarga a los 30 minutos reales (es del portador: cambiar de arma no lo reinicia).
 // Nivel 2: invisibilidad con la vida al 30% o menos. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
-// vida a la mitad o menos, celeridad si cuesta acertarle al rival, curar en masa con la vida al 20% o menos y una mejora
+// vida a la mitad o menos, celeridad contra un rival más fuerte, curar en masa con la vida al 20% o menos y una mejora
 // de Fuerza, Destreza o Constitucion (la que mas le sirva; las tres comparten la recarga). Nivel 1: sin poderes.
 // Requiere ips_property_inc.
 
 const int ARMA_INTEL_RECARGA = 1800;     // segundos
-const int ARMA_INTEL_DADO_DIFICIL = 12;  // celeridad: necesita sacar esto o más en el d20 para acertar
 
 // El arma lanza con el nivel del portador; el tope es el del conjuro en las reglas
 int ArmaIntel_nivelLanzador( object oPC, int nTope = 40 ) {
@@ -125,10 +124,9 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     object oRival = GetAttackTarget( oPC );
     if( !GetIsObjectValid( oRival ) || !ArmaIntel_listo( oPC, "CELERIDAD" ) )
         return;
-    int nMod = GetAbilityModifier( ABILITY_STRENGTH, oPC );
-    if( GetAbilityModifier( ABILITY_DEXTERITY, oPC ) > nMod )
-        nMod = GetAbilityModifier( ABILITY_DEXTERITY, oPC );
-    if( GetAC( oRival ) - ( GetBaseAttackBonus( oPC ) + nMod ) >= ARMA_INTEL_DADO_DIFICIL )
+    // Más fuerte: su VD (o su nivel, si es otro jugador) supera el nivel del portador
+    float fRival = GetIsPC( oRival ) ? IntToFloat( GetHitDice( oRival ) ) : GetChallengeRating( oRival );
+    if( fRival > IntToFloat( GetHitDice( oPC ) ) )
         ArmaIntel_usar( oPC, oArma, "CELERIDAD", ArmaIntel_frase( "Eres demasiado lento para ese rival. Yo te ayudo.", "Muévete conmigo. Más rápido." ),
                         EffectHaste(), VFX_IMP_HASTE, fDura );
 }
