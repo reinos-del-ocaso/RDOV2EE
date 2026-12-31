@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 380b4c09; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 86fd3359; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -627,7 +627,7 @@ incluye: tablon_inc
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_nino_inc.nss (933 lineas)
+## qst_nino_inc.nss (935 lineas)
 incluye: rdo_vision_inc
 - L35 `int NIN_xpPromedio(object pc)`
 - L50 `int NIN_nivelGrupo(object pc)`

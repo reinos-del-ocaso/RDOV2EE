@@ -884,7 +884,7 @@ void NIN_onEnter( object area, object pc ) {
         return;
     if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) )
         return;
-    // tira el primer PJ del grupo que entra a un area vacia (NIN_areaApta exige el area pasiva)
+    // (12/2026) solo lo dispara el líder del grupo, al entrar a un área vacía (NIN_areaApta exige el área pasiva)
     int bDbg = QST_esDebug( pc );
     if( bDbg ) {
         QST_dbgLeer( pc );
@@ -892,6 +892,8 @@ void NIN_onEnter( object area, object pc ) {
             return; // depurando el mercader ambulante o el mercenario herido
     }
     if( !bDbg ) {
+        if( GetFactionLeader( pc ) != pc )
+            return;
         if( !GetLocalInt( pc, "NINlisto" ) )
             return;
         if( NIN_xpPromedio( pc ) <= NIN_XP_MIN_TRANS )
