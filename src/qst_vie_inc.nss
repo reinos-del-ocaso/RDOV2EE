@@ -413,7 +413,7 @@ void VIE_aceptar( object pc, object h ) {
     SetEventScript( h, EVENT_SCRIPT_CREATURE_ON_SPELLCASTAT, "nw_ch_acb" );
     SetEventScript( h, EVENT_SCRIPT_CREATURE_ON_BLOCKED_BY_DOOR, "nw_ch_ace" );
 
-    SetLocalInt( vecina, "QSTcrForzado", GetHitDice( pc ) + 2 );
+    SetLocalInt( vecina, "QSTcrForzado", QST_nivelPj( pc ) + 2 );
     QST_ofrecer( pc, h, vecina );
     DeleteLocalInt( vecina, "QSTcrForzado" );
     if( GetLocalString( h, "QSTid" ) == "" ) {

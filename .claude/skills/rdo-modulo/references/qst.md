@@ -174,7 +174,7 @@ Subtipo del mercenario herido. Al llegar a la ciudad (`ASE_llegar`) cada miembro
 - **En grupos de mercenarios**: 20 % de que lo lidere él (`VIE_unirseAlGrupo` desde `MER_crear`; `/quest 7 2` lo fuerza), sin enfriamiento; si muere ahí no se borra.
 
 ## Emboscada de represalia (`qst_emb_inc`, prefijo `EMB_`, 12/2026, sin probar en juego)
-Con el hito `detuvo_asesinato`, 5 % al entrar a un área con spawn (CR efectivo 5+), máximo una por día real (tabla `qst_emb`). 3-4 bandidos (`qst_ase_band`, la mitad de las veces con lanzador), área sin spawn, encuentro normal. La ventana `qst_emb` se abre sola (excepción pedida): persuadir/engañar/intimidar (CD 10 + CR) o atacar; 40 s sin respuesta = atacan. Debug: `/quest 10`.
+Con el hito `detuvo_asesinato`, 5 % al entrar a un área con spawn, PJ de nivel 5+; bandidos y CD por el nivel del PJ (`QST_nivelPj`), no por el mapa;, máximo una por día real (tabla `qst_emb`). 3-4 bandidos (`qst_ase_band`, la mitad de las veces con lanzador), área sin spawn, encuentro normal. La ventana `qst_emb` se abre sola (excepción pedida): persuadir/engañar/intimidar (CD 10 + CR) o atacar; 40 s sin respuesta = atacan. Debug: `/quest 10`.
 
 ## Mercenario herido (`qst_ase_inc`, prefijo `ASE_`, 12/2026, sin probar en juego)
 Bandidos a punto de matar a un mercenario derribado, entre sus companeros muertos.

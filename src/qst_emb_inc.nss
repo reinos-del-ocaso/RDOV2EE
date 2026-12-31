@@ -8,7 +8,7 @@
 
 const int EMB_PROB    = 5;
 const int EMB_ENFRIA  = 86400;
-const int EMB_CR_MIN  = 5;
+const int EMB_NIVEL_MIN = 5; // los bandidos van por el nivel del PJ, no por el CR del mapa
 const int EMB_PLAZO   = 40;   // segundos para responder
 
 void EMB_cerrarVentana( object pc );
@@ -161,7 +161,7 @@ int EMB_onEnter( object area, object pc ) {
     if( !bForzado && RDO_hitoVeces( pc, RDO_HITO_DETUVO_ASESINATO ) < 1 )
         return FALSE;
     if( GetLocalString( area, RS_sge_PN ) == "" || GetLocalInt( area, "QSTciudad" ) || GetLocalInt( area, "seguro" ) || GetLocalInt( area, "QSTsolo" )
-        || GetLocalInt( area, RS_estado_VN ) != RS_Estado_PASIVO || QST_crEfectivo( area ) < EMB_CR_MIN || !QST_areaLibre( area )
+        || GetLocalInt( area, RS_estado_VN ) != RS_Estado_PASIVO || QST_crEfectivo( area ) < 1 || QST_nivelPj( pc ) < EMB_NIVEL_MIN || !QST_areaLibre( area )
         || GetIsObjectValid( GetLocalObject( area, "NINnino" ) ) || GetIsObjectValid( GetLocalObject( area, "MERlider" ) ) )
         return FALSE;
     object c = GetFirstPC();
@@ -182,7 +182,7 @@ int EMB_onEnter( object area, object pc ) {
     SetLocalString( area, "QSTid", sId );
     SetLocalInt( area, "QSTcrOrig", GetLocalInt( area, RS_crArea_PN ) );
     SetLocalInt( area, "QSTftaOrig", GetLocalInt( area, RS_factorTransitoArea_PN ) );
-    SetLocalInt( area, RS_crArea_PN, QST_crEfectivo( area ) );
+    SetLocalInt( area, RS_crArea_PN, QST_nivelPj( pc ) > 40 ? 40 : QST_nivelPj( pc ) );
     SetLocalInt( area, RS_factorTransitoArea_PN, 0 );
     SetLocalInt( area, "QSTpmcrOrig", GetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN ) );
     SetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN, -100 );

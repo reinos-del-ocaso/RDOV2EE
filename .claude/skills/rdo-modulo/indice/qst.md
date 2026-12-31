@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 07e16e18; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de f77f6e70; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -184,7 +184,7 @@ incluye: rs_sgetools, rs_ade
 - L107 `void EMB_pulso(string sId)`
 - L150 `int EMB_onEnter(object area, object pc)`
 - L229 `void EMB_onNui(object pc, object jefe, string sElem)`
-consts: EMB_PROB, EMB_ENFRIA, EMB_CR_MIN, EMB_PLAZO
+consts: EMB_PROB, EMB_ENFRIA, EMB_NIVEL_MIN, EMB_PLAZO
 
 ## qst_enc_abrir.nss (11 lineas)
 incluye: qst_inc
