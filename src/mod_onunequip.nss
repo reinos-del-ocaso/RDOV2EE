@@ -28,6 +28,8 @@ void main()
     object oItem = GetPCItemLastUnequipped();
     object oPC = GetPCItemLastUnequippedBy();
 
+    ExecuteScript("rdo_arma_guarda", oPC); // (12/2026) guardar el arma inteligente quita sus efectos
+
     if( GetIsPC(oPC) && !GetIsDM(oPC) ) {
          CaArma_alDesequipar( oPC, oItem ); // (12/2026) antes del IPS
          IPS_Subject_onUnequip( oPC, oItem );

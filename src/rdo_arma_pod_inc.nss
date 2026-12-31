@@ -7,6 +7,7 @@
 // eventos de tablon. En la mision del nino ver qst_nino_inc.
 // Requiere ips_property_inc.
 #include "rdo_nom_inc"
+#include "rdo_arma_q_inc"
 
 const int ARMA_INTEL_RECARGA = 1800;     // segundos
 
@@ -253,10 +254,11 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
         nRanura = INVENTORY_SLOT_LEFTHAND;
         nNivel = ArmaIntel_nivel( oPC, nRanura );
     }
-    if( nNivel == 0 ) // ya no la lleva en las manos
+    if( nNivel == 0 ) { // ya no la lleva en las manos (por si la perdió sin desequiparla)
         DeleteLocalInt( oPC, "RDOarmaIntel" );
-    if( nNivel == 0 )
+        ArmaIntel_quitarEfectos( oPC );
         return;
+    }
     object oArma = GetItemInSlot( nRanura, oPC );
     ArmaIntel_alineamiento( oPC, oArma );
     ArmaIntel_avisos( oPC, oArma );
