@@ -50,6 +50,10 @@ void main()
         SetLocalObject( itemActivator, "RDOdanzaPedida", activatedItem );
         ExecuteScript( "rdo_danza", itemActivator );
     }
+    else if( activatedItemResRef == "paq_aventurero" ) { // (12/2026) comerciante dudoso (qst_ddc_inc)
+        SetLocalObject( itemActivator, "DDCitem", activatedItem );
+        ExecuteScript( "qst_ddc_usar", itemActivator );
+    }
     else if( activatedItemResRef == "vendas" )
         Vendas_onActivate();
 

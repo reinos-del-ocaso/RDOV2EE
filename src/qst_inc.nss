@@ -211,6 +211,10 @@ object VIE_unirseAlGrupo( object pc, object c );
 string VIE_trato( object pc );
 string VIE_salvador( object pc );
 void EMB_onNui( object pc, object jefe, string sElem );
+// (12/2026) comerciante dudoso (qst_ddc_inc)
+int DDC_ofrecer( object pc, int bForzado );
+void DDC_hablar( object pc, object npc );
+void DDC_onNui( object pc, object npc, string sElem );
 void VIE_hablar( object pc, object h );
 void VIE_onNui( object pc, object h, string sElem, int nTok );
 void VIE_despedir( object h );
@@ -2183,7 +2187,7 @@ void QST_heartbeatPJ( object pc ) {
         QST_dbg( pc, "no sos el lider del grupo; reloj " + IntToString( nReloj ) + "/" + IntToString( QST_ESPERA ) );
         return;
     }
-    if( !QST_permitida( pc, 1, 4 ) )
+    if( !QST_permitida( pc, 1, 4 ) && !QST_permitida( pc, 10, 10 ) )
         return; // modo de prueba sin /quest
     // modo depuracion (CD key en la tabla qst_debug): sin reloj, sin enfriamiento y sin sorteo
     int bDebug = QST_esDebug( pc );
@@ -2237,6 +2241,16 @@ void QST_heartbeatPJ( object pc ) {
         QST_dbg( pc, "sorteo OK pero no hay NPC apto a menos de " + FloatToString( QST_DIST_NPC, 0, 0 ) + " m" );
         return;
     }
+    // (12/2026) comerciante de aspecto dudoso: se lleva el 3 % de las ofertas en ciudad; el resto se reparte como antes
+    if( bDebug )
+        QST_dbgLeer( pc );
+    int bDudoso = bDebug && GetLocalInt( pc, "QSTdbgTipo" ) == 10;
+    if( DDC_ofrecer( pc, bDudoso ) ) {
+        DeleteLocalInt( pc, "QSTsorteoOk" );
+        return;
+    }
+    if( bDudoso )
+        return;
     // 60 % jefe, 20 % caceria, 20 % escolta; si la elegida no se puede, se prueba otra (en depuracion con tipo forzado, no)
     // con fama de nivel 6 o mas: 40 % jefe, 20 % caceria, 20 % escolta, 20 % mensajero
     int nTirada = Random( 100 );
@@ -3655,6 +3669,11 @@ void QST_onConversacion() {
             VIE_hablar( oHablante, npc );
         return;
     }
+    if( GetLocalInt( npc, "DDCnpc" ) ) { // (12/2026) comerciante dudoso
+        if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
+            DDC_hablar( oHablante, npc );
+        return;
+    }
     if( GetLocalInt( npc, "EMBnpc" ) ) // (12/2026) emboscada: contestan desde la ventana que se abre sola
         return;
     if( GetLocalInt( npc, "ASEnpc" ) ) { // (12/2026) mercenario herido y sus bandidos (qst_ase_inc)
@@ -3739,6 +3758,10 @@ void QST_onNui() {
     else if( GetStringLeft( sElem, 8 ) == "qst_emb_" ) { // (12/2026) emboscada de represalia
         NuiDestroy( pc, nTok );
         EMB_onNui( pc, npc, sElem );
+    }
+    else if( GetStringLeft( sElem, 8 ) == "qst_ddc_" ) { // (12/2026) comerciante dudoso
+        NuiDestroy( pc, nTok );
+        DDC_onNui( pc, npc, sElem );
     }
     else if( sElem == "qst_aceptar" ) {
         NuiDestroy( pc, nTok );
@@ -3851,4 +3874,6 @@ int QST_regatear( object pc, int nOpcion, int nCd, int nPremio ) {
 #include "qst_ase_inc" // (12/2026) mercenario herido entre bandidos
 #include "qst_vie_inc" // (12/2026) reencuentro con el mercenario salvado
 #include "qst_emb_inc" // (12/2026) emboscada de represalia
+#include "rdo_perg_inc" // (12/2026) listas de pergaminos, para el comerciante dudoso
+#include "qst_ddc_inc" // (12/2026) comerciante de aspecto dudoso
 #include "qst_enc_inc" // (12/2026) encargos del tablon: cargar mercancias
