@@ -1,4 +1,4 @@
-# Indice de `ips` (generado de 4e823904; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `ips` (generado de d3a983b1; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## ips_basic_inc.nss (236 lineas)
 _Item Properties System | package: Item Properties System - low level include | Autor: Inquisidor | Descripcion: sistema manejador de propiedades de items._

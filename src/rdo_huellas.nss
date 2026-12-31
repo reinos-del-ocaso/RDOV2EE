@@ -2,6 +2,10 @@
 #include "rdo_huella_inc"
 
 void main() {
-    if( GetIsPC( OBJECT_SELF ) && !GetIsDM( OBJECT_SELF ) )
+    if( !GetIsPC( OBJECT_SELF ) || GetIsDM( OBJECT_SELF ) )
+        return;
+    if( GetLocalInt( OBJECT_SELF, "PERrastro" ) ) // (12/2026) perro perdido: el rastro es el suyo
+        ExecuteScript( "qst_per_huella", OBJECT_SELF );
+    else
         HUE_buscar( OBJECT_SELF );
 }

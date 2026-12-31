@@ -597,6 +597,10 @@ void TAB_abrirLista( object pc, object tablon ) {
             jCol = TAB_boton( jCol, "Se buscan armas: " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) ), "lst_ev" + sK );
             n++;
         }
+    if( ( sCiudad == "BENZOR" || sCiudad == "BROSNA" ) && PER_activo( sCiudad == "BENZOR" ? 1 : 2 ) ) { // (12/2026) perro perdido
+        jCol = TAB_boton( jCol, "Perro perdido: " + PER_nombre( sCiudad == "BENZOR" ? 1 : 2 ), "lst_per" );
+        n++;
+    }
     if( ENC_ve( pc ) )
         for( k = 1; k <= ENC_TOTAL; k++ )
             if( ENC_ciudad( k ) == sCiudad && ENC_abierto( k ) ) {
@@ -760,6 +764,7 @@ void TAB_rumores( object pc ) {
 void TAB_heartbeatPJ( object pc );
 void TAB_heartbeatPJ( object pc ) {
     TAB_rumores( pc );
+    PER_rumores( pc ); // (12/2026) perro perdido
     int nCat;
     for( nCat = 1; nCat <= TAB_CATS; nCat++ ) {
         string sId = GetLocalString( pc, "TABacepto" + IntToString( nCat ) );
@@ -803,6 +808,10 @@ void TAB_onNui() {
         int k = StringToInt( GetSubString( sElem, 6, 2 ) );
         if( GetLocalString( GetModule(), "TABid" + IntToString( k ) ) != "" )
             TAB_abrirAnuncio( pc, k );
+    }
+    else if( sElem == "lst_per" ) { // (12/2026) perro perdido (qst_per_inc)
+        NuiDestroy( pc, nTok );
+        PER_abrirCartel( pc, GetSubString( GetTag( GetLocalObject( pc, "TABverTablon" ) ), 7, 20 ) );
     }
     else if( GetStringLeft( sElem, 7 ) == "lst_enc" ) {
         NuiDestroy( pc, nTok );

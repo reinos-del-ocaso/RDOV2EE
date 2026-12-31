@@ -14,6 +14,7 @@
 //:: VFX Pass By: Preston W, On: June 22, 2001
 
 #include "prc_inc_spells"  
+#include "rdo_knock_inc"
 
 
 
@@ -38,9 +39,11 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
 // End of Spell Cast Hook
 
 
+    KNOCK_area(OBJECT_SELF); // (12/2026) todas las puertas del area; aqui abajo solo quedan los contenedores
+
     object oTarget;
     effect eVis = EffectVisualEffect(VFX_IMP_KNOCK);
-    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, 50.0, GetLocation(OBJECT_SELF), FALSE, OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
+    oTarget = MyFirstObjectInShape(SHAPE_SPHERE, 50.0, GetLocation(OBJECT_SELF), FALSE, OBJECT_TYPE_PLACEABLE);
     float fDelay;
     int nResist; 
 
@@ -61,7 +64,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_TRANSMUTATION
                 FloatingTextStrRefOnCreature(83887,OBJECT_SELF);   //
             }
         }
-        oTarget = MyNextObjectInShape(SHAPE_SPHERE, 50.0, GetLocation(OBJECT_SELF), FALSE, OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
+        oTarget = MyNextObjectInShape(SHAPE_SPHERE, 50.0, GetLocation(OBJECT_SELF), FALSE, OBJECT_TYPE_PLACEABLE);
     }
 
 

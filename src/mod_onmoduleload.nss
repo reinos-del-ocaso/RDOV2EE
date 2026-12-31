@@ -178,6 +178,7 @@ void main()
 
     QST_onModuleLoad(); // misiones de NPC: evento NUI del modulo y grafo de areas
     ExecuteScript( "rdo_clima_load", GetModule() ); // (12/2026) clima unico del modulo
+    ExecuteScript( "rdo_puerta_load", GetModule() ); // (12/2026) puertas destrabadas: 10 minutos sin volver a trabarse
 
     // (12/2026) hook de hechizos: los efectos de muerte instantanea matan a los trolls (ver troll_inc)
     if( GetLocalString( GetModule(), "X2_S_UD_SPELLSCRIPT" ) == "" )

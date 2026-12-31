@@ -200,6 +200,11 @@ void ENC_pulsoPj( object pc ); // (12/2026) encargos del tablon (qst_enc_inc)
 void ENC_cargar();
 void MER_hablar( object pc, object npc ); // qst_mer_inc
 void ASE_hablar( object pc, object npc ); // (12/2026) mercenario herido (qst_ase_inc)
+void PER_latido( object pc ); // (12/2026) perro perdido (qst_per_inc)
+void PER_comentar( object npc, object pc );
+void PER_hablarPerro( object pc, object dog );
+void PER_abrirMonstruo( object pc, object m );
+void PER_onNui( object pc, object m, string sElem );
 void QST_msjCobrar( object pc, int nOpcion ); // en qst_msj_inc
 void ASE_onNui( object pc, object npc, string sElem );
 // (12/2026) mercenario conocido (qst_vie_inc)
@@ -2147,6 +2152,7 @@ void QST_heartbeatPJ( object pc ) {
     ENC_pulsoPj( pc ); // (12/2026) encargos: bultos, puntos de retiro y hierbas
     QST_msjPulsoPj( pc ); // mensajero: correspondencia perdida o ajena (cada 6 s)
     QST_revelarJefe( pc ); // (12/2026) respaldo de qst_jefe_enter (jefe oculto de la mision)
+    PER_latido( pc ); // (12/2026) perro perdido
     // cada 5 pulsos (30 s)
     int nTick = GetLocalInt( pc, "QSTtick" ) + 1;
     if( nTick >= 5 ) nTick = 0;
@@ -3661,6 +3667,17 @@ void QST_onConversacion();
 void QST_onConversacion() {
     object npc = OBJECT_SELF;
     object oHablante = GetLastSpeaker();
+    if( GetLocalInt( npc, "PERperro" ) || GetLocalInt( npc, "PERmonstruo" ) ) { // (12/2026) perro perdido (qst_per_inc)
+        if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) ) {
+            if( GetLocalInt( npc, "PERperro" ) )
+                PER_hablarPerro( oHablante, npc );
+            else
+                PER_abrirMonstruo( oHablante, npc );
+        }
+        return;
+    }
+    if( GetLocalInt( npc, "PERhabla" ) && GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
+        PER_comentar( npc, oHablante ); // y sigue con su diálogo de siempre
     if( GetLocalInt( npc, "AMBnpc" ) ) { // (12/2026) mercader ambulante (qst_amb_inc)
         if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
             AMB_hablar( oHablante, npc );
@@ -3771,6 +3788,10 @@ void QST_onNui() {
     else if( GetStringLeft( sElem, 8 ) == "qst_ddc_" ) { // (12/2026) comerciante dudoso
         NuiDestroy( pc, nTok );
         DDC_onNui( pc, npc, sElem );
+    }
+    else if( GetStringLeft( sElem, 8 ) == "qst_per_" ) { // (12/2026) perro perdido
+        NuiDestroy( pc, nTok );
+        PER_onNui( pc, npc, sElem );
     }
     else if( sElem == "qst_aceptar" ) {
         NuiDestroy( pc, nTok );
@@ -3886,3 +3907,4 @@ int QST_regatear( object pc, int nOpcion, int nCd, int nPremio ) {
 #include "rdo_perg_inc" // (12/2026) listas de pergaminos, para el comerciante dudoso
 #include "qst_ddc_inc" // (12/2026) comerciante de aspecto dudoso
 #include "qst_enc_inc" // (12/2026) encargos del tablon: cargar mercancias
+#include "qst_per_inc" // (12/2026) el perro perdido

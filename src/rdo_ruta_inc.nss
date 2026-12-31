@@ -23,7 +23,7 @@ void RUTA_cerrar( object oPuerta, int bTrabar ) {
     if( RUTA_marcada( GetArea( oPuerta ) ) )
         return;
     AssignCommand( oPuerta, ActionCloseDoor( oPuerta ) );
-    if( bTrabar )
+    if( bTrabar && RUTA_ahora() >= GetLocalInt( oPuerta, "RDOsinTrabaHasta" ) ) // (12/2026) recién destrabada por un PJ
         DelayCommand( 0.1, SetLocked( oPuerta, TRUE ) );
 }
 
@@ -68,7 +68,7 @@ void RUTA_marcarArea( object area, int nHasta, object oAntes, object oSigue ) {
             object t = GetTransitionTarget( o );
             object b = GetIsObjectValid( t ) ? GetArea( t ) : OBJECT_INVALID;
             int bPaso = GetIsObjectValid( b ) && ( b == oAntes || b == oSigue );
-            if( bPaso || !GetLockKeyRequired( o ) ) {
+            if( ( bPaso || !GetLockKeyRequired( o ) ) && !GetLocalInt( o, "RDOrutaNo" ) ) { // (12/2026) RDOrutaNo: resiste Apertura forzada
                 string sAl = GetEventScript( o, EVENT_SCRIPT_DOOR_ON_OPEN );
                 if( !GetIsOpen( o ) || sAl == "sc_closedoor" || sAl == "sc_autolockdoor" )
                     SetLocalInt( o, "RDOrutaCerrar", TRUE );
