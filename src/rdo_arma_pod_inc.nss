@@ -320,6 +320,22 @@ int ArmaIntel_cancion( object oPC, object oArma ) {
     return TRUE;
 }
 
+// Celeridad contra un rival más fuerte: su VD (o su nivel, si es otro jugador) supera el nivel del portador
+int ArmaIntel_celeridad( object oPC, object oArma, float fDura ) {
+    // El rival solo se mira si la celeridad está disponible
+    if( !ArmaIntel_listo( oPC, "CELERIDAD" ) )
+        return FALSE;
+    object oRival = GetAttackTarget( oPC );
+    if( !GetIsObjectValid( oRival ) )
+        return FALSE;
+    float fRival = GetIsPC( oRival ) ? IntToFloat( GetHitDice( oRival ) ) : GetChallengeRating( oRival );
+    if( fRival <= IntToFloat( GetHitDice( oPC ) ) )
+        return FALSE;
+    ArmaIntel_usar( oPC, oArma, "CELERIDAD", ArmaIntel_frase( "Eres demasiado lento para ese rival. Yo te ayudo.", "Muévete conmigo. Más rápido.", "Ese es más grande que tú. Sé más veloz." ),
+                    EffectHaste(), VFX_IMP_HASTE, fDura );
+    return TRUE;
+}
+
 void ArmaIntel_heartbeatPJ( object oPC ) {
     // Sin la marca que pone rdo_arma_intel al equipar, no se revisa nada
     if( !GetLocalInt( oPC, "RDOarmaIntel" ) )
@@ -398,21 +414,11 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
         return;
     }
 
-    if( ArmaIntel_cancion( oPC, oArma ) )
+    if( ArmaIntel_verInvisible( oPC, oArma ) || ArmaIntel_clarividencia( oPC, oArma ) || ArmaIntel_desarmar( oPC, oArma ) )
         return;
 
-    if( ArmaIntel_verInvisible( oPC, oArma ) || ArmaIntel_clarividencia( oPC, oArma ) || ArmaIntel_desarmar( oPC, oArma ) || nNivel < 3 )
+    // La celeridad va antes que la canción
+    if( nNivel >= 3 && ArmaIntel_celeridad( oPC, oArma, fDura ) )
         return;
-
-    // El rival solo se mira si la celeridad está disponible
-    if( !ArmaIntel_listo( oPC, "CELERIDAD" ) )
-        return;
-    object oRival = GetAttackTarget( oPC );
-    if( !GetIsObjectValid( oRival ) )
-        return;
-    // Más fuerte: su VD (o su nivel, si es otro jugador) supera el nivel del portador
-    float fRival = GetIsPC( oRival ) ? IntToFloat( GetHitDice( oRival ) ) : GetChallengeRating( oRival );
-    if( fRival > IntToFloat( GetHitDice( oPC ) ) )
-        ArmaIntel_usar( oPC, oArma, "CELERIDAD", ArmaIntel_frase( "Eres demasiado lento para ese rival. Yo te ayudo.", "Muévete conmigo. Más rápido.", "Ese es más grande que tú. Sé más veloz." ),
-                        EffectHaste(), VFX_IMP_HASTE, fDura );
+    ArmaIntel_cancion( oPC, oArma );
 }
