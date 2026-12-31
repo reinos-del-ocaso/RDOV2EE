@@ -66,7 +66,7 @@ void DDC_pulso() {
 // TRUE si apareció (la llama la oferta de misiones, ya en zona CR 0 y con el sorteo ganado)
 int DDC_ofrecer( object pc, int bForzado );
 int DDC_ofrecer( object pc, int bForzado ) {
-    if( !bForzado && ( Random( 100 ) >= DDC_PROB || !ASE_esCiudad( GetArea( pc ) ) || !DDC_libre( pc ) ) )
+    if( !bForzado && ( Random( 100 ) >= DDC_PROB || GetGold( pc ) <= DDC_PRECIO || !ASE_esCiudad( GetArea( pc ) ) || !DDC_libre( pc ) ) )
         return FALSE;
     if( GetIsObjectValid( GetLocalObject( pc, "DDCnpc" ) ) )
         return FALSE;
