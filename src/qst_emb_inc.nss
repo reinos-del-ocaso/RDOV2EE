@@ -4,7 +4,7 @@
 // lo pueden buscar 3 o 4 bandidos, a veces con un lanzador. El área queda sin spawn. El jefe se acerca y la ventana se abre
 // SOLA (pedido expreso, es la excepción a la regla de abrir solo con clic): persuadir, engañar, intimidar o atacar. Con 40 s
 // sin respuesta, al fallar la tirada o si los atacan, pelean. Son un encuentro normal (XP y botín), no un jefe.
-// Debug: /quest 10 (qst_debug_forzar tipo 10): sale sin azar, hito ni enfriamiento; sub 1 sin lanzador, sub 2 con lanzador.
+// Debug: /quest 8 5 (subtipo del mercenario): sale sin azar, hito ni enfriamiento.
 
 const int EMB_PROB    = 5;
 const int EMB_ENFRIA  = 86400;
@@ -148,13 +148,12 @@ void EMB_pulso( string sId ) {
 // TRUE si salió: el área queda ocupada y sin spawn
 int EMB_onEnter( object area, object pc );
 int EMB_onEnter( object area, object pc ) {
-    if( !QST_permitida( pc, 10, 10 ) || !GetIsPC( pc ) || GetIsDM( pc ) || GetIsDead( pc ) || AMB_esRuta( area ) )
+    if( !QST_permitida( pc, 8, 8 ) || !GetIsPC( pc ) || GetIsDM( pc ) || GetIsDead( pc ) || AMB_esRuta( area ) )
         return FALSE;
-    int bForzado = FALSE, nSub = 0;
+    int bForzado = FALSE;
     if( QST_esDebug( pc ) ) {
         QST_dbgLeer( pc );
-        bForzado = GetLocalInt( pc, "QSTdbgTipo" ) == 10;
-        nSub = bForzado ? GetLocalInt( pc, "QSTdbgSub" ) : 0;
+        bForzado = GetLocalInt( pc, "QSTdbgTipo" ) == 8 && GetLocalInt( pc, "QSTdbgSub" ) == 5;
     }
     if( !bForzado && Random( 100 ) >= EMB_PROB )
         return FALSE;
@@ -195,7 +194,7 @@ int EMB_onEnter( object area, object pc ) {
     SetLocalInt( area, "ASEbN", nCant );
     for( i = 0; i < nCant; i++ )
         SetLocalLocation( area, "ASEb" + IntToString( i ), ASE_alrededor( lCentro, 2.0, IntToFloat( i * 360 / nCant ) ) );
-    SetLocalInt( area, "EMBcaster", nSub == 2 || ( nSub != 1 && Random( 2 ) ) );
+    SetLocalInt( area, "EMBcaster", Random( 2 ) );
     SetLocalInt( area, "QSTcN", 0 );
     ExecuteScript( "qst_ase_band", area );
     DeleteLocalInt( area, "EMBcaster" );

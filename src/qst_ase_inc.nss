@@ -1164,6 +1164,9 @@ void ASE_onEnter( object area, object pc ) {
         QST_dbgLeer( pc );
         bForzado = GetLocalInt( pc, "QSTdbgTipo" ) == 8;
     }
+    int nSub = bForzado ? GetLocalInt( pc, "QSTdbgSub" ) : 0; // 1 herido, 2 y 3 reencuentro; 4 y 5 van por MER_ y EMB_
+    if( nSub >= 4 )
+        return;
     if( !bForzado && Random( 100 ) >= ASE_PROB )
         return;
     if( GetLocalString( area, RS_sge_PN ) == "" || GetLocalInt( area, "QSTciudad" ) || GetLocalInt( area, "seguro" ) || GetLocalInt( area, "QSTsolo" )
@@ -1180,7 +1183,11 @@ void ASE_onEnter( object area, object pc ) {
             return;
         c = GetNextPC();
     }
-    if( VIE_tieneAmigo( pc ) ) { // (12/2026) quien ya salvó a uno lo puede reencontrar (qst_vie_inc)
+    if( ( nSub == 2 || nSub == 3 ) && !VIE_tieneAmigo( pc ) ) {
+        QST_dbg( pc, "reencuentro: antes tenés que haber salvado a un mercenario (/quest 8 1)" );
+        return;
+    }
+    if( nSub != 1 && VIE_tieneAmigo( pc ) ) { // (12/2026) quien ya salvó a uno lo puede reencontrar (qst_vie_inc)
         VIE_reencuentro( area, pc, bForzado );
         return;
     }

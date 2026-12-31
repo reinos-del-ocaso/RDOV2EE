@@ -168,13 +168,13 @@ Encuentro aparte de las misiones de NPC (sin ranura ni diario; avisos por chat y
 
 ## Mercenario conocido (`qst_vie_inc`, prefijo `VIE_`, 12/2026, sin probar en juego)
 Subtipo del mercenario herido. Al llegar a la ciudad (`ASE_llegar`) cada miembro guarda al salvado (tabla `qst_amigo`: `ObjectToJson`, trato, disfraz, veces, enfriamiento) y él pregunta el nombre (ventana `qst_vie`: se lo das o no; lo llama "mi salvador"; disfrazado sin haberlo estado, "no recuerdo bien tu nombre").
-- **Reencuentro**: mismo disparo que `ASE_onEnter` (2 %, debug tipo 8, sub 2 = muerto); quien tiene amigo no recibe rescate (ni su grupo). A 4+ mapas de una ciudad, área sin spawn, él solo. Enfriamiento propio de 1 día desde que se lo ve.
+- **Reencuentro**: mismo disparo que `ASE_onEnter` (2 %, `/quest 8 2`, `8 3` = muerto); quien tiene amigo no recibe rescate (ni su grupo). A 4+ mapas de una ciudad, área sin spawn, él solo. Enfriamiento propio de 1 día desde que se lo ve.
 - **25 % muerto**: un bandido se burla y desaparece en humo; se borra el amigo y el rescate vuelve.
 - **Misión**: jefe en un mapa vecino (`QSTcrForzado` = nivel + 2) con `QST_ofrecer` + `QST_aceptar`; él va como dominado (`EffectCutsceneDominated`, etiqueta `VIEdominio`; se quita al morir el jefe para poder hablarle y cobrar). Si muere, fracasa y se borra.
-- **En grupos de mercenarios**: 20 % de que lo lidere él (`VIE_unirseAlGrupo` desde `MER_crear`; `/quest 7 2` lo fuerza), sin enfriamiento; si muere ahí no se borra.
+- **En grupos de mercenarios**: 20 % de que lo lidere él (`VIE_unirseAlGrupo` desde `MER_crear`; `/quest 8 4` lo fuerza), sin enfriamiento; si muere ahí no se borra.
 
 ## Emboscada de represalia (`qst_emb_inc`, prefijo `EMB_`, 12/2026, sin probar en juego)
-Con el hito `detuvo_asesinato`, 5 % al entrar a un área con spawn, PJ de nivel 5+; bandidos y CD por el nivel del PJ (`QST_nivelPj`), no por el mapa;, máximo una por día real (tabla `qst_emb`). 3-4 bandidos (`qst_ase_band`, la mitad de las veces con lanzador), área sin spawn, encuentro normal. La ventana `qst_emb` se abre sola (excepción pedida): persuadir/engañar/intimidar (CD 10 + CR) o atacar; 40 s sin respuesta = atacan. Debug: `/quest 10`.
+Con el hito `detuvo_asesinato`, 5 % al entrar a un área con spawn, PJ de nivel 5+; bandidos y CD por el nivel del PJ (`QST_nivelPj`), no por el mapa; máximo una por día real (tabla `qst_emb`). 3-4 bandidos (`qst_ase_band`, la mitad de las veces con lanzador), área sin spawn, encuentro normal. La ventana `qst_emb` se abre sola (excepción pedida): persuadir/engañar/intimidar (CD 10 + CR) o atacar; 40 s sin respuesta = atacan. Debug: `/quest 8 5`. Todo lo del mercenario se prueba con `/quest 8 <sub>` (1 herido).
 
 ## Mercenario herido (`qst_ase_inc`, prefijo `ASE_`, 12/2026, sin probar en juego)
 Bandidos a punto de matar a un mercenario derribado, entre sus companeros muertos.

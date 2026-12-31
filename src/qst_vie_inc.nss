@@ -7,7 +7,7 @@
 // aparece muerto, con un bandido que se burla y desaparece. Enfriamiento propio de un día desde que se lo ve.
 // Además puede aparecer en los grupos de mercenarios (qst_mer_inc), sin enfriamiento. Mientras viva no vuelve a salir el
 // rescate; si muere se borra y el rescate se habilita otra vez.
-// Debug: qst_debug_forzar tipo 8 (sub 2: aparece muerto): sale sin azar, enfriamiento ni distancia.
+// Debug: /quest 8 2 (vivo) u 8 3 (muerto): sale sin azar, enfriamiento ni distancia.
 
 const int VIE_PROB_MUERTO = 25;
 const int VIE_ENFRIA      = 86400;  // un día real
@@ -297,7 +297,7 @@ void VIE_reencuentro( object area, object pc, int bForzado ) {
     SetLocalObject( area, "VIEpj", pc );
     DeleteLocalInt( area, "VIEvacio" );
 
-    if( bForzado ? GetLocalInt( pc, "QSTdbgSub" ) == 2 : Random( 100 ) < VIE_PROB_MUERTO ) {
+    if( bForzado ? GetLocalInt( pc, "QSTdbgSub" ) == 3 : Random( 100 ) < VIE_PROB_MUERTO ) {
         object b = ASE_crearMercenario( ASE_alrededor( l, 2.5, IntToFloat( Random( 360 ) ) ), QST_crEfectivo( area ) );
         SetName( b, "Bandido" );
         SetPlotFlag( b, TRUE );

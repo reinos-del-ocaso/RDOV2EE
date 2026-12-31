@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de f77f6e70; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de a7aed825; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -22,7 +22,7 @@ consts: CAR_UNO_DE, CAR_NIVEL_MAX, AMB_PROB, AMB_DESNIVEL, AMB_MERCADER, AMB_CAR
 incluye: rs_sgetools, rs_ade
 - L7 `void main()`
 
-## qst_ase_inc.nss (1191 lineas)
+## qst_ase_inc.nss (1198 lineas)
 incluye: rdo_hito_inc
 - L37 `int ASE_esCiudad(object a)`
 - L43 `object ASE_ciudadCercana(object origen)`
@@ -174,7 +174,7 @@ incluye: rs_sgetools, rs_ade
 - L16 `string CAR_elegir(string sTabla, int nMin, int nMax)`
 - L39 `void main()`
 
-## qst_emb_inc.nss (250 lineas)
+## qst_emb_inc.nss (249 lineas)
 - L15 `void EMB_cerrarVentana(object pc)`
 - L22 `object EMB_bandido(object area, int i)`
 - L28 `void EMB_cerrar(object area)`
@@ -183,7 +183,7 @@ incluye: rs_sgetools, rs_ade
 - L81 `void EMB_abrir(object area, object pc, object jefe)`
 - L107 `void EMB_pulso(string sId)`
 - L150 `int EMB_onEnter(object area, object pc)`
-- L229 `void EMB_onNui(object pc, object jefe, string sElem)`
+- L228 `void EMB_onNui(object pc, object jefe, string sElem)`
 consts: EMB_PROB, EMB_ENFRIA, EMB_NIVEL_MIN, EMB_PLAZO
 
 ## qst_enc_abrir.nss (11 lineas)
@@ -423,7 +423,7 @@ consts: QST_DB, QST_DIARIO, QST_MAX_ACTIVAS, QST_TOKEN_BASE, QST_ESPERA, QST_ESP
 incluye: qst_inc
 - L4 `void main()`
 
-## qst_mer_inc.nss (316 lineas)
+## qst_mer_inc.nss (321 lineas)
 incluye: rdo_junto_inc, rdo_ciudad_inc
 - L22 `int MER_enemigosCerca(object lider)`
 - L31 `object MER_buscarEnemigo(object lider)`

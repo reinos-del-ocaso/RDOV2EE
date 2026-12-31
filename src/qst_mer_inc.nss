@@ -235,7 +235,7 @@ void MER_crear( object pc, int nNivel ) {
     int nGrupo = nNivel < 6 ? 0 : nNivel < 8 ? 1 : nNivel < 11 ? 2 : nNivel < 14 ? 3 : 4;
     int bVuelve = Random( 2 );
     object lider = OBJECT_INVALID;
-    int bConocido = Random( 100 ) < 20 || ( QST_esDebug( pc ) && GetLocalInt( pc, "QSTdbgTipo" ) == 7 && GetLocalInt( pc, "QSTdbgSub" ) == 2 );
+    int bConocido = Random( 100 ) < 20 || ( QST_esDebug( pc ) && GetLocalInt( pc, "QSTdbgTipo" ) == 8 && GetLocalInt( pc, "QSTdbgSub" ) == 4 );
     int i;
     for( i = 0; i < MER_CANT; i++ ) {
         int nLetra = i == MER_CANT - 1 ? ( Random( 2 ) ? 1 : 4 ) : Random( 5 ); // el ultimo siempre es lanzador (b o e)
@@ -296,11 +296,16 @@ void MER_crear( object pc, int nNivel ) {
 // Entrada de un PJ a un area con spawn (qst_nino_enter).
 void MER_onEnter( object area, object pc );
 void MER_onEnter( object area, object pc ) {
-    if( !QST_permitida( pc, 7, 7 ) )
+    int bLider = FALSE; // /quest 8 4: el grupo que lidera el mercenario salvado
+    if( QST_esDebug( pc ) ) {
+        QST_dbgLeer( pc );
+        bLider = GetLocalInt( pc, "QSTdbgTipo" ) == 8 && GetLocalInt( pc, "QSTdbgSub" ) == 4;
+    }
+    if( !bLider && !QST_permitida( pc, 7, 7 ) )
         return;
     if( !GetIsPC( pc ) || GetIsDM( pc ) || GetIsDead( pc ) || AMB_esRuta( area ) )
         return;
-    int bForzado = QST_esDebug( pc ) && GetLocalInt( pc, "QSTdbgTipo" ) == 7;
+    int bForzado = bLider || ( QST_esDebug( pc ) && GetLocalInt( pc, "QSTdbgTipo" ) == 7 );
     if( !bForzado && Random( 100 ) >= MER_PROB )
         return;
     int nCr = GetLocalInt( area, RS_crArea_PN );
