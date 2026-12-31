@@ -239,6 +239,8 @@ const int IPS_ItemProperty_Index_REGENERATION               = 23; // (12/2026) r
 const int IPS_ItemProperty_Index_MASSIVE_CRITICAL           = 24; // (12/2026)
 const int IPS_ItemProperty_Index_SPELL_RESISTANCE           = 25; // (12/2026)
 const int IPS_ItemProperty_Index_EXTRA_SLOTS                = 26; // (12/2026) conjuros extra
+const int IPS_ItemProperty_Index_INTELLIGENT_WEAPON         = 27; // (12/2026) arma inteligente, niveles 1 a 3
+const int IPS_ItemProperty_Index_DANCING_WEAPON             = 28; // (12/2026) arma danzante
 
 /////////////////////////// ItemProperty Definitions ///////////////////////////////////////
 //- - - - - - - - - - - - - - AttackBonus - - - - - - - - - - - - - - - - - - //
@@ -566,6 +568,24 @@ void IPS_ItemProperty_Regeneration_remove( object item, object subject, string p
     Item_removeProperty( item, ITEM_PROPERTY_REGENERATION, -1 );
     if( subject != OBJECT_INVALID )
         DeleteLocalInt( subject, "RegenerationMax" );
+}
+
+//- - - - - - - - - - - - - - Arma inteligente y arma danzante (12/2026) - - - - - - - //
+// Todavia sin poderes: solo la marca en el item. nivel: 1 a 3. No se apila: cuenta la mas alta.
+// En lugar del Ego de D&D, al equiparla se compara con la fama del portador (falta decidir que pasa si no llega).
+int IPS_ArmaInteligente_famaRequerida( int nivel );
+int IPS_ArmaInteligente_famaRequerida( int nivel ) {
+    if( nivel >= 3 )
+        return 10;
+    return nivel == 2 ? 5 : 3;
+}
+string IPS_ItemProperty_IntelligentWeapon_buildDescriptor( int nivel );
+string IPS_ItemProperty_IntelligentWeapon_buildDescriptor( int nivel ) {
+    return IPS_ItemProperty_build( IPS_ItemProperty_Index_INTELLIGENT_WEAPON, IPS_ItemProperty_Attribute_BE_INTERACT, IntToString(99-nivel) );
+}
+string IPS_ItemProperty_DancingWeapon_buildDescriptor();
+string IPS_ItemProperty_DancingWeapon_buildDescriptor() {
+    return IPS_ItemProperty_build( IPS_ItemProperty_Index_DANCING_WEAPON, IPS_ItemProperty_Attribute_BE_INTERACT, "98" );
 }
 
 //- - - - - - - - - - - - - - ExtraSlots (12/2026) - - - - - - - - - - - - - - - - //
@@ -1440,6 +1460,9 @@ void IPS_ItemProperty_apply( string itemProperty, object item, object subject ) 
         case IPS_ItemProperty_Index_REGENERATION:
                  IPS_ItemProperty_Regeneration_apply( item, subject, parameters );
             break;
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON: // (12/2026) sin poderes todavia
+        case IPS_ItemProperty_Index_DANCING_WEAPON:
+            break;
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
                  IPS_ItemProperty_MassiveCritical_apply( item, subject, parameters );
             break;
@@ -1534,6 +1557,9 @@ void IPS_ItemProperty_remove( string itemProperty, object item, object subject )
         case IPS_ItemProperty_Index_REGENERATION:
                  IPS_ItemProperty_Regeneration_remove( item, subject, parameters );
             break;
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON:
+        case IPS_ItemProperty_Index_DANCING_WEAPON:
+            break;
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
                  IPS_ItemProperty_MassiveCritical_remove( item, subject, parameters );
             break;
@@ -1624,6 +1650,12 @@ string IPS_ItemProperty_inspect( string itemProperty, object item, int levelModi
 
         case IPS_ItemProperty_Index_REGENERATION:
             return inspectSkill > identifyModifiedDC +2 ? "- propiedad benigna detectada: regeneración" : "";
+
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON:
+            return inspectSkill > identifyModifiedDC +2 ? "- propiedad benigna detectada: arma inteligente" : "";
+
+        case IPS_ItemProperty_Index_DANCING_WEAPON:
+            return inspectSkill > identifyModifiedDC +2 ? "- propiedad benigna detectada: arma danzante" : "";
 
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
             return inspectSkill > identifyModifiedDC -1 ? "- propiedad benigna detectada: golpes criticos devastadores" : "";

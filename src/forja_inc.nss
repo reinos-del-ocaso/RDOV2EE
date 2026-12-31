@@ -131,6 +131,8 @@ int FORJA_esExtraible( string sD ) {
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:
         case IPS_ItemProperty_Index_REGENERATION:
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON:
+        case IPS_ItemProperty_Index_DANCING_WEAPON:
         case IPS_ItemProperty_Index_BONUS_FEAT:
         case IPS_ItemProperty_Index_WEIGHT_REDUCTION:
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
@@ -161,6 +163,7 @@ int FORJA_intensidad( string sD ) {
         case IPS_ItemProperty_Index_ENHANCEMENT_BONUS:
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:
         case IPS_ItemProperty_Index_REGENERATION:
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON:
         case IPS_ItemProperty_Index_FORTIFICATION:
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
         case IPS_ItemProperty_Index_EXTRA_SLOTS:
@@ -263,6 +266,7 @@ int FORJA_nivelMaximo( string sD, int nBase, int nArm ) {
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:             return IPS_Feature_UnlimitedAmmo_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:      return IPS_Feature_VampiricRegeneration_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_REGENERATION:                  return IPS_Feature_Regeneration_getCostParams( nBase ).maxLevel;
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON:         return IPS_Feature_IntelligentWeapon_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_BONUS_FEAT:                 return IPS_Feature_Feat_getCost( nBase, 260 ) < 1000.0 ? 1 : 0;
         case IPS_ItemProperty_Index_WEIGHT_REDUCTION:           return IPS_Feature_WeightReduction_getCostParams( nBase, nArm ).maxLevel;
         case IPS_ItemProperty_Index_CONFUSION:
@@ -306,6 +310,7 @@ float FORJA_costoDescriptor( string sD, int nBase, int nArm ) {
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:             return FORJA_c( nN, IPS_Feature_UnlimitedAmmo_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:      return FORJA_c( nN, IPS_Feature_VampiricRegeneration_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_REGENERATION:                  return FORJA_c( nN, IPS_Feature_Regeneration_getCostParams( nBase ) );
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON:         return FORJA_c( nN, IPS_Feature_IntelligentWeapon_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_BONUS_FEAT:
             return B62_toInt( GetSubString( sD, 2, 2 ) ) == 260 ? IPS_Feature_Feat_getCost( nBase, 260 ) : 0.0; // la clava comun va incluida en el costo de la superior
         case IPS_ItemProperty_Index_WEIGHT_REDUCTION:           return FORJA_c( nN, IPS_Feature_WeightReduction_getCostParams( nBase, nArm ) );
@@ -597,6 +602,8 @@ string FORJA_nombreDescriptor( string sD ) {
         }
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION: return "Regeneración vampírica +" + sN;
         case IPS_ItemProperty_Index_REGENERATION: return "Regeneración +" + sN;
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON: return "Arma inteligente (nivel " + sN + ", fama " + IntToString( IPS_ArmaInteligente_famaRequerida( nN ) ) + ")";
+        case IPS_ItemProperty_Index_DANCING_WEAPON:     return "Arma danzante";
         case IPS_ItemProperty_Index_UNLIMITED_AMMO: {
             int nAmmo = 99 - StringToInt( GetSubString( sD, 2, 2 ) );
             if( nAmmo >= 11 )

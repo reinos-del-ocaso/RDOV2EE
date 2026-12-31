@@ -69,6 +69,9 @@ const int    MeleeWeaponDescriptor_BASE_ITEM_TYPE_OFFSET = 22;
 const int    MeleeWeaponDescriptor_BASE_ITEM_TYPE_WIDTH = 3;
 const int    MeleeWeaponDescriptor_TOTAL_WIDTH = 29;
 
+// (12/2026) Poner en TRUE cuando el arma inteligente tenga poderes: hasta entonces no sale en botin ni en tiendas.
+const int IPS_ARMA_INTELIGENTE_EN_BOTIN = FALSE;
+
 object IPS_Item_generateMeleeWeapon( object container, float desiredLevel, string baseItemsDescriptorsArray, int isForAStore=FALSE );
 object IPS_Item_generateMeleeWeapon( object container, float desiredLevel, string baseItemsDescriptorsArray, int isForAStore=FALSE ) {
     struct WeightedSelector weightingSelector = WeightedSelector_create( baseItemsDescriptorsArray, MeleeWeaponDescriptor_TOTAL_WIDTH );
@@ -80,6 +83,8 @@ object IPS_Item_generateMeleeWeapon( object container, float desiredLevel, strin
     struct WeightedSelector propertyDie = WeightedDie_create( "|001,500|002,350|003,150|004,500|080,010|090,200|000,300" );
                                                             //  attackB damFisi damElem enhaBon weightR conting gCleave ACBonus
     if( Random(4) == 0 )//keen
+        if( IPS_ARMA_INTELIGENTE_EN_BOTIN )
+            propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_INTELLIGENT_WEAPON, 20 ); // (12/2026) muy rara
         propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_KEEN, 200 ); // agrega Keen como propiedad eligible
     int weaponType = StringToInt( Get2DAStringAdapted( "baseItems", "WeaponType", baseItemType ) );
     if( weaponType != 3 )
@@ -124,6 +129,8 @@ object IPS_Item_generateRangedWeapon( object container, float desiredLevel, stri
     int baseItemType = StringToInt( GetSubString( baseItemDescriptor, RangedWeaponDescriptor_BASE_ITEM_TYPE_OFFSET, RangedWeaponDescriptor_BASE_ITEM_TYPE_WIDTH ) );
                                                             //  attackB conting mighty
     struct WeightedSelector propertyDie = WeightedDie_create( "|001,500|080,010|005,500" );
+    if( IPS_ARMA_INTELIGENTE_EN_BOTIN )
+        propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_INTELLIGENT_WEAPON, 20 ); // (12/2026) muy rara
     propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_MASSIVE_CRITICAL, 300 ); // (12/2026)
 
     propertyDie = WeightedDie_addFace( propertyDie, IPS_FEATURE_ID_UNLIMITED_AMMO, 500 ); // (12/2026) comun en armas a distancia, tambien en tiendas

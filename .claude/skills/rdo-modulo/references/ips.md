@@ -112,3 +112,10 @@ El motor crea la municion de las armas con "municion ilimitada" desde los bluepr
 - Si se agregan filas a `iprp_ammocost.2da`, sumar los blueprints en `Item_esMunicionDelMotor`.
 - (28/12/2026) **Dotes en objetos**: el IPS usa dos dotes falsas como marca (`IPS_FEAT_IS_VIRGIN` 595, `IPS_FEAT_IS_KNOWN` 596). y otras para ajustar el precio (571 a 594 y 597, `CR_MODIFIER_*`). Al listar propiedades hay que ocultar solo 571..597, no todas las `ITEM_PROPERTY_BONUS_FEAT` (la subasta las ocultaba todas). La forja nombra la dote con `iprp_feats.2da`.
 - (28/12/2026) **Afilado** no pone la propiedad Keen: pone la dote Critico mejorado del arma (`Item_GetWeaponImprovedCriticalBonusFeat`). Un arma cortante sin caso ahi sale afilada sin efecto: faltaban kama, latigo y falchion. No suma con la dote propia del PJ.
+
+## Arma inteligente y arma danzante (12/2026, sin poderes todavia)
+
+- Descriptores 27 (`INTELLIGENT_WEAPON`, niveles 1-3) y 28 (`DANCING_WEAPON`); feature 16 para la inteligente. `apply`/`remove` no hacen nada aun.
+- Inteligente: solo armas; mismos precios y cortes que la regeneracion (+3/+4/+5, CR 12/15/17), solo como primera propiedad. No sale en botin ni tiendas hasta poner `IPS_ARMA_INTELIGENTE_EN_BOTIN` (`ips_rtg_inc`) en TRUE (caras en cuerpo a cuerpo y distancia).
+- En vez del Ego: fama minima 3 / 5 / 10 (`IPS_ArmaInteligente_famaRequerida`). Falta decidir que pasa al equiparla sin esa fama.
+- Danzante: sin precio ni generacion; falta definirlo.
