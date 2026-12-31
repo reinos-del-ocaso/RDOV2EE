@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 86fd3359; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de cab817af; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -627,53 +627,52 @@ incluye: tablon_inc
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_nino_inc.nss (935 lineas)
+## qst_nino_inc.nss (920 lineas)
 incluye: rdo_vision_inc
-- L35 `int NIN_xpPromedio(object pc)`
-- L50 `int NIN_nivelGrupo(object pc)`
-- L62 `void NIN_tabla()`
-- L68 `int NIN_enfriado(object pc)`
-- L83 `void NIN_enfriar(object m)`
-- L93 `void NIN_onDescanso(object pc)`
-- L112 `int NIN_esSegura(object a)`
-- L118 `object NIN_ciudadCercana(object origen)`
-- L141 `int NIN_esMiembro(object nino, object m)`
-- L146 `void NIN_anotar(object nino, object m)`
-- L157 `int NIN_tieneEfecto(object m, int nTipo)`
-- L168 `int NIN_veVerdad(object m)`
-- L174 `int NIN_areaApta(object area, object pc, int bDbg)`
-- L195 `void NIN_restaurarArea(object area, int bSpawn)`
-- L221 `int NIN_esNina(object nino)`
-- L227 `string NIN_ref(object nino, int bMay = FALSE)`
-- L236 `string NIN_historia(int n, object nino)`
-- L253 `string NIN_llanto()`
-- L263 `string NIN_pregunta(int n)`
-- L270 `string NIN_negativa(int n, object nino)`
-- L280 `int NIN_visto(object nino)`
-- L292 `void NIN_avisarArea(object area, string sMsg)`
-- L302 `void NIN_avisarMiembros(object nino, string sChat, string sFlot)`
-- L315 `void NIN_terminar(object nino, int bDestruir)`
-- L339 `void NIN_gritoFinal(object nino)`
-- L345 `void NIN_llegar(object nino)`
-- L370 `void NIN_limpiarDemonio(object area, string sId)`
-- L380 `int NIN_revelar(object nino, string sFrase)`
-- L395 `void NIN_aparecerDemonio(object nino)`
-- L455 `void NIN_transformar(object nino, string sFrase)`
-- L466 `void NIN_onMuerteCriatura(object criatura, object m)`
-- L483 `int NIN_onTeleport(object pc)`
-- L497 `int NIN_ocupado(object nino, object pc)`
-- L504 `void NIN_abrir(object pc, object nino)`
-- L545 `void NIN_aceptar(object pc, object nino)`
-- L564 `void NIN_rechazar(object pc, object nino)`
-- L577 `void NIN_preguntar(object pc, object nino)`
-- L594 `void NIN_onNui(object pc, object nino, string sElem)`
-- L614 `void NIN_hablar(object pc, object nino)`
-- L636 `void NIN_senales(object nino)`
-- L675 `object NIN_heredero(object nino)`
-- L692 `void NIN_pulso(string sId)`
-- L800 `void NIN_onMuerteNino(object nino)`
-- L812 `object NIN_crear(object area, object pc, int nDist, int bDbg)`
-- L882 `void NIN_onEnter(object area, object pc)`
+- L35 `int NIN_nivelGrupo(object pc)`
+- L47 `void NIN_tabla()`
+- L53 `int NIN_enfriado(object pc)`
+- L68 `void NIN_enfriar(object m)`
+- L78 `void NIN_onDescanso(object pc)`
+- L97 `int NIN_esSegura(object a)`
+- L103 `object NIN_ciudadCercana(object origen)`
+- L126 `int NIN_esMiembro(object nino, object m)`
+- L131 `void NIN_anotar(object nino, object m)`
+- L142 `int NIN_tieneEfecto(object m, int nTipo)`
+- L153 `int NIN_veVerdad(object m)`
+- L159 `int NIN_areaApta(object area, object pc, int bDbg)`
+- L180 `void NIN_restaurarArea(object area, int bSpawn)`
+- L206 `int NIN_esNina(object nino)`
+- L212 `string NIN_ref(object nino, int bMay = FALSE)`
+- L221 `string NIN_historia(int n, object nino)`
+- L238 `string NIN_llanto()`
+- L248 `string NIN_pregunta(int n)`
+- L255 `string NIN_negativa(int n, object nino)`
+- L265 `int NIN_visto(object nino)`
+- L277 `void NIN_avisarArea(object area, string sMsg)`
+- L287 `void NIN_avisarMiembros(object nino, string sChat, string sFlot)`
+- L300 `void NIN_terminar(object nino, int bDestruir)`
+- L324 `void NIN_gritoFinal(object nino)`
+- L330 `void NIN_llegar(object nino)`
+- L355 `void NIN_limpiarDemonio(object area, string sId)`
+- L365 `int NIN_revelar(object nino, string sFrase)`
+- L380 `void NIN_aparecerDemonio(object nino)`
+- L440 `void NIN_transformar(object nino, string sFrase)`
+- L451 `void NIN_onMuerteCriatura(object criatura, object m)`
+- L468 `int NIN_onTeleport(object pc)`
+- L482 `int NIN_ocupado(object nino, object pc)`
+- L489 `void NIN_abrir(object pc, object nino)`
+- L530 `void NIN_aceptar(object pc, object nino)`
+- L549 `void NIN_rechazar(object pc, object nino)`
+- L562 `void NIN_preguntar(object pc, object nino)`
+- L579 `void NIN_onNui(object pc, object nino, string sElem)`
+- L599 `void NIN_hablar(object pc, object nino)`
+- L621 `void NIN_senales(object nino)`
+- L660 `object NIN_heredero(object nino)`
+- L677 `void NIN_pulso(string sId)`
+- L785 `void NIN_onMuerteNino(object nino)`
+- L797 `object NIN_crear(object area, object pc, int nDist, int bDbg)`
+- L867 `void NIN_onEnter(object area, object pc)`
 consts: NIN_XP_MIN_TRANS, NIN_PROB, NIN_PROB_DEMONIO, NIN_XP_POR_MAPA, NIN_DIST_MIN, NIN_DIST_REVELA, NIN_SEG_MAPA, NIN_SEG_TRANSFORMA, NIN_SEG_DEMONIO, NIN_DIST_MAX, NIN_ENFRIA_EXITO, NIN_DIST_HUIDA, NIN_PULSO, NIN_HP_REVELA, NIN_SPELL_DETECTAR_MAL, NIN_FASE_LLAMA, NIN_FASE_LLEVA, NIN_FASE_SOLO, NIN_AREAS_SEGURAS
 
 ## qst_nino_muerte.nss (6 lineas)

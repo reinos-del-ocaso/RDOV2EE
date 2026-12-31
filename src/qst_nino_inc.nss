@@ -31,21 +31,6 @@ const int    NIN_FASE_SOLO      = 3;
 
 /////////////////////////////// grupo y persistencia //////////////////////////
 
-int NIN_xpPromedio( object pc );
-int NIN_xpPromedio( object pc ) {
-    int nSuma = 0;
-    int nCant = 0;
-    object m = GetFirstFactionMember( pc, TRUE );
-    while( GetIsObjectValid( m ) ) {
-        if( !GetIsDM( m ) ) {
-            nSuma += GetLocalInt( m, SPC_xpTransitoriaPorMil_VN ) / 1000;
-            nCant++;
-        }
-        m = GetNextFactionMember( pc, TRUE );
-    }
-    return nCant > 0 ? nSuma / nCant : 0;
-}
-
 int NIN_nivelGrupo( object pc );
 int NIN_nivelGrupo( object pc ) {
     int nMax = QST_nivelPj( pc );
@@ -896,7 +881,7 @@ void NIN_onEnter( object area, object pc ) {
             return;
         if( !GetLocalInt( pc, "NINlisto" ) )
             return;
-        if( NIN_xpPromedio( pc ) <= NIN_XP_MIN_TRANS )
+        if( GetLocalInt( pc, SPC_xpTransitoriaPorMil_VN ) / 1000 <= NIN_XP_MIN_TRANS ) // (12/2026) solo la del líder
             return;
     }
     object m = GetFirstFactionMember( pc, TRUE );
