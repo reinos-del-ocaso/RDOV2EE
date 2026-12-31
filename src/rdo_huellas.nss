@@ -6,6 +6,8 @@ void main() {
         return;
     if( GetLocalInt( OBJECT_SELF, "PERrastro" ) ) // (12/2026) perro perdido: el rastro es el suyo
         ExecuteScript( "qst_per_huella", OBJECT_SELF );
+    else if( GetLocalInt( GetArea( OBJECT_SELF ), "TESperdido" ) && GetLocalObject( GetArea( OBJECT_SELF ), "TESpj" ) == OBJECT_SELF ) // (12/2026) tesoro perdido
+        ExecuteScript( "qst_tes_buscar", OBJECT_SELF );
     else
         HUE_buscar( OBJECT_SELF );
 }

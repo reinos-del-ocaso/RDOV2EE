@@ -8,6 +8,8 @@
 // 5-10 ya lo desenterraron y siguen ahí (el botín lo lleva el jefe); más de 10, cofre vacío y nadie. Jefe de CR nivel+2: antes de pelear se puede hablar (clic).
 // Si el tesoro lo tienes tú, lo reclaman: entregarlo, reclamarlo (pelea), intimidar, persuadir o engañar. Si lo tienen ellos,
 // se lo exiges: si te lo dejan, el botín aparece en el cofre; si matas al jefe, cae de su cuerpo.
+// Con el cofre vacío (más de 10 fallos), /huellas tira Buscar oculto (CD: CR del área + fallos) y da el rastro: en el mapa
+// vecino están los saqueadores con el botín, como última oportunidad.
 // Todo el estado va en variables del objeto. Debug: /quest 12 da un mapa (sub 1 sin bandidos, 2 al abrir, 3 al cavar, 4 ya cavado, 5 cofre vacío).
 //
 // Mapa y rumor comparten un enfriamiento de 3 días reales por PJ (el rumor lo gasta solo si decide averiguar).
@@ -130,6 +132,7 @@ void TES_fin( object estado ) {
     DeleteLocalString( estado, "TESpunto" );
     DeleteLocalString( estado, "TESpos" );
     DeleteLocalString( estado, "TESruta" );
+    DeleteLocalInt( estado, "TESrastro" );
     DeleteLocalString( estado, "TESciudad" );
     DeleteLocalInt( estado, "TESfallos" );
     DeleteLocalInt( estado, "TESlimpio" );
@@ -322,6 +325,7 @@ void TES_pulso( string sId ) {
         DeleteLocalInt( area, "TESfase" );
         DeleteLocalInt( area, "TESluego" );
         DeleteLocalInt( area, "TESbotinJefe" );
+        DeleteLocalInt( area, "TESperdido" );
         DeleteLocalInt( area, "TESoro" );
         DeleteLocalInt( area, "TESvacio" );
         DeleteLocalObject( area, "TEScofre" );
@@ -425,6 +429,8 @@ void TES_abrir( object cofre ) {
     if( !GetIsPC( pc ) || GetLocalInt( cofre, "TESabierto" ) )
         return;
     SetLocalInt( cofre, "TESabierto", TRUE );
+    if( GetLocalInt( cofre, "TESvacio" ) ) // el mapa sigue, por si busca huellas
+        return;
     object item = GetLocalObject( area, "TESmapa" );
     TES_fin( item ); // el mapa (o el rumor) ya no sirve
 }
@@ -457,7 +463,8 @@ void TES_ventanaCavar( object pc ) {
 int TES_llegaronAntes( object pc, object item );
 int TES_llegaronAntes( object pc, object item ) {
     object area = GetArea( pc );
-    int nPlan = TES_plan( item, pc );
+    int bRastro = GetLocalInt( item, "TESrastro" );
+    int nPlan = bRastro ? 4 : TES_plan( item, pc );
     if( GetLocalInt( item, "TESlimpio" ) || nPlan < 4 || GetLocalString( area, "TESid" ) != "" )
         return FALSE;
     if( GetLocalString( item, "TESpunto" ) != GetResRef( area ) ) {
@@ -474,6 +481,16 @@ int TES_llegaronAntes( object pc, object item ) {
         TES_bandidos( area, l, "Llegas tarde: lo que había aquí ya es nuestro." );
         SetLocalInt( area, "TESbotinJefe", TRUE );
         TES_botin( pc, GetLocalObject( area, "QSTc0" ) );
+    }
+    object pozo = GetLocalObject( area, "TESpozo" );
+    if( bRastro ) { // ya no hay pozo: son ellos, con lo que se llevaron
+        ASE_borrar( pozo );
+        SendMessageToPC( pc, "Ahí están los que se llevaron el tesoro. No tendrás otra oportunidad." );
+        return TRUE;
+    }
+    if( nPlan == 5 ) { // cofre vacío: buscando huellas se puede saber hacia dónde fueron (sin avisarlo)
+        SetLocalInt( cofre, "TESvacio", TRUE );
+        SetLocalInt( area, "TESperdido", TRUE );
     }
     SendMessageToPC( pc, GetIsPC( item )
         ? "La información que recogiste estaba mal. Seguiste la pista equivocada y, mientras dabas vueltas, otro llegó primero al tesoro."
@@ -609,7 +626,7 @@ void TES_usar( object pc ) {
 // entrada del diario (el texto es propio de cada PJ: NWNX Player, con respaldo en el token común)
 void TES_diario( object pc );
 void TES_diario( object pc ) {
-    string s = "Escuchaste el rumor de un solo tesoro. Para empezar tienes que ir a " + GetLocalString( pc, "TESciudad" ) + ". Camino a seguir " + GetLocalString( pc, "TESruta" ) + ".";
+    string s = GetLocalInt( pc, "TESrastro" ) ? "Los que se llevaron el tesoro huyeron " + GetLocalString( pc, "TESruta" ) + "." : "Escuchaste el rumor de un solo tesoro. Para empezar tienes que ir a " + GetLocalString( pc, "TESciudad" ) + ". Camino a seguir " + GetLocalString( pc, "TESruta" ) + ".";
     if( NWNX_Core_PluginExists( "NWNX_Player" ) )
         NWNX_Player_SetCustomToken( pc, TES_TOKEN, s );
     else
@@ -862,6 +879,51 @@ void TES_onNui( object pc, object npc, string sElem ) {
     }
     SetLocalInt( area, "TESplazo", QST_ahora() + 60 );
     TES_marcharse( area );
+}
+
+// el mapa vecino por el que huyeron ("" si no hay ninguno que sirva)
+string TES_huida( string sDe );
+string TES_huida( string sDe ) {
+    sqlquery q = SqlPrepareQueryObject( GetModule(),
+        "SELECT v.b FROM qst_vec v JOIN qst_area a ON a.ref = v.b WHERE v.a = @cur ORDER BY ( a.sge <> '' AND a.cr > 0 ) DESC, random();" );
+    SqlBindString( q, "@cur", sDe );
+    while( SqlStep( q ) ) {
+        string sRef = SqlGetString( q, 0 );
+        object a = GetLocalObject( GetModule(), "QSTA_" + sRef );
+        if( GetIsObjectValid( a ) && !GetLocalInt( a, "QSTciudad" ) && !GetLocalInt( a, "seguro" ) )
+            return sRef;
+    }
+    return "";
+}
+
+// (script qst_tes_buscar, desde rdo_huellas: /huellas) una sola tirada de Buscar, oculta
+void TES_buscar( object pc );
+void TES_buscar( object pc ) {
+    object area = GetArea( pc ), estado = GetLocalObject( area, "TESmapa" );
+    if( !GetLocalInt( area, "TESperdido" ) || pc != GetLocalObject( area, "TESpj" ) || !GetIsObjectValid( estado ) )
+        return;
+    DeleteLocalInt( area, "TESperdido" );
+    AssignCommand( pc, ActionPlayAnimation( ANIMATION_LOOPING_GET_LOW, 1.0, 3.0 ) );
+    int nCr = GetLocalString( area, "QSTid" ) != "" ? GetLocalInt( area, "QSTcrOrig" ) : GetLocalInt( area, RS_crArea_PN );
+    string sSig = TES_huida( GetResRef( area ) );
+    if( sSig == "" || d20() + GetSkillRank( SKILL_SEARCH, pc ) < nCr + GetLocalInt( estado, "TESfallos" ) ) {
+        SendMessageToPC( pc, "No puedes determinar a dónde se fueron." );
+        TES_fin( estado );
+        return;
+    }
+    string sHacia = TES_rumbo( QST_rumboDe( GetResRef( area ), sSig ) );
+    SetLocalString( estado, "TESdest", sSig );
+    SetLocalInt( estado, "TESrastro", TRUE );
+    SetLocalInt( estado, "TESempezado", TRUE );
+    DeleteLocalString( estado, "TESpunto" );
+    DeleteLocalString( estado, "TESleido" );
+    DeleteLocalString( estado, "TESpos" );
+    TES_apagar( GetLocalObject( GetModule(), "QSTA_" + sSig ) );
+    SendMessageToPC( pc, "Estás seguro de que se fueron " + sHacia + "." );
+    if( GetIsPC( estado ) ) {
+        SetLocalString( pc, "TESruta", sHacia );
+        TES_diario( pc );
+    }
 }
 
 // (script qst_tes_drop) al morir un humanoide
