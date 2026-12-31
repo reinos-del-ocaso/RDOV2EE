@@ -8,7 +8,8 @@
 // 5-10 ya lo desenterraron y siguen ahí (el botín lo lleva el jefe); más de 10, cofre vacío y nadie. Jefe de CR nivel+2: antes de pelear se puede hablar (clic).
 // Si el tesoro lo tienes tú, lo reclaman: entregarlo, reclamarlo (pelea), intimidar, persuadir o engañar. Si lo tienen ellos,
 // se lo exiges: si te lo dejan, el botín aparece en el cofre; si matas al jefe, cae de su cuerpo.
-// Con el cofre vacío (más de 10 fallos), /huellas tira Buscar oculto (CD: la del terreno + 1 por cada fallo por encima de 10) y da el rastro: en el mapa
+// Con el cofre vacío (más de 10 fallos), /huellas tira Buscar oculto (CD: como en /huellas, terreno, noche, nieve, lluvia y -3 por ser un grupo;
+// la tormenta ya resta en Buscar. Más 1 por cada fallo por encima de 10) y da el rastro: en el mapa
 // vecino están los saqueadores con el botín, como última oportunidad.
 // Todo el estado va en variables del objeto. Debug: /quest 12 da un mapa (sub 1 sin bandidos, 2 al abrir, 3 al cavar, 4 ya cavado, 5 cofre vacío).
 //
@@ -30,7 +31,7 @@ const int   TES_TOKEN      = 61500;  // texto del diario del rumor (module.jrl "
 
 #include "nwnx_core"
 #include "nwnx_player"
-#include "rdo_terreno_inc"
+#include "rdo_huella_inc"
 
 // ---------------------------------------------------------------- enfriamiento
 
@@ -492,6 +493,7 @@ int TES_llegaronAntes( object pc, object item ) {
     if( nPlan == 5 ) { // cofre vacío: buscando huellas se puede saber hacia dónde fueron (sin avisarlo)
         SetLocalInt( cofre, "TESvacio", TRUE );
         SetLocalInt( area, "TESperdido", TRUE );
+        SetLocalInt( area, "TEShuella", HUE_ahora() ); // cuándo se fueron (para la lluvia)
     }
     SendMessageToPC( pc, GetIsPC( item )
         ? "La información que recogiste estaba mal. Seguiste la pista equivocada y, mientras dabas vueltas, otro llegó primero al tesoro."
@@ -905,9 +907,14 @@ void TES_buscar( object pc ) {
         return;
     DeleteLocalInt( area, "TESperdido" );
     AssignCommand( pc, ActionPlayAnimation( ANIMATION_LOOPING_GET_LOW, 1.0, 3.0 ) );
-    int nCd = RDO_terrenoCd( RDO_terreno( area ) ); // la del tipo de terreno, como al rastrear (0 = no quedan huellas)
+    // los mismos ajustes que al rastrear (0 = en este terreno no quedan huellas)
+    int nCd = HUE_cdArea( area );
+    if( nCd > 0 )
+        nCd += HUE_lluvia( area, GetLocalInt( area, "TEShuella" ) ) - 3; // -3: son un grupo
+    if( GetLocalInt( estado, "TESfallos" ) > 10 && nCd > 0 )
+        nCd += GetLocalInt( estado, "TESfallos" ) - 10;
     string sSig = TES_huida( GetResRef( area ) );
-    if( sSig == "" || nCd == 0 || d20() + GetSkillRank( SKILL_SEARCH, pc ) < nCd + ( GetLocalInt( estado, "TESfallos" ) > 10 ? GetLocalInt( estado, "TESfallos" ) - 10 : 0 ) ) {
+    if( sSig == "" || nCd == 0 || d20() + GetSkillRank( SKILL_SEARCH, pc ) < nCd ) {
         SendMessageToPC( pc, "No puedes determinar a dónde se fueron." );
         TES_fin( estado );
         return;
