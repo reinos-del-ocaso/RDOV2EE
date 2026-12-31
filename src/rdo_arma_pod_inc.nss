@@ -1,6 +1,6 @@
 // (12/2026) Poderes del arma inteligente equipada. Se miran en el latido del PJ (cada 6 s), sin eventos de golpe.
 // Cada poder se recarga a los 30 minutos reales (es del portador: cambiar de arma no lo reinicia).
-// Nivel 2: invisibilidad con la vida al 30% o menos. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
+// Nivel 2: invisibilidad con la vida al 30% o menos y Ver invisibilidad si hay cerca una criatura invisible. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
 // vida a la mitad o menos, celeridad contra un rival más fuerte, curar en masa con la vida al 20% o menos y una mejora
 // de Fuerza, Destreza o Constitucion (la de su caracteristica mas alta, al entrar a un area con CR; las tres comparten la recarga). Todos los niveles: comenta
 // si alguien del grupo tiene el alineamiento opuesto (bueno/malvado). Avisa de no muertos, ajenos y
@@ -149,6 +149,35 @@ void ArmaIntel_avisos( object oPC, object oArma ) {
         ArmaIntel_avisar( oPC, oArma, "EVENTO", "Presiento " + sEventos + "." );
 }
 
+int ArmaIntel_tieneEfecto( object o, int nTipo1, int nTipo2 ) {
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == nTipo1 || GetEffectType( e ) == nTipo2 )
+            return TRUE;
+        e = GetNextEffect( o );
+    }
+    return FALSE;
+}
+
+// Desde el nivel 2: si hay a 20 m una criatura invisible ajena al grupo, le da Ver invisibilidad (un minuto por nivel).
+// TRUE si la lanzó. Primero la recarga: sin ella no se busca nada.
+int ArmaIntel_verInvisible( object oPC, object oArma ) {
+    if( !ArmaIntel_listo( oPC, "VERINVIS" ) || ArmaIntel_tieneEfecto( oPC, EFFECT_TYPE_SEEINVISIBLE, EFFECT_TYPE_TRUESEEING ) )
+        return FALSE;
+    location lPC = GetLocation( oPC );
+    object o = GetFirstObjectInShape( SHAPE_SPHERE, 20.0, lPC, FALSE, OBJECT_TYPE_CREATURE );
+    while( GetIsObjectValid( o ) ) {
+        if( o != oPC && !GetIsDM( o ) && !GetIsDead( o ) && !GetFactionEqual( o, oPC )
+            && ArmaIntel_tieneEfecto( o, EFFECT_TYPE_INVISIBILITY, EFFECT_TYPE_IMPROVEDINVISIBILITY ) ) {
+            ArmaIntel_usar( oPC, oArma, "VERINVIS", ArmaIntel_frase( "Hay alguien que no ves. Yo te abro los ojos.", "Alguien se esconde de ti. Míralo bien." ),
+                            EffectSeeInvisible(), VFX_IMP_HEAD_MIND, TurnsToSeconds( ArmaIntel_nivelLanzador( oPC ) ) );
+            return TRUE;
+        }
+        o = GetNextObjectInShape( SHAPE_SPHERE, 20.0, lPC, FALSE, OBJECT_TYPE_CREATURE );
+    }
+    return FALSE;
+}
+
 void ArmaIntel_heartbeatPJ( object oPC ) {
     // Sin la marca que pone rdo_arma_intel al equipar, no se revisa nada
     if( !GetLocalInt( oPC, "RDOarmaIntel" ) || GetIsDead( oPC ) || GetCurrentHitPoints( oPC ) <= 0 )
@@ -181,8 +210,10 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
             return;
         }
     }
-    if( !GetIsInCombat( oPC ) )
+    if( !GetIsInCombat( oPC ) ) {
+        ArmaIntel_verInvisible( oPC, oArma );
         return;
+    }
 
     // Un solo poder por asalto (este latido corre cada 6 s): después de usar uno se sale.
     // Primero lo más urgente (el umbral más bajo): curar al 20%, invisibilidad al 30% y piel pétrea al 50%.
@@ -199,16 +230,16 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
                         VFX_IMP_HEAD_MIND, fDura );
         return;
     }
-    if( nNivel < 3 )
-        return;
-
-    if( nVida <= 50 && ArmaIntel_listo( oPC, "PIEL" ) ) {
+    if( nNivel >= 3 && nVida <= 50 && ArmaIntel_listo( oPC, "PIEL" ) ) {
         ArmaIntel_usar( oPC, oArma, "PIEL", ArmaIntel_frase( "No pienso perder a mi portador. ¡Piel de piedra!", "Aguanta, que te endurezco el pellejo." ),
             EffectLinkEffects( EffectDamageReduction( 10, DAMAGE_POWER_PLUS_FIVE, ArmaIntel_nivelLanzador( oPC, 15 ) * 10 ),
                                EffectVisualEffect( VFX_DUR_PROT_STONESKIN ) ),
             VFX_IMP_POLYMORPH, fDura );
         return;
     }
+
+    if( ArmaIntel_verInvisible( oPC, oArma ) || nNivel < 3 )
+        return;
 
     // El rival solo se mira si la celeridad está disponible
     if( !ArmaIntel_listo( oPC, "CELERIDAD" ) )
