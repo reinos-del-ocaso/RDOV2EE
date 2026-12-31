@@ -841,6 +841,7 @@ void TES_entregar( object area, object pc ) {
     DeleteLocalInt( area, "TESoroQueda" );
 }
 
+void TES_mirar( object pc );
 void TES_onNui( object pc, object npc, string sElem );
 void TES_onNui( object pc, object npc, string sElem ) {
     if( sElem == "qst_tes_si" ) {

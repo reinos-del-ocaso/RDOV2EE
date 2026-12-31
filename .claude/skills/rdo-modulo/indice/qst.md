@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 1aa95c0f; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de bbd39cc4; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -690,7 +690,7 @@ incluye: qst_inc
 incluye: qst_inc
 - L4 `void main()`
 
-## qst_tes_inc.nss (1037 lineas)
+## qst_tes_inc.nss (1038 lineas)
 incluye: nwnx_core, nwnx_player, rdo_huella_inc
 - L39 `int TES_enEspera(object pc)`
 - L44 `void TES_gastar(object pc)`
@@ -730,13 +730,13 @@ incluye: nwnx_core, nwnx_player, rdo_huella_inc
 - L772 `void TES_marcharse(object area)`
 - L784 `void TES_recoger(object duenio, string sId)`
 - L798 `void TES_entregar(object area, object pc)`
-- L845 `void TES_onNui(object pc, object npc, string sElem)`
-- L893 `string TES_huida(string sDe)`
-- L908 `void TES_ventanaHuellas(object pc, string sSig, string sHacia)`
-- L921 `void TES_mirar(object pc)`
-- L948 `void TES_buscar(object pc)`
-- L984 `void TES_caida(object muerto)`
-- L1013 `void TES_latido(object pc)`
+- L846 `void TES_onNui(object pc, object npc, string sElem)`
+- L894 `string TES_huida(string sDe)`
+- L909 `void TES_ventanaHuellas(object pc, string sSig, string sHacia)`
+- L922 `void TES_mirar(object pc)`
+- L949 `void TES_buscar(object pc)`
+- L985 `void TES_caida(object muerto)`
+- L1014 `void TES_latido(object pc)`
 consts: TES_PROB, TES_DIST_MIN, TES_DIST_MAX, TES_CERCA, TES_PUNTO_MIN, TES_PUNTO_MAX, TES_ENFRIA, TES_GIRO, TES_TOKEN
 
 ## qst_tes_usar.nss (7 lineas)
