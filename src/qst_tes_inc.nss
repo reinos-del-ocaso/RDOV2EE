@@ -927,7 +927,7 @@ void TES_buscar( object pc ) {
     DeleteLocalString( estado, "TESleido" );
     DeleteLocalString( estado, "TESpos" );
     TES_apagar( GetLocalObject( GetModule(), "QSTA_" + sSig ) );
-    SendMessageToPC( pc, "Estás seguro de que se fueron " + sHacia + "." );
+    SendMessageToPC( pc, "Encontraste las huellas del grupo. Estás seguro de que se fueron " + sHacia + "." );
     if( GetIsPC( estado ) ) {
         SetLocalString( pc, "TESruta", sHacia );
         TES_diario( pc );
