@@ -209,6 +209,8 @@ int VIE_tieneAmigo( object pc );
 void VIE_reencuentro( object area, object pc, int bForzado );
 object VIE_unirseAlGrupo( object pc, object c );
 string VIE_trato( object pc );
+string VIE_salvador( object pc );
+void EMB_onNui( object pc, object jefe, string sElem );
 void VIE_hablar( object pc, object h );
 void VIE_onNui( object pc, object h, string sElem, int nTok );
 void VIE_despedir( object h );
@@ -3653,6 +3655,8 @@ void QST_onConversacion() {
             VIE_hablar( oHablante, npc );
         return;
     }
+    if( GetLocalInt( npc, "EMBnpc" ) ) // (12/2026) emboscada: contestan desde la ventana que se abre sola
+        return;
     if( GetLocalInt( npc, "ASEnpc" ) ) { // (12/2026) mercenario herido y sus bandidos (qst_ase_inc)
         if( GetListenPatternNumber() != -1 ) {
             if( npc != GetLocalObject( GetArea( npc ), "ASEherido" ) && !GetLocalInt( npc, "ASEviaje" ) )
@@ -3732,6 +3736,10 @@ void QST_onNui() {
     string sElem = NuiGetEventElement();
     if( sVentana == "qst_vie" && GetStringLeft( sElem, 8 ) == "qst_vie_" ) // (12/2026) mercenario conocido
         VIE_onNui( pc, npc, sElem, nTok );
+    else if( GetStringLeft( sElem, 8 ) == "qst_emb_" ) { // (12/2026) emboscada de represalia
+        NuiDestroy( pc, nTok );
+        EMB_onNui( pc, npc, sElem );
+    }
     else if( sElem == "qst_aceptar" ) {
         NuiDestroy( pc, nTok );
         QST_aceptar( pc, npc );
@@ -3842,4 +3850,5 @@ int QST_regatear( object pc, int nOpcion, int nCd, int nPremio ) {
 #include "qst_mer_inc" // (12/2026) grupos de mercenarios
 #include "qst_ase_inc" // (12/2026) mercenario herido entre bandidos
 #include "qst_vie_inc" // (12/2026) reencuentro con el mercenario salvado
+#include "qst_emb_inc" // (12/2026) emboscada de represalia
 #include "qst_enc_inc" // (12/2026) encargos del tablon: cargar mercancias

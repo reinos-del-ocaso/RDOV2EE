@@ -185,10 +185,10 @@ void MER_hablar( object pc, object npc ) {
     if( GetIsEnemy( pc, npc ) || GetIsInCombat( npc ) )
         return;
     AssignCommand( npc, SetFacingPoint( GetPosition( pc ) ) );
-    if( GetLocalString( npc, "MERamigoDe" ) == QST_clave( pc ) ) { // (12/2026) mercenario conocido
-        AssignCommand( npc, SpeakString( "¡" + VIE_trato( pc ) + "! Ahora voy con este grupo. Te debo la vida, no lo olvido." ) );
-        return;
-    }
+    int bAmigo = GetLocalString( npc, "MERamigoDe" ) == QST_clave( pc ); // (12/2026) mercenario conocido
+    if( bAmigo )
+        AssignCommand( npc, SpeakString( QST_alAzar( "¡" + VIE_trato( pc ) + "! Ahora dirijo mi propio grupo. Te debo la vida, no lo olvido.|" +
+            "Míranos, " + VIE_salvador( pc ) + ": de malherido a capitán, y todo gracias a ti.|Siéntate un momento, " + VIE_salvador( pc ) + ". Te cuento en qué andamos." ) ) );
     if( lider != npc && GetIsObjectValid( lider ) && !GetIsDead( lider ) ) {
         AssignCommand( npc, SpeakString( "Habla con quien nos dirige." ) );
         return;
@@ -207,6 +207,8 @@ void MER_hablar( object pc, object npc ) {
         sTexto = MER_relato( GetLocalInt( GetArea( npc ), "MERvuelve" ) );
         SetLocalString( npc, "MERrelato", sTexto );
     }
+    if( bAmigo )
+        sTexto = "¡" + VIE_trato( pc ) + "! Para ti no tengo secretos.\n\n" + sTexto;
     QST_cerrarVentanas( pc );
     int nTok = NuiFindWindow( pc, "qst_mer" );
     if( nTok != 0 )
@@ -233,6 +235,7 @@ void MER_crear( object pc, int nNivel ) {
     int nGrupo = nNivel < 6 ? 0 : nNivel < 8 ? 1 : nNivel < 11 ? 2 : nNivel < 14 ? 3 : 4;
     int bVuelve = Random( 2 );
     object lider = OBJECT_INVALID;
+    int bConocido = Random( 100 ) < 20 || ( QST_esDebug( pc ) && GetLocalInt( pc, "QSTdbgTipo" ) == 7 && GetLocalInt( pc, "QSTdbgSub" ) == 2 );
     int i;
     for( i = 0; i < MER_CANT; i++ ) {
         int nLetra = i == MER_CANT - 1 ? ( Random( 2 ) ? 1 : 4 ) : Random( 5 ); // el ultimo siempre es lanzador (b o e)
@@ -243,7 +246,7 @@ void MER_crear( object pc, int nNivel ) {
             WriteTimestampedLogEntry( "QST: mercenarios: no existe el blueprint " + sRes );
             continue;
         }
-        if( i == 1 ) // (12/2026) el mercenario que salvaron puede venir en el grupo (qst_vie_inc)
+        if( i == 0 && bConocido ) // (12/2026) lo lidera el mercenario que salvaron (qst_vie_inc)
             c = VIE_unirseAlGrupo( pc, c );
         string sPropio = GetLocalString( c, "MERamigoDe" ) != "" ? GetName( c ) : "";
         while( GetHitDice( c ) < nNivel && LevelUpHenchman( c, CLASS_TYPE_INVALID, TRUE ) > 0 ) {}

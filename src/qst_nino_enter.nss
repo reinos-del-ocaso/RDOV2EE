@@ -15,6 +15,8 @@ void main() {
     ENC_onEnter( OBJECT_SELF, pc ); // (12/2026) encargos: sin enemigos donde se retira la carga
     if( ASE_alEntrar( OBJECT_SELF, pc ) ) // (12/2026) llevando al mercenario herido: posible emboscada y ningun otro encuentro
         return;
+    if( EMB_onEnter( OBJECT_SELF, pc ) ) // (12/2026) emboscada de represalia (qst_emb_inc)
+        return;
     NIN_onEnter( OBJECT_SELF, pc );
     CAR_onEnter( OBJECT_SELF, pc ); // (12/2026) carreta rota (qst_car_inc); si sale, ocupa el area
     AMB_onEnter( OBJECT_SELF, pc ); // (12/2026) mercader ambulante (qst_amb_inc); no sale si ya aparecio el nino
