@@ -1,6 +1,6 @@
 // (12/2026) Poderes del arma inteligente equipada. Se miran en el latido del PJ (cada 6 s), sin eventos de golpe.
 // Cada poder se recarga a los 30 minutos reales (es del portador: cambiar de arma no lo reinicia).
-// Nivel 2: invisibilidad con la vida al 30% o menos y Ver invisibilidad si hay cerca una criatura invisible, Clariaudiencia y clarividencia si hay alguien escondido, y desarma una trampa cercana. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
+// Nivel 2: invisibilidad con la vida al 30% o menos y Ver invisibilidad si hay cerca una criatura invisible, Clariaudiencia y clarividencia si hay alguien escondido, y desarma una trampa cercana y remueve parálisis y miedo. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
 // vida a la mitad o menos, celeridad contra un rival más fuerte, curar en masa con la vida al 20% o menos y una mejora
 // de Fuerza, Destreza o Constitucion (la de su caracteristica mas alta, al entrar a un area con CR; las tres comparten la recarga). Todos los niveles: comenta
 // si alguien del grupo tiene el alineamiento opuesto (bueno/malvado). Avisa de no muertos, ajenos y
@@ -219,6 +219,29 @@ int ArmaIntel_desarmar( object oPC, object oArma ) {
     return TRUE;
 }
 
+// Desde el nivel 2: Remover parálisis y Remover miedo, cada uno cada 30 minutos. TRUE si lanzó uno.
+// La parálisis del cambio de arma en combate es de cinemática (otro tipo de efecto) y no se quita.
+int ArmaIntel_remover( object oPC, object oArma, string sPoder, int nTipo, string sFrase ) {
+    if( !ArmaIntel_listo( oPC, sPoder ) || !ArmaIntel_tieneEfecto( oPC, nTipo, nTipo ) )
+        return FALSE;
+    effect e = GetFirstEffect( oPC );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == nTipo )
+            RemoveEffect( oPC, e );
+        e = GetNextEffect( oPC );
+    }
+    ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_REMOVE_CONDITION ), oPC );
+    ArmaIntel_avisar( oPC, oArma, sPoder, sFrase );
+    return TRUE;
+}
+
+int ArmaIntel_liberar( object oPC, object oArma ) {
+    return ArmaIntel_remover( oPC, oArma, "PARALISIS", EFFECT_TYPE_PARALYZE,
+                              ArmaIntel_frase( "¡Muévete! Yo te suelto.", "Nadie deja tieso a mi portador.", "Recupera tus piernas, que las vas a necesitar." ) )
+        || ArmaIntel_remover( oPC, oArma, "MIEDO", EFFECT_TYPE_FRIGHTENED,
+                              ArmaIntel_frase( "¿Miedo? Conmigo no. Vuelve.", "Respira. No hay nada ahí que yo no pueda cortar.", "Deja de temblar, me haces quedar mal." ) );
+}
+
 void ArmaIntel_heartbeatPJ( object oPC ) {
     // Sin la marca que pone rdo_arma_intel al equipar, no se revisa nada
     if( !GetLocalInt( oPC, "RDOarmaIntel" ) || GetIsDead( oPC ) || GetCurrentHitPoints( oPC ) <= 0 )
@@ -238,6 +261,9 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     ArmaIntel_alineamiento( oPC, oArma );
     ArmaIntel_avisos( oPC, oArma );
     if( nNivel < 2 )
+        return;
+    // Primero liberarse de parálisis o miedo, en combate o no
+    if( ArmaIntel_liberar( oPC, oArma ) )
         return;
     float fDura = RoundsToSeconds( ArmaIntel_nivelLanzador( oPC ) );
 
