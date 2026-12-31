@@ -320,7 +320,8 @@ void DDC_terminar( object pc, object oPaq ) {
             "|Dentro hay unos palos y una nota: \"Instrucciones para hacer fuego: frote con entusiasmo\". La nota es, con diferencia, lo más valioso." +
             "|El tintineo eran... dos piedritas. Las habrá puesto para darle emoción. También hay palos, y algo que alguna vez fue comida." +
             "|Cinco mil monedas de oro en leña. La leña más cara de la historia del reino. Los bardos cantarán sobre esto, y no con cariño." +
-            "|Encuentras un kit completo de acampada, si por acampada entendemos sentarse en la oscuridad a masticar una ración dura como un yelmo." );
+            "|Encuentras un kit completo de acampada, si por acampada entendemos sentarse en la oscuridad a masticar una ración dura como un yelmo." +
+            "|Lo único que huele peor que la ración es un trapo anudado con una sorpresa marrón y una nota: 'Gracias por su generosidad'. Por el olor, el artefacto único lo hizo él mismo." );
     }
     json jBoton = NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), NuiSpacer() ), QST_boton( "qst_mer_ok", "Entendido.", 140.0 ) ) );
     json jCol = JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_texto( sTexto, 440.0, 150.0 ) ), jBoton );
