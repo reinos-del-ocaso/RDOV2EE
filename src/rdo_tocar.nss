@@ -1,6 +1,6 @@
 // rdo_tocar - Actuación en una taberna (12/2026). OBJECT_SELF = el PJ que usó el instrumento (mod_onactivate).
 // Una vez cada 24 horas reales por taberna y personaje. d20 + Interpretar, oculta:
-// menos de 10 abucheos; 10-19 monedas; 20-29 buenas propinas; 30 o más, mejores propinas y algo de fama.
+// menos de 10 abucheos; por cada punto por encima de 10, 1d100 de oro de propinas; 30 o más, además algo de fama.
 // En modo de prueba (/prueba) no hay espera y se muestra la tirada.
 #include "qst_inc"
 
@@ -21,6 +21,15 @@ object TOC_testigo( object pc ) {
     return OBJECT_INVALID;
 }
 
+// lo que suena según el instrumento
+string TOC_sonido( string sResRef ) {
+    if( sResRef == "ips_tambourine" )
+        return "as_cv_drums1";
+    if( sResRef == "ips_pipes" )
+        return "as_cv_flute1";
+    return "as_cv_lute1";
+}
+
 void TOC_resultado( object pc, object area, int nTotal ) {
     if( !GetIsObjectValid( pc ) || GetArea( pc ) != area || GetIsDead( pc ) )
         return;
@@ -31,20 +40,21 @@ void TOC_resultado( object pc, object area, int nTotal ) {
         s = QST_alAzar( "¡Fuera de aquí!|¡Mis oídos! ¡Que alguien lo calle!|¡Buuu! ¡Vuelve cuando aprendas!" );
         if( GetIsObjectValid( npc ) )
             AssignCommand( npc, SpeakString( s ) );
+        AssignCommand( pc, PlaySound( "as_pl_comlaugho" + IntToString( 1 + Random( 3 ) ) ) );
         FloatingTextStringOnCreature( "Te abuchean.", pc, FALSE );
         AssignCommand( pc, ActionPlayAnimation( ANIMATION_FIREFORGET_HEAD_TURN_LEFT ) );
         return;
     }
-    if( nTotal < 20 ) {
-        nOro = 10 + Random( 41 );
-        s = "Algunos parroquianos te tiran unas monedas";
-    } else if( nTotal < 30 ) {
-        nOro = 50 + Random( 101 );
-        s = "La taberna aplaude y las propinas llueven";
-    } else {
-        nOro = 150 + Random( 151 );
-        s = "La taberna entera se pone de pie y te colman de propinas";
+    int i;
+    for( i = 10; i < nTotal; i++ )
+        nOro += d100();
+    if( !nOro ) {
+        FloatingTextStringOnCreature( "Nadie te presta demasiada atención.", pc, FALSE );
+        return;
     }
+    s = nTotal < 20 ? "Algunos parroquianos te tiran unas monedas"
+        : ( nTotal < 30 ? "La taberna aplaude y las propinas llueven" : "La taberna entera se pone de pie y te colman de propinas" );
+    AssignCommand( pc, PlaySound( "as_pl_tavclap1" ) );
     if( GetIsObjectValid( npc ) )
         AssignCommand( npc, ActionPlayAnimation( ANIMATION_FIREFORGET_VICTORY1 ) );
     FloatingTextStringOnCreature( s + " (" + IntToString( nOro ) + " po).", pc, FALSE );
@@ -87,6 +97,7 @@ void main() {
         SendMessageToPC( pc, "[prueba] Interpretar: " + IntToString( nDado ) + " + " + IntToString( nRango ) );
     FloatingTextStringOnCreature( "Empiezas a tocar.", pc, FALSE );
     AssignCommand( pc, ClearAllActions( TRUE ) );
+    AssignCommand( pc, PlaySound( TOC_sonido( GetLocalString( pc, "TOCinstr" ) ) ) );
     AssignCommand( pc, ActionPlayAnimation( ANIMATION_LOOPING_TALK_LAUGHING, 1.0, 6.0 ) );
     ApplyEffectToObject( DURATION_TYPE_TEMPORARY, EffectVisualEffect( VFX_DUR_BARD_SONG ), pc, 6.0 );
     AssignCommand( area, DelayCommand( 6.5, TOC_resultado( pc, area, nDado + nRango ) ) );

@@ -67,7 +67,10 @@ void main()
     else if(activatedItemTag == "meditar")
         ExecuteScript("meditar", itemActivator);
     else if( TOC_esInstrumento( activatedItem ) ) // (12/2026) tocar en una taberna (rdo_tocar)
+    {
+        SetLocalString( itemActivator, "TOCinstr", activatedItemResRef );
         ExecuteScript( "rdo_tocar", itemActivator );
+    }
     else if( activatedItemResRef == "amuleto_culto" ) { // (12/2026) amuleto del culto (qst_cul_inc)
         SetLocalObject( itemActivator, "CULamu", GetItemActivated() );
         ExecuteScript( "qst_cul_leer", itemActivator );
