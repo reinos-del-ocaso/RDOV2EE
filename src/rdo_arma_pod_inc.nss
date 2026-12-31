@@ -121,8 +121,11 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
         return;
     }
 
+    // El rival solo se mira si la celeridad está disponible
+    if( !ArmaIntel_listo( oPC, "CELERIDAD" ) )
+        return;
     object oRival = GetAttackTarget( oPC );
-    if( !GetIsObjectValid( oRival ) || !ArmaIntel_listo( oPC, "CELERIDAD" ) )
+    if( !GetIsObjectValid( oRival ) )
         return;
     // Más fuerte: su VD (o su nivel, si es otro jugador) supera el nivel del portador
     float fRival = GetIsPC( oRival ) ? IntToFloat( GetHitDice( oRival ) ) : GetChallengeRating( oRival );
