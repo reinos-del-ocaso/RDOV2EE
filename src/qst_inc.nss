@@ -201,6 +201,17 @@ void MER_hablar( object pc, object npc ); // qst_mer_inc
 void ASE_hablar( object pc, object npc ); // (12/2026) mercenario herido (qst_ase_inc)
 void QST_msjCobrar( object pc, int nOpcion ); // en qst_msj_inc
 void ASE_onNui( object pc, object npc, string sElem );
+// (12/2026) mercenario conocido (qst_vie_inc)
+void VIE_guardar( object pc, object h );
+void VIE_preguntarNombre( object h );
+int VIE_grupoTieneAmigo( object pc );
+int VIE_tieneAmigo( object pc );
+void VIE_reencuentro( object area, object pc, int bForzado );
+object VIE_unirseAlGrupo( object pc, object c );
+string VIE_trato( object pc );
+void VIE_hablar( object pc, object h );
+void VIE_onNui( object pc, object h, string sElem, int nTok );
+void VIE_despedir( object h );
 void NIN_onNui( object pc, object nino, string sElem );
 
 // (12/2026) Huida: si hay un hostil a menos de 20 m (una bola de fuego), corre en sentido contrario. Nino perdido y escolta.
@@ -1543,7 +1554,9 @@ void QST_liberarNpc( object npc ) {
     DeleteLocalInt( npc, "QSTgrupoN" );
     DeleteLocalInt( npc, "QSTpulso" );
     DeleteLocalInt( npc, "QSTpulsoRec" );
-    if( GetLocalInt( npc, "QSTtipo" ) != 3 ) {
+    if( GetLocalInt( npc, "VIEnpc" ) ) // (12/2026) el mercenario conocido no tiene puesto: se va
+        VIE_despedir( npc );
+    else if( GetLocalInt( npc, "QSTtipo" ) != 3 ) {
         AssignCommand( npc, ClearAllActions( TRUE ) ); // (12/2026) si se rechaza o se rinde, deja de perseguir al PJ
         QST_programarVuelta( npc, 0.5 ); // vuelve a su puesto
     }
@@ -2508,7 +2521,7 @@ void QST_aceptar( object pc, object npc ) {
         ? "Misión: acaba con " + IntToString( GetLocalInt( npc, "QSTcazaN" ) ) + " de los que rondan por " + GetLocalString( npc, "QSTgrupoNombres" ) + QST_rutaDiario( npc ) +
           " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( nPlazo ) + " minutos."
         : "Misión: acaba con " + GetName( oJefe ) + " en " + GetName( area ) + QST_rutaDiario( npc ) +
-          " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( nPlazo ) + " minutos.";
+          ( GetLocalInt( npc, "VIEnpc" ) ? " y habla con " + GetName( npc ) + ", que te acompaña, antes de " : " y vuelve con " + GetName( npc ) + " en menos de " ) + QST_minutos( nPlazo ) + " minutos.";
     object m = GetFirstFactionMember( pc, TRUE );
     while( GetIsObjectValid( m ) ) {
         if( !GetIsDM( m ) && !QST_estaEnGrupoOferta( npc, m ) )
@@ -2528,9 +2541,9 @@ void QST_aceptar( object pc, object npc ) {
         }
         m = GetNextFactionMember( pc, TRUE );
     }
-    AssignCommand( npc, SpeakString( bEsc ? "¡Gracias! Vamos, no perdamos tiempo." : "¡Gracias! Te estaré esperando aquí." ) );
+    AssignCommand( npc, SpeakString( bEsc ? "¡Gracias! Vamos, no perdamos tiempo." : GetLocalInt( npc, "VIEnpc" ) ? "¡Sabía que podía contar contigo! Vamos." : "¡Gracias! Te estaré esperando aquí." ) );
     AssignCommand( npc, DelayCommand( 30.0, QST_cicloMision( sId ) ) );
-    if( !bEsc )
+    if( !bEsc && !GetLocalInt( npc, "VIEnpc" ) ) // el mercenario conocido va con el PJ: no hace falta que lo llame
         AssignCommand( npc, DelayCommand( QST_LLAMADO_PULSO, QST_cicloReclamo( sId ) ) );
     if( bEsc )
         QST_escIniciar( npc, pc );
@@ -3635,6 +3648,11 @@ void QST_onConversacion() {
             MER_hablar( oHablante, npc );
         return;
     }
+    if( GetLocalInt( npc, "VIEnpc" ) && ( GetLocalInt( npc, "VIEfase" ) != 3 || GetLocalInt( npc, "VIEfuera" ) ) ) { // (12/2026) mercenario conocido (qst_vie_inc)
+        if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
+            VIE_hablar( oHablante, npc );
+        return;
+    }
     if( GetLocalInt( npc, "ASEnpc" ) ) { // (12/2026) mercenario herido y sus bandidos (qst_ase_inc)
         if( GetListenPatternNumber() != -1 ) {
             if( npc != GetLocalObject( GetArea( npc ), "ASEherido" ) && !GetLocalInt( npc, "ASEviaje" ) )
@@ -3712,7 +3730,9 @@ void QST_onNui() {
     if( sTipo != "click" )
         return;
     string sElem = NuiGetEventElement();
-    if( sElem == "qst_aceptar" ) {
+    if( sVentana == "qst_vie" && GetStringLeft( sElem, 8 ) == "qst_vie_" ) // (12/2026) mercenario conocido
+        VIE_onNui( pc, npc, sElem, nTok );
+    else if( sElem == "qst_aceptar" ) {
         NuiDestroy( pc, nTok );
         QST_aceptar( pc, npc );
     }
@@ -3821,4 +3841,5 @@ int QST_regatear( object pc, int nOpcion, int nCd, int nPremio ) {
 #include "qst_car_inc" // (12/2026) defensa de la carreta rota
 #include "qst_mer_inc" // (12/2026) grupos de mercenarios
 #include "qst_ase_inc" // (12/2026) mercenario herido entre bandidos
+#include "qst_vie_inc" // (12/2026) reencuentro con el mercenario salvado
 #include "qst_enc_inc" // (12/2026) encargos del tablon: cargar mercancias

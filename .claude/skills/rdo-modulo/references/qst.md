@@ -166,6 +166,13 @@ Encuentro aparte de las misiones de NPC (sin ranura ni diario; avisos por chat y
 ## Grupos de mercenarios (`qst_mer_inc`, 12/2026, sin probar en juego)
 `MER_onEnter` (desde `qst_nino_enter`): 1% en areas con spawn que no son ruta/camino. A los 15 s, 4 `party*` junto a una criatura del spawn (al menos uno letra b o e). Nivel = CR efectivo (minimo 4; `LevelUpHenchman` completa entre niveles de blueprint). Faccion mercader, tag del spawn, sin XP/oro/botin. El primero es el lider: saluda (`MER_pulso`) y al hablarle abre `qst_mer` con un relato de ida o vuelta (de a un PJ). Los demas lo derivan. `OnDialogue` = `qst_onconv` (`MERnpc`; los gritos van a `x2_def_onconv`). Debug: `qst_debug_forzar` tipo 7.
 
+## Mercenario conocido (`qst_vie_inc`, prefijo `VIE_`, 12/2026, sin probar en juego)
+Subtipo del mercenario herido. Al llegar a la ciudad (`ASE_llegar`) cada miembro guarda al salvado (tabla `qst_amigo`: `ObjectToJson`, trato, disfraz, veces, enfriamiento) y él pregunta el nombre (ventana `qst_vie`: el real, otro escrito, o ninguno; lo llama "mi salvador"; disfrazado sin haberlo estado, "no recuerdo bien tu nombre").
+- **Reencuentro**: mismo disparo que `ASE_onEnter` (2 %, debug tipo 8, sub 2 = muerto); quien tiene amigo no recibe rescate (ni su grupo). A 4+ mapas de una ciudad, área sin spawn, él solo. Enfriamiento propio de 1 día desde que se lo ve.
+- **25 % muerto**: un bandido se burla y desaparece en humo; se borra el amigo y el rescate vuelve.
+- **Misión**: jefe en un mapa vecino (`QSTcrForzado` = nivel + 2) con `QST_ofrecer` + `QST_aceptar`; él va como dominado (`EffectCutsceneDominated`, etiqueta `VIEdominio`; se quita al morir el jefe para poder hablarle y cobrar). Si muere, fracasa y se borra.
+- **En grupos de mercenarios**: `VIE_unirseAlGrupo` (desde `MER_crear`) lo pone en lugar del 2.º mercenario, sin enfriamiento; si muere ahí no se borra.
+
 ## Mercenario herido (`qst_ase_inc`, prefijo `ASE_`, 12/2026, sin probar en juego)
 Bandidos a punto de matar a un mercenario derribado, entre sus companeros muertos.
 - **Disparo**: `qst_nino_enter` -> `ASE_onEnter`: 2 % en areas con spawn que NO son ruta (`AMB_esRuta`), PASIVAS, libres (`QST_areaLibre`), CR efectivo >= 5 (los bandidos mas flojos son CR 3) y sin otros grupos. Una semana real sin repetir por personaje (tabla `qst_ase(clave, hasta)`), que corre desde que la escena empieza, no desde que se crea. Debug: `qst_debug_forzar` tipo 8.

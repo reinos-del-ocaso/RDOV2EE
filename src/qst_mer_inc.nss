@@ -185,6 +185,10 @@ void MER_hablar( object pc, object npc ) {
     if( GetIsEnemy( pc, npc ) || GetIsInCombat( npc ) )
         return;
     AssignCommand( npc, SetFacingPoint( GetPosition( pc ) ) );
+    if( GetLocalString( npc, "MERamigoDe" ) == QST_clave( pc ) ) { // (12/2026) mercenario conocido
+        AssignCommand( npc, SpeakString( "¡" + VIE_trato( pc ) + "! Ahora voy con este grupo. Te debo la vida, no lo olvido." ) );
+        return;
+    }
     if( lider != npc && GetIsObjectValid( lider ) && !GetIsDead( lider ) ) {
         AssignCommand( npc, SpeakString( "Habla con quien nos dirige." ) );
         return;
@@ -239,6 +243,9 @@ void MER_crear( object pc, int nNivel ) {
             WriteTimestampedLogEntry( "QST: mercenarios: no existe el blueprint " + sRes );
             continue;
         }
+        if( i == 1 ) // (12/2026) el mercenario que salvaron puede venir en el grupo (qst_vie_inc)
+            c = VIE_unirseAlGrupo( pc, c );
+        string sPropio = GetLocalString( c, "MERamigoDe" ) != "" ? GetName( c ) : "";
         while( GetHitDice( c ) < nNivel && LevelUpHenchman( c, CLASS_TYPE_INVALID, TRUE ) > 0 ) {}
         ChangeToStandardFaction( c, STANDARD_FACTION_MERCHANT );
         ForceRest( c );
@@ -247,6 +254,8 @@ void MER_crear( object pc, int nNivel ) {
             lider = c;
             SetName( c, GetGender( c ) == GENDER_FEMALE ? "Capitana mercenaria" : "Capitán mercenario" );
         }
+        if( sPropio != "" )
+            SetName( c, sPropio );
         SetEventScript( c, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_onconv" ); // sin el dialogo de posada
         SetLocalInt( c, "MERnpc", TRUE );
         SetLocalObject( c, "MERlider", lider );
