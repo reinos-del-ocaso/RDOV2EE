@@ -123,3 +123,4 @@ El motor crea la municion de las armas con "municion ilimitada" desde los bluepr
 - El latido solo revisa a quien tiene la local `RDOarmaIntel` (la pone `rdo_arma_intel` al equipar; se borra sola cuando ya no lleva el arma).
 - Nivel de lanzador = nivel del portador (`ArmaIntel_nivelLanzador`): duracion en asaltos = nivel; piel petrea absorbe 10/nivel (tope 150); curar 10/nivel (tope 250).
 - Un solo poder por asalto: `ArmaIntel_heartbeatPJ` sale (`return`) despues de usar uno. Orden (manda el umbral mas bajo): curar, invisibilidad, piel petrea, celeridad (la mejora va aparte, al entrar al area).
+- Cada cosa que hace el arma tiene al menos 3 frases (`ArmaIntel_frase`); mantenerlo al agregar poderes.

@@ -16,9 +16,10 @@ int ArmaIntel_nivelLanzador( object oPC, int nTope = 40 ) {
     return n < nTope ? n : nTope;
 }
 
-// Una de dos frases al azar
-string ArmaIntel_frase( string sUna, string sOtra ) {
-    return Random( 2 ) ? sUna : sOtra;
+// Una de tres frases al azar
+string ArmaIntel_frase( string sUna, string sDos, string sTres ) {
+    int n = Random( 3 );
+    return n == 0 ? sUna : ( n == 1 ? sDos : sTres );
 }
 
 int ArmaIntel_ahora() {
@@ -74,7 +75,7 @@ void ArmaIntel_curarEnMasa( object oPC, object oArma ) {
         oAliado = GetNextFactionMember( oPC, FALSE );
     }
     string sFrase = GetName( oArma ) + ": "
-        + ArmaIntel_frase( "¡Levántate! Todavía no hemos terminado.", "Hoy no te mueres. No mientras yo esté aquí." );
+        + ArmaIntel_frase( "¡Levántate! Todavía no hemos terminado.", "Hoy no te mueres. No mientras yo esté aquí.", "Cierren filas y respiren. Yo los remiendo." );
     FloatingTextStringOnCreature( sFrase, oPC, FALSE );
     SendMessageToPC( oPC, sFrase );
 }
@@ -96,8 +97,8 @@ void ArmaIntel_alineamiento( object oPC, object oArma ) {
             if( sQuien == "" )
                 sQuien = RDO_NOM_DESCONOCIDO;
             string sFrase = GetName( oArma ) + ": " + ( nMio == ALIGNMENT_GOOD
-                ? ArmaIntel_frase( "Cuidado con " + sQuien + ". Siento un aura maligna.", "No le des la espalda a " + sQuien + ". Hay maldad ahí." )
-                : ArmaIntel_frase( "No me fío de " + sQuien + ". Es un bonachón.", sQuien + " rezuma bondad. No me gusta nada." ) );
+                ? ArmaIntel_frase( "Cuidado con " + sQuien + ". Siento un aura maligna.", "No le des la espalda a " + sQuien + ". Hay maldad ahí.", "Vigila a " + sQuien + ". Su alma no está limpia." )
+                : ArmaIntel_frase( "No me fío de " + sQuien + ". Es un bonachón.", sQuien + " rezuma bondad. No me gusta nada.", "Ojo con " + sQuien + ". Tiene conciencia, y eso estorba." ) );
             SetLocalInt( oPC, "RDOarmaPoder_ALIN", ArmaIntel_ahora() + ARMA_INTEL_RECARGA );
             FloatingTextStringOnCreature( sFrase, oPC, FALSE );
             SendMessageToPC( oPC, sFrase );
@@ -125,12 +126,12 @@ int ArmaIntel_hayEnemigo( object oPC, int nRaza ) {
 void ArmaIntel_avisos( object oPC, object oArma ) {
     if( ArmaIntel_listo( oPC, "NOMUERTOS" ) && ArmaIntel_hayEnemigo( oPC, RACIAL_TYPE_UNDEAD ) ) {
         ArmaIntel_avisar( oPC, oArma, "NOMUERTOS",
-                          ArmaIntel_frase( "Cuidado, hay no muertos por aquí.", "Huele a tumba abierta. Los muertos caminan." ) );
+                          ArmaIntel_frase( "Cuidado, hay no muertos por aquí.", "Huele a tumba abierta. Los muertos caminan.", "Algo que debería estar enterrado sigue en pie." ) );
         return;
     }
     if( ArmaIntel_listo( oPC, "PLANOS" ) && ArmaIntel_hayEnemigo( oPC, RACIAL_TYPE_OUTSIDER ) ) {
         ArmaIntel_avisar( oPC, oArma, "PLANOS",
-                          ArmaIntel_frase( "Siento esencia de los planos.", "Algo que no es de este mundo anda cerca." ) );
+                          ArmaIntel_frase( "Siento esencia de los planos.", "Algo que no es de este mundo anda cerca.", "El velo está fino aquí. Algo lo ha cruzado." ) );
         return;
     }
     if( !ArmaIntel_listo( oPC, "EVENTO" ) )
@@ -146,7 +147,8 @@ void ArmaIntel_avisos( object oPC, object oArma ) {
                         + " en " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) );
     }
     if( sEventos != "" )
-        ArmaIntel_avisar( oPC, oArma, "EVENTO", "Presiento " + sEventos + "." );
+        ArmaIntel_avisar( oPC, oArma, "EVENTO", ArmaIntel_frase( "Presiento ", "Escucha: corre la voz de ", "Algo grande se mueve. Es " )
+                          + sEventos + "." );
 }
 
 int ArmaIntel_tieneEfecto( object o, int nTipo1, int nTipo2 ) {
@@ -169,7 +171,7 @@ int ArmaIntel_verInvisible( object oPC, object oArma ) {
     while( GetIsObjectValid( o ) ) {
         if( o != oPC && !GetIsDM( o ) && !GetIsDead( o ) && !GetFactionEqual( o, oPC )
             && ArmaIntel_tieneEfecto( o, EFFECT_TYPE_INVISIBILITY, EFFECT_TYPE_IMPROVEDINVISIBILITY ) ) {
-            ArmaIntel_usar( oPC, oArma, "VERINVIS", ArmaIntel_frase( "Hay alguien que no ves. Yo te abro los ojos.", "Alguien se esconde de ti. Míralo bien." ),
+            ArmaIntel_usar( oPC, oArma, "VERINVIS", ArmaIntel_frase( "Hay alguien que no ves. Yo te abro los ojos.", "Alguien se esconde de ti. Míralo bien.", "Aire vacío, dicen tus ojos. Mienten. Mira ahora." ),
                             EffectSeeInvisible(), VFX_IMP_HEAD_MIND, TurnsToSeconds( ArmaIntel_nivelLanzador( oPC ) ) );
             return TRUE;
         }
@@ -189,7 +191,7 @@ int ArmaIntel_clarividencia( object oPC, object oArma ) {
     while( GetIsObjectValid( o ) ) {
         if( o != oPC && !GetIsDM( o ) && !GetIsDead( o ) && !GetFactionEqual( o, oPC )
             && GetStealthMode( o ) == STEALTH_MODE_ACTIVATED && !GetObjectSeen( o, oPC ) ) {
-            ArmaIntel_usar( oPC, oArma, "CLARI", ArmaIntel_frase( "Hay alguien por aquí. ¡Avíspate!", "No estamos solos. Espabila, que te presto mis sentidos." ),
+            ArmaIntel_usar( oPC, oArma, "CLARI", ArmaIntel_frase( "Hay alguien por aquí. ¡Avíspate!", "No estamos solos. Espabila, que te presto mis sentidos.", "Oigo pasos que no quieren ser oídos. Atento." ),
                             EffectLinkEffects( EffectSkillIncrease( SKILL_LISTEN, 10 ), EffectSkillIncrease( SKILL_SPOT, 10 ) ),
                             VFX_IMP_HEAD_MIND, TurnsToSeconds( ArmaIntel_nivelLanzador( oPC ) ) );
             return TRUE;
@@ -213,7 +215,7 @@ int ArmaIntel_desarmar( object oPC, object oArma ) {
         return FALSE;
     SetTrapDisabled( oTrampa );
     ArmaIntel_avisar( oPC, oArma, "TRAMPA",
-                      ArmaIntel_frase( "Quieto. Había una trampa; ya no muerde.", "Cuidado donde pisas... Listo, la desarmé." ) );
+                      ArmaIntel_frase( "Quieto. Había una trampa; ya no muerde.", "Cuidado donde pisas... Listo, la desarmé.", "Alguien quería verte saltar por los aires. Ya no." ) );
     return TRUE;
 }
 
@@ -244,7 +246,7 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     if( nNivel >= 3 && GetIsObjectValid( oArea ) && oArea != GetLocalObject( oPC, "RDOarmaArea" ) ) {
         SetLocalObject( oPC, "RDOarmaArea", oArea );
         if( GetLocalInt( oArea, "Cr" ) > 0 && ArmaIntel_listo( oPC, "MEJORA" ) ) {
-            ArmaIntel_usar( oPC, oArma, "MEJORA", ArmaIntel_frase( "Comienza la aventura. Toma mi fuerza.", "Aquí empieza lo bueno. No me hagas quedar mal." ),
+            ArmaIntel_usar( oPC, oArma, "MEJORA", ArmaIntel_frase( "Comienza la aventura. Toma mi fuerza.", "Aquí empieza lo bueno. No me hagas quedar mal.", "Huele a peligro. Vas a necesitar esto." ),
                             EffectAbilityIncrease( ArmaIntel_mejorBono( oPC, oArma ), 4 ), VFX_IMP_IMPROVE_ABILITY_SCORE, fDura );
             return;
         }
@@ -265,13 +267,13 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     }
 
     if( nVida <= 30 && ArmaIntel_listo( oPC, "INVIS" ) ) {
-        ArmaIntel_usar( oPC, oArma, "INVIS", ArmaIntel_frase( "No, yo te cubro. Ahora no te ven.", "Desaparece. Ya me encargo de que no te encuentren." ),
+        ArmaIntel_usar( oPC, oArma, "INVIS", ArmaIntel_frase( "No, yo te cubro. Ahora no te ven.", "Desaparece. Ya me encargo de que no te encuentren.", "Silencio. Que te busquen en el aire." ),
                         EffectInvisibility( nNivel >= 3 ? INVISIBILITY_TYPE_IMPROVED : INVISIBILITY_TYPE_NORMAL ),
                         VFX_IMP_HEAD_MIND, fDura );
         return;
     }
     if( nNivel >= 3 && nVida <= 50 && ArmaIntel_listo( oPC, "PIEL" ) ) {
-        ArmaIntel_usar( oPC, oArma, "PIEL", ArmaIntel_frase( "No pienso perder a mi portador. ¡Piel de piedra!", "Aguanta, que te endurezco el pellejo." ),
+        ArmaIntel_usar( oPC, oArma, "PIEL", ArmaIntel_frase( "No pienso perder a mi portador. ¡Piel de piedra!", "Aguanta, que te endurezco el pellejo.", "Que se rompan los dientes contra tu piel." ),
             EffectLinkEffects( EffectDamageReduction( 10, DAMAGE_POWER_PLUS_FIVE, ArmaIntel_nivelLanzador( oPC, 15 ) * 10 ),
                                EffectVisualEffect( VFX_DUR_PROT_STONESKIN ) ),
             VFX_IMP_POLYMORPH, fDura );
@@ -290,6 +292,6 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     // Más fuerte: su VD (o su nivel, si es otro jugador) supera el nivel del portador
     float fRival = GetIsPC( oRival ) ? IntToFloat( GetHitDice( oRival ) ) : GetChallengeRating( oRival );
     if( fRival > IntToFloat( GetHitDice( oPC ) ) )
-        ArmaIntel_usar( oPC, oArma, "CELERIDAD", ArmaIntel_frase( "Eres demasiado lento para ese rival. Yo te ayudo.", "Muévete conmigo. Más rápido." ),
+        ArmaIntel_usar( oPC, oArma, "CELERIDAD", ArmaIntel_frase( "Eres demasiado lento para ese rival. Yo te ayudo.", "Muévete conmigo. Más rápido.", "Ese es más grande que tú. Sé más veloz." ),
                         EffectHaste(), VFX_IMP_HASTE, fDura );
 }

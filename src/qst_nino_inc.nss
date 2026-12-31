@@ -655,7 +655,10 @@ void NIN_senales( object nino ) {
             // (12/2026) el arma inteligente equipada hace de Detectar el mal (rdo_arma_intel pone la marca)
             if( !GetLocalInt( nino, sK ) && GetLocalInt( c, "RDOarmaIntel" ) && GetDistanceBetween( c, nino ) < 10.0 ) {
                 SetLocalInt( nino, sK, TRUE );
-                string sAviso = "Tu arma murmura: hay algo raro ahí... es " + NIN_ref( nino ) + ". Quizá deberías hablarle.";
+                int nAl = Random( 3 );
+                string sAviso = "Tu arma murmura: " + ( nAl == 0 ? "hay algo raro ahí... es " + NIN_ref( nino )
+                    : ( nAl == 1 ? "no te fíes de " + NIN_ref( nino ) + ", hay algo detrás de esos ojos"
+                                 : "esa vocecita no me convence. Mira bien a " + NIN_ref( nino ) ) ) + ". Quizá deberías hablarle.";
                 FloatingTextStringOnCreature( sAviso, c, FALSE );
                 SendMessageToPC( c, sAviso );
             }
