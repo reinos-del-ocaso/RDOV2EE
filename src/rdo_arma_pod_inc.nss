@@ -91,14 +91,11 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     float fDura = RoundsToSeconds( ArmaIntel_nivelLanzador( oPC ) );
 
     // Un solo poder por asalto (este latido corre cada 6 s): después de usar uno se sale.
-    // En este orden: piel pétrea al 50%, invisibilidad al 30% y curar al 20%. La vida se mira antes de curar.
+    // Primero lo más urgente (el umbral más bajo): curar al 20%, invisibilidad al 30% y piel pétrea al 50%.
     int nVida = GetCurrentHitPoints( oPC ) * 100 / GetMaxHitPoints( oPC );
 
-    if( nNivel >= 3 && nVida <= 50 && ArmaIntel_listo( oPC, "PIEL" ) ) {
-        ArmaIntel_usar( oPC, oArma, "PIEL", ArmaIntel_frase( "No pienso perder a mi portador. ¡Piel de piedra!", "Aguanta, que te endurezco el pellejo." ),
-            EffectLinkEffects( EffectDamageReduction( 10, DAMAGE_POWER_PLUS_FIVE, ArmaIntel_nivelLanzador( oPC, 15 ) * 10 ),
-                               EffectVisualEffect( VFX_DUR_PROT_STONESKIN ) ),
-            VFX_IMP_POLYMORPH, fDura );
+    if( nNivel >= 3 && nVida <= 20 && ArmaIntel_listo( oPC, "CURAR" ) ) {
+        ArmaIntel_curarEnMasa( oPC, oArma );
         return;
     }
 
@@ -111,8 +108,11 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     if( nNivel < 3 )
         return;
 
-    if( nVida <= 20 && ArmaIntel_listo( oPC, "CURAR" ) ) {
-        ArmaIntel_curarEnMasa( oPC, oArma );
+    if( nVida <= 50 && ArmaIntel_listo( oPC, "PIEL" ) ) {
+        ArmaIntel_usar( oPC, oArma, "PIEL", ArmaIntel_frase( "No pienso perder a mi portador. ¡Piel de piedra!", "Aguanta, que te endurezco el pellejo." ),
+            EffectLinkEffects( EffectDamageReduction( 10, DAMAGE_POWER_PLUS_FIVE, ArmaIntel_nivelLanzador( oPC, 15 ) * 10 ),
+                               EffectVisualEffect( VFX_DUR_PROT_STONESKIN ) ),
+            VFX_IMP_POLYMORPH, fDura );
         return;
     }
 
