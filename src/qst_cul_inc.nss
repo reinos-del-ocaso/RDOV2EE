@@ -704,6 +704,18 @@ void CUL_alimentar( object h, location l ) {
     AssignCommand( p, DelayCommand( 1.0, SpeakString( "*El portal coge fuerzas.*" ) ) );
 }
 
+// el portal tira de los vivos y se limpia el infierno
+void CUL_infExpulsar( object h ) {
+    CUL_aviso( h, "El portal ruge y empieza a tirar de ti." );
+    object r = GetFirstPC();
+    while( GetIsObjectValid( r ) ) {
+        if( GetArea( r ) == h && !GetIsDead( r ) )
+            ApplyEffectToObject( DURATION_TYPE_TEMPORARY, EffectBeam( VFX_BEAM_EVIL, GetLocalObject( h, "INFportal" ), BODY_NODE_CHEST ), r, 8.0 );
+        r = GetNextPC();
+    }
+    AssignCommand( h, DelayCommand( 8.0, CUL_infFin( h, TRUE ) ) );
+}
+
 void CUL_infPulso( string sId ) {
     object h = OBJECT_SELF;
     if( GetLocalString( h, "INFid" ) != sId )
@@ -733,16 +745,9 @@ void CUL_infPulso( string sId ) {
                 CUL_alimentar( h, l );
         }
     }
-    // (12/2026) un solo límite: no se expulsa por muertes ni por quedar vacío
+    // (12/2026) límite total; antes solo se sale matando la última oleada o por el portal
     if( nSeg >= CUL_LIMITE ) {
-        CUL_aviso( h, "El portal ruge y empieza a tirar de ti." );
-        object r = GetFirstPC();
-        while( GetIsObjectValid( r ) ) {
-            if( GetArea( r ) == h && !GetIsDead( r ) )
-                ApplyEffectToObject( DURATION_TYPE_TEMPORARY, EffectBeam( VFX_BEAM_EVIL, GetLocalObject( h, "INFportal" ), BODY_NODE_CHEST ), r, 8.0 );
-            r = GetNextPC();
-        }
-        AssignCommand( h, DelayCommand( 8.0, CUL_infFin( h, TRUE ) ) );
+        CUL_infExpulsar( h );
         return;
     }
     int n = GetLocalInt( h, "INFoleada" );
@@ -760,6 +765,10 @@ void CUL_infPulso( string sId ) {
                 SetUseableFlag( GetLocalObject( h, "INFportal" ), TRUE );
                 CUL_vfx( VFX_FNF_SUMMON_GATE, GetLocalLocation( h, "INFmedio" ) );
                 CUL_aviso( h, "El portal se estabiliza y se abre del todo. Del otro lado se ve el camino de vuelta, pero todavía se siente calor y algo más se agita dentro." );
+            }
+            if( n >= 5 ) { // cayó la última oleada
+                CUL_infExpulsar( h );
+                return;
             }
         }
         int nLimpia = GetLocalInt( h, "INFlimpia" );
