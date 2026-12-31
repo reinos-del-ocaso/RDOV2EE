@@ -13,6 +13,7 @@
 
 */
 
+#include "rdo_defcast_inc"
 #include "hench_i0_generic"
 #include "hench_i0_equip"
 
@@ -1002,7 +1003,7 @@ void CheckCastingMode(int nSpellLevel, int nSpell)
     int bCurrentDefCastMode = GetActionMode(OBJECT_SELF, ACTION_MODE_DEFENSIVE_CAST);
     int bNewDefCastMode;
 
-    if (!nGlobalMeleeAttackers || GetHasFeat(FEAT_EPIC_IMPROVED_COMBAT_CASTING) ||
+    if (!nGlobalMeleeAttackers || !RDO_esLanzador() || GetHasFeat(FEAT_EPIC_IMPROVED_COMBAT_CASTING) ||
     // shadow spells don't work with defensive casting
         (nSpell >= SPELL_SHADES_SUMMON_SHADOW && nSpell <= SPELL_GREATER_SHADOW_CONJURATION_MINOR_GLOBE))
     {

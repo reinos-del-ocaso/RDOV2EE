@@ -20,5 +20,6 @@ void main() {
     NWNX_Damage_SetAttackEventScript( "rdo_img_atk" ); // Imagen multiple: ataques contra ilusiones
     NWNX_Events_SubscribeEvent( "NWNX_ON_USE_FEAT_BEFORE", "rdo_ev_volar" ); // Volar sin accion
     NWNX_Events_SubscribeEvent( "NWNX_ON_USE_FEAT_BEFORE", "rdo_ev_carga" ); // cargas sin accion
+    NWNX_Events_SubscribeEvent( "NWNX_ON_USE_SKILL_BEFORE", "rdo_ev_prov" ); // Provocar obliga a atacar al que provoca
     NWNX_Events_SubscribeEvent( "NWNX_ON_EXAMINE_OBJECT_BEFORE", "rdo_ev_exam" ); // examinar item virgen -> ventana de identificacion (reemplaza la lupa)
 }

@@ -150,12 +150,67 @@ int IA_puntos( int i, int nCL ) {
     return 9 * ( i + 1 ) / 2 + ( nCL < nTope ? nCL : nTope );
 }
 
+// Mercenarios: RDOmodo (lo pone rdo_ia_hench) 1 = con cuidado, 2 = por defecto, 3 = moderado,
+// 4 = a todo su poder; 0 = no es mercenario. Cuanta mas moderacion, mas pesa gastar.
+
+// cuanto resta usar una ranura: 3 por nivel y 5 mas por cada nivel sobre el 3
+int IA_costoRanura( int nRanura ) {
+    int m = GetLocalInt( OBJECT_SELF, "RDOmodo" );
+    if( m == 4 )
+        return nRanura * 3;
+    int n = nRanura * 3 + ( nRanura > 3 ? ( nRanura - 3 ) * 5 : 0 );
+    return m == 1 ? n * 2 : m == 2 ? n * 3 / 2 : n;
+}
+
+// lo que el resto del grupo le saca en un turno al blanco (rematar es trabajo de ellos); con mas
+// moderacion se confia mas en el grupo
+int IA_aporteGrupo( object o ) {
+    int m = GetLocalInt( OBJECT_SELF, "RDOmodo" );
+    if( !m || m == 4 )
+        return 0;
+    object oAmo = GetMaster();
+    if( !GetIsPC( oAmo ) )
+        return 0;
+    int nSuma = 0, bPJ;
+    for( bPJ = 0; bPJ <= 1; bPJ++ ) {
+        object a = GetFirstFactionMember( oAmo, bPJ );
+        while( GetIsObjectValid( a ) ) {
+            if( a != OBJECT_SELF && !GetIsDead( a ) && GetArea( a ) == GetArea( o ) &&
+                ( GetAttackTarget( a ) == o || GetDistanceBetween( a, o ) <= 3.0 ) )
+                nSuma += IA_ataques( a ) * IA_golpe( a ) / 2; // pega la mitad de las veces
+            a = GetNextFactionMember( oAmo, bPJ );
+        }
+    }
+    return nSuma * ( m == 1 ? 3 : m == 2 ? 2 : 1 ) / 2;
+}
+
+// vida que vale la pena sacarle con un conjuro a un solo blanco
+int IA_vidaUtil( object o ) {
+    int n = GetCurrentHitPoints( o ) - IA_aporteGrupo( o );
+    return n > 0 ? n : 0;
+}
+
+// para un area cuenta el mas sano del monton: que el elegido este por caer no quita los de al lado
+int IA_vidaUtilArea( object o ) {
+    int nMejor = IA_vidaUtil( o ), i;
+    if( !GetLocalInt( OBJECT_SELF, "RDOmodo" ) )
+        return nMejor;
+    for( i = 1; i <= 6; i++ ) {
+        object e = GetNearestCreature( CREATURE_TYPE_IS_ALIVE, TRUE, o, i );
+        if( !GetIsObjectValid( e ) || GetDistanceBetween( o, e ) > 5.0 )
+            break;
+        if( GetIsEnemy( e ) && IA_vidaUtil( e ) > nMejor )
+            nMejor = IA_vidaUtil( e );
+    }
+    return nMejor;
+}
+
 // como ataque sobre el enemigo: infligir a los vivos, curar a los no muertos. Toque (3 de 4) y salvando hace la mitad.
 void IA_toque( object o, int nEscudo ) {
     if( IA_constructo( o ) )
         return;
     int bNoMuerto = IA_noMuerto( o );
-    int nCL = GetHitDice( OBJECT_SELF ), nVida = GetCurrentHitPoints( o ), i;
+    int nCL = GetHitDice( OBJECT_SELF ), nVida = IA_vidaUtil( o ), i;
     int nMod = GetLocalInt( OBJECT_SELF, "RDOiaMod" );
     for( i = 0; i < 5; i++ ) {
         int nNivel = i == 4 ? 6 : i + 1;
@@ -165,52 +220,64 @@ void IA_toque( object o, int nEscudo ) {
         nFalla = nFalla < 5 ? 5 : nFalla > 95 ? 95 : nFalla;
         int nDano = i == 4 ? ( 10 * nCL < 150 ? 10 * nCL : 150 ) : IA_puntos( i, nCL );
         nDano = nDano * ( 100 + nFalla ) / 200;
-        if( nDano > nVida )
-            nDano = nVida;
-        IA_proponer( bNoMuerto ? IA_conjuroCura( i ) : IA_conjuroInfligir( i ), o, nDano * 3 / 4 - nNivel * 3 );
+        int nSobra = nDano > nVida ? nDano - nVida : 0; // sobrematar resta
+        nDano -= nSobra;
+        IA_proponer( bNoMuerto ? IA_conjuroCura( i ) : IA_conjuroInfligir( i ), o, ( nDano * 3 - nSobra ) / 4 - nNivel * 3 );
     }
 }
 
 // curar y sacar estados pesan como el resto: lo que se recupera (el doble si esta por caer) o los turnos que se
 // devuelven. Vale tambien con alguien encima.
+// Lo que vale curar con i: lo que se recupera (el doble si esta por caer), menos la mitad de
+// lo que sobra y el costo del nivel. Sanar cura 10 por nivel: con poco dano sale negativo.
+int IA_valorCura( int i, int nCL, int nFalta, int nPeso ) {
+    int nCura = i == 4 ? ( 10 * nCL < 150 ? 10 * nCL : 150 ) : IA_puntos( i, nCL );
+    int nSobra = nCura > nFalta ? nCura - nFalta : 0;
+    return ( nCura - nSobra ) * nPeso - nSobra / 2 - ( i + 1 ) * 2;
+}
+
+// Propone curas y quita estados de un aliado (nUmbral 3 = recien con un tercio de la vida perdido)
+void IA_curarA( object o, int nCL, int nUmbral ) {
+    int nFalta = GetMaxHitPoints( o ) - GetCurrentHitPoints( o );
+    if( nFalta * nUmbral > GetMaxHitPoints( o ) && !IA_constructo( o ) ) { // perdio mas de 1/nUmbral
+        int bNoMuerto = IA_noMuerto( o ); // a un aliado no muerto se lo sana infligiendo
+        int nPeso = GetCurrentHitPoints( o ) * 10 < GetMaxHitPoints( o ) * 3 ? 2 : 1;
+        int i;
+        for( i = 0; i < 5; i++ ) {
+            IA_proponer( bNoMuerto ? IA_conjuroInfligir( i ) : IA_conjuroCura( i ), o,
+                         IA_valorCura( i, nCL, nFalta, nPeso ) );
+        }
+        if( bNoMuerto )
+            IA_proponer( SPELL_NEGATIVE_ENERGY_RAY, o, ( nFalta < 3 * nCL ? nFalta : 3 * nCL ) * nPeso - 3 );
+    }
+    // estados: lo que ese deja de pegar en unos 3 turnos, mas un fijo por dejarlo indefenso
+    int nVuelve = IA_ataques( o ) * IA_golpe( o ) * 3 / 2 + 10;
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        int t = GetEffectType( e );
+        if( t == EFFECT_TYPE_PARALYZE )
+            IA_proponer( SPELL_REMOVE_PARALYSIS, o, nVuelve * 2 );
+        else if( t == EFFECT_TYPE_BLINDNESS )
+            IA_proponer( SPELL_REMOVE_BLINDNESS_AND_DEAFNESS, o, nVuelve );
+        else if( t == EFFECT_TYPE_FRIGHTENED )
+            IA_proponer( SPELL_REMOVE_FEAR, o, nVuelve );
+        else if( t == EFFECT_TYPE_POISON )
+            IA_proponer( SPELL_NEUTRALIZE_POISON, o, nVuelve / 2 );
+        else if( t == EFFECT_TYPE_DISEASE )
+            IA_proponer( SPELL_REMOVE_DISEASE, o, nVuelve / 3 );
+        else if( t == EFFECT_TYPE_NEGATIVELEVEL || t == EFFECT_TYPE_ABILITY_DECREASE )
+            IA_proponer( SPELL_RESTORATION, o, nVuelve / 2 );
+        e = GetNextEffect( o );
+    }
+}
+
 void IA_curas() {
     int nCL = GetHitDice( OBJECT_SELF ), n;
     for( n = 0; n <= 5; n++ ) {
         object o = n ? GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_FRIEND, OBJECT_SELF, n ) : OBJECT_SELF;
         if( !GetIsObjectValid( o ) || ( n && GetDistanceToObject( o ) > 15.0 ) )
             break;
-        int nFalta = GetMaxHitPoints( o ) - GetCurrentHitPoints( o );
-        if( nFalta * 3 > GetMaxHitPoints( o ) && !IA_constructo( o ) ) { // recien con un tercio perdido
-            int bNoMuerto = IA_noMuerto( o ); // a un aliado no muerto se lo sana infligiendo
-            int nPeso = GetCurrentHitPoints( o ) * 10 < GetMaxHitPoints( o ) * 3 ? 2 : 1;
-            int i;
-            for( i = 0; i < 5; i++ ) {
-                int nCura = i == 4 ? nFalta : IA_puntos( i, nCL );
-                IA_proponer( bNoMuerto ? IA_conjuroInfligir( i ) : IA_conjuroCura( i ), o,
-                             ( nCura < nFalta ? nCura : nFalta ) * nPeso - ( i + 1 ) * 2 );
-            }
-            if( bNoMuerto )
-                IA_proponer( SPELL_NEGATIVE_ENERGY_RAY, o, ( nFalta < 3 * nCL ? nFalta : 3 * nCL ) * nPeso - 3 );
-        }
-        // estados: lo que ese deja de pegar en unos 3 turnos, mas un fijo por dejarlo indefenso
-        int nVuelve = IA_ataques( o ) * IA_golpe( o ) * 3 / 2 + 10;
-        effect e = GetFirstEffect( o );
-        while( GetIsEffectValid( e ) ) {
-            int t = GetEffectType( e );
-            if( t == EFFECT_TYPE_PARALYZE )
-                IA_proponer( SPELL_REMOVE_PARALYSIS, o, nVuelve * 2 );
-            else if( t == EFFECT_TYPE_BLINDNESS )
-                IA_proponer( SPELL_REMOVE_BLINDNESS_AND_DEAFNESS, o, nVuelve );
-            else if( t == EFFECT_TYPE_FRIGHTENED )
-                IA_proponer( SPELL_REMOVE_FEAR, o, nVuelve );
-            else if( t == EFFECT_TYPE_POISON )
-                IA_proponer( SPELL_NEUTRALIZE_POISON, o, nVuelve / 2 );
-            else if( t == EFFECT_TYPE_DISEASE )
-                IA_proponer( SPELL_REMOVE_DISEASE, o, nVuelve / 3 );
-            else if( t == EFFECT_TYPE_NEGATIVELEVEL || t == EFFECT_TYPE_ABILITY_DECREASE )
-                IA_proponer( SPELL_RESTORATION, o, nVuelve / 2 );
-            e = GetNextEffect( o );
-        }
+        IA_curarA( o, nCL, 3 );
     }
 }
 
@@ -271,11 +338,13 @@ void IA_apoyo() {
 // deja en gHechizo el ataque que mas vale (o -1) y devuelve cuanto vale; nEscudo = nivel de conjuro que o absorbe
 int IA_mejor( object o, int nPiso, int nEscudo ) {
     gHechizo = -1; // sin conjuros de ataque no queda el 0, que es un conjuro
+    gMeta = 0;
     string s = GetLocalString( OBJECT_SELF, "RDOiaConj" ); // cargado al aparecer
     int p = FindSubString( s, "," );
     if( p <= 0 )
         return nPiso;
-    int nHD = GetHitDice( OBJECT_SELF ), nVida = GetCurrentHitPoints( o ), nGrupo = IA_grupo( o );
+    int nHD = GetHitDice( OBJECT_SELF ), nGrupo = IA_grupo( o );
+    int nUno = IA_vidaUtil( o ), nMonton = IA_vidaUtilArea( o );
     int nMod = GetLocalInt( OBJECT_SELF, "RDOiaMod" );
     int nMejor = -1, nValorMejor = nPiso;
     while( p > 0 ) {
@@ -297,15 +366,31 @@ int IA_mejor( object o, int nPiso, int nEscudo ) {
             nFalla = ( 9 + gNivel + nMod - nSalva ) * 5;
             nFalla = nFalla < 5 ? 5 : nFalla > 95 ? 95 : nFalla;
         }
-        int nDano = ( gDano10 * ( nHD < gTope ? nHD : gTope ) + gFijo10 ) / 10;
-        nDano = nDano * ( 100 + nFalla ) / 200; // salvando hace la mitad
-        if( nDano > nVida )
-            nDano = nVida;
-        int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - gNivel * 3;
-        nValor = IA_rebaja( nValor, nSpell, o ) * ( 85 + Random( 31 ) ) / 100;
-        if( nValor > nValorMejor ) {
-            nValorMejor = nValor;
-            nMejor = nSpell;
+        int nBase = ( gDano10 * ( nHD < gTope ? nHD : gTope ) + gFijo10 ) / 10;
+        int nAzar = 85 + Random( 31 ); // el mismo para la version normal y la potenciada
+        int nClasePot = nBase ? IA_claseQuePotencia( gNivel ) : 0;
+        int bPot;
+        for( bPot = 0; bPot <= ( nClasePot != 0 ); bPot++ ) {
+            int nDano = bPot ? nBase * 3 / 2 : nBase;
+            nDano = nDano * ( 100 + nFalla ) / 200; // salvando hace la mitad
+            int nVida = gArea ? nMonton : nUno;
+            int nSobra = nDano > nVida ? nDano - nVida : 0; // sobrematar resta
+            nDano -= nSobra;
+            if( gArea ) // en un area lo que sobra en uno le sirve contra los otros
+                nSobra = 0;
+            // las ranuras altas se cuidan (IA_costoRanura)
+            int nRanura = gNivel + 2 * bPot;
+            int nValor = ( nDano + IA_valorEstado( o ) * nFalla / 100 ) * nCuantos / 2 - nSobra / 4 - IA_costoRanura( nRanura );
+            if( gArea && nCuantos <= 2 ) // un area sobre uno solo se desperdicia: la ranura pesa doble
+                nValor -= GetLocalInt( OBJECT_SELF, "RDOmodo" ) == 4 ? 0 : IA_costoRanura( nRanura );
+            nValor = IA_rebaja( nValor, nSpell, o ) * nAzar / 100;
+            if( nValor > nValorMejor ) {
+                nValorMejor = nValor;
+                nMejor = nSpell;
+                gMeta = bPot ? METAMAGIC_EMPOWER : 0;
+                gMetaClase = nClasePot;
+                gMetaRanura = gNivel + 2;
+            }
         }
     }
     gHechizo = nMejor;

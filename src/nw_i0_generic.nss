@@ -105,6 +105,7 @@
 //#include "x0_i0_walkway"   - include in x0_i0_anims
 #include "x0_i0_behavior"
 #include "x0_i0_anims"
+#include "rdo_prov_inc"
 
 
 /**********************************************************************
@@ -718,6 +719,10 @@ void DetermineCombatRound(object oIntruder = OBJECT_INVALID, int nAI_Difficulty 
     // ********************************
     // * DetermineCombatRound: ACTIONS
     // ********************************
+
+    // RDO: provocado, su blanco es el que lo provoco (ver rdo_prov_inc)
+    if(GetIsObjectValid(RDO_provocador(OBJECT_SELF)))
+        oIntruder = RDO_provocador(OBJECT_SELF);
 
     if(GetIsObjectValid(oIntruder))
     {

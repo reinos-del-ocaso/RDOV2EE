@@ -3,6 +3,7 @@
 
 #include "prc_inc_function"
 #include "inc_nwnx_funcs"
+#include "rdo_forma_inc"
 
 //:: Test Void
 //void main (){}
@@ -106,6 +107,15 @@ struct _prc_inc_ability_info_struct _prc_inc_shifter_GetAbilityInfo(object oTemp
     rInfoStruct.nTemplateSTR = GetAbilityScore(oTemplate, ABILITY_STRENGTH, TRUE);
     rInfoStruct.nTemplateDEX = GetAbilityScore(oTemplate, ABILITY_DEXTERITY, TRUE);
     rInfoStruct.nTemplateCON = GetAbilityScore(oTemplate, ABILITY_CONSTITUTION, TRUE);
+    // RDO: de un humanoide solo se toman los modificadores raciales
+    struct RDO_forma rForma = RDO_formaDe(oTemplate);
+    if(rForma.bHumanoide)
+    {
+        struct RDO_forma rPropia = RDO_formaRacial(GetRacialType(oShifter));
+        rInfoStruct.nTemplateSTR = GetAbilityScore(oShifter, ABILITY_STRENGTH, TRUE) - rPropia.nFue + rForma.nFue;
+        rInfoStruct.nTemplateDEX = GetAbilityScore(oShifter, ABILITY_DEXTERITY, TRUE) - rPropia.nDes + rForma.nDes;
+        rInfoStruct.nTemplateCON = GetAbilityScore(oShifter, ABILITY_CONSTITUTION, TRUE) - rPropia.nCon + rForma.nCon;
+    }
     //TODO: merge in "Ability Bonus: Strength" from item property from template hide here (not too important, as not many templates use this)
     //TODO: merge in "Ability Bonus: Dexterity" from item property from template hide here (not too important, as not many templates use this)
     //TODO: merge in "Ability Bonus: Constitution" from item property from template hide here (not too important, as not many templates use this)
@@ -407,6 +417,10 @@ int _prc_inc_shifting_GetIsCreatureHarmless(object oTemplate)
 
 int _prc_inc_shifting_CharacterLevelRequirement(object oTemplate)
 {
+    // RDO: un humanoide pide nivel 1, tenga las clases que tenga la plantilla
+    struct RDO_forma rForma = RDO_formaDe(oTemplate);
+    if(rForma.bHumanoide)
+        return 1;
     return GetPRCSwitch(PNP_SHFT_USECR) ? FloatToInt(GetChallengeRating(oTemplate)) : GetHitDice(oTemplate);
 }
 
