@@ -12,9 +12,9 @@
 
 const int ARMA_INTEL_RECARGA = 1800;     // segundos
 
-// Nivel de lanzador del arma: nivel del portador - 10 + su nivel de fama (mínimo 1); el tope es el del conjuro en las reglas
+// Nivel de lanzador del arma: el nivel de fama del portador (mínimo 1); el tope es el del conjuro en las reglas
 int ArmaIntel_nivelLanzador( object oPC, int nTope = 40 ) {
-    int n = GetHitDice( oPC ) - 10 + QST_nivelFama( QST_getFama( oPC ) );
+    int n = QST_nivelFama( QST_getFama( oPC ) );
     if( n < 1 )
         n = 1;
     return n < nTope ? n : nTope;
