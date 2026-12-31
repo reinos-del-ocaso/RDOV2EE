@@ -22,4 +22,5 @@ void main() {
     AMB_onEnter( OBJECT_SELF, pc ); // (12/2026) mercader ambulante (qst_amb_inc); no sale si ya aparecio el nino
     ASE_onEnter( OBJECT_SELF, pc ); // (12/2026) mercenario herido entre bandidos (qst_ase_inc), en mapas que no son ruta
     MER_onEnter( OBJECT_SELF, pc ); // (12/2026) grupo de mercenarios (qst_mer_inc), en mapas que no son ruta
+    CUL_onEnter( OBJECT_SELF, pc ); // (12/2026) ritual de los sectarios (qst_cul_inc), mapas exteriores
 }

@@ -1,4 +1,4 @@
-# Arreglos de criaturas (rs_ade.nss) - generado de bbd39cc4
+# Arreglos de criaturas (rs_ade.nss) - generado de 5c55c843
 
 Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ver references/rs-sge.md.
 
@@ -122,8 +122,8 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Celestial_Eladrin_getVariado` | 2187 | 7,10,14 | 6 | rs_ade |
 | `ADE_Celestial_Guard_get` | 2204 | 4,5,6,7,12 | 9 | rs_ade |
 | `ADE_Celestial_Half_get` | 2223 | 11 | 2 | rs_ade |
-| `ADE_Demon_Abisai_get` | 2235 | 5,6,7,8,9,10 | 6 | rs_ade, sgecriptas, sgediablos |
-| `ADE_Planar_Demon_get` | 2252 | 2,5,6,8,9,10,13,17,18,20 | 11 | rs_ade, sgecryptboss, sgedemonios |
+| `ADE_Demon_Abisai_get` | 2235 | 5,6,7,8,9,10 | 6 | qst_cul_spawn, rs_ade, sgecriptas, sgediablos |
+| `ADE_Planar_Demon_get` | 2252 | 2,5,6,8,9,10,13,17,18,20 | 11 | qst_cul_spawn, rs_ade, sgecryptboss, sgedemonios |
 | `ADE_Planar_Devil_get` | 2273 | 2,3,7,9,10,11,12,13,15,16,18 | 11 | rs_ade, sgecryptboss, sgediablos |
 | `ADE_Planar_Djinn_getVariado` | 2294 | 3,5,8 | 4 | rs_ade |
 | `ADE_Planar_Formicida_getMelee` | 2323 | 1,2,3,5,7,9,10,12,14,15,17 | 11 | rs_ade, rs_fge_inc, sgedungeonwild |
@@ -142,7 +142,7 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Benzor_Trommel_getVariado` | 2524 | 7,8,9,15 | 6 | rs_ade, sgetrommel |
 | `ADE_Merc_HuBarb_get` | 2544 | 3,5,7,9,12,14,17 | 14 | rs_ade, rs_fge_inc |
 | `ADE_Merc_HuFight_get` | 2567 | 3,5,7,10,12,15,18 | 14 | qst_ase_band, qst_car_spawn, rs_ade, rs_fge_inc |
-| `ADE_Merc_HuSorc_get` | 2590 | 3,5,7,9,12,14,16 | 14 | qst_ase_band, qst_car_spawn, rs_ade, rs_fge_inc |
+| `ADE_Merc_HuSorc_get` | 2590 | 3,5,7,9,12,14,16 | 14 | qst_ase_band, qst_car_spawn, qst_cul_spawn, rs_ade, rs_fge_inc |
 | `ADE_Merc_HuRogue_get` | 2613 | 3,5,7,9,11,13,16 | 28 | qst_ase_band, qst_car_spawn, rs_ade, rs_fge_inc |
 | `ADE_Halflings_Fighter_getMelee` | 2650 | 3,5,7,10,12,15,18 | 14 | rs_ade |
 | `ADE_Merc_HOrcBarbarians_get` | 2673 | 4,6,8,10,13,16,18 | 28 | rs_ade, rs_fge_inc |

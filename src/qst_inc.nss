@@ -202,6 +202,7 @@ void MER_hablar( object pc, object npc ); // qst_mer_inc
 void ASE_hablar( object pc, object npc ); // (12/2026) mercenario herido (qst_ase_inc)
 void PER_latido( object pc ); // (12/2026) perro perdido (qst_per_inc)
 void TES_latido( object pc ); // (12/2026) mapa del tesoro (qst_tes_inc)
+void CUL_latido( object pc ); // (12/2026) ritual de los sectarios (qst_cul_inc)
 void TES_hablarBandido( object pc, object b );
 void TES_onNui( object pc, object npc, string sElem );
 void PER_comentar( object npc, object pc );
@@ -2157,6 +2158,7 @@ void QST_heartbeatPJ( object pc ) {
     QST_revelarJefe( pc ); // (12/2026) respaldo de qst_jefe_enter (jefe oculto de la mision)
     PER_latido( pc ); // (12/2026) perro perdido
     TES_latido( pc ); // (12/2026) mapa del tesoro
+    CUL_latido( pc ); // (12/2026) ritual de los sectarios
     // cada 5 pulsos (30 s)
     int nTick = GetLocalInt( pc, "QSTtick" ) + 1;
     if( nTick >= 5 ) nTick = 0;
@@ -3924,3 +3926,4 @@ int QST_regatear( object pc, int nOpcion, int nCd, int nPremio ) {
 #include "qst_enc_inc" // (12/2026) encargos del tablon: cargar mercancias
 #include "qst_per_inc" // (12/2026) el perro perdido
 #include "qst_tes_inc" // (12/2026) el mapa del tesoro
+#include "qst_cul_inc" // (12/2026) el ritual de los sectarios

@@ -2,5 +2,6 @@
 #include "qst_inc"
 
 void main() {
-    TES_caida( OBJECT_SELF );
+    if( !GetLocalInt( OBJECT_SELF, "SPCsinBotin" ) && !GetLocalInt( OBJECT_SELF, "CULbicho" ) )
+        TES_caida( OBJECT_SELF );
 }

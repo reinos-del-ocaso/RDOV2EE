@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de bbd39cc4; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 5c55c843; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (122 lineas)
 incluye: ips_property_inc, rdo_arma_pod_inc, pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, rdo_hench_inc, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, rdo_clima_inc, qst_inc
@@ -52,7 +52,7 @@ consts: Mod_IS_PC_INITIALIZED_REF_PREFIX, Mod_GATE_WAYPOINT_TAG, Mod_BASE_VARA_C
 _onItemAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScrptName: x2_mod_def_aqu_
 incluye: x2_inc_switches, cib_frente, invred_inc, muerte_inc, ips_pj_inc, store_inc, inventario_inc, mercenario_inc
 
-## mod_onactivate.nss (345 lineas)
+## mod_onactivate.nss (349 lineas)
 _Put into: OnItemActivate Event_
 incluye: rdo_runa_inc, x2_inc_switches, vendas_inc, rs_dmc_onactivat, cib_oro, ips_inc, vnnpc_inc, scanner, deity_onload, drogas_inc, horses_inc, fuw_inc, rcw_inc, xpw_inc, deadmagic_inc, clericctrl_inc, carpas_inc, mensajeria_inc, dmspy_inc, volumectrl_inc, torreorvin_inc, seguridad_inc
 - L38 `void main()`

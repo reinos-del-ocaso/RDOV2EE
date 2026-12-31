@@ -65,6 +65,10 @@ void main()
     }
     else if(activatedItemTag == "meditar")
         ExecuteScript("meditar", itemActivator);
+    else if( activatedItemResRef == "amuleto_culto" ) { // (12/2026) amuleto del culto (qst_cul_inc)
+        SetLocalObject( itemActivator, "CULamu", GetItemActivated() );
+        ExecuteScript( "qst_cul_leer", itemActivator );
+    }
     else if( activatedItemResRef == "mapa_tesoro" ) { // (12/2026) mapa del tesoro (qst_tes_inc)
         SetLocalObject( itemActivator, "TESitem", GetItemActivated() );
         ExecuteScript( "qst_tes_usar", itemActivator );

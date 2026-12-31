@@ -4,6 +4,13 @@
 #include "x2_inc_switches"
 #include "infamia_inc"
 void main() {
+    // (12/2026) sectarios del ritual (qst_cul_inc): el lanzamiento es real (se puede contrarrestar) pero no hace nada
+    if( GetLocalInt( OBJECT_SELF, "CULsectario" ) ) {
+        SetLocalInt( OBJECT_SELF, "CULlanzo", TRUE );
+        SetModuleOverrideSpellScriptFinished();
+        SetExecutedScriptReturnValue( X2_EXECUTE_SCRIPT_END );
+        return;
+    }
     Troll_onSpellHook();
     INF_anotarConjuro(); // (12/2026) muertes por accidente con conjuros de area
     ExecuteScript("rdo_ia_zona", OBJECT_SELF); // (12/2026) la IA aprende donde no meterse
