@@ -477,6 +477,37 @@ void QST_msjArrestar( object real, object impostor ) {
     AssignCommand( impostor, DelayCommand( 7.0, QST_msjRetirar( impostor ) ) );
 }
 
+// (12/2026) El jefe de la emboscada provoca al PJ por su nombre, una frase cada 9 s y en orden, hasta que empieza la pelea.
+void QST_msjProvocar( object area, object pc );
+void QST_msjProvocar( object area, object pc ) {
+    object jefe = GetLocalObject( area, "QSTjefe" );
+    if( !GetIsObjectValid( jefe ) || GetIsDead( jefe ) || GetArea( jefe ) != area || GetLocalInt( jefe, "QSTmsjCallado" ) )
+        return;
+    if( GetIsInCombat( jefe ) || GetIsInCombat( pc ) ) {
+        SetLocalInt( jefe, "QSTmsjCallado", TRUE );
+        return;
+    }
+    int nPulso = GetLocalInt( jefe, "QSTmsjPulsos" );
+    SetLocalInt( jefe, "QSTmsjPulsos", nPulso + 1 );
+    if( nPulso % 3 != 0 )
+        return;
+    string sNombre = GetName( pc );
+    string s;
+    switch( ( nPulso / 3 ) % 8 ) {
+        case 0: s = "¡" + sNombre + "! Sabemos que estás por aquí."; break;
+        case 1: s = "No puedes escaparte, " + sNombre + ". Tenemos vigilado el camino."; break;
+        case 2: s = "¿Te escondes, " + sNombre + "? Creía que los mensajeros tenían más agallas."; break;
+        case 3: s = "Entrega la carta, " + sNombre + ", y quizá te dejemos las dos piernas."; break;
+        case 4: s = sNombre + "... cuanto más me hagas buscarte, peor lo vas a pasar."; break;
+        case 5: s = "¡Sal y pelea, " + sNombre + "! ¿O solo sabes correr?"; break;
+        case 6: s = "Dicen que eres alguien importante, " + sNombre + ". Yo solo veo a un cobarde."; break;
+        default: s = "Se me acaba la paciencia, " + sNombre + ". ¡Da la cara!";
+    }
+    AssignCommand( jefe, SpeakString( s ) );
+    if( GetDistanceBetween( jefe, pc ) > 20.0 ) // más lejos no se le oye hablar
+        FloatingTextStringOnCreature( "Oyes gritar a lo lejos: " + s, pc, FALSE );
+}
+
 // Ciclo de la mision (OBJECT_SELF = la placa), cada 3 s: destinatarios y emboscada.
 void QST_msjPulso( string sId ) {
     object holder = OBJECT_SELF;
@@ -486,8 +517,10 @@ void QST_msjPulso( string sId ) {
     object dest = GetLocalObject( holder, "QSTarea" );
     if( GetIsObjectValid( pc ) && !GetIsDead( pc ) ) {
         object area = GetArea( pc );
-        if( GetLocalObject( holder, "QSTmsjJefeArea" ) == area )
+        if( GetLocalObject( holder, "QSTmsjJefeArea" ) == area ) {
             QST_msjCruzarEmboscada( area, pc );
+            QST_msjProvocar( area, pc );
+        }
         if( area == dest && QST_msjTieneCarta( pc ) ) {
             object primero = GetLocalObject( holder, "QSTmsjPrimero" );
             object real = GetLocalObject( holder, "QSTmsjReal" );
