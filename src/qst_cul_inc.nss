@@ -17,6 +17,7 @@ const int    CUL_FALLA   = 10;      // % de que el ritual falle solo
 const float  CUL_RADIO   = 4.0;    // la estrella queda a 7,6 m: dentro del alcance del rayo
 const float  CUL_VER     = 22.0;    // empieza cuando alguien está así de cerca
 const int    CUL_ESPERA  = 8;       // segundos de cántico antes del primer rayo
+const int    CUL_PLAZO_RITUAL = 45; // desde el cántico; si no se completó (dura unos 28 s), mueren
 const int    CUL_RAPIDA  = 60;      // una oleada "rápida" cae antes de esto
 const int    CUL_SIGUE   = 10;      // pausa entre oleadas
 const int    CUL_PLAZO   = 150;     // si no limpian la oleada, llega la siguiente
@@ -282,12 +283,19 @@ void CUL_pulso( string sId ) {
             DelayCommand( 1.0, CUL_pulso( sId ) );
             return;
         }
+        // cualquier cosa que lo haya trabado: no se completó a tiempo
+        if( nFase >= 2 && QST_ahora() > GetLocalInt( area, "CULplazo" ) ) {
+            CUL_fallar( area, OBJECT_INVALID );
+            DelayCommand( 1.0, CUL_pulso( sId ) );
+            return;
+        }
         int t = GetLocalInt( area, "CULt" ) + 1;
         if( nFase == 1 ) {
             object m = GetFirstPC();
             while( GetIsObjectValid( m ) ) {
                 if( GetArea( m ) == area && !GetIsDM( m ) && !GetIsDead( m ) && GetDistanceBetweenLocations( GetLocation( m ), c ) <= CUL_VER ) {
                     SetLocalInt( area, "CULfase", 2 );
+                    SetLocalInt( area, "CULplazo", QST_ahora() + CUL_PLAZO_RITUAL );
                     t = 0;
                     AssignCommand( CUL_sectario( area, 0 ), SpeakString( "*Los encapuchados empiezan un cántico grave, mirando al centro del círculo.*" ) );
                     break;
