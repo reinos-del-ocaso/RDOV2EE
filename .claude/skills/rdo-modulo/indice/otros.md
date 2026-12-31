@@ -1,14 +1,14 @@
-# Indice de `otros` (generado de 4df55bd2; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de bec44aae; regenerar: `python3 -I scripts/rdo.py indice`)
 
-## heartbeat_inc.nss (117 lineas)
-incluye: pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, rdo_clima_inc, qst_inc
-- L25 `void heartbeat_controlVida(object oPC, string sID)`
-- L32 `void heartbeat_controlLugar(object oPC, string sID)`
-- L40 `void heartbeat_aplicarEfectos(object oPC)`
-- L58 `void heartbeat_sangrado(object oPC)`
-- L70 `void heartbeat_controlAlineamientos(object oPC, string sID)`
-- L83 `void heartbeat_adminPcExportation()`
-- L90 `void heartbeat_ejecutar()`
+## heartbeat_inc.nss (122 lineas)
+incluye: ips_property_inc, rdo_arma_pod_inc, pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, rdo_hench_inc, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, rdo_clima_inc, qst_inc
+- L28 `void heartbeat_controlVida(object oPC, string sID)`
+- L35 `void heartbeat_controlLugar(object oPC, string sID)`
+- L43 `void heartbeat_aplicarEfectos(object oPC)`
+- L61 `void heartbeat_sangrado(object oPC)`
+- L73 `void heartbeat_controlAlineamientos(object oPC, string sID)`
+- L86 `void heartbeat_adminPcExportation()`
+- L93 `void heartbeat_ejecutar()`
 
 ## mercenario_inc.nss (437 lineas)
 _Mercenario include | Package: Generador de mercenarios - include | Autor: Inquisidor | Descripcion: Generacion de mercenarios contratables por PJs._
@@ -54,10 +54,10 @@ incluye: x2_inc_switches, cib_frente, invred_inc, muerte_inc, ips_pj_inc, store_
 
 ## mod_onactivate.nss (337 lineas)
 _Put into: OnItemActivate Event_
-incluye: x2_inc_switches, vendas_inc, rs_dmc_onactivat, cib_oro, ips_inc, vnnpc_inc, scanner, deity_onload, drogas_inc, horses_inc, fuw_inc, rcw_inc, xpw_inc, deadmagic_inc, clericctrl_inc, carpas_inc, mensajeria_inc, dmspy_inc, volumectrl_inc, torreorvin_inc, seguridad_inc
-- L37 `void main()`
+incluye: rdo_runa_inc, x2_inc_switches, vendas_inc, rs_dmc_onactivat, cib_oro, ips_inc, vnnpc_inc, scanner, deity_onload, drogas_inc, horses_inc, fuw_inc, rcw_inc, xpw_inc, deadmagic_inc, clericctrl_inc, carpas_inc, mensajeria_inc, dmspy_inc, volumectrl_inc, torreorvin_inc, seguridad_inc
+- L38 `void main()`
 
-## mod_ondeath.nss (84 lineas)
+## mod_ondeath.nss (85 lineas)
 _Zero, te voy a ser sincero. Aun sigue andando mal y estando muy | desordenado el codigo. Tenes que dividir la funcionalidad en partes tales que | la interaccion entre ellas sea minima. | Para este caso hay que separar el sistema de PvP, el sistema de manejo de_
 incluye: matasumon, sacahench, nigromancia_inc, horses_inc, arena, qst_inc, arn_inc
 - L9 `void main()`
@@ -67,18 +67,18 @@ _This script handles the default behavior | that occurs when a player is dying. 
 incluye: prc_feat_const, prc_spell_const, prc_class_const, nw_i0_generic, domains_inc
 - L22 `void main()`
 
-## mod_onenter.nss (548 lineas)
-incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, rdo_dios_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma, rdo_nomileg_inc, rdo_rehacer_inc, rdo_prueba_inc, rdo_nwnx_inc
-- L43 `void main()`
-- L284 `void prepararPersonajeNivel1(object oPC)`
-- L474 `void darVaritas(object oPC)`
+## mod_onenter.nss (555 lineas)
+incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, rdo_dios_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma, rdo_nomileg_inc, rdo_rehacer_inc, rdo_prueba_inc, rdo_nwnx_inc, rdo_marcas_inc
+- L44 `void main()`
+- L291 `void prepararPersonajeNivel1(object oPC)`
+- L481 `void darVaritas(object oPC)`
 
-## mod_onequip.nss (89 lineas)
-incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc, inc_ca_arma
-- L20 `int tieneEfectoPolymorph(object creature)`
-- L30 `void main()`
+## mod_onequip.nss (109 lineas)
+incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc, inc_ca_arma, prc_inc_skin, prc_ipfeat_const
+- L22 `int tieneEfectoPolymorph(object creature)`
+- L32 `void main()`
 
-## mod_onheartbeat.nss (9 lineas)
+## mod_onheartbeat.nss (11 lineas)
 - L5 `void main()`
 
 ## mod_onleave.nss (67 lineas)
@@ -89,37 +89,37 @@ incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc, 
 incluye: deity_eventonlvl, reglasdelacasa, dmfi_voice_inc, rdo_clases_inc
 - L12 `void main()`
 
-## mod_onmoduleload.nss (185 lineas)
+## mod_onmoduleload.nss (186 lineas)
 _Put into: OnModuleLoad Event | This example script demonstrates how to tweak the | behavior of several subsystems in your module. | For more information, please check x2_inc_switches_
 incluye: x2_inc_switches, deity_onload, reglasdelacasa, item_inc, inventario_inc, ips_inc, ra_inc, nwnx_inc, muerte_inc, qst_inc
 - L49 `void main()`
 
-## mod_onplayerchat.nss (155 lineas)
+## mod_onplayerchat.nss (163 lineas)
 _Notas sobre este evento - by dragoncin | La idea de este evento es poder modificar el volumen y el texto de los mensajes | que escriban los jugadores. | Por ende, toda funcion que se ejecute y haga cambios sobre el mensaje debe_
 incluye: rdo_clima_inc, colors_inc, dmfi_voice_inc, volumectrl_inc, dmspy_inc, listener_inc, rdo_nom_ui, rdo_chat_inc
 - L41 `void main()`
-- L120 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
-- L145 `int GetIsOutOfCharacter(struct ChatMessage message)`
-- L150 `struct ChatMessage ColorOOC(struct ChatMessage message)`
+- L128 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
+- L153 `int GetIsOutOfCharacter(struct ChatMessage message)`
+- L158 `struct ChatMessage ColorOOC(struct ChatMessage message)`
 consts: SILENCED_MESSAGE, ASLEEP_MESSAGE, OUT_OF_CHARACTER_TAG
 
-## mod_onrespawn.nss (97 lineas)
+## mod_onrespawn.nss (98 lineas)
 _June 1: moved RestoreEffects into plot include_
 - L16 `void ApplyPenalty(object oDead)`
 - L45 `void ClearArena(object oPC,string sArena)`
 - L82 `void main()`
 
-## mod_onrest.nss (319 lineas)
+## mod_onrest.nss (322 lineas)
 incluye: matasumon, vendas_inc, rs_inc, spc_inc, mod_inc, experience_inc, domains_inc, competencias_inc, reglasdelacasa, time_inc, speed_inc, skills_sinergy, horses_inc, clericctrl_inc, mercenario_inc, inc_bat_hechizos, inc_bat_dotes, qst_inc
 - L23 `void RestMeUp(int initialDamage)`
-- L111 `void doRestingStuff_removePositiveEffects(object creature, object effectCreator)`
-- L148 `int doRestingStuff_isAnyCreatureRestingInArea(object area)`
-- L162 `void doRestingStuff_enterDream()`
-- L177 `void doRestingStuff_monitorCheck(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
-- L188 `void doRestingStuff_monitorSetUp(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
-- L193 `void doRestingStuff_main()`
-- L250 `int RDO_dormirInterrumpido(object oPC)`
-- L275 `void main()`
+- L113 `void doRestingStuff_removePositiveEffects(object creature, object effectCreator)`
+- L150 `int doRestingStuff_isAnyCreatureRestingInArea(object area)`
+- L164 `void doRestingStuff_enterDream()`
+- L179 `void doRestingStuff_monitorCheck(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
+- L190 `void doRestingStuff_monitorSetUp(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
+- L195 `void doRestingStuff_main()`
+- L252 `int RDO_dormirInterrumpido(object oPC)`
+- L277 `void main()`
 consts: doRestingStuff_REST_TIME_PARTITION, RDO_DORMIR_DISTANCIA
 
 ## mod_onunacquire.nss (112 lineas)
@@ -127,7 +127,7 @@ _onItemUnAquire handler | Author: original por Zero. Emprolijado y agregados por
 incluye: x2_inc_switches, cib_frente, ips_pj_inc, invred_inc, inventario_inc, muerte_inc, mercenario_inc
 - L16 `void devolverArmaPerdida(object oArma, object oPJ)`
 
-## mod_onunequip.nss (81 lineas)
+## mod_onunequip.nss (83 lineas)
 _Put into: OnUnEquip Event_
 incluye: x2_inc_switches, inventario_inc, ips_inc, speed_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, inc_ca_arma
 - L24 `void main()`

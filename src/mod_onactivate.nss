@@ -45,7 +45,12 @@ void main()
     string activatedItemResRef = GetResRef( activatedItem );
     int activadorEsDM = GetIsDM( itemActivator );
 
-    if( activatedItemResRef == "vendas" )
+    if( GetItemHasItemProperty( activatedItem, ITEM_PROPERTY_CAST_SPELL ) && IPS_Item_getIsAdept( activatedItem )
+        && IPS_ItemProperty_getDescriptorAt( IPS_ItemProperty_Index_DANCING_WEAPON, activatedItem ) != "" ) { // (12/2026) arma danzante
+        SetLocalObject( itemActivator, "RDOdanzaPedida", activatedItem );
+        ExecuteScript( "rdo_danza", itemActivator );
+    }
+    else if( activatedItemResRef == "vendas" )
         Vendas_onActivate();
 
     else if (activatedItemTag==Horses_TOOL_TAG)

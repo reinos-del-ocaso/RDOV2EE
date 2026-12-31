@@ -27,6 +27,7 @@ const int IPS_FEATURE_ID_MASSIVE_CRITICAL              = 13; // (12/2026)
 const int IPS_FEATURE_ID_VORPAL                        = 14; // (12/2026)
 const int IPS_FEATURE_ID_SPELL_RESISTANCE              = 15; // (12/2026)
 const int IPS_FEATURE_ID_INTELLIGENT_WEAPON             = 16; // (12/2026)
+const int IPS_FEATURE_ID_DANCING_WEAPON                 = 17; // (12/2026)
 const int IPS_FEATURE_ID_EXTRA_SLOTS                    = 85; // (12/2026) conjuros extra, solo anillos
 const int IPS_FEATURE_ID_REGENERATION                   = 12; // (12/2026) regeneracion normal, solo amuletos, anillos y cinturones
 
@@ -586,6 +587,18 @@ struct IPS_FeatureCostParams IPS_Feature_IntelligentWeapon_getCostParams( int ba
         fcp.factor   = IPS_Curva_puntos( 3.0 ) * 1.355;
         fcp.exponent = 0.335;
         fcp.maxLevel = 3;
+    }
+    return fcp;
+}
+
+// (12/2026) Arma danzante: solo armas cuerpo a cuerpo. Vale como un encantamiento +4 de la curva principal (~2.710).
+struct IPS_FeatureCostParams IPS_Feature_DancingWeapon_getCostParams( int baseItemType );
+struct IPS_FeatureCostParams IPS_Feature_DancingWeapon_getCostParams( int baseItemType ) {
+    struct IPS_FeatureCostParams fcp;
+    if( Get2DAString( "baseitems", "WeaponType", baseItemType ) != "" && Get2DAString( "baseitems", "RangedWeapon", baseItemType ) == "" ) {
+        fcp.factor   = IPS_Curva_puntos( 4.0 );
+        fcp.exponent = 1.0;
+        fcp.maxLevel = 1;
     }
     return fcp;
 }

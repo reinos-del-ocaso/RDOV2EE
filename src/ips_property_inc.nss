@@ -571,6 +571,24 @@ void IPS_ItemProperty_Regeneration_remove( object item, object subject, string p
 }
 
 //- - - - - - - - - - - - - - Arma inteligente y arma danzante (12/2026) - - - - - - - //
+// La danzante reusa la fila 25 del juego base (sin efecto propio) con el texto del TLK, y se suelta con el poder único del arma.
+const int IPS_PROPIEDAD_ARMA_DANZANTE = 25;
+void IPS_ItemProperty_DancingWeapon_apply( object item );
+void IPS_ItemProperty_DancingWeapon_apply( object item ) {
+    AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyCustom( IPS_PROPIEDAD_ARMA_DANZANTE ), item );
+    AddItemProperty( DURATION_TYPE_PERMANENT, ItemPropertyCastSpell( IP_CONST_CASTSPELL_UNIQUE_POWER_SELF_ONLY, IP_CONST_CASTSPELL_NUMUSES_UNLIMITED_USE ), item );
+}
+void IPS_ItemProperty_DancingWeapon_remove( object item );
+void IPS_ItemProperty_DancingWeapon_remove( object item ) {
+    itemproperty ip = GetFirstItemProperty( item );
+    while( GetIsItemPropertyValid( ip ) ) {
+        int nTipo = GetItemPropertyType( ip );
+        if( nTipo == IPS_PROPIEDAD_ARMA_DANZANTE
+            || ( nTipo == ITEM_PROPERTY_CAST_SPELL && GetItemPropertySubType( ip ) == IP_CONST_CASTSPELL_UNIQUE_POWER_SELF_ONLY ) )
+            RemoveItemProperty( item, ip );
+        ip = GetNextItemProperty( item );
+    }
+}
 // Fila de itempropdef.2da en el hak (Tools/prc8/arma_intel.py); sin ese hak la propiedad no se ve, pero el arma funciona.
 const int IPS_PROPIEDAD_ARMA_INTELIGENTE = 200;
 void IPS_ItemProperty_IntelligentWeapon_apply( object item, object subject, string parameters );
@@ -1471,6 +1489,7 @@ void IPS_ItemProperty_apply( string itemProperty, object item, object subject ) 
                  IPS_ItemProperty_IntelligentWeapon_apply( item, subject, parameters );
             break;
         case IPS_ItemProperty_Index_DANCING_WEAPON:
+                 IPS_ItemProperty_DancingWeapon_apply( item );
             break;
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
                  IPS_ItemProperty_MassiveCritical_apply( item, subject, parameters );
@@ -1570,6 +1589,7 @@ void IPS_ItemProperty_remove( string itemProperty, object item, object subject )
                  Item_removeProperty( item, IPS_PROPIEDAD_ARMA_INTELIGENTE, -1 );
             break;
         case IPS_ItemProperty_Index_DANCING_WEAPON:
+                 IPS_ItemProperty_DancingWeapon_remove( item );
             break;
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
                  IPS_ItemProperty_MassiveCritical_remove( item, subject, parameters );

@@ -1,4 +1,4 @@
-# Indice de `sge` (generado de 24686a40; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `sge` (generado de bec44aae; regenerar: `python3 -I scripts/rdo.py indice`)
 
 Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados | lineas
 
@@ -19,7 +19,7 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgebenriverboca`: Rio Benzor, Desembocadura | - | 33l
 - `sgebenrivercr`: Rio Benzor - Puente del Camino del Este | - | 44l
 - `sgebenriverhigh`: Rio Benzor, Entrando al Canion | - | 33l
-- `sgebensewer`: Script Generador de Encuentros - Grupales simples | template author: Inquisidor | script n | Animales_Alimanias_getVariado, Cienos_getVariado, Humanoid_Lizardmen_getMelee, Insect_Spider_getVariado, Insects_Ants_get, Insects_Beetle_getVariado, NPC_Bandits_get | 38l
+- `sgebensewer`: Script Generador de Encuentros - Grupales simples | template author: Inquisidor | script n | Animales_Alimanias_getVariado, Cienos_getVariado, Humanoid_Lizardmen_getMelee, Insect_Spider_getVariado, Insects_Ants_get, Insects_Beetle_getVariado, NPC_Bandits_get | 41l
 - `sgebenshills1`: Benzor South Hills 1 | - | 19l
 - `sgebenshills2`: Benzor South Hills 2 | - | 34l
 - `sgebenshillsman`: Benzor South Hills Manantial Cave (1) | Elemental_Water_getVariado, Humanoid_Minotauro_get, Insects_Ants_get, Pantas_VPygmy_get, Planar_MefitW_getVariado | 36l
@@ -54,7 +54,7 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgecienagas`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | - | 16l
 - `sgecolinas`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: SG | - | 15l
 - `sgecostabenzor`: Costa de Benzor x4; Costa de Ornal x3 | - | 40l
-- `sgecriptas`: Criptas | Demon_Abisai_get, NPC_Bandits_get, NPC_Gypsy_get, Undead_Bodak_getVariado, Undead_Momias_get, Undead_Tumulo_getMelee, Undead_Zombi_getMelee | 57l
+- `sgecriptas`: Criptas | Demon_Abisai_get, NPC_Bandits_get, NPC_Gypsy_getCaster, NPC_Gypsy_getMelee, Undead_Bodak_getVariado, Undead_Momias_get, Undead_Tumulo_getMelee, Undead_Zombi_getMelee | 60l
 - `sgecryptboss`: Script Generador de Encuentros | template author: Inquisidor | script name: sgeCryptBoss | | Planar_Demon_get, Planar_Devil_get | 18l
 - `sgedemonios`: Author: Claude para Reinos del Ocaso (12/2026) | Descripcion: encuentro de demonios (tanar | Planar_Demon_get | 16l
 - `sgedesierto`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
@@ -200,7 +200,3 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgewelfbarbtribe`: Wild Elf Barbarian Tribes exclusivamente | - | 18l
 - `sgeyuanti`:  | Humanoid_YuanTis_getCaster, Humanoid_YuanTis_getMelee | 10l
 - `sgezombi1`: Script Generador de Encuentros - Grupales simples | template author: Inquisidor | script n | Undead_Zombi_getMelee | 14l
-
-## Lanzadores por grupo (12/2026)
-- Usar `RS_generarCaster(datos, lista, fae, prob)` (rs_sgetools), no `RS_generarGrupo`, para la parte de lanzadores: como mucho uno, 50% por defecto (bandidos 35%, jefe de mision 50%, nigromante 100%). El resto lo llenan los de pelea (`1.0 - faeCasters`).
-- (12/2026) `RS_generarGrupo` y `RS_generarGrupoHomogeneo` pueden pasarse de la FAE buscada para completar el grupo, hasta el 120% (`RS_faeMaximoGrupo`).

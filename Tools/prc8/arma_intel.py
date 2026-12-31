@@ -12,6 +12,17 @@ TEXTOS = ['Arma inteligente', 'Nivel 1', 'Nivel 2', 'Nivel 3',
           'El arma piensa, habla y ayuda por sí sola a quien la empuña. Solo se deja empuñar por quien tiene fama suficiente '
           '(nivel de fama 3, 5 y 10 según su nivel). Sus poderes crecen con la fama del portador.']
 
+# Arma danzante: la fila 25 (Dancing_Scimitar) existe en el juego base sin efecto; solo cambia el texto y en qué armas entra
+FILA_DANZA = 25
+TEXTOS_DANZA = ['Arma danzante', 'Al usar su poder el arma se suelta y pelea sola durante 10 asaltos, con el ataque base de quien la soltó.']
+
+def danza_def(b, r):
+    return hue._fila(b, FILA_DANZA, FILA_DANZA, {'name': str(r[0]), 'subtyperesref': '****', 'cost': '0', 'costtableresref': '****',
+                                                 'param1resref': '****', 'gamestrref': str(r[0]), 'description': str(r[1])})
+
+def danza_props(b, r):
+    return hue._fila(b, FILA_DANZA, FILA_DANZA, {'0_melee': '1', '3_staves': '1', 'stringref': str(r[0]), 'label': 'RDO_Arma_Danzante'})
+
 def _fila(b, cambios):
     """Pone la fila FILA; las columnas que no se dan quedan en ****."""
     L, nl = hue._lineas(b)
@@ -70,8 +81,10 @@ def agregar_2da(b, resref, datos):
     return cab + loc + b''.join(claves) + b''.join(lista) + bytes(cuerpo)
 
 if __name__ == '__main__':
-    t, r = hue.tlk(open(sys.argv[2], 'rb').read(), TEXTOS)
-    h = hue.hak(open(sys.argv[1], 'rb').read(), {'itempropdef': lambda d: itempropdef(d, r), 'itemprops': lambda d: itemprops(d, r)})
+    t, r = hue.tlk(open(sys.argv[2], 'rb').read(), TEXTOS + TEXTOS_DANZA)
+    d = r[len(TEXTOS):]
+    h = hue.hak(open(sys.argv[1], 'rb').read(), {'itempropdef': lambda x: danza_def(itempropdef(x, r), d),
+                                                 'itemprops': lambda x: danza_props(itemprops(x, r), d)})
     h = agregar_2da(h, SUBTIPOS, subtipos(r))
     open(sys.argv[3], 'wb').write(h); open(sys.argv[4], 'wb').write(t)
     print('strref', r)

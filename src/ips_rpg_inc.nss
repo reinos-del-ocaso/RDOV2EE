@@ -237,6 +237,16 @@ struct Properties IPS_Item_generateRandomProperties( float desiredQuality, struc
                 }
             } break;
 
+            case IPS_FEATURE_ID_DANCING_WEAPON: { // (12/2026) solo si es la primera propiedad
+                if( numberOfPropertiesApplied == 0 ) {
+                    struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_DancingWeapon_getCostParams( baseItemType ), nEsc - 2 ) );
+                    if( stlc.intensity > 0 ) {
+                        remainingFeaturePoints -= stlc.cost;
+                        properties.onEquipDescriptors += IPS_ItemProperty_DancingWeapon_buildDescriptor();
+                    }
+                }
+            } break;
+
             case IPS_FEATURE_ID_EXTRA_SLOTS: { // (12/2026) conjuros extra (anillos): grupos desde CR 12, 15 y 17; la clase se ajusta al adquirirlo
                 struct IPS_FeatureIntensityAndCost stlc = IPS_generateRandomIntensity( remainingFeaturePoints, IPS_RPG_tope( IPS_Feature_ExtraSlots_getCostParams( baseItemType ), 3*(nEsc - 2) ) );
                 if( stlc.intensity > 0 ) {

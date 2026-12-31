@@ -1,6 +1,6 @@
-# Indice de `rs` (generado de 24686a40; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de bec44aae; regenerar: `python3 -I scripts/rdo.py indice`)
 
-## rs_ade.nss (3241 lineas)
+## rs_ade.nss (3248 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
 - L23 `string ADE_Aberrations_Azotamentes_get()`
 - L35 `string ADE_Aberrations_Beholder_getVariado()`
@@ -91,79 +91,80 @@ _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptore
 - L1749 `string ADE_Insects_ScorpionBlack_getVariado()`
 - L1768 `string ADE_Insect_Spider_getVariado()`
 - L1799 `string ADE_NPC_Bandits_get()`
-- L1816 `string ADE_NPC_Gypsy_get()`
-- L1835 `string ADE_NPC_HumanMercenary_get()`
-- L1850 `string ADE_NPC_HalflingMercenary_get()`
-- L1867 `string ADE_NPC_ElfMercenary_get()`
-- L1882 `string ADE_NPC_DwarfMercenary_get()`
-- L1904 `string ADE_Undead_EsqueletoE_getMelee()`
-- L1917 `string ADE_Undead_EsqueletoH_getMelee()`
-- L1937 `string ADE_Undead_Humanoides_getMelee()`
-- L1951 `string ADE_Undead_EsqueletoH_getCaster()`
-- L1962 `string ADE_Undead_EsqueletoO_getMelee()`
-- L1974 `string ADE_Undead_Fantasma_getCaster()`
-- L1988 `string ADE_Undead_Fantasma_getMelee()`
-- L2005 `string ADE_Undead_Damned_getMelee()`
-- L2017 `string ADE_Undead_Revenant_getCaster()`
-- L2027 `string ADE_Undead_Revenant_getMelee()`
-- L2038 `string ADE_Undead_Bodak_getVariado()`
-- L2049 `string ADE_Undead_Tumulo_getMelee()`
-- L2060 `string ADE_Undead_Vampire_getMelee()`
-- L2074 `string ADE_Undead_Zombi_getMelee()`
-- L2098 `string ADE_Undead_Momias_get()`
-- L2113 `string ADE_Undead_Banshees_get()`
-- L2130 `string ADE_Planar_Azer_get()`
-- L2144 `string ADE_Planar_Bladelings_get()`
-- L2156 `string ADE_Celestial_Archon_get()`
-- L2169 `string ADE_Celestial_Deva_get()`
-- L2180 `string ADE_Celestial_Eladrin_getVariado()`
-- L2197 `string ADE_Celestial_Guard_get()`
-- L2216 `string ADE_Celestial_Half_get()`
-- L2228 `string ADE_Demon_Abisai_get()`
-- L2245 `string ADE_Planar_Demon_get()`
-- L2266 `string ADE_Planar_Devil_get()`
-- L2287 `string ADE_Planar_Djinn_getVariado()`
-- L2316 `string ADE_Planar_Formicida_getMelee()`
-- L2335 `string ADE_Planar_Formicida_getCaster()`
-- L2349 `string ADE_Planar_MefitA_getVariado()`
-- L2362 `string ADE_Planar_MefitE_getVariado()`
-- L2374 `string ADE_Planar_MefitF_getVariado()`
-- L2387 `string ADE_Planar_MefitW_getVariado()`
-- L2399 `string ADE_Planar_Rak_getVariado()`
-- L2411 `string ADE_Planar_Slaad_get()`
-- L2426 `string ADE_Planar_Xorn_getVariado()`
-- L2437 `string ADE_Plantas_getVariado()`
-- L2457 `string ADE_Pantas_VPygmy_get()`
-- L2475 `string ADE_Miscelaneo1_getVariado()`
-- L2503 `string ADE_EsterosCentrales_Camino_getVariado()`
-- L2517 `string ADE_Benzor_Trommel_getVariado()`
-- L2537 `string ADE_Merc_HuBarb_get()`
-- L2560 `string ADE_Merc_HuFight_get()`
-- L2583 `string ADE_Merc_HuSorc_get()`
-- L2606 `string ADE_Merc_HuRogue_get()`
-- L2643 `string ADE_Halflings_Fighter_getMelee()`
-- L2666 `string ADE_Merc_HOrcBarbarians_get()`
-- L2703 `string ADE_Merc_HOrcSorcerer_get()`
-- L2726 `string ADE_WildElves_Barbarian_getMelee()`
-- L2753 `string ADE_WildElves_Sorcerer_getCaster()`
-- L2782 `string ADE_Guardia_Base_get()`
-- L2809 `string ADE_Guardia_Benzor_get()`
-- L2860 `string ADE_Guardia_Mror_get()`
-- L2889 `string ADE_Guardia_Benzor_getCaster()`
-- L2907 `string ADE_Guardia_Tobaro_getCaster()`
-- L2927 `string ADE_Guardia_Mror_getCaster()`
-- L2945 `string ADE_Iglesia_Bane_get()`
-- L2977 `string ADE_Iglesia_Bane_getCaster()`
-- L3000 `string ADE_Iglesia_Corelion_get()`
-- L3023 `string ADE_Iglesia_Ilmater_get()`
-- L3074 `string ADE_Iglesia_Malar_get()`
-- L3097 `string ADE_Iglesia_Waukin_get()`
-- L3107 `string ADE_Iglesia_Yondalla_get()`
-- L3132 `string ADE_Dragon_Cromatico_get()`
-- L3200 `string ADE_Menores_BosqueDia_getVariado()`
-- L3212 `string ADE_Menores_BosqueNoche_getVariado()`
-- L3222 `string ADE_Menores_QuebradasDia_getVariado()`
-- L3231 `string ADE_Menores_QuebradasNoche_getVariado()`
+- L1816 `string ADE_NPC_Gypsy_getMelee()`
+- L1829 `string ADE_NPC_Gypsy_getCaster()`
+- L1842 `string ADE_NPC_HumanMercenary_get()`
+- L1857 `string ADE_NPC_HalflingMercenary_get()`
+- L1874 `string ADE_NPC_ElfMercenary_get()`
+- L1889 `string ADE_NPC_DwarfMercenary_get()`
+- L1911 `string ADE_Undead_EsqueletoE_getMelee()`
+- L1924 `string ADE_Undead_EsqueletoH_getMelee()`
+- L1944 `string ADE_Undead_Humanoides_getMelee()`
+- L1958 `string ADE_Undead_EsqueletoH_getCaster()`
+- L1969 `string ADE_Undead_EsqueletoO_getMelee()`
+- L1981 `string ADE_Undead_Fantasma_getCaster()`
+- L1995 `string ADE_Undead_Fantasma_getMelee()`
+- L2012 `string ADE_Undead_Damned_getMelee()`
+- L2024 `string ADE_Undead_Revenant_getCaster()`
+- L2034 `string ADE_Undead_Revenant_getMelee()`
+- L2045 `string ADE_Undead_Bodak_getVariado()`
+- L2056 `string ADE_Undead_Tumulo_getMelee()`
+- L2067 `string ADE_Undead_Vampire_getMelee()`
+- L2081 `string ADE_Undead_Zombi_getMelee()`
+- L2105 `string ADE_Undead_Momias_get()`
+- L2120 `string ADE_Undead_Banshees_get()`
+- L2137 `string ADE_Planar_Azer_get()`
+- L2151 `string ADE_Planar_Bladelings_get()`
+- L2163 `string ADE_Celestial_Archon_get()`
+- L2176 `string ADE_Celestial_Deva_get()`
+- L2187 `string ADE_Celestial_Eladrin_getVariado()`
+- L2204 `string ADE_Celestial_Guard_get()`
+- L2223 `string ADE_Celestial_Half_get()`
+- L2235 `string ADE_Demon_Abisai_get()`
+- L2252 `string ADE_Planar_Demon_get()`
+- L2273 `string ADE_Planar_Devil_get()`
+- L2294 `string ADE_Planar_Djinn_getVariado()`
+- L2323 `string ADE_Planar_Formicida_getMelee()`
+- L2342 `string ADE_Planar_Formicida_getCaster()`
+- L2356 `string ADE_Planar_MefitA_getVariado()`
+- L2369 `string ADE_Planar_MefitE_getVariado()`
+- L2381 `string ADE_Planar_MefitF_getVariado()`
+- L2394 `string ADE_Planar_MefitW_getVariado()`
+- L2406 `string ADE_Planar_Rak_getVariado()`
+- L2418 `string ADE_Planar_Slaad_get()`
+- L2433 `string ADE_Planar_Xorn_getVariado()`
+- L2444 `string ADE_Plantas_getVariado()`
+- L2464 `string ADE_Pantas_VPygmy_get()`
+- L2482 `string ADE_Miscelaneo1_getVariado()`
+- L2510 `string ADE_EsterosCentrales_Camino_getVariado()`
+- L2524 `string ADE_Benzor_Trommel_getVariado()`
+- L2544 `string ADE_Merc_HuBarb_get()`
+- L2567 `string ADE_Merc_HuFight_get()`
+- L2590 `string ADE_Merc_HuSorc_get()`
+- L2613 `string ADE_Merc_HuRogue_get()`
+- L2650 `string ADE_Halflings_Fighter_getMelee()`
+- L2673 `string ADE_Merc_HOrcBarbarians_get()`
+- L2710 `string ADE_Merc_HOrcSorcerer_get()`
+- L2733 `string ADE_WildElves_Barbarian_getMelee()`
+- L2760 `string ADE_WildElves_Sorcerer_getCaster()`
+- L2789 `string ADE_Guardia_Base_get()`
+- L2816 `string ADE_Guardia_Benzor_get()`
+- L2867 `string ADE_Guardia_Mror_get()`
+- L2896 `string ADE_Guardia_Benzor_getCaster()`
+- L2914 `string ADE_Guardia_Tobaro_getCaster()`
+- L2934 `string ADE_Guardia_Mror_getCaster()`
+- L2952 `string ADE_Iglesia_Bane_get()`
+- L2984 `string ADE_Iglesia_Bane_getCaster()`
+- L3007 `string ADE_Iglesia_Corelion_get()`
+- L3030 `string ADE_Iglesia_Ilmater_get()`
+- L3081 `string ADE_Iglesia_Malar_get()`
+- L3104 `string ADE_Iglesia_Waukin_get()`
+- L3114 `string ADE_Iglesia_Yondalla_get()`
+- L3139 `string ADE_Dragon_Cromatico_get()`
+- L3207 `string ADE_Menores_BosqueDia_getVariado()`
+- L3219 `string ADE_Menores_BosqueNoche_getVariado()`
+- L3229 `string ADE_Menores_QuebradasDia_getVariado()`
+- L3238 `string ADE_Menores_QuebradasNoche_getVariado()`
 
 ## rs_dmc_apur_d20.nss (6 lineas)
 incluye: rs_dmc_inc
@@ -461,7 +462,7 @@ _on Creature generated handler que renombra a la criatura | pakage: RandomSpawn 
 incluye: vnnpc_inc
 - L11 `void main()`
 
-## rs_fge_inc.nss (1359 lineas)
+## rs_fge_inc.nss (1353 lineas)
 _Funciones Generadoras de Encuentro | Package: Random Spawn - Funciones Generadoras de Encuentro - include | Autor: Inquisidor_
 incluye: rs_sgetools, rs_ade, handlerslist
 - L115 `void FGE_Planar_Formicida(struct RS_DatosSGE datosSGE)`
@@ -469,85 +470,85 @@ incluye: rs_sgetools, rs_ade, handlerslist
 - L168 `void FGE_Humanoid_Kobold(struct RS_DatosSGE datosSGE)`
 - L184 `void FGE_Humanoid_Gnoll(struct RS_DatosSGE datosSGE)`
 - L199 `void FGE_Humanoid_HuOutLaw(struct RS_DatosSGE datosSGE)`
-- L214 `void FGE_Humanoid_HuBarbarian(struct RS_DatosSGE datosSGE)`
-- L229 `void FGE_Humanoid_Lizardmen(struct RS_DatosSGE datosSGE)`
-- L242 `void FGE_Humanoid_Orco(struct RS_DatosSGE datosSGE)`
-- L249 `void FGE_Humanoid_Minotauro(struct RS_DatosSGE datosSGE)`
-- L264 `void FGE_Humanoid_Stinger(struct RS_DatosSGE datosSGE)`
-- L287 `void FGE_Humanoid_HOrcOutLaw(struct RS_DatosSGE datosSGE)`
-- L303 `void FGE_Humanoid_WElfTribe(struct RS_DatosSGE datosSGE)`
-- L319 `void FGE_Humanoid_Trasgo(struct RS_DatosSGE datosSGE)`
-- L328 `void FGE_Humanoid_TrasgoCaverna(struct RS_DatosSGE datosSGE)`
-- L404 `float FGE_Undead_Esqueleto(struct RS_DatosSGE datosSGE)`
-- L422 `string FGE_BosqueCalidoDia_getVariado()`
-- L434 `string FGE_BosqueCalidoDiaWild_getVariado()`
-- L443 `string FGE_BosqueCalidoNoche_getVariado()`
-- L457 `string FGE_BosqueCalidoNocheWild_getVariado()`
-- L466 `string FGE_BosqueCalidoUnder_getVariado()`
-- L477 `string FGE_BosqueCalidoUnderWild_getVariado()`
-- L486 `string FGE_BosqueCalido_getVariado()`
-- L517 `string FGE_BosqueTempladoDia_getVariado()`
-- L531 `string FGE_BosqueTempladoDiaWild_getVariado()`
-- L540 `string FGE_BosqueTempladoNoche_getVariado()`
-- L555 `string FGE_BosqueTempladoNocheWild_getVariado()`
-- L564 `string FGE_BosqueTempladoUnder_getVariado()`
-- L576 `string FGE_BosqueTempladoUnderWild_getVariado()`
-- L585 `string FGE_BosqueTemplado_getVariado()`
-- L616 `string FGE_BosqueFrioBase_getVariado()`
-- L627 `string FGE_BosqueFrioWild_getVariado()`
-- L636 `string FGE_BosqueFrioUnder_getVariado()`
-- L646 `string FGE_BosqueFrioUnderWild_getVariado()`
-- L655 `string FGE_BosqueFrio_getVariado()`
-- L678 `string FGE_PantanoDia_getVariado()`
-- L690 `string FGE_PantanoDiaWild_getVariado()`
-- L699 `string FGE_PantanoNoche_getVariado()`
-- L713 `string FGE_PantanoNocheWild_getVariado()`
-- L722 `string FGE_PantanoUnder_getVariado()`
-- L733 `string FGE_PantanoUnderWild_getVariado()`
-- L742 `string FGE_Pantano_getVariado()`
-- L776 `string FGE_PraderaDia_getVariado()`
-- L787 `string FGE_PraderaNoche_getVariado()`
-- L800 `string FGE_PraderaUnder_getVariado()`
-- L811 `string FGE_Pradera_getVariado()`
-- L830 `string FGE_ColinasDia_getVariado()`
-- L843 `string FGE_ColinasDiaWild_getVariado()`
-- L852 `string FGE_ColinasNoche_getVariado()`
-- L866 `string FGE_ColinasNocheWild_getVariado()`
-- L875 `string FGE_ColinasUnder_getVariado()`
-- L887 `string FGE_ColinasUnderWild_getVariado()`
-- L896 `string FGE_Colinas_getVariado()`
-- L929 `string FGE_MontanasDia_getVariado()`
-- L939 `string FGE_MontanasDiaWild_getVariado()`
-- L948 `string FGE_MontanasNoche_getVariado()`
-- L959 `string FGE_MontanasNocheWild_getVariado()`
-- L968 `string FGE_MontanasUnder_getVariado()`
-- L978 `string FGE_MontanasUnderWild_getVariado()`
-- L987 `string FGE_Montanas_getVariado()`
-- L1020 `string FGE_QuebradasDia_getVariado()`
-- L1032 `string FGE_QuebradasDiaWild_getVariado()`
-- L1041 `string FGE_QuebradasNoche_getVariado()`
-- L1052 `string FGE_QuebradasNocheWild_getVariado()`
-- L1061 `string FGE_QuebradasUnder_getVariado()`
-- L1071 `string FGE_QuebradasUnderWild_getVariado()`
-- L1080 `string FGE_Quebradas_getVariado()`
-- L1114 `string FGE_DesiertoDia_getVariado()`
-- L1123 `string FGE_DesiertoDiaWild_getVariado()`
-- L1132 `string FGE_DesiertoNoche_getVariado()`
-- L1145 `string FGE_DesiertoNocheWild_getVariado()`
-- L1154 `string FGE_DesiertoUnder_getVariado()`
-- L1165 `string FGE_DesiertoUnderWild_getVariado()`
-- L1174 `string FGE_Desierto_getVariado()`
-- L1209 `string FGE_TundraDia_getVariado()`
-- L1220 `string FGE_TundraNoche_getVariado()`
-- L1230 `string FGE_TundraUnder_getVariado()`
-- L1240 `string FGE_Tundra_getVariado()`
-- L1260 `string FGE_DungeonCity_getVariado()`
-- L1275 `string FGE_DungeonWild_getVariado()`
-- L1291 `string FGE_Infraoscuridad_getVariado()`
-- L1314 `void FGE_Guardia_Ciudad(struct RS_DatosSGE datosSGE, string sCiudad)`
-- L1332 `void FGE_Guardia_Benzor(struct RS_DatosSGE datosSGE)`
-- L1338 `void FGE_Guardia_Mror(struct RS_DatosSGE datosSGE)`
-- L1352 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
+- L213 `void FGE_Humanoid_HuBarbarian(struct RS_DatosSGE datosSGE)`
+- L228 `void FGE_Humanoid_Lizardmen(struct RS_DatosSGE datosSGE)`
+- L241 `void FGE_Humanoid_Orco(struct RS_DatosSGE datosSGE)`
+- L248 `void FGE_Humanoid_Minotauro(struct RS_DatosSGE datosSGE)`
+- L263 `void FGE_Humanoid_Stinger(struct RS_DatosSGE datosSGE)`
+- L286 `void FGE_Humanoid_HOrcOutLaw(struct RS_DatosSGE datosSGE)`
+- L302 `void FGE_Humanoid_WElfTribe(struct RS_DatosSGE datosSGE)`
+- L318 `void FGE_Humanoid_Trasgo(struct RS_DatosSGE datosSGE)`
+- L327 `void FGE_Humanoid_TrasgoCaverna(struct RS_DatosSGE datosSGE)`
+- L398 `float FGE_Undead_Esqueleto(struct RS_DatosSGE datosSGE)`
+- L416 `string FGE_BosqueCalidoDia_getVariado()`
+- L428 `string FGE_BosqueCalidoDiaWild_getVariado()`
+- L437 `string FGE_BosqueCalidoNoche_getVariado()`
+- L451 `string FGE_BosqueCalidoNocheWild_getVariado()`
+- L460 `string FGE_BosqueCalidoUnder_getVariado()`
+- L471 `string FGE_BosqueCalidoUnderWild_getVariado()`
+- L480 `string FGE_BosqueCalido_getVariado()`
+- L511 `string FGE_BosqueTempladoDia_getVariado()`
+- L525 `string FGE_BosqueTempladoDiaWild_getVariado()`
+- L534 `string FGE_BosqueTempladoNoche_getVariado()`
+- L549 `string FGE_BosqueTempladoNocheWild_getVariado()`
+- L558 `string FGE_BosqueTempladoUnder_getVariado()`
+- L570 `string FGE_BosqueTempladoUnderWild_getVariado()`
+- L579 `string FGE_BosqueTemplado_getVariado()`
+- L610 `string FGE_BosqueFrioBase_getVariado()`
+- L621 `string FGE_BosqueFrioWild_getVariado()`
+- L630 `string FGE_BosqueFrioUnder_getVariado()`
+- L640 `string FGE_BosqueFrioUnderWild_getVariado()`
+- L649 `string FGE_BosqueFrio_getVariado()`
+- L672 `string FGE_PantanoDia_getVariado()`
+- L684 `string FGE_PantanoDiaWild_getVariado()`
+- L693 `string FGE_PantanoNoche_getVariado()`
+- L707 `string FGE_PantanoNocheWild_getVariado()`
+- L716 `string FGE_PantanoUnder_getVariado()`
+- L727 `string FGE_PantanoUnderWild_getVariado()`
+- L736 `string FGE_Pantano_getVariado()`
+- L770 `string FGE_PraderaDia_getVariado()`
+- L781 `string FGE_PraderaNoche_getVariado()`
+- L794 `string FGE_PraderaUnder_getVariado()`
+- L805 `string FGE_Pradera_getVariado()`
+- L824 `string FGE_ColinasDia_getVariado()`
+- L837 `string FGE_ColinasDiaWild_getVariado()`
+- L846 `string FGE_ColinasNoche_getVariado()`
+- L860 `string FGE_ColinasNocheWild_getVariado()`
+- L869 `string FGE_ColinasUnder_getVariado()`
+- L881 `string FGE_ColinasUnderWild_getVariado()`
+- L890 `string FGE_Colinas_getVariado()`
+- L923 `string FGE_MontanasDia_getVariado()`
+- L933 `string FGE_MontanasDiaWild_getVariado()`
+- L942 `string FGE_MontanasNoche_getVariado()`
+- L953 `string FGE_MontanasNocheWild_getVariado()`
+- L962 `string FGE_MontanasUnder_getVariado()`
+- L972 `string FGE_MontanasUnderWild_getVariado()`
+- L981 `string FGE_Montanas_getVariado()`
+- L1014 `string FGE_QuebradasDia_getVariado()`
+- L1026 `string FGE_QuebradasDiaWild_getVariado()`
+- L1035 `string FGE_QuebradasNoche_getVariado()`
+- L1046 `string FGE_QuebradasNocheWild_getVariado()`
+- L1055 `string FGE_QuebradasUnder_getVariado()`
+- L1065 `string FGE_QuebradasUnderWild_getVariado()`
+- L1074 `string FGE_Quebradas_getVariado()`
+- L1108 `string FGE_DesiertoDia_getVariado()`
+- L1117 `string FGE_DesiertoDiaWild_getVariado()`
+- L1126 `string FGE_DesiertoNoche_getVariado()`
+- L1139 `string FGE_DesiertoNocheWild_getVariado()`
+- L1148 `string FGE_DesiertoUnder_getVariado()`
+- L1159 `string FGE_DesiertoUnderWild_getVariado()`
+- L1168 `string FGE_Desierto_getVariado()`
+- L1203 `string FGE_TundraDia_getVariado()`
+- L1214 `string FGE_TundraNoche_getVariado()`
+- L1224 `string FGE_TundraUnder_getVariado()`
+- L1234 `string FGE_Tundra_getVariado()`
+- L1254 `string FGE_DungeonCity_getVariado()`
+- L1269 `string FGE_DungeonWild_getVariado()`
+- L1285 `string FGE_Infraoscuridad_getVariado()`
+- L1308 `void FGE_Guardia_Ciudad(struct RS_DatosSGE datosSGE, string sCiudad)`
+- L1326 `void FGE_Guardia_Benzor(struct RS_DatosSGE datosSGE)`
+- L1332 `void FGE_Guardia_Mror(struct RS_DatosSGE datosSGE)`
+- L1346 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
 consts: FGE_BANDIDOS_PROB_CASTER
 
 ## rs_inc.nss (138 lineas)
@@ -568,7 +569,7 @@ _Package: RandomSpawn - include (not coupled) | Author: Inquisidor | Version: 0.
 - L142 `void RS_generarEncuentro(object area, float factorPremio=1.0)`
 consts: RS_PODER_RELATIVO_TIPICO_ENCUENTROS_INCIALES, RS_CANTIDAD_TIPICA_REFUERZOS, RS_PODER_RELATIVO_BASE, RS_PORCENTAJE_TIPICO_AUMENTO_PODER_ULTIMO_REFUERZO, RS_PODER_RELATIVO_TIPICO_DESPOJOS, RS_CNE_COEFICIENTE_PODER_RELATIVO, RS_CNE_UMBRAL_DIFICULTAD_ENCUENTRO, RS_RETARDO_TIPICO_PRIMER_ENCUENTRO, RS_PERIODO_TIPICO_ENTRE_ENCUENTROS_SUCESIVOS_CUANDO_CINCO_SUJETOS, RS_CRIATURA_TAG, RS_scriptPreparacionArea_PN, RS_crArea_PN, RS_modificadorCrSpawnInicial_PN, RS_modificadorPeriodoSpawn_PN, RS_distanciaMinima_PN, RS_distanciaMaxima_PN, RS_superficieEncuentro_PN, RS_sge_PN, RS_tipoSpawn_PN, RS_factorTransitoArea_PN, RS_porcentajeModificadorCantidadRefuerzos_PN, RS_procentajeModificadorPorcentajeAumentoPoderUltimoRefuerzo_PN, RS_procentajeModificadorPoderDespojos_PN, RS_numeroEncuentroSucesivo_VN, RS_cantSujetosEnArea_VN, RS_enteringPj_VN, RS_dadoCicloEstado_VN, RS_estado_VN, RS_Estado_PASIVO, RS_Estado_ACTIVO, RS_Estado_HOSTIL, RS_hostilArmado_VN, RS_sinLugar_VN, RS_puertaNoEsAbriblePorCriaturasGeneradasPorElRandoSpawn_PN, RS_plantillaSeguidores_PN, RS_crSeguidor_PN, RS_nivelPremio_LN, RS_fraccionAporteEncuentro_LN, RS_factorPremioEncuentro_VN, RS_isInitialSpawn_LN ...
 
-## rs_onenter.nss (290 lineas)
+## rs_onenter.nss (292 lineas)
 _Package: RandomSpawn - Area_onEnter handler | Author: Inquisidor | Version: 0.1 | Descripcon: Aqui esta el handler que debe ser llamado desde el onEnter handler de_
 incluye: rs_inc, area_generic, rdo_puerta_inc
 - L16 `int getCantidadHenchman(object pj)`
@@ -596,7 +597,7 @@ incluye: prc_inc_spells
 - L47 `void ControlledRegeneration(object oTarget, int nRegenRate)`
 - L67 `void main()`
 
-## rs_sgeinterface.nss (406 lineas)
+## rs_sgeinterface.nss (421 lineas)
 _Package: RandomSpawn - SGE interface | Author: Inquisidor | Descripcon: Toda area que pretenda generar RandomSpawn tiene un scrip asociado que | se encarga de generar encuentros con criaturas correspondientes al area. Este script,_
 incluye: rs_itf, location_tools, area_generic, dice_roll_check, resourceslist, rs_vida_inc, rs_vagar_inc
 - L40 `float RS_getPoderRelativoBase(int crArea)`
@@ -610,34 +611,36 @@ incluye: rs_itf, location_tools, area_generic, dice_roll_check, resourceslist, r
 - L258 `void RS_setInitalBehavior(object target, int initiativeDc, int spotDc, int listenDc)`
 - L276 `void RS_setLootCorpseMethod()`
 - L291 `void RS_marcarCriatura(struct RS_DatosSGE datosSGE, object criatura, float fraccionAporteEncuentro)`
-- L379 `void RS_copiarMarcasCriatura(object criaturaOrigen, object criaturaDestino)`
+- L394 `void RS_copiarMarcasCriatura(object criaturaOrigen, object criaturaDestino)`
 - L21 struct `RS_DatosSGE`
 consts: RS_PLANTILLA_SONDA, RS_INTENTOS_UBICACION_SONDA, RS_FRACCION_DISTANCIA_MINIMA_SONDA
 
-## rs_sgetools.nss (853 lineas)
+## rs_sgetools.nss (875 lineas)
 _Package: RandomSpawn - SGE tools | Author: Inquisidor | Descripcon: Toda area que pretenda generar RandomSpawn tiene un scrip asociado que | se encarga de generar encuentros con criaturas correspondientes al area. Este script,_
 incluye: rs_sgeinterface, spc_poderrel_inc
 - L43 `float RS_generarCriatura(struct RS_DatosSGE datosSGE, int crCriatura, string nombrePlantilla)`
 - L64 `float absFloat(float v)`
-- L75 `float RS_generarGrupoHomogeneo(struct RS_DatosSGE datosSGE, int crInstancia, string plantilla, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.17)`
-- L132 `string RS_lider_varPlantilla(json jVars, string sNombre)`
-- L150 `void RS_lider_cargar(string sPlantilla)`
-- L168 `string RS_DMD_plantilla(string sArreglo, int i)`
-- L176 `int RS_lider_conSequito(string sPlantilla)`
-- L192 `float RS_lider_faeSeguidor(struct RS_DatosSGE datosSGE, int nCr)`
-- L202 `int RS_lider_planear(struct RS_DatosSGE datosSGE, string sPlantilla, float faeRestante)`
-- L245 `int RS_lider_tieneLugar(struct RS_DatosSGE datosSGE, string sPlantilla, float faeRestante)`
-- L251 `float RS_lider_generarSequito(struct RS_DatosSGE datosSGE, object oLider, float faeBuscado)`
-- L271 `string RS_soloLideresConSequito(string sArreglo)`
-- L285 `string RS_arregloSinLideres(string sArreglo)`
-- L304 `void RS_generarGrupo_instanciarDMD(struct RS_DatosSGE datosSGE, string arregloDMDs, int dcdSorteadoIndex, float faeDmd)`
-- L343 `struct RS_CotasDmdMasCercano RS_acotarDmdMasCercano(int dificultadEncuentro, string arregloDMDs, float faeDmdBuscado, int indiceCotaSuperiorInicial, float poderRelativoEncuentro)`
-- L396 `float RS_generarGrupo(struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriatu)`
-- L508 `string RS_ArregloDMDs_sumar(string arregloA, string arregloB)`
-- L550 `float RS_generarSolitario(struct RS_DatosSGE datosSGE, string arregloDMDs, float faeSolitarioBuscado=1.0, float toleranciaFaeSolitarioBuscado=0.2)`
-- L661 `float RS_generarVariado(struct RS_DatosSGE datosSGE, string arregloDVDs, float faeBuscado, float faeTolerancia, float faeMaximo=1.1)`
-- L794 `float RS_generarMezclado(struct RS_DatosSGE datosSGE, string arregloDVDs, float faeMaximo=1.1, float faeBuscado=1.0, float faeTolerancia=0.1)`
-- L332 struct `RS_CotasDmdMasCercano`
+- L71 `float RS_faeMaximoGrupo(float faeBuscado, float tolerancia)`
+- L82 `float RS_generarGrupoHomogeneo(struct RS_DatosSGE datosSGE, int crInstancia, string plantilla, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.17)`
+- L140 `string RS_lider_varPlantilla(json jVars, string sNombre)`
+- L158 `void RS_lider_cargar(string sPlantilla)`
+- L176 `string RS_DMD_plantilla(string sArreglo, int i)`
+- L184 `int RS_lider_conSequito(string sPlantilla)`
+- L200 `float RS_lider_faeSeguidor(struct RS_DatosSGE datosSGE, int nCr)`
+- L210 `int RS_lider_planear(struct RS_DatosSGE datosSGE, string sPlantilla, float faeRestante)`
+- L253 `int RS_lider_tieneLugar(struct RS_DatosSGE datosSGE, string sPlantilla, float faeRestante)`
+- L259 `float RS_lider_generarSequito(struct RS_DatosSGE datosSGE, object oLider, float faeBuscado)`
+- L279 `string RS_soloLideresConSequito(string sArreglo)`
+- L293 `string RS_arregloSinLideres(string sArreglo)`
+- L312 `void RS_generarGrupo_instanciarDMD(struct RS_DatosSGE datosSGE, string arregloDMDs, int dcdSorteadoIndex, float faeDmd)`
+- L351 `struct RS_CotasDmdMasCercano RS_acotarDmdMasCercano(int dificultadEncuentro, string arregloDMDs, float faeDmdBuscado, int indiceCotaSuperiorInicial, float poderRelativoEncuentro)`
+- L404 `float RS_generarGrupo(struct RS_DatosSGE datosSGE, string arregloDMDs, float faeGrupoBuscado=1.0, float toleranciaFaeGrupoBuscado=0.08, int ignoranFiltroFaeCriatu)`
+- L517 `string RS_ArregloDMDs_sumar(string arregloA, string arregloB)`
+- L559 `float RS_generarSolitario(struct RS_DatosSGE datosSGE, string arregloDMDs, float faeSolitarioBuscado=1.0, float toleranciaFaeSolitarioBuscado=0.2)`
+- L623 `float RS_generarCaster(struct RS_DatosSGE datosSGE, string arregloDMDs, float faeCaster=0.3, int nProb=50)`
+- L683 `float RS_generarVariado(struct RS_DatosSGE datosSGE, string arregloDVDs, float faeBuscado, float faeTolerancia, float faeMaximo=1.1)`
+- L816 `float RS_generarMezclado(struct RS_DatosSGE datosSGE, string arregloDVDs, float faeMaximo=1.1, float faeBuscado=1.0, float faeTolerancia=0.1)`
+- L340 struct `RS_CotasDmdMasCercano`
 consts: RS_PODER_RELATIVO_ENCUENTRO_DEFECTO, RS_DMD_CR_OFFSET, RS_DMD_CR_SIZE, RS_DMD_TYPE_OFFSET, RS_DMD_TYPE_SIZE, RS_DMD_DATA_OFFSET, RS_DMD_DATA_SIZE, RS_DMD_TEMPLATE_OFFSET, RS_DMD_TEMPLATE_SIZE, RS_DMD_TOTAL_SIZE, RS_LIDER_EXCESO, float_MAX, float_MIN, RS_DVD_CR_OFFSET, RS_DVD_CR_SIZE, RS_DVD_TIPO_OFFSET, RS_DVD_TIPO_SIZE, RS_DVD_FILTRO_PAG_MIN_OFFSET, RS_DVD_FILTRO_PAG_MIN_SIZE, RS_DVD_FILTRO_PAG_MAX_OFFSET, RS_DVD_FILTRO_PAG_MAX_SIZE, RS_DVD_PLANTILLA_OFFSET, RS_DVD_PLANTILLA_SIZE, RS_DVD_TOTAL_SIZE
 
 ## rs_vagar_inc.nss (150 lineas)

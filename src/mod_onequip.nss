@@ -37,6 +37,12 @@ void main() {
     object oPC   = GetPCItemLastEquippedBy();
 
     ExecuteScript("rdo_arma_intel", oPC); // (12/2026) el arma inteligente rechaza a quien no tiene fama
+    // (12/2026) el arma danzante no se puede empuñar mientras su copia pelea
+    if( GetIsObjectValid( GetLocalObject( oPC, "RDOdanza" ) ) && GetLocalObject( oPC, "RDOdanzaArma" ) == oItem ) {
+        SetLocalInt( oPC, "RDOarmaRechaza", TRUE ); // que no cobre el cambio de arma
+        SendMessageToPC( oPC, "Tu arma todavía está bailando." );
+        AssignCommand( oPC, ActionUnequipItem( oItem ) );
+    }
 
     if( GetIsPC(oPC) && (!GetIsDM(oPC)) ) {
         if( IPS_Item_getIsAdept(oItem) )
