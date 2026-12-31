@@ -75,6 +75,7 @@ have no effect on: Targeting, Counterspelling, Shouting, Seeing/Percieving.
 
 
 ************************* [Intelligence Documentation] ************************/
+#include "rdo_plebeyo_inc"
 #include "nw_i0_plot"
 #include "rdo_prov_inc"
 #include "rdo_defcast_inc"
@@ -6935,6 +6936,11 @@ int AI_ActionFlee(string sArray)
 // - Leaders help! And all is intelligence based.
 int AI_AttemptMoraleFlee()
 {
+    // RDO (12/2026): los plebeyos gritan y huyen al ver un enemigo
+    object oRdoMiedo = GlobalNearestEnemySeen;
+    if(!GetIsObjectValid(oRdoMiedo)) oRdoMiedo = GlobalNearestEnemyHeard;
+    if(!GetIsObjectValid(oRdoMiedo)) oRdoMiedo = GetLastHostileActor();
+    if(RDO_plebeyoHuye(oRdoMiedo)) return TRUE;
     int iMoraleValue = GetAIInteger(AI_MORALE);
     // Commoner flee
     if(iMoraleValue < FALSE)
