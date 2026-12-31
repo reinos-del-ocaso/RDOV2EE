@@ -4,7 +4,7 @@
 // que solo dice (sin tirada) en qué ciudad empieza el camino; las tiradas empiezan una vez allí.
 // Usarlo (una vez por área): lectura y Saber geografía contra el nivel del PJ menos los fallos: dice hacia dónde ir; si falla,
 // duda entre dos rumbos. En el área destino elige un punto (a 10-25 m) y cada uso dice cuántos pasos faltan; a 3 m ofrece excavar:
-// fundido a negro, agujero y cofre. Según los fallos: 0-1 sin bandidos; 2-3 llegan al abrir el cofre; 4 aparecen al querer cavar;
+// fundido a negro, agujero y cofre. Según los fallos: 0-1 sin bandidos; 2-3 llegan al cerrar el cofre; 4 aparecen al querer cavar;
 // 5-10 ya lo desenterraron y siguen ahí (el botín lo lleva el jefe); más de 10, cofre vacío y nadie. Jefe de CR nivel+2: pelear, intimidar, persuadir o engañar.
 // Todo el estado va en variables del objeto. Debug: /quest 12 da un mapa (sub 1 sin bandidos, 2 al abrir, 3 al cavar, 4 ya cavado, 5 cofre vacío).
 //
@@ -285,6 +285,7 @@ object TES_cofre( object area, object pc, vector vPozo ) {
     SetUseableFlag( cofre, TRUE );
     SetName( cofre, "Cofre desenterrado" );
     SetEventScript( cofre, EVENT_SCRIPT_PLACEABLE_ON_OPEN, "qst_tes_abrir" );
+    SetEventScript( cofre, EVENT_SCRIPT_PLACEABLE_ON_CLOSED, "qst_tes_cerrar" );
     SetLocalObject( area, "TEScofre", cofre );
     SetLocalObject( area, "TESpozo", pozo );
     return cofre;
@@ -410,6 +411,14 @@ void TES_abrir( object cofre ) {
     SetLocalInt( cofre, "TESabierto", TRUE );
     object item = GetLocalObject( area, "TESmapa" );
     TES_fin( item ); // el mapa (o el rumor) ya no sirve
+}
+
+// (script qst_tes_cerrar, OnClosed del cofre) con 2-3 fallos los bandidos llegan después de cerrarlo
+void TES_cerrar( object cofre );
+void TES_cerrar( object cofre ) {
+    object area = GetArea( cofre ), pc = GetLastClosedBy();
+    if( !GetIsPC( pc ) )
+        return;
     if( GetLocalInt( area, "TESluego" ) ) {
         DeleteLocalInt( area, "TESluego" );
         SetLocalObject( area, "TESpj", pc );
