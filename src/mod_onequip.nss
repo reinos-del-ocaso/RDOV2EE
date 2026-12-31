@@ -36,6 +36,8 @@ void main() {
     object oItem = GetPCItemLastEquipped();
     object oPC   = GetPCItemLastEquippedBy();
 
+    ExecuteScript("rdo_arma_intel", oPC); // (12/2026) el arma inteligente rechaza a quien no tiene fama
+
     if( GetIsPC(oPC) && (!GetIsDM(oPC)) ) {
         if( IPS_Item_getIsAdept(oItem) )
             IPS_Subject_onEquip( oPC, oItem );
@@ -71,7 +73,7 @@ void main() {
 
     if (!GetIsDM(oPC) && GetIsPC(oPC)) {
         int tipoBase = GetBaseItemType(oItem);
-        if (GetIsInCombat(oPC) == TRUE)
+        if (GetIsInCombat(oPC) == TRUE && !GetLocalInt(oPC, "RDOarmaRechaza"))
         {
             if ( !(  tipoBase==BASE_ITEM_ARROW ||
                      tipoBase==BASE_ITEM_BOLT ||

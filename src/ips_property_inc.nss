@@ -572,7 +572,7 @@ void IPS_ItemProperty_Regeneration_remove( object item, object subject, string p
 
 //- - - - - - - - - - - - - - Arma inteligente y arma danzante (12/2026) - - - - - - - //
 // Todavia sin poderes: solo la marca en el item. nivel: 1 a 3. No se apila: cuenta la mas alta.
-// En lugar del Ego de D&D, al equiparla se compara con la fama del portador (falta decidir que pasa si no llega).
+// En lugar del Ego de D&D, al equiparla se compara con el nivel de fama del portador (ver rdo_arma_intel).
 int IPS_ArmaInteligente_famaRequerida( int nivel );
 int IPS_ArmaInteligente_famaRequerida( int nivel ) {
     if( nivel >= 3 )
