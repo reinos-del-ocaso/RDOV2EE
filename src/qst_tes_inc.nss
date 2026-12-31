@@ -847,6 +847,10 @@ void TES_onNui( object pc, object npc, string sElem ) {
         TES_excavar( pc );
         return;
     }
+    if( sElem == "qst_tes_mirar" ) {
+        TES_mirar( pc );
+        return;
+    }
     if( sElem == "qst_tes_no" || sElem == "qst_tes_rno" )
         return;
     if( sElem == "qst_tes_rsi" ) {
@@ -899,6 +903,46 @@ string TES_huida( string sDe ) {
     return "";
 }
 
+// como la ventana de huellas: el grupo, el rumbo y un botón para mirar hacia allí
+void TES_ventanaHuellas( object pc, string sSig, string sHacia );
+void TES_ventanaHuellas( object pc, string sSig, string sHacia ) {
+    SetLocalString( pc, "TESmirar", sSig );
+    json jFila = JsonArray();
+    jFila = JsonArrayInsert( jFila, NuiWidth( NuiLabel( JsonString( "Hacia " + sHacia ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 150.0 ) );
+    jFila = JsonArrayInsert( jFila, NuiLabel( JsonString( "Un grupo de humanoides." ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ) );
+    jFila = JsonArrayInsert( jFila, NuiWidth( NuiId( NuiButton( JsonString( "Mirar" ) ), "qst_tes_mirar" ), 80.0 ) );
+    json jCol = JsonArrayInsert( JsonArray(), NuiHeight( NuiRow( jFila ), 32.0 ) );
+    NuiCreate( pc, NuiWindow( NuiCol( jCol ), JsonString( "Huellas" ), NuiRect( -1.0, -1.0, 520.0, 100.0 ),
+        JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "qst_tes" );
+}
+
+// gira al PJ hacia la transición más cercana que lleva a ese mapa (o hacia el punto cardinal)
+void TES_mirar( object pc );
+void TES_mirar( object pc ) {
+    object area = GetArea( pc ), oMejor = OBJECT_INVALID;
+    string sSig = GetLocalString( pc, "TESmirar" );
+    float fMejor = 100000.0;
+    object o = GetFirstObjectInArea( area );
+    while( GetIsObjectValid( o ) ) {
+        int nTipo = GetObjectType( o );
+        if( nTipo == OBJECT_TYPE_DOOR || nTipo == OBJECT_TYPE_TRIGGER ) {
+            object destino = GetTransitionTarget( o );
+            if( GetIsObjectValid( destino ) && GetResRef( GetArea( destino ) ) == sSig && GetDistanceBetween( pc, o ) < fMejor ) {
+                fMejor = GetDistanceBetween( pc, o );
+                oMejor = o;
+            }
+        }
+        o = GetNextObjectInArea( area );
+    }
+    if( GetIsObjectValid( oMejor ) ) {
+        AssignCommand( pc, SetFacingPoint( GetPosition( oMejor ) ) );
+        return;
+    }
+    string r = QST_rumboDe( GetResRef( area ), sSig );
+    if( r == "este" || r == "norte" || r == "oeste" || r == "sur" )
+        AssignCommand( pc, SetFacing( r == "este" ? 0.0 : ( r == "norte" ? 90.0 : ( r == "oeste" ? 180.0 : 270.0 ) ) ) );
+}
+
 // (script qst_tes_buscar, desde rdo_huellas: /huellas) una sola tirada de Buscar, oculta
 void TES_buscar( object pc );
 void TES_buscar( object pc ) {
@@ -927,6 +971,7 @@ void TES_buscar( object pc ) {
     DeleteLocalString( estado, "TESleido" );
     DeleteLocalString( estado, "TESpos" );
     TES_apagar( GetLocalObject( GetModule(), "QSTA_" + sSig ) );
+    TES_ventanaHuellas( pc, sSig, QST_rumboDe( GetResRef( area ), sSig ) );
     SendMessageToPC( pc, "Encontraste las huellas del grupo. Estás seguro de que se fueron " + sHacia + "." );
     if( GetIsPC( estado ) ) {
         SetLocalString( pc, "TESruta", sHacia );
