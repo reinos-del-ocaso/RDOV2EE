@@ -8,7 +8,7 @@
 // 5-10 ya lo desenterraron y siguen ahí (el botín lo lleva el jefe); más de 10, cofre vacío y nadie. Jefe de CR nivel+2: antes de pelear se puede hablar (clic).
 // Si el tesoro lo tienes tú, lo reclaman: entregarlo, reclamarlo (pelea), intimidar, persuadir o engañar. Si lo tienen ellos,
 // se lo exiges: si te lo dejan, el botín aparece en el cofre; si matas al jefe, cae de su cuerpo.
-// Con el cofre vacío (más de 10 fallos), /huellas tira Buscar oculto (CD: CR del área + fallos) y da el rastro: en el mapa
+// Con el cofre vacío (más de 10 fallos), /huellas tira Buscar oculto (CD: la del terreno + fallos) y da el rastro: en el mapa
 // vecino están los saqueadores con el botín, como última oportunidad.
 // Todo el estado va en variables del objeto. Debug: /quest 12 da un mapa (sub 1 sin bandidos, 2 al abrir, 3 al cavar, 4 ya cavado, 5 cofre vacío).
 //
@@ -30,6 +30,7 @@ const int   TES_TOKEN      = 61500;  // texto del diario del rumor (module.jrl "
 
 #include "nwnx_core"
 #include "nwnx_player"
+#include "rdo_terreno_inc"
 
 // ---------------------------------------------------------------- enfriamiento
 
@@ -904,9 +905,9 @@ void TES_buscar( object pc ) {
         return;
     DeleteLocalInt( area, "TESperdido" );
     AssignCommand( pc, ActionPlayAnimation( ANIMATION_LOOPING_GET_LOW, 1.0, 3.0 ) );
-    int nCr = GetLocalString( area, "QSTid" ) != "" ? GetLocalInt( area, "QSTcrOrig" ) : GetLocalInt( area, RS_crArea_PN );
+    int nCd = RDO_terrenoCd( RDO_terreno( area ) ); // la del tipo de terreno, como al rastrear (0 = no quedan huellas)
     string sSig = TES_huida( GetResRef( area ) );
-    if( sSig == "" || d20() + GetSkillRank( SKILL_SEARCH, pc ) < nCr + GetLocalInt( estado, "TESfallos" ) ) {
+    if( sSig == "" || nCd == 0 || d20() + GetSkillRank( SKILL_SEARCH, pc ) < nCd + GetLocalInt( estado, "TESfallos" ) ) {
         SendMessageToPC( pc, "No puedes determinar a dónde se fueron." );
         TES_fin( estado );
         return;
