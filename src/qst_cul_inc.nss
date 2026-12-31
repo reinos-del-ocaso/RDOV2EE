@@ -25,6 +25,7 @@ const int    CUL_SIGUE   = 10;      // pausa entre oleadas
 const int    CUL_PLAZO   = 150;     // si no limpian la oleada, llega la siguiente
 const string CUL_DB      = "rdo_culto";
 const string CUL_AREA    = "rdo_infierno";
+const float  CUL_DESNIVEL = 0.2;   // diferencia de altura máxima entre los sectarios y el centro (m)
 const int    CUL_LIMITE  = 720;    // a los 12 minutos de entrar, el portal los expulsa y se limpia el infierno
 
 // ---------------------------------------------------------------- común
@@ -342,6 +343,20 @@ void CUL_pulso( string sId ) {
     DelayCommand( 1.0, CUL_pulso( sId ) );
 }
 
+// (12/2026) giro del pentagrama con los cinco puntos a la altura del centro; -1 si el lugar no es parejo
+float CUL_giro( location c ) {
+    float fSuelo = GetGroundHeight( c );
+    int r, i;
+    for( r = 0; r < 9; r++ ) {
+        int bOk = TRUE;
+        for( i = 0; i < 5 && bOk; i++ )
+            bOk = fabs( GetGroundHeight( CUL_punto( c, CUL_RADIO, IntToFloat( r * 8 + i * 72 ) ) ) - fSuelo ) <= CUL_DESNIVEL;
+        if( bOk )
+            return IntToFloat( r * 8 );
+    }
+    return -1.0;
+}
+
 void CUL_montar( object pc, int nSub ) {
     object area = OBJECT_SELF;
     if( GetArea( pc ) != area || GetLocalString( area, "CULid" ) != "" || !QST_areaLibre( area ) )
@@ -351,6 +366,11 @@ void CUL_montar( object pc, int nSub ) {
         return;
     }
     location c = GetLocalLocation( area, "ASElugar" );
+    float fGiro = CUL_giro( c );
+    if( fGiro < 0.0 ) {
+        QST_dbg( pc, "culto: el suelo no está a la misma altura para los cinco" );
+        return;
+    }
     // sin enemigos cerca: se meterían con los sectarios
     object e = GetFirstObjectInArea( area );
     while( GetIsObjectValid( e ) ) {
@@ -371,7 +391,7 @@ void CUL_montar( object pc, int nSub ) {
     DeleteLocalObject( area, "CULculpable" );
     int i;
     for( i = 0; i < 5; i++ ) {
-        location l = CUL_punto( c, CUL_RADIO, 90.0 + IntToFloat( i * 72 ) );
+        location l = CUL_punto( c, CUL_RADIO, fGiro + IntToFloat( i * 72 ) );
         object s = CUL_crear( area, 0, nNivel, nNivel, nNivel, l );
         if( !GetIsObjectValid( s ) ) {
             CUL_limpiar( area );
