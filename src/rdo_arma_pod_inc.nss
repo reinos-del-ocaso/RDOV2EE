@@ -68,7 +68,8 @@ void ArmaIntel_curarEnMasa( object oPC, object oArma ) {
 }
 
 void ArmaIntel_heartbeatPJ( object oPC ) {
-    if( GetIsDM( oPC ) || GetIsDead( oPC ) || GetCurrentHitPoints( oPC ) <= 0 )
+    // Sin la marca que pone rdo_arma_intel al equipar, no se revisa nada
+    if( !GetLocalInt( oPC, "RDOarmaIntel" ) || GetIsDead( oPC ) || GetCurrentHitPoints( oPC ) <= 0 )
         return;
 
     int nRanura = INVENTORY_SLOT_RIGHTHAND;
@@ -77,6 +78,8 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
         nRanura = INVENTORY_SLOT_LEFTHAND;
         nNivel = ArmaIntel_nivel( oPC, nRanura );
     }
+    if( nNivel == 0 ) // ya no la lleva en las manos
+        DeleteLocalInt( oPC, "RDOarmaIntel" );
     if( nNivel < 2 || !GetIsInCombat( oPC ) )
         return;
     object oArma = GetItemInSlot( nRanura, oPC );

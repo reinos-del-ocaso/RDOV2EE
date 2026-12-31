@@ -25,8 +25,10 @@ void main() {
     if( sDesc == "" )
         return;
     int nRequiere = IPS_ArmaInteligente_famaRequerida( 99 - StringToInt( GetSubString( sDesc, 2, 2 ) ) );
-    if( QST_nivelFama( QST_getFama( oPC ) ) >= nRequiere )
+    if( QST_nivelFama( QST_getFama( oPC ) ) >= nRequiere ) {
+        SetLocalInt( oPC, "RDOarmaIntel", TRUE ); // el latido solo revisa los poderes de quien tiene esta marca
         return;
+    }
 
     string sLinea;
     switch( Random( 5 ) ) {
