@@ -2,10 +2,12 @@
 //
 // 5 % al matar un humanoide: cae un mapa (mapa_tesoro). El destino (a 3-7 mapas de una ciudad al azar) se fija al primer uso,
 // que solo dice (sin tirada) en qué ciudad empieza el camino; las tiradas empiezan una vez allí.
-// Usarlo (una vez por área): lectura y Saber geografía contra el nivel del PJ menos los fallos: dice hacia dónde ir; si falla,
+// Usarlo (una vez por área): lectura y Saber local, geografía o naturaleza (el mejor) contra el nivel del PJ menos los fallos: dice hacia dónde ir; si falla,
 // duda entre dos rumbos. En el área destino elige un punto (a 10-25 m) y cada uso dice cuántos pasos faltan; a 3 m ofrece excavar:
 // fundido a negro, agujero y cofre. Según los fallos: 0-1 sin bandidos; 2-3 llegan al cerrar el cofre; 4 aparecen al querer cavar;
-// 5-10 ya lo desenterraron y siguen ahí (el botín lo lleva el jefe); más de 10, cofre vacío y nadie. Jefe de CR nivel+2: pelear, intimidar, persuadir o engañar.
+// 5-10 ya lo desenterraron y siguen ahí (el botín lo lleva el jefe); más de 10, cofre vacío y nadie. Jefe de CR nivel+2: antes de pelear se puede hablar (clic).
+// Si el tesoro lo tienes tú, lo reclaman: entregarlo, reclamarlo (pelea), intimidar, persuadir o engañar. Si lo tienen ellos,
+// se lo exiges: si te lo dejan, el botín aparece en el cofre; si matas al jefe, cae de su cuerpo.
 // Todo el estado va en variables del objeto. Debug: /quest 12 da un mapa (sub 1 sin bandidos, 2 al abrir, 3 al cavar, 4 ya cavado, 5 cofre vacío).
 //
 // Mapa y rumor comparten un enfriamiento de 3 días reales por PJ (el rumor lo gasta solo si decide averiguar).
@@ -267,6 +269,18 @@ void TES_botin( object pc, object oDestino ) {
     SetLocalObject( GetModule(), "RTGdestino", oDestino );
     RTG_determineLoot( pc, Random_generateItemCr( nNivel ), QST_CAZA_TOKENS_BOTIN, OBJECT_INVALID, 0.0, IntToFloat( nNivel ) );
     DeleteLocalObject( GetModule(), "RTGdestino" );
+    // se marca lo del cofre, para poder entregarlo a quien lo reclame
+    object area = GetArea( pc );
+    if( oDestino != GetLocalObject( area, "TEScofre" ) )
+        return;
+    int nOro = 0;
+    object i = GetFirstItemInInventory( oDestino );
+    while( GetIsObjectValid( i ) ) {
+        SetLocalString( i, "TESbotin", GetLocalString( area, "TESid" ) );
+        nOro += GetLocalInt( i, CIB_Oro_monto_VN );
+        i = GetNextItemInInventory( oDestino );
+    }
+    SetLocalInt( area, "TESoro", nOro );
 }
 
 // agujero en vPozo y el cofre entre quien cava y el agujero, mirándolo
@@ -308,6 +322,7 @@ void TES_pulso( string sId ) {
         DeleteLocalInt( area, "TESfase" );
         DeleteLocalInt( area, "TESluego" );
         DeleteLocalInt( area, "TESbotinJefe" );
+        DeleteLocalInt( area, "TESoro" );
         DeleteLocalInt( area, "TESvacio" );
         DeleteLocalObject( area, "TEScofre" );
         if( GetLocalString( area, "QSTid" ) == sId )
@@ -422,7 +437,7 @@ void TES_cerrar( object cofre ) {
     if( GetLocalInt( area, "TESluego" ) ) {
         DeleteLocalInt( area, "TESluego" );
         SetLocalObject( area, "TESpj", pc );
-        AssignCommand( area, DelayCommand( 10.0, TES_bandidos( area, GetLocation( pc ), "¡Eh! ¿Qué haces aquí? Eso es nuestro." ) ) );
+        AssignCommand( area, DelayCommand( 10.0, TES_bandidos( area, GetLocation( pc ), "¡Eh! Creo que tienes algo que nos pertenece." ) ) );
     }
 }
 
@@ -488,7 +503,12 @@ void TES_leer( object pc, object item ) {
             TES_apagar( GetLocalObject( GetModule(), "QSTA_" + sDest ) );
         string r = QST_rumboDe( sAqui, sSig );
         int nCd = QST_nivelPj( pc ) - GetLocalInt( item, "TESfallos" );
-        int d = d20(), nRango = GetSkillRank( SKILL_LORE_GEOGRAPHY, pc );
+        // como el conocimiento del terreno: el mejor de Saber local, geografía y (en exteriores) naturaleza
+        int d = d20(), nRango = GetSkillRank( SKILL_LORE_LOCAL, pc );
+        if( GetSkillRank( SKILL_LORE_GEOGRAPHY, pc ) > nRango )
+            nRango = GetSkillRank( SKILL_LORE_GEOGRAPHY, pc );
+        if( !GetIsAreaInterior( area ) && GetSkillRank( SKILL_LORE_NATURE, pc ) > nRango )
+            nRango = GetSkillRank( SKILL_LORE_NATURE, pc );
         // (12/2026) las tiradas son ocultas: el jugador solo ve si está seguro
         if( d + nRango >= nCd ) {
             SendMessageToPC( pc, "Estás seguro: hay que seguir " + TES_rumbo( r ) + "." );
@@ -674,18 +694,114 @@ void TES_hablarBandido( object pc, object b ) {
     if( !GetIsObjectValid( oJefe ) || GetIsDead( oJefe ) )
         oJefe = b;
     string sCd = IntToString( 10 + GetHitDice( oJefe ) );
+    // 1: el tesoro lo tiene el PJ; 2: lo tienen ellos; 0: todavía está enterrado
+    int nCaso = GetLocalInt( area, "TESbotinJefe" ) ? 2 : ( GetLocalInt( GetLocalObject( area, "TEScofre" ), "TESabierto" ) ? 1 : 0 );
+    string sDice, sPelear, sInt, sPer, sEng;
+    if( nCaso == 1 ) {
+        sDice   = "Creo que tienes algo que nos pertenece. Devuélvelo y nos vamos.";
+        sPelear = QST_alAzar( "Esto me pertenece. Yo lo encontré.|Lo desenterré yo: a mí me pertenece.|El que lo encuentra se lo queda." );
+        sInt    = QST_alAzar( "Es mío, y el que quiera tocarlo acabará en ese agujero.|Marchaos antes de que cave cuatro hoyos más.|Venid a por él, si no apreciáis vuestras manos." );
+        sPer    = QST_alAzar( "Lo encontré yo con mi propio esfuerzo. No hay motivo para sangrar.|Si fuera vuestro no seguiría enterrado. Dejémoslo en paz.|Un tesoro sin desenterrar no tiene dueño, y lo sabéis." );
+        sEng    = QST_alAzar( "Aquí solo había piedras y un cofre podrido. Os han engañado.|Alguien se me adelantó; yo llegué tarde, como vosotros.|Este cofre no es el que buscáis: el vuestro está más al norte." );
+    }
+    else if( nCaso == 2 ) {
+        sDice   = "Llegas tarde: esto lo desenterramos nosotros. Date la vuelta.";
+        sPelear = QST_alAzar( "Entonces os lo quitaré.|Ese botín no sale de aquí con vosotros.|Demasiadas palabras. ¡En guardia!" );
+        sInt    = QST_alAzar( "Si me dejáis el botín, os perdonaré la vida.|Soltad eso y podréis seguir respirando.|El botín o la vida. Elegid deprisa." );
+        sPer    = QST_alAzar( "Dejadme el botín y marchaos: nadie tiene que morir hoy.|Ese mapa era mío. Dejad lo que sacasteis y aquí no ha pasado nada.|No vale la vida de ninguno. Dejadlo y os vais enteros." );
+        sEng    = QST_alAzar( "La guardia viene detrás de mí. Soltad eso y corred.|Ese tesoro está maldito. Yo sé cómo quitarlo; vosotros no.|Trabajo para el dueño de ese botín, y no está de humor." );
+    }
+    else {
+        sDice   = "Ese sitio tiene dueño. Lárgate antes de que te arrepientas.";
+        sPelear = QST_alAzar( "Yo llegué primero: es mío.|Tengo el mapa, así que me pertenece.|Pues tendréis que echarme." );
+        sInt    = QST_alAzar( "Largaos mientras podáis caminar.|El último que me amenazó sigue enterrado.|Contad hasta tres y desapareced." );
+        sPer    = QST_alAzar( "Nadie gana si acabamos sangrando. Marchaos.|Hay botines más fáciles que este. Dejadlo.|Aquí puede que no haya nada. No vale la pena morir por eso." );
+        sEng    = QST_alAzar( "La guardia viene detrás de mí.|Ese tesoro está maldito. Todo vuestro, si os atrevéis.|Aquí solo entierro a un viejo amigo. Un poco de respeto." );
+    }
     json jCol = JsonArrayInsert( JsonArray(), NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( oJefe ) ),
-        QST_texto( "Aquí no hay nada para ti. Date la vuelta, si sabes lo que te conviene.", 410.0, 120.0 ) ) ) );
-    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_pelear", QST_alAzar( "Ven a quitármelo.|Probemos quién se lo lleva.|Demasiadas palabras. ¡En guardia!" ), 550.0 ) );
-    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_intimidar", "[Intimidar, CD " + sCd + "] " +
-        QST_alAzar( "Largaos mientras podáis caminar.|El último que me amenazó sigue enterrado.|Contad hasta tres y desapareced." ), 550.0 ) );
-    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_persuadir", "[Persuadir, CD " + sCd + "] " +
-        QST_alAzar( "Nadie gana si acabamos sangrando. Marchaos.|Hay botines más fáciles que este. Dejadlo.|No vale la vida de ninguno de vosotros." ), 550.0 ) );
-    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_enganar", "[Engañar, CD " + sCd + "] " +
-        QST_alAzar( "La guardia viene detrás de mí.|Ese tesoro está maldito. Todo tuyo, si te atreves.|Trabajo para alguien a quien no quieres robar." ), 550.0 ) );
-    NuiCreate( pc, NuiWindow( NuiCol( jCol ), JsonString( GetName( oJefe ) ), NuiRect( -1.0, -1.0, 580.0, 370.0 ),
+        QST_texto( sDice, 410.0, 120.0 ) ) ) );
+    if( nCaso == 1 )
+        jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_entregar", QST_alAzar( "Está bien, no quiero problemas: tomadlo.|Vale, es vuestro. No quiero líos.|Tomadlo. Prefiero seguir entero." ), 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_pelear", sPelear, 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_intimidar", "[Intimidar, CD " + sCd + "] " + sInt, 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_persuadir", "[Persuadir, CD " + sCd + "] " + sPer, 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_enganar", "[Engañar, CD " + sCd + "] " + sEng, 550.0 ) );
+    NuiCreate( pc, NuiWindow( NuiCol( jCol ), JsonString( GetName( oJefe ) ), NuiRect( -1.0, -1.0, 580.0, 420.0 ),
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "qst_tes" );
     SetLocalObject( pc, "QSTnpcVentana", oJefe );
+}
+
+// los bandidos se van
+void TES_marcharse( object area ) {
+    int i;
+    for( i = 0; i < GetLocalInt( area, "QSTcN" ); i++ ) {
+        object b = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        if( GetIsObjectValid( b ) && !GetIsDead( b ) ) {
+            ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), GetLocation( b ) );
+            ASE_borrar( b );
+        }
+    }
+}
+
+// quita lo que salió del cofre (objetos y oro), esté en el cofre, en el suelo o encima de cualquiera del área
+void TES_recoger( object duenio, string sId ) {
+    object i = GetFirstItemInInventory( duenio );
+    while( GetIsObjectValid( i ) ) {
+        if( GetLocalString( i, "TESbotin" ) == sId ) {
+            object area = GetArea( duenio );
+            SetLocalInt( area, "TESoroQueda", GetLocalInt( area, "TESoroQueda" ) + GetLocalInt( i, CIB_Oro_monto_VN ) );
+            DeleteLocalString( i, "TESbotin" );
+            DestroyObject( i );
+        }
+        i = GetNextItemInInventory( duenio );
+    }
+}
+
+void TES_entregar( object area, object pc );
+void TES_entregar( object area, object pc ) {
+    string sId = GetLocalString( area, "TESid" );
+    DeleteLocalInt( area, "TESoroQueda" );
+    TES_recoger( GetLocalObject( area, "TEScofre" ), sId );
+    object o = GetFirstObjectInArea( area );
+    while( GetIsObjectValid( o ) ) {
+        if( GetObjectType( o ) == OBJECT_TYPE_ITEM && GetLocalString( o, "TESbotin" ) == sId ) {
+            SetLocalInt( area, "TESoroQueda", GetLocalInt( area, "TESoroQueda" ) + GetLocalInt( o, CIB_Oro_monto_VN ) );
+            DestroyObject( o );
+        }
+        o = GetNextObjectInArea( area );
+    }
+    object m = GetFirstPC();
+    while( GetIsObjectValid( m ) ) {
+        if( GetArea( m ) == area ) {
+            TES_recoger( m, sId );
+            int n;
+            for( n = 0; n < NUM_INVENTORY_SLOTS; n++ ) {
+                object e = GetItemInSlot( n, m );
+                if( GetIsObjectValid( e ) && GetLocalString( e, "TESbotin" ) == sId )
+                    DestroyObject( e );
+            }
+        }
+        m = GetNextPC();
+    }
+    // el oro que ya se había repartido sale de los bolsillos del grupo
+    int nOro = GetLocalInt( area, "TESoro" ) - GetLocalInt( area, "TESoroQueda" );
+    int nMiembros = 0;
+    for( m = GetFirstFactionMember( pc, TRUE ); GetIsObjectValid( m ); m = GetNextFactionMember( pc, TRUE ) )
+        if( GetArea( m ) == area )
+            nMiembros++;
+    for( m = GetFirstFactionMember( pc, TRUE ); GetIsObjectValid( m ) && nOro > 0 && nMiembros > 0; m = GetNextFactionMember( pc, TRUE ) ) {
+        if( GetArea( m ) != area )
+            continue;
+        int nParte = ( nOro + nMiembros - 1 ) / nMiembros;
+        if( nParte > GetGold( m ) )
+            nParte = GetGold( m );
+        if( nParte > 0 )
+            TakeGoldFromCreature( nParte, m, TRUE );
+        nOro -= nParte;
+        nMiembros--;
+    }
+    DeleteLocalInt( area, "TESoro" );
+    DeleteLocalInt( area, "TESoroQueda" );
 }
 
 void TES_onNui( object pc, object npc, string sElem );
@@ -707,6 +823,13 @@ void TES_onNui( object pc, object npc, string sElem ) {
         TES_pelea( area, pc );
         return;
     }
+    if( sElem == "qst_tes_entregar" ) {
+        SetLocalInt( area, "TESplazo", QST_ahora() + 60 );
+        TES_entregar( area, pc );
+        AssignCommand( npc, SpeakString( "Así me gusta. Aquí no ha pasado nada." ) );
+        DelayCommand( 2.0, TES_marcharse( area ) );
+        return;
+    }
     int nSkill = sElem == "qst_tes_intimidar" ? SKILL_INTIMIDATE : ( sElem == "qst_tes_persuadir" ? SKILL_PERSUADE : SKILL_BLUFF );
     int d = d20(), n = d + GetSkillRank( nSkill, pc ), nCd = 10 + GetHitDice( npc );
     SendMessageToPC( pc, "Tirada: " + IntToString( n ) + " contra CD " + IntToString( nCd ) + "." );
@@ -720,14 +843,8 @@ void TES_onNui( object pc, object npc, string sElem ) {
         DeleteLocalInt( area, "TESbotinJefe" );
         TES_botin( pc, GetLocalObject( area, "TEScofre" ) );
     }
-    int i;
-    for( i = 0; i < GetLocalInt( area, "QSTcN" ); i++ ) {
-        object b = GetLocalObject( area, "QSTc" + IntToString( i ) );
-        if( GetIsObjectValid( b ) ) {
-            ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), GetLocation( b ) );
-            ASE_borrar( b );
-        }
-    }
+    SetLocalInt( area, "TESplazo", QST_ahora() + 60 );
+    TES_marcharse( area );
 }
 
 // (script qst_tes_drop) al morir un humanoide

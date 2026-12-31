@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 77cdcb77; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 26500f8a; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -686,45 +686,48 @@ incluye: qst_inc
 incluye: qst_inc
 - L4 `void main()`
 
-## qst_tes_inc.nss (779 lineas)
+## qst_tes_inc.nss (896 lineas)
 incluye: nwnx_core, nwnx_player
-- L33 `int TES_enEspera(object pc)`
-- L38 `void TES_gastar(object pc)`
-- L45 `string TES_elegirDestino()`
-- L83 `string TES_siguiente(string sDe, string sA)`
-- L93 `string TES_rumbo(string r)`
-- L106 `void TES_encender(object area)`
-- L114 `void TES_caducar(object area, int nHasta)`
-- L120 `void TES_fin(object estado)`
-- L139 `void TES_apagar(object area)`
-- L149 `int TES_tomarZona(object area, int nNivel)`
-- L169 `location TES_punto(object item, object area)`
-- L176 `int TES_elegirPunto(object item, object pc)`
-- L202 `int TES_plan(object item, object pc)`
-- L212 `int TES_vivos(object area)`
-- L223 `void TES_pelea(object area, object pc)`
-- L240 `void TES_bandidos(object area, location l, string sFrase)`
-- L263 `void TES_botin(object pc, object oDestino)`
-- L274 `object TES_cofre(object area, object pc, vector vPozo)`
-- L295 `void TES_pulso(string sId)`
-- L344 `int TES_escena(object area, object pc, object item)`
-- L356 `void TES_fundido(object area, int bNegro)`
-- L370 `void TES_cavado(object area, object pc, object item)`
-- L383 `void TES_excavar(object pc)`
-- L407 `void TES_abrir(object cofre)`
-- L418 `void TES_cerrar(object cofre)`
-- L432 `void TES_ventanaCavar(object pc)`
-- L443 `void TES_leer(object pc, object item)`
-- L513 `void TES_enArea(object pc, object item)`
-- L559 `void TES_usar(object pc)`
-- L574 `void TES_diario(object pc)`
-- L584 `void TES_averiguar(object pc)`
-- L614 `void TES_ventanaRumor(object pc)`
-- L624 `void TES_pulsoRumor(object pc, int bForzado)`
-- L668 `void TES_hablarBandido(object pc, object b)`
-- L692 `void TES_onNui(object pc, object npc, string sElem)`
-- L735 `void TES_caida(object muerto)`
-- L764 `void TES_latido(object pc)`
+- L35 `int TES_enEspera(object pc)`
+- L40 `void TES_gastar(object pc)`
+- L47 `string TES_elegirDestino()`
+- L85 `string TES_siguiente(string sDe, string sA)`
+- L95 `string TES_rumbo(string r)`
+- L108 `void TES_encender(object area)`
+- L116 `void TES_caducar(object area, int nHasta)`
+- L122 `void TES_fin(object estado)`
+- L141 `void TES_apagar(object area)`
+- L151 `int TES_tomarZona(object area, int nNivel)`
+- L171 `location TES_punto(object item, object area)`
+- L178 `int TES_elegirPunto(object item, object pc)`
+- L204 `int TES_plan(object item, object pc)`
+- L214 `int TES_vivos(object area)`
+- L225 `void TES_pelea(object area, object pc)`
+- L242 `void TES_bandidos(object area, location l, string sFrase)`
+- L265 `void TES_botin(object pc, object oDestino)`
+- L288 `object TES_cofre(object area, object pc, vector vPozo)`
+- L309 `void TES_pulso(string sId)`
+- L359 `int TES_escena(object area, object pc, object item)`
+- L371 `void TES_fundido(object area, int bNegro)`
+- L385 `void TES_cavado(object area, object pc, object item)`
+- L398 `void TES_excavar(object pc)`
+- L422 `void TES_abrir(object cofre)`
+- L433 `void TES_cerrar(object cofre)`
+- L447 `void TES_ventanaCavar(object pc)`
+- L458 `void TES_leer(object pc, object item)`
+- L533 `void TES_enArea(object pc, object item)`
+- L579 `void TES_usar(object pc)`
+- L594 `void TES_diario(object pc)`
+- L604 `void TES_averiguar(object pc)`
+- L634 `void TES_ventanaRumor(object pc)`
+- L644 `void TES_pulsoRumor(object pc, int bForzado)`
+- L688 `void TES_hablarBandido(object pc, object b)`
+- L735 `void TES_marcharse(object area)`
+- L747 `void TES_recoger(object duenio, string sId)`
+- L761 `void TES_entregar(object area, object pc)`
+- L808 `void TES_onNui(object pc, object npc, string sElem)`
+- L852 `void TES_caida(object muerto)`
+- L881 `void TES_latido(object pc)`
 consts: TES_PROB, TES_DIST_MIN, TES_DIST_MAX, TES_CERCA, TES_PUNTO_MIN, TES_PUNTO_MAX, TES_ENFRIA, TES_GIRO, TES_TOKEN
 
 ## qst_tes_usar.nss (7 lineas)
