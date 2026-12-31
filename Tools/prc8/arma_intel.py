@@ -12,6 +12,14 @@ TEXTOS = ['Arma inteligente', 'Nivel 1', 'Nivel 2', 'Nivel 3',
           'El arma piensa, habla y ayuda por sí sola a quien la empuña. Solo se deja empuñar por quien tiene fama suficiente '
           '(nivel de fama 3, 5 y 10 según su nivel). Sus poderes crecen con la fama del portador.']
 
+# Iniciativa mejorada (dote 377): su texto viene del dialog.tlk base, así que se le pone uno propio
+DOTE_INICIATIVA = 377
+TEXTO_INICIATIVA = ('Tipo de dote: General\nPrerrequisito: Ninguno\nDetalles: El personaje obtiene un bonificador +4 a la iniciativa. '
+                    'Además, puede cambiar de arma en combate sin sufrir penalidades ni quedar frenado.\nUso: Automática.')
+
+def iniciativa(b, ref):
+    return hue._fila(b, DOTE_INICIATIVA, DOTE_INICIATIVA, {'description': str(ref)})
+
 def _fila(b, cambios):
     """Pone la fila FILA; las columnas que no se dan quedan en ****."""
     L, nl = hue._lineas(b)
@@ -70,8 +78,9 @@ def agregar_2da(b, resref, datos):
     return cab + loc + b''.join(claves) + b''.join(lista) + bytes(cuerpo)
 
 if __name__ == '__main__':
-    t, r = hue.tlk(open(sys.argv[2], 'rb').read(), TEXTOS)
-    h = hue.hak(open(sys.argv[1], 'rb').read(), {'itempropdef': lambda d: itempropdef(d, r), 'itemprops': lambda d: itemprops(d, r)})
+    t, r = hue.tlk(open(sys.argv[2], 'rb').read(), TEXTOS + [TEXTO_INICIATIVA])
+    h = hue.hak(open(sys.argv[1], 'rb').read(), {'itempropdef': lambda d: itempropdef(d, r), 'itemprops': lambda d: itemprops(d, r),
+                                                 'feat': lambda d: iniciativa(d, r[5])})
     h = agregar_2da(h, SUBTIPOS, subtipos(r))
     open(sys.argv[3], 'wb').write(h); open(sys.argv[4], 'wb').write(t)
     print('strref', r)

@@ -800,7 +800,8 @@ for _n,_f in _hue.cambios(_r1,_r2).items():
 import importlib.util as _iu
 _ai_s=_iu.spec_from_file_location('arma_intel',os.path.join(os.path.dirname(os.path.abspath(__file__)),'arma_intel.py'))
 _ai=_iu.module_from_spec(_ai_s); _ai_s.loader.exec_module(_ai)
-_t,_r=_ai.hue.tlk(open('rdo_v1_prc8.tlk','rb').read(),_ai.TEXTOS); open('rdo_v1_prc8.tlk','wb').write(_t)
+_t,_r=_ai.hue.tlk(open('rdo_v1_prc8.tlk','rb').read(),_ai.TEXTOS+[_ai.TEXTO_INICIATIVA]); open('rdo_v1_prc8.tlk','wb').write(_t)
 for _n,_f in (('itempropdef',_ai.itempropdef),('itemprops',_ai.itemprops)):
     _b=open(OUT+'/'+_n+'.2da','rb').read(); open(OUT+'/'+_n+'.2da','wb').write(_f(_b,_r))
 open(OUT+'/'+_ai.SUBTIPOS+'.2da','wb').write(_ai.subtipos(_r))
+_b=open(OUT+'/feat.2da','rb').read(); open(OUT+'/feat.2da','wb').write(_ai.iniciativa(_b,_r[5]))
