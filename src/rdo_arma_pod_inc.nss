@@ -82,6 +82,7 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     object oArma = GetItemInSlot( nRanura, oPC );
     float fDura = RoundsToSeconds( ARMA_INTEL_NIVEL_LANZADOR );
 
+    // Un solo poder por asalto (este latido corre cada 6 s): después de usar uno se sale.
     // En este orden: piel pétrea al 50%, invisibilidad al 30% y curar al 20%. La vida se mira antes de curar.
     int nVida = GetCurrentHitPoints( oPC ) * 100 / GetMaxHitPoints( oPC );
 
@@ -90,22 +91,28 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
             EffectLinkEffects( EffectDamageReduction( 10, DAMAGE_POWER_PLUS_FIVE, ARMA_INTEL_NIVEL_LANZADOR * 10 ),
                                EffectVisualEffect( VFX_DUR_PROT_STONESKIN ) ),
             VFX_IMP_POLYMORPH, fDura );
+        return;
     }
 
     if( nVida <= 30 && ArmaIntel_listo( oPC, "INVIS" ) ) {
         ArmaIntel_usar( oPC, oArma, "INVIS", ArmaIntel_frase( "No, yo te cubro. Ahora no te ven.", "Desaparece. Ya me encargo de que no te encuentren." ),
                         EffectInvisibility( nNivel >= 3 ? INVISIBILITY_TYPE_IMPROVED : INVISIBILITY_TYPE_NORMAL ),
                         VFX_IMP_HEAD_MIND, fDura );
+        return;
     }
     if( nNivel < 3 )
         return;
 
-    if( nVida <= 20 && ArmaIntel_listo( oPC, "CURAR" ) )
+    if( nVida <= 20 && ArmaIntel_listo( oPC, "CURAR" ) ) {
         ArmaIntel_curarEnMasa( oPC, oArma );
+        return;
+    }
 
-    if( ArmaIntel_listo( oPC, "MEJORA" ) )
+    if( ArmaIntel_listo( oPC, "MEJORA" ) ) {
         ArmaIntel_usar( oPC, oArma, "MEJORA", ArmaIntel_frase( "Toma mi fuerza, la vas a necesitar.", "No me hagas quedar mal. Toma esto." ),
                         EffectAbilityIncrease( ArmaIntel_mejorBono( oPC, oArma ), 4 ), VFX_IMP_IMPROVE_ABILITY_SCORE, fDura );
+        return;
+    }
 
     object oRival = GetAttackTarget( oPC );
     if( !GetIsObjectValid( oRival ) || !ArmaIntel_listo( oPC, "CELERIDAD" ) )
