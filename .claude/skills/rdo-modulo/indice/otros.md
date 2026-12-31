@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de 89ee0b5d; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 66f93165; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (122 lineas)
 incluye: ips_property_inc, rdo_arma_pod_inc, pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, rdo_hench_inc, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, rdo_clima_inc, qst_inc
@@ -81,7 +81,7 @@ incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias
 ## mod_onheartbeat.nss (11 lineas)
 - L5 `void main()`
 
-## mod_onleave.nss (67 lineas)
+## mod_onleave.nss (71 lineas)
 incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc, rdo_nomileg_inc, rdo_rehacer_inc, rdo_lugar_inc
 - L10 `void main()`
 

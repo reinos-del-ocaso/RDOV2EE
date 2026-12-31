@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 89ee0b5d; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 66f93165; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -192,55 +192,55 @@ incluye: qst_inc
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_cul_inc.nss (928 lineas)
+## qst_cul_inc.nss (934 lineas)
 incluye: rdo_lugar_inc
-- L31 `object CUL_infierno()`
-- L35 `int CUL_ocupado()`
-- L40 `void CUL_marcar(object pc, string sVar)`
-- L45 `void CUL_marcarCercanos(object area, location l)`
-- L54 `int CUL_nivel(object pc)`
-- L59 `object CUL_crear(object area, int nTipo, int nCr, int nMin, int nMax, location l)`
-- L88 `location CUL_punto(location lCentro, float fDist, float fAng)`
-- L95 `void CUL_vfx(int nVfx, location l)`
-- L99 `void CUL_amuleto(location l, int nNivel)`
-- L109 `object CUL_sectario(object area, int i)`
-- L113 `void CUL_limpiar(object area)`
-- L129 `void CUL_liberarZona(object area, string sId)`
-- L134 `void CUL_explotar(object area)`
-- L155 `void CUL_fallar(object area, object culpable)`
-- L185 `void CUL_portalFuera(object area, location c, int nNivel, object oSolo)`
-- L194 `void CUL_completar(object area)`
-- L222 `void CUL_demonio(object area)`
-- L238 `void CUL_rayo(object area, int nPaso)`
-- L247 `void CUL_haz(object area, int nPaso)`
-- L253 `void CUL_pulso(string sId)`
-- L344 `void CUL_montar(object pc, int nSub)`
-- L409 `int CUL_areaSirve(object area)`
-- L417 `void CUL_onEnter(object area, object pc)`
-- L428 `location CUL_medio(object h)`
-- L450 `location CUL_alrededorInf(location c, float fMin, float fMax)`
-- L460 `void CUL_aviso(object h, string s)`
-- L471 `void CUL_volver(object pc)`
-- L480 `void CUL_cofreCaducar(object c)`
-- L492 `void CUL_liberarBotin(object c)`
-- L501 `void CUL_cofre(object saco, location l)`
-- L521 `void CUL_infFin(object h, int bEstallido)`
-- L565 `location CUL_punta(location c)`
-- L591 `object CUL_presa(object h)`
-- L603 `void CUL_llegar(object d)`
-- L616 `void CUL_correr(object h, object d)`
-- L643 `void CUL_infDemonio(object h, int nCr, int nMin, int nMax, int bJefe)`
-- L672 `void CUL_oleada(object h)`
-- L698 `void CUL_alimentar(object h, location l)`
-- L706 `void CUL_infPulso(string sId)`
-- L779 `void CUL_entrar(object pc, location c)`
-- L787 `void CUL_arrastrar(object area, location lPortal, int nNivel, object oSolo)`
-- L834 `int CUL_entiende(object amu, object pc)`
-- L839 `void CUL_examinar(object pc, object amu)`
-- L858 `void CUL_leer(object pc, object amu)`
-- L885 `void CUL_clerigo(object pc, object clerigo)`
-- L900 `void CUL_latido(object pc)`
-consts: CUL_PROB, CUL_ENFRIA, CUL_FALLA, CUL_RADIO, CUL_VER, CUL_ESPERA, CUL_PLAZO_RITUAL, CUL_RAPIDA, CUL_SIGUE, CUL_PLAZO, CUL_DB, CUL_AREA
+- L32 `object CUL_infierno()`
+- L36 `int CUL_ocupado()`
+- L41 `void CUL_marcar(object pc, string sVar)`
+- L46 `void CUL_marcarCercanos(object area, location l)`
+- L55 `int CUL_nivel(object pc)`
+- L60 `object CUL_crear(object area, int nTipo, int nCr, int nMin, int nMax, location l)`
+- L89 `location CUL_punto(location lCentro, float fDist, float fAng)`
+- L96 `void CUL_vfx(int nVfx, location l)`
+- L100 `void CUL_amuleto(location l, int nNivel)`
+- L110 `object CUL_sectario(object area, int i)`
+- L114 `void CUL_limpiar(object area)`
+- L130 `void CUL_liberarZona(object area, string sId)`
+- L135 `void CUL_explotar(object area)`
+- L156 `void CUL_fallar(object area, object culpable)`
+- L186 `void CUL_portalFuera(object area, location c, int nNivel, object oSolo)`
+- L195 `void CUL_completar(object area)`
+- L223 `void CUL_demonio(object area)`
+- L239 `void CUL_rayo(object area, int nPaso)`
+- L248 `void CUL_haz(object area, int nPaso)`
+- L254 `void CUL_pulso(string sId)`
+- L345 `void CUL_montar(object pc, int nSub)`
+- L410 `int CUL_areaSirve(object area)`
+- L418 `void CUL_onEnter(object area, object pc)`
+- L429 `location CUL_medio(object h)`
+- L451 `location CUL_alrededorInf(location c, float fMin, float fMax)`
+- L461 `void CUL_aviso(object h, string s)`
+- L472 `void CUL_volver(object pc)`
+- L482 `void CUL_cofreCaducar(object c)`
+- L494 `void CUL_liberarBotin(object c)`
+- L503 `void CUL_cofre(object saco, location l)`
+- L523 `void CUL_infFin(object h, int bEstallido)`
+- L568 `location CUL_punta(location c)`
+- L594 `object CUL_presa(object h)`
+- L606 `void CUL_llegar(object d)`
+- L619 `void CUL_correr(object h, object d)`
+- L646 `void CUL_infDemonio(object h, int nCr, int nMin, int nMax, int bJefe)`
+- L675 `void CUL_oleada(object h)`
+- L701 `void CUL_alimentar(object h, location l)`
+- L709 `void CUL_infPulso(string sId)`
+- L783 `void CUL_entrar(object pc, location c)`
+- L793 `void CUL_arrastrar(object area, location lPortal, int nNivel, object oSolo)`
+- L840 `int CUL_entiende(object amu, object pc)`
+- L845 `void CUL_examinar(object pc, object amu)`
+- L864 `void CUL_leer(object pc, object amu)`
+- L891 `void CUL_clerigo(object pc, object clerigo)`
+- L906 `void CUL_latido(object pc)`
+consts: CUL_PROB, CUL_ENFRIA, CUL_FALLA, CUL_RADIO, CUL_VER, CUL_ESPERA, CUL_PLAZO_RITUAL, CUL_RAPIDA, CUL_SIGUE, CUL_PLAZO, CUL_DB, CUL_AREA, CUL_VACIO
 
 ## qst_cul_leer.nss (6 lineas)
 incluye: qst_inc

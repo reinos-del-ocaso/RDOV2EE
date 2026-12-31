@@ -25,6 +25,7 @@ const int    CUL_SIGUE   = 10;      // pausa entre oleadas
 const int    CUL_PLAZO   = 150;     // si no limpian la oleada, llega la siguiente
 const string CUL_DB      = "rdo_culto";
 const string CUL_AREA    = "rdo_infierno";
+const int    CUL_VACIO   = 720;    // segundos sin ningún jugador en el infierno antes de limpiarlo
 
 // ---------------------------------------------------------------- común
 
@@ -472,6 +473,7 @@ void CUL_volver( object pc ) {
     location l = GetCampaignLocation( CUL_DB, "vuelta", pc );
     if( !GetIsObjectValid( GetAreaFromLocation( l ) ) || GetAreaFromLocation( l ) == CUL_infierno() )
         l = GetStartingLocation();
+    DeleteLocalLocation( pc, RDO_LUGAR_INF );
     AssignCommand( pc, ClearAllActions( TRUE ) );
     AssignCommand( pc, JumpToLocation( l ) );
     DelayCommand( 1.5, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_UNSUMMON ), pc ) );
@@ -558,6 +560,7 @@ void CUL_infFin( object h, int bEstallido ) {
     DeleteLocalInt( h, "INFjefe" );
     DeleteLocalInt( h, "INFabierto" );
     DeleteLocalInt( h, "INFvacio" );
+    DeleteLocalInt( h, "INFsolo" );
     DeleteLocalInt( h, "INFseg" );
 }
 
@@ -719,7 +722,8 @@ void CUL_infPulso( string sId ) {
         }
         m = GetNextPC();
     }
-    SetLocalInt( h, "INFvacio", bVivo ? 0 : GetLocalInt( h, "INFvacio" ) + 1 );
+    SetLocalInt( h, "INFvacio", bVivo || !bAlguien ? 0 : GetLocalInt( h, "INFvacio" ) + 1 ); // todos muertos
+    SetLocalInt( h, "INFsolo", bAlguien ? 0 : GetLocalInt( h, "INFsolo" ) + 1 );              // no queda ningún jugador
     int nVivos = 0, i;
     for( i = 0; i < GetLocalInt( h, "INFn" ); i++ ) {
         string v = "INFd" + IntToString( i );
@@ -737,7 +741,7 @@ void CUL_infPulso( string sId ) {
         }
     }
     // (tiempo de gracia para que lleguen)
-    if( ( nSeg > 15 && ( !bAlguien || GetLocalInt( h, "INFvacio" ) >= 30 ) ) || nSeg > 1200 ) {
+    if( ( nSeg > 15 && ( GetLocalInt( h, "INFsolo" ) >= CUL_VACIO || GetLocalInt( h, "INFvacio" ) >= 30 ) ) || nSeg > 1200 ) {
         CUL_infFin( h, nSeg > 1200 );
         return;
     }
@@ -780,7 +784,9 @@ void CUL_entrar( object pc, location c ) {
     if( !GetIsObjectValid( pc ) || GetIsDead( pc ) )
         return;
     AssignCommand( pc, ClearAllActions( TRUE ) );
-    AssignCommand( pc, JumpToLocation( CUL_alrededorInf( c, 2.0, 4.0 ) ) );
+    location l = CUL_alrededorInf( c, 2.0, 4.0 );
+    SetLocalLocation( pc, RDO_LUGAR_INF, l );
+    AssignCommand( pc, JumpToLocation( l ) );
 }
 
 // arrastra a todos los del área (o solo al grupo de oSolo que esté ahí) al infierno
