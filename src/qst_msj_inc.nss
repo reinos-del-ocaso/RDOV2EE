@@ -304,6 +304,7 @@ void QST_msjAceptar( object pc, object npc ) {
     SetLocalInt( holder, "QSTmsjNormales", 2 );
     SetLocalInt( holder, "QSTmsjJefes", 1 );
     QST_slotRegistrar( nSlot, holder, 1, dest, 0 );
+    RUTA_abrir( GetArea( pc ), dest, nPlazo + 600 ); // (12/2026) puertas abiertas en el camino
 
     SetLocalString( pc, "QSTid", sId );
     SetLocalInt( pc, "QSTest", 1 );

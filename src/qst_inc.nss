@@ -28,7 +28,8 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
   "visto" se suma al reloj (1/4). Se puede editar a mano con sqlite3.
 *********************************************************************************/
 
-#include "rdo_traba_inc"
+#include "rdo_traba_inc"
+#include "rdo_ruta_inc" // (12/2026) puertas abiertas en el camino de la mision
 #include "XPW_inc"
 #include "RS_inc"
 #include "Area_generic"
@@ -2561,6 +2562,14 @@ void QST_aceptar( object pc, object npc ) {
     AssignCommand( npc, DelayCommand( 30.0, QST_cicloMision( sId ) ) );
     if( !bEsc && !GetLocalInt( npc, "VIEnpc" ) ) // el mercenario conocido va con el PJ: no hace falta que lo llame
         AssignCommand( npc, DelayCommand( QST_LLAMADO_PULSO, QST_cicloReclamo( sId ) ) );
+    // (12/2026) puertas abiertas en el camino (con 10 minutos de margen para volver)
+    if( bCaza ) {
+        int i;
+        for( i = 0; i < GetLocalInt( npc, "QSTgrupoN" ); i++ )
+            RUTA_abrir( GetArea( npc ), GetLocalObject( npc, "QSTgrupo" + IntToString( i ) ), nPlazo + 600 );
+    }
+    else
+        RUTA_abrir( GetArea( npc ), area, nPlazo + 600 );
     if( bEsc )
         QST_escIniciar( npc, pc );
 }

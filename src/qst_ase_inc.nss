@@ -708,6 +708,7 @@ void ASE_aceptar( object pc, object h ) {
     AssignCommand( h, SpeakString( "Gracias... Vamos, antes de que vuelvan." ) );
     object ciudad = GetLocalObject( h, "ASEciudad" );
     QST_camino( area, ciudad, QST_MSJ_DIST_MAX );
+    RUTA_abrir( area, ciudad, 3600 ); // (12/2026) puertas abiertas hasta la ciudad
     ASE_avisarMiembros( h, "Misión: lleva a " + GetName( h ) + " hasta la ciudad. La más cercana es " + GetName( ciudad ) +
         " (" + GetLocalString( GetModule(), "QSTcamino" ) + "). Si muere, la misión fracasa.", "Nueva misión" );
     AssignCommand( h, DelayCommand( ASE_PULSO_VIAJE, ASE_viajePulso( GetLocalString( h, "ASEid" ) ) ) );

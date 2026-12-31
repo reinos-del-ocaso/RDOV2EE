@@ -257,3 +257,6 @@ Scripts: `qst_enc_inc` (todo), `qst_enc_npc` (hablar/usar), `qst_enc_abrir` (`/q
 **Exito de la carreta**: arreglada, sin cosas sueltas ni cargadas y con al menos 3 oleadas; no hace falta matar a los enemigos (los que quedan desaparecen en la limpieza).
 
 **Modo de prueba**: con `/prueba` encendido no se ofrece nada solo; cada disparador pregunta `QST_permitida(pc, desde, hasta)` y solo pasa el tipo pedido con `/quest`. Un disparador nuevo tiene que llamarla.
+
+## Puertas abiertas en el camino (`rdo_ruta_inc`, 12/2026, sin probar en juego)
+Al aceptar una misión (jefe, cacería, escolta, mensajero, tablón, rescate del mercenario) `RUTA_abrir(origen, destino, segundos)` marca cada área de la ruta (`RDOrutaHasta`), destraba y abre sus puertas. `sc_closedoor` y `sc_autolockdoor` cierran con `RUTA_cerrar`, que no hace nada en un área marcada: un script de autocierre nuevo debe usarla. Las puertas con llave obligatoria solo se abren si son el paso de la ruta. Al vencer (plazo + 10 min) y sin PJ en el área, vuelven a como estaban.

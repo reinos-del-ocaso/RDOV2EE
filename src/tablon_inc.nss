@@ -644,6 +644,7 @@ void TAB_aceptar( object pc, int k ) {
     if( !GetIsObjectValid( tabA ) )
         tabA = GetLocalObject( oMod, "TABtablon" + sK );
     string sRuta = TAB_rutaDesde( k, tabA );
+    RUTA_abrir( GetArea( tabA ), GetLocalObject( oMod, "TABcentro" + sK ), TAB_minutos( k ) * 60 + 600 ); // (12/2026) puertas abiertas en el camino
     // la ruta del diario depende del tablon desde el que se acepta (igual que los minutos, el token es global: vale el ultimo en aceptar)
     SetCustomToken( TAB_TOKEN_BASE + nCat * 10 + 4, sRuta == "" ? "" : " Ruta desde " + GetName( GetArea( tabA ) ) + ": " + sRuta + "." );
     SendMessageToPC( pc, "Anuncio aceptado: acaba con el jefe en " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) ) + " antes de que se acabe el tiempo." +
