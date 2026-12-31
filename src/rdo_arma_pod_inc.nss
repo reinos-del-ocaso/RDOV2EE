@@ -189,7 +189,7 @@ int ArmaIntel_clarividencia( object oPC, object oArma ) {
     while( GetIsObjectValid( o ) ) {
         if( o != oPC && !GetIsDM( o ) && !GetIsDead( o ) && !GetFactionEqual( o, oPC )
             && GetStealthMode( o ) == STEALTH_MODE_ACTIVATED && !GetObjectSeen( o, oPC ) ) {
-            ArmaIntel_usar( oPC, oArma, "CLARI", ArmaIntel_frase( "Alguien se arrastra entre las sombras. Aguza el oído.", "No estamos solos. Te presto mis sentidos." ),
+            ArmaIntel_usar( oPC, oArma, "CLARI", ArmaIntel_frase( "Hay alguien por aquí. ¡Avíspate!", "No estamos solos. Espabila, que te presto mis sentidos." ),
                             EffectLinkEffects( EffectSkillIncrease( SKILL_LISTEN, 10 ), EffectSkillIncrease( SKILL_SPOT, 10 ) ),
                             VFX_IMP_HEAD_MIND, TurnsToSeconds( ArmaIntel_nivelLanzador( oPC ) ) );
             return TRUE;
