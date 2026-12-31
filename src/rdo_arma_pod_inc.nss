@@ -256,6 +256,20 @@ void ArmaIntel_curaLeve( object oPC, object oArma ) {
                       ArmaIntel_frase( "No te duermas. Toma, respira.", "Todavía no, ¿me oyes? Arriba.", "No pienso quedarme tirada en el barro. Levántate." ) );
 }
 
+// Luz (una hora del juego por nivel de lanzador) bajo tierra o de noche al aire libre; no delata a quien se oculta
+int ArmaIntel_luz( object oPC, object oArma ) {
+    object oArea = GetArea( oPC );
+    if( !GetIsObjectValid( oArea ) || !ArmaIntel_listo( oPC, "LUZ" ) )
+        return FALSE;
+    if( GetIsAreaAboveGround( oArea ) != AREA_UNDERGROUND && ( GetIsAreaInterior( oArea ) || !GetIsNight() ) )
+        return FALSE;
+    if( GetStealthMode( oPC ) == STEALTH_MODE_ACTIVATED || ArmaIntel_tieneEfecto( oPC, EFFECT_TYPE_INVISIBILITY, EFFECT_TYPE_IMPROVEDINVISIBILITY ) )
+        return FALSE;
+    ArmaIntel_usar( oPC, oArma, "LUZ", ArmaIntel_frase( "No se ve nada. Déjame alumbrar.", "¿Piensas andar a tientas? Toma luz.", "Mejor ver dónde pisas." ),
+                    EffectVisualEffect( VFX_DUR_LIGHT_WHITE_20 ), VFX_IMP_HEAD_HOLY, HoursToSeconds( ArmaIntel_nivelLanzador( oPC ) ) );
+    return TRUE;
+}
+
 void ArmaIntel_heartbeatPJ( object oPC ) {
     // Sin la marca que pone rdo_arma_intel al equipar, no se revisa nada
     if( !GetLocalInt( oPC, "RDOarmaIntel" ) )
@@ -283,6 +297,8 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     }
     ArmaIntel_alineamiento( oPC, oArma );
     ArmaIntel_avisos( oPC, oArma );
+    if( !GetIsInCombat( oPC ) && ArmaIntel_luz( oPC, oArma ) )
+        return;
     if( nNivel < 2 )
         return;
     // Primero liberarse de parálisis o miedo, en combate o no
@@ -296,7 +312,7 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
         SetLocalObject( oPC, "RDOarmaArea", oArea );
         if( GetLocalInt( oArea, "Cr" ) > 0 && ArmaIntel_listo( oPC, "MEJORA" ) ) {
             ArmaIntel_usar( oPC, oArma, "MEJORA", ArmaIntel_frase( "Comienza la aventura. Toma mi fuerza.", "Aquí empieza lo bueno. No me hagas quedar mal.", "Huele a peligro. Vas a necesitar esto." ),
-                            EffectAbilityIncrease( ArmaIntel_mejorBono( oPC, oArma ), 4 ), VFX_IMP_IMPROVE_ABILITY_SCORE, fDura );
+                            EffectAbilityIncrease( ArmaIntel_mejorBono( oPC, oArma ), 4 ), VFX_IMP_IMPROVE_ABILITY_SCORE, HoursToSeconds( ArmaIntel_nivelLanzador( oPC ) ) );
             return;
         }
     }
