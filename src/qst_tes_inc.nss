@@ -1,0 +1,752 @@
+// qst_tes_inc - El mapa del tesoro (12/2026). Incluido al final de qst_inc, después de qst_per_inc.
+//
+// 5 % al matar un humanoide: cae un mapa (mapa_tesoro). El destino (a 3-7 mapas de una ciudad al azar) se fija al primer uso,
+// que solo dice (sin tirada) en qué ciudad empieza el camino; las tiradas empiezan una vez allí.
+// Usarlo (una vez por área): lectura y Saber geografía contra el nivel del PJ menos los fallos: dice hacia dónde ir; si falla,
+// duda entre dos rumbos. En el área destino elige un punto (a 10-25 m) y cada uso dice cuántos pasos faltan; a 3 m ofrece excavar:
+// fundido a negro, agujero y cofre. Según los fallos: 0-1 sin bandidos; 2-3 llegan al abrir el cofre; 4 aparecen al querer cavar;
+// 5-10 ya lo desenterraron y siguen ahí (el botín lo lleva el jefe); más de 10, cofre vacío y nadie. Jefe de CR nivel+2: pelear, intimidar, persuadir o engañar.
+// Todo el estado va en variables del objeto. Debug: /quest 12 da un mapa (sub 1 sin bandidos, 2 al abrir, 3 al cavar, 4 ya cavado, 5 cofre vacío).
+//
+// Rumor (sin mapa): en una taberna, 10 % de oír hablar de un tesoro. Si el PJ quiere averiguar, se hacen todas las tiradas
+// juntas de Buscar información (una por mapa del camino, hasta lograrlas; CD nivel - fallos) y la ruta queda en el diario.
+// El estado va en variables del PJ (hace de "mapa"). Al llegar, los pasos se avisan solos; misma tabla de fallos.
+// Debug: /quest 12 6 ofrece el rumor en cualquier taberna.
+
+const int   TES_PROB      = 5;
+const int   TES_DIST_MIN  = 3;
+const int   TES_DIST_MAX  = 7;
+const float TES_CERCA     = 3.0;
+const float TES_PUNTO_MIN = 10.0;
+const float TES_PUNTO_MAX = 25.0;
+const float TES_BOTIN     = 10.0;  // fichas de botín del cofre
+const float TES_GIRO      = 180.0; // el frente de un placeable es facing+180
+const int   TES_PROB_RUMOR = 10;
+const int   TES_TOKEN      = 61500;  // texto del diario del rumor (module.jrl "rdo_tesoro")
+
+#include "nwnx_core"
+#include "nwnx_player"
+
+// ---------------------------------------------------------------- destino y camino
+
+string TES_elegirDestino();
+string TES_elegirDestino() {
+    object oMod = GetModule();
+    if( !GetLocalInt( oMod, "QSTgrafoListo" ) )
+        return "";
+    int i;
+    for( i = 0; i < 8; i++ ) {
+        string sTag = "", sCiudad = "";
+        switch( Random( 4 ) ) {
+            case 0: sTag = "TABLON_BENZOR"; sCiudad = "Benzor"; break;
+            case 1: sTag = "TABLON_BROSNA"; sCiudad = "Brosna"; break;
+            case 2: sTag = "TABLON_TOBARO"; sCiudad = "Tobaro"; break;
+            default: sTag = "TABLON_TROMMEL"; sCiudad = "Trommel"; break;
+        }
+        object t = GetObjectByTag( sTag );
+        if( !GetIsObjectValid( t ) )
+            continue;
+        sqlquery q = SqlPrepareQueryObject( oMod,
+            "WITH RECURSIVE r(ref, d) AS (SELECT @o, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < @max) " +
+            "SELECT a.ref FROM (SELECT ref, MIN(d) AS dd FROM r GROUP BY ref) m JOIN qst_area a ON a.ref = m.ref " +
+            "WHERE m.dd >= @min AND a.sge <> '' AND a.cr > 0 ORDER BY random() LIMIT 10;" );
+        SqlBindString( q, "@o", GetResRef( GetArea( t ) ) );
+        SqlBindInt( q, "@max", TES_DIST_MAX );
+        SqlBindInt( q, "@min", TES_DIST_MIN );
+        while( SqlStep( q ) ) {
+            string sRef = SqlGetString( q, 0 );
+            object a = GetLocalObject( oMod, "QSTA_" + sRef );
+            if( GetIsObjectValid( a ) && !GetLocalInt( a, "QSTciudad" ) && !GetLocalInt( a, "seguro" ) && !GetIsAreaInterior( a ) ) {
+                SetLocalString( oMod, "TESini", GetResRef( GetArea( t ) ) );
+                SetLocalString( oMod, "TESciu", sCiudad );
+                return sRef;
+            }
+        }
+    }
+    return "";
+}
+
+// primer paso del camino más corto. "" si desde aquí no se llega
+string TES_siguiente( string sDe, string sA );
+string TES_siguiente( string sDe, string sA ) {
+    sqlquery q = SqlPrepareQueryObject( GetModule(),
+        "WITH RECURSIVE r(ref, d) AS (SELECT @dest, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < 30) " +
+        "SELECT v.b, MIN(r.d) AS dd FROM qst_vec v JOIN r ON r.ref = v.b WHERE v.a = @cur GROUP BY v.b ORDER BY dd LIMIT 1;" );
+    SqlBindString( q, "@dest", sA );
+    SqlBindString( q, "@cur", sDe );
+    return SqlStep( q ) ? SqlGetString( q, 0 ) : "";
+}
+
+string TES_rumbo( string r );
+string TES_rumbo( string r ) {
+    if( r == "norte" || r == "sur" || r == "este" || r == "oeste" ) return "al " + r;
+    if( r == "sube" ) return "subiendo";
+    if( r == "baja" ) return "bajando";
+    if( r == "entra" ) return "entrando";
+    if( r == "sale" ) return "saliendo";
+    return "por la salida más cercana";
+}
+
+// ---------------------------------------------------------------- área
+
+// el destino queda sin spawn (como el de una escolta); si nadie cava, vuelve a los 30 minutos
+void TES_encender( object area );
+void TES_encender( object area ) {
+    if( !GetLocalInt( area, "TESapag" ) )
+        return;
+    DeleteLocalInt( area, "TESapag" );
+    QST_escRestaurarSpawn( area );
+}
+
+void TES_caducar( object area, int nHasta );
+void TES_caducar( object area, int nHasta ) {
+    if( GetLocalInt( area, "TESapag" ) == nHasta )
+        TES_encender( area );
+}
+
+void TES_fin( object estado );
+void TES_fin( object estado ) {
+    if( !GetIsObjectValid( estado ) )
+        return;
+    if( !GetIsPC( estado ) ) {
+        DestroyObject( estado );
+        return;
+    }
+    DeleteLocalString( estado, "TESdest" );
+    DeleteLocalString( estado, "TESpunto" );
+    DeleteLocalString( estado, "TESpos" );
+    DeleteLocalString( estado, "TESruta" );
+    DeleteLocalString( estado, "TESciudad" );
+    DeleteLocalInt( estado, "TESfallos" );
+    DeleteLocalInt( estado, "TESlimpio" );
+    DeleteLocalInt( estado, "TESofrecido" );
+    AddJournalQuestEntry( "rdo_tesoro", 2, estado, FALSE, FALSE, TRUE );
+}
+
+void TES_apagar( object area );
+void TES_apagar( object area ) {
+    if( !GetIsObjectValid( area ) || GetLocalString( area, "QSTid" ) != "" || ( GetLocalInt( area, "QSTescApag" ) && !GetLocalInt( area, "TESapag" ) ) )
+        return;
+    QST_escApagarSpawn( area );
+    int nHasta = QST_ahora() + 1800;
+    SetLocalInt( area, "TESapag", nHasta );
+    AssignCommand( GetModule(), DelayCommand( 1801.0, TES_caducar( area, nHasta ) ) );
+}
+
+int TES_tomarZona( object area, int nNivel );
+int TES_tomarZona( object area, int nNivel ) {
+    TES_encender( area );
+    if( !QST_areaLibre( area ) )
+        return FALSE;
+    string sId = "TES" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
+    SetLocalString( area, "QSTid", sId );
+    SetLocalString( area, "TESid", sId );
+    SetLocalInt( area, "QSTcrOrig", GetLocalInt( area, RS_crArea_PN ) );
+    SetLocalInt( area, "QSTftaOrig", GetLocalInt( area, RS_factorTransitoArea_PN ) );
+    SetLocalInt( area, RS_crArea_PN, nNivel + 2 > 40 ? 40 : nNivel + 2 );
+    SetLocalInt( area, RS_factorTransitoArea_PN, 0 );
+    SetLocalInt( area, "QSTpmcrOrig", GetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN ) );
+    SetLocalInt( area, RS_porcentajeModificadorCantidadRefuerzos_PN, -100 );
+    SetLocalString( area, "QSTsgeOrig", GetLocalString( area, RS_sge_PN ) );
+    SetLocalInt( area, RS_estado_VN, RS_Estado_ACTIVO );
+    SetLocalInt( area, "QSTcN", 0 );
+    return TRUE;
+}
+
+location TES_punto( object item, object area );
+location TES_punto( object item, object area ) {
+    vector v = Vector( GetLocalFloat( item, "TESx" ), GetLocalFloat( item, "TESy" ), 0.0 );
+    v.z = GetGroundHeight( Location( area, v, 0.0 ) );
+    return Location( area, v, 0.0 );
+}
+
+int TES_elegirPunto( object item, object pc );
+int TES_elegirPunto( object item, object pc ) {
+    location lPc = GetLocation( pc );
+    float fPc = GetGroundHeight( lPc );
+    int i;
+    for( i = 0; i < 60; i++ ) {
+        float fDist = TES_PUNTO_MIN + IntToFloat( Random( FloatToInt( TES_PUNTO_MAX - TES_PUNTO_MIN ) + 1 ) );
+        location l = QST_ubicCerca( lPc, fDist, IntToFloat( Random( 360 ) ) );
+        if( !ASE_puntoBueno( l, fPc, 2.0 ) )
+            continue;
+        int k, bOk = TRUE;
+        for( k = 0; k < 8 && bOk; k++ )
+            bOk = ASE_puntoBueno( QST_ubicCerca( l, 3.0, IntToFloat( k * 45 ) ), GetGroundHeight( l ), AMB_DESNIVEL );
+        if( !bOk || GetDistanceBetweenLocations( lPc, l ) < TES_PUNTO_MIN )
+            continue;
+        vector v = GetPositionFromLocation( l );
+        SetLocalFloat( item, "TESx", v.x );
+        SetLocalFloat( item, "TESy", v.y );
+        SetLocalString( item, "TESpunto", GetResRef( GetArea( pc ) ) );
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// ---------------------------------------------------------------- escena
+
+int TES_plan( object item, object pc );
+int TES_plan( object item, object pc ) {
+    QST_dbgLeer( pc );
+    int nSub = GetLocalInt( pc, "QSTdbgSub" );
+    if( QST_esDebug( pc ) && GetLocalInt( pc, "QSTdbgTipo" ) == 12 && nSub >= 1 && nSub <= 5 )
+        return nSub;
+    int f = GetLocalInt( item, "TESfallos" );
+    return f <= 1 ? 1 : ( f <= 3 ? 2 : ( f == 4 ? 3 : ( f <= 10 ? 4 : 5 ) ) );
+}
+
+int TES_vivos( object area );
+int TES_vivos( object area ) {
+    int i, n = 0;
+    for( i = 0; i < GetLocalInt( area, "QSTcN" ); i++ ) {
+        object b = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        if( GetIsObjectValid( b ) && !GetIsDead( b ) )
+            n++;
+    }
+    return n;
+}
+
+void TES_pelea( object area, object pc );
+void TES_pelea( object area, object pc ) {
+    if( GetLocalInt( area, "TESfase" ) == 2 )
+        return;
+    SetLocalInt( area, "TESfase", 2 );
+    int i;
+    for( i = 0; i < GetLocalInt( area, "QSTcN" ); i++ ) {
+        object b = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        if( !GetIsObjectValid( b ) || GetIsDead( b ) )
+            continue;
+        ChangeToStandardFaction( b, STANDARD_FACTION_HOSTILE );
+        AssignCommand( b, ClearAllActions( TRUE ) );
+        RDO_pelear( b, pc );
+    }
+}
+
+// el jefe (CR nivel+2) y los suyos, alrededor de l
+void TES_bandidos( object area, location l, string sFrase );
+void TES_bandidos( object area, location l, string sFrase ) {
+    SetLocalInt( area, "ASEbN", 3 );
+    int i;
+    for( i = 0; i < 3; i++ )
+        SetLocalLocation( area, "ASEb" + IntToString( i ), ASE_alrededor( l, i == 0 ? 2.0 : 3.0, IntToFloat( i * 120 ) ) );
+    SetLocalInt( area, "EMBcaster", TRUE ); // el último es un lanzador
+    ExecuteScript( "qst_ase_band", area );
+    DeleteLocalInt( area, "EMBcaster" );
+    for( i = 0; i < GetLocalInt( area, "QSTcN" ); i++ ) {
+        object b = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        SetLocalInt( b, "TESbandido", TRUE );
+        SetLocalString( b, "TESconv", GetEventScript( b, EVENT_SCRIPT_CREATURE_ON_DIALOGUE ) );
+        SetEventScript( b, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_onconv" );
+    }
+    object oJefe = GetLocalObject( area, "QSTc0" );
+    SetName( oJefe, "Jefe de los saqueadores" );
+    SetLocalInt( area, "TESfase", 1 );
+    SetLocalInt( area, "TESplazo", QST_ahora() + 30 );
+    DelayCommand( 1.0, AssignCommand( oJefe, SpeakString( sFrase ) ) );
+}
+
+void TES_botin( object pc, object oDestino );
+void TES_botin( object pc, object oDestino ) {
+    int nNivel = QST_nivelPj( pc );
+    SetLocalObject( GetModule(), "RTGdestino", oDestino );
+    RTG_determineLoot( pc, Random_generateItemCr( nNivel ), TES_BOTIN, OBJECT_INVALID, 0.0, IntToFloat( nNivel ) );
+    DeleteLocalObject( GetModule(), "RTGdestino" );
+}
+
+// agujero en vPozo y el cofre entre quien cava y el agujero, mirándolo
+object TES_cofre( object area, object pc, vector vPozo );
+object TES_cofre( object area, object pc, vector vPozo ) {
+    vector vDir = vPozo - GetPosition( pc );
+    vDir.z = 0.0;
+    float fAng = VectorMagnitude( vDir ) > 0.5 ? VectorToAngle( vDir ) : GetFacing( pc );
+    vector vCofre = vPozo - Vector( cos( fAng ), sin( fAng ), 0.0 ) * 1.4;
+    vCofre.z = GetGroundHeight( Location( area, vCofre, 0.0 ) );
+    vPozo.z = GetGroundHeight( Location( area, vPozo, 0.0 ) );
+    object pozo = CreateObject( OBJECT_TYPE_PLACEABLE, "x2_plc_hole_b", Location( area, vPozo, fAng ), FALSE, "TESpozo" );
+    // facing opuesto al de quien cava, más el giro propio de los placeables
+    object cofre = CreateObject( OBJECT_TYPE_PLACEABLE, "plc_chest1", Location( area, vCofre, fAng + 180.0 + TES_GIRO ), FALSE, "TEScofre" );
+    SetPlotFlag( cofre, TRUE );
+    SetUseableFlag( cofre, TRUE );
+    SetName( cofre, "Cofre desenterrado" );
+    SetEventScript( cofre, EVENT_SCRIPT_PLACEABLE_ON_OPEN, "qst_tes_abrir" );
+    SetLocalObject( area, "TEScofre", cofre );
+    SetLocalObject( area, "TESpozo", pozo );
+    return cofre;
+}
+
+void TES_pulso( string sId );
+void TES_pulso( string sId ) {
+    object area = OBJECT_SELF;
+    if( GetLocalString( area, "TESid" ) != sId )
+        return;
+    object pc = GetLocalObject( area, "TESpj" ), cofre = GetLocalObject( area, "TEScofre" );
+    if( Area_isAPjInside( area ) )
+        DeleteLocalInt( area, "TESvacio" );
+    else
+        SetLocalInt( area, "TESvacio", GetLocalInt( area, "TESvacio" ) + 2 );
+    if( GetLocalInt( area, "TESvacio" ) >= 60 ) {
+        ASE_borrar( cofre );
+        ASE_borrar( GetLocalObject( area, "TESpozo" ) );
+        DeleteLocalString( area, "TESid" );
+        DeleteLocalInt( area, "TESfase" );
+        DeleteLocalInt( area, "TESluego" );
+        DeleteLocalInt( area, "TESbotinJefe" );
+        DeleteLocalInt( area, "TESvacio" );
+        DeleteLocalObject( area, "TEScofre" );
+        if( GetLocalString( area, "QSTid" ) == sId )
+            QST_deshacerZona( area, TRUE );
+        return;
+    }
+    int nFase = GetLocalInt( area, "TESfase" );
+    if( nFase == 1 || nFase == 2 ) {
+        if( !TES_vivos( area ) ) {
+            SetLocalInt( area, "TESfase", 3 );
+            if( GetLocalInt( area, "TESbotinJefe" ) ) // el tesoro iba con el jefe: el mapa ya no sirve
+                TES_fin( GetLocalObject( area, "TESmapa" ) );
+            if( GetIsObjectValid( cofre ) )
+                SetUseableFlag( cofre, TRUE );
+            else {
+                object estado = GetLocalObject( area, "TESmapa" );
+                SetLocalInt( estado, "TESlimpio", TRUE );
+                DeleteLocalInt( estado, "TESofrecido" );
+                DeleteLocalString( estado, "TESpos" );
+                SendMessageToPC( pc, "Ya no hay quien te moleste: ahora puedes excavar." );
+            }
+        }
+        else if( nFase == 1 ) {
+            object oJefe = GetLocalObject( area, "QSTc0" );
+            if( GetIsInCombat( oJefe ) || GetCurrentHitPoints( oJefe ) < GetMaxHitPoints( oJefe ) || QST_ahora() > GetLocalInt( area, "TESplazo" ) )
+                TES_pelea( area, pc );
+        }
+    }
+    DelayCommand( 2.0, TES_pulso( sId ) );
+}
+
+// deja la escena montada en el área; FALSE si el área está ocupada por otra cosa
+int TES_escena( object area, object pc, object item );
+int TES_escena( object area, object pc, object item ) {
+    if( GetLocalString( area, "TESid" ) != "" || !TES_tomarZona( area, QST_nivelPj( pc ) ) ) {
+        SendMessageToPC( pc, "No es buen momento para cavar aquí. Prueba más tarde." );
+        return FALSE;
+    }
+    SetLocalObject( area, "TESpj", pc );
+    SetLocalObject( area, "TESmapa", item );
+    AssignCommand( area, DelayCommand( 2.0, TES_pulso( GetLocalString( area, "TESid" ) ) ) );
+    return TRUE;
+}
+
+void TES_fundido( object area, int bNegro );
+void TES_fundido( object area, int bNegro ) {
+    object m = GetFirstPC();
+    while( GetIsObjectValid( m ) ) {
+        if( GetArea( m ) == area ) {
+            if( bNegro )
+                FadeToBlack( m, FADE_SPEED_FAST );
+            else
+                FadeFromBlack( m, FADE_SPEED_MEDIUM );
+        }
+        m = GetNextPC();
+    }
+}
+
+void TES_cavado( object area, object pc, object item );
+void TES_cavado( object area, object pc, object item ) {
+    if( GetArea( pc ) == area && GetIsObjectValid( item ) ) {
+        vector vDir = GetPositionFromLocation( TES_punto( item, area ) ) - GetPosition( pc );
+        vDir.z = 0.0;
+        float fAng = VectorMagnitude( vDir ) > 0.5 ? VectorToAngle( vDir ) : GetFacing( pc );
+        TES_botin( pc, TES_cofre( area, pc, GetPosition( pc ) + Vector( cos( fAng ), sin( fAng ), 0.0 ) * 2.8 ) );
+        if( GetLocalInt( item, "TESlimpio" ) == FALSE && TES_plan( item, pc ) == 2 )
+            SetLocalInt( area, "TESluego", TRUE ); // llegan al abrir el cofre
+    }
+    TES_fundido( area, FALSE );
+}
+
+void TES_excavar( object pc );
+void TES_excavar( object pc ) {
+    object item = GetLocalObject( pc, "TESitem" ), area = GetArea( pc );
+    if( !GetIsObjectValid( item ) || GetLocalString( item, "TESpunto" ) != GetResRef( area ) || GetIsDead( pc ) || GetIsInCombat( pc )
+        || GetDistanceBetweenLocations( GetLocation( pc ), TES_punto( item, area ) ) > TES_CERCA + 1.0 )
+        return;
+    int bLimpio = GetLocalInt( item, "TESlimpio" );
+    if( bLimpio && GetLocalString( area, "TESid" ) != "" ) {
+        if( GetIsObjectValid( GetLocalObject( area, "TEScofre" ) ) || GetLocalInt( area, "TESfase" ) != 3 )
+            return;
+    }
+    else {
+        if( !TES_escena( area, pc, item ) )
+            return;
+        if( !bLimpio && TES_plan( item, pc ) == 3 ) { // se adelantan
+            TES_bandidos( area, TES_punto( item, area ), "¡Eh! ¿Qué haces aquí? Ese sitio tiene dueño." );
+            return;
+        }
+    }
+    TES_fundido( area, TRUE );
+    AssignCommand( area, DelayCommand( 1.5, TES_cavado( area, pc, item ) ) );
+}
+
+// (script qst_tes_abrir, OnOpen del cofre)
+void TES_abrir( object cofre );
+void TES_abrir( object cofre ) {
+    object area = GetArea( cofre ), pc = GetLastOpenedBy();
+    if( !GetIsPC( pc ) || GetLocalInt( cofre, "TESabierto" ) )
+        return;
+    SetLocalInt( cofre, "TESabierto", TRUE );
+    object item = GetLocalObject( area, "TESmapa" );
+    TES_fin( item ); // el mapa (o el rumor) ya no sirve
+    if( GetLocalInt( area, "TESluego" ) ) {
+        DeleteLocalInt( area, "TESluego" );
+        SetLocalObject( area, "TESpj", pc );
+        AssignCommand( area, DelayCommand( 10.0, TES_bandidos( area, GetLocation( pc ), "¡Eh! ¿Qué haces aquí? Eso es nuestro." ) ) );
+    }
+}
+
+// ---------------------------------------------------------------- usar el mapa
+
+void TES_ventanaCavar( object pc );
+void TES_ventanaCavar( object pc ) {
+    json jCol = JsonArrayInsert( JsonArray(), QST_texto( "Has llegado al lugar que marca el mapa. ¿Quieres intentar excavar?", 420.0, 80.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_si", "Sí, a cavar.", 420.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_no", "Todavía no.", 420.0 ) );
+    NuiCreate( pc, NuiWindow( NuiCol( jCol ), JsonString( "Mapa del tesoro" ), NuiRect( -1.0, -1.0, 450.0, 230.0 ),
+        JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "qst_tes" );
+}
+
+void TES_enArea( object pc, object item );
+
+void TES_leer( object pc, object item );
+void TES_leer( object pc, object item ) {
+    if( !GetIsObjectValid( item ) || GetIsDead( pc ) )
+        return;
+    object area = GetArea( pc );
+    string sAqui = GetResRef( area ), sDest = GetLocalString( item, "TESdest" );
+    if( sDest == "" || !GetIsObjectValid( GetLocalObject( GetModule(), "QSTA_" + sDest ) ) ) {
+        sDest = TES_elegirDestino();
+        if( sDest == "" ) {
+            SendMessageToPC( pc, "El mapa está demasiado borroso. Prueba más tarde." );
+            return;
+        }
+        SetLocalString( item, "TESdest", sDest );
+        SetLocalString( item, "TESinicio", GetLocalString( GetModule(), "TESini" ) );
+        SetLocalString( item, "TESciudad", GetLocalString( GetModule(), "TESciu" ) );
+        DeleteLocalString( item, "TESpunto" );
+        DeleteLocalInt( item, "TESempezado" );
+        DeleteLocalInt( item, "TESvisto" );
+    }
+    if( !GetLocalInt( item, "TESempezado" ) ) { // primero hay que ir a donde empieza el camino (sin tirada)
+        string sCiudad = GetLocalString( item, "TESciudad" );
+        int bAlli = sAqui == GetLocalString( item, "TESinicio" ) || FindSubString( GetName( area ), sCiudad ) == 0;
+        int bVisto = GetLocalInt( item, "TESvisto" );
+        SetLocalInt( item, "TESvisto", TRUE );
+        if( !bAlli ) {
+            SendMessageToPC( pc, "El mapa parece comenzar en " + sCiudad + " (" + GetName( GetLocalObject( GetModule(), "QSTA_" + GetLocalString( item, "TESinicio" ) ) ) + "). Deberías ir allí." );
+            return;
+        }
+        SetLocalInt( item, "TESempezado", TRUE );
+        if( !bVisto ) {
+            SendMessageToPC( pc, "El mapa parece comenzar aquí, en " + sCiudad + ". Vuelve a estudiarlo para seguirlo." );
+            return;
+        }
+    }
+    if( sAqui != sDest ) {
+        if( GetLocalString( item, "TESleido" ) == sAqui ) {
+            SendMessageToPC( pc, "Ya estudiaste el mapa aquí. Vuelve a mirarlo cuando estés en otro lugar." );
+            return;
+        }
+        string sSig = TES_siguiente( sAqui, sDest );
+        if( sSig == "" ) {
+            SendMessageToPC( pc, "Desde aquí no consigues orientarte." );
+            return;
+        }
+        SetLocalString( item, "TESleido", sAqui );
+        if( sSig == sDest )
+            TES_apagar( GetLocalObject( GetModule(), "QSTA_" + sDest ) );
+        string r = QST_rumboDe( sAqui, sSig );
+        int nCd = QST_nivelPj( pc ) - GetLocalInt( item, "TESfallos" );
+        int d = d20(), nRango = GetSkillRank( SKILL_LORE_GEOGRAPHY, pc );
+        SendMessageToPC( pc, "Saber geografía: " + IntToString( d ) + " + " + IntToString( nRango ) + " = " + IntToString( d + nRango ) + " contra " + IntToString( nCd ) );
+        if( d + nRango >= nCd ) {
+            SendMessageToPC( pc, "Estás seguro: hay que seguir " + TES_rumbo( r ) + "." );
+            return;
+        }
+        SetLocalInt( item, "TESfallos", GetLocalInt( item, "TESfallos" ) + 1 );
+        string sOtro = r;
+        while( sOtro == r )
+            sOtro = QST_alAzar( "norte|sur|este|oeste" );
+        string a = TES_rumbo( r ), b = TES_rumbo( sOtro );
+        if( Random( 2 ) ) {
+            string t = a; a = b; b = t;
+        }
+        SendMessageToPC( pc, "No estás muy seguro: puede que " + a + ", puede que " + b + ". No queda muy claro." );
+        return;
+    }
+
+    TES_enArea( pc, item );
+}
+
+// en el área del tesoro
+void TES_enArea( object pc, object item ) {
+    object area = GetArea( pc );
+    string sAqui = GetResRef( area );
+    if( GetLocalString( item, "TESpunto" ) != sAqui ) {
+        if( !TES_elegirPunto( item, pc ) ) {
+            SendMessageToPC( pc, "Desde aquí no reconoces nada del dibujo. Muévete un poco." );
+            return;
+        }
+        TES_apagar( area );
+    }
+    location l = TES_punto( item, area );
+    int nPlan = TES_plan( item, pc );
+    if( !GetLocalInt( item, "TESlimpio" ) && nPlan >= 4 && GetLocalString( area, "TESid" ) == "" && TES_escena( area, pc, item ) ) { // otros llegaron antes
+        object cofre = TES_cofre( area, pc, GetPositionFromLocation( l ) );
+        if( nPlan == 5 )
+            SendMessageToPC( pc, "Llegas muy tarde: allí solo queda un agujero y un cofre." );
+        else {
+            SetUseableFlag( cofre, FALSE ); // hasta librarse de ellos
+            TES_bandidos( area, l, "Llegas tarde: lo que había aquí ya es nuestro." );
+            SetLocalInt( area, "TESbotinJefe", TRUE );
+            TES_botin( pc, GetLocalObject( area, "QSTc0" ) );
+            SendMessageToPC( pc, "Alguien se te adelantó y ya ha desenterrado el tesoro. Está allí." );
+        }
+        return;
+    }
+    if( GetDistanceBetweenLocations( GetLocation( pc ), l ) <= TES_CERCA ) {
+        if( GetIsObjectValid( GetLocalObject( area, "TEScofre" ) ) && GetLocalObject( area, "TESmapa" ) == item )
+            SendMessageToPC( pc, "Este es el lugar. El cofre ya está a la vista." );
+        else {
+            SendMessageToPC( pc, "Este es el lugar." );
+            TES_ventanaCavar( pc );
+        }
+        return;
+    }
+    vector v = GetPositionFromLocation( l ) - GetPosition( pc );
+    int nY = FloatToInt( fabs( v.y ) + 0.5 ), nX = FloatToInt( fabs( v.x ) + 0.5 );
+    string s = "";
+    if( nY > 0 )
+        s = IntToString( nY ) + ( nY == 1 ? " paso al " : " pasos al " ) + ( v.y > 0.0 ? "norte" : "sur" );
+    if( nX > 0 )
+        s += ( s == "" ? "" : " y " ) + IntToString( nX ) + ( nX == 1 ? " paso al " : " pasos al " ) + ( v.x > 0.0 ? "este" : "oeste" );
+    SendMessageToPC( pc, ( GetIsPC( item ) ? "Según lo que averiguaste: " : "Según el mapa: " ) + s + "." );
+}
+
+// (script qst_tes_usar)
+void TES_usar( object pc );
+void TES_usar( object pc ) {
+    object item = GetLocalObject( pc, "TESitem" );
+    if( GetIsInCombat( pc ) ) {
+        SendMessageToPC( pc, "No puedes estudiar un mapa en pleno combate." );
+        return;
+    }
+    AssignCommand( pc, ClearAllActions() );
+    AssignCommand( pc, ActionPlayAnimation( ANIMATION_FIREFORGET_READ ) );
+    AssignCommand( GetModule(), DelayCommand( 2.0, TES_leer( pc, item ) ) );
+}
+
+// ---------------------------------------------------------------- el rumor de taberna
+
+// entrada del diario (el texto es propio de cada PJ: NWNX Player, con respaldo en el token común)
+void TES_diario( object pc );
+void TES_diario( object pc ) {
+    string s = "Escuchaste el rumor de un solo tesoro. Para empezar tienes que ir a " + GetLocalString( pc, "TESciudad" ) + ". Camino a seguir " + GetLocalString( pc, "TESruta" ) + ".";
+    if( NWNX_Core_PluginExists( "NWNX_Player" ) )
+        NWNX_Player_SetCustomToken( pc, TES_TOKEN, s );
+    else
+        SetCustomToken( TES_TOKEN, s );
+    AddJournalQuestEntry( "rdo_tesoro", 1, pc, FALSE, FALSE, TRUE );
+}
+
+void TES_averiguar( object pc );
+void TES_averiguar( object pc ) {
+    if( GetLocalString( pc, "TESdest" ) != "" )
+        return;
+    string sDest = TES_elegirDestino();
+    object aDest = GetLocalObject( GetModule(), "QSTA_" + sDest );
+    object aIni = GetLocalObject( GetModule(), "QSTA_" + GetLocalString( GetModule(), "TESini" ) );
+    int nMapas = GetIsObjectValid( aDest ) && GetIsObjectValid( aIni ) ? QST_camino( aIni, aDest, 30 ) : 0;
+    if( nMapas <= 0 ) {
+        SendMessageToPC( pc, "Nadie sabe nada concreto. Quizá en otra taberna." );
+        return;
+    }
+    // todas las tiradas de una vez: un éxito por mapa; cada fallo baja la CD en 1
+    int nRango = GetSkillRank( SKILL_GATHER_INF, pc ), nNivel = QST_nivelPj( pc );
+    int nExitos = 0, nFallos = 0;
+    while( nExitos < nMapas && nFallos < 40 ) {
+        if( d20() + nRango >= nNivel - nFallos )
+            nExitos++;
+        else
+            nFallos++;
+    }
+    SetLocalString( pc, "TESdest", sDest );
+    SetLocalInt( pc, "TESfallos", nFallos );
+    SetLocalString( pc, "TESciudad", GetLocalString( GetModule(), "TESciu" ) );
+    SetLocalString( pc, "TESruta", "desde " + GetLocalString( GetModule(), "TESciu" ) + " (" + GetName( aIni ) + "): " + GetLocalString( GetModule(), "QSTcamino" ) );
+    SendMessageToPC( pc, "Buscar información: " + IntToString( nExitos ) + " éxitos y " + IntToString( nFallos ) + " fallos." );
+    SendMessageToPC( pc, "Escuchaste el rumor de un solo tesoro. Ve a " + GetLocalString( pc, "TESciudad" ) + " para empezar. Camino " + GetLocalString( pc, "TESruta" ) + ". Queda anotado en tu diario." );
+    TES_diario( pc );
+}
+
+void TES_ventanaRumor( object pc );
+void TES_ventanaRumor( object pc ) {
+    json jCol = JsonArrayInsert( JsonArray(), QST_texto( "En una mesa cercana alguien habla en voz baja de un tesoro enterrado. ¿Quieres averiguar más?", 420.0, 80.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_rsi", "Sí, voy a preguntar por ahí.", 420.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_rno", "No me interesa.", 420.0 ) );
+    NuiCreate( pc, NuiWindow( NuiCol( jCol ), JsonString( "Un rumor" ), NuiRect( -1.0, -1.0, 450.0, 230.0 ),
+        JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "qst_tes" );
+}
+
+// cada 6 s: en la taberna puede salir el rumor; en el área del tesoro avisa los pasos al moverse
+void TES_pulsoRumor( object pc, int bForzado );
+void TES_pulsoRumor( object pc, int bForzado ) {
+    object area = GetArea( pc );
+    if( !GetIsObjectValid( area ) || GetIsDead( pc ) || GetIsInCombat( pc ) )
+        return;
+    string sAqui = GetResRef( area ), sDest = GetLocalString( pc, "TESdest" );
+    if( sDest == "" ) {
+        if( GetLocalString( pc, "TESrArea" ) == sAqui )
+            return; // una oportunidad por visita
+        SetLocalString( pc, "TESrArea", sAqui );
+        if( GetLocalInt( area, MercSpawn_isActive_VN ) && ( bForzado || Random( 100 ) < TES_PROB_RUMOR ) )
+            TES_ventanaRumor( pc );
+        return;
+    }
+    DeleteLocalString( pc, "TESrArea" );
+    // una vez por sesión del servidor se vuelve a escribir el diario
+    string sSes = "TESj" + GetPCPublicCDKey( pc ) + GetName( pc );
+    if( !GetLocalInt( GetModule(), sSes ) ) {
+        SetLocalInt( GetModule(), sSes, TRUE );
+        TES_diario( pc );
+    }
+    if( sAqui != sDest )
+        return;
+    vector v = GetPosition( pc );
+    string sPos = sAqui + IntToString( FloatToInt( v.x ) ) + "_" + IntToString( FloatToInt( v.y ) );
+    if( GetLocalString( pc, "TESpos" ) == sPos )
+        return; // quieto: no repite
+    SetLocalString( pc, "TESpos", sPos );
+    if( GetLocalString( area, "TESid" ) != "" && GetLocalObject( area, "TESmapa" ) == pc && GetIsObjectValid( GetLocalObject( area, "TEScofre" ) ) )
+        return; // la escena ya está montada
+    if( GetLocalString( pc, "TESpunto" ) == sAqui && GetDistanceBetweenLocations( GetLocation( pc ), TES_punto( pc, area ) ) <= TES_CERCA ) {
+        if( GetLocalInt( pc, "TESofrecido" ) )
+            return;
+        SetLocalInt( pc, "TESofrecido", TRUE );
+    }
+    else
+        DeleteLocalInt( pc, "TESofrecido" );
+    SetLocalObject( pc, "TESitem", pc );
+    TES_enArea( pc, pc );
+}
+
+// ---------------------------------------------------------------- bandidos y ventanas
+
+void TES_hablarBandido( object pc, object b );
+void TES_hablarBandido( object pc, object b ) {
+    object area = GetArea( b );
+    if( GetLocalInt( area, "TESfase" ) != 1 )
+        return;
+    SetLocalInt( area, "TESplazo", QST_ahora() + 60 );
+    object oJefe = GetLocalObject( area, "QSTc0" );
+    if( !GetIsObjectValid( oJefe ) || GetIsDead( oJefe ) )
+        oJefe = b;
+    string sCd = IntToString( 10 + GetHitDice( oJefe ) );
+    json jCol = JsonArrayInsert( JsonArray(), NuiRow( JsonArrayInsert( JsonArrayInsert( JsonArray(), QST_retrato( oJefe ) ),
+        QST_texto( "Aquí no hay nada para ti. Date la vuelta, si sabes lo que te conviene.", 410.0, 120.0 ) ) ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_pelear", QST_alAzar( "Ven a quitármelo.|Probemos quién se lo lleva.|Demasiadas palabras. ¡En guardia!" ), 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_intimidar", "[Intimidar, CD " + sCd + "] " +
+        QST_alAzar( "Largaos mientras podáis caminar.|El último que me amenazó sigue enterrado.|Contad hasta tres y desapareced." ), 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_persuadir", "[Persuadir, CD " + sCd + "] " +
+        QST_alAzar( "Nadie gana si acabamos sangrando. Marchaos.|Hay botines más fáciles que este. Dejadlo.|No vale la vida de ninguno de vosotros." ), 550.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_enganar", "[Engañar, CD " + sCd + "] " +
+        QST_alAzar( "La guardia viene detrás de mí.|Ese tesoro está maldito. Todo tuyo, si te atreves.|Trabajo para alguien a quien no quieres robar." ), 550.0 ) );
+    NuiCreate( pc, NuiWindow( NuiCol( jCol ), JsonString( GetName( oJefe ) ), NuiRect( -1.0, -1.0, 580.0, 370.0 ),
+        JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "qst_tes" );
+    SetLocalObject( pc, "QSTnpcVentana", oJefe );
+}
+
+void TES_onNui( object pc, object npc, string sElem );
+void TES_onNui( object pc, object npc, string sElem ) {
+    if( sElem == "qst_tes_si" ) {
+        TES_excavar( pc );
+        return;
+    }
+    if( sElem == "qst_tes_no" || sElem == "qst_tes_rno" )
+        return;
+    if( sElem == "qst_tes_rsi" ) {
+        TES_averiguar( pc );
+        return;
+    }
+    object area = GetArea( pc );
+    if( GetLocalInt( area, "TESfase" ) != 1 || GetArea( npc ) != area )
+        return;
+    if( sElem == "qst_tes_pelear" ) {
+        TES_pelea( area, pc );
+        return;
+    }
+    int nSkill = sElem == "qst_tes_intimidar" ? SKILL_INTIMIDATE : ( sElem == "qst_tes_persuadir" ? SKILL_PERSUADE : SKILL_BLUFF );
+    int d = d20(), n = d + GetSkillRank( nSkill, pc ), nCd = 10 + GetHitDice( npc );
+    SendMessageToPC( pc, "Tirada: " + IntToString( n ) + " contra CD " + IntToString( nCd ) + "." );
+    if( n < nCd ) {
+        AssignCommand( npc, SpeakString( "Buen intento. ¡A por él!" ) );
+        TES_pelea( area, pc );
+        return;
+    }
+    AssignCommand( npc, SpeakString( "Bah... no vale la pena. Vámonos." ) );
+    if( GetLocalInt( area, "TESbotinJefe" ) ) { // se van sin el tesoro: queda en el cofre
+        DeleteLocalInt( area, "TESbotinJefe" );
+        TES_botin( pc, GetLocalObject( area, "TEScofre" ) );
+    }
+    int i;
+    for( i = 0; i < GetLocalInt( area, "QSTcN" ); i++ ) {
+        object b = GetLocalObject( area, "QSTc" + IntToString( i ) );
+        if( GetIsObjectValid( b ) ) {
+            ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_SMOKE_PUFF ), GetLocation( b ) );
+            ASE_borrar( b );
+        }
+    }
+}
+
+// (script qst_tes_drop) al morir un humanoide
+void TES_caida( object muerto );
+void TES_caida( object muerto ) {
+    object k = GetLastKiller();
+    if( !GetIsPC( k ) )
+        k = GetMaster( k );
+    if( !GetIsPC( k ) || GetIsDM( k ) || GetLocalInt( muerto, "RDOrevivido" ) || GetLocalInt( muerto, "RDOescapo" )
+        || GetLocalInt( muerto, "SPCsinPremio" ) || GetLocalInt( muerto, "INFcivil" ) || Random( 100 ) >= TES_PROB )
+        return;
+    if( GetTag( muerto ) != RS_CRIATURA_TAG && !GetIsEnemy( k, muerto ) )
+        return;
+    switch( GetRacialType( muerto ) ) {
+        case RACIAL_TYPE_DWARF: case RACIAL_TYPE_ELF: case RACIAL_TYPE_GNOME: case RACIAL_TYPE_HALFLING:
+        case RACIAL_TYPE_HALFELF: case RACIAL_TYPE_HALFORC: case RACIAL_TYPE_HUMAN:
+        case RACIAL_TYPE_HUMANOID_GOBLINOID: case RACIAL_TYPE_HUMANOID_MONSTROUS:
+        case RACIAL_TYPE_HUMANOID_ORC: case RACIAL_TYPE_HUMANOID_REPTILIAN:
+            break;
+        default:
+            return;
+    }
+    object item = CreateItemOnObject( "mapa_tesoro", muerto );
+    if( !GetIsObjectValid( item ) )
+        return;
+    SetIdentified( item, TRUE );
+    SetDroppableFlag( item, TRUE );
+    CIB_distribuir( item );
+}
+
+// cada 6 s (QST_heartbeatPJ): el rumor y, en modo de prueba, el mapa
+void TES_latido( object pc );
+void TES_latido( object pc ) {
+    if( GetIsDM( pc ) )
+        return;
+    int bForzado = FALSE;
+    if( GetLocalInt( pc, "PRBactivo" ) ) {
+        QST_dbgLeer( pc );
+        if( GetLocalInt( pc, "QSTdbgTipo" ) == 12 ) {
+            if( GetLocalInt( pc, "QSTdbgSub" ) == 6 )
+                bForzado = TRUE;
+            else if( !GetIsObjectValid( GetItemPossessedBy( pc, "mapa_tesoro" ) ) )
+                SetIdentified( CreateItemOnObject( "mapa_tesoro", pc ), TRUE );
+        }
+    }
+    TES_pulsoRumor( pc, bForzado );
+}

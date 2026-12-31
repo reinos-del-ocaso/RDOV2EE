@@ -201,6 +201,9 @@ void ENC_cargar();
 void MER_hablar( object pc, object npc ); // qst_mer_inc
 void ASE_hablar( object pc, object npc ); // (12/2026) mercenario herido (qst_ase_inc)
 void PER_latido( object pc ); // (12/2026) perro perdido (qst_per_inc)
+void TES_latido( object pc ); // (12/2026) mapa del tesoro (qst_tes_inc)
+void TES_hablarBandido( object pc, object b );
+void TES_onNui( object pc, object npc, string sElem );
 void PER_comentar( object npc, object pc );
 void PER_hablarPerro( object pc, object dog );
 void PER_abrirMonstruo( object pc, object m );
@@ -2153,6 +2156,7 @@ void QST_heartbeatPJ( object pc ) {
     QST_msjPulsoPj( pc ); // mensajero: correspondencia perdida o ajena (cada 6 s)
     QST_revelarJefe( pc ); // (12/2026) respaldo de qst_jefe_enter (jefe oculto de la mision)
     PER_latido( pc ); // (12/2026) perro perdido
+    TES_latido( pc ); // (12/2026) mapa del tesoro
     // cada 5 pulsos (30 s)
     int nTick = GetLocalInt( pc, "QSTtick" ) + 1;
     if( nTick >= 5 ) nTick = 0;
@@ -3676,6 +3680,13 @@ void QST_onConversacion() {
         }
         return;
     }
+    if( GetLocalInt( npc, "TESbandido" ) ) { // (12/2026) saqueadores del mapa del tesoro
+        if( GetListenPatternNumber() != -1 )
+            ExecuteScript( "x2_def_onconv", npc );
+        else if( GetIsPC( oHablante ) )
+            TES_hablarBandido( oHablante, npc );
+        return;
+    }
     if( GetLocalInt( npc, "PERhabla" ) && GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
         PER_comentar( npc, oHablante ); // y sigue con su diálogo de siempre
     if( GetLocalInt( npc, "AMBnpc" ) ) { // (12/2026) mercader ambulante (qst_amb_inc)
@@ -3788,6 +3799,10 @@ void QST_onNui() {
     else if( GetStringLeft( sElem, 8 ) == "qst_ddc_" ) { // (12/2026) comerciante dudoso
         NuiDestroy( pc, nTok );
         DDC_onNui( pc, npc, sElem );
+    }
+    else if( GetStringLeft( sElem, 8 ) == "qst_tes_" ) { // (12/2026) mapa del tesoro
+        NuiDestroy( pc, nTok );
+        TES_onNui( pc, npc, sElem );
     }
     else if( GetStringLeft( sElem, 8 ) == "qst_per_" ) { // (12/2026) perro perdido
         NuiDestroy( pc, nTok );
@@ -3908,3 +3923,4 @@ int QST_regatear( object pc, int nOpcion, int nCd, int nPremio ) {
 #include "qst_ddc_inc" // (12/2026) comerciante de aspecto dudoso
 #include "qst_enc_inc" // (12/2026) encargos del tablon: cargar mercancias
 #include "qst_per_inc" // (12/2026) el perro perdido
+#include "qst_tes_inc" // (12/2026) el mapa del tesoro

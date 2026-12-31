@@ -65,6 +65,10 @@ void main()
     }
     else if(activatedItemTag == "meditar")
         ExecuteScript("meditar", itemActivator);
+    else if( activatedItemResRef == "mapa_tesoro" ) { // (12/2026) mapa del tesoro (qst_tes_inc)
+        SetLocalObject( itemActivator, "TESitem", GetItemActivated() );
+        ExecuteScript( "qst_tes_usar", itemActivator );
+    }
     else if(activatedItemTag == "kit_disfraz") // (12/2026) kit de disfraz: se pone o se quita el disfraz (rdo_nom_inc)
         ExecuteScript("rdo_disfraz", itemActivator);
 
