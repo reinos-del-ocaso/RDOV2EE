@@ -1165,7 +1165,7 @@ void _prc_inc_shifting_ApplyTemplate(object oShifter, int nIndex, int nShifterTy
 				
 				//set ability bonus in engine to allow for bonuses greater than 12 (default engine limit)
 				//SetAbilityBonusLimit(127);
-				 SetAbilityBonusLimit (GetPRCSwitch(PRC_PNP_SHIFTER_BONUS));
+				 // RDO (12/2026): no tocar el limite de bonos, es de todo el server; con el switch en 0 nadie recibia caracteristicas
 				
 				//clear any existing ability boosts
 				effect eEffect = GetFirstEffect(oShifter);

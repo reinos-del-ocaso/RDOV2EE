@@ -155,6 +155,10 @@ void main()
 
     OnLoad_Always(oModule);
 
+    // RDO (12/2026): sin valor, el tope de bonos del cambiaformas quedaba en 0
+    if(GetPRCSwitch(PRC_PNP_SHIFTER_BONUS) <= 0)
+        SetPRCSwitch(PRC_PNP_SHIFTER_BONUS, 50);
+
     // Determine if we are loading a saved game or entering a fresh module
     // Some things should only be run in one situation or the other.
     if(GetLocalInt(oModule, "prc_mod_load_done"))
