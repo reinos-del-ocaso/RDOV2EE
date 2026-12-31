@@ -1,0 +1,93 @@
+// rdo_tocar - Actuación en una taberna (12/2026). OBJECT_SELF = el PJ que usó el instrumento (mod_onactivate).
+// Una vez cada 24 horas reales por taberna y personaje. d20 + Interpretar, oculta:
+// menos de 10 abucheos; 10-19 monedas; 20-29 buenas propinas; 30 o más, mejores propinas y algo de fama.
+// En modo de prueba (/prueba) no hay espera y se muestra la tirada.
+#include "qst_inc"
+
+const string TOC_DB        = "rdo_tocar";
+const int    TOC_ESPERA    = 86400;
+const int    TOC_FAMA      = 30;
+const int    TOC_FAMA_TOPE = 3;     // desde este nivel de fama ya no suma (como los encargos del tablón)
+
+// el PNJ más cercano: quien cuenta lo que vio (la fama respeta el disfraz)
+object TOC_testigo( object pc ) {
+    int i = 1;
+    object c = GetNearestObject( OBJECT_TYPE_CREATURE, pc, i );
+    while( GetIsObjectValid( c ) ) {
+        if( !GetIsPC( c ) && !GetIsDead( c ) && !GetIsObjectValid( GetMaster( c ) ) )
+            return c;
+        c = GetNearestObject( OBJECT_TYPE_CREATURE, pc, ++i );
+    }
+    return OBJECT_INVALID;
+}
+
+void TOC_resultado( object pc, object area, int nTotal ) {
+    if( !GetIsObjectValid( pc ) || GetArea( pc ) != area || GetIsDead( pc ) )
+        return;
+    object npc = TOC_testigo( pc );
+    string s;
+    int nOro = 0;
+    if( nTotal < 10 ) {
+        s = QST_alAzar( "¡Fuera de aquí!|¡Mis oídos! ¡Que alguien lo calle!|¡Buuu! ¡Vuelve cuando aprendas!" );
+        if( GetIsObjectValid( npc ) )
+            AssignCommand( npc, SpeakString( s ) );
+        FloatingTextStringOnCreature( "Te abuchean.", pc, FALSE );
+        AssignCommand( pc, ActionPlayAnimation( ANIMATION_FIREFORGET_HEAD_TURN_LEFT ) );
+        return;
+    }
+    if( nTotal < 20 ) {
+        nOro = 10 + Random( 41 );
+        s = "Algunos parroquianos te tiran unas monedas";
+    } else if( nTotal < 30 ) {
+        nOro = 50 + Random( 101 );
+        s = "La taberna aplaude y las propinas llueven";
+    } else {
+        nOro = 150 + Random( 151 );
+        s = "La taberna entera se pone de pie y te colman de propinas";
+    }
+    if( GetIsObjectValid( npc ) )
+        AssignCommand( npc, ActionPlayAnimation( ANIMATION_FIREFORGET_VICTORY1 ) );
+    FloatingTextStringOnCreature( s + " (" + IntToString( nOro ) + " po).", pc, FALSE );
+    GiveGoldToCreature( pc, nOro );
+    CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nOro );
+    if( nTotal >= 30 && QST_nivelFama( QST_getFama( pc ) ) < TOC_FAMA_TOPE ) {
+        SendMessageToPC( pc, "Se hablará de tu actuación." );
+        if( GetIsObjectValid( npc ) )
+            QST_famaEntrega( pc, npc, TOC_FAMA );
+        else
+            QST_sumarFama( pc, TOC_FAMA );
+    }
+}
+
+void main() {
+    object pc = OBJECT_SELF;
+    object area = GetArea( pc );
+    int bPrueba = GetLocalInt( pc, "PRBactivo" );
+    if( !GetLocalInt( area, MercSpawn_isActive_VN ) ) {
+        FloatingTextStringOnCreature( "Aquí no hay público para actuar; prueba en una taberna.", pc, FALSE );
+        return;
+    }
+    if( GetIsInCombat( pc ) ) {
+        FloatingTextStringOnCreature( "No es momento de ponerse a tocar.", pc, FALSE );
+        return;
+    }
+    if( !GetHasSkill( SKILL_PERFORM, pc ) ) {
+        FloatingTextStringOnCreature( "No sabes tocar lo suficiente como para hacerlo en público.", pc, FALSE );
+        return;
+    }
+    string sVar = "t_" + GetResRef( area );
+    if( !bPrueba && GetCampaignInt( TOC_DB, sVar, pc ) > QST_ahora() ) {
+        FloatingTextStringOnCreature( "Hace poco que te vieron actuar aquí; tendrás que esperar.", pc, FALSE );
+        return;
+    }
+    SetCampaignInt( TOC_DB, sVar, QST_ahora() + TOC_ESPERA, pc );
+    int nDado = d20();
+    int nRango = GetSkillRank( SKILL_PERFORM, pc );
+    if( bPrueba )
+        SendMessageToPC( pc, "[prueba] Interpretar: " + IntToString( nDado ) + " + " + IntToString( nRango ) );
+    FloatingTextStringOnCreature( "Empiezas a tocar.", pc, FALSE );
+    AssignCommand( pc, ClearAllActions( TRUE ) );
+    AssignCommand( pc, ActionPlayAnimation( ANIMATION_LOOPING_TALK_LAUGHING, 1.0, 6.0 ) );
+    ApplyEffectToObject( DURATION_TYPE_TEMPORARY, EffectVisualEffect( VFX_DUR_BARD_SONG ), pc, 6.0 );
+    AssignCommand( area, DelayCommand( 6.5, TOC_resultado( pc, area, nDado + nRango ) ) );
+}

@@ -1,4 +1,4 @@
-# Indice de `spc` (generado de cab817af; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `spc` (generado de e88b10c6; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## experience_inc.nss (201 lineas)
 _void GiveLegalXP( object oPC, int nXPAmount ) | { | int xpAmount = Races_GetFavouredClassAdjustedXP(nXPAmount, oPC); | GiveXPToCreature(oPC, xpAmount);_

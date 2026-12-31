@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de cab817af; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de e88b10c6; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (122 lineas)
 incluye: ips_property_inc, rdo_arma_pod_inc, pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, rdo_hench_inc, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, rdo_clima_inc, qst_inc
@@ -48,14 +48,14 @@ incluye: experience_inc, item_inc
 - L54 `int Mod_esItemHabilitadoEquipar(object item)`
 consts: Mod_IS_PC_INITIALIZED_REF_PREFIX, Mod_GATE_WAYPOINT_TAG, Mod_BASE_VARA_CREADA, Mod_BASE_BASTON_CREADO, Mod_BASE_CETRO_CREADO, Mod_BASE_VIAL_CREADO, Mod_BASE_HIERBA_CREADA, Mod_WAS_FIRST_PC_INITIALIZATION_AFTER_MODULE_RESET_DONE, Mod_ON_PC_ENTERS_WORLD_LATCH, Mod_isResting_VN
 
-## mod_onacquire.nss (115 lineas)
+## mod_onacquire.nss (119 lineas)
 _onItemAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScrptName: x2_mod_def_aqu_
-incluye: x2_inc_switches, cib_frente, invred_inc, muerte_inc, ips_pj_inc, store_inc, inventario_inc, mercenario_inc
+incluye: x2_inc_switches, cib_frente, invred_inc, muerte_inc, ips_pj_inc, store_inc, inventario_inc, mercenario_inc, rdo_toc_inc
 
-## mod_onactivate.nss (349 lineas)
+## mod_onactivate.nss (352 lineas)
 _Put into: OnItemActivate Event_
-incluye: rdo_runa_inc, x2_inc_switches, vendas_inc, rs_dmc_onactivat, cib_oro, ips_inc, vnnpc_inc, scanner, deity_onload, drogas_inc, horses_inc, fuw_inc, rcw_inc, xpw_inc, deadmagic_inc, clericctrl_inc, carpas_inc, mensajeria_inc, dmspy_inc, volumectrl_inc, torreorvin_inc, seguridad_inc
-- L38 `void main()`
+incluye: rdo_runa_inc, x2_inc_switches, vendas_inc, rs_dmc_onactivat, cib_oro, ips_inc, vnnpc_inc, scanner, deity_onload, drogas_inc, horses_inc, fuw_inc, rcw_inc, xpw_inc, deadmagic_inc, clericctrl_inc, carpas_inc, mensajeria_inc, dmspy_inc, volumectrl_inc, torreorvin_inc, seguridad_inc, rdo_toc_inc
+- L39 `void main()`
 
 ## mod_ondeath.nss (85 lineas)
 _Zero, te voy a ser sincero. Aun sigue andando mal y estando muy | desordenado el codigo. Tenes que dividir la funcionalidad en partes tales que | la interaccion entre ellas sea minima. | Para este caso hay que separar el sistema de PvP, el sistema de manejo de_

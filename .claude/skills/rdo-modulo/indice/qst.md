@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de cab817af; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de e88b10c6; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -192,56 +192,57 @@ incluye: qst_inc
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_cul_inc.nss (932 lineas)
+## qst_cul_inc.nss (952 lineas)
 incluye: rdo_lugar_inc
-- L32 `object CUL_infierno()`
-- L36 `int CUL_ocupado()`
-- L41 `void CUL_marcar(object pc, string sVar)`
-- L46 `void CUL_marcarCercanos(object area, location l)`
-- L55 `int CUL_nivel(object pc)`
-- L60 `object CUL_crear(object area, int nTipo, int nCr, int nMin, int nMax, location l)`
-- L89 `location CUL_punto(location lCentro, float fDist, float fAng)`
-- L96 `void CUL_vfx(int nVfx, location l)`
-- L100 `void CUL_amuleto(location l, int nNivel)`
-- L110 `object CUL_sectario(object area, int i)`
-- L114 `void CUL_limpiar(object area)`
-- L130 `void CUL_liberarZona(object area, string sId)`
-- L135 `void CUL_explotar(object area)`
-- L156 `void CUL_fallar(object area, object culpable)`
-- L186 `void CUL_portalFuera(object area, location c, int nNivel, object oSolo)`
-- L195 `void CUL_completar(object area)`
-- L223 `void CUL_demonio(object area)`
-- L239 `void CUL_rayo(object area, int nPaso)`
-- L248 `void CUL_haz(object area, int nPaso)`
-- L254 `void CUL_pulso(string sId)`
-- L345 `void CUL_montar(object pc, int nSub)`
-- L410 `int CUL_areaSirve(object area)`
-- L418 `void CUL_onEnter(object area, object pc)`
-- L429 `location CUL_medio(object h)`
-- L451 `location CUL_alrededorInf(location c, float fMin, float fMax)`
-- L461 `void CUL_aviso(object h, string s)`
-- L472 `void CUL_volver(object pc)`
-- L482 `void CUL_cofreCaducar(object c)`
-- L494 `void CUL_liberarBotin(object c)`
-- L503 `void CUL_cofre(object saco, location l)`
-- L523 `void CUL_infFin(object h, int bEstallido)`
-- L566 `location CUL_punta(location c)`
-- L592 `object CUL_presa(object h)`
-- L604 `void CUL_llegar(object d)`
-- L617 `void CUL_correr(object h, object d)`
-- L644 `void CUL_infDemonio(object h, int nCr, int nMin, int nMax, int bJefe)`
-- L673 `void CUL_oleada(object h)`
-- L699 `void CUL_alimentar(object h, location l)`
-- L708 `void CUL_infExpulsar(object h)`
-- L719 `void CUL_infPulso(string sId)`
-- L781 `void CUL_entrar(object pc, location c)`
-- L791 `void CUL_arrastrar(object area, location lPortal, int nNivel, object oSolo)`
-- L838 `int CUL_entiende(object amu, object pc)`
-- L843 `void CUL_examinar(object pc, object amu)`
-- L862 `void CUL_leer(object pc, object amu)`
-- L889 `void CUL_clerigo(object pc, object clerigo)`
-- L904 `void CUL_latido(object pc)`
-consts: CUL_PROB, CUL_ENFRIA, CUL_FALLA, CUL_RADIO, CUL_VER, CUL_ESPERA, CUL_PLAZO_RITUAL, CUL_RAPIDA, CUL_SIGUE, CUL_PLAZO, CUL_DB, CUL_AREA, CUL_LIMITE
+- L33 `object CUL_infierno()`
+- L37 `int CUL_ocupado()`
+- L42 `void CUL_marcar(object pc, string sVar)`
+- L47 `void CUL_marcarCercanos(object area, location l)`
+- L56 `int CUL_nivel(object pc)`
+- L61 `object CUL_crear(object area, int nTipo, int nCr, int nMin, int nMax, location l)`
+- L90 `location CUL_punto(location lCentro, float fDist, float fAng)`
+- L97 `void CUL_vfx(int nVfx, location l)`
+- L101 `void CUL_amuleto(location l, int nNivel)`
+- L111 `object CUL_sectario(object area, int i)`
+- L115 `void CUL_limpiar(object area)`
+- L131 `void CUL_liberarZona(object area, string sId)`
+- L136 `void CUL_explotar(object area)`
+- L157 `void CUL_fallar(object area, object culpable)`
+- L187 `void CUL_portalFuera(object area, location c, int nNivel, object oSolo)`
+- L196 `void CUL_completar(object area)`
+- L224 `void CUL_demonio(object area)`
+- L240 `void CUL_rayo(object area, int nPaso)`
+- L249 `void CUL_haz(object area, int nPaso)`
+- L255 `void CUL_pulso(string sId)`
+- L347 `float CUL_giro(location c)`
+- L360 `void CUL_montar(object pc, int nSub)`
+- L430 `int CUL_areaSirve(object area)`
+- L438 `void CUL_onEnter(object area, object pc)`
+- L449 `location CUL_medio(object h)`
+- L471 `location CUL_alrededorInf(location c, float fMin, float fMax)`
+- L481 `void CUL_aviso(object h, string s)`
+- L492 `void CUL_volver(object pc)`
+- L502 `void CUL_cofreCaducar(object c)`
+- L514 `void CUL_liberarBotin(object c)`
+- L523 `void CUL_cofre(object saco, location l)`
+- L543 `void CUL_infFin(object h, int bEstallido)`
+- L586 `location CUL_punta(location c)`
+- L612 `object CUL_presa(object h)`
+- L624 `void CUL_llegar(object d)`
+- L637 `void CUL_correr(object h, object d)`
+- L664 `void CUL_infDemonio(object h, int nCr, int nMin, int nMax, int bJefe)`
+- L693 `void CUL_oleada(object h)`
+- L719 `void CUL_alimentar(object h, location l)`
+- L728 `void CUL_infExpulsar(object h)`
+- L739 `void CUL_infPulso(string sId)`
+- L801 `void CUL_entrar(object pc, location c)`
+- L811 `void CUL_arrastrar(object area, location lPortal, int nNivel, object oSolo)`
+- L858 `int CUL_entiende(object amu, object pc)`
+- L863 `void CUL_examinar(object pc, object amu)`
+- L882 `void CUL_leer(object pc, object amu)`
+- L909 `void CUL_clerigo(object pc, object clerigo)`
+- L924 `void CUL_latido(object pc)`
+consts: CUL_PROB, CUL_ENFRIA, CUL_FALLA, CUL_RADIO, CUL_VER, CUL_ESPERA, CUL_PLAZO_RITUAL, CUL_RAPIDA, CUL_SIGUE, CUL_PLAZO, CUL_DB, CUL_AREA, CUL_DESNIVEL, CUL_LIMITE
 
 ## qst_cul_leer.nss (6 lineas)
 incluye: qst_inc
@@ -562,7 +563,7 @@ incluye: qst_inc
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_msj_inc.nss (1109 lineas)
+## qst_msj_inc.nss (1142 lineas)
 - L26 `string QST_msjAreas(int nCiudad)`
 - L42 `string QST_msjVecinas(int nCiudad)`
 - L57 `int QST_msjCiudadDe(object area)`
@@ -585,35 +586,36 @@ incluye: qst_inc
 - L437 `void QST_msjRetirar(object o)`
 - L447 `string QST_msjRuego()`
 - L461 `void QST_msjArrestar(object real, object impostor)`
-- L481 `void QST_msjPulso(string sId)`
-- L532 `void QST_msjConversar(object pc, object npc)`
-- L539 `void QST_msjLimpiar(object holder)`
-- L554 `void QST_msjSqlTabla()`
-- L562 `void QST_msjDiarioEspera(object pc)`
-- L566 `void QST_msjEntregar(object pc, object npc)`
-- L598 `void QST_msjVentana(object pc, object npc, string sTexto)`
-- L610 `int QST_msjCd(object pc)`
-- L617 `void QST_msjBorrarResultado(object pc)`
-- L626 `int QST_msjResultadoDar(object pc, object npc)`
-- L663 `void QST_msjCobrar(object pc, int nOpcion)`
-- L693 `void QST_msjResultadoIrse(object npc, int nIntento = 0)`
-- L705 `void QST_msjResultadoEsperar(object npc, object pc, int nPulso)`
-- L718 `void QST_msjResultadoHablar(object pc, object npc)`
-- L736 `void QST_msjResultadoPulso(object npc, object pc, int nPulso)`
-- L760 `void QST_msjResultado(object pc)`
-- L792 `void QST_msjPulsoPj(object pc)`
-- L841 `void QST_msjRetirarArqueros(object holder)`
-- L849 `location QST_msjPuestoTiro(object npc, int nAngBase)`
-- L864 `object QST_msjCrearArquero(object npc, int nAngBase)`
-- L887 `void QST_msjImpacto(object npc, string sId)`
-- L906 `void QST_msjTiroteo(object npc, string sId, int nVida, int nSeg)`
-- L927 `void QST_msjDisparar(object npc, string sId)`
-- L951 `void QST_msjEsperar(object npc)`
-- L963 `void QST_msjRestaurar(object area, string sId)`
-- L979 `void QST_msjAvanzarEmboscada(object area, object pc)`
-- L994 `void QST_msjCruzarEmboscada(object area, object pc)`
-- L1025 `void QST_msjMarcarSalida(object pc, object area, object destino)`
-- L1060 `void QST_msjAlEntrar(object pc, object area)`
+- L482 `void QST_msjProvocar(object area, object pc)`
+- L512 `void QST_msjPulso(string sId)`
+- L565 `void QST_msjConversar(object pc, object npc)`
+- L572 `void QST_msjLimpiar(object holder)`
+- L587 `void QST_msjSqlTabla()`
+- L595 `void QST_msjDiarioEspera(object pc)`
+- L599 `void QST_msjEntregar(object pc, object npc)`
+- L631 `void QST_msjVentana(object pc, object npc, string sTexto)`
+- L643 `int QST_msjCd(object pc)`
+- L650 `void QST_msjBorrarResultado(object pc)`
+- L659 `int QST_msjResultadoDar(object pc, object npc)`
+- L696 `void QST_msjCobrar(object pc, int nOpcion)`
+- L726 `void QST_msjResultadoIrse(object npc, int nIntento = 0)`
+- L738 `void QST_msjResultadoEsperar(object npc, object pc, int nPulso)`
+- L751 `void QST_msjResultadoHablar(object pc, object npc)`
+- L769 `void QST_msjResultadoPulso(object npc, object pc, int nPulso)`
+- L793 `void QST_msjResultado(object pc)`
+- L825 `void QST_msjPulsoPj(object pc)`
+- L874 `void QST_msjRetirarArqueros(object holder)`
+- L882 `location QST_msjPuestoTiro(object npc, int nAngBase)`
+- L897 `object QST_msjCrearArquero(object npc, int nAngBase)`
+- L920 `void QST_msjImpacto(object npc, string sId)`
+- L939 `void QST_msjTiroteo(object npc, string sId, int nVida, int nSeg)`
+- L960 `void QST_msjDisparar(object npc, string sId)`
+- L984 `void QST_msjEsperar(object npc)`
+- L996 `void QST_msjRestaurar(object area, string sId)`
+- L1012 `void QST_msjAvanzarEmboscada(object area, object pc)`
+- L1027 `void QST_msjCruzarEmboscada(object area, object pc)`
+- L1058 `void QST_msjMarcarSalida(object pc, object area, object destino)`
+- L1093 `void QST_msjAlEntrar(object pc, object area)`
 consts: QST_MSJ_PLAZO, QST_MSJ_PLAZO_EXTRA, QST_MSJ_DIST, QST_MSJ_DIST_MAX, QST_MSJ_XP_MIN, QST_MSJ_XP_MAX, QST_MSJ_XP_EXTRA, QST_MSJ_PROB_IMPOSTOR, QST_MSJ_AVISTAR, QST_MSJ_PROB_EMBOSCADA, QST_MSJ_ESPERA, QST_MSJ_DEMORA, QST_MSJ_ITEM, QST_MSJ_RESREF, QST_MSJ_PLACA, QST_MSJ_FRASES
 
 ## qst_msj_sc.nss (11 lineas)

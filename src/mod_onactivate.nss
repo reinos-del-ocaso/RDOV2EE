@@ -34,6 +34,7 @@ Put into: OnItemActivate Event
 #include "VolumeCtrl_inc"
 #include "TorreOrvin_inc"
 #include "Seguridad_inc"
+#include "rdo_toc_inc"
 
 void main()
 {
@@ -65,6 +66,8 @@ void main()
     }
     else if(activatedItemTag == "meditar")
         ExecuteScript("meditar", itemActivator);
+    else if( TOC_esInstrumento( activatedItem ) ) // (12/2026) tocar en una taberna (rdo_tocar)
+        ExecuteScript( "rdo_tocar", itemActivator );
     else if( activatedItemResRef == "amuleto_culto" ) { // (12/2026) amuleto del culto (qst_cul_inc)
         SetLocalObject( itemActivator, "CULamu", GetItemActivated() );
         ExecuteScript( "qst_cul_leer", itemActivator );

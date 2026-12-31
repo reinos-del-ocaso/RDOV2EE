@@ -296,3 +296,10 @@ Solo Benzor (Midos, `benzormercad`) y Brosna (Bruno, `broantiguo`; el blueprint 
 - **Variables** (campaña `rdo_culto`): `culto`, `interrumpio`. Sin XP ni fama propias.
 - **Debug**: `/quest 13` monta el ritual en el mapa; 1 falla, 2 demonio, 3 portal, 4 da el amuleto. Con `/quest 13` activo la tirada del amuleto sale siempre.
 - **Desconexion en el infierno**: `rdo_infierno` no es un lugar valido para `rdo_lugar_inc` (no se guarda); `CUL_arrastrar` guarda el origen y ahi aparece al reconectar. La copia de desconexion (`mod_onleave`) si queda en el infierno (`RDOlugInf`): pueden matarla o salvarla. El evento tiene un solo limite: a los 12 min de entrar (`CUL_LIMITE`) el portal los expulsa y se limpia; tambien expulsa al matar la ultima (5.a) oleada; no se expulsa por muertes ni por quedar vacio.
+
+## Tocar en las tabernas (12/2026, sin probar en juego)
+
+- `rdo_toc_inc` (`TOC_esInstrumento`: resref `ips_harp/lute/pipes/tambourine/violinbow/violinf/violinm`; `TOC_dotar` agrega "poder unico" al adquirirlos, `mod_onacquire`) + `rdo_tocar` (`mod_onactivate`).
+- Solo en areas con `MSia` (tabernas con mercenarios, 8 hoy), con Interpretar entrenado, fuera de combate; una vez cada 24 h reales **por taberna** y PJ (campana `rdo_tocar`, `t_<resref>`).
+- d20 + rangos+mod oculta: <10 abucheo; 10-19 10-50 po; 20-29 50-150; 30+ 150-300 y 30 de fama si nivel de fama < 3. El oro cuenta para la balanza (`CIB_registrarAdquiridoFueraDeTrueque`).
+- En modo de prueba no hay espera y se muestra la tirada.
