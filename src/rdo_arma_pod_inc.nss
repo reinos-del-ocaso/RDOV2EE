@@ -1,6 +1,6 @@
 // (12/2026) Poderes del arma inteligente equipada. Se miran en el latido del PJ (cada 6 s), sin eventos de golpe.
 // Cada poder se recarga a los 30 minutos reales (es del portador: cambiar de arma no lo reinicia).
-// Nivel 2: invisibilidad con la vida al 30% o menos y Ver invisibilidad si hay cerca una criatura invisible, Clariaudiencia y clarividencia si hay alguien escondido, y desarma una trampa cercana. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
+// Nivel 2: invisibilidad con la vida al 30% o menos y Ver invisibilidad si hay cerca una criatura invisible, Clariaudiencia y clarividencia si hay alguien escondido, desarma una trampa cercana y tira Proyectil mágico (cada 10 min). Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
 // vida a la mitad o menos, celeridad contra un rival más fuerte, curar en masa con la vida al 20% o menos y una mejora
 // de Fuerza, Destreza o Constitucion (la de su caracteristica mas alta, al entrar a un area con CR; las tres comparten la recarga). Todos los niveles: comenta
 // si alguien del grupo tiene el alineamiento opuesto (bueno/malvado). Avisa de no muertos, ajenos y
@@ -9,6 +9,7 @@
 #include "rdo_nom_inc"
 
 const int ARMA_INTEL_RECARGA = 1800;     // segundos
+const int ARMA_INTEL_RECARGA_PROYECTIL = 600;
 
 // El arma lanza con el nivel del portador; el tope es el del conjuro en las reglas
 int ArmaIntel_nivelLanzador( object oPC, int nTope = 40 ) {
@@ -219,6 +220,36 @@ int ArmaIntel_desarmar( object oPC, object oArma ) {
     return TRUE;
 }
 
+// Desde el nivel 2: Proyectil mágico contra lo que está atacando, cada 10 minutos. Un proyectil cada dos niveles
+// (máximo 5) de 1d4+1; lo paran Escudo y la resistencia a conjuros. TRUE si lo lanzó.
+int ArmaIntel_proyectil( object oPC, object oArma ) {
+    if( !ArmaIntel_listo( oPC, "PROYECTIL" ) )
+        return FALSE;
+    object oRival = GetAttackTarget( oPC );
+    if( !GetIsObjectValid( oRival ) || GetObjectType( oRival ) != OBJECT_TYPE_CREATURE || GetIsDead( oRival ) )
+        return FALSE;
+    SetLocalInt( oPC, "RDOarmaPoder_PROYECTIL", ArmaIntel_ahora() + ARMA_INTEL_RECARGA_PROYECTIL );
+    int nNivel = ArmaIntel_nivelLanzador( oPC );
+    int nCant = ( ArmaIntel_nivelLanzador( oPC, 9 ) + 1 ) / 2;
+    int nRC = GetSpellResistance( oRival );
+    int bPasa = !GetHasSpellEffect( SPELL_SHIELD, oRival ) && ( nRC <= 0 || d20() + nNivel >= nRC );
+    int nDanio;
+    int i;
+    for( i = 0; i < nCant; i++ ) {
+        DelayCommand( 0.1 * i, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_MIRV ), oRival ) );
+        nDanio += d4() + 1;
+    }
+    if( bPasa ) {
+        DelayCommand( 0.8, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectDamage( nDanio, DAMAGE_TYPE_MAGICAL ), oRival ) );
+        DelayCommand( 0.8, ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_MAGBLUE ), oRival ) );
+    }
+    string sFrase = GetName( oArma ) + ": " + ArmaIntel_frase( "Toma esto, de mi parte.", "No necesito puntería. Mira.", "Unas chispas para que no se confíe." )
+                    + ( bPasa ? "" : " (lo resiste)" );
+    FloatingTextStringOnCreature( sFrase, oPC, FALSE );
+    SendMessageToPC( oPC, sFrase );
+    return TRUE;
+}
+
 void ArmaIntel_heartbeatPJ( object oPC ) {
     // Sin la marca que pone rdo_arma_intel al equipar, no se revisa nada
     if( !GetLocalInt( oPC, "RDOarmaIntel" ) || GetIsDead( oPC ) || GetCurrentHitPoints( oPC ) <= 0 )
@@ -280,7 +311,7 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
         return;
     }
 
-    if( ArmaIntel_verInvisible( oPC, oArma ) || ArmaIntel_clarividencia( oPC, oArma ) || ArmaIntel_desarmar( oPC, oArma ) || nNivel < 3 )
+    if( ArmaIntel_verInvisible( oPC, oArma ) || ArmaIntel_clarividencia( oPC, oArma ) || ArmaIntel_desarmar( oPC, oArma ) || ArmaIntel_proyectil( oPC, oArma ) || nNivel < 3 )
         return;
 
     // El rival solo se mira si la celeridad está disponible
