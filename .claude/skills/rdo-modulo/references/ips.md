@@ -118,5 +118,5 @@ El motor crea la municion de las armas con "municion ilimitada" desde los bluepr
 - Descriptores 27 (`INTELLIGENT_WEAPON`, niveles 1-3) y 28 (`DANCING_WEAPON`); feature 16 para la inteligente. `apply`/`remove` no hacen nada aun.
 - Inteligente: solo armas; mismos precios y cortes que la regeneracion (+3/+4/+5, CR 12/15/17), solo como primera propiedad. No sale en botin ni tiendas hasta poner `IPS_ARMA_INTELIGENTE_EN_BOTIN` (`ips_rtg_inc`) en TRUE (caras en cuerpo a cuerpo y distancia).
 - En vez del Ego: fama minima 3 / 5 / 10 (`IPS_ArmaInteligente_famaRequerida`). Sin tirada: si el nivel de fama no llega, `rdo_arma_intel` (desde `mod_onequip`) la desequipa y el arma responde con una linea.
-- Poderes (`rdo_arma_pod_inc`, desde el latido del PJ, solo en combate; recarga 30 min reales por poder): nivel 3 = piel petrea con vida <= 50% y celeridad si necesita 12+ en el d20 para acertar. Niveles 1 y 2 sin poderes.
+- Poderes (`rdo_arma_pod_inc`, latido del PJ, solo en combate; recarga 30 min reales por poder, del portador): nivel 2 = invisibilidad con vida <= 25%; nivel 3 = invisibilidad mayor, piel petrea (<= 50%), curar en masa (<= 30%, grupo a 10 m), celeridad (12+ en el d20 para acertar) y +4 a Fue/Des/Con (la mejor; recarga compartida). Nivel 1 sin poderes. Conjuros ofensivos sin implementar.
 - Danzante: sin precio ni generacion; falta definirlo.
