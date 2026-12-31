@@ -6,8 +6,13 @@
 // Requiere ips_property_inc.
 
 const int ARMA_INTEL_RECARGA = 1800;     // segundos
-const int ARMA_INTEL_NIVEL_LANZADOR = 15;
 const int ARMA_INTEL_DADO_DIFICIL = 12;  // celeridad: necesita sacar esto o más en el d20 para acertar
+
+// El arma lanza con el nivel del portador; el tope es el del conjuro en las reglas
+int ArmaIntel_nivelLanzador( object oPC, int nTope = 40 ) {
+    int n = GetHitDice( oPC );
+    return n < nTope ? n : nTope;
+}
 
 // Una de dos frases al azar
 string ArmaIntel_frase( string sUna, string sOtra ) {
@@ -56,7 +61,7 @@ void ArmaIntel_curarEnMasa( object oPC, object oArma ) {
     object oAliado = GetFirstFactionMember( oPC, FALSE );
     while( GetIsObjectValid( oAliado ) ) {
         if( !GetIsDead( oAliado ) && GetArea( oAliado ) == GetArea( oPC ) && GetDistanceBetween( oPC, oAliado ) <= 10.0 ) {
-            ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectHeal( ARMA_INTEL_NIVEL_LANZADOR * 10 ), oAliado );
+            ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectHeal( ArmaIntel_nivelLanzador( oPC, 25 ) * 10 ), oAliado );
             ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_HEALING_G ), oAliado );
         }
         oAliado = GetNextFactionMember( oPC, FALSE );
@@ -83,7 +88,7 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     if( nNivel < 2 || !GetIsInCombat( oPC ) )
         return;
     object oArma = GetItemInSlot( nRanura, oPC );
-    float fDura = RoundsToSeconds( ARMA_INTEL_NIVEL_LANZADOR );
+    float fDura = RoundsToSeconds( ArmaIntel_nivelLanzador( oPC ) );
 
     // Un solo poder por asalto (este latido corre cada 6 s): después de usar uno se sale.
     // En este orden: piel pétrea al 50%, invisibilidad al 30% y curar al 20%. La vida se mira antes de curar.
@@ -91,7 +96,7 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
 
     if( nNivel >= 3 && nVida <= 50 && ArmaIntel_listo( oPC, "PIEL" ) ) {
         ArmaIntel_usar( oPC, oArma, "PIEL", ArmaIntel_frase( "No pienso perder a mi portador. ¡Piel de piedra!", "Aguanta, que te endurezco el pellejo." ),
-            EffectLinkEffects( EffectDamageReduction( 10, DAMAGE_POWER_PLUS_FIVE, ARMA_INTEL_NIVEL_LANZADOR * 10 ),
+            EffectLinkEffects( EffectDamageReduction( 10, DAMAGE_POWER_PLUS_FIVE, ArmaIntel_nivelLanzador( oPC, 15 ) * 10 ),
                                EffectVisualEffect( VFX_DUR_PROT_STONESKIN ) ),
             VFX_IMP_POLYMORPH, fDura );
         return;

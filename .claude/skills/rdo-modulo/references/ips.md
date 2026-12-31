@@ -121,4 +121,5 @@ El motor crea la municion de las armas con "municion ilimitada" desde los bluepr
 - Poderes (`rdo_arma_pod_inc`, latido del PJ, solo en combate; recarga 30 min reales por poder, del portador): nivel 2 = invisibilidad con vida <= 30%; nivel 3 = invisibilidad mayor, piel petrea (<= 50%), curar en masa (<= 20%, grupo a 10 m), celeridad (12+ en el d20 para acertar) y +4 a Fue/Des/Con (la mejor; recarga compartida). Nivel 1 sin poderes. Conjuros ofensivos sin implementar.
 - Danzante: sin precio ni generacion; falta definirlo.
 - El latido solo revisa a quien tiene la local `RDOarmaIntel` (la pone `rdo_arma_intel` al equipar; se borra sola cuando ya no lleva el arma).
+- Nivel de lanzador = nivel del portador (`ArmaIntel_nivelLanzador`): duracion en asaltos = nivel; piel petrea absorbe 10/nivel (tope 150); curar 10/nivel (tope 250).
 - Un solo poder por asalto: `ArmaIntel_heartbeatPJ` sale (`return`) despues de usar uno. Orden: piel petrea, invisibilidad, curar, mejora, celeridad.
