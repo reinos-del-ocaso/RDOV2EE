@@ -1,6 +1,6 @@
 // (12/2026) Poderes del arma inteligente equipada. Se miran en el latido del PJ (cada 6 s), sin eventos de golpe.
 // Cada poder se recarga a los 30 minutos reales (es del portador: cambiar de arma no lo reinicia).
-// Nivel 2: invisibilidad con la vida al 30% o menos y Ver invisibilidad si hay cerca una criatura invisible, y desarma una trampa cercana. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
+// Nivel 2: invisibilidad con la vida al 30% o menos y Ver invisibilidad si hay cerca una criatura invisible, Clariaudiencia y clarividencia si hay alguien escondido, y desarma una trampa cercana. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
 // vida a la mitad o menos, celeridad contra un rival más fuerte, curar en masa con la vida al 20% o menos y una mejora
 // de Fuerza, Destreza o Constitucion (la de su caracteristica mas alta, al entrar a un area con CR; las tres comparten la recarga). Todos los niveles: comenta
 // si alguien del grupo tiene el alineamiento opuesto (bueno/malvado). Avisa de no muertos, ajenos y
@@ -178,6 +178,27 @@ int ArmaIntel_verInvisible( object oPC, object oArma ) {
     return FALSE;
 }
 
+// Desde el nivel 2: si a 20 m hay alguien ajeno al grupo escondido (en sigilo) y el portador no lo ve, le da Clariaudiencia y
+// clarividencia (+10 a Escuchar y Avistar, un minuto por nivel). Va como bonificadores: el conjuro del módulo es otra cosa
+// (mira a distancia).
+int ArmaIntel_clarividencia( object oPC, object oArma ) {
+    if( !ArmaIntel_listo( oPC, "CLARI" ) )
+        return FALSE;
+    location lPC = GetLocation( oPC );
+    object o = GetFirstObjectInShape( SHAPE_SPHERE, 20.0, lPC, FALSE, OBJECT_TYPE_CREATURE );
+    while( GetIsObjectValid( o ) ) {
+        if( o != oPC && !GetIsDM( o ) && !GetIsDead( o ) && !GetFactionEqual( o, oPC )
+            && GetStealthMode( o ) == STEALTH_MODE_ACTIVATED && !GetObjectSeen( o, oPC ) ) {
+            ArmaIntel_usar( oPC, oArma, "CLARI", ArmaIntel_frase( "Alguien se arrastra entre las sombras. Aguza el oído.", "No estamos solos. Te presto mis sentidos." ),
+                            EffectLinkEffects( EffectSkillIncrease( SKILL_LISTEN, 10 ), EffectSkillIncrease( SKILL_SPOT, 10 ) ),
+                            VFX_IMP_HEAD_MIND, TurnsToSeconds( ArmaIntel_nivelLanzador( oPC ) ) );
+            return TRUE;
+        }
+        o = GetNextObjectInShape( SHAPE_SPHERE, 20.0, lPC, FALSE, OBJECT_TYPE_CREATURE );
+    }
+    return FALSE;
+}
+
 // Desde el nivel 2: desactiva la trampa más cercana (suelo, puerta o cofre) a 8 m o menos, salvo las del propio grupo.
 // TRUE si desactivó una. Primero la recarga: sin ella no se busca nada.
 int ArmaIntel_desarmar( object oPC, object oArma ) {
@@ -229,7 +250,7 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
         }
     }
     if( !GetIsInCombat( oPC ) ) {
-        if( !ArmaIntel_verInvisible( oPC, oArma ) )
+        if( !ArmaIntel_verInvisible( oPC, oArma ) && !ArmaIntel_clarividencia( oPC, oArma ) )
             ArmaIntel_desarmar( oPC, oArma );
         return;
     }
@@ -257,7 +278,7 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
         return;
     }
 
-    if( ArmaIntel_verInvisible( oPC, oArma ) || ArmaIntel_desarmar( oPC, oArma ) || nNivel < 3 )
+    if( ArmaIntel_verInvisible( oPC, oArma ) || ArmaIntel_clarividencia( oPC, oArma ) || ArmaIntel_desarmar( oPC, oArma ) || nNivel < 3 )
         return;
 
     // El rival solo se mira si la celeridad está disponible
