@@ -35,7 +35,7 @@ void Autotest_cuenta( int nMinutos ) {
     DelayCommand( 60.0, Autotest_cuenta( nMinutos - 1 ) );
 }
 
-// TRUE si el efecto de prueba quedó puesto en una criatura nueva; -1 si no se pudo crear
+// TRUE si el efecto de prueba subió la característica de una criatura nueva; -1 si no se pudo crear
 int Autotest_probar() {
     object oBicho = CreateObject( OBJECT_TYPE_CREATURE, "nw_chicken", GetStartingLocation(), FALSE, AUTOTEST_TAG );
     if( !GetIsObjectValid( oBicho ) )
@@ -45,13 +45,7 @@ int Autotest_probar() {
     ApplyEffectToObject( DURATION_TYPE_TEMPORARY,
                          TagEffect( EffectAbilityIncrease( ABILITY_STRENGTH, 2 ), AUTOTEST_TAG ), oBicho, 6.0 );
 
-    int bQuedo = GetAbilityScore( oBicho, ABILITY_STRENGTH ) > nAntes;
-    effect e = GetFirstEffect( oBicho );
-    while( !bQuedo && GetIsEffectValid( e ) ) {
-        if( GetEffectTag( e ) == AUTOTEST_TAG )
-            bQuedo = TRUE;
-        e = GetNextEffect( oBicho );
-    }
+    int bQuedo = GetAbilityScore( oBicho, ABILITY_STRENGTH ) > nAntes; // tiene que subir la caracteristica
     DestroyObject( oBicho );
     return bQuedo;
 }
@@ -94,7 +88,8 @@ void main() {
     nFallos++;
     SetLocalInt( oMod, "RDOautotestFallos", nFallos );
     WriteTimestampedLogEntry( "RDO autotest: el efecto de prueba NO se aplico (fallo " + IntToString( nFallos )
-                              + " de 3, " + IntToString( nHay ) + " conectados)." );
+                              + " de 3, " + IntToString( nHay ) + " conectados, limite de caracteristica "
+                              + IntToString( GetAbilityBonusLimit() ) + ")." );
 
     if( nFallos < 3 )
         return;
