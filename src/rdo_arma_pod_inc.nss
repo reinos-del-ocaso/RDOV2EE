@@ -2,7 +2,7 @@
 // Cada poder se recarga a los 30 minutos reales (es del portador: cambiar de arma no lo reinicia).
 // Nivel 2: invisibilidad con la vida al 30% o menos. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
 // vida a la mitad o menos, celeridad contra un rival más fuerte, curar en masa con la vida al 20% o menos y una mejora
-// de Fuerza, Destreza o Constitucion (la que mas le sirva; las tres comparten la recarga). Nivel 1: sin poderes.
+// de Fuerza, Destreza o Constitucion (la de su caracteristica mas alta, al entrar a un area con CR; las tres comparten la recarga). Nivel 1: sin poderes.
 // Requiere ips_property_inc.
 
 const int ARMA_INTEL_RECARGA = 1800;     // segundos
@@ -44,14 +44,19 @@ void ArmaIntel_usar( object oPC, object oArma, string sPoder, string sFrase, eff
     SendMessageToPC( oPC, GetName( oArma ) + ": " + sFrase );
 }
 
-// La mejora que mas le sirve al portador: Constitucion si esta muy golpeado; si no, la caracteristica con la que pega
+// La mejora de la característica más alta del portador (Fuerza, Destreza o Constitución).
+// Si empatan Fuerza y Destreza, decide el arma.
 int ArmaIntel_mejorBono( object oPC, object oArma ) {
-    if( GetCurrentHitPoints( oPC ) * 2 <= GetMaxHitPoints( oPC ) )
-        return ABILITY_CONSTITUTION;
-    if( GetWeaponRanged( oArma )
-        || GetAbilityModifier( ABILITY_DEXTERITY, oPC ) > GetAbilityModifier( ABILITY_STRENGTH, oPC ) )
-        return ABILITY_DEXTERITY;
-    return ABILITY_STRENGTH;
+    int nBono = ABILITY_STRENGTH;
+    int nMax = GetAbilityScore( oPC, ABILITY_STRENGTH );
+    int nDes = GetAbilityScore( oPC, ABILITY_DEXTERITY );
+    if( nDes > nMax || ( nDes == nMax && GetWeaponRanged( oArma ) ) ) {
+        nBono = ABILITY_DEXTERITY;
+        nMax = nDes;
+    }
+    if( GetAbilityScore( oPC, ABILITY_CONSTITUTION ) > nMax )
+        nBono = ABILITY_CONSTITUTION;
+    return nBono;
 }
 
 // Curar en masa: el portador y su grupo a 10 metros
@@ -84,10 +89,23 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     }
     if( nNivel == 0 ) // ya no la lleva en las manos
         DeleteLocalInt( oPC, "RDOarmaIntel" );
-    if( nNivel < 2 || !GetIsInCombat( oPC ) )
+    if( nNivel < 2 )
         return;
     object oArma = GetItemInSlot( nRanura, oPC );
     float fDura = RoundsToSeconds( ArmaIntel_nivelLanzador( oPC ) );
+
+    // La mejora de característica se tira al entrar a un área con CR, sin esperar al combate
+    object oArea = GetArea( oPC );
+    if( nNivel >= 3 && GetIsObjectValid( oArea ) && oArea != GetLocalObject( oPC, "RDOarmaArea" ) ) {
+        SetLocalObject( oPC, "RDOarmaArea", oArea );
+        if( GetLocalInt( oArea, "Cr" ) > 0 && ArmaIntel_listo( oPC, "MEJORA" ) ) {
+            ArmaIntel_usar( oPC, oArma, "MEJORA", ArmaIntel_frase( "Comienza la aventura. Toma mi fuerza.", "Aquí empieza lo bueno. No me hagas quedar mal." ),
+                            EffectAbilityIncrease( ArmaIntel_mejorBono( oPC, oArma ), 4 ), VFX_IMP_IMPROVE_ABILITY_SCORE, fDura );
+            return;
+        }
+    }
+    if( !GetIsInCombat( oPC ) )
+        return;
 
     // Un solo poder por asalto (este latido corre cada 6 s): después de usar uno se sale.
     // Primero lo más urgente (el umbral más bajo): curar al 20%, invisibilidad al 30% y piel pétrea al 50%.
@@ -112,12 +130,6 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
             EffectLinkEffects( EffectDamageReduction( 10, DAMAGE_POWER_PLUS_FIVE, ArmaIntel_nivelLanzador( oPC, 15 ) * 10 ),
                                EffectVisualEffect( VFX_DUR_PROT_STONESKIN ) ),
             VFX_IMP_POLYMORPH, fDura );
-        return;
-    }
-
-    if( ArmaIntel_listo( oPC, "MEJORA" ) ) {
-        ArmaIntel_usar( oPC, oArma, "MEJORA", ArmaIntel_frase( "Toma mi fuerza, la vas a necesitar.", "No me hagas quedar mal. Toma esto." ),
-                        EffectAbilityIncrease( ArmaIntel_mejorBono( oPC, oArma ), 4 ), VFX_IMP_IMPROVE_ABILITY_SCORE, fDura );
         return;
     }
 
