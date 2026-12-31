@@ -828,6 +828,11 @@ void CUL_examinar( object pc, object amu ) {
     int nNivel = GetLocalInt( amu, "CULnivel" );
     if( !GetLocalInt( amu, k ) )
         SetLocalInt( amu, k, d20() + GetSkillRank( SKILL_LORE_RELIGION, pc ) >= nNivel ? 2 : 1 );
+    if( GetLocalInt( pc, "PRBactivo" ) ) { // con /quest 13 la tirada sale siempre
+        QST_dbgLeer( pc );
+        if( GetLocalInt( pc, "QSTdbgTipo" ) == 13 )
+            SetLocalInt( amu, k, 2 );
+    }
     string s;
     if( CUL_entiende( amu, pc ) )
         s = "Un amuleto de metal ennegrecido, cubierto de runas. Crees que puedes leerlas, y tienes la impresión de que pronunciar las palabras podría abrir un portal (póntelo y usa su poder para leerlas).\n\nUn clérigo de Tyr quizá sepa más: podrías llevárselo al templo de Tyr.";

@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 5c55c843; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 37089347; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -192,7 +192,7 @@ incluye: qst_inc
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_cul_inc.nss (910 lineas)
+## qst_cul_inc.nss (915 lineas)
 - L28 `object CUL_infierno()`
 - L32 `int CUL_ocupado()`
 - L37 `void CUL_marcar(object pc, string sVar)`
@@ -236,9 +236,9 @@ incluye: qst_inc
 - L777 `void CUL_arrastrar(object area, location lPortal, int nNivel, object oSolo)`
 - L821 `int CUL_entiende(object amu, object pc)`
 - L826 `void CUL_examinar(object pc, object amu)`
-- L840 `void CUL_leer(object pc, object amu)`
-- L867 `void CUL_clerigo(object pc, object clerigo)`
-- L882 `void CUL_latido(object pc)`
+- L845 `void CUL_leer(object pc, object amu)`
+- L872 `void CUL_clerigo(object pc, object clerigo)`
+- L887 `void CUL_latido(object pc)`
 consts: CUL_PROB, CUL_ENFRIA, CUL_FALLA, CUL_RADIO, CUL_VER, CUL_ESPERA, CUL_RAPIDA, CUL_SIGUE, CUL_PLAZO, CUL_DB, CUL_AREA
 
 ## qst_cul_leer.nss (6 lineas)
