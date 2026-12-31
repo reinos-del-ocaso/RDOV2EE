@@ -1,13 +1,13 @@
 // rdo_tocar - Actuación en una taberna (12/2026). OBJECT_SELF = el PJ que usó el instrumento (mod_onactivate).
 // Una vez cada 24 horas reales por taberna y personaje. d20 + Interpretar, oculta:
-// menos de 10 abucheos; por cada punto por encima de 10, 1d100 de oro de propinas; 30 o más, además algo de fama.
+// menos de 10 abucheos; por cada punto por encima de 10, 1d100 de oro de propinas; además, fama igual al oro que pase de 500, hasta llegar a fama de nivel 5.
 // En modo de prueba (/prueba) no hay espera y se muestra la tirada.
 #include "qst_inc"
 
 const string TOC_DB        = "rdo_tocar";
 const int    TOC_ESPERA    = 86400;
-const int    TOC_FAMA      = 30;
-const int    TOC_FAMA_TOPE = 3;     // desde este nivel de fama ya no suma (como los encargos del tablón)
+const int    TOC_FAMA_DESDE = 500;   // cada moneda por encima de esto es un punto de fama
+const int    TOC_FAMA_MAX   = 10000; // puntos con los que se llega a fama de nivel 5: tocando no se pasa de ahí
 
 // el PNJ más cercano: quien cuenta lo que vio (la fama respeta el disfraz)
 object TOC_testigo( object pc ) {
@@ -60,12 +60,15 @@ void TOC_resultado( object pc, object area, int nTotal ) {
     FloatingTextStringOnCreature( s + " (" + IntToString( nOro ) + " po).", pc, FALSE );
     GiveGoldToCreature( pc, nOro );
     CIB_registrarAdquiridoFueraDeTrueque( GetName( pc, TRUE ), nOro );
-    if( nTotal >= 30 && QST_nivelFama( QST_getFama( pc ) ) < TOC_FAMA_TOPE ) {
+    int nFama = nOro - TOC_FAMA_DESDE;
+    if( nFama > TOC_FAMA_MAX - QST_getFama( pc ) )
+        nFama = TOC_FAMA_MAX - QST_getFama( pc );
+    if( nFama > 0 ) {
         SendMessageToPC( pc, "Se hablará de tu actuación." );
         if( GetIsObjectValid( npc ) )
-            QST_famaEntrega( pc, npc, TOC_FAMA );
+            QST_famaEntrega( pc, npc, nFama );
         else
-            QST_sumarFama( pc, TOC_FAMA );
+            QST_sumarFama( pc, nFama );
     }
 }
 

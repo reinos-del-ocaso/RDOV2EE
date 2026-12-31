@@ -301,5 +301,5 @@ Solo Benzor (Midos, `benzormercad`) y Brosna (Bruno, `broantiguo`; el blueprint 
 
 - `rdo_toc_inc` (`TOC_esInstrumento`: resref `ips_harp/lute/pipes/tambourine/violinbow/violinf/violinm`; `TOC_dotar` agrega "poder unico" al adquirirlos, `mod_onacquire`) + `rdo_tocar` (`mod_onactivate`).
 - Solo en areas con `MSia` (tabernas con mercenarios, 8 hoy), con Interpretar entrenado, fuera de combate; una vez cada 24 h reales **por taberna** y PJ (campana `rdo_tocar`, `t_<resref>`).
-- d20 + rangos+mod oculta: <10 abucheo (risas); por cada punto sobre 10, 1d100 po, sin tope; 30+ ademas 30 de fama si nivel de fama < 3. Sonidos segun instrumento (`TOC_sonido`), `as_pl_tavclap1` al aplaudir. El oro cuenta para la balanza (`CIB_registrarAdquiridoFueraDeTrueque`).
+- d20 + rangos+mod oculta: <10 abucheo (risas); por cada punto sobre 10, 1d100 po, sin tope; fama = oro - 500 (minimo 0), sin pasar de 10000 puntos (nivel 5). Sonidos segun instrumento (`TOC_sonido`), `as_pl_tavclap1` al aplaudir. El oro cuenta para la balanza (`CIB_registrarAdquiridoFueraDeTrueque`).
 - En modo de prueba no hay espera y se muestra la tirada.
