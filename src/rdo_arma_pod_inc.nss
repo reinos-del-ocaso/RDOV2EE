@@ -1,6 +1,6 @@
 // (12/2026) Poderes del arma inteligente equipada. Se miran en el latido del PJ (cada 6 s), sin eventos de golpe.
 // Cada poder se recarga a los 30 minutos reales (es del portador: cambiar de arma no lo reinicia).
-// Nivel 2: invisibilidad con la vida al 30% o menos y Ver invisibilidad si hay cerca una criatura invisible. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
+// Nivel 2: invisibilidad con la vida al 30% o menos y Ver invisibilidad si hay cerca una criatura invisible, y desarma una trampa cercana. Nivel 3 (ademas): la invisibilidad es mayor, piel pétrea con la
 // vida a la mitad o menos, celeridad contra un rival más fuerte, curar en masa con la vida al 20% o menos y una mejora
 // de Fuerza, Destreza o Constitucion (la de su caracteristica mas alta, al entrar a un area con CR; las tres comparten la recarga). Todos los niveles: comenta
 // si alguien del grupo tiene el alineamiento opuesto (bueno/malvado). Avisa de no muertos, ajenos y
@@ -178,6 +178,24 @@ int ArmaIntel_verInvisible( object oPC, object oArma ) {
     return FALSE;
 }
 
+// Desde el nivel 2: desactiva la trampa más cercana (suelo, puerta o cofre) a 8 m o menos, salvo las del propio grupo.
+// TRUE si desactivó una. Primero la recarga: sin ella no se busca nada.
+int ArmaIntel_desarmar( object oPC, object oArma ) {
+    if( !ArmaIntel_listo( oPC, "TRAMPA" ) )
+        return FALSE;
+    object oTrampa = GetNearestTrapToObject( oPC, FALSE );
+    if( !GetIsObjectValid( oTrampa ) || GetArea( oTrampa ) != GetArea( oPC ) || GetDistanceBetween( oPC, oTrampa ) > 8.0
+        || !GetIsTrapped( oTrampa ) || !GetTrapDisarmable( oTrampa ) )
+        return FALSE;
+    object oAutor = GetTrapCreator( oTrampa );
+    if( GetIsObjectValid( oAutor ) && GetFactionEqual( oAutor, oPC ) )
+        return FALSE;
+    SetTrapDisabled( oTrampa );
+    ArmaIntel_avisar( oPC, oArma, "TRAMPA",
+                      ArmaIntel_frase( "Quieto. Había una trampa; ya no muerde.", "Cuidado donde pisas... Listo, la desarmé." ) );
+    return TRUE;
+}
+
 void ArmaIntel_heartbeatPJ( object oPC ) {
     // Sin la marca que pone rdo_arma_intel al equipar, no se revisa nada
     if( !GetLocalInt( oPC, "RDOarmaIntel" ) || GetIsDead( oPC ) || GetCurrentHitPoints( oPC ) <= 0 )
@@ -211,7 +229,8 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
         }
     }
     if( !GetIsInCombat( oPC ) ) {
-        ArmaIntel_verInvisible( oPC, oArma );
+        if( !ArmaIntel_verInvisible( oPC, oArma ) )
+            ArmaIntel_desarmar( oPC, oArma );
         return;
     }
 
@@ -238,7 +257,7 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
         return;
     }
 
-    if( ArmaIntel_verInvisible( oPC, oArma ) || nNivel < 3 )
+    if( ArmaIntel_verInvisible( oPC, oArma ) || ArmaIntel_desarmar( oPC, oArma ) || nNivel < 3 )
         return;
 
     // El rival solo se mira si la celeridad está disponible
