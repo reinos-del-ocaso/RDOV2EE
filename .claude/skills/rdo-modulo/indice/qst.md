@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 66f93165; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 9436e4d0; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -192,7 +192,7 @@ incluye: qst_inc
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_cul_inc.nss (934 lineas)
+## qst_cul_inc.nss (923 lineas)
 incluye: rdo_lugar_inc
 - L32 `object CUL_infierno()`
 - L36 `int CUL_ocupado()`
@@ -225,22 +225,22 @@ incluye: rdo_lugar_inc
 - L494 `void CUL_liberarBotin(object c)`
 - L503 `void CUL_cofre(object saco, location l)`
 - L523 `void CUL_infFin(object h, int bEstallido)`
-- L568 `location CUL_punta(location c)`
-- L594 `object CUL_presa(object h)`
-- L606 `void CUL_llegar(object d)`
-- L619 `void CUL_correr(object h, object d)`
-- L646 `void CUL_infDemonio(object h, int nCr, int nMin, int nMax, int bJefe)`
-- L675 `void CUL_oleada(object h)`
-- L701 `void CUL_alimentar(object h, location l)`
-- L709 `void CUL_infPulso(string sId)`
-- L783 `void CUL_entrar(object pc, location c)`
-- L793 `void CUL_arrastrar(object area, location lPortal, int nNivel, object oSolo)`
-- L840 `int CUL_entiende(object amu, object pc)`
-- L845 `void CUL_examinar(object pc, object amu)`
-- L864 `void CUL_leer(object pc, object amu)`
-- L891 `void CUL_clerigo(object pc, object clerigo)`
-- L906 `void CUL_latido(object pc)`
-consts: CUL_PROB, CUL_ENFRIA, CUL_FALLA, CUL_RADIO, CUL_VER, CUL_ESPERA, CUL_PLAZO_RITUAL, CUL_RAPIDA, CUL_SIGUE, CUL_PLAZO, CUL_DB, CUL_AREA, CUL_VACIO
+- L566 `location CUL_punta(location c)`
+- L592 `object CUL_presa(object h)`
+- L604 `void CUL_llegar(object d)`
+- L617 `void CUL_correr(object h, object d)`
+- L644 `void CUL_infDemonio(object h, int nCr, int nMin, int nMax, int bJefe)`
+- L673 `void CUL_oleada(object h)`
+- L699 `void CUL_alimentar(object h, location l)`
+- L707 `void CUL_infPulso(string sId)`
+- L772 `void CUL_entrar(object pc, location c)`
+- L782 `void CUL_arrastrar(object area, location lPortal, int nNivel, object oSolo)`
+- L829 `int CUL_entiende(object amu, object pc)`
+- L834 `void CUL_examinar(object pc, object amu)`
+- L853 `void CUL_leer(object pc, object amu)`
+- L880 `void CUL_clerigo(object pc, object clerigo)`
+- L895 `void CUL_latido(object pc)`
+consts: CUL_PROB, CUL_ENFRIA, CUL_FALLA, CUL_RADIO, CUL_VER, CUL_ESPERA, CUL_PLAZO_RITUAL, CUL_RAPIDA, CUL_SIGUE, CUL_PLAZO, CUL_DB, CUL_AREA, CUL_LIMITE
 
 ## qst_cul_leer.nss (6 lineas)
 incluye: qst_inc

@@ -25,7 +25,7 @@ const int    CUL_SIGUE   = 10;      // pausa entre oleadas
 const int    CUL_PLAZO   = 150;     // si no limpian la oleada, llega la siguiente
 const string CUL_DB      = "rdo_culto";
 const string CUL_AREA    = "rdo_infierno";
-const int    CUL_VACIO   = 720;    // segundos sin ningún jugador en el infierno antes de limpiarlo
+const int    CUL_LIMITE  = 720;    // a los 12 minutos de entrar, el portal los expulsa y se limpia el infierno
 
 // ---------------------------------------------------------------- común
 
@@ -559,8 +559,6 @@ void CUL_infFin( object h, int bEstallido ) {
     DeleteLocalInt( h, "INFrapidas" );
     DeleteLocalInt( h, "INFjefe" );
     DeleteLocalInt( h, "INFabierto" );
-    DeleteLocalInt( h, "INFvacio" );
-    DeleteLocalInt( h, "INFsolo" );
     DeleteLocalInt( h, "INFseg" );
 }
 
@@ -712,18 +710,13 @@ void CUL_infPulso( string sId ) {
         return;
     int nSeg = GetLocalInt( h, "INFseg" ) + 1;
     SetLocalInt( h, "INFseg", nSeg );
-    int bVivo = FALSE, bAlguien = FALSE;
+    int bVivo = FALSE;
     object m = GetFirstPC();
     while( GetIsObjectValid( m ) ) {
-        if( GetArea( m ) == h && !GetIsDM( m ) ) {
-            bAlguien = TRUE;
-            if( !GetIsDead( m ) )
-                bVivo = TRUE;
-        }
+        if( GetArea( m ) == h && !GetIsDM( m ) && !GetIsDead( m ) )
+            bVivo = TRUE;
         m = GetNextPC();
     }
-    SetLocalInt( h, "INFvacio", bVivo || !bAlguien ? 0 : GetLocalInt( h, "INFvacio" ) + 1 ); // todos muertos
-    SetLocalInt( h, "INFsolo", bAlguien ? 0 : GetLocalInt( h, "INFsolo" ) + 1 );              // no queda ningún jugador
     int nVivos = 0, i;
     for( i = 0; i < GetLocalInt( h, "INFn" ); i++ ) {
         string v = "INFd" + IntToString( i );
@@ -740,9 +733,16 @@ void CUL_infPulso( string sId ) {
                 CUL_alimentar( h, l );
         }
     }
-    // (tiempo de gracia para que lleguen)
-    if( ( nSeg > 15 && ( GetLocalInt( h, "INFsolo" ) >= CUL_VACIO || GetLocalInt( h, "INFvacio" ) >= 30 ) ) || nSeg > 1200 ) {
-        CUL_infFin( h, nSeg > 1200 );
+    // (12/2026) un solo límite: no se expulsa por muertes ni por quedar vacío
+    if( nSeg >= CUL_LIMITE ) {
+        CUL_aviso( h, "El portal ruge y empieza a tirar de ti." );
+        object r = GetFirstPC();
+        while( GetIsObjectValid( r ) ) {
+            if( GetArea( r ) == h && !GetIsDead( r ) )
+                ApplyEffectToObject( DURATION_TYPE_TEMPORARY, EffectBeam( VFX_BEAM_EVIL, GetLocalObject( h, "INFportal" ), BODY_NODE_CHEST ), r, 8.0 );
+            r = GetNextPC();
+        }
+        AssignCommand( h, DelayCommand( 8.0, CUL_infFin( h, TRUE ) ) );
         return;
     }
     int n = GetLocalInt( h, "INFoleada" );
@@ -760,17 +760,6 @@ void CUL_infPulso( string sId ) {
                 SetUseableFlag( GetLocalObject( h, "INFportal" ), TRUE );
                 CUL_vfx( VFX_FNF_SUMMON_GATE, GetLocalLocation( h, "INFmedio" ) );
                 CUL_aviso( h, "El portal se estabiliza y se abre del todo. Del otro lado se ve el camino de vuelta, pero todavía se siente calor y algo más se agita dentro." );
-            }
-            if( n >= 5 ) {
-                CUL_aviso( h, "El portal ruge y empieza a tirar de ti." );
-                object r = GetFirstPC();
-                while( GetIsObjectValid( r ) ) {
-                    if( GetArea( r ) == h && !GetIsDead( r ) )
-                        ApplyEffectToObject( DURATION_TYPE_TEMPORARY, EffectBeam( VFX_BEAM_EVIL, GetLocalObject( h, "INFportal" ), BODY_NODE_CHEST ), r, 8.0 );
-                    r = GetNextPC();
-                }
-                AssignCommand( h, DelayCommand( 8.0, CUL_infFin( h, TRUE ) ) );
-                return;
             }
         }
         int nLimpia = GetLocalInt( h, "INFlimpia" );
