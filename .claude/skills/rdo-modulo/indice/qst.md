@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 26500f8a; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 85c2d0d0; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -686,7 +686,7 @@ incluye: qst_inc
 incluye: qst_inc
 - L4 `void main()`
 
-## qst_tes_inc.nss (896 lineas)
+## qst_tes_inc.nss (922 lineas)
 incluye: nwnx_core, nwnx_player
 - L35 `int TES_enEspera(object pc)`
 - L40 `void TES_gastar(object pc)`
@@ -707,27 +707,28 @@ incluye: nwnx_core, nwnx_player
 - L265 `void TES_botin(object pc, object oDestino)`
 - L288 `object TES_cofre(object area, object pc, vector vPozo)`
 - L309 `void TES_pulso(string sId)`
-- L359 `int TES_escena(object area, object pc, object item)`
-- L371 `void TES_fundido(object area, int bNegro)`
-- L385 `void TES_cavado(object area, object pc, object item)`
-- L398 `void TES_excavar(object pc)`
-- L422 `void TES_abrir(object cofre)`
-- L433 `void TES_cerrar(object cofre)`
-- L447 `void TES_ventanaCavar(object pc)`
-- L458 `void TES_leer(object pc, object item)`
-- L533 `void TES_enArea(object pc, object item)`
-- L579 `void TES_usar(object pc)`
-- L594 `void TES_diario(object pc)`
-- L604 `void TES_averiguar(object pc)`
-- L634 `void TES_ventanaRumor(object pc)`
-- L644 `void TES_pulsoRumor(object pc, int bForzado)`
-- L688 `void TES_hablarBandido(object pc, object b)`
-- L735 `void TES_marcharse(object area)`
-- L747 `void TES_recoger(object duenio, string sId)`
-- L761 `void TES_entregar(object area, object pc)`
-- L808 `void TES_onNui(object pc, object npc, string sElem)`
-- L852 `void TES_caida(object muerto)`
-- L881 `void TES_latido(object pc)`
+- L359 `int TES_escena(object area, object pc, object item, int bCallado = FALSE)`
+- L372 `void TES_fundido(object area, int bNegro)`
+- L386 `void TES_cavado(object area, object pc, object item)`
+- L399 `void TES_excavar(object pc)`
+- L423 `void TES_abrir(object cofre)`
+- L434 `void TES_cerrar(object cofre)`
+- L448 `void TES_ventanaCavar(object pc)`
+- L458 `int TES_llegaronAntes(object pc, object item)`
+- L487 `void TES_leer(object pc, object item)`
+- L562 `void TES_enArea(object pc, object item)`
+- L596 `void TES_usar(object pc)`
+- L611 `void TES_diario(object pc)`
+- L621 `void TES_averiguar(object pc)`
+- L651 `void TES_ventanaRumor(object pc)`
+- L661 `void TES_pulsoRumor(object pc, int bForzado)`
+- L705 `void TES_hablarBandido(object pc, object b)`
+- L752 `void TES_marcharse(object area)`
+- L764 `void TES_recoger(object duenio, string sId)`
+- L778 `void TES_entregar(object area, object pc)`
+- L825 `void TES_onNui(object pc, object npc, string sElem)`
+- L869 `void TES_caida(object muerto)`
+- L898 `void TES_latido(object pc)`
 consts: TES_PROB, TES_DIST_MIN, TES_DIST_MAX, TES_CERCA, TES_PUNTO_MIN, TES_PUNTO_MAX, TES_ENFRIA, TES_GIRO, TES_TOKEN
 
 ## qst_tes_usar.nss (7 lineas)

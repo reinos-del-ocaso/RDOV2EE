@@ -355,10 +355,11 @@ void TES_pulso( string sId ) {
 }
 
 // deja la escena montada en el área; FALSE si el área está ocupada por otra cosa
-int TES_escena( object area, object pc, object item );
-int TES_escena( object area, object pc, object item ) {
+int TES_escena( object area, object pc, object item, int bCallado = FALSE );
+int TES_escena( object area, object pc, object item, int bCallado = FALSE ) {
     if( GetLocalString( area, "TESid" ) != "" || !TES_tomarZona( area, QST_nivelPj( pc ) ) ) {
-        SendMessageToPC( pc, "No es buen momento para cavar aquí. Prueba más tarde." );
+        if( !bCallado )
+            SendMessageToPC( pc, "No es buen momento para cavar aquí. Prueba más tarde." );
         return FALSE;
     }
     SetLocalObject( area, "TESpj", pc );
@@ -452,6 +453,34 @@ void TES_ventanaCavar( object pc ) {
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "qst_tes" );
 }
 
+// con 5 fallos o más, al llegar otros ya lo desenterraron: monta la escena y lo explica
+int TES_llegaronAntes( object pc, object item );
+int TES_llegaronAntes( object pc, object item ) {
+    object area = GetArea( pc );
+    int nPlan = TES_plan( item, pc );
+    if( GetLocalInt( item, "TESlimpio" ) || nPlan < 4 || GetLocalString( area, "TESid" ) != "" )
+        return FALSE;
+    if( GetLocalString( item, "TESpunto" ) != GetResRef( area ) ) {
+        if( !TES_elegirPunto( item, pc ) )
+            return FALSE;
+        TES_apagar( area );
+    }
+    if( !TES_escena( area, pc, item, TRUE ) )
+        return FALSE;
+    location l = TES_punto( item, area );
+    object cofre = TES_cofre( area, pc, GetPositionFromLocation( l ) );
+    if( nPlan == 4 ) {
+        SetUseableFlag( cofre, FALSE ); // hasta librarse de ellos
+        TES_bandidos( area, l, "Llegas tarde: lo que había aquí ya es nuestro." );
+        SetLocalInt( area, "TESbotinJefe", TRUE );
+        TES_botin( pc, GetLocalObject( area, "QSTc0" ) );
+    }
+    SendMessageToPC( pc, GetIsPC( item )
+        ? "La información que recogiste estaba mal. Seguiste la pista equivocada y, mientras dabas vueltas, otro llegó primero al tesoro."
+        : "Te perdiste demasiado por el camino, y al llegar ya hay un pozo abierto y huellas de botas frescas. Alguien llegó antes que tú." );
+    return TRUE;
+}
+
 void TES_enArea( object pc, object item );
 
 void TES_leer( object pc, object item );
@@ -541,20 +570,8 @@ void TES_enArea( object pc, object item ) {
         TES_apagar( area );
     }
     location l = TES_punto( item, area );
-    int nPlan = TES_plan( item, pc );
-    if( !GetLocalInt( item, "TESlimpio" ) && nPlan >= 4 && GetLocalString( area, "TESid" ) == "" && TES_escena( area, pc, item ) ) { // otros llegaron antes
-        object cofre = TES_cofre( area, pc, GetPositionFromLocation( l ) );
-        if( nPlan == 5 )
-            SendMessageToPC( pc, "Llegas muy tarde: allí solo queda un agujero y un cofre." );
-        else {
-            SetUseableFlag( cofre, FALSE ); // hasta librarse de ellos
-            TES_bandidos( area, l, "Llegas tarde: lo que había aquí ya es nuestro." );
-            SetLocalInt( area, "TESbotinJefe", TRUE );
-            TES_botin( pc, GetLocalObject( area, "QSTc0" ) );
-            SendMessageToPC( pc, "Alguien se te adelantó y ya ha desenterrado el tesoro. Está allí." );
-        }
+    if( TES_llegaronAntes( pc, item ) )
         return;
-    }
     if( GetDistanceBetweenLocations( GetLocation( pc ), l ) <= TES_CERCA ) {
         if( GetIsObjectValid( GetLocalObject( area, "TEScofre" ) ) && GetLocalObject( area, "TESmapa" ) == item )
             SendMessageToPC( pc, "Este es el lugar. El cofre ya está a la vista." );
@@ -890,6 +907,15 @@ void TES_latido( object pc ) {
             else if( !GetIsObjectValid( GetItemPossessedBy( pc, "mapa_tesoro" ) ) )
                 SetIdentified( CreateItemOnObject( "mapa_tesoro", pc ), TRUE );
         }
+    }
+    // al entrar al área del tesoro perdido se ve enseguida lo que pasó
+    string sAqui = GetResRef( GetArea( pc ) );
+    if( !GetIsDead( pc ) && !GetIsInCombat( pc ) && sAqui != "" ) {
+        object mapa = GetItemPossessedBy( pc, "mapa_tesoro" );
+        if( GetIsObjectValid( mapa ) && GetLocalString( mapa, "TESdest" ) == sAqui && GetLocalInt( mapa, "TESempezado" ) )
+            TES_llegaronAntes( pc, mapa );
+        if( GetLocalString( pc, "TESdest" ) == sAqui )
+            TES_llegaronAntes( pc, pc );
     }
     TES_pulsoRumor( pc, bForzado );
 }
