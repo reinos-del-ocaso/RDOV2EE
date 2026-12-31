@@ -270,6 +270,56 @@ int ArmaIntel_luz( object oPC, object oArma ) {
     return TRUE;
 }
 
+// Canción como la de un bardo de nivel (fama + 1), contra un rival con VD de al menos el nivel del portador + 2.
+// Valores de la canción del módulo (nw_s2_bardsong); dura 10 asaltos y alcanza al grupo a 10 m.
+int ArmaIntel_cancion( object oPC, object oArma ) {
+    if( !ArmaIntel_listo( oPC, "CANCION" ) || ArmaIntel_tieneEfecto( oPC, EFFECT_TYPE_SILENCE, EFFECT_TYPE_DEAF ) )
+        return FALSE;
+    object oRival = GetAttackTarget( oPC );
+    if( !GetIsObjectValid( oRival ) )
+        return FALSE;
+    float fRival = GetIsPC( oRival ) ? IntToFloat( GetHitDice( oRival ) ) : GetChallengeRating( oRival );
+    if( fRival < IntToFloat( GetHitDice( oPC ) + 2 ) )
+        return FALSE;
+
+    int nBardo = QST_nivelFama( QST_getFama( oPC ) ) + 1;
+    int nAtaque = 1, nDanio = 1, nVol = 0, nFort = 0, nRef = 0, nPG = 0, nCA = 0, nHab = 0;
+    if( nBardo >= 2 ) nVol = 1;
+    if( nBardo >= 3 ) { nDanio = 2; nFort = 1; }
+    if( nBardo >= 6 ) { nRef = 1; nHab = 1; }
+    if( nBardo >= 8 ) { nAtaque = 2; nPG = 8; }
+    if( nBardo >= 11 ) { nCA = 2; nHab = 2; }
+    if( nBardo >= 14 ) { nAtaque = 3; nDanio = 3; nPG = 16; nCA = 3; }
+    if( nBardo >= 15 ) { nVol = 2; nFort = 2; nRef = 2; nCA = 4; nHab = 3; }
+    if( nBardo >= 16 ) { nVol = 3; nPG = 20; nCA = 5; nHab = 4; }
+
+    effect eCancion = EffectLinkEffects( EffectAttackIncrease( nAtaque ), EffectDamageIncrease( nDanio, DAMAGE_TYPE_BLUDGEONING ) );
+    if( nVol > 0 )  eCancion = EffectLinkEffects( eCancion, EffectSavingThrowIncrease( SAVING_THROW_WILL, nVol ) );
+    if( nFort > 0 ) eCancion = EffectLinkEffects( eCancion, EffectSavingThrowIncrease( SAVING_THROW_FORT, nFort ) );
+    if( nRef > 0 )  eCancion = EffectLinkEffects( eCancion, EffectSavingThrowIncrease( SAVING_THROW_REFLEX, nRef ) );
+    if( nCA > 0 )   eCancion = EffectLinkEffects( eCancion, EffectACIncrease( nCA, AC_DODGE_BONUS ) );
+    if( nHab > 0 )  eCancion = EffectLinkEffects( eCancion, EffectSkillIncrease( SKILL_ALL_SKILLS, nHab ) );
+    string sTag = ArmaIntel_tagCancion( oPC );
+    eCancion = TagEffect( ExtraordinaryEffect( eCancion ), sTag );
+
+    SetLocalInt( oPC, "RDOarmaPoder_CANCION", ArmaIntel_ahora() + ARMA_INTEL_RECARGA );
+    ApplyEffectAtLocation( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_FNF_LOS_NORMAL_30 ), GetLocation( oPC ) );
+    object o = GetFirstFactionMember( oPC, FALSE );
+    while( GetIsObjectValid( o ) ) {
+        if( GetArea( o ) == GetArea( oPC ) && GetDistanceBetween( oPC, o ) <= 10.0
+            && !ArmaIntel_tieneEfecto( o, EFFECT_TYPE_SILENCE, EFFECT_TYPE_DEAF ) ) {
+            ApplyEffectToObject( DURATION_TYPE_TEMPORARY, eCancion, o, RoundsToSeconds( 10 ) );
+            if( nPG > 0 )
+                ApplyEffectToObject( DURATION_TYPE_TEMPORARY, TagEffect( ExtraordinaryEffect( EffectTemporaryHitpoints( nPG ) ), sTag ), o, RoundsToSeconds( 10 ) );
+            ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( VFX_IMP_HEAD_SONIC ), o );
+        }
+        o = GetNextFactionMember( oPC, FALSE );
+    }
+    ArmaIntel_avisar( oPC, oArma, "CANCION",
+                      ArmaIntel_frase( "Ese es de cuidado. Escucha mi canto y pelea.", "Canto para ti. No me hagas desafinar en vano.", "¡Arriba ese ánimo! Que tiemble él, no tú." ) );
+    return TRUE;
+}
+
 void ArmaIntel_heartbeatPJ( object oPC ) {
     // Sin la marca que pone rdo_arma_intel al equipar, no se revisa nada
     if( !GetLocalInt( oPC, "RDOarmaIntel" ) )
@@ -299,8 +349,11 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     ArmaIntel_avisos( oPC, oArma );
     if( !GetIsInCombat( oPC ) && ArmaIntel_luz( oPC, oArma ) )
         return;
-    if( nNivel < 2 )
+    if( nNivel < 2 ) {
+        if( GetIsInCombat( oPC ) )
+            ArmaIntel_cancion( oPC, oArma );
         return;
+    }
     // Primero liberarse de parálisis o miedo, en combate o no
     if( ArmaIntel_liberar( oPC, oArma ) )
         return;
@@ -344,6 +397,9 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
             VFX_IMP_POLYMORPH, fDura );
         return;
     }
+
+    if( ArmaIntel_cancion( oPC, oArma ) )
+        return;
 
     if( ArmaIntel_verInvisible( oPC, oArma ) || ArmaIntel_clarividencia( oPC, oArma ) || ArmaIntel_desarmar( oPC, oArma ) || nNivel < 3 )
         return;
