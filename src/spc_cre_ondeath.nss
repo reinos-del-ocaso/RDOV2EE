@@ -193,11 +193,14 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
 
                     // generar el tesoro
                     SetLocalObject( GetModule(), "RTGdestino", bolsa );
-                    int reporte = RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( nivelPremio ), premioTotal, sujetoAgresor, 100.0, IntToFloat( nivelPremio ) );
+                    int bSinBotin = GetLocalInt( OBJECT_SELF, "SPCsinBotin" ); // (12/2026) XP sin botín (saqueadores del tesoro)
+                    int reporte = 0;
+                    if( !bSinBotin )
+                        reporte = RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( nivelPremio ), premioTotal, sujetoAgresor, 100.0, IntToFloat( nivelPremio ) );
 
                     // (12/2026) los lanzadores pueden dejar un pergamino de su lista y nivel
                     DeleteLocalObject( GetModule(), "RTGdestino" );
-                    if( RDO_soltarPergamino( OBJECT_SELF, 100.0, bolsa ) )
+                    if( !bSinBotin && RDO_soltarPergamino( OBJECT_SELF, 100.0, bolsa ) )
                         reporte |= 1;
 
                     // si se generó algo de tesoro y el destino del tesoro es el mismo cuerpo de la criatura, hacer que no se desvanezca hasta pasado cierto tiempo.

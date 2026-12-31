@@ -8,7 +8,8 @@
 // 5-10 ya lo desenterraron y siguen ahí (el botín lo lleva el jefe); más de 10, cofre vacío y nadie. Jefe de CR nivel+2: pelear, intimidar, persuadir o engañar.
 // Todo el estado va en variables del objeto. Debug: /quest 12 da un mapa (sub 1 sin bandidos, 2 al abrir, 3 al cavar, 4 ya cavado, 5 cofre vacío).
 //
-// Rumor (sin mapa): en una taberna, 10 % de oír hablar de un tesoro. Si el PJ quiere averiguar, se hacen todas las tiradas
+// Mapa y rumor comparten un enfriamiento de 3 días reales por PJ (el rumor lo gasta solo si decide averiguar).
+// Rumor (sin mapa): en una taberna, con Buscar información contra 10 + medio nivel. Si el PJ quiere averiguar, se hacen todas las tiradas
 // juntas de Buscar información (una por mapa del camino, hasta lograrlas; CD nivel - fallos) y la ruta queda en el diario.
 // El estado va en variables del PJ (hace de "mapa"). Al llegar, los pasos se avisan solos; misma tabla de fallos.
 // Debug: /quest 12 6 ofrece el rumor en cualquier taberna.
@@ -19,13 +20,24 @@ const int   TES_DIST_MAX  = 7;
 const float TES_CERCA     = 3.0;
 const float TES_PUNTO_MIN = 10.0;
 const float TES_PUNTO_MAX = 25.0;
-const float TES_BOTIN     = 10.0;  // fichas de botín del cofre
+const int   TES_ENFRIA    = 259200; // 3 días reales entre un mapa o rumor y el siguiente
 const float TES_GIRO      = 180.0; // el frente de un placeable es facing+180
-const int   TES_PROB_RUMOR = 10;
 const int   TES_TOKEN      = 61500;  // texto del diario del rumor (module.jrl "rdo_tesoro")
 
 #include "nwnx_core"
 #include "nwnx_player"
+
+// ---------------------------------------------------------------- enfriamiento
+
+int TES_enEspera( object pc );
+int TES_enEspera( object pc ) {
+    return GetCampaignInt( "rdo_tesoro", "espera", pc ) > QST_ahora();
+}
+
+void TES_gastar( object pc );
+void TES_gastar( object pc ) {
+    SetCampaignInt( "rdo_tesoro", "espera", QST_ahora() + TES_ENFRIA, pc );
+}
 
 // ---------------------------------------------------------------- destino y camino
 
@@ -236,6 +248,7 @@ void TES_bandidos( object area, location l, string sFrase ) {
     for( i = 0; i < GetLocalInt( area, "QSTcN" ); i++ ) {
         object b = GetLocalObject( area, "QSTc" + IntToString( i ) );
         SetLocalInt( b, "TESbandido", TRUE );
+        SetLocalInt( b, "SPCsinBotin", TRUE ); // dan XP, pero el botín es el del cofre
         SetLocalString( b, "TESconv", GetEventScript( b, EVENT_SCRIPT_CREATURE_ON_DIALOGUE ) );
         SetEventScript( b, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_onconv" );
     }
@@ -248,9 +261,11 @@ void TES_bandidos( object area, location l, string sFrase ) {
 
 void TES_botin( object pc, object oDestino );
 void TES_botin( object pc, object oDestino ) {
-    int nNivel = QST_nivelPj( pc );
+    int nNivel = QST_nivelPj( pc ) + 2; // como el de un encuentro de jefe
+    if( nNivel > 40 )
+        nNivel = 40;
     SetLocalObject( GetModule(), "RTGdestino", oDestino );
-    RTG_determineLoot( pc, Random_generateItemCr( nNivel ), TES_BOTIN, OBJECT_INVALID, 0.0, IntToFloat( nNivel ) );
+    RTG_determineLoot( pc, Random_generateItemCr( nNivel ), QST_CAZA_TOKENS_BOTIN, OBJECT_INVALID, 0.0, IntToFloat( nNivel ) );
     DeleteLocalObject( GetModule(), "RTGdestino" );
 }
 
@@ -465,7 +480,7 @@ void TES_leer( object pc, object item ) {
         string r = QST_rumboDe( sAqui, sSig );
         int nCd = QST_nivelPj( pc ) - GetLocalInt( item, "TESfallos" );
         int d = d20(), nRango = GetSkillRank( SKILL_LORE_GEOGRAPHY, pc );
-        SendMessageToPC( pc, "Saber geografía: " + IntToString( d ) + " + " + IntToString( nRango ) + " = " + IntToString( d + nRango ) + " contra " + IntToString( nCd ) );
+        // (12/2026) las tiradas son ocultas: el jugador solo ve si está seguro
         if( d + nRango >= nCd ) {
             SendMessageToPC( pc, "Estás seguro: hay que seguir " + TES_rumbo( r ) + "." );
             return;
@@ -577,19 +592,19 @@ void TES_averiguar( object pc ) {
         else
             nFallos++;
     }
+    TES_gastar( pc );
     SetLocalString( pc, "TESdest", sDest );
     SetLocalInt( pc, "TESfallos", nFallos );
     SetLocalString( pc, "TESciudad", GetLocalString( GetModule(), "TESciu" ) );
     SetLocalString( pc, "TESruta", "desde " + GetLocalString( GetModule(), "TESciu" ) + " (" + GetName( aIni ) + "): " + GetLocalString( GetModule(), "QSTcamino" ) );
-    SendMessageToPC( pc, "Buscar información: " + IntToString( nExitos ) + " éxitos y " + IntToString( nFallos ) + " fallos." );
     SendMessageToPC( pc, "Escuchaste el rumor de un solo tesoro. Ve a " + GetLocalString( pc, "TESciudad" ) + " para empezar. Camino " + GetLocalString( pc, "TESruta" ) + ". Queda anotado en tu diario." );
     TES_diario( pc );
 }
 
 void TES_ventanaRumor( object pc );
 void TES_ventanaRumor( object pc ) {
-    json jCol = JsonArrayInsert( JsonArray(), QST_texto( "En una mesa cercana alguien habla en voz baja de un tesoro enterrado. ¿Quieres averiguar más?", 420.0, 80.0 ) );
-    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_rsi", "Sí, voy a preguntar por ahí.", 420.0 ) );
+    json jCol = JsonArrayInsert( JsonArray(), QST_texto( "Entre las voces de la taberna escuchas a un par de personas hablar sobre un tesoro. ¿Quieres intentar tomar nota?", 420.0, 80.0 ) );
+    jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_rsi", "Sí, voy a tomar nota.", 420.0 ) );
     jCol = JsonArrayInsert( jCol, QST_boton( "qst_tes_rno", "No me interesa.", 420.0 ) );
     NuiCreate( pc, NuiWindow( NuiCol( jCol ), JsonString( "Un rumor" ), NuiRect( -1.0, -1.0, 450.0, 230.0 ),
         JSON_FALSE, JSON_FALSE, JSON_TRUE, JSON_FALSE, JSON_TRUE ), "qst_tes" );
@@ -606,7 +621,8 @@ void TES_pulsoRumor( object pc, int bForzado ) {
         if( GetLocalString( pc, "TESrArea" ) == sAqui )
             return; // una oportunidad por visita
         SetLocalString( pc, "TESrArea", sAqui );
-        if( GetLocalInt( area, MercSpawn_isActive_VN ) && ( bForzado || Random( 100 ) < TES_PROB_RUMOR ) )
+        if( GetLocalInt( area, MercSpawn_isActive_VN ) && ( bForzado
+            || ( !TES_enEspera( pc ) && d20() + GetSkillRank( SKILL_GATHER_INF, pc ) >= 10 + QST_nivelPj( pc ) / 2 ) ) )
             TES_ventanaRumor( pc );
         return;
     }
@@ -712,7 +728,7 @@ void TES_caida( object muerto ) {
     if( !GetIsPC( k ) )
         k = GetMaster( k );
     if( !GetIsPC( k ) || GetIsDM( k ) || GetLocalInt( muerto, "RDOrevivido" ) || GetLocalInt( muerto, "RDOescapo" )
-        || GetLocalInt( muerto, "SPCsinPremio" ) || GetLocalInt( muerto, "INFcivil" ) || Random( 100 ) >= TES_PROB )
+        || GetLocalInt( muerto, "SPCsinPremio" ) || GetLocalInt( muerto, "INFcivil" ) || TES_enEspera( k ) || Random( 100 ) >= TES_PROB )
         return;
     if( GetTag( muerto ) != RS_CRIATURA_TAG && !GetIsEnemy( k, muerto ) )
         return;
@@ -731,6 +747,7 @@ void TES_caida( object muerto ) {
     SetIdentified( item, TRUE );
     SetDroppableFlag( item, TRUE );
     CIB_distribuir( item );
+    TES_gastar( k );
 }
 
 // cada 6 s (QST_heartbeatPJ): el rumor y, en modo de prueba, el mapa

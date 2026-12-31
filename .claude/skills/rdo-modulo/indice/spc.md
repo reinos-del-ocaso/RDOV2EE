@@ -1,4 +1,4 @@
-# Indice de `spc` (generado de 834bba13; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `spc` (generado de 887974b2; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## experience_inc.nss (201 lineas)
 _void GiveLegalXP( object oPC, int nXPAmount ) | { | int xpAmount = Races_GetFavouredClassAdjustedXP(nXPAmount, oPC); | GiveXPToCreature(oPC, xpAmount);_
@@ -34,7 +34,7 @@ incluye: ctnr_vectorobj, spc_itf, spc_poderrel_inc, spc_fasthandlers, rs_itf, rd
 - L227 `void SPC_Placeable_onTrapDisarmed(object placeable)`
 consts: SPC_Cofre_contenedorReceptorTesoro_VN
 
-## spc_cre_ondeath.nss (230 lineas)
+## spc_cre_ondeath.nss (233 lineas)
 _SPC creature onDeath handler | Package: Sistema Premio Combate | Author: Inquisidor | Descripcion: Encargado de determinar que y cuanto premio dar por vencer a esta criatura_
 incluye: spc_inc, rtg_inc, rdo_perg_inc
 - L15 `void SPC_liberarBolsa(object bolsa)`
