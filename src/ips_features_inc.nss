@@ -577,13 +577,13 @@ struct IPS_FeatureCostParams IPS_Feature_Regeneration_getCostParams( int baseIte
     return fcp;
 }
 
-// (12/2026) Arma inteligente: solo armas. Niveles 1 a 3 con los mismos cortes y precios que la regeneracion
-// (como un +3, +4 y +5 de la curva principal; CR 12, 15 y 17).
+// (12/2026) Arma inteligente: solo armas. Niveles 1 a 3 valen en oro 1,5 veces un encantamiento +3, +4 y +5 de la curva
+// principal (~3.090, ~4.070 y ~5.040); CR 12, 15 y 17. El oro crece con puntos^(4/3): 1,5 en oro = 1,355 en puntos.
 struct IPS_FeatureCostParams IPS_Feature_IntelligentWeapon_getCostParams( int baseItemType );
 struct IPS_FeatureCostParams IPS_Feature_IntelligentWeapon_getCostParams( int baseItemType ) {
     struct IPS_FeatureCostParams fcp;
     if( Get2DAString( "baseitems", "WeaponType", baseItemType ) != "" ) {
-        fcp.factor   = IPS_Curva_puntos( 3.0 );
+        fcp.factor   = IPS_Curva_puntos( 3.0 ) * 1.355;
         fcp.exponent = 0.335;
         fcp.maxLevel = 3;
     }
