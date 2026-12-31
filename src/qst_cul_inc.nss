@@ -11,6 +11,8 @@
 // Variables por PJ (campaña rdo_culto): "culto" = vio el ritual terminar o cortarse, "interrumpio" = lo cortó.
 // Debug: /quest 13 (sub 1 el ritual falla, 2 sale demonio, 3 sale portal, 4 da un amuleto).
 
+#include "rdo_lugar_inc"
+
 const int    CUL_PROB    = 1;
 const int    CUL_ENFRIA  = 604800;  // una semana real
 const int    CUL_FALLA   = 10;      // % de que el ritual falle solo
@@ -793,6 +795,9 @@ void CUL_arrastrar( object area, location lPortal, int nNivel, object oSolo ) {
     while( GetIsObjectValid( m ) ) {
         if( GetArea( m ) == area && !GetIsDM( m ) && !GetIsDead( m ) && ( !GetIsObjectValid( oSolo ) || GetFactionEqual( m, oSolo ) ) ) {
             SetCampaignLocation( CUL_DB, "vuelta", GetLocation( m ), m );
+            // (12/2026) si se desconecta adentro, al volver aparece donde estaba antes de entrar
+            SetLocalLocation( m, RDO_LUGAR_VN, GetLocation( m ) );
+            RDO_lugarGuardar( m, GetLocation( m ) );
             object o = CreateObject( OBJECT_TYPE_PLACEABLE, "plc_invisobj", lPortal );
             ApplyEffectToObject( DURATION_TYPE_TEMPORARY, EffectBeam( VFX_BEAM_EVIL, o, BODY_NODE_CHEST ), m, 2.0 );
             DestroyObject( o, 3.0 );

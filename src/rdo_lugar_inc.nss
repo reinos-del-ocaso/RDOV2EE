@@ -41,7 +41,8 @@ int RDO_lugarValido( location lugar ) {
     if( !GetIsObjectValid( area ) )
         return FALSE;
     string sTag = GetTag( area );
-    return sTag != "" && sTag != "inicio" && GetStringLeft( sTag, 9 ) != "AreaCarpa";
+    // (12/2026) el infierno del ritual de los sectarios tampoco se guarda: al reconectar vuelve afuera
+    return sTag != "" && sTag != "inicio" && sTag != "rdo_infierno" && GetStringLeft( sTag, 9 ) != "AreaCarpa";
 }
 
 // Al entrar al modulo: descarta la ubicacion que quedo en el personaje de un arranque anterior.
