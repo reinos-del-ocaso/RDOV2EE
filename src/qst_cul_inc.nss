@@ -182,14 +182,14 @@ void CUL_fallar( object area, object culpable ) {
 // ---- portal o demonio
 
 void CUL_infPulso( string sId );
-void CUL_arrastrar( object area, location lPortal, int nNivel, object oSolo );
+void CUL_arrastrar( object area, location lPortal, int nNivel, object oSolo, object oLector = OBJECT_INVALID );
 
-void CUL_portalFuera( object area, location c, int nNivel, object oSolo ) {
+void CUL_portalFuera( object area, location c, int nNivel, object oSolo, object oLector = OBJECT_INVALID ) {
     object p = CreateObject( OBJECT_TYPE_PLACEABLE, "plc_portal", c, FALSE, "CULportalFuera" );
     SetPlotFlag( p, TRUE );
     SetUseableFlag( p, FALSE );
     DelayCommand( 2.0, AssignCommand( p, SpeakString( "*El portal es inestable, parece que está juntando energía.*" ) ) );
-    DelayCommand( 6.0, CUL_arrastrar( area, c, nNivel, oSolo ) );
+    DelayCommand( 6.0, CUL_arrastrar( area, c, nNivel, oSolo, oLector ) );
     DestroyObject( p, 10.0 );
 }
 
@@ -808,10 +808,18 @@ void CUL_entrar( object pc, location c ) {
 }
 
 // arrastra a todos los del área (o solo al grupo de oSolo que esté ahí) al infierno
-void CUL_arrastrar( object area, location lPortal, int nNivel, object oSolo ) {
+void CUL_arrastrar( object area, location lPortal, int nNivel, object oSolo, object oLector = OBJECT_INVALID ) {
     object h = CUL_infierno();
-    if( CUL_ocupado() )
+    if( CUL_ocupado() ) {
+        if( GetIsObjectValid( oLector ) ) { // (12/2026) otro grupo llegó antes: se devuelve el amuleto, sin perder lo que entendió
+            object a = CreateItemOnObject( "amuleto_culto", oLector );
+            SetLocalInt( a, "CULnivel", nNivel );
+            SetLocalInt( a, "CULt_" + QST_clave( oLector ), 2 );
+            SetIdentified( a, TRUE );
+            FloatingTextStringOnCreature( "El portal no llega a formarse: el amuleto vuelve a tus manos. Inténtalo más tarde.", oLector, FALSE );
+        }
         return;
+    }
     string sId = "INF" + IntToString( QST_ahora() ) + "_" + IntToString( Random( 100000 ) );
     location c = CUL_medio( h );
     int nVan = 0;
@@ -902,7 +910,7 @@ void CUL_leer( object pc, object amu ) {
     SetLocalObject( area, "CULleyendo", pc );
     DelayCommand( 8.0, DeleteLocalObject( area, "CULleyendo" ) );
     CUL_vfx( VFX_FNF_SUMMON_GATE, c );
-    DelayCommand( NIN_SEG_DEMONIO, CUL_portalFuera( area, c, nNivel, OBJECT_INVALID ) );
+    DelayCommand( NIN_SEG_DEMONIO, CUL_portalFuera( area, c, nNivel, OBJECT_INVALID, pc ) );
 }
 
 // el clérigo de Tyr lo abre: manda al grupo que esté con él
