@@ -1,8 +1,8 @@
 // (12/2026) Puertas al azar: no siempre todas cerradas. Pedido del responsable.
 // 1d100 = porcentaje de puertas que quedan cerradas; el resto se abren. Se sortea al cargar el mapa y de nuevo
 // cada vez que se borra el spawn (RS_Area_clean). OBJECT_SELF = area.
-// Vale para todo mapa con 3 o mas puertas sorteables que no sea ciudad ni zona segura. Variable de area
-// "RDOpuertasDado": N = usar 1dN aunque no cumpla; -1 = no tocar nunca.
+// Solo en mapas con CR (variable de area "Cr" > 0) y 3 o mas puertas sorteables. Variable de area
+// "RDOpuertasDado": N = usar 1dN aunque tenga menos puertas; -1 = no tocar nunca.
 // Nunca toca pasos (transiciones y puertas "RW_", o sea la puerta para volver), puertas plot ni las que piden llave.
 #include "rdo_ruta_inc"
 
@@ -10,7 +10,8 @@ void main()
 {
     object oArea = OBJECT_SELF;
     int nDado = GetLocalInt( oArea, "RDOpuertasDado" );
-    if( nDado < 0 || GetLocalInt( oArea, "RDOpuertasHechas" ) || RUTA_marcada( oArea ) ) // camino de mision abierto
+    if( nDado < 0 || GetLocalInt( oArea, "RDOpuertasHechas" ) || RUTA_marcada( oArea ) // camino de mision abierto
+        || GetLocalInt( oArea, "Cr" ) <= 0 ) // sin CR (0) no se toca; si una mision lo apaga, se sortea despues
         return;
     SetLocalInt( oArea, "RDOpuertasHechas", TRUE );
 
@@ -26,7 +27,7 @@ void main()
 
     if( nDado == 0 )
     {
-        if( n < 3 || GetLocalInt( oArea, "QSTciudad" ) || GetLocalInt( oArea, "seguro" ) )
+        if( n < 3 )
             return;
         nDado = 100;
     }
