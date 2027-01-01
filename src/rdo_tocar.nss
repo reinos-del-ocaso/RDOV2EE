@@ -1,8 +1,8 @@
 // rdo_tocar - Actuación en una taberna (12/2026). OBJECT_SELF = el PJ que usó el instrumento (mod_onactivate).
-// Una vez cada 24 horas reales por taberna y personaje. d20 + Interpretar, oculta:
+// Una vez cada 24 horas reales por taberna y personaje. La actuación dura 2 minutos con público (mercenarios
+// del nivel del bardo, hasta 14) que escucha sin opinar. Al terminar, d20 + Interpretar, oculta:
 // menos de 10 abucheos; por cada punto por encima de 10, 1d100 de oro de propinas; además, fama igual al oro que pase de 500, hasta llegar a fama de nivel 5.
-// Con 10 o más la actuación dura 2 minutos: entra público (mercenarios del nivel del bardo, hasta 14) que vitorea.
-// Si el bardo se mueve, pelea, lanza conjuros, descansa o se va, lo abuchean, se van y no cobra. Cobra al terminar.
+// Si el bardo se mueve, pelea, lanza conjuros, descansa o se va, lo abuchean, se van y no cobra.
 // En modo de prueba (/prueba) no hay espera y se muestra la tirada.
 #include "qst_inc"
 #include "mercenario_inc"
@@ -144,7 +144,7 @@ void TOC_resultado( object pc, object area, int nTotal ) {
 }
 
 // un pulso cada 3 segundos mientras dura la actuación
-void TOC_pulso( object pc, object area, string sPub, int nTotal, int nSeg, vector vIni ) {
+void TOC_pulso( object pc, object area, string sPub, int nSeg, vector vIni ) {
     int nHace = GetCurrentAction( pc );
     if( !GetIsObjectValid( pc ) || GetArea( pc ) != area || GetIsDead( pc ) || GetIsInCombat( pc )
         || VectorMagnitude( GetPosition( pc ) - vIni ) > 1.0
@@ -155,10 +155,20 @@ void TOC_pulso( object pc, object area, string sPub, int nTotal, int nSeg, vecto
     if( nSeg >= TOC_DURA ) {
         TOC_limpiarFx( pc );
         DeleteLocalInt( pc, "TOChasta" );
+        int nDado = d20();
+        int nRango = GetSkillRank( SKILL_PERFORM, pc );
+        int nTotal = nDado + nRango;
+        if( GetLocalInt( pc, "PRBactivo" ) )
+            SendMessageToPC( pc, "[prueba] Interpretar: " + IntToString( nDado ) + " + " + IntToString( nRango ) );
         int k;
         for( k = 0; k < TOC_PUBLICO; k++ ) {
             object o = GetLocalObject( area, sPub + IntToString( k ) );
-            if( GetIsObjectValid( o ) && !GetIsObjectValid( GetMaster( o ) ) )
+            if( !GetIsObjectValid( o ) || GetIsObjectValid( GetMaster( o ) ) )
+                continue;
+            if( nTotal < 10 ) {
+                AssignCommand( o, SpeakString( QST_alAzar( "¡Buuu!|¿Y eso es todo?|¡Menuda estafa!|¡Vaya bardo!" ) ) );
+                AssignCommand( o, PlaySound( "as_pl_comlaugho" + IntToString( 1 + Random( 3 ) ) ) );
+            } else
                 AssignCommand( o, PlayAnimation( ANIMATION_FIREFORGET_VICTORY1 ) );
         }
         AssignCommand( pc, PlayAnimation( ANIMATION_FIREFORGET_BOW ) );
@@ -179,7 +189,7 @@ void TOC_pulso( object pc, object area, string sPub, int nTotal, int nSeg, vecto
     // llega gente
     if( nSeg % TOC_CADA == 0 && nSeg / TOC_CADA < TOC_PUBLICO )
         TOC_llega( pc, area, sPub, nSeg / TOC_CADA );
-    // y vitorea
+    // y escucha, sin opinar todavía
     int i;
     for( i = 0; i < TOC_PUBLICO; i++ ) {
         object m = GetLocalObject( area, sPub + IntToString( i ) );
@@ -191,16 +201,15 @@ void TOC_pulso( object pc, object area, string sPub, int nTotal, int nSeg, vecto
             continue;
         }
         AssignCommand( m, SetFacingPoint( GetPosition( pc ) ) );
-        int r = Random( 10 );
-        if( r < 3 )
-            AssignCommand( m, PlayAnimation( r == 0 ? ANIMATION_FIREFORGET_VICTORY1
-                : ( r == 1 ? ANIMATION_FIREFORGET_VICTORY2 : ANIMATION_FIREFORGET_VICTORY3 ) ) );
-        else if( r == 3 )
-            AssignCommand( m, SpeakString( QST_alAzar( "¡Bravo!|¡Otra, otra!|¡Así se toca!|¡Más fuerte!|¡Esa me la sé!" ) ) );
-        else if( r == 4 )
-            AssignCommand( m, PlaySound( "as_pl_tavclap1" ) );
+        int r = Random( 12 );
+        if( r < 2 )
+            AssignCommand( m, PlayAnimation( r == 0 ? ANIMATION_FIREFORGET_HEAD_TURN_LEFT : ANIMATION_FIREFORGET_HEAD_TURN_RIGHT ) );
+        else if( r == 2 )
+            AssignCommand( m, PlayAnimation( ANIMATION_FIREFORGET_DRINK ) );
+        else if( r == 3 && Random( 2 ) )
+            AssignCommand( m, SpeakString( QST_alAzar( "A ver qué tal toca...|¿Quién es?|Déjame escuchar.|Hazme sitio, que no veo.|Esa tonada me suena...|Veamos cómo termina." ) ) );
     }
-    AssignCommand( area, DelayCommand( 3.0, TOC_pulso( pc, area, sPub, nTotal, nSeg + 3, vIni ) ) );
+    AssignCommand( area, DelayCommand( 3.0, TOC_pulso( pc, area, sPub, nSeg + 3, vIni ) ) );
 }
 
 void main() {
@@ -229,20 +238,12 @@ void main() {
         return;
     }
     SetCampaignInt( TOC_DB, sVar, QST_ahora() + TOC_ESPERA, pc );
-    int nDado = d20();
-    int nRango = GetSkillRank( SKILL_PERFORM, pc );
-    if( bPrueba )
-        SendMessageToPC( pc, "[prueba] Interpretar: " + IntToString( nDado ) + " + " + IntToString( nRango ) );
     FloatingTextStringOnCreature( "Empiezas a tocar.", pc, FALSE );
     AssignCommand( pc, ClearAllActions( TRUE ) );
     AssignCommand( pc, PlaySound( TOC_sonido( GetLocalString( pc, "TOCinstr" ) ) ) );
     AssignCommand( pc, ActionPlayAnimation( ANIMATION_LOOPING_TALK_LAUGHING, 1.0, 6.0 ) );
-    if( nDado + nRango < 10 ) { // tan mal que no llega a juntar público
-        AssignCommand( area, DelayCommand( 6.5, TOC_resultado( pc, area, nDado + nRango ) ) );
-        return;
-    }
     SetLocalInt( pc, "TOChasta", QST_ahora() + TOC_DURA + 5 );
     ApplyEffectToObject( DURATION_TYPE_TEMPORARY, TagEffect( SupernaturalEffect( EffectVisualEffect( VFX_DUR_BARD_SONG ) ), TOC_FX ), pc, IntToFloat( TOC_DURA ) );
     ApplyEffectToObject( DURATION_TYPE_TEMPORARY, TagEffect( SupernaturalEffect( EffectVisualEffect( VFX_DUR_LIGHT_YELLOW_10 ) ), TOC_FX ), pc, IntToFloat( TOC_DURA ) );
-    AssignCommand( area, DelayCommand( 3.0, TOC_pulso( pc, area, "TOCpub" + ObjectToString( pc ) + "_", nDado + nRango, 0, GetPosition( pc ) ) ) );
+    AssignCommand( area, DelayCommand( 3.0, TOC_pulso( pc, area, "TOCpub" + ObjectToString( pc ) + "_", 0, GetPosition( pc ) ) ) );
 }
