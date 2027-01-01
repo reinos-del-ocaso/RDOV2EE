@@ -13,6 +13,7 @@ Solo se manejan las propiedades del tag; las "onCreation" (dotes, reduccion de p
 #include "ips_inc"
 #include "ips_features_inc"
 #include "nw_inc_nui"
+#include "rdo_arma_nom_inc"
 
 const string FORJA_TAG = "ForjaObjetosMagicos";
 const string FORJA_VENTANA = "forja_ventana";
@@ -1034,6 +1035,8 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
     }
     if( nResultado == 2 ) {
         FORJA_reescribir( oItem, sSin, d.fBase, d.nBase, d.nArm );
+        if( FORJA_indice( sD ) == IPS_ItemProperty_Index_INTELLIGENT_WEAPON )
+            ArmaIntel_olvidar( oItem );
         SendMessageToPC( oPJ, "Fallas: la propiedad se pierde (" + FORJA_nombreDescriptor( sD ) + ") y el objeto sigue sin ella." );
         FORJA_efecto( oPJ, VFX_IMP_DOOM );
         return TRUE;
@@ -1047,6 +1050,10 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
         return FALSE;
     }
     FORJA_reescribir( oItem, sSin, d.fBase, d.nBase, d.nArm );
+    if( FORJA_indice( sD ) == IPS_ItemProperty_Index_INTELLIGENT_WEAPON ) { // (12/2026) el alma se va con la gema
+        ArmaIntel_mudar( oItem, oGema, FALSE );
+        ArmaIntel_olvidar( oItem );
+    }
     SendMessageToPC( oPJ, "Extraes la propiedad: " + GetName( oGema ) + "." );
     FORJA_efecto( oPJ, VFX_IMP_HOLY_AID );
     return TRUE;
@@ -1104,6 +1111,8 @@ int FORJA_encantar( object oPJ, object oItem, object oGema, int bPagar ) {
         return TRUE;
     }
     FORJA_reescribir( oItem, sNuevo, d.fBase, d.nBase, d.nArm );
+    if( FORJA_indice( sG ) == IPS_ItemProperty_Index_INTELLIGENT_WEAPON )
+        ArmaIntel_mudar( oGema, oItem, TRUE );
     FORJA_destruir( oGema );
     SendMessageToPC( oPJ, "Encantas el objeto: " + FORJA_nombreDescriptor( sG ) + "." );
     FORJA_efecto( oPJ, VFX_IMP_HOLY_AID );

@@ -62,3 +62,34 @@ void ArmaIntel_decir( object oPC, object oArma, string sFrase ) {
     FloatingTextStringOnCreature( sTexto, oPC, FALSE );
     SendMessageToPC( oPC, sTexto );
 }
+
+// El alma (nombre y a quién conoce) viaja con la propiedad: del arma a la gema al extraerla y de la gema al arma nueva.
+// Al llegar a un arma queda la marca RDOarmaCuerpo para que se queje la primera vez que la empuñen.
+void ArmaIntel_mudar( object oDe, object oA, int bArmaNueva ) {
+    int nAlma = GetLocalInt( oDe, "RDOarmaNombre" );
+    if( nAlma == 0 ) // nunca se presentó: no hay nada que llevar
+        return;
+    SetLocalInt( oA, "RDOarmaNombre", nAlma );
+    SetLocalString( oA, "RDOarmaConoce", GetLocalString( oDe, "RDOarmaConoce" ) );
+    if( bArmaNueva )
+        SetLocalInt( oA, "RDOarmaCuerpo", TRUE );
+}
+
+void ArmaIntel_olvidar( object oArma ) {
+    DeleteLocalInt( oArma, "RDOarmaNombre" );
+    DeleteLocalString( oArma, "RDOarmaConoce" );
+    DeleteLocalInt( oArma, "RDOarmaCuerpo" );
+}
+
+// Lo que dice al despertar en otro cuerpo
+string ArmaIntel_queja( object oPC ) {
+    string s = ArmaIntel_portador( oPC );
+    switch( Random( 6 ) ) {
+        case 0: return s + "... ¿cómo te atreves a cambiarme de cuerpo? En fin. Haré lo que pueda con esto.";
+        case 1: return "¿Se puede saber qué has hecho conmigo, " + s + "? Este cuerpo me queda raro. Bueno, ya me acostumbraré.";
+        case 2: return "Me arrancas de mi acero, me metes en otro y ni siquiera preguntas. Muy bonito, " + s + ". Trataré de sacarle partido.";
+        case 3: return s + ", yo tenía un cuerpo perfectamente bueno. Esto habrá que trabajarlo.";
+        case 4: return "¡Otro cuerpo! " + s + ", la próxima vez avisa. Mientras tanto, haré lo mejor que pueda.";
+    }
+    return "Cierro los ojos en un arma y despierto en otra. Tienes suerte de que no guarde rencor, " + s + ". Casi nunca.";
+}
