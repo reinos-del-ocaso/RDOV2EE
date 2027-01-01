@@ -26,8 +26,7 @@ void main() {
 
         RS_onPcEntersArea( enteringObject );
 
-        if( GetLocalInt( OBJECT_SELF, "RDOpuertasDado" ) > 0 ) // (12/2026) puertas al azar
-            ExecuteScript( "rdo_puertas", OBJECT_SELF );
+        ExecuteScript( "rdo_puertas", OBJECT_SELF ); // (12/2026) puertas al azar
 
         if( !GetIsDM( enteringObject ) ) {
             SisPremioCombate_onPjEnterArea( enteringObject );

@@ -1,12 +1,16 @@
 // (12/2026) Puertas al azar: no siempre todas cerradas. Pedido del responsable.
-// Variable de area "RDOpuertasDado" (100): 1dN = porcentaje de puertas que quedan cerradas; el resto se abren.
-// Una vez por carga del mapa (reinicio del modulo o recorrido nuevo de RandomWay). OBJECT_SELF = area.
-// No toca pasos (transiciones y puertas "RW_"), puertas plot ni las que piden llave.
+// 1d100 = porcentaje de puertas que quedan cerradas; el resto se abren. Se sortea al cargar el mapa y de nuevo
+// cada vez que se borra el spawn (RS_Area_clean). OBJECT_SELF = area.
+// Vale para todo mapa con 3 o mas puertas sorteables que no sea ciudad ni zona segura. Variable de area
+// "RDOpuertasDado": N = usar 1dN aunque no cumpla; -1 = no tocar nunca.
+// Nunca toca pasos (transiciones y puertas "RW_", o sea la puerta para volver), puertas plot ni las que piden llave.
+#include "rdo_ruta_inc"
+
 void main()
 {
     object oArea = OBJECT_SELF;
     int nDado = GetLocalInt( oArea, "RDOpuertasDado" );
-    if( nDado <= 0 || GetLocalInt( oArea, "RDOpuertasHechas" ) )
+    if( nDado < 0 || GetLocalInt( oArea, "RDOpuertasHechas" ) || RUTA_marcada( oArea ) ) // camino de mision abierto
         return;
     SetLocalInt( oArea, "RDOpuertasHechas", TRUE );
 
@@ -20,6 +24,13 @@ void main()
         o = GetNextObjectInArea( oArea );
     }
 
+    if( nDado == 0 )
+    {
+        if( n < 3 || GetLocalInt( oArea, "QSTciudad" ) || GetLocalInt( oArea, "seguro" ) )
+            return;
+        nDado = 100;
+    }
+
     int nPct = Random( nDado ) + 1;
     int nAbrir = n - ( n * nPct + 50 ) / 100;
 
@@ -29,6 +40,8 @@ void main()
         int i = Random( n );
         object oPuerta = GetLocalObject( oArea, "RDOpuerta" + IntToString( i ) );
         SetLocalObject( oArea, "RDOpuerta" + IntToString( i ), GetLocalObject( oArea, "RDOpuerta" + IntToString( --n ) ) );
+        if( GetLocked( oPuerta ) )
+            SetLocalInt( oPuerta, "RDOtrabada", TRUE ); // para volver a trabarla si le toca cerrada
         SetLocked( oPuerta, FALSE );
         if( GetIsTrapped( oPuerta ) )
             SetTrapDisabled( oPuerta );
@@ -41,5 +54,7 @@ void main()
         object oCerrada = GetLocalObject( oArea, "RDOpuerta" + IntToString( n ) );
         if( GetIsOpen( oCerrada ) )
             AssignCommand( oCerrada, PlayAnimation( ANIMATION_DOOR_CLOSE ) );
+        if( GetLocalInt( oCerrada, "RDOtrabada" ) )
+            SetLocked( oCerrada, TRUE );
     }
 }
