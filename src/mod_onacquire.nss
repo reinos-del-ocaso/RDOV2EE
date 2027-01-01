@@ -60,7 +60,11 @@ void main()
 
     } else if ( GetIsPC( oUser ) &&  GetIsObjectValid( oItem ) ) {
         if( IPS_Item_getIsAdept( oItem ) )
+        {
             IPS_Pj_onAcquire( oUser, oItem, giver );
+            SetLocalObject( oUser, "RDOarmaNueva", oItem ); // (12/2026) si es un arma inteligente, se presenta
+            DelayCommand( 3.0, ExecuteScript( "rdo_arma_habla", oUser ) );
+        }
         else if(
             !Mod_esItemHabilitadoEquipar( oItem )
             && tagItem != Tesoro_ITEM_TAG

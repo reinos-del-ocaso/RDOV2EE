@@ -3,6 +3,7 @@
 // Lo llama mod_onequip (OBJECT_SELF = el PJ). Deja la local RDOarmaRechaza para que no se cobre el cambio de arma.
 #include "ips_property_inc"
 #include "qst_inc"
+#include "rdo_arma_nom_inc"
 
 // Insiste hasta que el arma salga de la mano (el PJ puede estar ocupado o aturdido)
 void ArmaIntel_soltar( object oArma, int nIntentos ) {
@@ -38,8 +39,8 @@ void main() {
         case 3: sLinea = "Vuelve cuando alguien cante tus hazañas. Hasta entonces, no me toques."; break;
         default: sLinea = "Qué atrevimiento. Aparta esas manos vulgares."; break;
     }
-    FloatingTextStringOnCreature( GetName( oArma ) + ": " + sLinea, oPC, FALSE );
-    SendMessageToPC( oPC, GetName( oArma ) + ": " + sLinea );
+    FloatingTextStringOnCreature( ArmaIntel_nombre( oArma ) + ": " + sLinea, oPC, FALSE );
+    SendMessageToPC( oPC, ArmaIntel_nombre( oArma ) + ": " + sLinea );
     SetLocalInt( oPC, "RDOarmaRechaza", TRUE );
     DelayCommand( 0.1, ArmaIntel_soltar( oArma, 12 ) );
 }
