@@ -28,6 +28,8 @@ sistema y una herramienta de solo lectura (`scripts/rdo.py`) para ubicar y leer 
 | **Habilidades** (skills, renombres, Sujetar automatica, deshabilitadas, sinergias) | `rdo_const_skill`, `skills_*`, `reglasdelacasa`, `dmfi_execute` | `references/habilidades.md` | - |
 | RW (RandomWay), muerte, mercenarios, mod_* | `rw_*`, `muerte*`, `mercenario*`... | - | `indice/rw.md`, `indice/otros.md` |
 
+RandomWay (12/2026): las 4 entradas (Ornal, 2 en la cripta del cementerio de Benzor, Rio Benzor) comparten los 8 mapas `rwa_crypt_*` (`rw_pm_defpds`), asi que la suma de `RWInta` (largo, variable del iniciador en el `.git`) no debe pasar de 8: hoy 2 cada una. Solo 5 mapas sirven de final, por eso con las 4 a la vez todavia puede fallar alguna por azar.
+
 Como se conectan: el **SGE** de una zona elige una tabla de `rs_ade` y llama a un generador de `rs_sgetools`; cada criatura queda marcada con su **FAE**;
 al morir, el **SPC** reparte XP segun ese FAE, el CR y el nivel del party; **QST** reutiliza el RS (area `QSTsolo`, CR efectivo) y paga XP por su cuenta;
 **IPS** aporta nivel/CR de items al RS (`ips_basic_inc`) y las maldiciones se acoplan al SPC.

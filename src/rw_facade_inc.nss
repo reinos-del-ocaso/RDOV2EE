@@ -291,7 +291,7 @@ object RW_Transition_getArrivePoint( object thisTransitionBody ) {
     int thisTransitionType = GetObjectType(thisTransitionBody);
     if( thisTransitionType == OBJECT_TYPE_DOOR || thisTransitionType == OBJECT_TYPE_PLACEABLE )
         arrivePoint = thisTransitionBody;
-    else if( thisTransitionType = OBJECT_TYPE_TRIGGER ) {
+    else if( thisTransitionType == OBJECT_TYPE_TRIGGER ) {
         arrivePoint = GetLocalObject( thisTransitionBody, RW_Transition_arrivePoint_VN );
         if( arrivePoint == OBJECT_INVALID ) {
             arrivePoint = GetTransitionTarget( thisTransitionBody );
