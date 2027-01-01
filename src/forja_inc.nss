@@ -1390,11 +1390,11 @@ void FORJA_confirmarMaldicion( object oPJ, object oItem, int nPos, int bPagar ) 
     SetLocalInt( oPJ, "FORJAmpag", bPagar );
     SetLocalString( oPJ, "FORJAmdesc", FORJA_en( sDescs, nPos ) );
     json jBot = JsonArray();
-    jBot = JsonArrayInsert( jBot, NuiId( NuiButton( JsonString( "Sí, arriesgarme" ) ), "m_si" ) );
-    jBot = JsonArrayInsert( jBot, NuiId( NuiButton( JsonString( "No, dejarlo así" ) ), "m_no" ) );
+    jBot = JsonArrayInsert( jBot, NuiWidth( NuiId( NuiButton( JsonString( "Sí, arriesgarme" ) ), "m_si" ), 220.0 ) );
+    jBot = JsonArrayInsert( jBot, NuiWidth( NuiId( NuiButton( JsonString( "No, dejarlo así" ) ), "m_no" ), 220.0 ) );
     json jCol = JsonArray();
-    jCol = JsonArrayInsert( jCol, NuiText( JsonString( "Quitar una maldición tiene un 50% de probabilidad de destruir " + GetName( oItem ) +
-        " para siempre.\n\n¿Quieres continuar?" ), FALSE, NUI_SCROLLBARS_NONE ) );
+    jCol = JsonArrayInsert( jCol, NuiWidth( NuiText( JsonString( "Quitar una maldición tiene un 50% de probabilidad de destruir " + GetName( oItem ) +
+        " para siempre.\n\n¿Quieres continuar?" ), FALSE, NUI_SCROLLBARS_NONE ), 450.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiRow( jBot ), 40.0 ) );
     NuiCreate( oPJ, NuiWindow( NuiCol( jCol ), JsonString( "Quitar maldición" ), NuiRect( -1.0, -1.0, 480.0, 230.0 ),
         JSON_FALSE, JSON_FALSE, JSON_FALSE, JSON_FALSE, JSON_TRUE ), FORJA_CONFIRMA );

@@ -509,7 +509,7 @@ void TOC_empezar( object pc, object otro, int nModo, int nApuesta ) {
 }
 
 json TOC_texto( string s ) {
-    return NuiHeight( NuiText( JsonString( s ), FALSE, NUI_SCROLLBARS_NONE ), 70.0 );
+    return NuiHeight( NuiWidth( NuiText( JsonString( s ), FALSE, NUI_SCROLLBARS_NONE ), 430.0 ), 70.0 ); // 30 menos que la ventana
 }
 
 void TOC_ventana( object pc, json jCol, string sTitulo, float fAlto, string sId ) {
@@ -518,7 +518,7 @@ void TOC_ventana( object pc, json jCol, string sTitulo, float fAlto, string sId 
 }
 
 json TOC_boton( json jFila, string sTexto, string sId ) {
-    return JsonArrayInsert( jFila, NuiId( NuiButton( JsonString( sTexto ) ), sId ) );
+    return JsonArrayInsert( jFila, NuiWidth( NuiId( NuiButton( JsonString( sTexto ) ), sId ), 135.0 ) ); // deja margen con el recuadro
 }
 
 // al que quiere sumarse a un acto de n músicos: con uno solo, dueto o duelo; con más, trío o banda
@@ -543,7 +543,7 @@ void TOC_ventanaApuesta( object pc ) {
     TOC_cerrarVentanas( pc );
     json jCol = JsonArray();
     jCol = JsonArrayInsert( jCol, TOC_texto( "¿Cuánto oro apuestas? La otra persona tiene que poner lo mismo." ) );
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiTextEdit( JsonString( "cantidad" ), NuiBind( "apuesta" ), 7, FALSE ), 32.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiWidth( NuiTextEdit( JsonString( "cantidad" ), NuiBind( "apuesta" ), 7, FALSE ), 430.0 ), 32.0 ) );
     json jBot = JsonArray();
     jBot = TOC_boton( jBot, "Retar", "toc_retar" );
     jBot = TOC_boton( jBot, "Nada", "toc_nada" );
@@ -564,8 +564,8 @@ void TOC_ventanaAcepta( object lider, object pc, int nModo, int nApuesta, int n 
         ? TOC_nombre( pc, lider ) + " quiere sumarse y formar " + ( sForma == "banda" ? "una banda" : "un " + sForma ) + ": se suman las tiradas y las propinas se reparten según la habilidad de cada uno."
         : TOC_nombre( pc, lider ) + " te reta a un duelo de bardos: " + IntToString( nApuesta ) + " po cada uno. Quien gane más rondas se lleva las apuestas y todas las propinas." ) );
     json jBot = JsonArray();
-    jBot = JsonArrayInsert( jBot, NuiId( NuiButton( JsonString( "Acepto" ) ), "toc_acepto" ) );
-    jBot = JsonArrayInsert( jBot, NuiId( NuiButton( JsonString( "No" ) ), "toc_rechazo" ) );
+    jBot = JsonArrayInsert( jBot, NuiWidth( NuiId( NuiButton( JsonString( "Acepto" ) ), "toc_acepto" ), 200.0 ) );
+    jBot = JsonArrayInsert( jBot, NuiWidth( NuiId( NuiButton( JsonString( "No" ) ), "toc_rechazo" ), 200.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiRow( jBot ), 35.0 ) );
     TOC_ventana( lider, jCol, nModo == TOC_DUELO ? "Duelo de bardos" : ( sForma == "dueto" ? "Un dueto" : ( sForma == "trío" ? "Un trío" : "Una banda" ) ), 190.0, "toc_acepta" );
 }

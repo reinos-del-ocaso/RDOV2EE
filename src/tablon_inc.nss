@@ -562,7 +562,7 @@ void TAB_abrirAnuncio( object pc, int k ) {
     sTexto += "\n\nRecompensa: " + IntToString( GetLocalInt( oMod, "TABoro" + sK ) ) + " de oro para cada uno de los presentes al derrotarlo, " +
         "que se cobra aquí, en este tablón.\nTiempo restante: " + IntToString( TAB_minutos( k ) ) + " minutos.";
     json jTxt = NuiText( JsonString( sTexto ), FALSE, NUI_SCROLLBARS_AUTO );
-    jTxt = NuiHeight( NuiWidth( jTxt, 460.0 ), 230.0 );
+    jTxt = NuiHeight( NuiWidth( jTxt, 470.0 ), 230.0 );
     json jBtns = JsonArray();
     jBtns = JsonArrayInsert( jBtns, NuiSpacer() );
     if( !bAceptado ) {

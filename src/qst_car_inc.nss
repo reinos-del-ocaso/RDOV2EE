@@ -1155,7 +1155,7 @@ void CAR_ofrecer( object pc, object npc ) {
         SetLocalString( npc, "CARpedido", sPedido );
     }
     json txt = NuiText( JsonString( sPedido ), FALSE, NUI_SCROLLBARS_AUTO );
-    col = JsonArrayInsert( col, NuiHeight( txt, 140.0 ) );
+    col = JsonArrayInsert( col, NuiHeight( NuiWidth( txt, 370.0 ), 140.0 ) );
     json fila = JsonArray();
     fila = JsonArrayInsert( fila, NuiSpacer() );
     fila = JsonArrayInsert( fila, NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "Ayudarlos" ) ), "car_si" ), 130.0 ), 35.0 ) );

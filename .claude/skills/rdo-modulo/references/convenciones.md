@@ -37,13 +37,11 @@
 
 El responsable ya lo pidio varias veces: el contenido no puede quedar ocupando tres cuartos de la ventana. Antes de dar por buena **cualquier** ventana nueva o tocada:
 
-- Textos largos: `NuiText` (envuelve), nunca `NuiLabel` (corta). Sin `NuiWidth` en el texto: que estire.
-- Botones de una fila: sin `NuiWidth`, para que se repartan todo el ancho. Un `NuiRow` con anchos fijos debe sumar el ancho de la ventana (menos ~20 px de borde) o llevar un elemento que estire (`NuiSpacer` solo si el hueco es buscado, p. ej. centrar).
+- Textos largos: `NuiText` (envuelve), nunca `NuiLabel` (corta). En una columna, poner siempre `NuiWidth( x, anchoVentana - 30 )`: **lo que va sin ancho puede quedar en una columna angosta**. Al lado de un retrato, el ancho es lo que sobra (ventana - 30 - 128).
+- Elementos de renglon entero (textos, cajas de texto, botones largos): ancho = ventana - 30, **siempre dejando un poco antes del maximo de la ventana** (pedido del responsable). Los botones chicos (Aceptar, Cerrar) tienen su tamaño y no tienen que llenar el renglon. Dos botones que llenan el renglon: la suma con ese mismo margen.
 - Listas (`NuiList`): la plantilla necesita una celda variable (`NuiListTemplateCell( x, 0.0, TRUE )`) para que las filas ocupen todo el ancho.
 - Imagenes e iconos: ancho y alto fijos; el texto de al lado estira.
 - Alto de la ventana acorde al contenido: sin grandes huecos abajo ni texto cortado.
-
-En las ventanas de misiones, `QST_texto` ya no fija el ancho (el parametro queda sin uso) y `QST_boton` solo lo fija si es menor a 400.
 
 ## Checklist antes de dar un cambio por bueno
 

@@ -2328,15 +2328,14 @@ json QST_retrato( object npc ) {
 json QST_texto( string sTexto, float fAncho, float fAlto );
 json QST_texto( string sTexto, float fAncho, float fAlto ) {
     json jTxt = NuiText( JsonString( sTexto ), FALSE, NUI_SCROLLBARS_AUTO ); // barra de desplazamiento solo si el texto no entra
-    // (12/2026) sin ancho fijo: el texto ocupa todo el espacio libre de la ventana (fAncho queda sin uso)
+    jTxt = NuiWidth( jTxt, fAncho );
     return NuiHeight( jTxt, fAlto );
 }
 
 json QST_boton( string sId, string sTexto, float fAncho );
 json QST_boton( string sId, string sTexto, float fAncho ) {
     json jBtn = NuiId( NuiButton( JsonString( sTexto ) ), sId );
-    if( fAncho < 400.0 ) // (12/2026) los botones de renglón entero se estiran solos
-        jBtn = NuiWidth( jBtn, fAncho );
+    jBtn = NuiWidth( jBtn, fAncho );
     return NuiHeight( jBtn, 34.0 );
 }
 

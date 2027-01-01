@@ -21,9 +21,9 @@ void RDO_nombreVentana( object oPC ) {
     json jCol = JsonArray();
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( "Tu nombre no es válido: no puede tener comillas." ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( JsonString( "Escribe el nombre que quieres usar:" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiTextEdit( JsonString( "Nombre" ), NuiBind( "nombre" ), 40, FALSE ), 32.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiWidth( NuiTextEdit( JsonString( "Nombre" ), NuiBind( "nombre" ), 40, FALSE ), 390.0 ), 32.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiLabel( NuiBind( "aviso" ), JsonInt( NUI_HALIGN_LEFT ), JsonInt( NUI_VALIGN_MIDDLE ) ), 24.0 ) );
-    jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "Aceptar" ) ), "rdo_nom_ok" ), 34.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "Aceptar" ) ), "rdo_nom_ok" ), 390.0 ), 34.0 ) );
     json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Elige tu nombre" ), NuiRect( -1.0, -1.0, 420.0, 220.0 ),
         JsonBool( FALSE ), JsonBool( FALSE ), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) );
     int nTok = NuiCreate( oPC, jVentana, RDO_NOMILEG_VENTANA );
