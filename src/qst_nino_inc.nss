@@ -8,6 +8,7 @@
 // jefe) que se revela por Detectar el mal + 3 preguntas, Vision verdadera, intento de teleport, un PJ bajo el 60 % de HP o a 2 mapas
 // de la zona segura. Cumplir (llevarlo o matar al demonio) deja al PJ 2 dias reales sin otro nino.
 // Debug (qst_debug): sin requisito de XP, CR, descanso ni enfriamiento, 100 %; qst_debug_forzar tipo 5: sub 1 nino, 2 demonio.
+#include "rdo_arma_nom_inc"
 #include "rdo_vision_inc"
 
 const int    NIN_XP_MIN_TRANS   = 2000;
@@ -641,9 +642,9 @@ void NIN_senales( object nino ) {
             if( !GetLocalInt( nino, sK ) && GetLocalInt( c, "RDOarmaIntel" ) && GetDistanceBetween( c, nino ) < 10.0 ) {
                 SetLocalInt( nino, sK, TRUE );
                 int nAl = Random( 3 );
-                string sAviso = "Tu arma murmura: " + ( nAl == 0 ? "hay algo raro ahí... es " + NIN_ref( nino )
+                string sAviso = "Tu arma murmura: " + ArmaIntel_dirigida( c, ( nAl == 0 ? "hay algo raro ahí... es " + NIN_ref( nino )
                     : ( nAl == 1 ? "no te fíes de " + NIN_ref( nino ) + ", hay algo detrás de esos ojos"
-                                 : "esa vocecita no me convence. Mira bien a " + NIN_ref( nino ) ) ) + ". Quizá deberías hablarle.";
+                                 : "esa vocecita no me convence. Mira bien a " + NIN_ref( nino ) ) ) + ". Quizá deberías hablarle." );
                 FloatingTextStringOnCreature( sAviso, c, FALSE );
                 SendMessageToPC( c, sAviso );
             }

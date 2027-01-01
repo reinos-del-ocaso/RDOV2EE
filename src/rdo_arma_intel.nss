@@ -28,19 +28,24 @@ void main() {
     int nRequiere = IPS_ArmaInteligente_famaRequerida( 99 - StringToInt( GetSubString( sDesc, 2, 2 ) ) );
     if( QST_nivelFama( QST_getFama( oPC ) ) >= nRequiere ) {
         SetLocalInt( oPC, "RDOarmaIntel", TRUE ); // el latido solo revisa los poderes de quien tiene esta marca
+        SetLocalObject( oPC, "RDOarmaNueva", oArma ); // la primera vez se presenta
+        DelayCommand( 1.5, ExecuteScript( "rdo_arma_habla", oPC ) );
         return;
     }
 
     string sLinea;
-    switch( Random( 5 ) ) {
+    switch( Random( 7 ) ) {
         case 0: sLinea = "No, no. No pienso dejarme empuñar por alguien tan común como tú."; break;
         case 1: sLinea = "¿Tú? ¿Y quién te conoce? Suéltame ahora mismo."; break;
         case 2: sLinea = "He servido a héroes. No voy a rebajarme a esto."; break;
         case 3: sLinea = "Vuelve cuando alguien cante tus hazañas. Hasta entonces, no me toques."; break;
+        case 4: sLinea = "No tienes aventuras suficientes para empuñarme."; break;
+        case 5: sLinea = "Todavía no has vivido lo bastante para usarme. Vuelve cuando tengas algo que contar."; break;
         default: sLinea = "Qué atrevimiento. Aparta esas manos vulgares."; break;
     }
-    FloatingTextStringOnCreature( ArmaIntel_nombre( oArma ) + ": " + sLinea, oPC, FALSE );
-    SendMessageToPC( oPC, ArmaIntel_nombre( oArma ) + ": " + sLinea );
+    sLinea = GetName( oArma ) + ": " + ArmaIntel_dirigida( oPC, sLinea );
+    FloatingTextStringOnCreature( sLinea, oPC, FALSE );
+    SendMessageToPC( oPC, sLinea );
     SetLocalInt( oPC, "RDOarmaRechaza", TRUE );
     DelayCommand( 0.1, ArmaIntel_soltar( oArma, 12 ) );
 }

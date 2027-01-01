@@ -49,8 +49,7 @@ void ArmaIntel_usar( object oPC, object oArma, string sPoder, string sFrase, eff
     SetLocalInt( oPC, "RDOarmaPoder_" + sPoder, ArmaIntel_ahora() + ARMA_INTEL_RECARGA );
     ApplyEffectToObject( DURATION_TYPE_TEMPORARY, TagEffect( eEfecto, "RDO_ARMA_" + sPoder ), oPC, fDura );
     ApplyEffectToObject( DURATION_TYPE_INSTANT, EffectVisualEffect( nVisual ), oPC );
-    FloatingTextStringOnCreature( ArmaIntel_nombre( oArma ) + ": " + sFrase, oPC, FALSE );
-    SendMessageToPC( oPC, ArmaIntel_nombre( oArma ) + ": " + sFrase );
+    ArmaIntel_decir( oPC, oArma, sFrase );
 }
 
 // La mejora de la característica más alta del portador (Fuerza, Destreza o Constitución).
@@ -79,10 +78,7 @@ void ArmaIntel_curarEnMasa( object oPC, object oArma ) {
         }
         oAliado = GetNextFactionMember( oPC, FALSE );
     }
-    string sFrase = ArmaIntel_nombre( oArma ) + ": "
-        + ArmaIntel_frase( "¡Levántate! Todavía no hemos terminado.", "Hoy no te mueres. No mientras yo esté aquí.", "Cierren filas y respiren. Yo los remiendo." );
-    FloatingTextStringOnCreature( sFrase, oPC, FALSE );
-    SendMessageToPC( oPC, sFrase );
+    ArmaIntel_decir( oPC, oArma, ArmaIntel_frase( "¡Levántate! Todavía no hemos terminado.", "Hoy no te mueres. No mientras yo esté aquí.", "Cierren filas y respiren. Yo los remiendo." ) );
 }
 
 // Desde el nivel 1: el arma detecta en el grupo el alineamiento opuesto al del portador y lo comenta (solo lo oye él).
@@ -101,12 +97,11 @@ void ArmaIntel_alineamiento( object oPC, object oArma ) {
             string sQuien = GetIsPC( oOtro ) && RDO_nomActivo() ? RDO_nomNombreVisible( oOtro, oPC ) : GetName( oOtro );
             if( sQuien == "" )
                 sQuien = RDO_NOM_DESCONOCIDO;
-            string sFrase = ArmaIntel_nombre( oArma ) + ": " + ( nMio == ALIGNMENT_GOOD
+            string sFrase = ( nMio == ALIGNMENT_GOOD
                 ? ArmaIntel_frase( "Cuidado con " + sQuien + ". Siento un aura maligna.", "No le des la espalda a " + sQuien + ". Hay maldad ahí.", "Vigila a " + sQuien + ". Su alma no está limpia." )
                 : ArmaIntel_frase( "No me fío de " + sQuien + ". Es un bonachón.", sQuien + " rezuma bondad. No me gusta nada.", "Ojo con " + sQuien + ". Tiene conciencia, y eso estorba." ) );
             SetLocalInt( oPC, "RDOarmaPoder_ALIN", ArmaIntel_ahora() + ARMA_INTEL_RECARGA );
-            FloatingTextStringOnCreature( sFrase, oPC, FALSE );
-            SendMessageToPC( oPC, sFrase );
+            ArmaIntel_decir( oPC, oArma, sFrase );
             return;
         }
         oOtro = GetNextFactionMember( oPC, FALSE );
@@ -116,8 +111,7 @@ void ArmaIntel_alineamiento( object oPC, object oArma ) {
 // El arma dice algo que solo oye el portador; ese aviso no se repite hasta pasada la recarga
 void ArmaIntel_avisar( object oPC, object oArma, string sAviso, string sFrase ) {
     SetLocalInt( oPC, "RDOarmaPoder_" + sAviso, ArmaIntel_ahora() + ARMA_INTEL_RECARGA );
-    FloatingTextStringOnCreature( ArmaIntel_nombre( oArma ) + ": " + sFrase, oPC, FALSE );
-    SendMessageToPC( oPC, ArmaIntel_nombre( oArma ) + ": " + sFrase );
+    ArmaIntel_decir( oPC, oArma, sFrase );
 }
 
 // TRUE si hay en el área una criatura enemiga de esa raza
@@ -382,8 +376,7 @@ void ArmaIntel_guia( object oPC, object oArma ) {
         sFrase = ArmaIntel_frase( "Vamos: ", "Hazme caso: ", "El camino sigue así: " ) +
                  QST_paso( QST_rumboDe( sAqui, sSigue ), "", GetName( GetLocalObject( GetModule(), "QSTA_" + sSigue ) ) ) + ".";
     }
-    FloatingTextStringOnCreature( ArmaIntel_nombre( oArma ) + ": " + sFrase, oPC, FALSE );
-    SendMessageToPC( oPC, ArmaIntel_nombre( oArma ) + ": " + sFrase );
+    ArmaIntel_decir( oPC, oArma, sFrase );
 }
 
 void ArmaIntel_heartbeatPJ( object oPC ) {
