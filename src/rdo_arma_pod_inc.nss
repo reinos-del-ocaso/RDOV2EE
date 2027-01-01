@@ -336,6 +336,60 @@ int ArmaIntel_celeridad( object oPC, object oArma, float fDura ) {
     return TRUE;
 }
 
+// Desde el nivel 1: guía de misión. Destino de la que tiene en curso (la de un NPC, o si no un anuncio del tablón); si ya
+// la cumplió y falta cobrar, la vuelta a quien la dio.
+object ArmaIntel_destino( object oPC ) {
+    string sId = GetLocalString( oPC, "QSTid" );
+    object oNpc = GetLocalObject( oPC, "QSTnpc" );
+    if( sId != "" && GetIsObjectValid( oNpc ) && GetLocalString( oNpc, "QSTid" ) == sId && GetLocalInt( oNpc, "QSTestado" ) == 3 ) {
+        if( GetLocalInt( oPC, "QSTest" ) == 2 && GetLocalInt( oPC, "QSTtipo" ) != 4 )
+            return GetArea( oNpc );
+        return GetLocalObject( oNpc, "QSTarea" );
+    }
+    object oMod = GetModule();
+    int k;
+    for( k = 0; k < 4; k++ ) {
+        string sK = IntToString( k );
+        string sTab = GetLocalString( oMod, "TABid" + sK );
+        if( sTab != "" && GetLocalString( oPC, "TABacepto" + IntToString( GetLocalInt( oMod, "TABcat" + sK ) ) ) == sTab )
+            return GetLocalObject( oMod, "TABcentro" + sK );
+    }
+    return OBJECT_INVALID;
+}
+
+// Una vez por área: por dónde seguir (el mismo camino y los mismos rumbos que muestra el diario).
+void ArmaIntel_guia( object oPC, object oArma ) {
+    object oArea = GetArea( oPC ), oDestino = ArmaIntel_destino( oPC );
+    if( !GetIsObjectValid( oArea ) || !GetIsObjectValid( oDestino ) ) {
+        DeleteLocalString( oPC, "RDOarmaGuia" );
+        return;
+    }
+    string sAqui = GetResRef( oArea ), sDestino = GetResRef( oDestino );
+    if( GetLocalString( oPC, "RDOarmaGuia" ) == sAqui + ">" + sDestino )
+        return;
+    SetLocalString( oPC, "RDOarmaGuia", sAqui + ">" + sDestino );
+    string sFrase;
+    object oNpc = GetLocalObject( oPC, "QSTnpc" );
+    if( sAqui == sDestino && GetLocalString( oPC, "QSTid" ) != "" && GetLocalInt( oPC, "QSTest" ) == 2 && GetArea( oNpc ) == oArea )
+        sFrase = ArmaIntel_frase( "Aquí está quien te lo encargó. Ve a cobrar.", "Trabajo hecho. Busca a quien te debe la paga.", "Hemos vuelto. Que te paguen como es debido." );
+    else if( sAqui == sDestino )
+        sFrase = ArmaIntel_frase( "Es aquí. Atento.", "Hemos llegado. Lo que buscas está en este lugar.", "Aquí termina el camino. Abre bien los ojos." );
+    else {
+        sqlquery q = SqlPrepareQueryObject( GetModule(),
+            "WITH RECURSIVE r(ref, d) AS (SELECT @dest, 0 UNION SELECT v.b, r.d + 1 FROM r JOIN qst_vec v ON v.a = r.ref WHERE r.d < 30) " +
+            "SELECT v.b, MIN(r.d) AS dd FROM qst_vec v JOIN r ON r.ref = v.b WHERE v.a = @cur GROUP BY v.b ORDER BY dd LIMIT 1;" );
+        SqlBindString( q, "@dest", sDestino );
+        SqlBindString( q, "@cur", sAqui );
+        if( !SqlStep( q ) )
+            return; // desde aquí no hay camino conocido
+        string sSigue = SqlGetString( q, 0 );
+        sFrase = ArmaIntel_frase( "Vamos: ", "Hazme caso: ", "El camino sigue así: " ) +
+                 QST_paso( QST_rumboDe( sAqui, sSigue ), "", GetName( GetLocalObject( GetModule(), "QSTA_" + sSigue ) ) ) + ".";
+    }
+    FloatingTextStringOnCreature( GetName( oArma ) + ": " + sFrase, oPC, FALSE );
+    SendMessageToPC( oPC, GetName( oArma ) + ": " + sFrase );
+}
+
 void ArmaIntel_heartbeatPJ( object oPC ) {
     // Sin la marca que pone rdo_arma_intel al equipar, no se revisa nada
     if( !GetLocalInt( oPC, "RDOarmaIntel" ) )
@@ -363,6 +417,8 @@ void ArmaIntel_heartbeatPJ( object oPC ) {
     }
     ArmaIntel_alineamiento( oPC, oArma );
     ArmaIntel_avisos( oPC, oArma );
+    if( !GetIsInCombat( oPC ) )
+        ArmaIntel_guia( oPC, oArma ); // solo habla: no cuenta como poder
     if( !GetIsInCombat( oPC ) && ArmaIntel_luz( oPC, oArma ) )
         return;
     if( nNivel < 2 ) {
