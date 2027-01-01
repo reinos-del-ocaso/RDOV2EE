@@ -336,16 +336,14 @@ int ArmaIntel_celeridad( object oPC, object oArma, float fDura ) {
     return TRUE;
 }
 
-// Desde el nivel 1: guía de misión. Destino de la que tiene en curso (la de un NPC, o si no un anuncio del tablón); si ya
-// la cumplió y falta cobrar, la vuelta a quien la dio.
+// Desde el nivel 1: guía de misión. Destino de la que tiene en curso (la de un NPC, o si no un anuncio del tablón).
+// Cumplida, no guía de vuelta a cobrar.
 object ArmaIntel_destino( object oPC ) {
     string sId = GetLocalString( oPC, "QSTid" );
     object oNpc = GetLocalObject( oPC, "QSTnpc" );
-    if( sId != "" && GetIsObjectValid( oNpc ) && GetLocalString( oNpc, "QSTid" ) == sId && GetLocalInt( oNpc, "QSTestado" ) == 3 ) {
-        if( GetLocalInt( oPC, "QSTest" ) == 2 && GetLocalInt( oPC, "QSTtipo" ) != 4 )
-            return GetArea( oNpc );
+    if( sId != "" && GetIsObjectValid( oNpc ) && GetLocalString( oNpc, "QSTid" ) == sId && GetLocalInt( oNpc, "QSTestado" ) == 3
+        && ( GetLocalInt( oPC, "QSTest" ) != 2 || GetLocalInt( oPC, "QSTtipo" ) == 4 ) )
         return GetLocalObject( oNpc, "QSTarea" );
-    }
     object oMod = GetModule();
     int k;
     for( k = 0; k < 4; k++ ) {
@@ -369,10 +367,7 @@ void ArmaIntel_guia( object oPC, object oArma ) {
         return;
     SetLocalString( oPC, "RDOarmaGuia", sAqui + ">" + sDestino );
     string sFrase;
-    object oNpc = GetLocalObject( oPC, "QSTnpc" );
-    if( sAqui == sDestino && GetLocalString( oPC, "QSTid" ) != "" && GetLocalInt( oPC, "QSTest" ) == 2 && GetArea( oNpc ) == oArea )
-        sFrase = ArmaIntel_frase( "Aquí está quien te lo encargó. Ve a cobrar.", "Trabajo hecho. Busca a quien te debe la paga.", "Hemos vuelto. Que te paguen como es debido." );
-    else if( sAqui == sDestino )
+    if( sAqui == sDestino )
         sFrase = ArmaIntel_frase( "Es aquí. Atento.", "Hemos llegado. Lo que buscas está en este lugar.", "Aquí termina el camino. Abre bien los ojos." );
     else {
         sqlquery q = SqlPrepareQueryObject( GetModule(),
