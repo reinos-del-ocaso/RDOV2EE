@@ -2,7 +2,7 @@
 // Una vez cada 24 horas reales por taberna y personaje. La actuación dura 2 minutos con público (mercenarios
 // del nivel del bardo, hasta 14) que escucha sin opinar. Al terminar, d20 + Interpretar, oculta:
 // menos de 10 abucheos; por cada punto por encima de 10, 1d100 de oro de propinas; además, fama igual al oro que pase de 500, hasta llegar a fama de nivel 5.
-// Si el bardo se mueve, pelea, lanza conjuros, descansa o se va, lo abuchean, se van y no cobra.
+// Si el bardo se mueve, pelea, lanza conjuros, descansa o se va, lo abuchean, se van y no cobra (ni se gasta la espera).
 // En modo de prueba (/prueba) no hay espera y se muestra la tirada.
 #include "qst_inc"
 #include "mercenario_inc"
@@ -155,6 +155,7 @@ void TOC_pulso( object pc, object area, string sPub, int nSeg, vector vIni ) {
     if( nSeg >= TOC_DURA ) {
         TOC_limpiarFx( pc );
         DeleteLocalInt( pc, "TOChasta" );
+        SetCampaignInt( TOC_DB, "t_" + GetResRef( area ), QST_ahora() + TOC_ESPERA, pc ); // la espera corre solo si cumplió el acto
         int nDado = d20();
         int nRango = GetSkillRank( SKILL_PERFORM, pc );
         int nTotal = nDado + nRango;
@@ -237,7 +238,6 @@ void main() {
         FloatingTextStringOnCreature( "Hace poco que te vieron actuar aquí; tendrás que esperar.", pc, FALSE );
         return;
     }
-    SetCampaignInt( TOC_DB, sVar, QST_ahora() + TOC_ESPERA, pc );
     FloatingTextStringOnCreature( "Empiezas a tocar.", pc, FALSE );
     AssignCommand( pc, ClearAllActions( TRUE ) );
     AssignCommand( pc, PlaySound( TOC_sonido( GetLocalString( pc, "TOCinstr" ) ) ) );
