@@ -830,7 +830,7 @@ void ENC_abrirDetalle( object pc, int i ) {
     int nTok = NuiFindWindow( pc, "enc_detalle" );
     if( nTok != 0 )
         NuiDestroy( pc, nTok );
-    json jTxt = NuiHeight( NuiWidth( NuiText( JsonString( ENC_detalle( i ) ), FALSE, NUI_SCROLLBARS_AUTO ), 460.0 ), 230.0 );
+    json jTxt = NuiHeight( NuiText( JsonString( ENC_detalle( i ) ), FALSE, NUI_SCROLLBARS_AUTO ), 230.0 );
     json jBtns = JsonArrayInsert( JsonArray(), NuiSpacer() );
     int bYa = ENC_acepto( pc, i );
     jBtns = JsonArrayInsert( jBtns, NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( bYa ? "Dejar encargo" : "Aceptar" ) ),

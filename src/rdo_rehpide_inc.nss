@@ -56,11 +56,11 @@ void RHP_pedir( object oPide, object oPC ) {
     if( nVieja != 0 )
         NuiDestroy( oPC, nVieja );
     json jCol = JsonArray();
-    jCol = JsonArrayInsert( jCol, NuiWidth( NuiHeight( NuiText( JsonString(
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiText( JsonString(
         GetName( oPide ) + " te pide rehacer este personaje.\n\n" +
         "Si aceptas, se guardan tus objetos, tu oro y tu XP, se BORRA este personaje y sales del servidor.\n\n" +
         "Vuelve a entrar y crea un personaje nuevo con EXACTAMENTE el mismo nombre (" + GetName( oPC ) + ") desde la misma cuenta: " +
-        "se te devolverá todo. Los objetos vuelven sin equipar." ), FALSE, NUI_SCROLLBARS_AUTO ), 250.0 ), 500.0 ) );
+        "se te devolverá todo. Los objetos vuelven sin equipar." ), FALSE, NUI_SCROLLBARS_AUTO ), 250.0 ) );
     json jBotones = JsonArray();
     jBotones = JsonArrayInsert( jBotones, NuiHeight( NuiId( NuiButton( JsonString( "Aceptar: borrar y rehacer" ) ), "rhp_si" ), 40.0 ) );
     jBotones = JsonArrayInsert( jBotones, NuiHeight( NuiId( NuiButton( JsonString( "Rechazar" ) ), "rhp_no" ), 40.0 ) );

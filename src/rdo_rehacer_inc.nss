@@ -160,12 +160,12 @@ void RDO_rehacerVentana( object oPC ) {
         ? "Se corrigieron las habilidades de clase según D&D 3.5 y hay que rehacer los personajes de las clases que cambiaron, como el tuyo.\n\n"
         : "El módulo ahora usa PRC8 y hay que rehacer todos los personajes.\n\n";
     json jCol = JsonArray();
-    jCol = JsonArrayInsert( jCol, NuiWidth( NuiHeight( NuiText( JsonString(
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiText( JsonString(
         sMotivo +
         "Al pulsar el botón se guardan tus objetos, tu oro y tu XP, se borra este personaje y sales del servidor.\n\n" +
         "Vuelve a entrar y crea un personaje nuevo con EXACTAMENTE el mismo nombre (" + GetName( oPC ) + ") desde la misma cuenta: " +
-        "se te devolverá todo. Los objetos vuelven sin equipar." ), FALSE, NUI_SCROLLBARS_AUTO ), 290.0 ), 530.0 ) );
-    jCol = JsonArrayInsert( jCol, NuiWidth( NuiHeight( NuiId( NuiButton( JsonString( "Borrar este personaje y rehacerlo" ) ), "rdo_reh_ok" ), 40.0 ), 530.0 ) );
+        "se te devolverá todo. Los objetos vuelven sin equipar." ), FALSE, NUI_SCROLLBARS_AUTO ), 290.0 ) );
+    jCol = JsonArrayInsert( jCol, NuiHeight( NuiId( NuiButton( JsonString( "Borrar este personaje y rehacerlo" ) ), "rdo_reh_ok" ), 40.0 ) );
     json jVentana = NuiWindow( NuiCol( jCol ), JsonString( "Hay que rehacer tu personaje" ), NuiRect( -1.0, -1.0, 560.0, 400.0 ),
         JsonBool( FALSE ), JsonBool( FALSE ), JsonBool( TRUE ), JsonBool( FALSE ), JsonBool( TRUE ) );
     NuiCreate( oPC, jVentana, RDO_REHACER_VENTANA );

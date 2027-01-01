@@ -41,6 +41,8 @@ void main() {
 
             Mercenario_onPjEntersTavern( enteringObject );
 
+            ExecuteScript( "rdo_tocar_aviso", enteringObject ); // (12/2026) bardos: sugiere montar un show
+
             Seguridad_onAreaEnter( enteringObject );
         }
     }

@@ -43,6 +43,8 @@ El responsable ya lo pidio varias veces: el contenido no puede quedar ocupando t
 - Imagenes e iconos: ancho y alto fijos; el texto de al lado estira.
 - Alto de la ventana acorde al contenido: sin grandes huecos abajo ni texto cortado.
 
+En las ventanas de misiones, `QST_texto` ya no fija el ancho (el parametro queda sin uso) y `QST_boton` solo lo fija si es menor a 400.
+
 ## Checklist antes de dar un cambio por bueno
 
 1. `python3 -I .claude/skills/rdo-modulo/scripts/rdo.py incluye <archivo>` -> que mas se recompila/afecta.

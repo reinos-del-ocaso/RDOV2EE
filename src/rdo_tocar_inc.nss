@@ -359,12 +359,10 @@ void TOC_pulso( object area, string sPub, int nGen, int nSeg ) {
         return;
     int nModo = GetLocalInt( area, sPub + "modo" ), nApuesta = GetLocalInt( area, sPub + "apuesta" );
     int n = GetLocalInt( area, sPub + "n" ), i, nQuedan = 0;
-    object oSeFue = OBJECT_INVALID;
     for( i = 0; i < n; i++ ) {
         object m = TOC_musico( area, sPub, i );
         location l = GetLocalLocation( area, sPub + "v" + IntToString( i ) );
         if( TOC_dejo( m, area, GetPositionFromLocation( l ) ) ) {
-            oSeFue = m;
             TOC_abandona( m );
             continue;
         }
@@ -373,9 +371,10 @@ void TOC_pulso( object area, string sPub, int nGen, int nSeg ) {
         nQuedan++;
     }
     if( !nQuedan ) { // no queda nadie
-        if( nModo == TOC_DUELO ) {
-            if( GetIsObjectValid( oSeFue ) ) GiveGoldToCreature( oSeFue, nApuesta ); // se fueron los dos a la vez: cada uno lo suyo
-        }
+        if( nModo == TOC_DUELO ) // se fueron los dos a la vez: cada uno recupera lo suyo
+            for( i = 0; i < n; i++ )
+                if( GetIsObjectValid( TOC_musico( area, sPub, i ) ) )
+                    GiveGoldToCreature( TOC_musico( area, sPub, i ), nApuesta );
         SetLocalInt( area, sPub + "gen", nGen + 1 );
         TOC_abucheanPublico( area, sPub );
         TOC_seVan( area, sPub, 2.5 );
