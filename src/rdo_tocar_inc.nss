@@ -13,8 +13,10 @@ const int    TOC_PUBLICO    = 6;     // mercenarios que llegan como mucho
 const int    TOC_CADA       = 15;    // segundos entre uno y otro
 const string TOC_FX         = "TOCfx";
 const int    TOC_SOLO       = 0;
-const int    TOC_DUETO      = 1;   // se suman las tiradas y se reparte según la habilidad de cada uno
-const int    TOC_DUELO      = 2;   // apuesta: el de mayor tirada se lleva las apuestas y todo lo recaudado
+const int    TOC_DUETO      = 1;   // grupo (dueto, trío o banda): se suman las tiradas y se reparte según la habilidad de cada uno
+const int    TOC_DUELO      = 2;   // apuesta entre dos: gana quien se lleve más rondas
+const int    TOC_MAX        = 8;   // músicos como mucho en un grupo
+const int    TOC_RONDA      = 10;  // segundos entre una ronda del duelo y la siguiente (12 rondas)
 
 // el PNJ más cercano: quien cuenta lo que vio (la fama respeta el disfraz)
 object TOC_testigo( object pc ) {
@@ -105,7 +107,7 @@ void TOC_suelta( object pc ) {
     TOC_limpiarFx( pc );
     TOC_cerrarVentanas( pc );
     DeleteLocalInt( pc, "TOChasta" );
-    DeleteLocalObject( pc, "TOClider" );
+    DeleteLocalString( pc, "TOCacto" );
     DeleteLocalObject( pc, "TOCpedido" );
 }
 
@@ -209,17 +211,17 @@ void TOC_dice( object m, string sFrases ) {
         AssignCommand( m, SpeakString( QST_alAzar( sFrases ) ) );
 }
 
-void TOC_opinan( object pc, object area, string sPub, string sFrases ) {
-    int i, n = 0;
-    for( i = 0; i < TOC_PUBLICO; i++ ) {
-        object m = GetLocalObject( area, sPub + IntToString( i ) );
+void TOC_opinan( object pc, object area, string sPub, string sFrases, int nMax = TOC_PUBLICO ) {
+    int i, n = 0, nDesde = Random( TOC_PUBLICO );
+    for( i = 0; i < TOC_PUBLICO && n < nMax; i++ ) {
+        object m = GetLocalObject( area, sPub + IntToString( ( i + nDesde ) % TOC_PUBLICO ) );
         if( GetIsObjectValid( m ) && !GetIsObjectValid( GetMaster( m ) ) ) {
             DelayCommand( 0.5 + 1.2 * IntToFloat( n ), TOC_dice( m, sFrases ) );
             n++;
         }
     }
-    int nCerca = 0;
-    for( i = 1; nCerca < 3; i++ ) {
+    int nCerca = 0, nTope = nMax < 3 ? 1 : 3;
+    for( i = 1; nCerca < nTope; i++ ) {
         object c = GetNearestObject( OBJECT_TYPE_CREATURE, pc, i );
         if( !GetIsObjectValid( c ) || GetDistanceBetween( pc, c ) > 15.0 )
             break;
@@ -230,59 +232,104 @@ void TOC_opinan( object pc, object area, string sPub, string sFrases ) {
     }
 }
 
+// los músicos del acto sPub (estado en el área)
+object TOC_musico( object area, string sPub, int i ) {
+    return GetLocalObject( area, sPub + "m" + IntToString( i ) );
+}
+
+void TOC_anotar( object area, string sPub, int i, object pc ) {
+    SetLocalObject( area, sPub + "m" + IntToString( i ), pc );
+    SetLocalLocation( area, sPub + "v" + IntToString( i ), GetLocation( pc ) );
+}
+
+string TOC_formacion( int n ) {
+    return n <= 2 ? "dueto" : ( n == 3 ? "trío" : "banda" );
+}
+
+// una ronda del duelo: tirada oculta de los dos, un punto a la mejor y el público reacciona
+void TOC_ronda( object area, string sPub, int nGen, int nRonda ) {
+    if( GetLocalInt( area, sPub + "gen" ) != nGen || GetLocalInt( area, sPub + "modo" ) != TOC_DUELO )
+        return;
+    object a = TOC_musico( area, sPub, 0 ), b = TOC_musico( area, sPub, 1 );
+    if( !GetIsObjectValid( a ) || !GetIsObjectValid( b ) )
+        return;
+    int t1 = TOC_tirada( a ), t2 = TOC_tirada( b );
+    int p1 = GetLocalInt( area, sPub + "p0" ) + ( t1 > t2 ), p2 = GetLocalInt( area, sPub + "p1" ) + ( t2 > t1 );
+    SetLocalInt( area, sPub + "p0", p1 );
+    SetLocalInt( area, sPub + "p1", p2 );
+    string sR = "Ronda " + IntToString( nRonda ) + ": ";
+    FloatingTextStringOnCreature( sR + ( t1 == t2 ? "parejos" : ( t1 > t2 ? "es tuya" : "es de tu rival" ) ) + ". Vas " + IntToString( p1 ) + " a " + IntToString( p2 ) + ".", a, FALSE );
+    FloatingTextStringOnCreature( sR + ( t1 == t2 ? "parejos" : ( t2 > t1 ? "es tuya" : "es de tu rival" ) ) + ". Vas " + IntToString( p2 ) + " a " + IntToString( p1 ) + ".", b, FALSE );
+    TOC_opinan( a, area, sPub, t1 == t2
+        ? "¡Parejos!|Ni para uno ni para otro.|¡No sabría decir cuál!|¡Otra, otra!"
+        : ( t1 > t2 ? "¡Punto para quien estaba primero!|¡Así se defiende el sitio!|¡Contesta a eso, si puedes!|¡No hay quien mueva a la casa!"
+                    : "¡Punto para quien retó!|¡Ojo, que el reto va en serio!|¡Eso no lo vi venir!|¡Qué descaro, y qué bien suena!" ), 2 );
+}
+
+// fin del duelo: gana quien sumó más rondas (si quedan iguales se desempata); lo recaudado sale de otra tirada oculta
+void TOC_finalDuelo( object area, string sPub, int nApuesta, object npc ) {
+    object a = TOC_musico( area, sPub, 0 ), b = TOC_musico( area, sPub, 1 );
+    int p1 = GetLocalInt( area, sPub + "p0" ), p2 = GetLocalInt( area, sPub + "p1" );
+    int nPa = p1, nPb = p2, i;
+    for( i = 0; nPa == nPb && i < 50; i++ ) { // desempate
+        int t1 = TOC_tirada( a ), t2 = TOC_tirada( b );
+        nPa += t1 > t2;
+        nPb += t2 > t1;
+    }
+    if( nPa == nPb )
+        nPa += Random( 2 ) ? 1 : -1;
+    object gana = nPa > nPb ? a : b;
+    object pierde = nPa > nPb ? b : a;
+    int n1 = TOC_tirada( a ), n2 = TOC_tirada( b ); // para las propinas: no tiene que ver con las rondas
+    int nOro = TOC_propinas( n1 ) + TOC_propinas( n2 );
+    string sMarcador = " (" + IntToString( nPa > nPb ? nPa : nPb ) + " a " + IntToString( nPa > nPb ? nPb : nPa ) + ")";
+    object o = GetFirstPC();
+    while( GetIsObjectValid( o ) ) {
+        if( GetArea( o ) == area )
+            SendMessageToPC( o, "El público declara ganador a " + ( o == gana ? GetName( gana ) : TOC_nombre( gana, o ) ) + sMarcador + "." );
+        o = GetNextPC();
+    }
+    GiveGoldToCreature( gana, nApuesta * 2 ); // las apuestas no dan fama
+    TOC_pagar( gana, npc, nOro );
+    AssignCommand( gana, PlaySound( "as_pl_tavclap1" ) );
+    FloatingTextStringOnCreature( "Ganas el duelo: te llevas las apuestas (" + IntToString( nApuesta * 2 ) + " po) y todas las propinas (" + IntToString( nOro ) + " po).", gana, FALSE );
+    FloatingTextStringOnCreature( "Pierdes el duelo.", pierde, FALSE );
+    TOC_opinan( gana, area, sPub, "¡Tenemos ganador!|¡Qué manera de tocar! ¡La victoria es tuya!|¡Lo sabía! ¡Págame esa cerveza!|¡Bravo! Eso sí es un bardo.|Quien perdió, que pague la ronda." );
+    AssignCommand( pierde, ActionPlayAnimation( ANIMATION_LOOPING_PAUSE_TIRED, 1.0, 4.0 ) );
+    AssignCommand( gana, ActionPlayAnimation( ANIMATION_FIREFORGET_VICTORY2 ) );
+}
+
 // fin del acto: tiradas, reparto y espera
-void TOC_final( object pc, object par, int nModo, int nApuesta, object area, string sPub ) {
+void TOC_final( object area, string sPub ) {
+    int nModo = GetLocalInt( area, sPub + "modo" ), n = GetLocalInt( area, sPub + "n" );
+    object pc = TOC_musico( area, sPub, 0 );
     object npc = TOC_testigo( pc );
-    int t1 = TOC_tirada( pc ), t2 = 0, nTotal = t1;
-    TOC_cumplio( pc, area );
-    if( nModo != TOC_SOLO ) {
-        t2 = TOC_tirada( par );
-        TOC_cumplio( par, area );
-    }
-    if( nModo == TOC_DUETO ) {
-        nTotal = t1 + t2;
-        int nOro = TOC_propinas( nTotal );
-        int r1 = GetSkillRank( SKILL_PERFORM, pc ), r2 = GetSkillRank( SKILL_PERFORM, par );
-        if( r1 < 1 ) r1 = 1;
-        if( r2 < 1 ) r2 = 1;
-        int n1 = nOro * r1 / ( r1 + r2 );
-        TOC_reaccion( pc, npc, nTotal, n1 );
-        TOC_reaccion( par, npc, nTotal, nOro - n1 );
-        TOC_pagar( pc, npc, n1 );
-        TOC_pagar( par, npc, nOro - n1 );
-    } else if( nModo == TOC_DUELO ) {
-        int o1 = TOC_propinas( t1 ), o2 = TOC_propinas( t2 );
-        nTotal = t1 > t2 ? t1 : t2;
-        if( t1 == t2 ) { // empate: cada uno con lo suyo y su apuesta
-            TOC_reaccion( pc, npc, t1, o1 );
-            TOC_reaccion( par, npc, t2, o2 );
-            GiveGoldToCreature( pc, nApuesta );
-            GiveGoldToCreature( par, nApuesta );
-            TOC_pagar( pc, npc, o1 );
-            TOC_pagar( par, npc, o2 );
-            SendMessageToPC( pc, "Empate: cada uno recupera su apuesta." );
-            SendMessageToPC( par, "Empate: cada uno recupera su apuesta." );
-            TOC_opinan( pc, area, sPub, "¡Empate! ¡Que toquen otra!|¿Y ahora quién paga la ronda?|No sabría con cuál quedarme.|¡Así no vale, quiero un ganador!" );
-        } else {
-            object gana = t1 > t2 ? pc : par;
-            object pierde = t1 > t2 ? par : pc;
-            GiveGoldToCreature( gana, nApuesta * 2 ); // las apuestas no dan fama
-            TOC_pagar( gana, npc, o1 + o2 );
-            AssignCommand( gana, PlaySound( "as_pl_tavclap1" ) );
-            FloatingTextStringOnCreature( "Ganas el duelo: te llevas las apuestas (" + IntToString( nApuesta * 2 ) + " po) y todas las propinas (" + IntToString( o1 + o2 ) + " po).", gana, FALSE );
-            FloatingTextStringOnCreature( "Pierdes el duelo.", pierde, FALSE );
-            TOC_opinan( gana, area, sPub, "¡Tenemos ganador!|¡Qué manera de tocar! ¡La victoria es tuya!|¡Lo sabía! ¡Págame esa cerveza!|¡Bravo! Eso sí es un bardo.|Quien perdió, que pague la ronda." );
-            AssignCommand( pierde, ActionPlayAnimation( ANIMATION_LOOPING_PAUSE_TIRED, 1.0, 4.0 ) );
-            AssignCommand( gana, ActionPlayAnimation( ANIMATION_FIREFORGET_VICTORY2 ) );
-        }
+    int i, nTotal = 0;
+    for( i = 0; i < n; i++ )
+        TOC_cumplio( TOC_musico( area, sPub, i ), area );
+    if( nModo == TOC_DUELO ) {
+        TOC_finalDuelo( area, sPub, GetLocalInt( area, sPub + "apuesta" ), npc );
+        nTotal = 10; // el público festeja al ganador
     } else {
-        int nOro = TOC_propinas( t1 );
-        TOC_reaccion( pc, npc, t1, nOro );
-        TOC_pagar( pc, npc, nOro );
+        int nRangos = 0;
+        for( i = 0; i < n; i++ ) {
+            object m = TOC_musico( area, sPub, i );
+            nTotal += TOC_tirada( m );
+            int r = GetSkillRank( SKILL_PERFORM, m );
+            nRangos += r < 1 ? 1 : r;
+        }
+        int nOro = TOC_propinas( nTotal ), nResto = nOro;
+        for( i = 0; i < n; i++ ) {
+            object m = TOC_musico( area, sPub, i );
+            int r = GetSkillRank( SKILL_PERFORM, m );
+            int nParte = i == n - 1 ? nResto : nOro * ( r < 1 ? 1 : r ) / nRangos;
+            nResto -= nParte;
+            TOC_reaccion( m, npc, nTotal, nParte );
+            TOC_pagar( m, npc, nParte );
+        }
     }
-    int k;
-    for( k = 0; k < TOC_PUBLICO; k++ ) {
-        object o = GetLocalObject( area, sPub + IntToString( k ) );
+    for( i = 0; i < TOC_PUBLICO; i++ ) {
+        object o = GetLocalObject( area, sPub + IntToString( i ) );
         if( !GetIsObjectValid( o ) || GetIsObjectValid( GetMaster( o ) ) || nTotal < 10 )
             continue;
         AssignCommand( o, PlayAnimation( ANIMATION_FIREFORGET_VICTORY1 ) );
@@ -304,59 +351,68 @@ void TOC_tocando( object pc, int nSeg ) {
         AssignCommand( pc, PlaySound( TOC_sonido( GetLocalString( pc, "TOCinstr" ) ) ) );
 }
 
-// un pulso cada 3 segundos mientras dura la actuación. Todo el estado va en los parámetros: aguanta que uno se desconecte.
-// nGen: si el acto recomenzó (pasó a dueto o duelo), la cadena vieja se apaga.
-void TOC_pulso( object pc, object par, int nModo, int nApuesta, object area, string sPub, int nSeg, vector v1, vector v2, int nGen ) {
+// un pulso cada 3 segundos mientras dura la actuación. El estado (músicos, modo, puntos) va en el área bajo sPub:
+// aguanta que cualquiera se vaya o se desconecte.
+// nGen: si el acto recomenzó (se sumó alguien), la cadena vieja se apaga.
+void TOC_pulso( object area, string sPub, int nGen, int nSeg ) {
     if( GetLocalInt( area, sPub + "gen" ) != nGen )
         return;
-    int bDejo1 = TOC_dejo( pc, area, v1 );
-    int bDejo2 = nModo != TOC_SOLO && TOC_dejo( par, area, v2 );
-    if( bDejo1 || bDejo2 ) {
-        if( bDejo1 && ( nModo == TOC_SOLO || bDejo2 ) ) { // no queda nadie
-            if( nModo == TOC_DUELO ) {
-                if( GetIsObjectValid( pc ) ) GiveGoldToCreature( pc, nApuesta );
-                if( GetIsObjectValid( par ) ) GiveGoldToCreature( par, nApuesta );
-            }
-            TOC_abandona( pc );
-            if( nModo != TOC_SOLO )
-                TOC_abandona( par );
-            TOC_abucheanPublico( area, sPub );
-            TOC_seVan( area, sPub, 2.5 );
-            return;
+    int nModo = GetLocalInt( area, sPub + "modo" ), nApuesta = GetLocalInt( area, sPub + "apuesta" );
+    int n = GetLocalInt( area, sPub + "n" ), i, nQuedan = 0;
+    object oSeFue = OBJECT_INVALID;
+    for( i = 0; i < n; i++ ) {
+        object m = TOC_musico( area, sPub, i );
+        location l = GetLocalLocation( area, sPub + "v" + IntToString( i ) );
+        if( TOC_dejo( m, area, GetPositionFromLocation( l ) ) ) {
+            oSeFue = m;
+            TOC_abandona( m );
+            continue;
         }
-        // uno se fue: el otro sigue solo; en el duelo, el que abandona pierde su apuesta
-        object queda = bDejo1 ? par : pc;
-        TOC_abandona( bDejo1 ? pc : par );
-        DeleteLocalObject( queda, "TOClider" );
+        SetLocalObject( area, sPub + "m" + IntToString( nQuedan ), m );
+        SetLocalLocation( area, sPub + "v" + IntToString( nQuedan ), l );
+        nQuedan++;
+    }
+    if( !nQuedan ) { // no queda nadie
         if( nModo == TOC_DUELO ) {
-            GiveGoldToCreature( queda, nApuesta * 2 );
-            FloatingTextStringOnCreature( "Tu rival abandona: te llevas las apuestas (" + IntToString( nApuesta * 2 ) + " po). Sigue tocando.", queda, FALSE );
+            if( GetIsObjectValid( oSeFue ) ) GiveGoldToCreature( oSeFue, nApuesta ); // se fueron los dos a la vez: cada uno lo suyo
+        }
+        SetLocalInt( area, sPub + "gen", nGen + 1 );
+        TOC_abucheanPublico( area, sPub );
+        TOC_seVan( area, sPub, 2.5 );
+        return;
+    }
+    object pc = TOC_musico( area, sPub, 0 );
+    if( nQuedan < n ) {
+        SetLocalInt( area, sPub + "n", nQuedan );
+        if( nQuedan == 1 ) {
+            if( nModo == TOC_DUELO ) { // quien abandona pierde su apuesta
+                GiveGoldToCreature( pc, nApuesta * 2 );
+                FloatingTextStringOnCreature( "Tu rival abandona: te llevas las apuestas (" + IntToString( nApuesta * 2 ) + " po). Sigue tocando.", pc, FALSE );
+            } else
+                FloatingTextStringOnCreature( "Te quedas sin dúo: sigue tocando.", pc, FALSE );
+            nModo = TOC_SOLO;
+            SetLocalInt( area, sPub + "modo", nModo );
         } else
-            FloatingTextStringOnCreature( "Te quedas sin dúo: sigue tocando.", queda, FALSE );
-        if( bDejo1 )
-            v1 = v2;
-        pc = queda;
-        par = OBJECT_INVALID;
-        nModo = TOC_SOLO;
+            for( i = 0; i < nQuedan; i++ )
+                FloatingTextStringOnCreature( "Alguien deja el grupo: sigue el " + TOC_formacion( nQuedan ) + ".", TOC_musico( area, sPub, i ), FALSE );
+        n = nQuedan;
     }
     if( nSeg >= TOC_DURA ) {
-        AssignCommand( pc, PlayAnimation( ANIMATION_FIREFORGET_BOW ) );
-        if( nModo != TOC_SOLO )
-            AssignCommand( par, PlayAnimation( ANIMATION_FIREFORGET_BOW ) );
-        TOC_final( pc, par, nModo, nApuesta, area, sPub );
-        TOC_suelta( pc );
-        TOC_suelta( par );
+        for( i = 0; i < n; i++ )
+            AssignCommand( TOC_musico( area, sPub, i ), PlayAnimation( ANIMATION_FIREFORGET_BOW ) );
+        SetLocalInt( area, sPub + "gen", nGen + 1 );
+        TOC_final( area, sPub );
+        for( i = 0; i < n; i++ )
+            TOC_suelta( TOC_musico( area, sPub, i ) );
         TOC_seVan( area, sPub, 4.0 );
         return;
     }
-    TOC_tocando( pc, nSeg );
-    if( nModo != TOC_SOLO )
-        TOC_tocando( par, nSeg + 6 );
+    for( i = 0; i < n; i++ )
+        TOC_tocando( TOC_musico( area, sPub, i ), nSeg + 3 * i );
     // llega gente
     if( nSeg % TOC_CADA == 0 && nSeg / TOC_CADA < TOC_PUBLICO )
         TOC_llega( pc, area, sPub, nSeg / TOC_CADA );
-    // y escucha, sin opinar todavía
-    int i;
+    // y escucha; en el duelo opina en cada ronda (TOC_ronda)
     for( i = 0; i < TOC_PUBLICO; i++ ) {
         object m = GetLocalObject( area, sPub + IntToString( i ) );
         if( !GetIsObjectValid( m ) || GetIsObjectValid( GetMaster( m ) ) || IsInConversation( m ) )
@@ -377,7 +433,7 @@ void TOC_pulso( object pc, object par, int nModo, int nApuesta, object area, str
                 ? "¡Diez monedas por quien retó!|Yo apuesto por quien estaba primero.|¡No aflojes!|¡Contesta a esa!|Esto se pone bueno.|Nunca vi un duelo tan reñido."
                 : "A ver qué tal toca...|¿Quién es?|Déjame escuchar.|Hazme sitio, que no veo.|Esa tonada me suena...|Veamos cómo termina." ) ) );
     }
-    AssignCommand( area, DelayCommand( 3.0, TOC_pulso( pc, par, nModo, nApuesta, area, sPub, nSeg + 3, v1, v2, nGen ) ) );
+    AssignCommand( area, DelayCommand( 3.0, TOC_pulso( area, sPub, nGen, nSeg + 3 ) ) );
 }
 
 // por qué no puede actuar aquí ("" si puede)
@@ -396,12 +452,12 @@ string TOC_impedimento( object pc ) {
     return "";
 }
 
-// quien está actuando en el área (el que empezó), u OBJECT_INVALID
+// alguien que está actuando en el área, u OBJECT_INVALID
 object TOC_actuando( object pc ) {
     object o = GetFirstPC();
     while( GetIsObjectValid( o ) ) {
         if( o != pc && GetArea( o ) == GetArea( pc ) && GetLocalInt( o, "TOChasta" ) > QST_ahora() )
-            return GetIsObjectValid( GetLocalObject( o, "TOClider" ) ) ? GetLocalObject( o, "TOClider" ) : o;
+            return o;
         o = GetNextPC();
     }
     return OBJECT_INVALID;
@@ -417,28 +473,44 @@ void TOC_ponerse( object pc ) {
     ApplyEffectToObject( DURATION_TYPE_TEMPORARY, TagEffect( SupernaturalEffect( EffectVisualEffect( VFX_DUR_LIGHT_YELLOW_10 ) ), TOC_FX ), pc, IntToFloat( TOC_DURA ) );
 }
 
-// empieza (o recomienza, si pasa a dúo) el acto
-void TOC_empezar( object pc, object par, int nModo, int nApuesta ) {
+// empieza el acto de pc, o lo recomienza sumando a otro (grupo o duelo)
+void TOC_empezar( object pc, object otro, int nModo, int nApuesta ) {
     object area = GetArea( pc );
-    string sPub = "TOCpub" + ObjectToString( pc ) + "_";
+    string sPub = GetLocalString( pc, "TOCacto" );
+    int n = GetLocalInt( area, sPub + "n" );
+    if( !GetIsObjectValid( otro ) || sPub == "" ) {
+        sPub = "TOCpub" + ObjectToString( pc ) + "_";
+        TOC_anotar( area, sPub, 0, pc );
+        n = 1;
+    }
+    if( GetIsObjectValid( otro ) && n < TOC_MAX )
+        TOC_anotar( area, sPub, n++, otro );
     int nGen = GetLocalInt( area, sPub + "gen" ) + 1;
     SetLocalInt( area, sPub + "gen", nGen );
-    TOC_ponerse( pc );
-    vector v2;
-    if( nModo != TOC_SOLO ) {
-        TOC_ponerse( par );
-        SetLocalObject( par, "TOClider", pc );
-        v2 = GetPosition( par );
+    SetLocalInt( area, sPub + "n", n );
+    SetLocalInt( area, sPub + "modo", nModo );
+    SetLocalInt( area, sPub + "apuesta", nApuesta );
+    DeleteLocalInt( area, sPub + "p0" );
+    DeleteLocalInt( area, sPub + "p1" );
+    int i;
+    for( i = 0; i < n; i++ ) {
+        object m = TOC_musico( area, sPub, i );
+        TOC_ponerse( m );
+        SetLocalString( m, "TOCacto", sPub );
+        SetLocalLocation( area, sPub + "v" + IntToString( i ), GetLocation( m ) );
     }
-    if( nModo == TOC_DUELO )
+    if( nModo == TOC_DUELO ) {
         TOC_opinan( pc, area, sPub, "¡Un duelo de bardos!|¡Hagan sitio, que esto promete!|¡Duelo! ¡Que suene la mejor cuerda!|¡Apuestas, señores, apuestas!|¡Tabernero, otra ronda, que esto va para largo!" );
-    else if( nModo == TOC_DUETO )
-        TOC_opinan( pc, area, sPub, "¡A dos voces! Esto no se ve todos los días.|¡Qué bien suenan juntos!|Arrímense, que tocan dos." );
-    AssignCommand( area, DelayCommand( 3.0, TOC_pulso( pc, par, nModo, nApuesta, area, sPub, 0, GetPosition( pc ), v2, nGen ) ) );
+        for( i = 1; i * TOC_RONDA <= TOC_DURA; i++ )
+            AssignCommand( area, DelayCommand( IntToFloat( i * TOC_RONDA ), TOC_ronda( area, sPub, nGen, i ) ) );
+    } else if( nModo == TOC_DUETO )
+        TOC_opinan( pc, area, sPub, n == 2 ? "¡A dos voces! Esto no se ve todos los días.|¡Qué bien suenan juntos!|Arrímense, que tocan dos."
+            : ( n == 3 ? "¡Ahora son tres!|¡Un trío! Esto mejora.|Hagan sitio a otro instrumento." : "¡Se armó una banda!|¡Esto ya es una fiesta!|¡Corran las mesas, que hay banda!" ) );
+    AssignCommand( area, DelayCommand( 3.0, TOC_pulso( area, sPub, nGen, 0 ) ) );
 }
 
 json TOC_texto( string s ) {
-    return NuiHeight( NuiText( JsonString( s ), FALSE, NUI_SCROLLBARS_NONE ), 60.0 );
+    return NuiHeight( NuiText( JsonString( s ), FALSE, NUI_SCROLLBARS_NONE ), 70.0 );
 }
 
 void TOC_ventana( object pc, json jCol, string sTitulo, float fAlto, string sId ) {
@@ -450,18 +522,21 @@ json TOC_boton( json jFila, string sTexto, string sId ) {
     return JsonArrayInsert( jFila, NuiId( NuiButton( JsonString( sTexto ) ), sId ) );
 }
 
-// al que quiere sumarse: dueto, duelo o nada
-void TOC_ventanaOfrece( object pc, object lider ) {
+// al que quiere sumarse a un acto de n músicos: con uno solo, dueto o duelo; con más, trío o banda
+void TOC_ventanaOfrece( object pc, object primero, int n ) {
     TOC_cerrarVentanas( pc );
-    SetLocalObject( pc, "TOCofrece", lider );
+    SetLocalObject( pc, "TOCofrece", primero );
+    string sForma = TOC_formacion( n + 1 );
     json jCol = JsonArray();
-    jCol = JsonArrayInsert( jCol, TOC_texto( TOC_nombre( lider, pc ) + " está actuando. ¿Le propones un dueto o un duelo de bardos?" ) );
+    jCol = JsonArrayInsert( jCol, TOC_texto( n == 1 ? TOC_nombre( primero, pc ) + " está actuando. ¿Le propones un dueto o un duelo de bardos?"
+        : "Ya hay " + IntToString( n ) + " tocando. ¿Les propones formar " + ( sForma == "trío" ? "un trío?" : "una banda?" ) ) );
     json jBot = JsonArray();
-    jBot = TOC_boton( jBot, "Dueto", "toc_dueto" );
-    jBot = TOC_boton( jBot, "Duelo", "toc_duelo" );
+    jBot = TOC_boton( jBot, n == 1 ? "Dueto" : ( sForma == "trío" ? "Trío" : "Banda" ), "toc_dueto" );
+    if( n == 1 )
+        jBot = TOC_boton( jBot, "Duelo", "toc_duelo" );
     jBot = TOC_boton( jBot, "Nada", "toc_nada" );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiRow( jBot ), 35.0 ) );
-    TOC_ventana( pc, jCol, "Tocar juntos", 170.0, "toc_ofrece" );
+    TOC_ventana( pc, jCol, "Tocar juntos", 185.0, "toc_ofrece" );
 }
 
 // duelo elegido: cuánto se apuesta
@@ -479,18 +554,19 @@ void TOC_ventanaApuesta( object pc ) {
 }
 
 // al que ya estaba tocando: acepta o no
-void TOC_ventanaAcepta( object lider, object pc, int nModo, int nApuesta ) {
+void TOC_ventanaAcepta( object lider, object pc, int nModo, int nApuesta, int n ) {
     TOC_cerrarVentanas( lider );
     SetLocalObject( lider, "TOCpedido", pc );
     SetLocalInt( lider, "TOCpedModo", nModo );
     SetLocalInt( lider, "TOCpedApuesta", nApuesta );
     json jCol = JsonArray();
+    string sForma = TOC_formacion( n + 1 );
     jCol = JsonArrayInsert( jCol, TOC_texto( nModo == TOC_DUETO
-        ? TOC_nombre( pc, lider ) + " quiere hacer un dueto contigo: se suman las tiradas y las propinas se reparten según la habilidad de cada uno."
-        : TOC_nombre( pc, lider ) + " te reta a un duelo de bardos: " + IntToString( nApuesta ) + " po cada uno. Quien toque mejor se lleva las apuestas y todas las propinas." ) );
+        ? TOC_nombre( pc, lider ) + " quiere sumarse y formar " + ( sForma == "banda" ? "una banda" : "un " + sForma ) + ": se suman las tiradas y las propinas se reparten según la habilidad de cada uno."
+        : TOC_nombre( pc, lider ) + " te reta a un duelo de bardos: " + IntToString( nApuesta ) + " po cada uno. Quien gane más rondas se lleva las apuestas y todas las propinas." ) );
     json jBot = JsonArray();
     jBot = JsonArrayInsert( jBot, NuiId( NuiButton( JsonString( "Acepto" ) ), "toc_acepto" ) );
     jBot = JsonArrayInsert( jBot, NuiId( NuiButton( JsonString( "No" ) ), "toc_rechazo" ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiRow( jBot ), 35.0 ) );
-    TOC_ventana( lider, jCol, nModo == TOC_DUETO ? "Un dueto" : "Duelo de bardos", 180.0, "toc_acepta" );
+    TOC_ventana( lider, jCol, nModo == TOC_DUELO ? "Duelo de bardos" : ( sForma == "dueto" ? "Un dueto" : ( sForma == "trío" ? "Un trío" : "Una banda" ) ), 190.0, "toc_acepta" );
 }

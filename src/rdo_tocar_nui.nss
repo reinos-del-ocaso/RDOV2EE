@@ -32,12 +32,19 @@ void main() {
             SendMessageToPC( pc, "La actuación ya terminó o no puedes sumarte." );
             return;
         }
+        object area = GetArea( lider );
+        string sPub = GetLocalString( lider, "TOCacto" );
+        int n = GetLocalInt( area, sPub + "n" );
+        if( GetLocalInt( area, sPub + "modo" ) == TOC_DUELO || n >= TOC_MAX || ( nModo == TOC_DUELO && n != 1 ) ) {
+            SendMessageToPC( pc, "Ya no se puede: la actuación cambió." );
+            return;
+        }
         if( nModo == TOC_DUELO && GetGold( lider ) < nApuesta ) {
             SendMessageToPC( pc, "No puede cubrir una apuesta tan alta." );
             return;
         }
         SendMessageToPC( pc, "Esperas su respuesta." );
-        TOC_ventanaAcepta( lider, pc, nModo, nApuesta );
+        TOC_ventanaAcepta( lider, pc, nModo, nApuesta, n );
         return;
     }
     // respuesta del que ya estaba tocando
@@ -51,8 +58,12 @@ void main() {
             SendMessageToPC( otro, "No acepta: tendrás que esperar a que termine." );
         return;
     }
-    if( !GetIsObjectValid( otro ) || GetArea( otro ) != GetArea( pc ) || TOC_impedimento( otro ) != "" || GetIsInCombat( pc )
-        || GetLocalInt( pc, "TOChasta" ) <= QST_ahora() || GetIsObjectValid( GetLocalObject( pc, "TOClider" ) ) ) {
+    object area = GetArea( pc );
+    string sPub = GetLocalString( pc, "TOCacto" );
+    int n = GetLocalInt( area, sPub + "n" );
+    if( !GetIsObjectValid( otro ) || GetArea( otro ) != area || TOC_impedimento( otro ) != "" || GetIsInCombat( pc )
+        || GetLocalInt( pc, "TOChasta" ) <= QST_ahora() || GetLocalInt( area, sPub + "modo" ) == TOC_DUELO
+        || n >= TOC_MAX || ( nModo == TOC_DUELO && n != 1 ) ) {
         SendMessageToPC( pc, "Ya no se puede: la otra persona no está lista o tu actuación terminó." );
         return;
     }
@@ -65,8 +76,10 @@ void main() {
         AssignCommand( pc, TakeGoldFromCreature( nApuesta, pc, TRUE ) );
         AssignCommand( otro, TakeGoldFromCreature( nApuesta, otro, TRUE ) );
     }
-    string sAviso = nModo == TOC_DUETO ? "Empieza el dueto." : "Empieza el duelo: " + IntToString( nApuesta ) + " po cada uno.";
-    FloatingTextStringOnCreature( sAviso, pc, FALSE );
+    string sAviso = nModo == TOC_DUETO ? ( n == 1 ? "Empieza el dueto." : ( n == 2 ? "Ahora son un trío." : "Ahora son una banda." ) ) : "Empieza el duelo: " + IntToString( nApuesta ) + " po cada uno.";
+    int i;
+    for( i = 0; i < n; i++ )
+        FloatingTextStringOnCreature( sAviso, TOC_musico( area, sPub, i ), FALSE );
     FloatingTextStringOnCreature( sAviso, otro, FALSE );
     // TOC_ponerse limpia las acciones: el oro se cobra antes de esa orden
     DelayCommand( 0.5, TOC_empezar( pc, otro, nModo, nApuesta ) );
