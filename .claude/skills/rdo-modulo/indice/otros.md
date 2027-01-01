@@ -1,4 +1,4 @@
-# Indice de `otros` (generado de e88b10c6; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 73255d5c; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## heartbeat_inc.nss (122 lineas)
 incluye: ips_property_inc, rdo_arma_pod_inc, pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, rdo_hench_inc, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, rdo_clima_inc, qst_inc
@@ -10,30 +10,30 @@ incluye: ips_property_inc, rdo_arma_pod_inc, pct_obj_inc, horses_inc, inc_bat_he
 - L86 `void heartbeat_adminPcExportation()`
 - L93 `void heartbeat_ejecutar()`
 
-## mercenario_inc.nss (437 lineas)
+## mercenario_inc.nss (442 lineas)
 _Mercenario include | Package: Generador de mercenarios - include | Autor: Inquisidor | Descripcion: Generacion de mercenarios contratables por PJs._
 incluye: mercenario_itf, area_generic, npc_inc, vnnpc_inc, vendas_inc, resourceslist
 - L21 `void Mercenario_caminar(int tiempo, object camino)`
 - L49 `object Mercenario_crear(string sMerc, location ubicacion)`
-- L133 `void MercSpawn_onMercContracted(object cliente, object mercenario)`
-- L165 `struct MercSpawn_Censo MercSpawn_censarYRetomar(object camino)`
-- L192 `void MercSpawn_generarCr4(location ubicacion, object camino)`
-- L197 `void MercSpawn_generarCr6(location ubicacion, object camino)`
-- L202 `void MercSpawn_generarCr8(location ubicacion, object camino)`
-- L207 `void MercSpawn_generarCr11(location ubicacion, object camino)`
-- L212 `void MercSpawn_generarCr14(location ubicacion, object camino)`
-- L218 `void MercSpawn_generarCrMasCercano(location ubicacion, object camino, int cr)`
-- L250 `void Mercenario_prepararInventario()`
-- L257 `void MercSpawn_rutina(object camino)`
-- L278 `void Mercenario_onPjEntersTavern(object pj)`
-- L311 `void Mercenario_onDeath()`
-- L328 `void Mercenario_destruirse()`
-- L336 `void Mercenario_onPcAcquiresItem(object pj, object item, object sourceContainer)`
-- L349 `void Mercenario_matarMercenarioMuerto(object itemCuerpo)`
-- L357 `void Mercenario_convertirItemEnCriatura()`
-- L379 `void Mercenario_onPcUnacquiresItem(object unacquirer, object item)`
-- L389 `void Mercenario_onPcSuccessfullyRest(object pc)`
-- L158 struct `MercSpawn_Censo`
+- L138 `void MercSpawn_onMercContracted(object cliente, object mercenario)`
+- L170 `struct MercSpawn_Censo MercSpawn_censarYRetomar(object camino)`
+- L197 `void MercSpawn_generarCr4(location ubicacion, object camino)`
+- L202 `void MercSpawn_generarCr6(location ubicacion, object camino)`
+- L207 `void MercSpawn_generarCr8(location ubicacion, object camino)`
+- L212 `void MercSpawn_generarCr11(location ubicacion, object camino)`
+- L217 `void MercSpawn_generarCr14(location ubicacion, object camino)`
+- L223 `void MercSpawn_generarCrMasCercano(location ubicacion, object camino, int cr)`
+- L255 `void Mercenario_prepararInventario()`
+- L262 `void MercSpawn_rutina(object camino)`
+- L283 `void Mercenario_onPjEntersTavern(object pj)`
+- L316 `void Mercenario_onDeath()`
+- L333 `void Mercenario_destruirse()`
+- L341 `void Mercenario_onPcAcquiresItem(object pj, object item, object sourceContainer)`
+- L354 `void Mercenario_matarMercenarioMuerto(object itemCuerpo)`
+- L362 `void Mercenario_convertirItemEnCriatura()`
+- L384 `void Mercenario_onPcUnacquiresItem(object unacquirer, object item)`
+- L394 `void Mercenario_onPcSuccessfullyRest(object pc)`
+- L163 struct `MercSpawn_Censo`
 consts: MercSpawn_ENTRADA_WAYPOINT_TAG, MercSpawn_WALK_WAYPOINT_TAG, MercSpawn_WALK_WAYPOINT_RANGE
 
 ## mercenario_itf.nss (51 lineas)
@@ -52,7 +52,7 @@ consts: Mod_IS_PC_INITIALIZED_REF_PREFIX, Mod_GATE_WAYPOINT_TAG, Mod_BASE_VARA_C
 _onItemAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScrptName: x2_mod_def_aqu_
 incluye: x2_inc_switches, cib_frente, invred_inc, muerte_inc, ips_pj_inc, store_inc, inventario_inc, mercenario_inc, rdo_toc_inc
 
-## mod_onactivate.nss (352 lineas)
+## mod_onactivate.nss (355 lineas)
 _Put into: OnItemActivate Event_
 incluye: rdo_runa_inc, x2_inc_switches, vendas_inc, rs_dmc_onactivat, cib_oro, ips_inc, vnnpc_inc, scanner, deity_onload, drogas_inc, horses_inc, fuw_inc, rcw_inc, xpw_inc, deadmagic_inc, clericctrl_inc, carpas_inc, mensajeria_inc, dmspy_inc, volumectrl_inc, torreorvin_inc, seguridad_inc, rdo_toc_inc
 - L39 `void main()`

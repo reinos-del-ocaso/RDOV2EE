@@ -60,15 +60,16 @@ object Mercenario_crear( string sMerc, location ubicacion ) {
 
 // Autor: inicial por Zero. Desacoplada, parametrizada y emprolijada por Inquisidor.
 // TODO: reeimplementar usando en dado desbalanceado y permitiendo eleccion de clase
-void Mercenario_generar( location ubicacion, int indiceGrupo, object camino );
-void Mercenario_generar( location ubicacion, int indiceGrupo, object camino )
+// (12/2026) devuelve el mercenario. Con camino inválido no camina ni usa la cola de acomodados (público de rdo_tocar).
+object Mercenario_generar( location ubicacion, int indiceGrupo, object camino );
+object Mercenario_generar( location ubicacion, int indiceGrupo, object camino )
 // Autor original: Zero
 // Modificado por Inquisidor para que sea parametrizable.
 {
     string sMerc;
     object spawnArea = GetAreaFromLocation(ubicacion);
     string colaAcomodados = GetLocalString( spawnArea, MercSpawn_colaAcomodados_VN );
-    if( colaAcomodados != "" ) {
+    if( colaAcomodados != "" && GetIsObjectValid( camino ) ) {
         sMerc = RL_getFront( colaAcomodados );
         SetLocalString( spawnArea, MercSpawn_colaAcomodados_VN, RL_removeFront( colaAcomodados ) );
     } else {
@@ -124,7 +125,11 @@ void Mercenario_generar( location ubicacion, int indiceGrupo, object camino )
 
     object mercenario = Mercenario_crear( sMerc, ubicacion );
     SetName( mercenario, VNNPC_generateName( mercenario ) );
-    DelayCommand( 2.0, AssignCommand( mercenario, Mercenario_caminar( 0, camino ) ) );
+    if( GetIsObjectValid( camino ) )
+        DelayCommand( 2.0, AssignCommand( mercenario, Mercenario_caminar( 0, camino ) ) );
+    else
+        SetLocalInt( mercenario, Mercenario_estaCaminando_VN, TRUE ); // que el censo de la taberna no lo haga irse
+    return mercenario;
 }
 
 //Agrega el ResRef del mercenario contratado a la lista persistente de mercenarios preferidos por 'cliente', y el ResRef de 'mercenario' a la cola de mercenarios acomodados
