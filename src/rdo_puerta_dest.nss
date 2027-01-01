@@ -17,6 +17,11 @@ void main() {
     object oPuerta = OBJECT_SELF, o = GetLastUnlocked();
     if( GetLockKeyRequired( oPuerta ) || !( GetIsPC( o ) || GetIsPC( GetMaster( o ) ) ) )
         return;
+    // (12/2026) puerta sorteada (rdo_puertas): queda destrabada hasta el proximo sorteo
+    if( GetLocalInt( oPuerta, "RDOpuertaEstado" ) > 0 ) {
+        SetLocalInt( oPuerta, "RDOpuertaEstado", 2 );
+        return;
+    }
     SetLocalInt( oPuerta, "RDOsinTrabaHasta", RUTA_ahora() + PUERTA_SIN_TRABA );
     DelayCommand( IntToFloat( PUERTA_SIN_TRABA ) + 1.0, PUERTA_trabar( oPuerta ) );
 }

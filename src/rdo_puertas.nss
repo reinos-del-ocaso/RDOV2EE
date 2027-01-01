@@ -47,6 +47,7 @@ void main()
         if( GetIsTrapped( oPuerta ) )
             SetTrapDisabled( oPuerta );
         AssignCommand( oPuerta, PlayAnimation( ANIMATION_DOOR_OPEN1 ) );
+        SetLocalInt( oPuerta, "RDOpuertaEstado", 1 ); // los scripts de autocierre lo respetan (rdo_ruta_inc)
     }
 
     // las que quedan: cerradas aunque vinieran abiertas de un recorrido anterior
@@ -57,5 +58,8 @@ void main()
             AssignCommand( oCerrada, PlayAnimation( ANIMATION_DOOR_CLOSE ) );
         if( GetLocalInt( oCerrada, "RDOtrabada" ) )
             SetLocked( oCerrada, TRUE );
+        if( GetLocked( oCerrada ) )
+            SetLocalInt( oCerrada, "RDOtrabada", TRUE ); // si la destraban, el proximo sorteo puede volver a trabarla
+        SetLocalInt( oCerrada, "RDOpuertaEstado", GetLocked( oCerrada ) ? 3 : 2 );
     }
 }

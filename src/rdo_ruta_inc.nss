@@ -22,6 +22,12 @@ void RUTA_cerrar( object oPuerta, int bTrabar );
 void RUTA_cerrar( object oPuerta, int bTrabar ) {
     if( RUTA_marcada( GetArea( oPuerta ) ) )
         return;
+    // (12/2026) estado sorteado para este spawn (rdo_puertas): 1 abierta, 2 cerrada, 3 cerrada y trabada
+    int nEstado = GetLocalInt( oPuerta, "RDOpuertaEstado" );
+    if( nEstado == 1 )
+        return;
+    if( nEstado > 0 )
+        bTrabar = ( nEstado == 3 );
     AssignCommand( oPuerta, ActionCloseDoor( oPuerta ) );
     if( bTrabar && RUTA_ahora() >= GetLocalInt( oPuerta, "RDOsinTrabaHasta" ) ) // (12/2026) recién destrabada por un PJ
         DelayCommand( 0.1, SetLocked( oPuerta, TRUE ) );
@@ -70,7 +76,7 @@ void RUTA_marcarArea( object area, int nHasta, object oAntes, object oSigue ) {
             int bPaso = GetIsObjectValid( b ) && ( b == oAntes || b == oSigue );
             if( ( bPaso || !GetLockKeyRequired( o ) ) && !GetLocalInt( o, "RDOrutaNo" ) ) { // (12/2026) RDOrutaNo: resiste Apertura forzada
                 string sAl = GetEventScript( o, EVENT_SCRIPT_DOOR_ON_OPEN );
-                if( !GetIsOpen( o ) || sAl == "sc_closedoor" || sAl == "sc_autolockdoor" )
+                if( GetLocalInt( o, "RDOpuertaEstado" ) != 1 && ( !GetIsOpen( o ) || sAl == "sc_closedoor" || sAl == "sc_autolockdoor" ) )
                     SetLocalInt( o, "RDOrutaCerrar", TRUE );
                 if( GetLocked( o ) ) {
                     SetLocalInt( o, "RDOrutaTrabar", TRUE );
