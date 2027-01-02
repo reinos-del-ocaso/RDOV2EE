@@ -43,7 +43,7 @@ El CR efectivo (`Cr` x (100+`fta`)/100) sube de a 1 por mapa al alejarse de las 
 - Se ajusta el `fta`, no el `Cr` base. Excepciones ya hechas: `bosquedelossu020` (Cr 21) y `area041` (Cr 6).
 - Areas con numero delante del nombre o `fta` -100 (Rashemi, Viento Helado, Brizuela) quedaron fuera.
 
-- Excepcion pedida (1/2027): las catacumbas de Brosna (`brosnacatcomb001..010`) arrancan en CR efectivo 8 y suben de a 2 o 3 por nivel (8, 11, 13, 16, 18), con `fta` positivo desde el segundo.
+- Tratar de no poner `fta` positivo: el `Cr` base es el techo. Ej.: catacumbas de Brosna (`brosnacatcomb001..010`) 8, 9, 10, 11 y 12 de la entrada al fondo (1/2027).
 
 ### Caminos entre ciudades (`RDOcamino`)
 
