@@ -1,13 +1,13 @@
-# Arreglos de criaturas (rs_ade.nss) - generado de 73255d5c
+# Arreglos de criaturas (rs_ade.nss) - generado de 3e0fc959
 
 Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ver references/rs-sge.md.
 
 | funcion | linea | CRs activos | n | usada por |
 |---|---|---|---|---|
 | `ADE_Aberrations_Azotamentes_get` | 23 | 7,17 | 2 | rs_ade |
-| `ADE_Aberrations_Beholder_getVariado` | 35 | 1,13 | 2 | rs_ade, rs_fge_inc |
+| `ADE_Aberrations_Beholder_getVariado` | 35 | 1,13 | 2 | rs_ade, rs_fge_inc, sgekarak |
 | `ADE_Aberrations_Drana_get` | 47 | 7 | 2 | rs_ade |
-| `ADE_Aberrations_Underground_getVariado` | 59 | 5,8,10,14 | 4 | rs_ade, rs_fge_inc, sgebenzormine |
+| `ADE_Aberrations_Underground_getVariado` | 59 | 5,8,10,14 | 4 | rs_ade, rs_fge_inc, sgebenzormine, sgekarak, sgekarakfalla |
 | `ADE_Animales_Alimanias_getVariado` | 79 | 1,4,7 | 4 | rs_ade, rs_fge_inc, sgebensewer, sgeoristmo |
 | `ADE_Animales_Ratas_getVariado` | 94 | 1 | 4 | rs_ade, sgesaltyrats |
 | `ADE_Animales_AveDiurna_getVariado` | 108 | 3,12 | 2 | rs_ade, rs_fge_inc, sgeoristmo, sgetrommbru, sgetrommfhe, sgetrommhif |
@@ -34,26 +34,26 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Bestias_Under_getVariado` | 542 | 6,7,12,14,15 | 5 | rs_ade, rs_fge_inc |
 | `ADE_Cambiaformas_Aranea_get` | 560 | 3 | 1 | rs_ade |
 | `ADE_Cambiaformas_Barg_get` | 571 | 3,5 | 2 | rs_ade |
-| `ADE_Cienos_getVariado` | 586 | 4,5,6 | 3 | rs_ade, rs_fge_inc, sgebensewer |
+| `ADE_Cienos_getVariado` | 586 | 4,5,6 | 3 | rs_ade, rs_fge_inc, sgebensewer, sgekarak, sgekarakfalla |
 | `ADE_Animated_Mixed1_getVariado` | 607 | 1,2,3 | 13 | rs_ade, sgebenhechi |
 | `ADE_Scare_Crow_get` | 630 | 1 | 1 | rs_ade |
 | `ADE_Golem_Arcilla_getVariado` | 641 | 10 | 1 | rs_ade |
 | `ADE_Golem_Emeral_getVariado` | 652 | 12 | 1 | rs_ade |
 | `ADE_Golem_Flesh_getVariado` | 663 | 7 | 1 | rs_ade |
-| `ADE_Golem_Iron_getVariado` | 674 | 13 | 1 | rs_ade |
-| `ADE_Golem_Stone_getVariado` | 685 | 11,16 | 2 | rs_ade |
+| `ADE_Golem_Iron_getVariado` | 674 | 13 | 1 | rs_ade, sgekarak |
+| `ADE_Golem_Stone_getVariado` | 685 | 11,16 | 2 | rs_ade, sgekarak |
 | `ADE_Golem_Ruby_getVariado` | 697 | 11 | 1 | rs_ade |
-| `ADE_Golem_Guard_getVariado` | 708 | 8,10 | 2 | rs_ade |
+| `ADE_Golem_Guard_getVariado` | 708 | 8,10 | 2 | rs_ade, sgekarak |
 | `ADE_Elemental_Air_getVariado` | 723 | 2,3,5 | 3 | rs_ade |
 | `ADE_Elemental_Other_getVariado` | 736 | 5,7 | 2 | rs_ade |
-| `ADE_Elemental_Earth_getVariado` | 748 | 2,3,5,7,9,11 | 6 | rs_ade |
-| `ADE_Elemental_Fire_getVariado` | 764 | 2,3,5,7,9,11 | 6 | rs_ade |
+| `ADE_Elemental_Earth_getVariado` | 748 | 2,3,5,7,9,11 | 6 | rs_ade, sgekarakfalla |
+| `ADE_Elemental_Fire_getVariado` | 764 | 2,3,5,7,9,11 | 6 | rs_ade, sgekarakfalla |
 | `ADE_Elemental_Water_getVariado` | 780 | 2,3,5,7,9,11,20,22,23,24,25 | 11 | rs_ade, sgebenshillsman |
 | `ADE_Elemental_Cyclone_getVariado` | 800 | 20,22,23,24,25 | 5 | rs_ade |
 | `ADE_Paraelemental_Cieno_getVariado` | 815 | 1,5,7,9,11 | 5 | rs_ade |
 | `ADE_Paraelemental_Hielo_getVariado` | 830 | 1,3,5,7,9,11 | 6 | rs_ade |
 | `ADE_Paraelemental_Humo_getVariado` | 846 | 1,3,5,7,9,11 | 6 | rs_ade |
-| `ADE_Paraelemental_Magma_getVariado` | 863 | 1,3,5,7,9,11 | 6 | rs_ade |
+| `ADE_Paraelemental_Magma_getVariado` | 863 | 1,3,5,7,9,11 | 6 | rs_ade, sgekarakfalla |
 | `ADE_Giant_Ettin_getVariado` | 896 | 6,7,8,9,10,11,12,13,14,16,18 | 15 | rs_ade, rs_fge_inc, sgetrommbru, sgetrommhif |
 | `ADE_Giant_Frost_get` | 920 | 9,11,20 | 3 | rs_ade |
 | `ADE_Giant_Fire_get` | 933 | 10 | 2 | rs_ade |
@@ -134,7 +134,7 @@ Formato DMD: `CCC,T,DDD,EEE,????????,resref` (CR declarado, tipo M/S/L, ...). Ve
 | `ADE_Planar_MefitW_getVariado` | 2394 | 3 | 2 | rs_ade, sgebenshillsman |
 | `ADE_Planar_Rak_getVariado` | 2406 | 9 | 2 | rs_ade |
 | `ADE_Planar_Slaad_get` | 2418 | 7,8,9,10,13 | 5 | rs_ade |
-| `ADE_Planar_Xorn_getVariado` | 2433 | 8 | 1 | rs_ade |
+| `ADE_Planar_Xorn_getVariado` | 2433 | 8 | 1 | rs_ade, sgekarakfalla |
 | `ADE_Plantas_getVariado` | 2444 | 3,5,8,11,13,16,18,20,22,24 | 10 | rs_ade, rs_fge_inc |
 | `ADE_Pantas_VPygmy_get` | 2464 | 5,7 | 3 | rs_ade, sgebenshillsman |
 | `ADE_Miscelaneo1_getVariado` | 2482 | 3,4,5,6,7,8 | 10 | rs_ade |

@@ -1,4 +1,4 @@
-# Indice de `rs` (generado de 73255d5c; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de 3e0fc959; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rs_ade.nss (3248 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
@@ -457,6 +457,9 @@ incluye: rs_dmc_inc
 incluye: rs_dmc_inc
 - L3 `void main()`
 
+## rs_fge_dominado.nss (6 lineas)
+- L2 `void main()`
+
 ## rs_fge_henchname.nss (15 lineas)
 _on Creature generated handler que renombra a la criatura | pakage: RandomSpawn - funciones genaradoras encuentro - onCreatureGeneratedHL renombrador de criaturas | author: Inquisidor | Descripcion: como todo script que haya sido subscripto a la lista de handle_
 incluye: vnnpc_inc
@@ -551,7 +554,7 @@ incluye: rs_sgetools, rs_ade, handlerslist
 - L1346 `void FGE_Iglesia_Malar(struct RS_DatosSGE datosSGE)`
 consts: FGE_BANDIDOS_PROB_CASTER
 
-## rs_inc.nss (138 lineas)
+## rs_inc.nss (139 lineas)
 _Package: RandomSpawn - include (very coupled) | Author: Inquisidor | Version: 0.1 | Descripcon: nombres de variables locales usadas por el RandomSpawn_
 incluye: handlerslist, npc_inc, mercenario_itf, ips_basic_inc, rs_itf, rs_vagar_inc
 - L18 `void RS_onPcSuccessfullyRest(object sujeto)`

@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de 73255d5c; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 3e0fc959; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools
@@ -192,7 +192,7 @@ incluye: qst_inc
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_cul_inc.nss (952 lineas)
+## qst_cul_inc.nss (960 lineas)
 incluye: rdo_lugar_inc
 - L33 `object CUL_infierno()`
 - L37 `int CUL_ocupado()`
@@ -208,7 +208,7 @@ incluye: rdo_lugar_inc
 - L131 `void CUL_liberarZona(object area, string sId)`
 - L136 `void CUL_explotar(object area)`
 - L157 `void CUL_fallar(object area, object culpable)`
-- L187 `void CUL_portalFuera(object area, location c, int nNivel, object oSolo)`
+- L187 `void CUL_portalFuera(object area, location c, int nNivel, object oSolo, object oLector = OBJECT_INVALID)`
 - L196 `void CUL_completar(object area)`
 - L224 `void CUL_demonio(object area)`
 - L240 `void CUL_rayo(object area, int nPaso)`
@@ -236,12 +236,12 @@ incluye: rdo_lugar_inc
 - L728 `void CUL_infExpulsar(object h)`
 - L739 `void CUL_infPulso(string sId)`
 - L801 `void CUL_entrar(object pc, location c)`
-- L811 `void CUL_arrastrar(object area, location lPortal, int nNivel, object oSolo)`
-- L858 `int CUL_entiende(object amu, object pc)`
-- L863 `void CUL_examinar(object pc, object amu)`
-- L882 `void CUL_leer(object pc, object amu)`
-- L909 `void CUL_clerigo(object pc, object clerigo)`
-- L924 `void CUL_latido(object pc)`
+- L811 `void CUL_arrastrar(object area, location lPortal, int nNivel, object oSolo, object oLector = OBJECT_INVALID)`
+- L866 `int CUL_entiende(object amu, object pc)`
+- L871 `void CUL_examinar(object pc, object amu)`
+- L890 `void CUL_leer(object pc, object amu)`
+- L917 `void CUL_clerigo(object pc, object clerigo)`
+- L932 `void CUL_latido(object pc)`
 consts: CUL_PROB, CUL_ENFRIA, CUL_FALLA, CUL_RADIO, CUL_VER, CUL_ESPERA, CUL_PLAZO_RITUAL, CUL_RAPIDA, CUL_SIGUE, CUL_PLAZO, CUL_DB, CUL_AREA, CUL_DESNIVEL, CUL_LIMITE
 
 ## qst_cul_leer.nss (6 lineas)
@@ -629,52 +629,52 @@ incluye: tablon_inc
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_nino_inc.nss (920 lineas)
-incluye: rdo_vision_inc
-- L35 `int NIN_nivelGrupo(object pc)`
-- L47 `void NIN_tabla()`
-- L53 `int NIN_enfriado(object pc)`
-- L68 `void NIN_enfriar(object m)`
-- L78 `void NIN_onDescanso(object pc)`
-- L97 `int NIN_esSegura(object a)`
-- L103 `object NIN_ciudadCercana(object origen)`
-- L126 `int NIN_esMiembro(object nino, object m)`
-- L131 `void NIN_anotar(object nino, object m)`
-- L142 `int NIN_tieneEfecto(object m, int nTipo)`
-- L153 `int NIN_veVerdad(object m)`
-- L159 `int NIN_areaApta(object area, object pc, int bDbg)`
-- L180 `void NIN_restaurarArea(object area, int bSpawn)`
-- L206 `int NIN_esNina(object nino)`
-- L212 `string NIN_ref(object nino, int bMay = FALSE)`
-- L221 `string NIN_historia(int n, object nino)`
-- L238 `string NIN_llanto()`
-- L248 `string NIN_pregunta(int n)`
-- L255 `string NIN_negativa(int n, object nino)`
-- L265 `int NIN_visto(object nino)`
-- L277 `void NIN_avisarArea(object area, string sMsg)`
-- L287 `void NIN_avisarMiembros(object nino, string sChat, string sFlot)`
-- L300 `void NIN_terminar(object nino, int bDestruir)`
-- L324 `void NIN_gritoFinal(object nino)`
-- L330 `void NIN_llegar(object nino)`
-- L355 `void NIN_limpiarDemonio(object area, string sId)`
-- L365 `int NIN_revelar(object nino, string sFrase)`
-- L380 `void NIN_aparecerDemonio(object nino)`
-- L440 `void NIN_transformar(object nino, string sFrase)`
-- L451 `void NIN_onMuerteCriatura(object criatura, object m)`
-- L468 `int NIN_onTeleport(object pc)`
-- L482 `int NIN_ocupado(object nino, object pc)`
-- L489 `void NIN_abrir(object pc, object nino)`
-- L530 `void NIN_aceptar(object pc, object nino)`
-- L549 `void NIN_rechazar(object pc, object nino)`
-- L562 `void NIN_preguntar(object pc, object nino)`
-- L579 `void NIN_onNui(object pc, object nino, string sElem)`
-- L599 `void NIN_hablar(object pc, object nino)`
-- L621 `void NIN_senales(object nino)`
-- L660 `object NIN_heredero(object nino)`
-- L677 `void NIN_pulso(string sId)`
-- L785 `void NIN_onMuerteNino(object nino)`
-- L797 `object NIN_crear(object area, object pc, int nDist, int bDbg)`
-- L867 `void NIN_onEnter(object area, object pc)`
+## qst_nino_inc.nss (921 lineas)
+incluye: rdo_arma_nom_inc, rdo_vision_inc
+- L36 `int NIN_nivelGrupo(object pc)`
+- L48 `void NIN_tabla()`
+- L54 `int NIN_enfriado(object pc)`
+- L69 `void NIN_enfriar(object m)`
+- L79 `void NIN_onDescanso(object pc)`
+- L98 `int NIN_esSegura(object a)`
+- L104 `object NIN_ciudadCercana(object origen)`
+- L127 `int NIN_esMiembro(object nino, object m)`
+- L132 `void NIN_anotar(object nino, object m)`
+- L143 `int NIN_tieneEfecto(object m, int nTipo)`
+- L154 `int NIN_veVerdad(object m)`
+- L160 `int NIN_areaApta(object area, object pc, int bDbg)`
+- L181 `void NIN_restaurarArea(object area, int bSpawn)`
+- L207 `int NIN_esNina(object nino)`
+- L213 `string NIN_ref(object nino, int bMay = FALSE)`
+- L222 `string NIN_historia(int n, object nino)`
+- L239 `string NIN_llanto()`
+- L249 `string NIN_pregunta(int n)`
+- L256 `string NIN_negativa(int n, object nino)`
+- L266 `int NIN_visto(object nino)`
+- L278 `void NIN_avisarArea(object area, string sMsg)`
+- L288 `void NIN_avisarMiembros(object nino, string sChat, string sFlot)`
+- L301 `void NIN_terminar(object nino, int bDestruir)`
+- L325 `void NIN_gritoFinal(object nino)`
+- L331 `void NIN_llegar(object nino)`
+- L356 `void NIN_limpiarDemonio(object area, string sId)`
+- L366 `int NIN_revelar(object nino, string sFrase)`
+- L381 `void NIN_aparecerDemonio(object nino)`
+- L441 `void NIN_transformar(object nino, string sFrase)`
+- L452 `void NIN_onMuerteCriatura(object criatura, object m)`
+- L469 `int NIN_onTeleport(object pc)`
+- L483 `int NIN_ocupado(object nino, object pc)`
+- L490 `void NIN_abrir(object pc, object nino)`
+- L531 `void NIN_aceptar(object pc, object nino)`
+- L550 `void NIN_rechazar(object pc, object nino)`
+- L563 `void NIN_preguntar(object pc, object nino)`
+- L580 `void NIN_onNui(object pc, object nino, string sElem)`
+- L600 `void NIN_hablar(object pc, object nino)`
+- L622 `void NIN_senales(object nino)`
+- L661 `object NIN_heredero(object nino)`
+- L678 `void NIN_pulso(string sId)`
+- L786 `void NIN_onMuerteNino(object nino)`
+- L798 `object NIN_crear(object area, object pc, int nDist, int bDbg)`
+- L868 `void NIN_onEnter(object area, object pc)`
 consts: NIN_XP_MIN_TRANS, NIN_PROB, NIN_PROB_DEMONIO, NIN_XP_POR_MAPA, NIN_DIST_MIN, NIN_DIST_REVELA, NIN_SEG_MAPA, NIN_SEG_TRANSFORMA, NIN_SEG_DEMONIO, NIN_DIST_MAX, NIN_ENFRIA_EXITO, NIN_DIST_HUIDA, NIN_PULSO, NIN_HP_REVELA, NIN_SPELL_DETECTAR_MAL, NIN_FASE_LLAMA, NIN_FASE_LLEVA, NIN_FASE_SOLO, NIN_AREAS_SEGURAS
 
 ## qst_nino_muerte.nss (6 lineas)
@@ -689,7 +689,7 @@ incluye: rs_onenter
 incluye: qst_inc
 - L3 `void main()`
 
-## qst_nui.nss (39 lineas)
+## qst_nui.nss (41 lineas)
 incluye: rdo_rehpide_inc, tablon_inc, arn_inc, rdo_nom_ui, ips_examen_inc, guardia_inc, grm_inc, kpb_nui_inc, forja_inc, rdo_nomileg_inc, rdo_dios_inc, rdo_rehacer_inc, sub_inc, rdo_huella_inc
 - L16 `void main()`
 

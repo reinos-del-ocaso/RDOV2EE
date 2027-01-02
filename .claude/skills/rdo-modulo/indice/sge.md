@@ -1,4 +1,4 @@
-# Indice de `sge` (generado de 73255d5c; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `sge` (generado de 3e0fc959; regenerar: `python3 -I scripts/rdo.py indice`)
 
 Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados | lineas
 
@@ -54,7 +54,7 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgecienagas`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | - | 16l
 - `sgecolinas`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: SG | - | 15l
 - `sgecostabenzor`: Costa de Benzor x4; Costa de Ornal x3 | - | 40l
-- `sgecriptas`: Criptas | Demon_Abisai_get, NPC_Bandits_get, NPC_Gypsy_getCaster, NPC_Gypsy_getMelee, Undead_Bodak_getVariado, Undead_Momias_get, Undead_Tumulo_getMelee, Undead_Zombi_getMelee | 60l
+- `sgecriptas`: Criptas | Demon_Abisai_get, NPC_Bandits_get, NPC_Gypsy_getCaster, NPC_Gypsy_getMelee, Undead_Bodak_getVariado, Undead_Momias_get, Undead_Tumulo_getMelee, Undead_Zombi_getMelee | 62l
 - `sgecryptboss`: Script Generador de Encuentros | template author: Inquisidor | script name: sgeCryptBoss | | Planar_Demon_get, Planar_Devil_get | 18l
 - `sgedemonios`: Author: Claude para Reinos del Ocaso (12/2026) | Descripcion: encuentro de demonios (tanar | Planar_Demon_get | 16l
 - `sgedesierto`: Script Generador de Encuentros - COMPUESTO | template author: Inquisidor | script name: sg | - | 15l
@@ -107,6 +107,8 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgehubarbtribe`: Human Barbarian Tribes exclusivamente | - | 18l
 - `sgehumanbandit`: Human Bandit Lairs exclusivamente | - | 18l
 - `sgeiglesiamalar`:  | - | 6l
+- `sgekarak`: Script Generador de Encuentros | script name: sgekarak | areas: ciudad de Karak Kadrim (to | Aberrations_Beholder_getVariado, Aberrations_Underground_getVariado, Cienos_getVariado, Golem_Guard_getVariado, Golem_Iron_getVariado, Golem_Stone_getVariado | 39l
+- `sgekarakfalla`: Script Generador de Encuentros | script name: sgekarakfalla | areas: cavernas de la falla  | Aberrations_Underground_getVariado, Cienos_getVariado, Elemental_Earth_getVariado, Elemental_Fire_getVariado, Paraelemental_Magma_getVariado, Planar_Xorn_getVariado | 46l
 - `sgekobold1`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | - | 19l
 - `sgekoboldlair`: Encalves Kobold Exclusivamente | - | 22l
 - `sgekorrandunes1`: Desierto del Sur, Korran Dunes 1 | - | 33l

@@ -43,7 +43,8 @@ El CR efectivo (`Cr` x (100+`fta`)/100) sube de a 1 por mapa al alejarse de las 
 - Se ajusta el `fta`, no el `Cr` base. Excepciones ya hechas: `bosquedelossu020` (Cr 21) y `area041` (Cr 6).
 - Areas con numero delante del nombre o `fta` -100 (Rashemi, Viento Helado, Brizuela) quedaron fuera.
 
-- Karak Kadrim (1/2027): `karakk004` 8, `karakk003` 9, `karakk0` 10, `karakk001` 11, `karakk002`/`kkbank`/`templomoradinydu` 12, `kkjail` 13; Salas del Descanso `kktombs001..003` 13, 14 y 15; falla `kkabyss001..018` 12 a 14 (+1 cada dos mapas; sin SGE todavia). Si el base no alcanza, subir el `Cr` base en vez de usar `fta` positivo.
+- Karak Kadrim (1/2027): `karakk004` 8, `karakk003` 9, `karakk0` 10, `karakk001` 11, `karakk002`/`kkbank`/`templomoradinydu` 12, `kkjail` 13; Salas del Descanso `kktombs001..003` 13, 14 y 15; falla `kkabyss001..018` 12 a 14 (+1 cada dos mapas). Si el base no alcanza, subir el `Cr` base en vez de usar `fta` positivo.
+- SGE de Karak Kadrim (`karak_sge_inc`): `sgekarak` (ciudad, 8 mapas) y `sgekarakfalla` (18 cavernas). `KK_salidaCercana` mira la transicion a menos de 30 m (Salas del Descanso: muertos; bocas de la falla: fauna; mazmorras: enanos cautivos). Los siervos llevan "(dominado)" (`rs_fge_dominado` por `onCreatureGeneratedHL`). En la falla se decide ademas por el nombre del area (Lava, cristales, Asentamiento). Pedido: sin drañas, drow, azotamentes (rivales de los contempladores) ni arañas/alimañas (`sgecriptas` salta DungeonCity en `kktombs*`).
 - Tratar de no poner `fta` positivo: el `Cr` base es el techo. Ej.: catacumbas de Brosna (`brosnacatcomb001..010`) 8, 9, 10, 11 y 12 de la entrada al fondo (1/2027).
 
 ### Caminos entre ciudades (`RDOcamino`)
