@@ -513,6 +513,53 @@ void BEH_rayo( int r, object o ) {
     ApplyEffectToObject( DURATION_TYPE_TEMPORARY, TagEffect( e, "RDOrayo" ), o, fDura );
 }
 
+// danio medio de la mordida por asalto contra o con el ojo abierto (sin la armadura magica, que el cono apaga)
+float BEH_mordida( object o ) {
+    int i, ac = GetAC( o );
+    for( i = 0; i < INVENTORY_SLOT_CWEAPON_L; i++ ) {
+        object item = GetItemInSlot( i, o );
+        if( !GetIsObjectValid( item ) || !IPS_Item_getIsAdept( item ) )
+            continue;
+        itemproperty p = GetFirstItemProperty( item );
+        while( GetIsItemPropertyValid( p ) ) {
+            if( GetItemPropertyType( p ) == ITEM_PROPERTY_AC_BONUS )
+                ac -= GetItemPropertyCostTableValue( p );
+            p = GetNextItemProperty( item );
+        }
+    }
+    // ataque base, Fuerza y -1 por tamanio grande; dos golpes (el segundo a -5) de 5 de danio medio
+    int ab = GetBaseAttackBonus( OBJECT_SELF ) + GetAbilityModifier( ABILITY_STRENGTH ) - 1, n;
+    float f = 0.0;
+    for( n = 0; n < 2; n++ ) {
+        int p = 21 + ab - 5 * n - ac;
+        p = p < 1 ? 1 : p > 19 ? 19 : p;
+        f += p * 5 / 20.0;
+    }
+    return f;
+}
+
+// si o es el unico que queda: lo remata a mordidas (ojo abierto) o a rayos?
+int BEH_remataMordiendo( object o, int nRayos ) {
+    int n, nVivos = 0;
+    for( n = 1; n <= 8; n++ ) {
+        object x = IA_enemigo( n );
+        if( !GetIsObjectValid( x ) || GetDistanceToObject( x ) > BEH_ALCANCE )
+            break;
+        if( !GetIsDead( x ) )
+            nVivos++;
+    }
+    if( nVivos != 1 )
+        return TRUE; // hay mas: decide la cuenta de siempre
+    float fMorder = IntToFloat( GetCurrentHitPoints( o ) ) / BEH_mordida( o ); // asaltos
+    if( nRayos <= 0 )
+        return TRUE; // los rayos no le hacen nada
+    int bLanzador = GetLevelByClass( CLASS_TYPE_WIZARD, o ) + GetLevelByClass( CLASS_TYPE_SORCERER, o ) +
+                    GetLevelByClass( CLASS_TYPE_CLERIC, o ) + GetLevelByClass( CLASS_TYPE_DRUID, o ) +
+                    GetLevelByClass( CLASS_TYPE_BARD, o ) >= GetHitDice( o ) / 2;
+    // contra un lanzador vale la pena tardar algo mas con tal de que no lance
+    return bLanzador && fMorder <= 4.0;
+}
+
 void BEH_disparar( int bMorder ) {
     if( GetIsDead( OBJECT_SELF ) || !GetCommandable() )
         return;
@@ -538,6 +585,8 @@ void BEH_disparar( int bMorder ) {
     string p = "RDObc_";
     int nCerrado = BEH_planear( fFrente, FALSE, p );
     int bOjo = nCono > 0 && BEH_planear( fOjo, TRUE, "RDObo_" ) + nCono > nCerrado;
+    if( bOjo )
+        bOjo = BEH_remataMordiendo( oOjo, nCerrado ); // a un blindado que no puede morder, a rayos
     if( bOjo ) {
         p = "RDObo_";
         fMira = fOjo;
