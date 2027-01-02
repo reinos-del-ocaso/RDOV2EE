@@ -1,4 +1,4 @@
-// rdo_cono_fin - (1/2027) Repone los objetos que apago rdo_cono. Corre solo a los 6 s y desde fugue.nss con
+// rdo_cono_fin - (1/2027) Repone los objetos que apago rdo_cono. Corre al vencer, desde el beholder (salio del cono) y desde fugue.nss con
 // "RDOconoYa" (repone ya). Si se desconecto, lo hace IPS_Pj_onWorldEnter.
 #include "IPS_inc"
 #include "rdo_cono_inc"

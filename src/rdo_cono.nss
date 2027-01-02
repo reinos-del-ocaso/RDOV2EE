@@ -1,4 +1,4 @@
-// rdo_cono - (1/2027) Cono antimagia (ojo central del beholder) sobre OBJECT_SELF, 6 segundos: saca los efectos
+// rdo_cono - (1/2027) Cono antimagia (ojo central del beholder) sobre OBJECT_SELF, se renueva cada 2 s: saca los efectos
 // magicos (buenos y malos), apaga las propiedades IPS de sus objetos y le deja fallo de conjuros 100% (x2_inc_spellhook
 // ademas corta lo que salga de objetos). Lo repone rdo_cono_fin.
 #include "IPS_inc"
@@ -42,6 +42,6 @@ void main() {
         item = GetNextItemInInventory( o );
     }
     ApplyEffectToObject( DURATION_TYPE_TEMPORARY,
-                         TagEffect( SupernaturalEffect( EffectSpellFailure( 100 ) ), "RDOcono" ), o, 5.8 );
-    AssignCommand( GetModule(), DelayCommand( 6.0, ExecuteScript( "rdo_cono_fin", o ) ) );
+                         TagEffect( SupernaturalEffect( EffectSpellFailure( 100 ) ), "RDOcono" ), o, 2.6 );
+    AssignCommand( GetModule(), DelayCommand( 2.7, ExecuteScript( "rdo_cono_fin", o ) ) );
 }

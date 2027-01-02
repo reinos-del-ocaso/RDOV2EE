@@ -1,8 +1,9 @@
 // rdo_ia_beholder - (1/2027) Combate del beholder (la pone rdo_ia_perfil). Para la IA es un cuerpo a cuerpo sin
 // aptitudes: los rayos y el ojo central los hace este script (las aptitudes de la ficha quedan para los shifters).
 // Por asalto:
-//   vuelo  : si desde otro punto (hasta 12 m) puede tirar bastante mas, vuela ahi; ese asalto no muerde
-//   ojo    : abre el ojo si lo que anula adelante vale mas que los rayos que podria tirar ahi
+//   vuelo  : si desde otro punto (hasta 12 m) puede tirar MAS rayos, vuela ahi (a igualdad manda el valor); no muerde
+//   ojo    : se decide una vez cada 6 s (le sirve o no). Abierto es un ESTADO: cada 2 s se mira quien esta en el cono
+//            hacia donde el beholder mira en ese momento; el grupo puede girarlo y aprovecharlo
 //   rayos  : los diez de 3.5, cada uno una vez, hasta 3 por lado (adelante, atras y costados); CD 10 + DG/2 + Car
 //   mordida: al blanco que elige la IA comun
 #include "rdo_ia_inc"
@@ -132,17 +133,20 @@ int BEH_juntar() {
         object o = IA_enemigo( n );
         if( !GetIsObjectValid( o ) || GetDistanceToObject( o ) > BEH_ALCANCE )
             break;
-        if( GetIsDead( o ) || BEH_tag( o, "RDOcono" ) ) // bajo un cono antimagia no le entra ningun rayo
+        if( GetIsDead( o ) ) // los que estan bajo el cono cuentan: si cierra el ojo se les puede tirar
             continue;
         string k = IntToString( c );
         SetLocalObject( OBJECT_SELF, "RDObo" + k, o );
-        int nEstado = BEH_estado( o ), nTope = 0;
+        int nEstado = BEH_estado( o ), nTope = 0, nSirven = 0;
         for( r = 0; r < 10; r++ ) {
             int v = BEH_valor( r, o, nEstado );
             SetLocalInt( OBJECT_SELF, "RDObv" + k + "_" + IntToString( r ), v );
             if( v > nTope )
                 nTope = v;
+            if( v > 0 )
+                nSirven |= 1 << r;
         }
+        SetLocalInt( OBJECT_SELF, "RDObk" + k, nSirven );
         SetLocalInt( OBJECT_SELF, "RDObm" + k, nTope );
         c++;
     }
@@ -208,8 +212,8 @@ int BEH_planear( float fMira, int bOjo, string p ) {
     return nTotal;
 }
 
-// cuanto gana anulando la magia de o, en puntos de golpe
-int BEH_antimagia( object o ) {
+// lo que le anula mientras el ojo siga abierto: conjuros y objetos
+int BEH_sostenido( object o ) {
     int hp = GetMaxHitPoints( o ), nHD = GetHitDice( o ), i;
     if( nHD < 1 )
         return 0;
@@ -224,7 +228,15 @@ int BEH_antimagia( object o ) {
     for( i = 0; i < INVENTORY_SLOT_CWEAPON_L; i++ )
         nOro += GetGoldPieceValue( GetItemInSlot( i, o ) );
     int nPct = nOro / ( nHD * 10 );
-    v += hp * ( nPct > 100 ? 100 : nPct ) * 8 / 1000;
+    return v + hp * ( nPct > 100 ? 100 : nPct ) * 8 / 1000;
+}
+
+// cuanto gana anulando la magia de o, en puntos de golpe
+int BEH_antimagia( object o ) {
+    // ya esta en el cono: sus objetos apagados no valen oro, se usa lo anotado al entrar
+    if( BEH_tag( o, "RDOcono" ) )
+        return GetLocalInt( o, "RDOconoV" );
+    int v = BEH_sostenido( o ), hp = GetMaxHitPoints( o );
     // potenciadores que pierde
     int nBuffs = 0, nAnt = -1;
     effect e = GetFirstEffect( o );
@@ -262,10 +274,63 @@ int BEH_valorCono( float fMira ) {
     return v;
 }
 
-void BEH_ojo( float fMira ) {
+// saca a o del cono ya, sin esperar a que venza
+void BEH_soltar( object o ) {
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectTag( e ) == "RDOcono" )
+            RemoveEffect( o, e );
+        e = GetNextEffect( o );
+    }
+    DeleteLocalObject( o, "RDOconoDe" );
+    SetLocalInt( o, "RDOconoYa", TRUE );
+    ExecuteScript( "rdo_cono_fin", o );
+}
+
+// quien entra al cono (hacia donde mira AHORA) queda anulado; quien sale, o si cerro el ojo, se recupera
+void BEH_revisar() {
+    int n, bAbierto = GetLocalInt( OBJECT_SELF, "RDOojo" ) && !GetIsDead( OBJECT_SELF );
+    float fMira = GetFacing( OBJECT_SELF );
+    for( n = 1; n <= 40; n++ ) {
+        object o = GetNearestObject( OBJECT_TYPE_CREATURE, OBJECT_SELF, n );
+        if( !GetIsObjectValid( o ) || GetDistanceToObject( o ) > BEH_ALCANCE + 15.0 )
+            break;
+        if( bAbierto && !GetIsDead( o ) && !GetIsDM( o ) && ( GetIsPC( o ) || !GetPlotFlag( o ) ) &&
+            BEH_enCono( fMira, o ) && LineOfSightObject( OBJECT_SELF, o ) ) {
+            if( !BEH_tag( o, "RDOcono" ) ) {
+                SetLocalInt( o, "RDOconoV", BEH_sostenido( o ) );
+                if( GetIsPC( o ) )
+                    FloatingTextStringOnCreature( "El ojo central del beholder anula tu magia.", o, FALSE );
+            }
+            SetLocalObject( o, "RDOconoDe", OBJECT_SELF );
+            ExecuteScript( "rdo_cono", o );
+        } else if( BEH_tag( o, "RDOcono" ) && GetLocalObject( o, "RDOconoDe" ) == OBJECT_SELF )
+            BEH_soltar( o );
+    }
+}
+
+void BEH_latido( int nGen ) {
+    if( nGen != GetLocalInt( OBJECT_SELF, "RDOojoGen" ) )
+        return;
+    int nQueda = GetLocalInt( OBJECT_SELF, "RDOojoT" ) - 1; // sin nueva decision en 12 s se cierra solo
+    SetLocalInt( OBJECT_SELF, "RDOojoT", nQueda );
+    if( nQueda <= 0 || GetIsDead( OBJECT_SELF ) )
+        DeleteLocalInt( OBJECT_SELF, "RDOojo" );
+    BEH_revisar();
+    if( GetLocalInt( OBJECT_SELF, "RDOojo" ) )
+        DelayCommand( 2.0, BEH_latido( nGen ) );
+}
+
+void BEH_abrir() {
+    if( GetIsDead( OBJECT_SELF ) )
+        return;
+    SetLocalInt( OBJECT_SELF, "RDOojoT", 6 );
+    if( GetLocalInt( OBJECT_SELF, "RDOojo" ) ) {
+        BEH_revisar();
+        return;
+    }
     int n;
-    string sMsg = "El beholder abre su ojo central, anulando la magia.";
-    location l = GetLocation( OBJECT_SELF );
+    float fMira = GetFacing( OBJECT_SELF );
     vector a = GetPosition( OBJECT_SELF );
     for( n = 0; n < 9; n++ ) { // el cono que se ve
         vector v = a + AngleToVector( fMira + ( n % 3 - 1 ) * 30.0 ) * ( 5.0 + ( n / 3 ) * 6.0 );
@@ -277,10 +342,20 @@ void BEH_ojo( float fMira ) {
         if( !GetIsObjectValid( o ) || GetDistanceToObject( o ) > BEH_ALCANCE )
             break;
         if( GetIsPC( o ) )
-            FloatingTextStringOnCreature( sMsg, o, FALSE );
-        if( !GetIsDead( o ) && !GetIsDM( o ) && ( GetIsPC( o ) || !GetPlotFlag( o ) ) && BEH_enCono( fMira, o ) && LineOfSightObject( OBJECT_SELF, o ) )
-            ExecuteScript( "rdo_cono", o );
+            FloatingTextStringOnCreature( "El beholder abre su ojo central.", o, FALSE );
     }
+    SetLocalInt( OBJECT_SELF, "RDOojo", TRUE );
+    int nGen = GetLocalInt( OBJECT_SELF, "RDOojoGen" ) + 1;
+    SetLocalInt( OBJECT_SELF, "RDOojoGen", nGen );
+    BEH_latido( nGen );
+}
+
+void BEH_cerrar() {
+    if( !GetLocalInt( OBJECT_SELF, "RDOojo" ) )
+        return;
+    DeleteLocalInt( OBJECT_SELF, "RDOojo" );
+    SetLocalInt( OBJECT_SELF, "RDOojoGen", GetLocalInt( OBJECT_SELF, "RDOojoGen" ) + 1 );
+    BEH_revisar();
 }
 
 void BEH_rayo( int r, object o ) {
@@ -341,6 +416,7 @@ void BEH_disparar( int bMorder ) {
         return;
     vector a = GetPosition( OBJECT_SELF );
     float fFrente = BEH_rumbo( a, o ), fOjo = fFrente, fMira = fFrente;
+    object oOjo = o;
     // adonde apuntaria el ojo: donde mas magia anula
     int n, nCono = 0;
     for( n = 1; n <= 5; n++ ) {
@@ -351,6 +427,7 @@ void BEH_disparar( int bMorder ) {
         if( v > nCono ) {
             nCono = v;
             fOjo = BEH_rumbo( a, x );
+            oOjo = x;
         }
     }
     string p = "RDObc_";
@@ -359,7 +436,10 @@ void BEH_disparar( int bMorder ) {
     if( bOjo ) {
         p = "RDObo_";
         fMira = fOjo;
-    }
+        o = oOjo; // muerde hacia donde apunta el ojo: si no, al atacar giraria el cono
+        SetLocalObject( OBJECT_SELF, "RDOojoA", o );
+    } else
+        BEH_cerrar(); // antes de los rayos: los que estaban anulados vuelven a ser blanco
     ClearAllActions();
     SetFacing( fMira );
     ActionPlayAnimation( ANIMATION_LOOPING_CONJURE1, 1.0, 1.0 );
@@ -368,7 +448,7 @@ void BEH_disparar( int bMorder ) {
     SetLocalInt( OBJECT_SELF, "RDOanim", TRUE );
     DelayCommand( 1.2, DeleteLocalInt( OBJECT_SELF, "RDOanim" ) );
     if( bOjo )
-        DelayCommand( 0.4, BEH_ojo( fOjo ) );
+        DelayCommand( 0.4, BEH_abrir() );
     int nTiros = GetLocalInt( OBJECT_SELF, p + "n" );
     for( n = 0; n < nTiros; n++ ) {
         string q = IntToString( n );
@@ -377,40 +457,80 @@ void BEH_disparar( int bMorder ) {
     }
 }
 
-// lo que rinde tirar desde a, mirando a o: por cada lado con alguien, hasta 3 rayos sobre el mejor
+// rayos que puede tirar desde a mirando a o (cada uno una vez, hasta 3 por lado). Deja en "RDObw" cuanto valen.
 int BEH_desde( vector a, object o ) {
-    int n = GetLocalInt( OBJECT_SELF, "RDObn" ), i, l0 = 0, l1 = 0, l2 = 0, l3 = 0;
+    int n = GetLocalInt( OBJECT_SELF, "RDObn" ), i, r, l;
+    int m0 = 0, m1 = 0, m2 = 0, m3 = 0, v0 = 0, v1 = 0, v2 = 0, v3 = 0;
     float fMira = BEH_rumbo( a, o );
     for( i = 0; i < n; i++ ) {
-        int v = GetLocalInt( OBJECT_SELF, "RDObm" + IntToString( i ) ), l = BEH_lado( fMira, BEH_rumbo( a, BEH_blanco( i ) ) );
-        if( l == 0 && v > l0 ) l0 = v;
-        else if( l == 1 && v > l1 ) l1 = v;
-        else if( l == 2 && v > l2 ) l2 = v;
-        else if( l == 3 && v > l3 ) l3 = v;
+        string k = IntToString( i );
+        int v = GetLocalInt( OBJECT_SELF, "RDObm" + k ), m = GetLocalInt( OBJECT_SELF, "RDObk" + k );
+        l = BEH_lado( fMira, BEH_rumbo( a, BEH_blanco( i ) ) );
+        if( l == 0 ) { m0 |= m; if( v > v0 ) v0 = v; }
+        else if( l == 1 ) { m1 |= m; if( v > v1 ) v1 = v; }
+        else if( l == 2 ) { m2 |= m; if( v > v2 ) v2 = v; }
+        else { m3 |= m; if( v > v3 ) v3 = v; }
     }
-    return l0 + l1 + l2 + l3;
+    SetLocalInt( OBJECT_SELF, "RDObw", v0 + v1 + v2 + v3 );
+    // reparto: primero los rayos que sirven en un solo lado, despues el resto al lado menos cargado
+    int c0 = 0, c1 = 0, c2 = 0, c3 = 0, nTiros = 0, nPasada;
+    for( nPasada = 0; nPasada < 2; nPasada++ )
+        for( r = 0; r < 10; r++ ) {
+            int b = 1 << r;
+            int b0 = ( m0 & b ) != 0, b1 = ( m1 & b ) != 0, b2 = ( m2 & b ) != 0, b3 = ( m3 & b ) != 0;
+            int nLados = b0 + b1 + b2 + b3;
+            if( !nLados || ( nLados == 1 ) != ( nPasada == 0 ) )
+                continue;
+            int nMin = 3, lm = -1;
+            if( b0 && c0 < nMin ) { nMin = c0; lm = 0; }
+            if( b1 && c1 < nMin ) { nMin = c1; lm = 1; }
+            if( b2 && c2 < nMin ) { nMin = c2; lm = 2; }
+            if( b3 && c3 < nMin ) { nMin = c3; lm = 3; }
+            if( lm < 0 )
+                continue;
+            if( lm == 0 ) c0++; else if( lm == 1 ) c1++; else if( lm == 2 ) c2++; else c3++;
+            nTiros++;
+        }
+    return nTiros;
 }
 
-// TRUE si se va volando a un lugar mejor (gasta el asalto; al bajar tira los rayos)
+// se puede bajar ahi? (caminable y a la vista)
+int BEH_libre( vector v ) {
+    location l = Location( GetArea( OBJECT_SELF ), v, 0.0 );
+    int m = GetSurfaceMaterial( l );
+    return StringToInt( Get2DAString( "surfacemat", "Walk", m ) ) &&
+           LineOfSightVector( GetPosition( OBJECT_SELF ) + Vector( 0.0, 0.0, 1.0 ), v + Vector( 0.0, 0.0, 1.0 ) );
+}
+
+// TRUE si se va volando a donde puede tirar mas rayos (gasta el asalto; al bajar los tira)
 int BEH_volar( object o ) {
     int n = BEH_juntar(), i, j;
     if( n < 2 )
         return FALSE;
     vector a = GetPosition( OBJECT_SELF ), vMejor = a;
-    int nAca = BEH_desde( a, o ), nMejor = nAca;
-    for( i = 0; i < n; i++ ) {
-        for( j = i + 1; j < n; j++ ) {
-            vector v = ( GetPosition( BEH_blanco( i ) ) + GetPosition( BEH_blanco( j ) ) ) * 0.5;
-            if( VectorMagnitude( v - a ) > BEH_VUELO )
+    int nAca = BEH_desde( a, o ), nMejor = nAca, nValor = GetLocalInt( OBJECT_SELF, "RDObw" ), nPares = n * n;
+    // candidatos: puntos medios entre pares de blancos y dos anillos alrededor (6 y 11 m)
+    for( i = 0; i < nPares + 16; i++ ) {
+        vector v;
+        if( i < nPares ) {
+            j = i % n;
+            if( i / n >= j )
                 continue;
-            int r = BEH_desde( v, o );
-            if( r > nMejor ) {
-                nMejor = r;
-                vMejor = v;
-            }
+            v = ( GetPosition( BEH_blanco( i / n ) ) + GetPosition( BEH_blanco( j ) ) ) * 0.5;
+        } else {
+            j = i - nPares;
+            v = a + AngleToVector( ( j % 8 ) * 45.0 ) * ( j < 8 ? 6.0 : 11.0 );
+        }
+        if( VectorMagnitude( v - a ) > BEH_VUELO || !BEH_libre( v ) )
+            continue;
+        int r = BEH_desde( v, o ), w = GetLocalInt( OBJECT_SELF, "RDObw" );
+        if( r > nMejor || ( r == nMejor && w > nValor && nMejor > nAca ) ) {
+            nMejor = r;
+            nValor = w;
+            vMejor = v;
         }
     }
-    if( nMejor * 10 <= nAca * 13 ) // por poco no deja de morder
+    if( nMejor <= nAca ) // sin ganar rayos no deja de morder
         return FALSE;
     ClearAllActions();
     SetLocalInt( OBJECT_SELF, "RDOvolando", TRUE );
@@ -441,5 +561,8 @@ void main() {
             DelayCommand( 0.1, BEH_disparar( TRUE ) );
         return;
     }
+    object x = GetLocalObject( OBJECT_SELF, "RDOojoA" ); // con el ojo abierto sigue a quien miraba
+    if( GetLocalInt( OBJECT_SELF, "RDOojo" ) && GetIsObjectValid( x ) && !GetIsDead( x ) )
+        o = x;
     IA_pegar( o );
 }
