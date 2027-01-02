@@ -128,8 +128,8 @@ int PRCRunUserSpecificSpellScript();
 string PRCGetUserSpecificSpellScript();
 int PRCGetUserSpecificSpellScriptFinished();
 
-//#include "rdo_cono_inc"
-#include "prc_x2_itemprop" - Inherited from prc_x2_craft
+//#include "prc_x2_itemprop" - Inherited from prc_x2_craft
+#include "rdo_cono_inc"
 //#include "prc_alterations"
 #include "ClericCtrl_inc"
 #include "prc_x2_craft"
