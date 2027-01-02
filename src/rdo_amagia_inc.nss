@@ -55,7 +55,8 @@ void CONO_apagarEfectos( object o ) {
         effect e = GetFirstEffect( o );
         while( GetIsEffectValid( e ) &&
                ( !CONO_esMagia( e ) || GetEffectTag( e ) == "RDOcono" ||
-                 ( GetEffectType( e ) == EFFECT_TYPE_DOMINATED && !GetIsPC( o ) ) || // invocados y hordas: no se sueltan FindSubString( sVistos, "|" + GetEffectLinkId( e ) + "|" ) >= 0 ) )
+                 ( GetEffectType( e ) == EFFECT_TYPE_DOMINATED && !GetIsPC( o ) ) ||
+                 FindSubString( sVistos, "|" + GetEffectLinkId( e ) + "|" ) >= 0 ) )
             e = GetNextEffect( o );
         if( !GetIsEffectValid( e ) )
             return;
