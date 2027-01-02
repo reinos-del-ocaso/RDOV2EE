@@ -51,7 +51,7 @@ int KK_haySalida( object pj ) {
     return FALSE;
 }
 
-// al irse da la XP y hace la tirada de botin como si lo hubieran vencido; la bolsa queda solo si sale algo
+// al irse da la XP (y la misma fama) y hace la tirada de botin como si lo hubieran vencido; la bolsa queda solo si sale algo
 void KK_marcarBotin( object item ) {
     if( GetIsObjectValid( item ) && GetDroppableFlag( item ) ) {
         SetLocalInt( item, "RDObotin", TRUE );
@@ -80,9 +80,26 @@ void KK_dejarBotin( object pj ) {
         float nominal = IntToFloat( SPC_LUGARES_PARTY ) / party.poder
             * GetLocalFloat( OBJECT_SELF, RS_factorPremioEncuentro_VN )
             * SPC_factorSobrenivel( party.nivelParty - IntToFloat( nivel ), nivel );
-        if( nominal > 0.0 )
+        if( nominal > 0.0 ) {
+            // la XP que recibe cada uno se anota antes, para darle la misma cantidad de fama
+            object miembro = GetFirstFactionMember( lider, TRUE );
+            while( GetIsObjectValid( miembro ) ) {
+                SetLocalInt( miembro, "RDOlibXp", GetLocalInt( miembro, SPC_xpTransitoriaPorMil_VN ) );
+                miembro = GetNextFactionMember( lider, TRUE );
+            }
             premio = SisPremioCombate_darExperienciaAMiembros( lider, OBJECT_SELF, nivel, nominal,
                 GetLocalFloat( OBJECT_SELF, RS_fraccionAporteEncuentro_LN ), GetMaxHitPoints(), party.nivelParty, TRUE );
+            miembro = GetFirstFactionMember( lider, TRUE );
+            while( GetIsObjectValid( miembro ) ) {
+                int nXp = ( GetLocalInt( miembro, SPC_xpTransitoriaPorMil_VN ) - GetLocalInt( miembro, "RDOlibXp" ) ) / 1000;
+                DeleteLocalInt( miembro, "RDOlibXp" );
+                if( nXp > 0 ) {
+                    SetLocalInt( miembro, "RDOlibFama", nXp );
+                    ExecuteScript( "rdo_lib_fama", miembro );
+                }
+                miembro = GetNextFactionMember( lider, TRUE );
+            }
+        }
     }
 
     object bolsa = SPC_crearBolsaEscape();
