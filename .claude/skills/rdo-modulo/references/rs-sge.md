@@ -43,6 +43,8 @@ El CR efectivo (`Cr` x (100+`fta`)/100) sube de a 1 por mapa al alejarse de las 
 - Se ajusta el `fta`, no el `Cr` base. Excepciones ya hechas: `bosquedelossu020` (Cr 21) y `area041` (Cr 6).
 - Areas con numero delante del nombre o `fta` -100 (Rashemi, Viento Helado, Brizuela) quedaron fuera.
 
+- Excepcion pedida (1/2027): las catacumbas de Brosna (`brosnacatcomb001..010`) arrancan en CR efectivo 10 y suben de a 2 por nivel (10, 12, 14, 16, 18) con `fta` 0 o positivo.
+
 ### Caminos entre ciudades (`RDOcamino`)
 
 Variable de area int `RDOcamino` = 1 en los 58 mapas del camino mas facil entre ciudades: Benzor-Ornal, Benzor-Bria, Bria-M'ror, Benzor-Trommel (Ruta del Este), Trommel-Tobaro, Trommel-Sholo, Sholo-Brosna, Brosna-Karak Kadrim. La usan `rs_patrulla` y `AMB_esRuta` (mercader ambulante; ademas acepta "ruta"/"camino" en el nombre; los mercenarios de `qst_mer_inc` salen donde NO es ruta). Para sumar un mapa al camino basta con ponerle la variable y correr `scripts/caminos.py` (deja la ciudad de cada camino en sus variables `RDOciudad`/`RDOvecina`/`RDOdist`; `PAT_buscarCiudad` las usa en vez de calcular).
