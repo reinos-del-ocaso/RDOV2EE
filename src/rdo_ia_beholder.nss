@@ -2,11 +2,13 @@
 // aptitudes: los rayos y el ojo central los hace este script (las aptitudes de la ficha quedan para los shifters).
 // Por asalto:
 //   vuelo  : si desde otro punto (hasta 12 m) puede tirar MAS rayos, vuela ahi (a igualdad manda el valor); no muerde
-//   ojo    : se decide una vez cada 6 s (le sirve o no). Abierto es un ESTADO: cada 2 s se mira quien esta en el cono
+//   ojo    : se decide una vez cada 6 s (le sirve o no: conjuros, objetos y potenciadores que niega, que en un
+//            lanzador pesan mucho; y el danio que se ahorra del que le pega mientras mata a los demas). Abierto es un ESTADO: cada 2 s se mira quien esta en el cono
 //            hacia donde el beholder mira en ese momento; el grupo puede girarlo y aprovecharlo
 //   rayos  : los diez de 3.5, cada uno una vez, hasta 3 por lado (adelante, atras y costados); CD 10 + DG/2 + Car
 //   mordida: al blanco que elige la IA comun
 #include "rdo_ia_inc"
+#include "IPS_inc"
 
 const float BEH_ALCANCE = 45.0;
 const float BEH_VUELO = 12.0;
@@ -126,6 +128,27 @@ int BEH_lado( float fMira, float fRumbo ) {
 
 object BEH_blanco( int i ) { return GetLocalObject( OBJECT_SELF, "RDObo" + IntToString( i ) ); }
 
+// le esta pegando cuerpo a cuerpo
+int BEH_melee( object o ) {
+    return GetDistanceToObject( o ) <= 5.0 && GetAttackTarget( o ) == OBJECT_SELF;
+}
+
+// asaltos que le quedan matando a los demas (0 = o es el unico: hay que matarlo a el)
+int BEH_rondas( object o ) {
+    int n, nHp = 0;
+    for( n = 1; n <= 8; n++ ) {
+        object x = IA_enemigo( n );
+        if( !GetIsObjectValid( x ) || GetDistanceToObject( x ) > BEH_ALCANCE )
+            break;
+        if( x != o && !GetIsDead( x ) )
+            nHp += GetCurrentHitPoints( x );
+    }
+    if( !nHp )
+        return 0;
+    n = 1 + nHp / 60;
+    return n > 5 ? 5 : n;
+}
+
 // blancos a la vista y cuanto vale cada rayo sobre cada uno
 int BEH_juntar() {
     int n, c = 0, r;
@@ -140,6 +163,8 @@ int BEH_juntar() {
         int nEstado = BEH_estado( o ), nTope = 0, nSirven = 0;
         for( r = 0; r < 10; r++ ) {
             int v = BEH_valor( r, o, nEstado );
+            if( ( r == 4 || r == 7 || r == 8 ) && BEH_melee( o ) && BEH_rondas( o ) )
+                v /= 2; // con otros para matar, del que le pega conviene defenderse mas que matarlo
             SetLocalInt( OBJECT_SELF, "RDObv" + k + "_" + IntToString( r ), v );
             if( v > nTope )
                 nTope = v;
@@ -212,9 +237,74 @@ int BEH_planear( float fMira, int bOjo, string p ) {
     return nTotal;
 }
 
-// lo que le anula mientras el ojo siga abierto: conjuros y objetos
-int BEH_sostenido( object o ) {
+// danio medio de un bono de danio (misma numeracion en efectos y en propiedades de objeto)
+float BEH_dado( int c ) {
+    if( c >= 16 )
+        return IntToFloat( c - 10 );
+    switch( c ) {
+        case 6: return 2.5;
+        case 7: return 3.5;
+        case 8: return 4.5;
+        case 9: return 5.5;
+        case 10: return 7.0;
+        case 11: return 9.0;
+        case 12: return 5.0;
+        case 13: return 11.0;
+        case 14: return 6.5;
+        case 15: return 13.0;
+    }
+    return IntToFloat( c );
+}
+
+// danio por asalto que se ahorra apagandole la magia a quien le pega
+int BEH_evita( object o ) {
+    float fExtra = 0.0; // por golpe
+    int i, nMejora = 0;
+    for( i = INVENTORY_SLOT_ARMS; i <= INVENTORY_SLOT_LEFTHAND; i++ ) {
+        if( i != INVENTORY_SLOT_ARMS && i != INVENTORY_SLOT_RIGHTHAND && i != INVENTORY_SLOT_LEFTHAND )
+            continue;
+        if( i == INVENTORY_SLOT_ARMS && GetIsObjectValid( GetItemInSlot( INVENTORY_SLOT_RIGHTHAND, o ) ) )
+            continue; // los guantes solo pegan a mano limpia
+        object item = GetItemInSlot( i, o );
+        if( !GetIsObjectValid( item ) || !IPS_Item_getIsAdept( item ) ) // el cono solo apaga objetos del IPS
+            continue;
+        itemproperty p = GetFirstItemProperty( item );
+        while( GetIsItemPropertyValid( p ) ) {
+            int t = GetItemPropertyType( p ), c = GetItemPropertyCostTableValue( p );
+            if( t == ITEM_PROPERTY_ENHANCEMENT_BONUS && c > nMejora )
+                nMejora = c;
+            else if( t == ITEM_PROPERTY_DAMAGE_BONUS )
+                fExtra += BEH_dado( c ); // p. ej. 1d8 de fuego
+            p = GetNextItemProperty( item );
+        }
+    }
+    int nPrisa = FALSE;
+    effect e = GetFirstEffect( o );
+    while( GetIsEffectValid( e ) ) {
+        if( GetEffectType( e ) == EFFECT_TYPE_DAMAGE_INCREASE )
+            fExtra += BEH_dado( GetEffectInteger( e, 0 ) );
+        else if( GetEffectType( e ) == EFFECT_TYPE_HASTE )
+            nPrisa = TRUE;
+        e = GetNextEffect( o );
+    }
+    int nFue = ( GetAbilityScore( o, ABILITY_STRENGTH ) - GetAbilityScore( o, ABILITY_STRENGTH, TRUE ) ) / 2;
+    if( nFue < 0 )
+        nFue = 0;
+    int nBase = 5 + GetAbilityModifier( ABILITY_STRENGTH, o ); // golpe sin magia, aproximado
+    int nGolpes = 1 + ( GetBaseAttackBonus( o ) - 1 ) / 5;
+    if( nGolpes > 4 )
+        nGolpes = 4;
+    // 60 % de aciertos; cada +1 al ataque que pierde es un 5 % menos de golpes
+    float f = nGolpes * ( 0.6 * ( fExtra + nMejora + nFue ) + 0.05 * ( nMejora + nFue ) * nBase );
+    if( nPrisa )
+        f += 0.6 * ( nBase + fExtra + nMejora + nFue );
+    return FloatToInt( f );
+}
+
+// lo que gana apagandole la magia, sin contar lo que se ahorra en melee (eso queda en "RDOconoD", por asalto)
+int BEH_base( object o ) {
     int hp = GetMaxHitPoints( o ), nHD = GetHitDice( o ), i;
+    DeleteLocalInt( o, "RDOconoD" );
     if( nHD < 1 )
         return 0;
     // lanzador: se queda sin conjuros
@@ -222,33 +312,35 @@ int BEH_sostenido( object o ) {
                  GetLevelByClass( CLASS_TYPE_CLERIC, o ) + GetLevelByClass( CLASS_TYPE_DRUID, o ) +
                  GetLevelByClass( CLASS_TYPE_BARD, o ) +
                  ( GetLevelByClass( CLASS_TYPE_PALADIN, o ) + GetLevelByClass( CLASS_TYPE_RANGER, o ) ) / 3;
-    int v = hp * ( nLanza > nHD ? nHD : nLanza ) * 3 / ( nHD * 2 );
-    // objetos: el valor en oro que les pone el IPS es proporcional a su nivel
-    int nOro = 0;
-    for( i = 0; i < INVENTORY_SLOT_CWEAPON_L; i++ )
-        nOro += GetGoldPieceValue( GetItemInSlot( i, o ) );
-    int nPct = nOro / ( nHD * 10 );
-    return v + hp * ( nPct > 100 ? 100 : nPct ) * 8 / 1000;
-}
-
-// cuanto gana anulando la magia de o, en puntos de golpe
-int BEH_antimagia( object o ) {
-    // ya esta en el cono: sus objetos apagados no valen oro, se usa lo anotado al entrar
-    if( BEH_tag( o, "RDOcono" ) )
-        return GetLocalInt( o, "RDOconoV" );
-    int v = BEH_sostenido( o ), hp = GetMaxHitPoints( o );
-    // potenciadores que se le apagan
-    int nBuffs = 0, nAnt = -1;
-    effect e = GetFirstEffect( o );
-    while( GetIsEffectValid( e ) ) {
-        int s = GetEffectSpellId( e );
-        if( s >= 0 && s != nAnt && GetEffectDurationType( e ) == DURATION_TYPE_TEMPORARY ) {
-            nBuffs += 8;
-            nAnt = s;
+    if( nLanza > nHD )
+        nLanza = nHD;
+    // pesa mucho: el doble de su vida si es lanzador puro, mas los conjuros que deja de tirar (abajo, por asalto)
+    int v = hp * nLanza * 2 / nHD;
+    int bLanzador = nLanza * 2 >= nHD; // a este se le cuentan SIEMPRE objetos y potenciadores, pegue o no
+    if( bLanzador )
+        SetLocalInt( o, "RDOconoD", nLanza * 4 );
+    if( !bLanzador && BEH_melee( o ) )
+        SetLocalInt( o, "RDOconoD", BEH_evita( o ) ); // del que pega se mide el danio, no el precio de sus cosas
+    else {
+        // objetos: el valor en oro que les pone el IPS es proporcional a su nivel
+        int nOro = 0;
+        for( i = 0; i < INVENTORY_SLOT_CWEAPON_L; i++ )
+            nOro += GetGoldPieceValue( GetItemInSlot( i, o ) );
+        int nPct = nOro / ( nHD * 10 );
+        v += hp * ( nPct > 100 ? 100 : nPct ) * 8 / 1000;
+        // potenciadores que se le apagan
+        int nBuffs = 0, nAnt = -1;
+        effect e = GetFirstEffect( o );
+        while( GetIsEffectValid( e ) ) {
+            int s = GetEffectSpellId( e );
+            if( s >= 0 && s != nAnt && GetEffectDurationType( e ) == DURATION_TYPE_TEMPORARY ) {
+                nBuffs += 8;
+                nAnt = s;
+            }
+            e = GetNextEffect( o );
         }
-        e = GetNextEffect( o );
+        v += nBuffs > hp / 2 ? hp / 2 : nBuffs;
     }
-    v += nBuffs > hp / 2 ? hp / 2 : nBuffs;
     // y lo que le saca de encima: curarlo de sus propios rayos
     int nEstado = BEH_estado( o );
     if( nEstado >= 2 )
@@ -256,6 +348,19 @@ int BEH_antimagia( object o ) {
     else if( nEstado == 1 )
         v -= hp / 5;
     return v;
+}
+
+// cuanto gana anulando la magia de o, en puntos de golpe
+int BEH_antimagia( object o ) {
+    // ya en el cono, sus cosas estan apagadas: vale lo anotado al entrar, por lo que quede de pelea
+    int v = BEH_tag( o, "RDOcono" ) ? GetLocalInt( o, "RDOconoV" ) : BEH_base( o );
+    // lo que se ahorra por asalto: golpes del que le pega, o conjuros del lanzador (a este aunque sea el unico)
+    int nRondas = BEH_rondas( o );
+    if( !nRondas && ( GetLevelByClass( CLASS_TYPE_WIZARD, o ) || GetLevelByClass( CLASS_TYPE_SORCERER, o ) ||
+                      GetLevelByClass( CLASS_TYPE_CLERIC, o ) || GetLevelByClass( CLASS_TYPE_DRUID, o ) ||
+                      GetLevelByClass( CLASS_TYPE_BARD, o ) ) )
+        nRondas = 1;
+    return v + GetLocalInt( o, "RDOconoD" ) * nRondas;
 }
 
 int BEH_enCono( float fMira, object o ) {
@@ -298,7 +403,7 @@ void BEH_revisar() {
         if( bAbierto && !GetIsDead( o ) && !GetIsDM( o ) && ( GetIsPC( o ) || !GetPlotFlag( o ) ) &&
             BEH_enCono( fMira, o ) && LineOfSightObject( OBJECT_SELF, o ) ) {
             if( !BEH_tag( o, "RDOcono" ) ) {
-                SetLocalInt( o, "RDOconoV", BEH_antimagia( o ) ); // antes de apagarle nada
+                SetLocalInt( o, "RDOconoV", BEH_base( o ) ); // antes de apagarle nada
                 if( GetIsPC( o ) )
                     FloatingTextStringOnCreature( "El ojo central del beholder anula tu magia.", o, FALSE );
             }
