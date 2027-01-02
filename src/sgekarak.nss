@@ -30,7 +30,7 @@ void main() {
         if( selector == 7 )
             total = RS_generarSolitario( datosPropios, ADE_Aberrations_Beholder_getVariado() );
         else if( selector == 8 )
-            total = RS_generarGrupo( datosPropios, RS_ArregloDMDs_sumar(
+            total = RS_generarSolitario( datosPropios, RS_ArregloDMDs_sumar( // (12/2026) los golems salen solos
                 RS_ArregloDMDs_sumar( ADE_Golem_Stone_getVariado(), ADE_Golem_Iron_getVariado() ),
                 ADE_Golem_Guard_getVariado() ) );
         else
