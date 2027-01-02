@@ -237,7 +237,7 @@ int BEH_antimagia( object o ) {
     if( BEH_tag( o, "RDOcono" ) )
         return GetLocalInt( o, "RDOconoV" );
     int v = BEH_sostenido( o ), hp = GetMaxHitPoints( o );
-    // potenciadores que pierde
+    // potenciadores que se le apagan
     int nBuffs = 0, nAnt = -1;
     effect e = GetFirstEffect( o );
     while( GetIsEffectValid( e ) ) {
@@ -298,7 +298,7 @@ void BEH_revisar() {
         if( bAbierto && !GetIsDead( o ) && !GetIsDM( o ) && ( GetIsPC( o ) || !GetPlotFlag( o ) ) &&
             BEH_enCono( fMira, o ) && LineOfSightObject( OBJECT_SELF, o ) ) {
             if( !BEH_tag( o, "RDOcono" ) ) {
-                SetLocalInt( o, "RDOconoV", BEH_sostenido( o ) );
+                SetLocalInt( o, "RDOconoV", BEH_antimagia( o ) ); // antes de apagarle nada
                 if( GetIsPC( o ) )
                     FloatingTextStringOnCreature( "El ojo central del beholder anula tu magia.", o, FALSE );
             }

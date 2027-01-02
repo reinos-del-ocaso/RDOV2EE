@@ -111,6 +111,7 @@ void main() {
         SetLocalLocation( oPC, "locacionPC", GetLocation(oPC) );
 
         // (1/2027) reponer los objetos que apago el cono del beholder
+        SetLocalInt( oPC, "RDOconoGen", GetLocalInt( oPC, "RDOconoGen" ) + 1 ); // y no vuelven los efectos apagados
         SetLocalInt( oPC, "RDOconoYa", TRUE );
         ExecuteScript( "rdo_cono_fin", oPC );
 
