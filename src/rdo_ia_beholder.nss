@@ -278,7 +278,7 @@ void BEH_ojo( float fMira ) {
             break;
         if( GetIsPC( o ) )
             FloatingTextStringOnCreature( sMsg, o, FALSE );
-        if( !GetIsDead( o ) && !GetIsDM( o ) && !GetPlotFlag( o ) && BEH_enCono( fMira, o ) && LineOfSightObject( OBJECT_SELF, o ) )
+        if( !GetIsDead( o ) && !GetIsDM( o ) && ( GetIsPC( o ) || !GetPlotFlag( o ) ) && BEH_enCono( fMira, o ) && LineOfSightObject( OBJECT_SELF, o ) )
             ExecuteScript( "rdo_cono", o );
     }
 }

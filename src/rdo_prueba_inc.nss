@@ -101,7 +101,17 @@ void PRB_quest( object pc, string sArg ) {
     SendMessageToPC( pc, "Quest de prueba: tipo " + IntToString( nTipo ) + ", sub " + IntToString( nSub ) + "." );
 }
 
-// Comandos /prueba, /quest, /mercaderes y /rehacer. TRUE si el mensaje era para esto.
+// (1/2027) /plot: invulnerable para probar. La marca de plot queda en el .bic: apagarla al salir del modo y al entrar.
+void PRB_plotApagar( object pc );
+void PRB_plotApagar( object pc ) {
+    if( !GetLocalInt( pc, "PRBplot" ) )
+        return;
+    DeleteLocalInt( pc, "PRBplot" );
+    SetPlotFlag( pc, FALSE );
+    SendMessageToPC( pc, "Modo plot apagado." );
+}
+
+// Comandos /prueba, /plot, /quest, /mercaderes y /rehacer. TRUE si el mensaje era para esto.
 int PRB_chat( object pc, string sMensaje );
 int PRB_chat( object pc, string sMensaje ) {
     string s = GetStringLowerCase( sMensaje );
@@ -142,6 +152,20 @@ int PRB_chat( object pc, string sMensaje ) {
             SendMessageToPC( pc, "Primero enciende el modo de prueba con /prueba." );
         return TRUE;
     }
+    if( s == "/plot" ) {
+        if( GetIsDM( pc ) || !PRB_habilitado( pc ) )
+            return FALSE;
+        if( !PRB_activo( pc ) )
+            SendMessageToPC( pc, "Primero enciende el modo de prueba con /prueba." );
+        else if( GetLocalInt( pc, "PRBplot" ) )
+            PRB_plotApagar( pc );
+        else {
+            SetLocalInt( pc, "PRBplot", TRUE );
+            SetPlotFlag( pc, TRUE );
+            SendMessageToPC( pc, "Modo plot encendido. /plot otra vez para apagarlo." );
+        }
+        return TRUE;
+    }
     if( s != "/prueba" )
         return FALSE;
     if( GetIsDM( pc ) ) {
@@ -155,8 +179,10 @@ int PRB_chat( object pc, string sMensaje ) {
     ExecuteScript( "rdo_prueba_info", pc );
     int bPrender = !GetLocalInt( pc, "PRBactivo" );
     SetLocalInt( pc, "PRBactivo", bPrender );
+    if( !bPrender )
+        PRB_plotApagar( pc );
     if( !bPrender && PRB_questApagar( pc ) )
         SendMessageToPC( pc, "Quest de prueba apagada." );
-    SendMessageToPC( pc, bPrender ? "Modo de prueba encendido: /huellas siempre acierta y puedes usar /clima, /quest, /tablon y /rehacer." : "Modo de prueba apagado." );
+    SendMessageToPC( pc, bPrender ? "Modo de prueba encendido: /huellas siempre acierta y puedes usar /plot, /clima, /quest, /tablon y /rehacer." : "Modo de prueba apagado." );
     return TRUE;
 }
