@@ -13,6 +13,7 @@ int PRCDoResistSpell(object oCaster, object oTarget, int nEffCasterLvl=0, float 
 
 int CheckSpellfire(object oCaster, object oTarget, int bFriendly = FALSE);
 
+#include "rdo_cono_inc"
 #include "prc_inc_racial"
 //#include "prc_feat_const"
 //#include "prc_class_const"
@@ -243,6 +244,8 @@ void PRCShowSpellResist(object oCaster, object oTarget, int nResist, float fDela
 //
 int PRCDoResistSpell(object oCaster, object oTarget, int nEffCasterLvl=0, float fDelay = 0.0)
 {
+    if (RDO_bajoCono(oTarget)) // (1/2027) ojo central del beholder: el conjuro no lo alcanza
+        return 1;
     int nResist;
 
     if (GetHasFeat(2646, oCaster)) // (12/2026) Nigromancia temible: afecta aunque supere la salvacion

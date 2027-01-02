@@ -6,6 +6,7 @@
 #include "rdo_marcas_inc"
 #include "rdo_atq_inc"
 #include "rdo_ia_buffs_inc"
+#include "rdo_danza_inc"
 
 // a veces, al atacar: grito si habla, rugido si no
 void IA_grito() {
@@ -54,9 +55,20 @@ int IA_ocupado() {
     return FALSE;
 }
 
+// El n-ésimo enemigo visto, del más cercano al más lejano; (12/2026) las armas danzantes van al final de la lista
 object IA_enemigo( int n ) {
-    return GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, n,
-                               CREATURE_TYPE_PERCEPTION, PERCEPTION_SEEN );
+    int i, nVan = 0, bDanzantes;
+    for( bDanzantes = FALSE; bDanzantes <= TRUE; bDanzantes++ ) {
+        for( i = 1; ; i++ ) {
+            object o = GetNearestCreature( CREATURE_TYPE_REPUTATION, REPUTATION_TYPE_ENEMY, OBJECT_SELF, i,
+                                           CREATURE_TYPE_PERCEPTION, PERCEPTION_SEEN );
+            if( !GetIsObjectValid( o ) )
+                break;
+            if( RDO_esDanzante( o ) == bDanzantes && ++nVan == n )
+                return o;
+        }
+    }
+    return OBJECT_INVALID;
 }
 
 // alguien pegado a mi que me tiene de blanco
@@ -66,7 +78,7 @@ object IA_amenaza() {
         object o = IA_enemigo( n );
         if( !GetIsObjectValid( o ) || GetDistanceToObject( o ) > 3.0 )
             break;
-        if( !GetIsDead( o ) && GetAttackTarget( o ) == OBJECT_SELF )
+        if( !GetIsDead( o ) && !RDO_esDanzante( o ) && GetAttackTarget( o ) == OBJECT_SELF )
             return o;
     }
     return OBJECT_INVALID;
@@ -104,7 +116,7 @@ object IA_blanco() {
         int nVida = GetCurrentHitPoints( o ), bCaido = GetIsDead( o );
         if( ( bCaido && ( n || nVida <= -10 || d > 10.0 ) ) || ( bQuieto && d > 3.0 ) )
             continue;
-        if( bTonto )
+        if( bTonto && !RDO_esDanzante( o ) )
             return o;
         int p = bCaido ? 19 : IA_entra( nAt, GetAC( o ) );
         int nSaco = nRonda * p * 5 / ( ( bCaido ? nVida + 10 : nVida ) + 1 ); // % de lo que le queda
@@ -114,7 +126,8 @@ object IA_blanco() {
                       // al que tiene furtivo le conviene el que esta mirando a otro
                       + ( bCaido ? -25 : ( GetAttackTarget( o ) == OBJECT_SELF ) != bFurtivo ? 15 : 0 )
                       + ( GetLocalInt( o, "RDOprov" ) ? 15 : 0 ) // provocado: a ese
-                      + Random( 15 );
+                      + Random( 15 )
+                      - ( RDO_esDanzante( o ) ? 10000 : 0 ); // (12/2026) solo si no hay otro
         if( nPuntos > nMejor ) {
             nMejor = nPuntos;
             oMejor = o;

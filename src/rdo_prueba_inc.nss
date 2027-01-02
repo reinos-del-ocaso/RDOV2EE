@@ -8,7 +8,7 @@
 const string PRB_BASE = "rdo_prueba";
 const string PRB_BASE_QST = "rdo_misiones"; // QST_DB de qst_inc
 const string PRB_QUEST_AYUDA = "/quest <tipo> [sub]: 1 jefe (sub 1 solo, 2 grupo), 2 cacería, 3 escolta (sub 1, 2 o 3), 4 carta, 5 niño (sub 1 niño, 2 demonio), " +
-    "6 mercader ambulante (sub 1 normal, 2 carreta rota), 7 mercenarios, 8 mercenario herido, 9 abre los encargos del tablón. /quest a secas lo apaga.";
+    "6 mercader ambulante (sub 1 normal, 2 carreta rota), 7 mercenarios, 8 mercenario (sub 1 herido, 2 reencuentro, 3 reencuentro muerto, 4 su grupo de mercenarios, 5 emboscada de bandidos), 9 abre los encargos del tablón, 10 comerciante dudoso (sub 1 verdad, 2 engaño), 11 perro perdido (sub 1 solo, 2 tesoro, 3 bandidos, 4 monstruo), 12 mapa del tesoro (te da uno; sub 1 sin bandidos, 2 al cerrar, 3 al cavar, 4 ya cavado, 5 vacío, 6 rumor en taberna), 13 ritual de sectarios (sub 1 falla, 2 sale demonio, 3 sale portal, 4 te da el amuleto). /quest a secas lo apaga.";
 
 int PRB_habilitado( object pc );
 int PRB_habilitado( object pc ) {
@@ -85,7 +85,7 @@ void PRB_quest( object pc, string sArg ) {
     int nEsp = FindSubString( sArg, " " );
     int nTipo = StringToInt( sArg );
     int nSub = nEsp < 0 ? 0 : StringToInt( GetStringRight( sArg, GetStringLength( sArg ) - nEsp - 1 ) );
-    if( nTipo < 1 || nTipo > 9 || nSub < 0 || nSub > 3 ) {
+    if( nTipo < 1 || nTipo > 13 || nSub < 0 || nSub > ( nTipo == 8 ? 5 : ( nTipo == 11 || nTipo == 13 ? 4 : ( nTipo == 12 ? 6 : 3 ) ) ) ) { // 8: todo lo del mercenario
         SendMessageToPC( pc, PRB_QUEST_AYUDA );
         return;
     }
@@ -101,7 +101,17 @@ void PRB_quest( object pc, string sArg ) {
     SendMessageToPC( pc, "Quest de prueba: tipo " + IntToString( nTipo ) + ", sub " + IntToString( nSub ) + "." );
 }
 
-// Comandos /prueba, /quest, /mercaderes y /rehacer. TRUE si el mensaje era para esto.
+// (1/2027) /plot: invulnerable para probar. La marca de plot queda en el .bic: apagarla al salir del modo y al entrar.
+void PRB_plotApagar( object pc );
+void PRB_plotApagar( object pc ) {
+    if( !GetLocalInt( pc, "PRBplot" ) )
+        return;
+    DeleteLocalInt( pc, "PRBplot" );
+    SetPlotFlag( pc, FALSE );
+    SendMessageToPC( pc, "Modo plot apagado." );
+}
+
+// Comandos /prueba, /plot, /quest, /mercaderes y /rehacer. TRUE si el mensaje era para esto.
 int PRB_chat( object pc, string sMensaje );
 int PRB_chat( object pc, string sMensaje ) {
     string s = GetStringLowerCase( sMensaje );
@@ -142,6 +152,20 @@ int PRB_chat( object pc, string sMensaje ) {
             SendMessageToPC( pc, "Primero enciende el modo de prueba con /prueba." );
         return TRUE;
     }
+    if( s == "/plot" ) {
+        if( GetIsDM( pc ) || !PRB_habilitado( pc ) )
+            return FALSE;
+        if( !PRB_activo( pc ) )
+            SendMessageToPC( pc, "Primero enciende el modo de prueba con /prueba." );
+        else if( GetLocalInt( pc, "PRBplot" ) )
+            PRB_plotApagar( pc );
+        else {
+            SetLocalInt( pc, "PRBplot", TRUE );
+            SetPlotFlag( pc, TRUE );
+            SendMessageToPC( pc, "Modo plot encendido. /plot otra vez para apagarlo." );
+        }
+        return TRUE;
+    }
     if( s != "/prueba" )
         return FALSE;
     if( GetIsDM( pc ) ) {
@@ -155,8 +179,10 @@ int PRB_chat( object pc, string sMensaje ) {
     ExecuteScript( "rdo_prueba_info", pc );
     int bPrender = !GetLocalInt( pc, "PRBactivo" );
     SetLocalInt( pc, "PRBactivo", bPrender );
+    if( !bPrender )
+        PRB_plotApagar( pc );
     if( !bPrender && PRB_questApagar( pc ) )
         SendMessageToPC( pc, "Quest de prueba apagada." );
-    SendMessageToPC( pc, bPrender ? "Modo de prueba encendido: /huellas siempre acierta y puedes usar /clima, /quest, /tablon y /rehacer." : "Modo de prueba apagado." );
+    SendMessageToPC( pc, bPrender ? "Modo de prueba encendido: /huellas siempre acierta y puedes usar /plot, /clima, /quest, /tablon y /rehacer." : "Modo de prueba apagado." );
     return TRUE;
 }

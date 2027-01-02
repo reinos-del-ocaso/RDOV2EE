@@ -75,9 +75,11 @@ have no effect on: Targeting, Counterspelling, Shouting, Seeing/Percieving.
 
 
 ************************* [Intelligence Documentation] ************************/
+#include "rdo_plebeyo_inc"
 #include "nw_i0_plot"
 #include "rdo_prov_inc"
 #include "rdo_defcast_inc"
+#include "rdo_danza_inc"
 // Include: All constants. Also contains Get/Set/Delete Spawn In Conditions.
 #include "j_inc_constants"
 // Sets effects. This doesn't have to be seperate, but I like it seperate.
@@ -6935,6 +6937,11 @@ int AI_ActionFlee(string sArray)
 // - Leaders help! And all is intelligence based.
 int AI_AttemptMoraleFlee()
 {
+    // RDO (12/2026): los plebeyos gritan y huyen al ver un enemigo
+    object oRdoMiedo = GlobalNearestEnemySeen;
+    if(!GetIsObjectValid(oRdoMiedo)) oRdoMiedo = GlobalNearestEnemyHeard;
+    if(!GetIsObjectValid(oRdoMiedo)) oRdoMiedo = GetLastHostileActor();
+    if(RDO_plebeyoHuye(oRdoMiedo)) return TRUE;
     int iMoraleValue = GetAIInteger(AI_MORALE);
     // Commoner flee
     if(iMoraleValue < FALSE)
@@ -10691,6 +10698,25 @@ int AI_GetCounterSpellPossibility(object oTarget,object oSource=OBJECT_SELF)
 // - Uses oIntruder (to attack or move near) if anything.
 // - We return TRUE if it ActionAttack's, or moves to an enemy - basically
 //   that we cannot do an action, but shouldn't search. False if normal.
+// (12/2026) El arma danzante es el último blanco: si hay otro enemigo visto u oído, va ese
+object AI_SinDanzante(object oBlanco)
+{
+    if(!RDO_esDanzante(oBlanco)) return oBlanco;
+    string sArray = ARRAY_ENEMY_RANGE_SEEN;
+    int i, j;
+    for(j = 0; j < 2; j++)
+    {
+        for(i = 1; ; i++)
+        {
+            object o = GetLocalObject(OBJECT_SELF, sArray + IntToString(i));
+            if(!GetIsObjectValid(o)) break;
+            if(!RDO_esDanzante(o) && !GetIsDead(o)) return o;
+        }
+        sArray = ARRAY_ENEMY_RANGE_HEARD;
+    }
+    return oBlanco;
+}
+
 int AI_SetUpAllObjects(object oImputBackup)
 {
     // Delete past arrays
@@ -12440,6 +12466,10 @@ int AI_SetUpAllObjects(object oImputBackup)
     {
         GlobalAntiMeleeWarrior=TRUE;
     }
+
+    GlobalMeleeTarget = AI_SinDanzante(GlobalMeleeTarget); // (12/2026)
+    GlobalRangedTarget = AI_SinDanzante(GlobalRangedTarget);
+    GlobalSpellTarget = AI_SinDanzante(GlobalSpellTarget);
 
     oSetUpTarget=GetLocalObject(OBJECT_SELF,AI_SAVED_DISPEL_TARGET);
     if(GetObjectType(oSetUpTarget)==OBJECT_TYPE_CREATURE && AI_GetIsMustDispelMeleeTarget(oSetUpTarget)!=i0)

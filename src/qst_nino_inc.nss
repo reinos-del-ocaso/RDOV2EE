@@ -8,6 +8,7 @@
 // jefe) que se revela por Detectar el mal + 3 preguntas, Vision verdadera, intento de teleport, un PJ bajo el 60 % de HP o a 2 mapas
 // de la zona segura. Cumplir (llevarlo o matar al demonio) deja al PJ 2 dias reales sin otro nino.
 // Debug (qst_debug): sin requisito de XP, CR, descanso ni enfriamiento, 100 %; qst_debug_forzar tipo 5: sub 1 nino, 2 demonio.
+#include "rdo_arma_nom_inc"
 #include "rdo_vision_inc"
 
 const int    NIN_XP_MIN_TRANS   = 2000;
@@ -30,21 +31,6 @@ const int    NIN_FASE_LLEVA     = 2;
 const int    NIN_FASE_SOLO      = 3;
 
 /////////////////////////////// grupo y persistencia //////////////////////////
-
-int NIN_xpPromedio( object pc );
-int NIN_xpPromedio( object pc ) {
-    int nSuma = 0;
-    int nCant = 0;
-    object m = GetFirstFactionMember( pc, TRUE );
-    while( GetIsObjectValid( m ) ) {
-        if( !GetIsDM( m ) ) {
-            nSuma += GetLocalInt( m, SPC_xpTransitoriaPorMil_VN ) / 1000;
-            nCant++;
-        }
-        m = GetNextFactionMember( pc, TRUE );
-    }
-    return nCant > 0 ? nSuma / nCant : 0;
-}
 
 int NIN_nivelGrupo( object pc );
 int NIN_nivelGrupo( object pc ) {
@@ -652,6 +638,16 @@ void NIN_senales( object nino ) {
                 SetLocalInt( nino, sK, TRUE );
                 SendMessageToPC( c, "Sientes una presencia maligna muy fuerte: " + NIN_ref( nino ) + " la emana. Quizá deberías hablarle." );
             }
+            // (12/2026) el arma inteligente equipada hace de Detectar el mal (rdo_arma_intel pone la marca)
+            if( !GetLocalInt( nino, sK ) && GetLocalInt( c, "RDOarmaIntel" ) && GetDistanceBetween( c, nino ) < 10.0 ) {
+                SetLocalInt( nino, sK, TRUE );
+                int nAl = Random( 3 );
+                string sAviso = "Tu arma murmura: " + ArmaIntel_dirigida( c, ( nAl == 0 ? "hay algo raro ahí... es " + NIN_ref( nino )
+                    : ( nAl == 1 ? "no te fíes de " + NIN_ref( nino ) + ", hay algo detrás de esos ojos"
+                                 : "esa vocecita no me convence. Mira bien a " + NIN_ref( nino ) ) ) + ". Quizá deberías hablarle." );
+                FloatingTextStringOnCreature( sAviso, c, FALSE );
+                SendMessageToPC( c, sAviso );
+            }
             if( bLleva && NIN_esMiembro( nino, c ) && GetCurrentHitPoints( c ) * 100 < GetMaxHitPoints( c ) * NIN_HP_REVELA ) {
                 if( NIN_revelar( nino, "Estaba esperando este momento." ) )
                     return;
@@ -874,7 +870,7 @@ void NIN_onEnter( object area, object pc ) {
         return;
     if( GetIsDM( pc ) || GetIsDead( pc ) || !GetIsPC( pc ) )
         return;
-    // tira el primer PJ del grupo que entra a un area vacia (NIN_areaApta exige el area pasiva)
+    // (12/2026) solo lo dispara el líder del grupo, al entrar a un área vacía (NIN_areaApta exige el área pasiva)
     int bDbg = QST_esDebug( pc );
     if( bDbg ) {
         QST_dbgLeer( pc );
@@ -882,9 +878,11 @@ void NIN_onEnter( object area, object pc ) {
             return; // depurando el mercader ambulante o el mercenario herido
     }
     if( !bDbg ) {
+        if( GetFactionLeader( pc ) != pc )
+            return;
         if( !GetLocalInt( pc, "NINlisto" ) )
             return;
-        if( NIN_xpPromedio( pc ) <= NIN_XP_MIN_TRANS )
+        if( GetLocalInt( pc, SPC_xpTransitoriaPorMil_VN ) / 1000 <= NIN_XP_MIN_TRANS ) // (12/2026) solo la del líder
             return;
     }
     object m = GetFirstFactionMember( pc, TRUE );

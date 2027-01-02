@@ -14,6 +14,9 @@ void RDO_MejorarCriatura(object oSummon, object oCaster)
 {
     if(!GetIsObjectValid(oSummon)) return;
 
+    // (1/2027) marca de invocado (nuestros conjuros los controlan con dominio de cutscene): la usa la antimagia
+    SetLocalInt(oSummon, "RDOinvocado", TRUE);
+
     // Augment Summoning: +4 Fuerza y Constitucion
     if(GetHasFeat(FEAT_AUGMENT_SUMMON, oCaster) && !GetLocalInt(oSummon, "Augmented"))
     {

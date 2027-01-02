@@ -37,7 +37,11 @@ void main()
                 SetCampaignFloat("Lugares", "mirando" + sID, GetFacingFromLocation(locacionPJ));
 
                 // Si el Area no es segura...
-                if(GetLocalInt(areaPJ, "seguro") != 1)
+                // (12/2026) desde el infierno del ritual la copia queda allá: pueden matarla o salvarla los compañeros
+                location lInfierno = GetLocalLocation( oPC, RDO_LUGAR_INF );
+                if( GetIsObjectValid( GetAreaFromLocation( lInfierno ) ) )
+                    salida_crearCopiaPJ( oPC, lInfierno );
+                else if(GetLocalInt(areaPJ, "seguro") != 1)
                     // ...crea una copia del pj en su lugar
                     salida_crearCopiaPJ(oPC, locacionPJ);
             }

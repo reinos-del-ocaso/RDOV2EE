@@ -1,39 +1,39 @@
-# Indice de `otros` (generado de 4df55bd2; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `otros` (generado de 195e5dca; regenerar: `python3 -I scripts/rdo.py indice`)
 
-## heartbeat_inc.nss (117 lineas)
-incluye: pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, rdo_clima_inc, qst_inc
-- L25 `void heartbeat_controlVida(object oPC, string sID)`
-- L32 `void heartbeat_controlLugar(object oPC, string sID)`
-- L40 `void heartbeat_aplicarEfectos(object oPC)`
-- L58 `void heartbeat_sangrado(object oPC)`
-- L70 `void heartbeat_controlAlineamientos(object oPC, string sID)`
-- L83 `void heartbeat_adminPcExportation()`
-- L90 `void heartbeat_ejecutar()`
+## heartbeat_inc.nss (122 lineas)
+incluye: ips_property_inc, rdo_arma_pod_inc, pct_obj_inc, horses_inc, inc_bat_hechizos, inc_bat_dotes, rdo_hench_inc, inc_ca_arma, aviso_reinicio, rdo_lugar_inc, rdo_huella_inc, rdo_clima_inc, qst_inc
+- L28 `void heartbeat_controlVida(object oPC, string sID)`
+- L35 `void heartbeat_controlLugar(object oPC, string sID)`
+- L43 `void heartbeat_aplicarEfectos(object oPC)`
+- L61 `void heartbeat_sangrado(object oPC)`
+- L73 `void heartbeat_controlAlineamientos(object oPC, string sID)`
+- L86 `void heartbeat_adminPcExportation()`
+- L93 `void heartbeat_ejecutar()`
 
-## mercenario_inc.nss (437 lineas)
+## mercenario_inc.nss (442 lineas)
 _Mercenario include | Package: Generador de mercenarios - include | Autor: Inquisidor | Descripcion: Generacion de mercenarios contratables por PJs._
 incluye: mercenario_itf, area_generic, npc_inc, vnnpc_inc, vendas_inc, resourceslist
 - L21 `void Mercenario_caminar(int tiempo, object camino)`
 - L49 `object Mercenario_crear(string sMerc, location ubicacion)`
-- L133 `void MercSpawn_onMercContracted(object cliente, object mercenario)`
-- L165 `struct MercSpawn_Censo MercSpawn_censarYRetomar(object camino)`
-- L192 `void MercSpawn_generarCr4(location ubicacion, object camino)`
-- L197 `void MercSpawn_generarCr6(location ubicacion, object camino)`
-- L202 `void MercSpawn_generarCr8(location ubicacion, object camino)`
-- L207 `void MercSpawn_generarCr11(location ubicacion, object camino)`
-- L212 `void MercSpawn_generarCr14(location ubicacion, object camino)`
-- L218 `void MercSpawn_generarCrMasCercano(location ubicacion, object camino, int cr)`
-- L250 `void Mercenario_prepararInventario()`
-- L257 `void MercSpawn_rutina(object camino)`
-- L278 `void Mercenario_onPjEntersTavern(object pj)`
-- L311 `void Mercenario_onDeath()`
-- L328 `void Mercenario_destruirse()`
-- L336 `void Mercenario_onPcAcquiresItem(object pj, object item, object sourceContainer)`
-- L349 `void Mercenario_matarMercenarioMuerto(object itemCuerpo)`
-- L357 `void Mercenario_convertirItemEnCriatura()`
-- L379 `void Mercenario_onPcUnacquiresItem(object unacquirer, object item)`
-- L389 `void Mercenario_onPcSuccessfullyRest(object pc)`
-- L158 struct `MercSpawn_Censo`
+- L138 `void MercSpawn_onMercContracted(object cliente, object mercenario)`
+- L170 `struct MercSpawn_Censo MercSpawn_censarYRetomar(object camino)`
+- L197 `void MercSpawn_generarCr4(location ubicacion, object camino)`
+- L202 `void MercSpawn_generarCr6(location ubicacion, object camino)`
+- L207 `void MercSpawn_generarCr8(location ubicacion, object camino)`
+- L212 `void MercSpawn_generarCr11(location ubicacion, object camino)`
+- L217 `void MercSpawn_generarCr14(location ubicacion, object camino)`
+- L223 `void MercSpawn_generarCrMasCercano(location ubicacion, object camino, int cr)`
+- L255 `void Mercenario_prepararInventario()`
+- L262 `void MercSpawn_rutina(object camino)`
+- L283 `void Mercenario_onPjEntersTavern(object pj)`
+- L316 `void Mercenario_onDeath()`
+- L333 `void Mercenario_destruirse()`
+- L341 `void Mercenario_onPcAcquiresItem(object pj, object item, object sourceContainer)`
+- L354 `void Mercenario_matarMercenarioMuerto(object itemCuerpo)`
+- L362 `void Mercenario_convertirItemEnCriatura()`
+- L384 `void Mercenario_onPcUnacquiresItem(object unacquirer, object item)`
+- L394 `void Mercenario_onPcSuccessfullyRest(object pc)`
+- L163 struct `MercSpawn_Censo`
 consts: MercSpawn_ENTRADA_WAYPOINT_TAG, MercSpawn_WALK_WAYPOINT_TAG, MercSpawn_WALK_WAYPOINT_RANGE
 
 ## mercenario_itf.nss (51 lineas)
@@ -48,16 +48,16 @@ incluye: experience_inc, item_inc
 - L54 `int Mod_esItemHabilitadoEquipar(object item)`
 consts: Mod_IS_PC_INITIALIZED_REF_PREFIX, Mod_GATE_WAYPOINT_TAG, Mod_BASE_VARA_CREADA, Mod_BASE_BASTON_CREADO, Mod_BASE_CETRO_CREADO, Mod_BASE_VIAL_CREADO, Mod_BASE_HIERBA_CREADA, Mod_WAS_FIRST_PC_INITIALIZATION_AFTER_MODULE_RESET_DONE, Mod_ON_PC_ENTERS_WORLD_LATCH, Mod_isResting_VN
 
-## mod_onacquire.nss (115 lineas)
+## mod_onacquire.nss (119 lineas)
 _onItemAquire handler | Author: original por Zero. Emprolijado y agregados por Inquisidor. | ScrptName: x2_mod_def_aqu_
-incluye: x2_inc_switches, cib_frente, invred_inc, muerte_inc, ips_pj_inc, store_inc, inventario_inc, mercenario_inc
+incluye: x2_inc_switches, cib_frente, invred_inc, muerte_inc, ips_pj_inc, store_inc, inventario_inc, mercenario_inc, rdo_toc_inc
 
-## mod_onactivate.nss (337 lineas)
+## mod_onactivate.nss (355 lineas)
 _Put into: OnItemActivate Event_
-incluye: x2_inc_switches, vendas_inc, rs_dmc_onactivat, cib_oro, ips_inc, vnnpc_inc, scanner, deity_onload, drogas_inc, horses_inc, fuw_inc, rcw_inc, xpw_inc, deadmagic_inc, clericctrl_inc, carpas_inc, mensajeria_inc, dmspy_inc, volumectrl_inc, torreorvin_inc, seguridad_inc
-- L37 `void main()`
+incluye: rdo_runa_inc, x2_inc_switches, vendas_inc, rs_dmc_onactivat, cib_oro, ips_inc, vnnpc_inc, scanner, deity_onload, drogas_inc, horses_inc, fuw_inc, rcw_inc, xpw_inc, deadmagic_inc, clericctrl_inc, carpas_inc, mensajeria_inc, dmspy_inc, volumectrl_inc, torreorvin_inc, seguridad_inc, rdo_toc_inc
+- L39 `void main()`
 
-## mod_ondeath.nss (84 lineas)
+## mod_ondeath.nss (85 lineas)
 _Zero, te voy a ser sincero. Aun sigue andando mal y estando muy | desordenado el codigo. Tenes que dividir la funcionalidad en partes tales que | la interaccion entre ellas sea minima. | Para este caso hay que separar el sistema de PvP, el sistema de manejo de_
 incluye: matasumon, sacahench, nigromancia_inc, horses_inc, arena, qst_inc, arn_inc
 - L9 `void main()`
@@ -67,21 +67,21 @@ _This script handles the default behavior | that occurs when a player is dying. 
 incluye: prc_feat_const, prc_spell_const, prc_class_const, nw_i0_generic, domains_inc
 - L22 `void main()`
 
-## mod_onenter.nss (548 lineas)
-incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, rdo_dios_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma, rdo_nomileg_inc, rdo_rehacer_inc, rdo_prueba_inc, rdo_nwnx_inc
-- L43 `void main()`
-- L284 `void prepararPersonajeNivel1(object oPC)`
-- L474 `void darVaritas(object oPC)`
+## mod_onenter.nss (556 lineas)
+incluye: entradas, cib_frente, deity_onlevel, prc_class_const, spc_inc, muerte_inc, experience_inc, zep_inc_craft, reglasdelacasa, mod_inc, rdo_dios_inc, invred_inc, skills_sinergy, dm_inc, horses_inc, phenos_inc, speed_inc, dmfi_voice_inc, rdo_races_inc, rdo_clases_inc, fuw_inc, rcw_inc, xpw_inc, ips_pj_inc, competencias_inc, fly_inc, seguridad_inc, rdo_nom_inc, oficio_inc, inc_bat_dotes, inc_ca_arma, rdo_nomileg_inc, rdo_rehacer_inc, rdo_prueba_inc, rdo_nwnx_inc, rdo_marcas_inc
+- L44 `void main()`
+- L292 `void prepararPersonajeNivel1(object oPC)`
+- L482 `void darVaritas(object oPC)`
 
-## mod_onequip.nss (89 lineas)
-incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc, inc_ca_arma
-- L20 `int tieneEfectoPolymorph(object creature)`
-- L30 `void main()`
+## mod_onequip.nss (109 lineas)
+incluye: inventario_inc, ips_inc, invred_inc, item_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, mod_inc, inc_ca_arma, prc_inc_skin, prc_ipfeat_const
+- L22 `int tieneEfectoPolymorph(object creature)`
+- L32 `void main()`
 
-## mod_onheartbeat.nss (9 lineas)
+## mod_onheartbeat.nss (11 lineas)
 - L5 `void main()`
 
-## mod_onleave.nss (67 lineas)
+## mod_onleave.nss (71 lineas)
 incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc, rdo_nomileg_inc, rdo_rehacer_inc, rdo_lugar_inc
 - L10 `void main()`
 
@@ -89,37 +89,37 @@ incluye: av_persistencias, salida_inc, cib_frente, letoscript_inc, rdo_nom_inc, 
 incluye: deity_eventonlvl, reglasdelacasa, dmfi_voice_inc, rdo_clases_inc
 - L12 `void main()`
 
-## mod_onmoduleload.nss (185 lineas)
+## mod_onmoduleload.nss (187 lineas)
 _Put into: OnModuleLoad Event | This example script demonstrates how to tweak the | behavior of several subsystems in your module. | For more information, please check x2_inc_switches_
 incluye: x2_inc_switches, deity_onload, reglasdelacasa, item_inc, inventario_inc, ips_inc, ra_inc, nwnx_inc, muerte_inc, qst_inc
 - L49 `void main()`
 
-## mod_onplayerchat.nss (155 lineas)
+## mod_onplayerchat.nss (163 lineas)
 _Notas sobre este evento - by dragoncin | La idea de este evento es poder modificar el volumen y el texto de los mensajes | que escriban los jugadores. | Por ende, toda funcion que se ejecute y haga cambios sobre el mensaje debe_
 incluye: rdo_clima_inc, colors_inc, dmfi_voice_inc, volumectrl_inc, dmspy_inc, listener_inc, rdo_nom_ui, rdo_chat_inc
 - L41 `void main()`
-- L120 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
-- L145 `int GetIsOutOfCharacter(struct ChatMessage message)`
-- L150 `struct ChatMessage ColorOOC(struct ChatMessage message)`
+- L128 `struct ChatMessage AlterMessageByEffects(struct ChatMessage message)`
+- L153 `int GetIsOutOfCharacter(struct ChatMessage message)`
+- L158 `struct ChatMessage ColorOOC(struct ChatMessage message)`
 consts: SILENCED_MESSAGE, ASLEEP_MESSAGE, OUT_OF_CHARACTER_TAG
 
-## mod_onrespawn.nss (97 lineas)
+## mod_onrespawn.nss (98 lineas)
 _June 1: moved RestoreEffects into plot include_
 - L16 `void ApplyPenalty(object oDead)`
 - L45 `void ClearArena(object oPC,string sArena)`
 - L82 `void main()`
 
-## mod_onrest.nss (319 lineas)
+## mod_onrest.nss (322 lineas)
 incluye: matasumon, vendas_inc, rs_inc, spc_inc, mod_inc, experience_inc, domains_inc, competencias_inc, reglasdelacasa, time_inc, speed_inc, skills_sinergy, horses_inc, clericctrl_inc, mercenario_inc, inc_bat_hechizos, inc_bat_dotes, qst_inc
 - L23 `void RestMeUp(int initialDamage)`
-- L111 `void doRestingStuff_removePositiveEffects(object creature, object effectCreator)`
-- L148 `int doRestingStuff_isAnyCreatureRestingInArea(object area)`
-- L162 `void doRestingStuff_enterDream()`
-- L177 `void doRestingStuff_monitorCheck(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
-- L188 `void doRestingStuff_monitorSetUp(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
-- L193 `void doRestingStuff_main()`
-- L250 `int RDO_dormirInterrumpido(object oPC)`
-- L275 `void main()`
+- L113 `void doRestingStuff_removePositiveEffects(object creature, object effectCreator)`
+- L150 `int doRestingStuff_isAnyCreatureRestingInArea(object area)`
+- L164 `void doRestingStuff_enterDream()`
+- L179 `void doRestingStuff_monitorCheck(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
+- L190 `void doRestingStuff_monitorSetUp(int sequenceNumber, effect continuousRestEffect, int initialDamage)`
+- L195 `void doRestingStuff_main()`
+- L252 `int RDO_dormirInterrumpido(object oPC)`
+- L277 `void main()`
 consts: doRestingStuff_REST_TIME_PARTITION, RDO_DORMIR_DISTANCIA
 
 ## mod_onunacquire.nss (112 lineas)
@@ -127,7 +127,7 @@ _onItemUnAquire handler | Author: original por Zero. Emprolijado y agregados por
 incluye: x2_inc_switches, cib_frente, ips_pj_inc, invred_inc, inventario_inc, muerte_inc, mercenario_inc
 - L16 `void devolverArmaPerdida(object oArma, object oPJ)`
 
-## mod_onunequip.nss (81 lineas)
+## mod_onunequip.nss (83 lineas)
 _Put into: OnUnEquip Event_
 incluye: x2_inc_switches, inventario_inc, ips_inc, speed_inc, horses_inc, competencias_inc, rdo_clases_inc, reglasdelacasa, inc_ca_arma
 - L24 `void main()`

@@ -149,6 +149,6 @@ void main() {
 
         // if the clicked transition is unknown
         else if( GetIsPC(user) && !GetIsDM(user) && !GetIsDMPossessed(user) )
-            SendMessageToPC( user, "RW_onTransClick: Error. Please report this message to the module maintainer: areaResRef="+GetResRef(GetArea(OBJECT_SELF))+", transitionTag="+GetTag(OBJECT_SELF) );
+            SendMessageToPC( user, "El paso no funciona, avisa a un DM. areaResRef="+GetResRef(GetArea(OBJECT_SELF))+", transitionTag="+GetTag(OBJECT_SELF) );
     }
 }

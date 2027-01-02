@@ -87,6 +87,7 @@ void RS_Area_clean( object area ) {
         return;
 
     SetLocalInt( area, RS_estado_VN, RS_Estado_PASIVO );
+    DeleteLocalInt( area, "RDOpuertasHechas" ); // (12/2026) al volver se sortean otra vez las puertas
     DeleteLocalInt( area, RS_numeroEncuentroSucesivo_VN );
     DeleteLocalInt( area, RS_hostilArmado_VN );
 

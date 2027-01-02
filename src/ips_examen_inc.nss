@@ -75,7 +75,7 @@ void IPS_examenVentana( object oPJ, object oItem, string sTxt, int bOcultar, int
     if( nViejo != 0 )
         NuiDestroy( oPJ, nViejo );
     SetLocalObject( oPJ, "IPSexItem", oItem );
-    json jTxt = NuiHeight( NuiText( NuiBind( "ex_txt" ), TRUE, NUI_SCROLLBARS_NONE ), 330.0 );
+    json jTxt = NuiHeight( NuiWidth( NuiText( NuiBind( "ex_txt" ), TRUE, NUI_SCROLLBARS_NONE ), 550.0 ), 330.0 );
     json jBtns = JsonArray();
     jBtns = JsonArrayInsert( jBtns, NuiVisible( NuiHeight( NuiWidth( NuiId( NuiButton( NuiBind( "ex_pagar_t" ) ), "ex_pagar" ), 190.0 ), 34.0 ), NuiBind( "ex_pagar_v" ) ) );
     jBtns = JsonArrayInsert( jBtns, NuiVisible( NuiHeight( NuiWidth( NuiId( NuiButton( JsonString( "Ocultar lo que sé" ) ), "ex_ocultar" ), 160.0 ), 34.0 ), NuiBind( "ex_ocultar_v" ) ) );

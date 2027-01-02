@@ -291,7 +291,7 @@ object RW_Transition_getArrivePoint( object thisTransitionBody ) {
     int thisTransitionType = GetObjectType(thisTransitionBody);
     if( thisTransitionType == OBJECT_TYPE_DOOR || thisTransitionType == OBJECT_TYPE_PLACEABLE )
         arrivePoint = thisTransitionBody;
-    else if( thisTransitionType = OBJECT_TYPE_TRIGGER ) {
+    else if( thisTransitionType == OBJECT_TYPE_TRIGGER ) {
         arrivePoint = GetLocalObject( thisTransitionBody, RW_Transition_arrivePoint_VN );
         if( arrivePoint == OBJECT_INVALID ) {
             arrivePoint = GetTransitionTarget( thisTransitionBody );
@@ -558,6 +558,7 @@ void RW_Area_initialize( object thisAreaBody, int areaManualCharsSet ) {
 
 void RW_Area_hideAllPropagatorTriggersAndCloseAllDoors( object thisAreaBody );
 void RW_Area_hideAllPropagatorTriggersAndCloseAllDoors( object thisAreaBody ) {
+    DeleteLocalInt( thisAreaBody, "RDOpuertasHechas" ); // (12/2026) recorrido nuevo: se vuelven a sortear las puertas
     object iteratedObject = GetFirstObjectInArea(thisAreaBody);
     while( iteratedObject != OBJECT_INVALID ) {
         // close and heal doors

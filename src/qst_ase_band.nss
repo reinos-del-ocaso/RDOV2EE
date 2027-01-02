@@ -46,6 +46,18 @@ void main() {
         if( nElegido < 0 )
             return;
         string sPlantilla = RS_DMD_plantilla( sLista, nElegido );
+        if( k == nCant - 1 && GetLocalInt( area, "EMBcaster" ) ) { // (12/2026) emboscada: el último es un lanzador de CR parecido
+            string sMagos = ADE_Merc_HuSorc_get();
+            int j;
+            int nMejor = 1000;
+            for( j = 0; j < GetStringLength( sMagos ) / RS_DMD_TOTAL_SIZE; ++j ) {
+                int nDif = abs( StringToInt( GetSubString( sMagos, j*RS_DMD_TOTAL_SIZE + RS_DMD_CR_OFFSET, RS_DMD_CR_SIZE ) ) - nCrElegido );
+                if( nDif < nMejor ) {
+                    nMejor = nDif;
+                    sPlantilla = RS_DMD_plantilla( sMagos, j );
+                }
+            }
+        }
         object g = RS_crearCriatura( sPlantilla, GetLocalLocation( area, "ASEb" + IntToString( k ) ) );
         if( !GetIsObjectValid( g ) ) {
             WriteTimestampedLogEntry( "QST: mercenario herido: no existe el blueprint " + sPlantilla );

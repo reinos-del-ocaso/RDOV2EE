@@ -1,5 +1,5 @@
 // rdo_ia_perfil - (12/2026) Al final de nw_c2_default9: le pone a la criatura su script de decision en combate.
-// Los dragones van con rdo_ia_dragon. Sin perfil (queda la IA de siempre): aptitudes no contempladas (hoy, beholders), plot, seguidores, civiles y los que ya
+// Los dragones van con rdo_ia_dragon. Sin perfil (queda la IA de siempre): aptitudes no contempladas, plot, seguidores, civiles y los que ya
 // traen uno propio.
 #include "x2_inc_switches"
 #include "rdo_ia_ficha_inc"
@@ -32,6 +32,15 @@ void main() {
     if( GetPlotFlag() || GetIsObjectValid( GetMaster() ) ||
         GetLocalInt( OBJECT_SELF, "INFcivil" ) || GetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT" ) != "" )
         return;
+    // (1/2027) beholder grande: IA propia (los rayos los hace el script), sin la del juego base
+    if( ( GetAppearanceType( OBJECT_SELF ) == 401 || GetAppearanceType( OBJECT_SELF ) == 402 ) && GetHitDice( OBJECT_SELF ) >= 8 ) {
+        DeleteLocalString( OBJECT_SELF, "X2_SPECIAL_COMBAT_AI_SCRIPT" );
+        IA_fichaDotes();
+        SetLocalInt( OBJECT_SELF, "RDOmarcial", TRUE );
+        DelayCommand( 3.0, IA_inmunidades() );
+        SetLocalString( OBJECT_SELF, "AI_CUSTOM_AI_SCRIPT", "rdo_ia_beholder" );
+        return;
+    }
     DelayCommand( 1.0, ExecuteScript( "rdo_ia_buff", OBJECT_SELF ) ); // potenciadores y auras, con cualquier IA
     DelayCommand( 3.0, IA_inmunidades() ); // con los buffs iniciales ya puestos
     if( GetRacialType( OBJECT_SELF ) == RACIAL_TYPE_DRAGON ) {

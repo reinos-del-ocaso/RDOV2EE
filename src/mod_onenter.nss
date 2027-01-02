@@ -55,6 +55,7 @@ void main()
     }
     DeleteLocalInt( oPC, "RDOLibroCargado" ); // libro de conjuros: posicion y tamanio se vuelven a leer de la base
     DeleteLocalInt( oPC, "PRBactivo" ); // modo de prueba (rdo_prueba_inc): se apaga al desconectarse
+    PRB_plotApagar( oPC ); // (1/2027) /plot no sobrevive a la reconexion
     PRB_questApagar( oPC ); // y la quest forzada con /quest
     DeleteLocalInt( oPC, "RDOidioma" ); // idioma activo (rdo_chat_inc): al entrar se habla en comun
     DeleteLocalString( oPC, "QSTcargado" ); // misiones de NPC (qst_inc): al entrar se vuelven a leer fama y reloj de la base

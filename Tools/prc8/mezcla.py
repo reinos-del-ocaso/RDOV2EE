@@ -795,3 +795,13 @@ _hue=_iu.module_from_spec(_sp); _sp.loader.exec_module(_hue)
 _t,(_r1,_r2)=_hue.tlk(open('rdo_v1_prc8.tlk','rb').read(),[_hue.NOMBRE,_hue.TEXTO]); open('rdo_v1_prc8.tlk','wb').write(_t)
 for _n,_f in _hue.cambios(_r1,_r2).items():
     _b=open(OUT+'/'+_n+'.2da','rb').read(); open(OUT+'/'+_n+'.2da','wb').write(_f(_b))
+
+# (12/2026) Propiedad "Arma inteligente" (ver arma_intel.py)
+import importlib.util as _iu
+_ai_s=_iu.spec_from_file_location('arma_intel',os.path.join(os.path.dirname(os.path.abspath(__file__)),'arma_intel.py'))
+_ai=_iu.module_from_spec(_ai_s); _ai_s.loader.exec_module(_ai)
+_t,_r=_ai.hue.tlk(open('rdo_v1_prc8.tlk','rb').read(),_ai.TEXTOS+_ai.TEXTOS_DANZA); open('rdo_v1_prc8.tlk','wb').write(_t)
+_d=_r[len(_ai.TEXTOS):]
+for _n,_f in (('itempropdef',lambda b,r:_ai.danza_def(_ai.itempropdef(b,r),_d)),('itemprops',lambda b,r:_ai.danza_props(_ai.itemprops(b,r),_d))):
+    _b=open(OUT+'/'+_n+'.2da','rb').read(); open(OUT+'/'+_n+'.2da','wb').write(_f(_b,_r))
+open(OUT+'/'+_ai.SUBTIPOS+'.2da','wb').write(_ai.subtipos(_r))

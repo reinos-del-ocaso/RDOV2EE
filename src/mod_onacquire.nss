@@ -12,6 +12,7 @@ ScrptName: x2_mod_def_aqu
 #include "Store_inc"
 #include "inventario_inc"
 #include "Mercenario_inc"
+#include "rdo_toc_inc"
 
 
 void main()
@@ -25,6 +26,9 @@ void main()
     object giver = GetModuleItemAcquiredFrom();
     int cuanto = GetModuleItemAcquiredStackSize();
     string tagItem = GetTag(oItem);
+
+    if( GetIsPC( oUser ) )
+        TOC_dotar( oItem ); // (12/2026) instrumentos con poder de uso (rdo_toc_inc)
 
     // (12/2026) mensajero: un seguidor no se queda con la correspondencia, la devuelve
     if( tagItem == "QSTcarta" && !GetIsPC( oUser ) && GetIsObjectValid( GetMaster( oUser ) ) ) {

@@ -185,6 +185,10 @@ void MER_hablar( object pc, object npc ) {
     if( GetIsEnemy( pc, npc ) || GetIsInCombat( npc ) )
         return;
     AssignCommand( npc, SetFacingPoint( GetPosition( pc ) ) );
+    int bAmigo = GetLocalString( npc, "MERamigoDe" ) == QST_clave( pc ); // (12/2026) mercenario conocido
+    if( bAmigo )
+        AssignCommand( npc, SpeakString( QST_alAzar( "¡" + VIE_trato( pc ) + "! Ahora dirijo mi propio grupo. Te debo la vida, no lo olvido.|" +
+            "Míranos, " + VIE_salvador( pc ) + ": de malherido a capitán, y todo gracias a ti.|Siéntate un momento, " + VIE_salvador( pc ) + ". Te cuento en qué andamos." ) ) );
     if( lider != npc && GetIsObjectValid( lider ) && !GetIsDead( lider ) ) {
         AssignCommand( npc, SpeakString( "Habla con quien nos dirige." ) );
         return;
@@ -203,6 +207,8 @@ void MER_hablar( object pc, object npc ) {
         sTexto = MER_relato( GetLocalInt( GetArea( npc ), "MERvuelve" ) );
         SetLocalString( npc, "MERrelato", sTexto );
     }
+    if( bAmigo )
+        sTexto = "¡" + VIE_trato( pc ) + "! Para ti no tengo secretos.\n\n" + sTexto;
     QST_cerrarVentanas( pc );
     int nTok = NuiFindWindow( pc, "qst_mer" );
     if( nTok != 0 )
@@ -229,6 +235,7 @@ void MER_crear( object pc, int nNivel ) {
     int nGrupo = nNivel < 6 ? 0 : nNivel < 8 ? 1 : nNivel < 11 ? 2 : nNivel < 14 ? 3 : 4;
     int bVuelve = Random( 2 );
     object lider = OBJECT_INVALID;
+    int bConocido = Random( 100 ) < 20 || ( QST_esDebug( pc ) && GetLocalInt( pc, "QSTdbgTipo" ) == 8 && GetLocalInt( pc, "QSTdbgSub" ) == 4 );
     int i;
     for( i = 0; i < MER_CANT; i++ ) {
         int nLetra = i == MER_CANT - 1 ? ( Random( 2 ) ? 1 : 4 ) : Random( 5 ); // el ultimo siempre es lanzador (b o e)
@@ -239,6 +246,9 @@ void MER_crear( object pc, int nNivel ) {
             WriteTimestampedLogEntry( "QST: mercenarios: no existe el blueprint " + sRes );
             continue;
         }
+        if( i == 0 && bConocido ) // (12/2026) lo lidera el mercenario que salvaron (qst_vie_inc)
+            c = VIE_unirseAlGrupo( pc, c );
+        string sPropio = GetLocalString( c, "MERamigoDe" ) != "" ? GetName( c ) : "";
         while( GetHitDice( c ) < nNivel && LevelUpHenchman( c, CLASS_TYPE_INVALID, TRUE ) > 0 ) {}
         ChangeToStandardFaction( c, STANDARD_FACTION_MERCHANT );
         ForceRest( c );
@@ -247,6 +257,8 @@ void MER_crear( object pc, int nNivel ) {
             lider = c;
             SetName( c, GetGender( c ) == GENDER_FEMALE ? "Capitana mercenaria" : "Capitán mercenario" );
         }
+        if( sPropio != "" )
+            SetName( c, sPropio );
         SetEventScript( c, EVENT_SCRIPT_CREATURE_ON_DIALOGUE, "qst_onconv" ); // sin el dialogo de posada
         SetLocalInt( c, "MERnpc", TRUE );
         SetLocalObject( c, "MERlider", lider );
@@ -284,11 +296,16 @@ void MER_crear( object pc, int nNivel ) {
 // Entrada de un PJ a un area con spawn (qst_nino_enter).
 void MER_onEnter( object area, object pc );
 void MER_onEnter( object area, object pc ) {
-    if( !QST_permitida( pc, 7, 7 ) )
+    int bLider = FALSE; // /quest 8 4: el grupo que lidera el mercenario salvado
+    if( QST_esDebug( pc ) ) {
+        QST_dbgLeer( pc );
+        bLider = GetLocalInt( pc, "QSTdbgTipo" ) == 8 && GetLocalInt( pc, "QSTdbgSub" ) == 4;
+    }
+    if( !bLider && !QST_permitida( pc, 7, 7 ) )
         return;
     if( !GetIsPC( pc ) || GetIsDM( pc ) || GetIsDead( pc ) || AMB_esRuta( area ) )
         return;
-    int bForzado = QST_esDebug( pc ) && GetLocalInt( pc, "QSTdbgTipo" ) == 7;
+    int bForzado = bLider || ( QST_esDebug( pc ) && GetLocalInt( pc, "QSTdbgTipo" ) == 7 );
     if( !bForzado && Random( 100 ) >= MER_PROB )
         return;
     int nCr = GetLocalInt( area, RS_crArea_PN );

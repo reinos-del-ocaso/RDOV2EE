@@ -35,4 +35,6 @@ void main() {
     RDO_rehacerOnNui(); // (12/2026) rehacer personajes anteriores a PRC8
     ExecuteScript( "prc_onplayernui", OBJECT_SELF ); // (12/2026) ventanas del PRC (libro de conjuros y demas)
     RHP_onNui(); // (12/2026) pedir a un jugador que se rehaga (modo de prueba)
+    if( GetStringLeft( NuiGetWindowId( NuiGetEventPlayer(), NuiGetEventWindow() ), 4 ) == "toc_" )
+        ExecuteScript( "rdo_tocar_nui", OBJECT_SELF ); // (12/2026) dueto y duelo de bardos
 }

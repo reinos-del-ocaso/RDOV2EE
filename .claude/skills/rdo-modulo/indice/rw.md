@@ -1,4 +1,4 @@
-# Indice de `rw` (generado de 24686a40; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rw` (generado de 195e5dca; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rw_area_dedas.nss (40 lineas)
 _RandomWay - Area - dungeon end - default on activate script | Autor: Inquisidor | Description: The RandomSpawn system has an area property called 'RS_scriptPreparacionArea_PN' (="RSspa") which, | when the name of a script S is set, S is called by the RandomSpa_
@@ -17,7 +17,7 @@ _RandomWay - area onEnter event handler | Package: RandomWay - area onEnter even
 incluye: rw_facade_inc, mod_inc
 - L8 `void main()`
 
-## rw_area_onexit.nss (15 lineas)
+## rw_area_onexit.nss (18 lineas)
 _RandomWay - area onExit event handler | Package: RandomWay - area onExit event handler | Author: Inquisidor_
 incluye: rw_facade_inc
 - L7 `void main()`
@@ -37,7 +37,7 @@ _RandomWay - door onDeath handler | Package: RandomWay - door onDeath event hand
 incluye: rw_implement_inc
 - L7 `void main()`
 
-## rw_door_onlock.nss (18 lineas)
+## rw_door_onlock.nss (19 lineas)
 _RandomWay - door onLock handler | Package: RandomWay - door onLock event handler | Author: Inquisidor_
 incluye: rw_implement_inc
 - L7 `void main()`
@@ -70,7 +70,7 @@ _Containers - RW_Dungeon - polymorphism support | Author: Inquisidor (Guido Gust
 incluye: rw_dungeon
 - L11 `void main()`
 
-## rw_facade_inc.nss (827 lineas)
+## rw_facade_inc.nss (828 lineas)
 _RandomWay - low dependent code | Package: RandomWay - low dependent code | Author: Inquisidor | Description: A RandomWay is a list of areas where each one is linked, through propagator transitions, to one immediate previos and one immediate next areas._
 incluye: random_inc, fwk_instance, ctnr_vectorobj
 - L239 `int RW_Initiator_getRandomWayInstanceId(object initiatorBody)`
@@ -88,16 +88,16 @@ incluye: random_inc, fwk_instance, ctnr_vectorobj
 - L522 `int RW_Area_isOriented(object thisAreaBody)`
 - L530 `void RW_Area_initialize(object thisAreaBody, int areaManualCharsSet)`
 - L560 `void RW_Area_hideAllPropagatorTriggersAndCloseAllDoors(object thisAreaBody)`
-- L581 `object RW_Area_searchMatchingFemale(object thisAreaBody, struct RW_Transition_Properties maleProperties, int maleOrientationOffeset, int femaleFilterMask, int femaleFilterValue)`
-- L646 `int RW_Transition_isEligibleToBecomeBrother(object this, struct RW_BrotherRequisites br, struct RW_Transition_Properties futureWifeProperties)`
-- L684 `object RW_Area_seekBrotherOf(object thisAreaBody, int extraFilterMask, int extraFilterValue, object sisterBody, int defaultPermitedPoolsForDoorsDestination, int defaultP)`
-- L762 `struct RW_Pool RW_Pool_get(object initiatorBody, int poolIndex)`
-- L790 `struct WeightedSelector RW_Pool_getEligibleAreasWs(struct RW_Pool thisPool)`
-- L802 `object RW_PoolsManager_getSingleton()`
-- L822 `void RW_PoolsManager_register(object this, object initiator)`
+- L582 `object RW_Area_searchMatchingFemale(object thisAreaBody, struct RW_Transition_Properties maleProperties, int maleOrientationOffeset, int femaleFilterMask, int femaleFilterValue)`
+- L647 `int RW_Transition_isEligibleToBecomeBrother(object this, struct RW_BrotherRequisites br, struct RW_Transition_Properties futureWifeProperties)`
+- L685 `object RW_Area_seekBrotherOf(object thisAreaBody, int extraFilterMask, int extraFilterValue, object sisterBody, int defaultPermitedPoolsForDoorsDestination, int defaultP)`
+- L763 `struct RW_Pool RW_Pool_get(object initiatorBody, int poolIndex)`
+- L791 `struct WeightedSelector RW_Pool_getEligibleAreasWs(struct RW_Pool thisPool)`
+- L803 `object RW_PoolsManager_getSingleton()`
+- L823 `void RW_PoolsManager_register(object this, object initiator)`
 - L409 struct `RW_Transition_Properties`
-- L632 struct `RW_BrotherRequisites`
-- L751 struct `RW_Pool`
+- L633 struct `RW_BrotherRequisites`
+- L752 struct `RW_Pool`
 consts: RW_debug, RW_Pc_lastTraversedEntrance_DB, RW_Pc_lastTraversedEntranceTag_VN, RW_Pc_rwInstanceIdOfTheLastTraversedEntrance_VN, RW_Pool_Index_GENERIC_ARTIFICIAL_EXTERIOR, RW_Pool_Index_GENERIC_ARTIFICIAL_INTERIOR, RW_Pool_Index_GENERIC_NATURAL_EXTERIOR, RW_Pool_Index_GENERIC_NATURAL_INTERIOR, RW_Pool_Index_BEHOLDER_CAVES, RW_Pool_Index_CRYPT, RW_Pool_Index_DROW_INTERIOR, RW_Pool_Index_DUNGEON, RW_Pool_Index_ILLITHID_INTERIOR, RW_Pool_Index_MINES_AND_CAVERNS, RW_Pool_Index_RUINS, RW_Pool_Index_SEWERS, RW_Pool_Index_UNDERDARK, RW_COMMON_AREA_ON_ENTER_SCRIPT, RW_COMMON_AREA_ON_EXIT_SCRIPT, RW_Area_Char_CAN_BE_A_ROUTE, RW_Area_Char_CAN_GO_MALE_WAY, RW_Area_Char_CAN_GO_FEMALE_WAY, RW_Area_Char_HAS_A_TELEPORTER, RW_Area_Char_CAN_BE_DUNGEON_END, RW_Area_isOriented_PN, RW_Area_isUnoriented_PN, RW_Area_singularSetupScript_PN, RW_Area_trasitionBitmapCode_PN, RW_Area_initiatorTransition_VN, RW_Area_maleTransition_VN, RW_Area_femaleTransition_VN, RW_Area_orientationOffsetCode_VN, RW_Area_isInitialized_VN, RW_Area_noSgeWasSpecified_VN, RW_Area_isDungeonEnd_VN, RW_Area_isVirgin_VN, RW_IGNORED_CHARS_FOR_MARRIAGE_BETWEEN_DIFFERENT_POOLS, RW_Transition_TypeCode_PROPAGATOR, RW_Transition_TypeCode_DUNGEON_ENTRANCE, RW_Transition_TypeCode_DUNGEON_EXIT ...
 
 ## rw_implement_inc.nss (146 lineas)

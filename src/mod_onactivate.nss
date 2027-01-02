@@ -34,6 +34,7 @@ Put into: OnItemActivate Event
 #include "VolumeCtrl_inc"
 #include "TorreOrvin_inc"
 #include "Seguridad_inc"
+#include "rdo_toc_inc"
 
 void main()
 {
@@ -45,7 +46,16 @@ void main()
     string activatedItemResRef = GetResRef( activatedItem );
     int activadorEsDM = GetIsDM( itemActivator );
 
-    if( activatedItemResRef == "vendas" )
+    if( GetItemHasItemProperty( activatedItem, ITEM_PROPERTY_CAST_SPELL ) && IPS_Item_getIsAdept( activatedItem )
+        && IPS_ItemProperty_getDescriptorAt( IPS_ItemProperty_Index_DANCING_WEAPON, activatedItem ) != "" ) { // (12/2026) arma danzante
+        SetLocalObject( itemActivator, "RDOdanzaPedida", activatedItem );
+        ExecuteScript( "rdo_danza", itemActivator );
+    }
+    else if( activatedItemResRef == "paq_aventurero" ) { // (12/2026) comerciante dudoso (qst_ddc_inc)
+        SetLocalObject( itemActivator, "DDCitem", activatedItem );
+        ExecuteScript( "qst_ddc_usar", itemActivator );
+    }
+    else if( activatedItemResRef == "vendas" )
         Vendas_onActivate();
 
     else if (activatedItemTag==Horses_TOOL_TAG)
@@ -56,6 +66,19 @@ void main()
     }
     else if(activatedItemTag == "meditar")
         ExecuteScript("meditar", itemActivator);
+    else if( TOC_esInstrumento( activatedItem ) ) // (12/2026) tocar en una taberna (rdo_tocar)
+    {
+        SetLocalString( itemActivator, "TOCinstr", activatedItemResRef );
+        ExecuteScript( "rdo_tocar", itemActivator );
+    }
+    else if( activatedItemResRef == "amuleto_culto" ) { // (12/2026) amuleto del culto (qst_cul_inc)
+        SetLocalObject( itemActivator, "CULamu", GetItemActivated() );
+        ExecuteScript( "qst_cul_leer", itemActivator );
+    }
+    else if( activatedItemResRef == "mapa_tesoro" ) { // (12/2026) mapa del tesoro (qst_tes_inc)
+        SetLocalObject( itemActivator, "TESitem", GetItemActivated() );
+        ExecuteScript( "qst_tes_usar", itemActivator );
+    }
     else if(activatedItemTag == "kit_disfraz") // (12/2026) kit de disfraz: se pone o se quita el disfraz (rdo_nom_inc)
         ExecuteScript("rdo_disfraz", itemActivator);
 

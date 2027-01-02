@@ -33,6 +33,16 @@
 - **Leto no existe en EE** (`Leto_addScriptToPCStack` no hace nada). Para mover o devolver rangos de habilidad usar `RDO_habilidadLiberar` (`rdo_nwnx_inc`, plugin Creature). Las dotes gratuitas ya vienen por 2DA. Las subrazas usan `RDO_caracteristicaAjustar`, `RDO_doteAgregar` y `RDO_doteQuitar` desde `RDO_subrazaAplicar`: tambien a PJ ya creados, una sola vez (tabla `rdo_subraza` en la base de campana `rdo_subrazas`, por UUID); rehacer habilidades y quitar dotes solo con XP 0 y nivel 1. Las dotes de dominio las da `Domains_applyDomainPowers` (`domains_inc`) al entrar. El enano artico toma apariencia de gnomo y talla pequena en `Races_onEnter`.
 - **Nombres con comillas** (`rdo_nomileg_inc`): el PJ elige otro nombre en una ventana NUI (`NWNX_Creature_SetOriginalName`, requiere reingresar). Mientras tanto `mod_onenter` corta antes de prepararlo (sin heartbeat ni persistencia), y `mentrada`, `gatein` y `mod_onleave` lo ignoran. Registro en la base de campana `rdo_nombres`.
 
+## Ventanas NUI (regla del responsable: usar todo el ancho)
+
+El responsable ya lo pidio varias veces: el contenido no puede quedar ocupando tres cuartos de la ventana. Antes de dar por buena **cualquier** ventana nueva o tocada:
+
+- Textos largos: `NuiText` (envuelve), nunca `NuiLabel` (corta). En una columna, poner siempre `NuiWidth( x, anchoVentana - 30 )`: **lo que va sin ancho puede quedar en una columna angosta**. Al lado de un retrato, el ancho es lo que sobra (ventana - 30 - 128).
+- Elementos de renglon entero (textos, cajas de texto, botones largos): ancho = ventana - 30, **siempre dejando un poco antes del maximo de la ventana** (pedido del responsable). Los botones chicos (Aceptar, Cerrar) tienen su tamaño y no tienen que llenar el renglon. Dos botones que llenan el renglon: la suma con ese mismo margen.
+- Listas (`NuiList`): la plantilla necesita una celda variable (`NuiListTemplateCell( x, 0.0, TRUE )`) para que las filas ocupen todo el ancho.
+- Imagenes e iconos: ancho y alto fijos; el texto de al lado estira.
+- Alto de la ventana acorde al contenido: sin grandes huecos abajo ni texto cortado.
+
 ## Checklist antes de dar un cambio por bueno
 
 1. `python3 -I .claude/skills/rdo-modulo/scripts/rdo.py incluye <archivo>` -> que mas se recompila/afecta.

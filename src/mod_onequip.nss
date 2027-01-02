@@ -36,6 +36,14 @@ void main() {
     object oItem = GetPCItemLastEquipped();
     object oPC   = GetPCItemLastEquippedBy();
 
+    ExecuteScript("rdo_arma_intel", oPC); // (12/2026) el arma inteligente rechaza a quien no tiene fama
+    // (12/2026) el arma danzante no se puede empuñar mientras su copia pelea
+    if( GetIsObjectValid( GetLocalObject( oPC, "RDOdanza" ) ) && GetLocalObject( oPC, "RDOdanzaArma" ) == oItem ) {
+        SetLocalInt( oPC, "RDOarmaRechaza", TRUE ); // que no cobre el cambio de arma
+        SendMessageToPC( oPC, "Tu arma todavía está bailando." );
+        AssignCommand( oPC, ActionUnequipItem( oItem ) );
+    }
+
     if( GetIsPC(oPC) && (!GetIsDM(oPC)) ) {
         if( IPS_Item_getIsAdept(oItem) )
             IPS_Subject_onEquip( oPC, oItem );
@@ -71,7 +79,7 @@ void main() {
 
     if (!GetIsDM(oPC) && GetIsPC(oPC)) {
         int tipoBase = GetBaseItemType(oItem);
-        if (GetIsInCombat(oPC) == TRUE)
+        if (GetIsInCombat(oPC) == TRUE && !GetLocalInt(oPC, "RDOarmaRechaza"))
         {
             if ( !(  tipoBase==BASE_ITEM_ARROW ||
                      tipoBase==BASE_ITEM_BOLT ||
@@ -85,6 +93,10 @@ void main() {
                 AddItemProperty(DURATION_TYPE_TEMPORARY, ItemPropertyBonusFeat(IP_CONST_FEAT_UNCANNY_DODGE1), GetPCSkin(oPC), 6.0);
                 ApplyEffectToObject(DURATION_TYPE_TEMPORARY, EffectCutsceneParalyze(), oPC, 6.0);
                 DelayCommand(6.0, ExecuteScript("rdo_esquiva_lim", oPC));
+                // (12/2026) decir por qué: la dote solo evita la demora al cambiar de arma
+                SendMessageToPC( oPC, Item_GetIsMeleeWeapon(oItem) || Item_GetIsRangedWeapon(oItem)
+                    ? "Pierdes el asalto al cambiar de arma en combate porque no tienes la dote Iniciativa mejorada."
+                    : "Pierdes el asalto por equiparte esto en combate." );
             }
         }
 

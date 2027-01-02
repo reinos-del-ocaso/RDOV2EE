@@ -562,7 +562,7 @@ void TAB_abrirAnuncio( object pc, int k ) {
     sTexto += "\n\nRecompensa: " + IntToString( GetLocalInt( oMod, "TABoro" + sK ) ) + " de oro para cada uno de los presentes al derrotarlo, " +
         "que se cobra aquí, en este tablón.\nTiempo restante: " + IntToString( TAB_minutos( k ) ) + " minutos.";
     json jTxt = NuiText( JsonString( sTexto ), FALSE, NUI_SCROLLBARS_AUTO );
-    jTxt = NuiHeight( NuiWidth( jTxt, 460.0 ), 230.0 );
+    jTxt = NuiHeight( NuiWidth( jTxt, 470.0 ), 230.0 );
     json jBtns = JsonArray();
     jBtns = JsonArrayInsert( jBtns, NuiSpacer() );
     if( !bAceptado ) {
@@ -597,6 +597,10 @@ void TAB_abrirLista( object pc, object tablon ) {
             jCol = TAB_boton( jCol, "Se buscan armas: " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) ), "lst_ev" + sK );
             n++;
         }
+    if( ( sCiudad == "BENZOR" || sCiudad == "BROSNA" ) && PER_activo( sCiudad == "BENZOR" ? 1 : 2 ) ) { // (12/2026) perro perdido
+        jCol = TAB_boton( jCol, "Perro perdido: " + PER_nombre( sCiudad == "BENZOR" ? 1 : 2 ), "lst_per" );
+        n++;
+    }
     if( ENC_ve( pc ) )
         for( k = 1; k <= ENC_TOTAL; k++ )
             if( ENC_ciudad( k ) == sCiudad && ENC_abierto( k ) ) {
@@ -644,6 +648,7 @@ void TAB_aceptar( object pc, int k ) {
     if( !GetIsObjectValid( tabA ) )
         tabA = GetLocalObject( oMod, "TABtablon" + sK );
     string sRuta = TAB_rutaDesde( k, tabA );
+    RUTA_abrir( GetArea( tabA ), GetLocalObject( oMod, "TABcentro" + sK ), TAB_minutos( k ) * 60 + 600 ); // (12/2026) puertas abiertas en el camino
     // la ruta del diario depende del tablon desde el que se acepta (igual que los minutos, el token es global: vale el ultimo en aceptar)
     SetCustomToken( TAB_TOKEN_BASE + nCat * 10 + 4, sRuta == "" ? "" : " Ruta desde " + GetName( GetArea( tabA ) ) + ": " + sRuta + "." );
     SendMessageToPC( pc, "Anuncio aceptado: acaba con el jefe en " + GetName( GetLocalObject( oMod, "TABcentro" + sK ) ) + " antes de que se acabe el tiempo." +
@@ -759,6 +764,7 @@ void TAB_rumores( object pc ) {
 void TAB_heartbeatPJ( object pc );
 void TAB_heartbeatPJ( object pc ) {
     TAB_rumores( pc );
+    PER_rumores( pc ); // (12/2026) perro perdido
     int nCat;
     for( nCat = 1; nCat <= TAB_CATS; nCat++ ) {
         string sId = GetLocalString( pc, "TABacepto" + IntToString( nCat ) );
@@ -802,6 +808,10 @@ void TAB_onNui() {
         int k = StringToInt( GetSubString( sElem, 6, 2 ) );
         if( GetLocalString( GetModule(), "TABid" + IntToString( k ) ) != "" )
             TAB_abrirAnuncio( pc, k );
+    }
+    else if( sElem == "lst_per" ) { // (12/2026) perro perdido (qst_per_inc)
+        NuiDestroy( pc, nTok );
+        PER_abrirCartel( pc, GetSubString( GetTag( GetLocalObject( pc, "TABverTablon" ) ), 7, 20 ) );
     }
     else if( GetStringLeft( sElem, 7 ) == "lst_enc" ) {
         NuiDestroy( pc, nTok );

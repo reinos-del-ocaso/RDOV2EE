@@ -6,6 +6,7 @@
 
 const string RDO_LUGAR_DB = "rdo_lugar";
 const string RDO_LUGAR_VN = "locacionPC"; // variable del PJ que ya usaban mod_onleave, fugue y muerte_inc
+const string RDO_LUGAR_INF = "RDOlugInf"; // (12/2026) donde está en el infierno: no se guarda, solo sirve para dejar la copia si se desconecta
 
 string RDO_lugarClave( object pc );
 string RDO_lugarClave( object pc ) {
@@ -41,7 +42,8 @@ int RDO_lugarValido( location lugar ) {
     if( !GetIsObjectValid( area ) )
         return FALSE;
     string sTag = GetTag( area );
-    return sTag != "" && sTag != "inicio" && GetStringLeft( sTag, 9 ) != "AreaCarpa";
+    // (12/2026) el infierno del ritual de los sectarios tampoco se guarda: al reconectar vuelve afuera
+    return sTag != "" && sTag != "inicio" && sTag != "rdo_infierno" && GetStringLeft( sTag, 9 ) != "AreaCarpa";
 }
 
 // Al entrar al modulo: descarta la ubicacion que quedo en el personaje de un arranque anterior.
@@ -50,6 +52,7 @@ void RDO_lugarEntrar( object pc ) {
     if( GetLocalInt( pc, "RDOlugArr" ) != RDO_lugarArranque() )
         DeleteLocalLocation( pc, RDO_LUGAR_VN );
     SetLocalInt( pc, "RDOlugArr", RDO_lugarArranque() );
+    DeleteLocalLocation( pc, RDO_LUGAR_INF );
 }
 
 void RDO_lugarGuardar( object pc, location lugar );
@@ -101,8 +104,12 @@ object RDO_lugarArea( string sTag, string sRef = "" ) {
 void RDO_lugarPulso( object pc );
 void RDO_lugarPulso( object pc ) {
     location lugar = GetLocation( pc );
-    if( !RDO_lugarValido( lugar ) )
+    if( !RDO_lugarValido( lugar ) ) {
+        if( GetTag( GetAreaFromLocation( lugar ) ) == "rdo_infierno" )
+            SetLocalLocation( pc, RDO_LUGAR_INF, lugar );
         return; // cargando un area, en el inicio o en una carpa: queda el ultimo lugar bueno
+    }
+    DeleteLocalLocation( pc, RDO_LUGAR_INF );
     SetLocalLocation( pc, RDO_LUGAR_VN, lugar );
     int nPulso = GetLocalInt( pc, "RDOlugPulso" ) + 1;
     if( nPulso < 5 && GetLocalInt( pc, "AR_MINUTO" ) != 1 ) { // AR_MINUTO: aviso_reinicio

@@ -27,6 +27,7 @@
 #include "psi_inc_pwresist"
 #include "psi_spellhook"
 #include "prc_alterations"
+#include "rdo_knock_inc"
 
 void main()
 {
@@ -55,13 +56,14 @@ void main()
 
     if(manif.bCanManifest)
     {
+        KNOCK_area(oManifester); // (12/2026) todas las puertas del area; aqui abajo solo quedan los contenedores
         int nResistFlag;
         effect eVis      = EffectVisualEffect(VFX_IMP_KNOCK);
         float fDelay;
         float fRadius    = EvaluateWidenPower(manif, 50.0f);
         location lTarget = PRCGetSpellTargetLocation();
 
-        object oTarget = MyFirstObjectInShape(SHAPE_SPHERE, fRadius, lTarget, FALSE, OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
+        object oTarget = MyFirstObjectInShape(SHAPE_SPHERE, fRadius, lTarget, FALSE, OBJECT_TYPE_PLACEABLE);
         while(GetIsObjectValid(oTarget))
         {
             // Let the AI know
@@ -81,7 +83,7 @@ void main()
     	            FloatingTextStrRefOnCreature(83887, oManifester);  // "* Failure! - Door unaffected by magic *"
     	        }
     	    }// end if - Target is locked and not plot
-    	    oTarget = MyNextObjectInShape(SHAPE_SPHERE,fRadius, lTarget, FALSE, OBJECT_TYPE_DOOR | OBJECT_TYPE_PLACEABLE);
+    	    oTarget = MyNextObjectInShape(SHAPE_SPHERE,fRadius, lTarget, FALSE, OBJECT_TYPE_PLACEABLE);
 
         }// end while - Target loop
     }// end if - Successfull manifestation

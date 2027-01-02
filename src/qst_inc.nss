@@ -28,7 +28,8 @@ Persistentes: tabla qst_pj de la base de campana "rdo_misiones" (database/rdo_mi
   "visto" se suma al reloj (1/4). Se puede editar a mano con sqlite3.
 *********************************************************************************/
 
-#include "rdo_traba_inc"
+#include "rdo_traba_inc"
+#include "rdo_ruta_inc" // (12/2026) puertas abiertas en el camino de la mision
 #include "XPW_inc"
 #include "RS_inc"
 #include "Area_generic"
@@ -199,8 +200,34 @@ void ENC_pulsoPj( object pc ); // (12/2026) encargos del tablon (qst_enc_inc)
 void ENC_cargar();
 void MER_hablar( object pc, object npc ); // qst_mer_inc
 void ASE_hablar( object pc, object npc ); // (12/2026) mercenario herido (qst_ase_inc)
+void PER_latido( object pc ); // (12/2026) perro perdido (qst_per_inc)
+void TES_latido( object pc ); // (12/2026) mapa del tesoro (qst_tes_inc)
+void CUL_latido( object pc ); // (12/2026) ritual de los sectarios (qst_cul_inc)
+void TES_hablarBandido( object pc, object b );
+void TES_onNui( object pc, object npc, string sElem );
+void PER_comentar( object npc, object pc );
+void PER_hablarPerro( object pc, object dog );
+void PER_abrirMonstruo( object pc, object m );
+void PER_onNui( object pc, object m, string sElem );
 void QST_msjCobrar( object pc, int nOpcion ); // en qst_msj_inc
 void ASE_onNui( object pc, object npc, string sElem );
+// (12/2026) mercenario conocido (qst_vie_inc)
+void VIE_guardar( object pc, object h );
+void VIE_preguntarNombre( object h );
+int VIE_grupoTieneAmigo( object pc );
+int VIE_tieneAmigo( object pc );
+void VIE_reencuentro( object area, object pc, int bForzado );
+object VIE_unirseAlGrupo( object pc, object c );
+string VIE_trato( object pc );
+string VIE_salvador( object pc );
+void EMB_onNui( object pc, object jefe, string sElem );
+// (12/2026) comerciante dudoso (qst_ddc_inc)
+int DDC_ofrecer( object pc, int bForzado );
+void DDC_hablar( object pc, object npc );
+void DDC_onNui( object pc, object npc, string sElem );
+void VIE_hablar( object pc, object h );
+void VIE_onNui( object pc, object h, string sElem, int nTok );
+void VIE_despedir( object h );
 void NIN_onNui( object pc, object nino, string sElem );
 
 // (12/2026) Huida: si hay un hostil a menos de 20 m (una bola de fuego), corre en sentido contrario. Nino perdido y escolta.
@@ -1543,7 +1570,9 @@ void QST_liberarNpc( object npc ) {
     DeleteLocalInt( npc, "QSTgrupoN" );
     DeleteLocalInt( npc, "QSTpulso" );
     DeleteLocalInt( npc, "QSTpulsoRec" );
-    if( GetLocalInt( npc, "QSTtipo" ) != 3 ) {
+    if( GetLocalInt( npc, "VIEnpc" ) ) // (12/2026) el mercenario conocido no tiene puesto: se va
+        VIE_despedir( npc );
+    else if( GetLocalInt( npc, "QSTtipo" ) != 3 ) {
         AssignCommand( npc, ClearAllActions( TRUE ) ); // (12/2026) si se rechaza o se rinde, deja de perseguir al PJ
         QST_programarVuelta( npc, 0.5 ); // vuelve a su puesto
     }
@@ -2127,6 +2156,9 @@ void QST_heartbeatPJ( object pc ) {
     ENC_pulsoPj( pc ); // (12/2026) encargos: bultos, puntos de retiro y hierbas
     QST_msjPulsoPj( pc ); // mensajero: correspondencia perdida o ajena (cada 6 s)
     QST_revelarJefe( pc ); // (12/2026) respaldo de qst_jefe_enter (jefe oculto de la mision)
+    PER_latido( pc ); // (12/2026) perro perdido
+    TES_latido( pc ); // (12/2026) mapa del tesoro
+    CUL_latido( pc ); // (12/2026) ritual de los sectarios
     // cada 5 pulsos (30 s)
     int nTick = GetLocalInt( pc, "QSTtick" ) + 1;
     if( nTick >= 5 ) nTick = 0;
@@ -2168,7 +2200,7 @@ void QST_heartbeatPJ( object pc ) {
         QST_dbg( pc, "no sos el lider del grupo; reloj " + IntToString( nReloj ) + "/" + IntToString( QST_ESPERA ) );
         return;
     }
-    if( !QST_permitida( pc, 1, 4 ) )
+    if( !QST_permitida( pc, 1, 4 ) && !QST_permitida( pc, 10, 10 ) )
         return; // modo de prueba sin /quest
     // modo depuracion (CD key en la tabla qst_debug): sin reloj, sin enfriamiento y sin sorteo
     int bDebug = QST_esDebug( pc );
@@ -2222,6 +2254,16 @@ void QST_heartbeatPJ( object pc ) {
         QST_dbg( pc, "sorteo OK pero no hay NPC apto a menos de " + FloatToString( QST_DIST_NPC, 0, 0 ) + " m" );
         return;
     }
+    // (12/2026) comerciante de aspecto dudoso: se lleva el 3 % de las ofertas en ciudad; el resto se reparte como antes
+    if( bDebug )
+        QST_dbgLeer( pc );
+    int bDudoso = bDebug && GetLocalInt( pc, "QSTdbgTipo" ) == 10;
+    if( DDC_ofrecer( pc, bDudoso ) ) {
+        DeleteLocalInt( pc, "QSTsorteoOk" );
+        return;
+    }
+    if( bDudoso )
+        return;
     // 60 % jefe, 20 % caceria, 20 % escolta; si la elegida no se puede, se prueba otra (en depuracion con tipo forzado, no)
     // con fama de nivel 6 o mas: 40 % jefe, 20 % caceria, 20 % escolta, 20 % mensajero
     int nTirada = Random( 100 );
@@ -2508,7 +2550,7 @@ void QST_aceptar( object pc, object npc ) {
         ? "Misión: acaba con " + IntToString( GetLocalInt( npc, "QSTcazaN" ) ) + " de los que rondan por " + GetLocalString( npc, "QSTgrupoNombres" ) + QST_rutaDiario( npc ) +
           " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( nPlazo ) + " minutos."
         : "Misión: acaba con " + GetName( oJefe ) + " en " + GetName( area ) + QST_rutaDiario( npc ) +
-          " y vuelve con " + GetName( npc ) + " en menos de " + QST_minutos( nPlazo ) + " minutos.";
+          ( GetLocalInt( npc, "VIEnpc" ) ? " y habla con " + GetName( npc ) + ", que te acompaña, antes de " : " y vuelve con " + GetName( npc ) + " en menos de " ) + QST_minutos( nPlazo ) + " minutos.";
     object m = GetFirstFactionMember( pc, TRUE );
     while( GetIsObjectValid( m ) ) {
         if( !GetIsDM( m ) && !QST_estaEnGrupoOferta( npc, m ) )
@@ -2528,10 +2570,18 @@ void QST_aceptar( object pc, object npc ) {
         }
         m = GetNextFactionMember( pc, TRUE );
     }
-    AssignCommand( npc, SpeakString( bEsc ? "¡Gracias! Vamos, no perdamos tiempo." : "¡Gracias! Te estaré esperando aquí." ) );
+    AssignCommand( npc, SpeakString( bEsc ? "¡Gracias! Vamos, no perdamos tiempo." : GetLocalInt( npc, "VIEnpc" ) ? "¡Sabía que podía contar contigo! Vamos." : "¡Gracias! Te estaré esperando aquí." ) );
     AssignCommand( npc, DelayCommand( 30.0, QST_cicloMision( sId ) ) );
-    if( !bEsc )
+    if( !bEsc && !GetLocalInt( npc, "VIEnpc" ) ) // el mercenario conocido va con el PJ: no hace falta que lo llame
         AssignCommand( npc, DelayCommand( QST_LLAMADO_PULSO, QST_cicloReclamo( sId ) ) );
+    // (12/2026) puertas abiertas en el camino (con 10 minutos de margen para volver)
+    if( bCaza ) {
+        int i;
+        for( i = 0; i < GetLocalInt( npc, "QSTgrupoN" ); i++ )
+            RUTA_abrir( GetArea( npc ), GetLocalObject( npc, "QSTgrupo" + IntToString( i ) ), nPlazo + 600 );
+    }
+    else
+        RUTA_abrir( GetArea( npc ), area, nPlazo + 600 );
     if( bEsc )
         QST_escIniciar( npc, pc );
 }
@@ -3623,6 +3673,24 @@ void QST_onConversacion();
 void QST_onConversacion() {
     object npc = OBJECT_SELF;
     object oHablante = GetLastSpeaker();
+    if( GetLocalInt( npc, "PERperro" ) || GetLocalInt( npc, "PERmonstruo" ) ) { // (12/2026) perro perdido (qst_per_inc)
+        if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) ) {
+            if( GetLocalInt( npc, "PERperro" ) )
+                PER_hablarPerro( oHablante, npc );
+            else
+                PER_abrirMonstruo( oHablante, npc );
+        }
+        return;
+    }
+    if( GetLocalInt( npc, "TESbandido" ) ) { // (12/2026) saqueadores del mapa del tesoro
+        if( GetListenPatternNumber() != -1 )
+            ExecuteScript( "x2_def_onconv", npc );
+        else if( GetIsPC( oHablante ) )
+            TES_hablarBandido( oHablante, npc );
+        return;
+    }
+    if( GetLocalInt( npc, "PERhabla" ) && GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
+        PER_comentar( npc, oHablante ); // y sigue con su diálogo de siempre
     if( GetLocalInt( npc, "AMBnpc" ) ) { // (12/2026) mercader ambulante (qst_amb_inc)
         if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
             AMB_hablar( oHablante, npc );
@@ -3635,6 +3703,18 @@ void QST_onConversacion() {
             MER_hablar( oHablante, npc );
         return;
     }
+    if( GetLocalInt( npc, "VIEnpc" ) && ( GetLocalInt( npc, "VIEfase" ) != 3 || GetLocalInt( npc, "VIEfuera" ) ) ) { // (12/2026) mercenario conocido (qst_vie_inc)
+        if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
+            VIE_hablar( oHablante, npc );
+        return;
+    }
+    if( GetLocalInt( npc, "DDCnpc" ) ) { // (12/2026) comerciante dudoso
+        if( GetListenPatternNumber() == -1 && GetIsPC( oHablante ) )
+            DDC_hablar( oHablante, npc );
+        return;
+    }
+    if( GetLocalInt( npc, "EMBnpc" ) ) // (12/2026) emboscada: contestan desde la ventana que se abre sola
+        return;
     if( GetLocalInt( npc, "ASEnpc" ) ) { // (12/2026) mercenario herido y sus bandidos (qst_ase_inc)
         if( GetListenPatternNumber() != -1 ) {
             if( npc != GetLocalObject( GetArea( npc ), "ASEherido" ) && !GetLocalInt( npc, "ASEviaje" ) )
@@ -3712,7 +3792,25 @@ void QST_onNui() {
     if( sTipo != "click" )
         return;
     string sElem = NuiGetEventElement();
-    if( sElem == "qst_aceptar" ) {
+    if( sVentana == "qst_vie" && GetStringLeft( sElem, 8 ) == "qst_vie_" ) // (12/2026) mercenario conocido
+        VIE_onNui( pc, npc, sElem, nTok );
+    else if( GetStringLeft( sElem, 8 ) == "qst_emb_" ) { // (12/2026) emboscada de represalia
+        NuiDestroy( pc, nTok );
+        EMB_onNui( pc, npc, sElem );
+    }
+    else if( GetStringLeft( sElem, 8 ) == "qst_ddc_" ) { // (12/2026) comerciante dudoso
+        NuiDestroy( pc, nTok );
+        DDC_onNui( pc, npc, sElem );
+    }
+    else if( GetStringLeft( sElem, 8 ) == "qst_tes_" ) { // (12/2026) mapa del tesoro
+        NuiDestroy( pc, nTok );
+        TES_onNui( pc, npc, sElem );
+    }
+    else if( GetStringLeft( sElem, 8 ) == "qst_per_" ) { // (12/2026) perro perdido
+        NuiDestroy( pc, nTok );
+        PER_onNui( pc, npc, sElem );
+    }
+    else if( sElem == "qst_aceptar" ) {
         NuiDestroy( pc, nTok );
         QST_aceptar( pc, npc );
     }
@@ -3821,4 +3919,11 @@ int QST_regatear( object pc, int nOpcion, int nCd, int nPremio ) {
 #include "qst_car_inc" // (12/2026) defensa de la carreta rota
 #include "qst_mer_inc" // (12/2026) grupos de mercenarios
 #include "qst_ase_inc" // (12/2026) mercenario herido entre bandidos
+#include "qst_vie_inc" // (12/2026) reencuentro con el mercenario salvado
+#include "qst_emb_inc" // (12/2026) emboscada de represalia
+#include "rdo_perg_inc" // (12/2026) listas de pergaminos, para el comerciante dudoso
+#include "qst_ddc_inc" // (12/2026) comerciante de aspecto dudoso
 #include "qst_enc_inc" // (12/2026) encargos del tablon: cargar mercancias
+#include "qst_per_inc" // (12/2026) el perro perdido
+#include "qst_tes_inc" // (12/2026) el mapa del tesoro
+#include "qst_cul_inc" // (12/2026) el ritual de los sectarios

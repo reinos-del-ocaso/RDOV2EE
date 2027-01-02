@@ -597,10 +597,16 @@ void ASE_llegar( object h ) {
         }
         c = GetNextPC();
     }
-    ASE_terminarViaje( h, TRUE );
-    AssignCommand( h, ClearAllActions( TRUE ) );
-    AssignCommand( h, SpeakString( "Lo logramos... No olvidaré lo que has hecho por mí. Que los dioses te guarden." ) );
-    AssignCommand( h, ActionMoveAwayFromLocation( GetLocation( h ), FALSE, 20.0 ) );
+    ASE_terminarViaje( h, FALSE );
+    // (12/2026) cada miembro se queda con su recuerdo para volver a encontrarlo (qst_vie_inc)
+    SetName( h, GetLocalString( h, "ASEnombre" ) );
+    c = GetFirstPC();
+    while( GetIsObjectValid( c ) ) {
+        if( GetArea( c ) == area && ASE_esMiembro( h, c ) )
+            VIE_guardar( c, h );
+        c = GetNextPC();
+    }
+    VIE_preguntarNombre( h ); // pregunta el nombre y se va
 }
 
 object ASE_heredero( object h );
@@ -702,6 +708,7 @@ void ASE_aceptar( object pc, object h ) {
     AssignCommand( h, SpeakString( "Gracias... Vamos, antes de que vuelvan." ) );
     object ciudad = GetLocalObject( h, "ASEciudad" );
     QST_camino( area, ciudad, QST_MSJ_DIST_MAX );
+    RUTA_abrir( area, ciudad, 3600 ); // (12/2026) puertas abiertas hasta la ciudad
     ASE_avisarMiembros( h, "Misión: lleva a " + GetName( h ) + " hasta la ciudad. La más cercana es " + GetName( ciudad ) +
         " (" + GetLocalString( GetModule(), "QSTcamino" ) + "). Si muere, la misión fracasa.", "Nueva misión" );
     AssignCommand( h, DelayCommand( ASE_PULSO_VIAJE, ASE_viajePulso( GetLocalString( h, "ASEid" ) ) ) );
@@ -1158,6 +1165,9 @@ void ASE_onEnter( object area, object pc ) {
         QST_dbgLeer( pc );
         bForzado = GetLocalInt( pc, "QSTdbgTipo" ) == 8;
     }
+    int nSub = bForzado ? GetLocalInt( pc, "QSTdbgSub" ) : 0; // 1 herido, 2 y 3 reencuentro; 4 y 5 van por MER_ y EMB_
+    if( nSub >= 4 )
+        return;
     if( !bForzado && Random( 100 ) >= ASE_PROB )
         return;
     if( GetLocalString( area, RS_sge_PN ) == "" || GetLocalInt( area, "QSTciudad" ) || GetLocalInt( area, "seguro" ) || GetLocalInt( area, "QSTsolo" )
@@ -1174,7 +1184,15 @@ void ASE_onEnter( object area, object pc ) {
             return;
         c = GetNextPC();
     }
-    if( !bForzado && ASE_enfriado( pc ) )
+    if( ( nSub == 2 || nSub == 3 ) && !VIE_tieneAmigo( pc ) ) {
+        QST_dbg( pc, "reencuentro: antes tenés que haber salvado a un mercenario (/quest 8 1)" );
+        return;
+    }
+    if( nSub != 1 && VIE_tieneAmigo( pc ) ) { // (12/2026) quien ya salvó a uno lo puede reencontrar (qst_vie_inc)
+        VIE_reencuentro( area, pc, bForzado );
+        return;
+    }
+    if( !bForzado && ( ASE_enfriado( pc ) || VIE_grupoTieneAmigo( pc ) ) ) // con un salvado vivo en el grupo no hay otro rescate
         return;
     ASE_crear( area, pc );
 }

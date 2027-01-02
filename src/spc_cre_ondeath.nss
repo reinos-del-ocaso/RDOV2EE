@@ -192,16 +192,21 @@ void SisPremioCombate_onDeath( object sujetoAgresor ) {
                         premioTotal *= 5;
 
                     // generar el tesoro
-                    SetLocalObject( GetModule(), "RTGdestino", bolsa );
-                    int reporte = RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( nivelPremio ), premioTotal, sujetoAgresor, 100.0, IntToFloat( nivelPremio ) );
+                    // (12/2026) demonios del infierno (qst_cul_inc): el botin se junta para el cofre de la vuelta
+                    object oSaco = GetLocalInt( OBJECT_SELF, "CULbicho" ) ? GetLocalObject( GetArea( OBJECT_SELF ), "INFsaco" ) : bolsa;
+                    SetLocalObject( GetModule(), "RTGdestino", oSaco );
+                    int bSinBotin = GetLocalInt( OBJECT_SELF, "SPCsinBotin" ); // (12/2026) XP sin botín (saqueadores del tesoro)
+                    int reporte = 0;
+                    if( !bSinBotin )
+                        reporte = RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( nivelPremio ), premioTotal, sujetoAgresor, 100.0, IntToFloat( nivelPremio ) );
 
                     // (12/2026) los lanzadores pueden dejar un pergamino de su lista y nivel
                     DeleteLocalObject( GetModule(), "RTGdestino" );
-                    if( RDO_soltarPergamino( OBJECT_SELF, 100.0, bolsa ) )
+                    if( !bSinBotin && RDO_soltarPergamino( OBJECT_SELF, 100.0, oSaco ) )
                         reporte |= 1;
 
                     // si se generó algo de tesoro y el destino del tesoro es el mismo cuerpo de la criatura, hacer que no se desvanezca hasta pasado cierto tiempo.
-                    if( (reporte&1)!=0 && !GetIsObjectValid( bolsa ) ) {
+                    if( (reporte&1)!=0 && !GetIsObjectValid( oSaco ) ) {
                         SetIsDestroyable( FALSE, TRUE, TRUE );
                         DelayCommand( 120.0, SistemaPremioCombate_desvanecerCuerpo() );
                     }

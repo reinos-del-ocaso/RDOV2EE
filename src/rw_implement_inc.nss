@@ -24,7 +24,7 @@ int RW_RandomWay_mustBeConstructed( struct Address randomWay, object user ) {
     else {
         // if the random way construction terminated abruptly (TOO MANY INSTRUCTION, DIVIDE BY CERO, etc).
         if( !GetLocalInt( randomWay.nbh, RW_Initiator_wayConstructionWasSuccessful_VN ) ) {
-            SendMessageToPC( user, "//Cleaning the abruptly terminated random way. Please, try to enter again." );
+            SendMessageToPC( user, "El camino quedó a medio abrir y se está despejando. Vuelve a intentar entrar." );
             RW_RandomWay_destructor( randomWay );
         }
         // if the expiration date was reached and no PC is inside
@@ -32,7 +32,7 @@ int RW_RandomWay_mustBeConstructed( struct Address randomWay, object user ) {
             DateTime_getActual() > GetLocalInt( randomWay.nbh, RW_Initiator_expirationDateTime_VN )
             && !RW_Shortcut_isAnyPcInside( randomWay )
         ) {
-            SendMessageToPC( user, "//Cleaning the previous random way construction. Please, try to enter again." );
+            SendMessageToPC( user, "Los pasadizos están cambiando. Vuelve a intentar entrar." );
             RW_RandomWay_destructor( randomWay );
         }
     }
@@ -71,7 +71,7 @@ object RW_Entrance_getCouple( object thisEntranceBody, object messageTargetPc ) 
 
         case RW_Transition_TypeCode_DUNGEON_EXIT:
             theRamdomWayWasSuccessfulyConstructed = FALSE;
-            message = "RW_Entrance_getCouple: Error! This transition is one way only, and you are trying to go in the oposite direction. Please tell the module mapper about this inconvenient. areaResRef="+GetResRef(GetArea(thisEntranceBody))+", entranceTag="+GetTag(thisEntranceBody);
+            message = "Este paso solo se puede cruzar desde el otro lado.";
             break;
 
         case RW_Transition_TypeCode_SHORTCUT_PRIMARY_ENTRANCE:

@@ -12,6 +12,8 @@ void main() {
     struct RS_DatosSGE datosSGE = RS_getDatosSGE();
     float totalFae;
     struct WeightedSelector dado = WeightedDie_create( "001,020|002,010|003,010|004,010|006,020|009,030|011,020|012,010|" );
+    if( GetStringLeft( GetResRef( OBJECT_SELF ), 7 ) == "kktombs" ) // (12/2026) sin alimanias en Karak Kadrim
+        dado = WeightedDie_removeFace( dado, 11 );
     do {
         int selector = WeightedDie_throw( dado );
         switch( selector ) {

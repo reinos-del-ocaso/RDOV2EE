@@ -13,6 +13,7 @@ Solo se manejan las propiedades del tag; las "onCreation" (dotes, reduccion de p
 #include "ips_inc"
 #include "ips_features_inc"
 #include "nw_inc_nui"
+#include "rdo_arma_nom_inc"
 
 const string FORJA_TAG = "ForjaObjetosMagicos";
 const string FORJA_VENTANA = "forja_ventana";
@@ -131,6 +132,8 @@ int FORJA_esExtraible( string sD ) {
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:
         case IPS_ItemProperty_Index_REGENERATION:
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON:
+        case IPS_ItemProperty_Index_DANCING_WEAPON:
         case IPS_ItemProperty_Index_BONUS_FEAT:
         case IPS_ItemProperty_Index_WEIGHT_REDUCTION:
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
@@ -161,6 +164,7 @@ int FORJA_intensidad( string sD ) {
         case IPS_ItemProperty_Index_ENHANCEMENT_BONUS:
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:
         case IPS_ItemProperty_Index_REGENERATION:
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON:
         case IPS_ItemProperty_Index_FORTIFICATION:
         case IPS_ItemProperty_Index_MASSIVE_CRITICAL:
         case IPS_ItemProperty_Index_EXTRA_SLOTS:
@@ -263,6 +267,8 @@ int FORJA_nivelMaximo( string sD, int nBase, int nArm ) {
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:             return IPS_Feature_UnlimitedAmmo_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:      return IPS_Feature_VampiricRegeneration_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_REGENERATION:                  return IPS_Feature_Regeneration_getCostParams( nBase ).maxLevel;
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON:         return IPS_Feature_IntelligentWeapon_getCostParams( nBase ).maxLevel;
+        case IPS_ItemProperty_Index_DANCING_WEAPON:             return IPS_Feature_DancingWeapon_getCostParams( nBase ).maxLevel;
         case IPS_ItemProperty_Index_BONUS_FEAT:                 return IPS_Feature_Feat_getCost( nBase, 260 ) < 1000.0 ? 1 : 0;
         case IPS_ItemProperty_Index_WEIGHT_REDUCTION:           return IPS_Feature_WeightReduction_getCostParams( nBase, nArm ).maxLevel;
         case IPS_ItemProperty_Index_CONFUSION:
@@ -306,6 +312,8 @@ float FORJA_costoDescriptor( string sD, int nBase, int nArm ) {
         case IPS_ItemProperty_Index_UNLIMITED_AMMO:             return FORJA_c( nN, IPS_Feature_UnlimitedAmmo_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION:      return FORJA_c( nN, IPS_Feature_VampiricRegeneration_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_REGENERATION:                  return FORJA_c( nN, IPS_Feature_Regeneration_getCostParams( nBase ) );
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON:         return FORJA_c( nN, IPS_Feature_IntelligentWeapon_getCostParams( nBase ) );
+        case IPS_ItemProperty_Index_DANCING_WEAPON:             return FORJA_c( 1, IPS_Feature_DancingWeapon_getCostParams( nBase ) );
         case IPS_ItemProperty_Index_BONUS_FEAT:
             return B62_toInt( GetSubString( sD, 2, 2 ) ) == 260 ? IPS_Feature_Feat_getCost( nBase, 260 ) : 0.0; // la clava comun va incluida en el costo de la superior
         case IPS_ItemProperty_Index_WEIGHT_REDUCTION:           return FORJA_c( nN, IPS_Feature_WeightReduction_getCostParams( nBase, nArm ) );
@@ -597,6 +605,8 @@ string FORJA_nombreDescriptor( string sD ) {
         }
         case IPS_ItemProperty_Index_VAMPIRIC_REGENERATION: return "Regeneración vampírica +" + sN;
         case IPS_ItemProperty_Index_REGENERATION: return "Regeneración +" + sN;
+        case IPS_ItemProperty_Index_INTELLIGENT_WEAPON: return "Arma inteligente (nivel " + sN + ", fama " + IntToString( IPS_ArmaInteligente_famaRequerida( nN ) ) + ")";
+        case IPS_ItemProperty_Index_DANCING_WEAPON:     return "Arma danzante";
         case IPS_ItemProperty_Index_UNLIMITED_AMMO: {
             int nAmmo = 99 - StringToInt( GetSubString( sD, 2, 2 ) );
             if( nAmmo >= 11 )
@@ -1025,6 +1035,8 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
     }
     if( nResultado == 2 ) {
         FORJA_reescribir( oItem, sSin, d.fBase, d.nBase, d.nArm );
+        if( FORJA_indice( sD ) == IPS_ItemProperty_Index_INTELLIGENT_WEAPON )
+            ArmaIntel_olvidar( oItem );
         SendMessageToPC( oPJ, "Fallas: la propiedad se pierde (" + FORJA_nombreDescriptor( sD ) + ") y el objeto sigue sin ella." );
         FORJA_efecto( oPJ, VFX_IMP_DOOM );
         return TRUE;
@@ -1038,6 +1050,10 @@ int FORJA_extraer( object oPJ, object oItem, int nPos, int bPagar ) {
         return FALSE;
     }
     FORJA_reescribir( oItem, sSin, d.fBase, d.nBase, d.nArm );
+    if( FORJA_indice( sD ) == IPS_ItemProperty_Index_INTELLIGENT_WEAPON ) { // (12/2026) el alma se va con la gema
+        ArmaIntel_mudar( oItem, oGema, FALSE );
+        ArmaIntel_olvidar( oItem );
+    }
     SendMessageToPC( oPJ, "Extraes la propiedad: " + GetName( oGema ) + "." );
     FORJA_efecto( oPJ, VFX_IMP_HOLY_AID );
     return TRUE;
@@ -1095,6 +1111,8 @@ int FORJA_encantar( object oPJ, object oItem, object oGema, int bPagar ) {
         return TRUE;
     }
     FORJA_reescribir( oItem, sNuevo, d.fBase, d.nBase, d.nArm );
+    if( FORJA_indice( sG ) == IPS_ItemProperty_Index_INTELLIGENT_WEAPON )
+        ArmaIntel_mudar( oGema, oItem, TRUE );
     FORJA_destruir( oGema );
     SendMessageToPC( oPJ, "Encantas el objeto: " + FORJA_nombreDescriptor( sG ) + "." );
     FORJA_efecto( oPJ, VFX_IMP_HOLY_AID );
@@ -1372,11 +1390,11 @@ void FORJA_confirmarMaldicion( object oPJ, object oItem, int nPos, int bPagar ) 
     SetLocalInt( oPJ, "FORJAmpag", bPagar );
     SetLocalString( oPJ, "FORJAmdesc", FORJA_en( sDescs, nPos ) );
     json jBot = JsonArray();
-    jBot = JsonArrayInsert( jBot, NuiId( NuiButton( JsonString( "Sí, arriesgarme" ) ), "m_si" ) );
-    jBot = JsonArrayInsert( jBot, NuiId( NuiButton( JsonString( "No, dejarlo así" ) ), "m_no" ) );
+    jBot = JsonArrayInsert( jBot, NuiWidth( NuiId( NuiButton( JsonString( "Sí, arriesgarme" ) ), "m_si" ), 220.0 ) );
+    jBot = JsonArrayInsert( jBot, NuiWidth( NuiId( NuiButton( JsonString( "No, dejarlo así" ) ), "m_no" ), 220.0 ) );
     json jCol = JsonArray();
-    jCol = JsonArrayInsert( jCol, NuiText( JsonString( "Quitar una maldición tiene un 50% de probabilidad de destruir " + GetName( oItem ) +
-        " para siempre.\n\n¿Quieres continuar?" ), FALSE, NUI_SCROLLBARS_NONE ) );
+    jCol = JsonArrayInsert( jCol, NuiWidth( NuiText( JsonString( "Quitar una maldición tiene un 50% de probabilidad de destruir " + GetName( oItem ) +
+        " para siempre.\n\n¿Quieres continuar?" ), FALSE, NUI_SCROLLBARS_NONE ), 450.0 ) );
     jCol = JsonArrayInsert( jCol, NuiHeight( NuiRow( jBot ), 40.0 ) );
     NuiCreate( oPJ, NuiWindow( NuiCol( jCol ), JsonString( "Quitar maldición" ), NuiRect( -1.0, -1.0, 480.0, 230.0 ),
         JSON_FALSE, JSON_FALSE, JSON_FALSE, JSON_FALSE, JSON_TRUE ), FORJA_CONFIRMA );
