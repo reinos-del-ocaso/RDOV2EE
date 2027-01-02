@@ -58,6 +58,8 @@ void main()
 	while (i > 0)
 	{
 		SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, SPELL_REMOVE_CURSE));
+		if (GetLocalInt(oTarget, "RDOdominado")) // (12/2026) libera a los dominados de Karak Kadrim
+			SignalEvent(oTarget, EventSpellCastAt(OBJECT_SELF, 1806, FALSE));
 		DispelLoop(oTarget, nCasterLevel);		
 		i--;
 		oTarget = MyNextObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_LARGE,lLocal, FALSE, OBJECT_TYPE_CREATURE | OBJECT_TYPE_AREA_OF_EFFECT | OBJECT_TYPE_PLACEABLE);

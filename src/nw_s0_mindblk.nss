@@ -133,7 +133,7 @@ SetLocalInt(OBJECT_SELF, "X2_L_LAST_SPELLSCHOOL_VAR", SPELL_SCHOOL_ABJURATION);
     object oTarget = MyFirstObjectInShape(SHAPE_SPHERE, RADIUS_SIZE_HUGE, PRCGetSpellTargetLocation());
     while(GetIsObjectValid(oTarget))
     {
-        if(spellsIsTarget(oTarget, SPELL_TARGET_ALLALLIES, OBJECT_SELF))
+        if(spellsIsTarget(oTarget, SPELL_TARGET_ALLALLIES, OBJECT_SELF) || GetLocalInt(oTarget, "RDOdominado")) // (12/2026) libera a los dominados
         {
             PRCApplyMindBlank(oTarget, GetSpellId(), PRCGetRandomDelay());
         }

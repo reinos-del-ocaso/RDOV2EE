@@ -25,10 +25,12 @@ void main() {
     struct WeightedSelector dado = WeightedDie_create( "001,025|002,008|003,008|004,012|005,012|006,015|007,015|008,015|" );
     do {
         int selector = WeightedDie_throw( dado );
+        struct RS_DatosSGE datosPropios = datosSGE; // contemplador y defensas: faccion propia
+        datosPropios.onCreatureGeneratedHL = HL_addBack( datosPropios.onCreatureGeneratedHL, "rdo_fac_kk" );
         if( selector == 7 )
-            total = RS_generarSolitario( datosSGE, ADE_Aberrations_Beholder_getVariado() );
+            total = RS_generarSolitario( datosPropios, ADE_Aberrations_Beholder_getVariado() );
         else if( selector == 8 )
-            total = RS_generarGrupo( datosSGE, RS_ArregloDMDs_sumar(
+            total = RS_generarGrupo( datosPropios, RS_ArregloDMDs_sumar(
                 RS_ArregloDMDs_sumar( ADE_Golem_Stone_getVariado(), ADE_Golem_Iron_getVariado() ),
                 ADE_Golem_Guard_getVariado() ) );
         else

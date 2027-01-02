@@ -1,4 +1,4 @@
-# Indice de `rs` (generado de 3e0fc959; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `rs` (generado de cc84a7bf; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## rs_ade.nss (3248 lineas)
 _Arreglos descriptores de encuentro | Package: RandoSpawn - Arreglos descriptores de encuentro | Autor: Inquisidor y Lobofiel | Descripcion: Estas funciones son llamadas desde los SGEs (script descript de encuentro)._
@@ -457,8 +457,9 @@ incluye: rs_dmc_inc
 incluye: rs_dmc_inc
 - L3 `void main()`
 
-## rs_fge_dominado.nss (6 lineas)
-- L2 `void main()`
+## rs_fge_dominado.nss (17 lineas)
+incluye: karak_fac_inc
+- L5 `void main()`
 
 ## rs_fge_henchname.nss (15 lineas)
 _on Creature generated handler que renombra a la criatura | pakage: RandomSpawn - funciones genaradoras encuentro - onCreatureGeneratedHL renombrador de criaturas | author: Inquisidor | Descripcion: como todo script que haya sido subscripto a la lista de handle_

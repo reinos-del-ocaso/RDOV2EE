@@ -1,4 +1,4 @@
-# Indice de `sge` (generado de 3e0fc959; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `sge` (generado de cc84a7bf; regenerar: `python3 -I scripts/rdo.py indice`)
 
 Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados | lineas
 
@@ -107,7 +107,7 @@ Un SGE = un script por zona. Formato: `sge<zona>`: areas | arreglos ADE usados |
 - `sgehubarbtribe`: Human Barbarian Tribes exclusivamente | - | 18l
 - `sgehumanbandit`: Human Bandit Lairs exclusivamente | - | 18l
 - `sgeiglesiamalar`:  | - | 6l
-- `sgekarak`: Script Generador de Encuentros | script name: sgekarak | areas: ciudad de Karak Kadrim (to | Aberrations_Beholder_getVariado, Aberrations_Underground_getVariado, Cienos_getVariado, Golem_Guard_getVariado, Golem_Iron_getVariado, Golem_Stone_getVariado | 39l
+- `sgekarak`: Script Generador de Encuentros | script name: sgekarak | areas: ciudad de Karak Kadrim (to | Aberrations_Beholder_getVariado, Aberrations_Underground_getVariado, Cienos_getVariado, Golem_Guard_getVariado, Golem_Iron_getVariado, Golem_Stone_getVariado | 41l
 - `sgekarakfalla`: Script Generador de Encuentros | script name: sgekarakfalla | areas: cavernas de la falla  | Aberrations_Underground_getVariado, Cienos_getVariado, Elemental_Earth_getVariado, Elemental_Fire_getVariado, Paraelemental_Magma_getVariado, Planar_Xorn_getVariado | 46l
 - `sgekobold1`: Script Generador de Encuentros - Grupal combinado | template author: Inquisidor | script n | - | 19l
 - `sgekoboldlair`: Encalves Kobold Exclusivamente | - | 22l
