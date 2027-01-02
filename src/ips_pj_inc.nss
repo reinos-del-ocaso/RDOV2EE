@@ -127,7 +127,7 @@ void IPS_Pj_onWorldEnter( object pj ) {
     object itemIterator = GetFirstItemInInventory( pj );
     while( itemIterator != OBJECT_INVALID ) {
         if( IPS_Item_getIsAdept( itemIterator ) ) {
-            DeleteLocalInt( itemIterator, IPS_Item_isDisabled_VN );
+            IPS_Item_enableProperties( itemIterator, OBJECT_INVALID ); // (1/2027) borrar la marca sola perdia las fijas
             SetIdentified( itemIterator, TRUE );
             // poner el items como si estuviera desequipado. Si esta equipado, luego se disparará el onEquip que lo volverá a poner como equipado. Esto es necesario para refrescar el estado de los items despues de una caida del servidor.
             IPS_Item_pasivateChosenProperties( itemIterator, pj, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
@@ -145,7 +145,7 @@ void IPS_Pj_onWorldEnter( object pj ) {
         itemIterator = GetItemInSlot( slotIdIterator, pj );
         if( IPS_Item_getIsAdept( itemIterator ) ) {
             // por las dudas la la variable isDisabled haya quedado guardada, borrarla. La macana de esto es que relogueando se reabilitan las propiedades.
-            DeleteLocalInt( itemIterator, IPS_Item_isDisabled_VN );
+            IPS_Item_enableProperties( itemIterator, pj ); // (1/2027) idem
             IPS_Item_pasivateChosenProperties( itemIterator, pj, IPS_ItemProperty_Attribute_IS_DYNAMIC, IPS_ItemProperty_Attribute_IS_DYNAMIC );
             IPS_Pj_fusionar( itemIterator ); // (12/2026) ataque + dano fisico -> encantamiento (items ya generados)
             IPS_Item_marcarCaEscudo( itemIterator );

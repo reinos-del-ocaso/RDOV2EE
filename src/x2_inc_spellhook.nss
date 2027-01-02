@@ -128,7 +128,8 @@ int PRCRunUserSpecificSpellScript();
 string PRCGetUserSpecificSpellScript();
 int PRCGetUserSpecificSpellScriptFinished();
 
-//#include "prc_x2_itemprop" - Inherited from prc_x2_craft
+//#include "rdo_cono_inc"
+#include "prc_x2_itemprop" - Inherited from prc_x2_craft
 //#include "prc_alterations"
 #include "ClericCtrl_inc"
 #include "prc_x2_craft"
@@ -3689,6 +3690,12 @@ int X2PreSpellCastCode2()
         //---------------------------------------------------------------------------
         // Reinos del Ocaso: magia muerta y control de clerigos (12/2026)
         //---------------------------------------------------------------------------
+        // (1/2027) bajo el ojo central de un beholder no hay magia: ni propia, ni de objetos, ni hacia el
+        if(nContinue && (RDO_bajoCono(oCaster) || RDO_bajoCono(oTarget)))
+        {
+            nContinue = FALSE;
+            FloatingTextStringOnCreature("El cono antimagia anula el conjuro.", oCaster, FALSE);
+        }
         if(nContinue && GetLocalInt(GetArea(oTarget), "isDeadMagicZone") == TRUE)
             nContinue = FALSE;
         if(nContinue && GetIsPC(oCaster) && GetLastSpellCastClass() == CLASS_TYPE_CLERIC

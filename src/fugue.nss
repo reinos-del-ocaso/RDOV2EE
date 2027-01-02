@@ -110,6 +110,10 @@ void main() {
         // actualizar la posicion del personaje por las dudas el PJ desloguee antes que sea actualizada por el heartbeat
         SetLocalLocation( oPC, "locacionPC", GetLocation(oPC) );
 
+        // (1/2027) reponer los objetos que apago el cono del beholder
+        SetLocalInt( oPC, "RDOconoYa", TRUE );
+        ExecuteScript( "rdo_cono_fin", oPC );
+
         // desequipar todos los ítems para promover que no vuelva a la vida con ítems malditos.
         if( !GetIsDM( oPC ) )
             AssignCommand( oPC, IPS_Pj_onFugueEnter() );

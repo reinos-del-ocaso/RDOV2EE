@@ -17,6 +17,7 @@
 //Added code into spellsCure to maximize for Faith Healing and Blast Infidel
 //Aaon Graywolf - Jan 6, 2003
 
+#include "rdo_cono_inc"
 #include "rdo_img_inc"
 #include "prc_inc_function"
 #include "inc_dispel"
@@ -436,6 +437,8 @@ void RemoveEffectsFromSpell(object oTarget, int SpellID)
 
 int MyResistSpell(object oCaster, object oTarget, float fDelay = 0.0)
 {
+    if (RDO_bajoCono(oTarget)) // (1/2027) ojo central del beholder: el conjuro no lo alcanza
+        return 1;
     if (fDelay > 0.5)
     {
         fDelay = fDelay - 0.1;

@@ -1,3 +1,4 @@
+#include "rdo_cono_inc"
 #include "prc_feat_const"
 #include "x2_inc_switches"
 
@@ -120,6 +121,9 @@ int spellsIsTarget(object oTarget, int nTargetType, object oSource)
 {
     // * if dead, not a valid target
     if (GetIsDead(oTarget))
+        return FALSE;
+
+    if (RDO_bajoCono(oTarget)) // (1/2027) ojo central del beholder
         return FALSE;
 
     // (12/2026) Dominio de las formas (archimago): los conjuros de area no tocan a quien no es hostil. Antes solo se miraba en la tirada de
