@@ -29,12 +29,15 @@ void main() {
         datosPropios.onCreatureGeneratedHL = HL_addBack( datosPropios.onCreatureGeneratedHL, "rdo_fac_kk" );
         if( selector == 7 )
             total = RS_generarSolitario( datosPropios, ADE_Aberrations_Beholder_getVariado() );
-        else if( selector == 8 )
+        else if( selector == 8 && ( !GetIsObjectValid( GetLocalObject( OBJECT_SELF, "RDOgolem" ) )
+                                 || GetIsDead( GetLocalObject( OBJECT_SELF, "RDOgolem" ) ) ) ) // nunca dos golems a la vez
             total = RS_generarSolitario( datosPropios, RS_ArregloDMDs_sumar( // (12/2026) los golems salen solos
                 RS_ArregloDMDs_sumar( ADE_Golem_Stone_getVariado(), ADE_Golem_Iron_getVariado() ),
                 ADE_Golem_Guard_getVariado() ) );
-        else
+        else if( selector <= 6 )
             total = KK_siervos( datosSGE, selector );
+        else
+            total = 0.0;
         dado = WeightedDie_removeFace( dado, selector );
     } while( total == 0.0 && dado.totalWeight > 0 );
 }
