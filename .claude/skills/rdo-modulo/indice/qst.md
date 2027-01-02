@@ -1,4 +1,4 @@
-# Indice de `qst` (generado de cc84a7bf; regenerar: `python3 -I scripts/rdo.py indice`)
+# Indice de `qst` (generado de 755d0b71; regenerar: `python3 -I scripts/rdo.py indice`)
 
 ## qst_amb_inc.nss (454 lineas)
 incluye: location_tools

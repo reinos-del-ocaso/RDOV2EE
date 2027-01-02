@@ -1,6 +1,7 @@
 // (12/2026) OnSpellCastAt de los siervos dominados de Karak Kadrim: los conjuros que protegen o
 // despejan la mente los liberan. Vuelven a su faccion (los enanos, a la de Kadrim) contra los contempladores.
 #include "karak_fac_inc"
+#include "spc_cre_ondeath"
 
 string KK_frase( int n ) {
     switch( n ) {
@@ -50,7 +51,57 @@ int KK_haySalida( object pj ) {
     return FALSE;
 }
 
+// al irse da la XP y hace la tirada de botin como si lo hubieran vencido; la bolsa queda solo si sale algo
+void KK_marcarBotin( object item ) {
+    if( GetIsObjectValid( item ) && GetDroppableFlag( item ) ) {
+        SetLocalInt( item, "RDObotin", TRUE );
+        SetDroppableFlag( item, FALSE );
+    }
+}
+
+void KK_dejarBotin( object pj ) {
+    int nivel = GetLocalInt( OBJECT_SELF, "RDOnivelBotin" );
+    if( nivel <= 0 || !GetIsObjectValid( pj ) )
+        return;
+    object item = GetFirstItemInInventory();
+    while( GetIsObjectValid( item ) ) {
+        KK_marcarBotin( item );
+        item = GetNextItemInInventory();
+    }
+    int i;
+    for( i = 0; i < NUM_INVENTORY_SLOTS; i++ )
+        KK_marcarBotin( GetItemInSlot( i ) );
+
+    // cuenta como vencido: la misma XP y premio que en spc_cre_ondeath, con todo el danio a nombre del grupo
+    object lider = GetFactionLeader( pj );
+    struct SPC_ResultadoParty party = SPC_calcularParty( lider, nivel, GetArea( OBJECT_SELF ) );
+    float premio = 0.0;
+    if( party.cantMiembros > 0 && party.poder > 0.0 && !GetLocalInt( OBJECT_SELF, "SPCsinPremio" ) ) {
+        float nominal = IntToFloat( SPC_LUGARES_PARTY ) / party.poder
+            * GetLocalFloat( OBJECT_SELF, RS_factorPremioEncuentro_VN )
+            * SPC_factorSobrenivel( party.nivelParty - IntToFloat( nivel ), nivel );
+        if( nominal > 0.0 )
+            premio = SisPremioCombate_darExperienciaAMiembros( lider, OBJECT_SELF, nivel, nominal,
+                GetLocalFloat( OBJECT_SELF, RS_fraccionAporteEncuentro_LN ), GetMaxHitPoints(), party.nivelParty, TRUE );
+    }
+
+    object bolsa = SPC_crearBolsaEscape();
+    if( premio > 0.0 ) {
+        SetLocalObject( GetModule(), "RTGdestino", bolsa );
+        RTG_determineLoot( OBJECT_SELF, Random_generateItemCr( nivel ), premio, pj, 100.0, IntToFloat( nivel ) );
+        DeleteLocalObject( GetModule(), "RTGdestino" );
+        RDO_soltarPergamino( OBJECT_SELF, 100.0, bolsa );
+    }
+    if( !GetIsObjectValid( GetFirstItemInInventory( bolsa ) ) )
+        DestroyObject( bolsa );
+    else {
+        AssignCommand( bolsa, DelayCommand( 100.0, SPC_liberarBolsa( bolsa ) ) );
+        AssignCommand( bolsa, DestroyObject( bolsa, SPC_BOLSA_DURACION ) );
+    }
+}
+
 void KK_despedirse( object pj ) {
+    KK_dejarBotin( pj );
     switch( Random( 5 ) ) {
         case 0: SpeakString( "Gracias por todo. Desde aquí sigo por mi cuenta." ); break;
         case 1: SpeakString( "Os debo la vida. Que Moradin os guarde." ); break;
@@ -118,7 +169,8 @@ void main() {
     ClearAllActions( TRUE );
     if( bEnano ) {
         object pj = GetIsObjectValid( GetMaster( oLanzador ) ) ? GetMaster( oLanzador ) : oLanzador;
-        SetLocalInt( OBJECT_SELF, "RSnp", 0 ); // ya no da experiencia
+        SetLocalInt( OBJECT_SELF, "RDOnivelBotin", GetLocalInt( OBJECT_SELF, RS_nivelPremio_LN ) );
+        SetLocalInt( OBJECT_SELF, RS_nivelPremio_LN, 0 ); // no vuelve a dar experiencia si lo matan (la da al despedirse)
         if( GetIsPC( pj ) ) {
             AddHenchman( pj, OBJECT_SELF ); // no es mercenario de taberna: no cuenta en el reparto
             DelayCommand( 2.0, KK_acompanar( pj, 0 ) );
