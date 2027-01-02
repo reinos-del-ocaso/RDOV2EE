@@ -2,9 +2,10 @@
 #include "karak_fac_inc"
 
 void main() {
-    if( GetStringLeft( GetResRef( OBJECT_SELF ), 8 ) == "beholder" )
+    if( GetStringLeft( GetResRef( OBJECT_SELF ), 8 ) == "beholder" ) {
         KK_faccion( OBJECT_SELF, "rdo_fac_beh" );
-    else {
+        SetLocalObject( GetArea( OBJECT_SELF ), "RDObeholder", OBJECT_SELF );
+    } else {
         KK_faccion( OBJECT_SELF, "rdo_fac_gol" );
         SetLocalObject( GetArea( OBJECT_SELF ), "RDOgolem", OBJECT_SELF ); // sgekarak no saca otro mientras viva
     }

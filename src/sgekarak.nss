@@ -27,7 +27,8 @@ void main() {
         int selector = WeightedDie_throw( dado );
         struct RS_DatosSGE datosPropios = datosSGE; // contemplador y defensas: faccion propia
         datosPropios.onCreatureGeneratedHL = HL_addBack( datosPropios.onCreatureGeneratedHL, "rdo_fac_kk" );
-        if( selector == 7 )
+        if( selector == 7 && ( !GetIsObjectValid( GetLocalObject( OBJECT_SELF, "RDObeholder" ) )
+                              || GetIsDead( GetLocalObject( OBJECT_SELF, "RDObeholder" ) ) ) ) // nunca dos a la vez
             total = RS_generarSolitario( datosPropios, ADE_Aberrations_Beholder_getVariado() );
         else if( selector == 8 && ( !GetIsObjectValid( GetLocalObject( OBJECT_SELF, "RDOgolem" ) )
                                  || GetIsDead( GetLocalObject( OBJECT_SELF, "RDOgolem" ) ) ) ) // nunca dos golems a la vez

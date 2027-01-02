@@ -12,12 +12,13 @@ void main() {
     string salida = KK_salidaCercana( datosSGE.ubicacionEncuentro );
     float total = 0.0;
 
-    // 1 fauna, 2 elementales de tierra y xorn, 3 magma y fuego, 4 basiliscos, 5 siervos
-    string caras = "001,050|002,020|004,015|005,015|";
+    // 1 fauna, 2 elementales de tierra y xorn, 3 magma y fuego, 4 basiliscos, 5 siervos,
+    // 6 contemplador (12/2026): comparte las cavernas con los elementales
+    string caras = "001,050|002,020|004,015|005,015|006,012|";
     if( FindSubString( nombre, "Lava" ) >= 0 )
-        caras = "001,020|003,080|";
+        caras = "001,020|003,080|006,015|";
     else if( FindSubString( nombre, "cristales" ) >= 0 )
-        caras = "001,020|002,060|004,020|";
+        caras = "001,020|002,060|004,020|006,015|";
     else if( FindSubString( nombre, "Asentamiento" ) >= 0 )
         caras = "001,015|005,085|";
 
@@ -39,6 +40,15 @@ void main() {
                         "007,M,023,110,????????,basilisk001      " +
                         "015,M,023,110,????????,basilisk002      " ); break;
             case 5: total = KK_siervos( datosSGE, Random(3) + 1 ); break;
+            case 6:
+                total = 0.0;
+                if( !GetIsObjectValid( GetLocalObject( OBJECT_SELF, "RDObeholder" ) )
+                    || GetIsDead( GetLocalObject( OBJECT_SELF, "RDObeholder" ) ) ) { // nunca dos a la vez
+                    struct RS_DatosSGE datosPropios = datosSGE; // faccion propia
+                    datosPropios.onCreatureGeneratedHL = HL_addBack( datosPropios.onCreatureGeneratedHL, "rdo_fac_kk" );
+                    total = RS_generarSolitario( datosPropios, ADE_Aberrations_Beholder_getVariado() );
+                }
+                break;
         }
         dado = WeightedDie_removeFace( dado, selector );
     } while( total == 0.0 && dado.totalWeight > 0 );
