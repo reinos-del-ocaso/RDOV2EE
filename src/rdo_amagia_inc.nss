@@ -54,7 +54,8 @@ void CONO_apagarEfectos( object o ) {
     for( n = 0; n < 60; n++ ) {
         effect e = GetFirstEffect( o );
         while( GetIsEffectValid( e ) &&
-               ( !CONO_esMagia( e ) || GetEffectTag( e ) == "RDOcono" || FindSubString( sVistos, "|" + GetEffectLinkId( e ) + "|" ) >= 0 ) )
+               ( !CONO_esMagia( e ) || GetEffectTag( e ) == "RDOcono" ||
+                 ( GetEffectType( e ) == EFFECT_TYPE_DOMINATED && !GetIsPC( o ) ) || // invocados y hordas: no se sueltan FindSubString( sVistos, "|" + GetEffectLinkId( e ) + "|" ) >= 0 ) )
             e = GetNextEffect( o );
         if( !GetIsEffectValid( e ) )
             return;
@@ -82,6 +83,17 @@ void CONO_apagarEfectos( object o ) {
 // Anula la magia de o durante fDura segundos. Para mantenerlo (una zona, una mirada) se vuelve a llamar antes de
 // que venza; al dejar de llamarla vuelve todo solo. RDO_bajoCono(o) dice si esta anulado.
 void RDO_antimagia( object o, float fDura = 2.6 ) {
+    // un invocado se esfuma mientras dure (como en mesa) y vuelve al salir; si tiene resistencia, hay que vencerla
+    int bInvocado = GetLocalInt( o, "RDOinvocado" );
+    if( bInvocado && !RDO_bajoCono( o ) && GetSpellResistance( o ) > 0 ) {
+        if( GetLocalInt( o, "RDOconoResiste" ) )
+            return;
+        if( d20() + 13 < GetSpellResistance( o ) ) { // nivel de lanzador 13, el del beholder
+            SetLocalInt( o, "RDOconoResiste", TRUE );
+            AssignCommand( o, DelayCommand( 6.0, DeleteLocalInt( o, "RDOconoResiste" ) ) );
+            return;
+        }
+    }
     // el fallo anterior del cono se cambia por uno nuevo
     effect e = GetFirstEffect( o );
     while( GetIsEffectValid( e ) ) {
@@ -100,5 +112,10 @@ void RDO_antimagia( object o, float fDura = 2.6 ) {
     }
     ApplyEffectToObject( DURATION_TYPE_TEMPORARY,
                          TagEffect( SupernaturalEffect( EffectSpellFailure( 100 ) ), "RDOcono" ), o, fDura );
+    if( bInvocado ) {
+        effect eFuera = EffectLinkEffects( EffectCutsceneParalyze(), EffectVisualEffect( VFX_DUR_CUTSCENE_INVISIBILITY ) );
+        eFuera = EffectLinkEffects( EffectCutsceneGhost(), eFuera );
+        ApplyEffectToObject( DURATION_TYPE_TEMPORARY, TagEffect( SupernaturalEffect( eFuera ), "RDOcono" ), o, fDura );
+    }
     AssignCommand( GetModule(), DelayCommand( fDura + 0.1, ExecuteScript( "rdo_cono_fin", o ) ) );
 }
